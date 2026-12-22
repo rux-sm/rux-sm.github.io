@@ -134,9 +134,9 @@
   --scheduler-day-track: minmax(var(--scheduler-day-min), 1fr);
   /* One day's width, which every bar, out-of-service span and day rule is
      placed from. A percentage of the track by default, so the stylesheet
-     stands alone, as Maintenance's weeks are. The strip fixes it at 200px,
-     and under a phone's week app.js fits seven days to the pane on whole
-     pixels. */
+     stands alone, as Maintenance's weeks are. The strip fixes it, below, and
+     on a phone's board and a narrow one app.js fits it to the window on
+     whole pixels. */
   --scheduler-day-w: calc(100% / var(--scheduler-days));
   --scheduler-bar-rows: 4;
   /* The one line that draws the rule round a bar somebody else is in and the
@@ -239,7 +239,8 @@
      says. */
   --scheduler-edge: var(--scheduler-gap-clear);
   /* A DAY ON THE STRIP IS 240PX AND THE BUS COLUMN THE TILE'S 144PX, 41px on
-     a compact board, whatever the window or the panels beside the week, so a
+     a compact board and a day less on a narrow one, which app.js fits to its
+     window, whatever the window or the panels beside the week, so a
      change of width shows more of the strip or less and moves no trip. 240px
      holds a destination and both times on one line. The
      tile's 144px is its card's 16px clear of the panel's side and the card's
@@ -256,9 +257,12 @@
   /* THE WEEK'S LEAST WIDTH, counted in days: the tile's bus column and three
      of the strip's days, with their 4px clear space either side, so it grows
      with either. data.js closes panels for room beside it, and a board
-     narrower than it is compact. Registered, so it reads back in pixels. */
+     narrower than it fits its days to its window and has its panels in
+     front. Registered, so it reads back in pixels, as `--scheduler-day-min`
+     is, for app.js. */
   --scheduler-week-min: calc(var(--scheduler-tile-head) + 2 * var(--scheduler-edge) + 3 * var(--scheduler-strip-day));
 }
+@property --scheduler-day-min { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --scheduler-week-min { syntax: '<length>'; inherits: false; initial-value: 0px; }
 /* A revealed bar stands 16px below the band, as the first row's does. */
 .scheduler-week--scroll .scheduler-track > .scheduler-bar:not([data-folded]) {
@@ -1054,9 +1058,10 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    yard-out to its return, so the buses on the road stand out of the column
    as their green bars do, with its number and readings in the ink the Paid
    tag wears on that green, a moving speed too, as the card already says
-   the bus is out, and a low or critical tank and a speed or an idle past
-   its limit too, in their semibold, since orange, red and yellow do not
-   read on the green. Nothing on it is dimmed, as
+   the bus is out, and a low or critical tank's percent and a speed or an
+   idle past its limit too, in their semibold, since orange, red and yellow
+   words do not read on the green; a sign and a low tank's pump keep their
+   colour there as a fill in a black outline. Nothing on it is dimmed, as
    nothing on a green bar is, since a dimmed word falls under 4.5 to 1 on
    the light themes' green.
    Carbon gives a status colour no hover, so hovered or selected it takes
@@ -1143,16 +1148,25 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-/* AN ALERT ON A BUS IS A DRAWING WITH A DOT, Design's --dot twin, the dot
-   in the status colour as a bar's Updates dot is: red where a mark is red,
-   else yellow. On a phone's column, which has no room for more, the bus's
-   own drawing wears it, for any mark. */
-.scheduler-row-head :is(.scheduler-row-head__num, .scheduler-row-head__signs) > svg[data-tone="error"] { --rux-icon-inner: var(--rux-status-red); }
-.scheduler-row-head :is(.scheduler-row-head__num, .scheduler-row-head__signs) > svg[data-tone="warning"] { --rux-icon-inner: var(--rux-status-yellow); }
+/* AN ALERT ON A BUS IS A DRAWING IN THE STATUS COLOUR, as a bar's Updates
+   dot is: red where a mark is red, else yellow. On the Mac's tile a sign is
+   Design's --tint twin, its outline in the colour and its inside empty, and
+   on a green card, where the colours do not read as lines, the same drawing
+   with a black outline and its inside filled. Its red is the theme's error
+   red rather than the status red some themes lighten for a mark on a trip.
+   On a phone's column, which has no room for a sign, the bus's own drawing
+   is its --dot twin, for any mark. */
+.scheduler-row-head__num > svg[data-tone="error"] { --rux-icon-inner: var(--rux-status-red); }
+.scheduler-row-head__num > svg[data-tone="warning"] { --rux-icon-inner: var(--rux-status-yellow); }
+.scheduler-row-head__signs > svg[data-tone="error"] { color: var(--rux-support-error); }
+.scheduler-row-head__signs > svg[data-tone="warning"] { color: var(--scheduler-head-low); }
+.scheduler-row-head[data-on-trip] :is(.scheduler-row-head__signs > svg[data-tone], .scheduler-row-head__fuel:is([data-level="low"], [data-level="critical"]) > .scheduler-row-head__fuel-icon) { color: var(--rux-gray-100); --rux-icon-inner: var(--rux-status-yellow); }
+.scheduler-row-head[data-on-trip] .scheduler-row-head__fuel[data-level="low"] > .scheduler-row-head__fuel-icon { --rux-icon-inner: var(--rux-status-orange); }
+.scheduler-row-head[data-on-trip] :is(.scheduler-row-head__signs > svg[data-tone="error"], .scheduler-row-head__fuel[data-level="critical"] > .scheduler-row-head__fuel-icon) { --rux-icon-inner: var(--scheduler-fill-critical, var(--rux-support-error)); }
 /* THE MAC'S TILE HAS A SIGN FOR EACH KIND OF THE BUS'S OWN ALERTS at the
    number's line end, bus-head.js's SIGNS: a document for its papers and an
-   engine for the bus itself, 16px and 4px apart, in the number's ink, the
-   card's dark ink on a green card, each with its kind's dot. Their words
+   engine for the bus itself, 16px and 4px apart, each in its kind's
+   colour. Their words
    are the tip's, so the tile says only that there is something and of
    which kind, and the number is cut short before them. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__signs {
@@ -1161,7 +1175,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   align-items: center;
   gap: var(--rux-spacing-02);
   margin-inline-start: auto;
-  color: var(--rux-text-primary);
   pointer-events: none;
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__signs > svg { display: block; flex: none; }
@@ -1234,12 +1247,13 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head[data-signal-lost] .scheduler-row-head__speed { display: none; }
 /* "No signal" on one line, the age the tip's. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__no-signal { display: block; white-space: nowrap; }
-/* A bus with no tracker leaves its inspection to the papers' dot and the tip. */
+/* A bus with no tracker leaves its inspection to the papers' sign and the tip. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__insp { display: none; }
 /* THE FUEL: Carbon's gas station at 16px, then its percent, at the start of
-   the card's foot, level with the bar's last line. Grey, orange when low and red when
-   critical, the pump with it, the percent in semibold; the four blocks are
-   the phone's column's. */
+   the card's foot, level with the bar's last line. Grey, orange when low
+   and red when critical, the pump with it, the percent in semibold; on a
+   green card the percent takes the card's ink and the pump is black and
+   filled, as a sign is. The four blocks are the phone's column's. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__level[data-tank="F"] { grid-row: 5; justify-self: stretch; align-self: center; margin: 0; }
 :where(.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll) .scheduler-row-head { --scheduler-head-track: var(--rux-layer-03); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__fuel {
@@ -2936,6 +2950,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-legend__row { display: grid; grid-template-columns: 6rem 1fr; align-items: start; gap: var(--rux-spacing-04); color: var(--rux-text-secondary); }
 .scheduler-legend__row > :first-child { justify-self: start; color: var(--rux-text-primary); }
 .scheduler-legend__row > svg[data-tone="warning"] { --rux-icon-inner: var(--rux-status-yellow); }
+.scheduler-legend__row > svg[data-line="warning"] { color: var(--scheduler-head-low); }
+.scheduler-legend__row > svg[data-line="low"] { color: var(--rux-status-orange); }
 .scheduler-legend__term {
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-heading-compact-01-font-weight);
@@ -4268,9 +4284,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    fills the window as it did. */
 .scheduler-board { display: flex; align-items: flex-start; justify-content: center; gap: var(--rux-spacing-05); min-inline-size: 0; }
 
-/* A phone's board has no rail, data.js's `railShown`: this keeps it out of
-   the first paint there too, before data.js has run. */
-@media (max-width: 41.98rem) { .scheduler-aside { display: none; } }
+/* A phone's board and a narrow one have no rail, data.js's `railShown`: this
+   keeps it out of the first paint there too, before data.js has run, below
+   the window `--scheduler-week-min` and the page's 16px gutters fill. */
+@media (max-width: 56.48rem) { .scheduler-aside { display: none; } }
 /* THE DRIVER RAIL stands left of the week, next to it, every other open
    panel left of it: the drivers' tiles alone, `--scheduler-rail-w`, or with
    its week open `--scheduler-rail-week-w`, which data.js prices the room by.
@@ -5884,8 +5901,8 @@ html[data-scheduler-takeover] {
    as the scrim fades up, Carbon's overlay fade. With the computer asking for
    less motion only the fades are kept and the week moves at once; with the
    view menu's Motion off, `data-motion` on the page, nothing moves. Nothing
-   moves on a phone's narrow width but the panel and the scrim, there being
-   nothing beside the week there. */
+   moves on a phone's board or a narrow one, `data-board`, but the panel and
+   the scrim, there being nothing beside the week there. */
 @media (min-width: 42rem) {
   /* The roster and the lists' pane hold what is in them at their own width
      whatever their column's, as the side panels do, so a column opening or
@@ -5913,31 +5930,31 @@ html[data-scheduler-takeover] {
   .scheduler-page[data-pushing] .scheduler-frame { will-change: opacity; }
 }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
-  .scheduler-page:not([data-takeover], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer, .scheduler-aside, .scheduler-to-do--pane) {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer, .scheduler-aside, .scheduler-to-do--pane) {
     transition: flex-basis 240ms cubic-bezier(.2, 0, .38, .9), min-inline-size 240ms cubic-bezier(.2, 0, .38, .9),
       margin-inline 240ms cubic-bezier(.2, 0, .38, .9), display 240ms allow-discrete;
   }
   /* A document's column follows its drag handle at once. */
-  .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-viewer:has(> .scheduler-viewer__resize[data-dragging]) { transition: none; }
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer:has(> .scheduler-viewer__resize[data-dragging]) { transition: none; }
   /* Shut, and the place a column opens from: no width, and the 16px beside
      it taken back, on the week's side of it. */
-  .scheduler-page:not([data-takeover], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-to-do--pane)[hidden] {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-to-do--pane)[hidden] {
     flex-basis: 0;
     min-inline-size: 0;
     margin-inline-end: calc(-1 * var(--rux-spacing-05));
   }
-  .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-trip[hidden] {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip[hidden] {
     flex-basis: 0;
     min-inline-size: 0;
     margin-inline-start: calc(-1 * var(--rux-spacing-05));
   }
   @starting-style {
-    .scheduler-page:not([data-takeover], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-to-do--pane) {
+    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-to-do--pane) {
       flex-basis: 0;
       min-inline-size: 0;
       margin-inline-end: calc(-1 * var(--rux-spacing-05));
     }
-    .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-trip {
+    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip {
       flex-basis: 0;
       min-inline-size: 0;
       margin-inline-start: calc(-1 * var(--rux-spacing-05));
@@ -5947,16 +5964,16 @@ html[data-scheduler-takeover] {
      left-placed side panel does, and leaves the same way. The driver rail
      never opens or shuts beside the week: it is there from the first paint,
      and only its week's width moves. */
-  .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-to-do--pane > * {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-to-do--pane > * {
     transition: opacity 150ms cubic-bezier(0, 0, .38, .9), transform 150ms cubic-bezier(0, 0, .38, .9);
   }
-  .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-to-do--pane[hidden] > * {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-to-do--pane[hidden] > * {
     opacity: 0;
     transform: translateX(-320px);
     transition-timing-function: cubic-bezier(.2, 0, 1, .9);
   }
   @starting-style {
-    .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-to-do--pane > * {
+    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-to-do--pane > * {
       opacity: 0;
       transform: translateX(-320px);
     }

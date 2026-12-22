@@ -6,7 +6,10 @@
    it, so the loading skeleton stands at the height the page will draw;
    data.js dresses it again as the board changes. The count, and the class
    that hides the customer row, are here, their one home, and
-   data.js and the components page read them from `window.SchedulerView`. */
+   data.js and the components page read them from `window.SchedulerView`.
+   So is what a phone is to the board, `phone`: a window below Carbon's md, or
+   a touch screen under 31rem tall, which is a phone held sideways. Every
+   other window has the full board. */
 (() => {
   /* Dresses the week for a full board or a compact one: the count of lines
      app.css lays the bars and the bus tiles out by, and on a compact board
@@ -18,14 +21,16 @@
     week.dataset.barRows = count;
   }
 
+  const phone = matchMedia('(max-width: 41.98rem), (pointer: coarse) and (max-height: 30.98rem)');
+
   const watch = new MutationObserver(() => {
     const week = document.getElementById('scheduler-week');
     if (!week) return;
     watch.disconnect();
-    dress(week, matchMedia('(max-width: 41.98rem)').matches);
+    dress(week, phone.matches);
   });
   watch.observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('DOMContentLoaded', () => watch.disconnect(), { once: true });
 
-  window.SchedulerView = { dress };
+  window.SchedulerView = { dress, phone };
 })();

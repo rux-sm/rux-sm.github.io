@@ -39,8 +39,8 @@
      kit holds them worst first. The Mac's tile draws, at the number's line
      end, a sign for each kind of the bus's own alerts, SIGNS: a document
      for its papers and an engine for the lamp, an unsafe inspection, DEF,
-     maintenance overdue and out of service, each with the dot of its
-     kind's worst tone; a bar not out is the trip's to say and a speed or a
+     maintenance overdue and out of service, each in its kind's worst
+     tone, as the pump is while the fuel is low; a bar not out is the trip's to say and a speed or a
      long idle the driver's, so neither draws a sign, and the state itself
      turns amber past its limit. A phone's narrow column shows the papers'
      mark with the out-of-service mark and the worst mark's tone as the
@@ -95,10 +95,10 @@
   // What the Mac's tile shows on its second line of what a bus has, as leg-facts.js names it.
   const TILE_KIT = ['sleeper', 'adaLift'];
   /* The Mac's tile's signs, one for each kind of the bus's own alerts: its
-     drawing, Design's --dot twin, and the kit's marks it answers for. */
+     drawing, Design's --tint twin, and the kit's marks it answers for. */
   const SIGNS = [
-    ['#r-document--dot', ['scheduler-row-head__papers']],
-    ['#r-engine--dot', ['scheduler-row-head__lamp', 'scheduler-row-head__unsafe', 'scheduler-row-head__def', 'scheduler-row-head__overdue', 'scheduler-row-head__oos']],
+    ['#r-document--tint', ['scheduler-row-head__papers']],
+    ['#r-engine--tint', ['scheduler-row-head__lamp', 'scheduler-row-head__unsafe', 'scheduler-row-head__def', 'scheduler-row-head__overdue', 'scheduler-row-head__oos']],
   ];
   // The one mark a phone's dot does not answer for.
   const UNDOTTED = 'scheduler-row-head__overdue';
@@ -183,7 +183,7 @@
     // The gauge is lit in quarters, to the nearest, as a fuel gauge reads, and one while any fuel is left.
     const tank = Math.max(0, Math.min(100, pct ?? 0));
     box.style.setProperty('--scheduler-tank-lit', String(tank > 0 ? Math.max(1, Math.round(tank / 25)) : 0));
-    const pump = svgUse('#i-gas-station', '16', '0 0 32 32');
+    const pump = svgUse('#r-gas-station--tint', '16', '0 0 32 32');
     pump.classList.add('scheduler-row-head__fuel-icon');
     const percent = el('span', 'scheduler-row-head__fuel-pct', pct == null ? '–' : String(pct));
     if (pct != null) percent.appendChild(el('span', 'scheduler-row-head__fuel-unit', '%'));
@@ -388,11 +388,11 @@
     }
   }
 
-  /* AN ALERT ON A BUS IS A DRAWING WITH A DOT, AND ITS WORDS ARE THE TIP'S,
+  /* AN ALERT ON A BUS IS A DRAWING IN ITS COLOUR, AND ITS WORDS ARE THE TIP'S,
      docs/board-layout.md's alert rule. On the Mac's tile each kind of the
      bus's own alerts has its sign at the number's line end, SIGNS: the
      document for its papers and the engine for what is wrong with the bus
-     itself, each wearing the dot of its kind's worst mark, red or yellow,
+     itself, each in the colour of its kind's worst mark, red or yellow,
      and the bus's drawing stays plain. On a phone's narrow column, which
      has no room for them, the bus's drawing wears its --dot twin, red
      while a mark in the kit is red, else yellow, maintenance overdue

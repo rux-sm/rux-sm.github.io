@@ -39,10 +39,17 @@ end, every edge on an even unit.
 corner cut away by a circle 12 across centred at 26,6, and a dot 8 across in
 that corner, drawn in another colour so it takes the inner ink, which a page
 sets to the alert's colour: red for a problem, yellow for a warning.
-`chat--dot`, `coach--side--filled--dot`, `engine--dot`, every vehicle type's
-and `document--dot`, from Carbon's `document`, are cut from their icons. `shuttle--filled` is drawn in Figma, Carbon's shuttle solid below
+`chat--dot`, `coach--side--filled--dot` and every vehicle type's are cut from
+their icons. `shuttle--filled` is drawn in Figma, Carbon's shuttle solid below
 its windows to match the coach, at the coach's height, 6 to 28; `user--filled--dot` and `user--dot` are drawn in Figma, the person
 moved left so the dot clears the head with no cut.
+
+**A `--tint` drawing is an outline icon whose inside can take a colour:** the
+icon whole, then its inside as a second shape in another colour, so the page
+sets the inner ink to the alert's colour and leaves it empty with none set.
+The inside meets the outline edge to edge and never lies over it. `engine--tint`
+is the engine's block; `document--tint` and `gas-station--tint` are Carbon's
+document and gas station with their lines left clear.
 
 `npm run icons` picks up whatever is here. Nothing checks a drawing against a
 publisher, because there is none — these are ours.

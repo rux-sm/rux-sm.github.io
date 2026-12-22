@@ -107,7 +107,7 @@
   // data.js scrolls the strip by it through `Rux.schedule.day`.
   let dayPx = 0;
 
-  /* THE STRIP'S DAYS NEVER CHANGE WIDTH. The board is a strip of days whose
+  /* THE STRIP'S DAYS NEVER CHANGE WIDTH beside the week. The board is a strip of days whose
      width, and the bus column's, app.css fixes, so a window resized or a
      panel opened beside the week only changes how much of the strip is in
      view, and moves no trip. Nothing is written on the week: a custom
@@ -116,10 +116,13 @@
      width take a tenth of a second. What is counted is the whole days in
      view, which data.js reads back to label the board by.
 
-     A PHONE'S BOARD is the one exception: it stands out of sight under the
-     week's Trips and Buses, and seven days fill its pane, each a whole number
-     of pixels, so the days it holds in view are that week's. That width is
-     written on the week, and only changes when the phone turns. */
+     TWO BOARDS ARE FITTED TO THEIR WINDOW, their days a whole number of
+     pixels each, written on the week, which only changes as the window does.
+     A phone's stands out of sight under By bus and By day, and seven days
+     fill its pane, so the days it holds in view are that week's. A narrow
+     one, a small tablet's, shows three days, or as many as fit at
+     `--scheduler-day-min`, the least a bar can be read at; it is measured by
+     the board, since a panel in front of the week leaves the week as it is. */
   function fitStrip(sch) {
     const band = document.getElementById('scheduler-band');
     const corner = band?.querySelector('.scheduler-corner');
@@ -127,8 +130,12 @@
     /* The days stand `--scheduler-edge` clear of the bus column and of the
        pane's right edge, which the corner's margin is. */
     const edge = parseFloat(getComputedStyle(corner).marginInlineEnd) || 0;
-    const available = sch.clientWidth - corner.offsetWidth - 2 * edge;
-    const pinned = sch.closest('[data-board="compact"]') ? `${Math.floor(available / 7)}px` : '';
+    const kind = sch.closest('[data-board]')?.dataset.board;
+    const pane = kind === 'narrow' ? sch.closest('.scheduler-board').clientWidth : sch.clientWidth;
+    const available = pane - corner.offsetWidth - 2 * edge;
+    const least = parseFloat(getComputedStyle(sch).getPropertyValue('--scheduler-day-min')) || available;
+    const across = kind === 'compact' ? 7 : kind === 'narrow' ? Math.min(3, Math.max(1, Math.floor(available / least))) : 0;
+    const pinned = across ? `${Math.floor(available / across)}px` : '';
     // The band above the week counts its days by the same width.
     for (const box of [sch, band]) {
       if (box.style.getPropertyValue('--scheduler-day-w') === pinned) continue;

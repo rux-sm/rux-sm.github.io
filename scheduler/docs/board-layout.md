@@ -27,15 +27,17 @@ something needs doing:
   has one for its papers and one for the bus itself.
 - **Spelled out where there is a line for it:** a few words, on a driver
   tile's second line in the primary ink.
-- **A dot only where the words need opening:** a trip bar's Updates, a bus
-  tile and a driver tile on one line, the rail's week open, each wear an
-  icon's `--dot` twin in Design, the icon's top right corner cut round a
-  dot 8 across in the alert's status colour, red or yellow, and the words
-  are the tooltip's, the tip's and the card's. A bus tile on the Mac's
+- **An icon in the alert's colour only where the words need opening,** and
+  the words are the tooltip's, the tip's and the card's. A trip bar's
+  Updates, a driver tile on one line, the rail's week open, and a bus on a
+  phone's narrow column each wear an icon's `--dot` twin in Design, the
+  icon's top right corner cut round a dot 8 across, red or yellow; the
+  bus's is for any mark but maintenance overdue. A bus tile on the Mac's
   board has a sign for each kind of the bus's own alerts, a document for
-  its papers and an engine for the bus itself; on a phone's narrow column
-  the bus's own drawing wears the dot, for any mark but maintenance
-  overdue.
+  its papers and an engine for the bus itself, each the icon's `--tint`
+  twin in outline, red or yellow, as its fuel pump is, orange or red. On a
+  green card, where a line in the colour does not read, each has a black
+  outline and is filled with its colour.
 
 ## The grid
 
@@ -172,10 +174,10 @@ space otherwise, so a bus at rest in the yard is its number, what it has,
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
-| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place. At the line's end a sign for each kind of the bus's own alerts, 16px and 4px apart, in the number's ink: Carbon's document for its papers, the insurance, registration and inspection, then an engine for the bus itself, the engine's lamp, an unsafe inspection, a low DEF, maintenance Samsara counts overdue and out of service. Each is Design's `--dot` twin, its dot red while a mark of its kind is red and else yellow, and stands only while its kind has a mark; on a green card the drawing takes the dark ink and the dot keeps its colour. Their words are the tip's. A bar not out past its yard-out is the trip's to say and a speed or a long idle the driver's, so neither is a sign | 18px, the bar's line 1 |
+| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place. At the line's end a sign for each kind of the bus's own alerts, 16px and 4px apart: Carbon's document for its papers, the insurance, registration and inspection, then an engine for the bus itself, the engine's lamp, an unsafe inspection, a low DEF, maintenance Samsara counts overdue and out of service. Each is Design's `--tint` twin, its outline red while a mark of its kind is red and else yellow, its inside empty, and stands only while its kind has a mark; on a green card the outline is black and the inside filled with the colour. Their words are the tip's. A bar not out past its yard-out is the trip's to say and a speed or a long idle the driver's, so neither is a sign | 18px, the bar's line 1 |
 | Has | What the bus has, 4px apart in the icon grey: its sleeper, which sets its seats, and its wheelchair lift, as the trip's tags draw them; the rest it holds and its seats are the tip's. Empty with neither | 18px, the bar's line 2 |
 | Place | Carbon's location pin at 16px, then 4px on where the bus is, in label-01 as the bar's customer line, dimmed as it is, the pin in the words' ink: `Yard` in the head's quiet ink within a quarter mile of the yard, else its town as a bar names its destination, the home state dropped and any other kept, `Dallas` or `Marksville, LA`, a county shortened to `Co.`, `Atascosa Co.`, cut short where it is still too long, whole in the tile's tip; parked or moving, on a trip or off it, for every bus Samsara gives a point for | 18px, the bar's line 3 |
-| Fuel | Carbon's gas station at 16px, then 4px on the percent in label-01, grey, orange when low and red when critical, in semibold, the pump with it; on a green card the dark ink, in semibold. At the line's end the state in label-01 as the bar's times: the speed in semibold with mph, `Idle` or `Off` with how long, or `No signal`, each unit and elapsed time dimmed as a time's a or p is; in the reading's ink, green while moving off a trip, and past its limit, a speed over 75 or an idle past 30 minutes, the head's yellow and all semibold, its time undimmed, or on a green card the dark ink in that semibold | 18px, the bar's line 4 |
+| Fuel | Carbon's gas station at 16px, then 4px on the percent in label-01, grey, orange when low, 25% and under, and red when critical, 10% and under, in semibold, the pump's outline with it. On a green card the percent takes the card's ink, and a low or critical tank's pump is black and filled with its colour. At the line's end the state in label-01 as the bar's times: the speed in semibold with mph, `Idle` or `Off` with how long, or `No signal`, each unit and elapsed time dimmed as a time's a or p is; in the reading's ink, green while moving off a trip, and past its limit, a speed over 75 or an idle past 30 minutes, the head's yellow and all semibold, its time undimmed, or on a green card the dark ink in that semibold | 18px, the bar's line 4 |
 
 The state stands on the card on the fuel's line, with no box. While the
 engine runs, idle or moving, its words are the primary ink, a moving speed
@@ -248,9 +250,19 @@ tile's parts from the foot up. The driver rows stay 40px in every view.
 
 Every bar has 8px inside it on every side.
 
+## A small tablet's board
+
+Where the board is narrower than 872px, `--scheduler-week-min`, the bus
+column and three 240px days, and is not a phone's, it is the Mac's board
+with its days fitted: three across, 194px each in a 768px window, or two
+where three would be under 172px, `--scheduler-day-min`, the least a
+one-day bar with two drivers can be read at, which is a window under 700px.
+The Drivers rail is not on it, and a panel opens in front of the week.
+
 ## The phone's board
 
-A phone shows the week as By bus or By day, `week-views.js`'s, in place of
+A phone is a window under 42rem, or a touch screen under 31rem tall, a phone
+held sideways. It shows the week as By bus or By day, `week-views.js`'s, in place of
 the strip, which stands out of sight under them, seven days to the pane, in
 the compact view: three lines, the destination, the times under it and the
 drivers, a bar 70px in a row of 78px, and the narrow bus column.

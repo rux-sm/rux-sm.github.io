@@ -13225,8 +13225,8 @@
      page load starts with the week shut, the tiles alone. */
   const availWeekBtn = document.getElementById('scheduler-avail-week');
   let railWeek = false;
-  // A phone's board has no rail: below md, or a board too narrow for three days.
-  const railShown = () => !matchMedia('(max-width: 41.98rem)').matches && pageEl?.getAttribute('data-board') !== 'compact';
+  // A phone's board has no rail, nor has one too narrow for three of the strip's days.
+  const railShown = () => !isNarrow();
   // The to do list's pane, which to-do-list.js shows and hides.
   const toDoPane = document.getElementById('scheduler-to-do-panel');
   /* The roster's rows for the board's whole range, a week, two or the strip,
@@ -14830,7 +14830,8 @@
      next, until the new one fits; one with something typed in it asks first,
      and the editor is never closed for room, so where it alone stands in the
      way the new panel does not open and the board says why. A window narrowed
-     past the sum closes the oldest panels with nothing typed in them. Below md
+     past the sum closes the oldest panels with nothing typed in them. On a
+     board too narrow for the week's minimum, a small tablet's or a phone's,
      one panel is open at a time, in front of the board.
 
      Opening a panel closes what it needs to and shutting one opens nothing,
@@ -14853,11 +14854,17 @@
      `weekMin` is app.css's `--scheduler-week-min`, the bus column and three
      of the strip's days, wide enough to read a week's bars by, which leaves
      the rail and one list or the editor beside it on a 77rem board, a
-     laptop's. The board itself asks it too: one that cannot show those three
-     days is compact. */
+     laptop's. The board itself asks it too, `isNarrow`: one that cannot show
+     those three days beside nothing at all has its panels in front of it, no
+     rail, and its days fitted to its width by app.js. */
   const PANELS_MAX = 2;
   const weekMin = () => (schEl ? toPx(getComputedStyle(schEl).getPropertyValue('--scheduler-week-min')) : 0);
   const boardEl = document.querySelector('.scheduler-board');
+  const phoneBoard = window.SchedulerView.phone;
+  const isNarrow = () => {
+    const board = boardEl?.getBoundingClientRect().width ?? 0;
+    return phoneBoard.matches || (board > 0 && board < weekMin());
+  };
   const frameEl = document.querySelector('.scheduler-frame');
   /* The panels open, oldest first. It is kept from what each pass finds open
      rather than pushed to by the openers, so no path can forget to say it
@@ -14877,7 +14884,7 @@
      `returning` holds a list coming back until its place is kept. */
   let displaced = null;
   const returning = new Set();
-  // The panel in front of the board, where one is: below md, the one open.
+  // The panel in front of the board, where one is: on a narrow board, the one open.
   let frontPanel = null;
   // The three document panels, which their block further down makes.
   let viewers = {};
@@ -14927,14 +14934,14 @@
     const board = boardEl?.getBoundingClientRect().width ?? 0;
     if (!board) return false;
     const open = panels().filter(p => (p.open || p.name === adding) && (!keeps || keeps(p)));
-    if (matchMedia('(max-width: 41.98rem)').matches) return open.length > 1;
+    if (isNarrow()) return open.length > 1;
     if (open.filter(p => !p.rail).length > PANELS_MAX) return true;
     const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
     return open.reduce((sum, p) => sum + p.width(adding, !!keeps), 0) + open.length * gap + weekMin() > board;
   }
-  /* Beside the editor one panel stays, over the week, from md up: `adding`,
+  /* Beside the editor one panel stays, over the week, on a board with room for the editor: `adding`,
      or for the editor itself the newest open. The rail is not counted. */
-  const besideEditor = adding => !matchMedia('(max-width: 41.98rem)').matches
+  const besideEditor = adding => !isNarrow()
     && (adding === 'editor' || panels().find(p => p.editor)?.open)
     && panels().filter(p => (p.open || p.name === adding) && !p.editor && !p.rail).length <= 1;
   /* Whether `adding` can open with nothing else closing for it. The rail's
@@ -14954,7 +14961,7 @@
      closed for room: where it is what stands in the way, the new panel does
      not open and the board says why. Where it would not fit even with every
      panel that could close for it closed, none closes, and the board says the
-     window is too narrow. The editor itself always opens. Below md one panel
+     window is too narrow. The editor itself always opens. On a narrow board one panel
      is open at a time, so opening one closes the one open. It answers
      whether the new panel may open. */
   async function makeRoom(name, from = null) {
@@ -15065,7 +15072,7 @@
     const names = open.map(p => p.name);
     openOrder = openOrder.filter(name => names.includes(name))
       .concat(names.filter(name => !openOrder.includes(name)));
-    const overlay = matchMedia('(max-width: 41.98rem)').matches;
+    const overlay = isNarrow();
 
     /* The panel the lists were put away for has shut: each comes back where
        it fits, oldest first, and its reopening lays the board out again. */
@@ -15123,9 +15130,9 @@
       if (p?.el) p.el.style.order = String(i - 100);
     });
 
-    /* Below md nothing is laid out beside the week at all: Carbon's own fixed
-       panel stands there, and the one open is in front of the board. From md
-       up, where the editor and one other panel are open and the two do not fit
+    /* On a narrow board nothing is laid out beside the week at all: Carbon's
+       own fixed panel stands there, and the one open is in front of the
+       board. On any other, where the editor and one other panel are open and the two do not fit
        beside the week, that panel comes in front of the week alone and the
        editor stays beside it, in use. */
     const others = open.filter(p => !p.editor && !p.rail);
@@ -15157,17 +15164,17 @@
     frameEl.style.setProperty('--scheduler-room', `${Math.max(0, Math.round(room))}px`);
     fitToolbar();
 
-    /* Compact is the board's own answer, not a panel's: a board that cannot
-       show three readable days at the strip's width shows two, which
-       app.js fits to the pane. It
-       asks the board rather than the room, because a panel over the week
-       never makes the week itself a different week. */
-    const compact = board < weekMin();
-    if (compact !== (pageEl.getAttribute('data-board') === 'compact')) {
-      if (compact) pageEl.setAttribute('data-board', 'compact');
+    /* WHICH BOARD IT IS, `data-board` on the page: compact on a phone, whose
+       week week-views.js draws; narrow where three of the strip's days do not
+       fit, whose days app.js fits to it; and neither anywhere else. It asks
+       the board rather than the room, because a panel over the week never
+       makes the week itself a different week. */
+    const compact = phoneBoard.matches;
+    const kind = compact ? 'compact' : overlay ? 'narrow' : null;
+    if (kind !== pageEl.getAttribute('data-board')) {
+      if (kind) pageEl.setAttribute('data-board', kind);
       else pageEl.removeAttribute('data-board');
-      // Its rows are drawn again, three lines a trip on a compact board, and its
-      // days fitted again, two to the pane there.
+      // Its rows are drawn again, three lines a trip on a compact board, and its days fitted again.
       applyView();
     }
     // The menus the view menu holds stand outside the page, so they read it from the root.
@@ -15240,7 +15247,7 @@
   const SLIDE_EASE = 'cubic-bezier(.2, 0, .38, .9)';
   const leftColumn = el => el.parentElement === boardEl && el !== frameEl && !el.classList.contains('scheduler-trip');
   const slides = () => pageEl.dataset.motion !== 'off' && !pageEl.hasAttribute('data-takeover')
-    && matchMedia('(min-width: 42rem) and (prefers-reduced-motion: no-preference)').matches;
+    && !isNarrow() && matchMedia('(prefers-reduced-motion: no-preference)').matches;
   // Where the frame's contents stand on screen, read off the first of them drawn.
   const contentsLeft = () => ([...frameEl.children].find(c => c.getClientRects().length) ?? frameEl).getBoundingClientRect().left;
   let changedLeft = new Set();
@@ -21095,6 +21102,8 @@
     const swatch = kind => { const s = el('span', 'scheduler-legend__swatch'); s.dataset.swatch = kind; return s; };
     const term = words => el('span', 'scheduler-legend__term', words);
     const icon = (href, tone = null) => { const s = svgUse(href, '16', '0 0 32 32'); if (tone) s.dataset.tone = tone; return s; };
+    // An alert's icon drawn in its colour, as a bus's tile off a trip has it.
+    const line = (href, tone) => { const s = icon(href); s.dataset.line = tone; return s; };
     const seat = (key, tone = null) => RoadBar.stateEl(key, tone);
     const RL = Live.READY_MS / 60e3;
     box.replaceChildren(
@@ -21120,9 +21129,10 @@
       group('Each bus', [
         row(term('Yard'), 'Under the number, where the bus is: Yard within a quarter mile of it, else its town.'),
         row(term('Off 12h'), `How long the engine has been off, or idling, amber past ${BusHead.IDLE_MS / 60e3} minutes; moving, its speed, amber over ${BusHead.SPEEDING} mph.`),
-        row(icon('#i-gas-station'), `The fuel in quarters: orange at ${BusHead.FUEL.low}% and red at ${BusHead.FUEL.critical}%.`),
+        row(line('#r-gas-station--tint', 'low'), `The fuel: the pump turns orange at ${BusHead.FUEL.low}% and red at ${BusHead.FUEL.critical}%.`),
+        row(line('#r-engine--tint', 'warning'), 'Something is wrong with the bus itself, in its tip. Red is an engine stop lamp, an unsafe inspection, a critical DEF or out of service.'),
+        row(line('#r-document--tint', 'warning'), 'A paper expires within 45 days, red once one has expired. On a green bus each of these is filled with its colour.'),
         row(swatch('out'), 'Green while the bus is out on a trip, as its bar is.'),
-        row(icon('#r-coach--side--filled--dot', 'warning'), 'A dot on the bus: something wants a look, in its tip. Red is an engine stop lamp, an unsafe inspection or a paper expired.'),
       ]),
       group('Each driver', [
         row(icon('#i-user'), 'An outline person: part-time, contract or seasonal.'),

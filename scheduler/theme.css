@@ -180,6 +180,10 @@
 [data-theme="apple-light"] .scheduler-row-head {
   --scheduler-fuel-low: var(--rux-orange-60);
 }
+/* White's and g10's red 60 sinks into the black outline of a red sign on a
+   green card, 3.6 to 1, so its fill there is Carbon's red 50, 5.4. */
+[data-theme="white"] .scheduler-row-head,
+[data-theme="g10"] .scheduler-row-head { --scheduler-fill-critical: var(--rux-red-50); }
 /* pixel-dark's tile greys are lighter than Ant's, under whose orange 6 its
    status orange falls to 4.2 to 1, so a low tank there takes Carbon's dark
    status orange, orange 40, which holds 4.5 on every layer. */

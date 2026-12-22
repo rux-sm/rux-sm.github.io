@@ -133,25 +133,25 @@
   .scheduler-viewer > .rux--side-panel { flex: none; inline-size: var(--scheduler-viewer-w); }
 }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
-  .scheduler-page:not([data-takeover], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel {
     transition: opacity 150ms cubic-bezier(0, 0, .38, .9), transform 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
   }
-  .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-trip > .rux--side-panel[hidden] {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip > .rux--side-panel[hidden] {
     opacity: 0;
     transform: translateX(var(--panel-transform, 320px));
     transition-timing-function: cubic-bezier(.2, 0, 1, .9);
   }
-  .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-viewer[hidden] > .rux--side-panel {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer[hidden] > .rux--side-panel {
     opacity: 0;
     transform: translateX(calc(-1 * var(--panel-transform, 320px)));
     transition-timing-function: cubic-bezier(.2, 0, 1, .9);
   }
   @starting-style {
-    .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-trip > .rux--side-panel {
+    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip > .rux--side-panel {
       opacity: 0;
       transform: translateX(var(--panel-transform, 320px));
     }
-    .scheduler-page:not([data-takeover], [data-motion="off"]) .scheduler-viewer > .rux--side-panel {
+    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer > .rux--side-panel {
       opacity: 0;
       transform: translateX(calc(-1 * var(--panel-transform, 320px)));
     }
@@ -175,12 +175,12 @@
   }
 }
 @media (min-width: 42rem) and (prefers-reduced-motion: reduce) {
-  .scheduler-page:not([data-takeover], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel {
     transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
   }
-  .scheduler-page:not([data-takeover], [data-motion="off"]) :is(.scheduler-trip > .rux--side-panel[hidden], .scheduler-viewer[hidden] > .rux--side-panel) { opacity: 0; }
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip > .rux--side-panel[hidden], .scheduler-viewer[hidden] > .rux--side-panel) { opacity: 0; }
   @starting-style {
-    .scheduler-page:not([data-takeover], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel { opacity: 0; }
+    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel { opacity: 0; }
   }
 }
 

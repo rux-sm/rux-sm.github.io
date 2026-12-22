@@ -810,7 +810,7 @@ const busHead = (live, bus = { id: 'b1', capacity: 52 }) => {
 /* A head with its drawing, on a phone's compact board, where the drawing
    wears the alert's dot, or with `mac` on the Mac's, where each kind of
    the bus's own alerts has its sign: the drawing, then each sign's
-   drawing and its dot's tone. */
+   drawing and its tone. */
 const dotHead = (live, { mac = false, bus = { id: 'b1', capacity: 52 } } = {}) => {
   const page = document.createElement('div');
   if (!mac) page.setAttribute('data-board', 'compact');
@@ -852,15 +852,15 @@ expect('a vehicle off a trip tells its state only while its engine runs, the sta
 expect('on a phone\'s column speeding or idling too long raises the drawing\'s yellow dot, as any warning does; a bus within its limits wears none',
   [dotHead({ engine: 'on', mph: 79 }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }), dotHead({ engine: 'on', mph: 64 })],
   [['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled', null]]);
-expect('on the Mac\'s tile the drawing stays plain and each kind of the bus\'s own alerts has its sign, the document for its papers and the engine for the bus itself, each with its kind\'s worst dot; a speed or a long idle is the driver\'s and draws none',
+expect('on the Mac\'s tile the drawing stays plain and each kind of the bus\'s own alerts has its sign, the document for its papers and the engine for the bus itself, each in its kind\'s worst tone; a speed or a long idle is the driver\'s and draws none',
   [dotHead({ engine: 'off', mph: 0 }, { mac: true }), dotHead({ engine: 'off', mph: 0, fault: 'check' }, { mac: true }),
     dotHead({ engine: 'off', mph: 0, fault: 'check' }, { mac: true, bus: { id: 'b1', capacity: 52, insurance_exp: dayIn(-2) } }),
     dotHead({ engine: 'off', mph: 0 }, { mac: true, bus: { id: 'b1', capacity: 52, registration_exp: dayIn(12) } }),
     dotHead({ engine: 'on', mph: 79 }, { mac: true }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }, { mac: true }),
     dotHead({ engine: 'off', mph: 0, fault: 'check', def: 4 }, { mac: true }), dotHead({ engine: 'off', mph: 0, inspections: [{ status: 'unsafe', kind: 'pre', at: ago(60) }] }, { mac: true })],
-  [['#r-coach--side--filled'], ['#r-coach--side--filled', ['#r-engine--dot', 'warning']], ['#r-coach--side--filled', ['#r-document--dot', 'error'], ['#r-engine--dot', 'warning']],
-    ['#r-coach--side--filled', ['#r-document--dot', 'warning']], ['#r-coach--side--filled'], ['#r-coach--side--filled'],
-    ['#r-coach--side--filled', ['#r-engine--dot', 'error']], ['#r-coach--side--filled', ['#r-engine--dot', 'error']]]);
+  [['#r-coach--side--filled'], ['#r-coach--side--filled', ['#r-engine--tint', 'warning']], ['#r-coach--side--filled', ['#r-document--tint', 'error'], ['#r-engine--tint', 'warning']],
+    ['#r-coach--side--filled', ['#r-document--tint', 'warning']], ['#r-coach--side--filled'], ['#r-coach--side--filled'],
+    ['#r-coach--side--filled', ['#r-engine--tint', 'error']], ['#r-coach--side--filled', ['#r-engine--tint', 'error']]]);
 {
   const head = busHead({ engine: 'off', mph: 0 });
   BusHead.draw(head, { id: 'b1', capacity: 52 }, { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), engine: 'off', mph: 0 }, { late: { words: 'Not out 12 minutes past its yard-out' } });
@@ -901,11 +901,11 @@ expect('the tile names a sleeper and a wheelchair lift on its second line, each 
   const due = [{ title: 'Oil change', status: 'overdue', words: 'Overdue by 2,533 mi' }, { title: 'Brakes', status: 'upcoming', words: 'Due in 900 mi' }];
   const head = busHead({ engine: 'off', mph: 0, due });
   const mark = head.querySelector('.scheduler-row-head__overdue');
-  expect('maintenance Samsara counts overdue is an amber mark on the vehicle, a warning of the tip, the engine sign\'s yellow dot on the Mac\'s tile and no dot on a phone\'s column; upcoming is none of them',
+  expect('maintenance Samsara counts overdue is an amber mark on the vehicle, a warning of the tip, the engine sign\'s yellow on the Mac\'s tile and no dot on a phone\'s column; upcoming is none of them',
     [mark?.dataset.tone, mark?.getAttribute('aria-label'), BusHead.tipOf({}, { engine: 'off', mph: 0, due }).includes('Oil change: overdue by 2,533 mi'),
       dotHead({ engine: 'off', mph: 0, due }, { mac: true }), dotHead({ engine: 'off', mph: 0, due }),
       BusHead.overdueOf({ due: [due[1]] }), has(busHead({ engine: 'off', mph: 0, due: [due[1]] }), '.scheduler-row-head__overdue')],
-    ['warning', 'Oil change: overdue by 2,533 mi', true, ['#r-coach--side--filled', ['#r-engine--dot', 'warning']], ['#r-coach--side--filled', null], null, false]);
+    ['warning', 'Oil change: overdue by 2,533 mi', true, ['#r-coach--side--filled', ['#r-engine--tint', 'warning']], ['#r-coach--side--filled', null], null, false]);
 }
 expect('moving: the speed over mph in a filled green display, the fuel\'s percent and meter, alone while DEF is normal, no line under them, no marks',
   (() => { const h = busHead({ engine: 'on', mph: 64, fuel: 72, def: 60, place: '625 Gregsons Bend, San Marcos, TX, 78666' }); return [dial(h), levels(h), text(h, '.scheduler-row-head__fuel-pct'), line(h), marks(h)]; })(),

@@ -128,7 +128,7 @@ export const ICONS = {
   'diamond-fill': { material: 'diamond-fill', rux: null },  // Material draws the diamond; `square` is low-severity's.
   'document--tasks': { material: 'assignment', rux: null },
   'document': { material: 'description', rux: null },
-  'document--dot': { material: null, rux: 'document--dot' },  // A vehicle's papers with something wrong: Carbon's document, its corner cut round the alert's dot.
+  'document--tint': { material: null, rux: 'document--tint' },  // A vehicle's papers with something wrong: Carbon's document, its page filled in the alert's colour.
   'download': { material: 'download', rux: null },
   'driver-analysis': { material: 'search_hands_free', rux: null },  // Both draw a steering wheel: a driver at the wheel.
   'draggable': { material: 'drag_indicator', rux: null },
@@ -136,7 +136,7 @@ export const ICONS = {
   'education': { material: 'school', rux: null },
   'email': { material: 'mail', rux: null },
   'engine': { material: null, rux: 'engine' },  // An engine from the side, as a dashboard's engine lamp draws it; Carbon draws none.
-  'engine--dot': { material: null, rux: 'engine--dot' },  // A vehicle with a mechanical fault: the engine, its corner cut round the alert's dot.
+  'engine--tint': { material: null, rux: 'engine--tint' },  // A vehicle with a mechanical fault: the engine, its block filled in the alert's colour.
   'erase': { material: 'ink_eraser', rux: null },
   'error--filled': { material: 'error-fill', rux: null },
   'error--outline': { material: 'block', rux: null },  // A ring with a bar across it, in both families: barred.
@@ -150,6 +150,7 @@ export const ICONS = {
   'fuel-card': { material: null, rux: 'fuel-card' },  // A card that buys fuel; a payment card is purchase's or credit-card's.
   'credit-card': { material: null, rux: 'credit-card' },  // A payment card drawn as one; Carbon's purchase is its own take on it.
   'gas-station': { material: 'local_gas_station', rux: null },  // A bus's fuel in the bus column, at 16px.
+  'gas-station--tint': { material: null, rux: 'gas-station--tint' },  // A bus's fuel on its tile: Carbon's gas station, its pump filled in the alert's colour while the tank is low.
   'gas-station--filled': { material: 'local_gas_station-fill', rux: null },  // A bus's tank on its live card.
   'grid': { material: 'grid_view', rux: null },
   'health-cross': { material: 'medical_services', rux: null },  // The cross on a medical bag, so it is not read as `add`.

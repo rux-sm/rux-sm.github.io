@@ -22,7 +22,8 @@ out of it.
 
 - **The phone layout is chosen below Carbon's `md` breakpoint, 42rem,** and
   on a touch screen under 31rem tall, so a phone held sideways keeps it
-  rather than getting a board 375px tall.
+  rather than getting a board 375px tall. Held sideways it has the ☰ and
+  no bar of places, whose 56px is too much of a screen that short.
 - **A small tablet, 768px, gets the Mac's board with as many readable days
   as fit, three at 768,** because a tablet is wide enough to read the board.
 - **Five places in a bar at the foot: Today, Trips, Map, Drivers and More,**
@@ -191,7 +192,6 @@ None open.
 - [ ] Today at phone width, with On the road and the counts, and its place
       first in the bar, once `docs/plans/scheduler-today.md` has its page
       built; no task before this one waits on it.
-- [ ] A small tablet: the Mac's board, three days at 768.
 - [ ] The trip's screen opened from the trip itself rather than from its bar
       on the strip, so a phone draws no strip under Trips, with Back going to
       the page it was opened from; then take out the

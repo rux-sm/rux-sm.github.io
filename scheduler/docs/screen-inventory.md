@@ -364,7 +364,7 @@ the drive, shift and cycle clocks, as "2h" or "45m", amber under two
 hours. Every word is the one helper grey, a step under the names, the
 card saying the job and the words what the driver is doing, so a coloured
 word means look here: the time when low, and a mark's sign and words. On the
-green card those take its ink, a low time in semibold, and the sign is filled with its colour.
+green card those take its ink, and the sign is filled with its colour.
 Where they have a mark, its few words stand for the duty:
 "Medical 25d", "Licence today", "Tell of change", "Not sent", "Logged out",
 and the red ones, which show no time since they cannot drive, "Medical

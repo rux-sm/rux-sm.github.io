@@ -14,9 +14,8 @@ days: it has its own places, Today, Trips, Map, Drivers and More, in a bar at
 the foot, and a trip, a bus, a driver and a customer each open as a screen
 of their own that is read first and changed by its parts.
 
-This plan replaces `docs/plans/scheduler-phone-board.md`. The Mac's board,
-panels and editor do not change, and the driver's own pages in `share/` are
-out of it.
+The Mac's board, panels and editor do not change, and the driver's own pages
+in `share/` are out of it.
 
 ## Decisions
 
@@ -192,6 +191,5 @@ None open.
 - [ ] Today at phone width, with On the road and the counts, and its place
       first in the bar, once `docs/plans/scheduler-today.md` has its page
       built; no task before this one waits on it.
-- [ ] Delete `docs/plans/scheduler-phone-board.md`, which this plan replaces.
 - [ ] `scheduler/docs/feature-map.md`, `screen-inventory.md` and
       `board-layout.md` with each task, and `scheduler/README.md`.

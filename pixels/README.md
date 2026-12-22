@@ -106,7 +106,7 @@ selection. Create is wider on desktop. `manage.html` redirects to Game.
 | `app.js` | the rules and the board every page shares: the numbers, the line solver, the puzzle of the day, drawing, dragging and zooming, what a mistake costs, tones and the phone's tick |
 | `data.js`, `offline.js` | who is playing, the door a guest meets, and where puzzles and results are kept, a copy of them and of every file too, for offline play |
 | `puzzles.js`, `category.js`, `play.js`, `make.js`, `picture.js`, `create.js`, `game.js`, `players.js`, `me.js`, `friends.js` | each page's own behaviour; `game.js` is Create's Game view, and `picture.js` the Pixelator's From a picture |
-| `app.css` | the board, the picture, the tiles and Create, under `pixels-`. The bar of places, the keys, a rift's tile, the start cover and the finish panel are `game-`, from `design/css/rux-game.css` |
+| `app.css` | the board, the picture, the tiles and Create, under `pixels-`. The keys, a rift's tile, the start cover and the finish panel are `game-`, from `design/css/rux-game.css`, and the bar of places is `frame-places`, from `design/css/rux-frame.css` |
 | `theme.css` | the 126 inks a colour picture is painted from, which `tools/build-inks.mjs` writes from `tools/lib/inks.mjs` |
 | `manifest.json` | the name, the window and the icons a browser installs Pixels with; `app.js` gives it to every browser but an iPhone's. `tools/build-app-icons.mjs` writes the four PNG icons in `brand/` from `brand/favicon.svg` |
 

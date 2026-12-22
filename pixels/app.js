@@ -300,7 +300,7 @@
     'redo': ['............', '............', '........1...', '........11..', '...11111111.', '..111111111.', '.11.....11..', '.11.....1...', '.11.........', '..1111......', '............', '............'].join(''),
   };
   const ICON_OF = { 'm-arrow_back': 'back', 'm-pause_circle-fill': 'pause', 'm-restart_alt': 'restart', 'm-undo': 'undo', 'm-redo': 'redo', 'm-volume_up': 'sound-on', 'm-volume_off': 'sound-off', 'm-grid_view': 'puzzles', 'm-groups': 'friends', 'm-edit': 'pixelator', 'm-account_circle': 'me', 'm-settings': 'manage', 'm-list': 'players' };
-  document.querySelectorAll(':is(.game-key, .game-place, .pixels-bar-key) > svg').forEach(svg => {
+  document.querySelectorAll(':is(.game-key, .frame-place, .pixels-bar-key) > svg').forEach(svg => {
     const name = ICON_OF[svg.querySelector('use')?.getAttribute('href')?.slice(1)];
     const art = ICONS[name] || ROUGH[name];
     if (art) svg.replaceWith(drawn(art, `pixels-icon ${svg.getAttribute('class') || ''}`.trim()));
@@ -1209,7 +1209,7 @@
      which open from Me, are Me's. */
   const here = location.pathname.split('/').pop() || 'index.html';
   const place = { 'category.html': 'index.html', 'play.html': 'index.html', 'friends.html': 'me.html', 'players.html': 'me.html' }[here] || here;
-  document.querySelectorAll('.game-place, .game-header .rux--header__menu-item').forEach(a => {
+  document.querySelectorAll('.frame-place, .game-header .rux--header__menu-item').forEach(a => {
     const to = a.getAttribute('href') === './' ? 'index.html' : a.getAttribute('href');
     if (to !== place) return;
     a.setAttribute('aria-current', 'page');

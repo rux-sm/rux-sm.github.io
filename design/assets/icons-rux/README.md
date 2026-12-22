@@ -31,12 +31,16 @@ whole units and centred, every letter 16 high from 8 to 24.
 
 `chat--plain` is Carbon's `chat` bubble with no lines inside.
 
+`engine` is the engine a dashboard's lamp draws, from the side: a block with
+its corners cut, walls 2 thick, a cap on its stem above and a stub at each
+end, every edge on an even unit.
+
 **A `--dot` drawing is its icon with something wrong:** the icon's top right
 corner cut away by a circle 12 across centred at 26,6, and a dot 8 across in
 that corner, drawn in another colour so it takes the inner ink, which a page
 sets to the alert's colour: red for a problem, yellow for a warning.
-`chat--dot`, `coach--side--filled--dot` and every vehicle type's are cut from
-their icons. `shuttle--filled` is drawn in Figma, Carbon's shuttle solid below
+`chat--dot`, `coach--side--filled--dot`, `engine--dot`, every vehicle type's
+and `document--dot`, from Carbon's `document`, are cut from their icons. `shuttle--filled` is drawn in Figma, Carbon's shuttle solid below
 its windows to match the coach, at the coach's height, 6 to 28; `user--filled--dot` and `user--dot` are drawn in Figma, the person
 moved left so the dot clears the head with no cut.
 

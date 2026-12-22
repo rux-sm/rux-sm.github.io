@@ -808,7 +808,9 @@ const busHead = (live, bus = { id: 'b1', capacity: 52 }) => {
   return head;
 };
 /* A head with its drawing, on a phone's compact board, where the drawing
-   wears the alert's dot, or with `mac` on the Mac's, where it spells it. */
+   wears the alert's dot, or with `mac` on the Mac's, where each kind of
+   the bus's own alerts has its sign: the drawing, then each sign's
+   drawing and its dot's tone. */
 const dotHead = (live, { mac = false, bus = { id: 'b1', capacity: 52 } } = {}) => {
   const page = document.createElement('div');
   if (!mac) page.setAttribute('data-board', 'compact');
@@ -824,7 +826,7 @@ const dotHead = (live, { mac = false, bus = { id: 'b1', capacity: 52 } } = {}) =
   head.appendChild(top);
   BusHead.draw(head, bus, live && { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), ...live });
   const svg = head.querySelector('.scheduler-row-head__num > svg');
-  if (mac) { const a = head.querySelector('.scheduler-row-head__alert'); return [svg.querySelector('use').getAttribute('href'), a ? text(a, '.scheduler-row-head__alert-words') : null, a ? text(a, '.scheduler-row-head__alert-more') || null : null]; }
+  if (mac) return [svg.querySelector('use').getAttribute('href'), ...head.querySelectorAll('.scheduler-row-head__top > .scheduler-row-head__signs > svg').map(s => [s.querySelector('use').getAttribute('href'), s.dataset.tone])];
   return [svg.querySelector('use').getAttribute('href'), svg.dataset.tone ?? null];
 };
 expect('on a phone\'s column a bus with a mark wears its drawing\'s dot twin, yellow for an amber mark and red for a red one, and its plain drawing with none',
@@ -850,18 +852,23 @@ expect('a vehicle off a trip tells its state only while its engine runs, the sta
 expect('on a phone\'s column speeding or idling too long raises the drawing\'s yellow dot, as any warning does; a bus within its limits wears none',
   [dotHead({ engine: 'on', mph: 79 }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }), dotHead({ engine: 'on', mph: 64 })],
   [['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled', null]]);
-expect('on the Mac\'s tile the drawing stays plain and the worst mark\'s few words stand on the alert line, the rest a count after them; no mark, no line',
+expect('on the Mac\'s tile the drawing stays plain and each kind of the bus\'s own alerts has its sign, the document for its papers and the engine for the bus itself, each with its kind\'s worst dot; a speed or a long idle is the driver\'s and draws none',
   [dotHead({ engine: 'off', mph: 0 }, { mac: true }), dotHead({ engine: 'off', mph: 0, fault: 'check' }, { mac: true }),
     dotHead({ engine: 'off', mph: 0, fault: 'check' }, { mac: true, bus: { id: 'b1', capacity: 52, insurance_exp: dayIn(-2) } }),
     dotHead({ engine: 'off', mph: 0 }, { mac: true, bus: { id: 'b1', capacity: 52, registration_exp: dayIn(12) } }),
     dotHead({ engine: 'on', mph: 79 }, { mac: true }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }, { mac: true }),
-    dotHead({ engine: 'off', mph: 0, fault: 'stop', def: 4 }, { mac: true }), dotHead({ engine: 'off', mph: 0, inspections: [{ status: 'unsafe', kind: 'pre', at: ago(60) }] }, { mac: true })],
-  [['#r-coach--side--filled', null, null], ['#r-coach--side--filled', 'Check engine', null], ['#r-coach--side--filled', 'No insurance', '+1'],
-    ['#r-coach--side--filled', 'Reg. 12d', null], ['#r-coach--side--filled', 'Speeding', null], ['#r-coach--side--filled', 'Idle too long', null],
-    ['#r-coach--side--filled', 'Stop engine', '+1'], ['#r-coach--side--filled', 'Unsafe', null]]);
-/* The Mac's tile's place and alert lines: each line's icon and words, the
-   place's whether it is the yard and the alert's its tone. */
-const tileLines = (live, yard = null) => {
+    dotHead({ engine: 'off', mph: 0, fault: 'check', def: 4 }, { mac: true }), dotHead({ engine: 'off', mph: 0, inspections: [{ status: 'unsafe', kind: 'pre', at: ago(60) }] }, { mac: true })],
+  [['#r-coach--side--filled'], ['#r-coach--side--filled', ['#r-engine--dot', 'warning']], ['#r-coach--side--filled', ['#r-document--dot', 'error'], ['#r-engine--dot', 'warning']],
+    ['#r-coach--side--filled', ['#r-document--dot', 'warning']], ['#r-coach--side--filled'], ['#r-coach--side--filled'],
+    ['#r-coach--side--filled', ['#r-engine--dot', 'error']], ['#r-coach--side--filled', ['#r-engine--dot', 'error']]]);
+{
+  const head = busHead({ engine: 'off', mph: 0 });
+  BusHead.draw(head, { id: 'b1', capacity: 52 }, { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), engine: 'off', mph: 0 }, { late: { words: 'Not out 12 minutes past its yard-out' } });
+  expect('a bar not out past its yard-out is the trip\'s to say: a mark in the kit and a line of the tip, and no sign on the tile',
+    [has(head, '.scheduler-row-head__late'), has(head, '.scheduler-row-head__signs')], [true, false]);
+}
+/* The Mac's tile's place line: its icon, its words and whether it is the yard. */
+const tilePlace = (live, yard = null) => {
   const head = document.createElement('div');
   head.className = 'scheduler-row-head';
   const top = document.createElement('div');
@@ -869,18 +876,15 @@ const tileLines = (live, yard = null) => {
   head.appendChild(top);
   BusHead.draw(head, { id: 'b1', capacity: 52 }, { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), engine: 'off', mph: 0, ...live }, { yard });
   const icon = n => n.querySelector('use').getAttribute('href');
-  const place = head.querySelector('.scheduler-row-head__place'), alert = head.querySelector('.scheduler-row-head__alert');
-  return [place ? [icon(place), text(place, '.scheduler-row-head__place-name'), place.hasAttribute('data-yard')] : null,
-    alert ? [icon(alert), alert.dataset.tone, text(alert, '.scheduler-row-head__alert-words')] : null];
+  const place = head.querySelector('.scheduler-row-head__place');
+  return place ? [icon(place), text(place, '.scheduler-row-head__place-name'), place.hasAttribute('data-yard')] : null;
 };
-expect('the tile\'s place follows its pin, Yard in the yard and its town away, and its alert follows its tone\'s icon, yellow\'s or red\'s; no point, no place',
-  [tileLines({ lat: 26.2, lng: -98.2, place: 'McAllen, TX, 78501' }, [26.2, -98.2]), tileLines({ lat: 27.5, lng: -99.5, place: '100 Main St, Laredo, TX, 78040', fault: 'check' }, [26.2, -98.2]),
-    tileLines({ lat: 26.2, lng: -98.2, fault: 'stop' }, [26.2, -98.2]), tileLines({})],
-  [[['#i-location', 'Yard', true], null], [['#i-location', 'Laredo', false], ['#i-warning--filled', 'warning', 'Check engine']],
-    [['#i-location', 'Yard', true], ['#i-error--filled', 'error', 'Stop engine']], [null, null]]);
+expect('the tile\'s place follows its pin, Yard in the yard and its town away; no point, no place',
+  [tilePlace({ lat: 26.2, lng: -98.2, place: 'McAllen, TX, 78501' }, [26.2, -98.2]), tilePlace({ lat: 27.5, lng: -99.5, place: '100 Main St, Laredo, TX, 78040', fault: 'check' }, [26.2, -98.2]), tilePlace({})],
+  [['#i-location', 'Yard', true], ['#i-location', 'Laredo', false], null]);
 const kitAt = bus => { const k = busHead({ engine: 'off', mph: 0, fuel: 50 }, { id: 'b1', capacity: 52, ...bus }).querySelector('.scheduler-row-head__equipment');
   return k ? [k.getAttribute('aria-label'), k.querySelectorAll('use').map(u => u.getAttribute('href'))] : null; };
-expect('the tile names a sleeper and a wheelchair lift at its foot, each its drawing, and nothing else the bus holds',
+expect('the tile names a sleeper and a wheelchair lift on its second line, each its drawing, and nothing else the bus holds',
   [kitAt({ sleeper: true, ada_lift: true, equipment: { wifi: true } }), kitAt({ ada_lift: true }), kitAt({ equipment: { wifi: true } })],
   [['Sleeper, Wheelchair lift', ['#r-seat--sleeper', '#i-accessibility']], ['Wheelchair lift', ['#i-accessibility']], null]);
 {

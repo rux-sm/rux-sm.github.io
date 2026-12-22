@@ -17,8 +17,10 @@ billing rules every page shares.
 
 ## Pages
 
-The ☰ side nav is the same on every page (`ui-shell.js`). A record opens
-at `?id=`, a blank one at `?new`.
+The ☰ side nav is the same on every page (`ui-shell.js`). On a phone the
+☰ is gone: a bar at the foot of every page holds Trips, Map, Drivers and
+More (`place-bar.js`), and the header's Account button is on More alone. A
+record opens at `?id=`, a blank one at `?new`.
 
 | Nav label | Page | Its parts | Files |
 | :--- | :--- | :--- | :--- |
@@ -32,13 +34,14 @@ at `?id=`, a blank one at `?new`.
 | Contacts | `contacts.html` | Show All or Phone to fix; on a phone each row's Call and Text; tabs Details, Trips; on a phone a saved contact opens read first, Call and Text by its number, Edit at its foot | `contacts.js`; Call and Text, read first `pair.js` |
 | Customers | `customers.html` | list columns Name, Part of, Bill address, QuickBooks name (green, yellow not in QuickBooks' customer list, red none), Show, Export; on a phone a row opens the customer's screen; tabs Details (Usual pickup, None, they book for others, Bill address, Merge customer), Contacts, Trips, Documents | `customers.js`, `customer-names.js`; the customer list from `quickbooks.js`; the screen `screens.js` |
 | Locations | `locations.html` | one record panel; on a phone a saved location opens read first, its address opening the phone's maps, Edit at its foot | `locations.js`, `places.js`; read first `pair.js` |
-| Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor; on a phone Back over the title, to the page that opened it | `quote.js`; Back `back.js` |
+| Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor; on a phone Back over the title, to the page that opened it, or to More | `quote.js`; Back `back.js` |
 | Maintenance schedule | `maintenance.html` | Create public link, Public link actions | `../share/maintenance.js` |
-| Forms | `print.html?form=…&trip=` | every printed form; `?trip=` alone lists a trip's forms; on a phone Back over the title, to the page that opened it | `print.js`; Back `back.js` |
+| Forms | `print.html?form=…&trip=` | every printed form; `?trip=` alone lists a trip's forms; on a phone Back over the title, to the page that opened it, or to More | `print.js`; Back `back.js` |
 | Documents | `documents.html` | Kinds, Upload, Show old, Read under one picked certificate, medical card or licence copy, for someone with a Claude key; `?trip=&kind=` is the driver-forms view | `documents.js`, `document-status.js` |
 | QuickBooks | `quickbooks.html` | report drop zone, customer list drop zone, Invoices to import, QuickBooks names | `quickbooks.js`, `quickbooks-match.js` |
 | History | `history.html`, `?trip=`, `?record=` | What, person and when filters, Show older | `history.js` |
 | Settings | `settings.html`, `#fleet` for the Fleet tab | tabs Rates, Calendar, Trips, Fleet (Called, Vehicle types with each type's drawing or initial inside its name field and a Vehicles count, only Name and Shown on a phone, Add type), Office (QuickBooks, Claude, Open pages) | `quote.js`, `fleet-settings.js`, `vehicles.js`, `claude-connection.js`, `quickbooks-connection.js` |
+| More, in a phone's foot bar | `more.html` | every page the foot bar does not hold, under People, Buses and trips, Office and Best on a computer; Trips' list is All trips there; Account in its header | `place-bar.js` |
 | — | `components.html` | bar and tip samples, by address only | `components.js` |
 
 Every record panel's head is the trip editor's: the name, the status, the
@@ -55,10 +58,10 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Team chat | header; Ask Rux in its head | Ask Rux needs a Claude key | `team-chat.js` |
 | Face pile | header, wide screens only | someone else on the page | `people.js`, `app.css` |
 | The week (calendar), Month | toolbar's first two buttons; Month also turns a month a swipe, or M or Y held with ←/→, its tooltip saying so | — | `data.js`, `app.css` |
-| Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); on a phone the arrows stand beside Buses and Trips, a finger scrolls Buses across the days, and a swipe across Trips steps it a week | Today is wide screens only | `data.js` |
-| Buses, Trips | on a phone, the switcher under the toolbar, in place of the board, Buses first. Buses: a row a bus, its number opening the vehicle's screen, a bar a trip, where it goes over who drives it, an empty day starting New trip on that bus and day, Free under each day, No bus yet's counts opening Trips at that day. Trips: the week's seven days, a tap bringing a day to the top, then each day's head with its trips and free buses and a row a trip, which opens the trip's screen | a phone | `week-views.js`, `data.js` |
-| To do list | toolbar; pane on the left | — | `to-do-list.js`, `to-do-rows.js` |
-| Trip prep | toolbar, the clipboard; day menu, every leg leaving that day | — | `departures-panel.js`, `departures.js` |
+| Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); a phone has no arrows: a finger scrolls By bus across the days, and a swipe across By day steps it a week | Today is wide screens and phones | `data.js` |
+| By bus, By day | on a phone, two toggle icon buttons at the toolbar's end, a bus and a list, the one shown pressed; the week stands in place of the board, By bus first. By bus: a row a bus, its number opening the vehicle's screen, a bar a trip, where it goes over who drives it, an empty day starting New trip on that bus and day, No bus yet's counts opening By day at that day. By day: the week's seven days, a tap bringing a day to the top, then each day's head with its trips and free buses and a row a trip, which opens the trip's screen | a phone | `week-views.js`, `data.js` |
+| To do list | toolbar; pane on the left | not on a phone | `to-do-list.js`, `to-do-rows.js` |
+| Trip prep | toolbar, the clipboard; day menu, every leg leaving that day | not on a phone | `departures-panel.js`, `departures.js` |
 | Waiting | ⋮ → Waiting; pane on the left, shut by its × | — | `waiting-list.js`, `waiting.js` |
 | Cancelled trips | toolbar; ⋮ → Show cancelled trips on a phone; a band under No bus | — | `data.js` |
 | Forms | ⋮ → Forms; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
@@ -87,8 +90,8 @@ Call, Text, Open driver.
 | Move a trip | drag a bar to another bus row, or hold Space and ↑/↓; No bus takes it off | mouse; a stand-in page proves it, not the tools' drag | `data.js` |
 | Add a PDF | drop it on a bar or the open editor, or use Add file or the bar menu's Upload; "What is this file?", one select a file for several, then Upload or Upload and read | Upload and read needs a Claude key | `data.js` |
 | Contact list | Call or text, in the bar menu, or Contacts on a trip's alert | — | `data.js` |
-| Trip screen | press a trip on a phone, in Buses or Trips: Back, its ⋮ (Copy tracking link, Show in Week, Send to chat, History, Copy trip…, Cancel trip…); Call, Text, Itinerary, Track; Crew (the Vehicle and each driver open their own screen, Change opens the list), Now, Route, People (Customer opens its screen) and Money (each Edit opens the editor at its tab), Files, Updates; the phone's back closes it and a reload keeps it | a phone | `trip-sheet.js`, `data.js` |
-| Vehicle screen | on a phone, press a bus's number in Buses, a row on Fleet, or Crew's Vehicle on a trip's screen, `?bus=`: Back; Map, Call driver, Out of service; Now, its alerts, where it is, fuel and miles; Next 7 days, a strip with its trips under it, each opening the trip; Days out; About; Open full record | a phone; Samsara for Now | `screens.js`, `bus-head.js`, `away.js` |
+| Trip screen | press a trip on a phone, in By bus or By day: Back, its ⋮ (Copy tracking link, Show in Trips, Send to chat, History, Copy trip…, Cancel trip…); Call, Text, Itinerary, Track; Crew (the Vehicle and each driver open their own screen, Change opens the list), Now, Route, People (Customer opens its screen) and Money (each Edit opens the editor at its tab), Files, Updates; the phone's back closes it and a reload keeps it | a phone | `trip-sheet.js`, `data.js` |
+| Vehicle screen | on a phone, press a bus's number in By bus, a row on Fleet, or Crew's Vehicle on a trip's screen, `?bus=`: Back; Map, Call driver, Out of service; Now, its alerts, where it is, fuel and miles; Next 7 days, a strip with its trips under it, each opening the trip; Days out; About; Open full record | a phone; Samsara for Now | `screens.js`, `bus-head.js`, `away.js` |
 | Driver screen | on a phone, press a row on Drivers or a driver in Crew on a trip's screen, `?driver=`: Back; Call, Text; Hours left, Drive, Shift and Cycle; Next 7 days, each trip with its answer and Tell where they have not been told; Time off; Papers; Edit profile | a phone; Samsara's hours for Hours left | `screens.js`, `driver-head.js`, `leg-facts.js` |
 | Customer screen | on a phone, press a row on Customers or People's Customer on a trip's screen, `?customer=`: Back; Coming trips, each opening the trip; Contacts with Call and Text; Bill to; Open full record | a phone | `screens.js` |
 

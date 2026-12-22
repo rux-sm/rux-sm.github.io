@@ -10,18 +10,17 @@
      long, amber past SPEEDING or IDLE_MS on the phone's column. The fuel
      is one gauge of four blocks over its percent on the phone's column.
      Fuel is grey until low, orange, or critical, red.
-     On the Mac's tile the state stands at the number's line end, `62 mph`,
-     `Idle 12m`, `Off 5h` or `No signal`, and a bus speeding or idling too
-     long has a mark, as every other warning does; off a trip
-     it shows only while the engine runs, the state warns or the signal is
-     lost, so a bus at rest says nothing of an engine off. Under the number,
-     after Carbon's location pin, where the bus is: `Yard` within a quarter
-     mile of the yard, road.js's awayFrom, and otherwise its town, its state
-     only outside Texas, for a bus parked or moving alike, on a trip or off
-     it, since yard or away is what the column answers. At its foot the pump and the fuel's
-     percent, and at that line's end the bus's sleeper and wheelchair lift,
-     what the office picks a bus by. Its whole place, when it was last seen
-     and its inspection are the number's toggletip's.
+     On the Mac's tile the second line is the bus's sleeper and wheelchair
+     lift, what the office picks a bus by. On its third line, after Carbon's
+     location pin, where the bus is: `Yard` within a quarter mile of the
+     yard, road.js's awayFrom, and otherwise its town, its state only
+     outside Texas, for a bus parked or moving alike, on a trip or off it,
+     since yard or away is what the column answers. At its foot the pump
+     and the fuel's percent, and at that line's end the state, `62 mph`,
+     `Idle 12m`, `Off 5h` or `No signal`; off a trip it shows only while
+     the engine runs, the state warns or the signal is lost, so a bus at
+     rest says nothing of an engine off. Its whole place, when it was last
+     seen and its inspection are the number's toggletip's.
    - For a bus Samsara does not answer for: its inspection expiry, in the
      warning colour within WARN_DAYS, on the phone's column; the Mac's tile
      leaves it to the papers' mark and the tip. Its seats are the number's
@@ -34,14 +33,18 @@
      in the tip; an inspection in Samsara that marked the bus unsafe,
      red, until a mechanic resolves it there; and DEF while it is low,
      amber, or critical, red, since a normal DEF needs nothing of the
-     office. The Mac's tile adds the state's own mark, amber, while the
-     bus speeds or idles too long. Maintenance Samsara counts overdue is the tip's alone and the
-     Fleet page's, since it does not stop the bus going out today. The words of each are the number's toggletip's. The
-     kit holds them worst first; the Mac's tile spells the worst one's few
-     words on its third line, the alert line, after its round icon and in
-     its colour, and a phone's narrow column
-     shows the papers' mark with the out-of-service mark and the worst
-     one's tone as the drawing's dot.
+     office. The kit also marks a bar of the bus's not out past its
+     yard-out and a bus speeding or idling too long, amber. Maintenance
+     Samsara counts overdue is the tip's alone and the Fleet page's, since
+     it does not stop the bus going out today. The words of each are the
+     number's toggletip's. The kit holds them worst first. The Mac's tile
+     draws, at the number's line end, a sign for each kind of the bus's own
+     alerts, SIGNS: a document for its papers and an engine for the lamp, an
+     unsafe inspection, DEF and out of service, each with the dot of its
+     kind's worst tone; a bar not out is the trip's to say and a speed or a
+     long idle the driver's, so neither draws a sign. A phone's narrow
+     column shows the papers' mark with the out-of-service mark and the
+     worst mark's tone as the drawing's dot.
    Until samsara-now first answers, every bus is drawn at rest, Off with
    an empty fuel and a dash for its percent, so the column has its shape
    while it loads.
@@ -49,9 +52,8 @@
    `draw(head, bus, live, opts)` draws it inside a head data.js made: `bus`
    is the bus's row and `live` its bus of samsara-now's answer or null, and
    `opts.waiting` says no answer has come yet, `opts.yard` is the yard's
-   point [lat, lng] and `opts.late`, `{ words, short }`, a bar of the bus's
-   that is not out past its yard-out, in full and in the tile's few words,
-   an amber mark in the kit; what
+   point [lat, lng] and `opts.late`, `{ words }`, a bar of the bus's
+   that is not out past its yard-out, an amber mark in the kit; what
    the bus is doing now stands in every week. `tipOf(bus, live)` is
    the lines the number's toggletip adds, and `tipLines(bus, live)` the same
    lines apart, which screens.js draws a bus's screen from. data.js draws
@@ -89,8 +91,14 @@
   // An expiry this close shows as a warning, as the Fleet page warns.
   const WARN_DAYS = 45;
   const DAY = 864e5;
-  // What the Mac's tile shows at its foot of what a bus has, as leg-facts.js names it.
-  const FOOT_KIT = ['sleeper', 'adaLift'];
+  // What the Mac's tile shows on its second line of what a bus has, as leg-facts.js names it.
+  const TILE_KIT = ['sleeper', 'adaLift'];
+  /* The Mac's tile's signs, one for each kind of the bus's own alerts: its
+     drawing, Design's --dot twin, and the kit's marks it answers for. */
+  const SIGNS = [
+    ['#r-document--dot', ['scheduler-row-head__papers']],
+    ['#r-engine--dot', ['scheduler-row-head__lamp', 'scheduler-row-head__unsafe', 'scheduler-row-head__def', 'scheduler-row-head__oos']],
+  ];
   // A bus before samsara-now answers: at rest, its fuel not yet read.
   const WAITING = { engine: 'off', mph: 0, fuel: null, waiting: true };
 
@@ -141,8 +149,8 @@
     const late = (live?.due ?? []).filter(d => d.status === 'overdue');
     return late.length ? { tone: 'warning', word: late.map(d => `${d.title}: ${d.words.toLowerCase()}`).join('. ') } : null;
   }
-  const lampOf = live => (live?.fault === 'stop' ? { tone: 'error', icon: ALERT_ICON.error, word: 'Engine stop lamp on', short: 'Stop engine' }
-    : live?.fault === 'check' ? { tone: 'warning', icon: ALERT_ICON.warning, word: 'Engine warning lamp on', short: 'Check engine' } : null);
+  const lampOf = live => (live?.fault === 'stop' ? { tone: 'error', icon: ALERT_ICON.error, word: 'Engine stop lamp on' }
+    : live?.fault === 'check' ? { tone: 'warning', icon: ALERT_ICON.warning, word: 'Engine warning lamp on' } : null);
 
   // The state: its reading over its unit, mph or how long, or beside it on
   // one row, in the primary ink while the engine runs, green moving, amber
@@ -213,14 +221,13 @@
   }
 
   // The papers the Fleet page compares, and the words it gives them.
-  // Each paper's field, its word and its few words for the tile's alert line while it runs out.
-  const PAPERS = [['insurance_exp', 'Insurance', 'Insurance'], ['registration_exp', 'Registration', 'Reg.'], ['inspection_exp', 'Inspection', 'Inspection']];
+  // Each paper's field and its word.
+  const PAPERS = [['insurance_exp', 'Insurance'], ['registration_exp', 'Registration'], ['inspection_exp', 'Inspection']];
   /* Each paper that expires within WARN_DAYS or has expired, the soonest
-     first: `{ tone, words, short }`, tone `error` once expired, `short`
-     the tile's few words, "Insurance 12d" or "No insurance". */
+     first: `{ tone, words }`, tone `error` once expired. */
   function papersOf(bus, today = new Date(new Date().setHours(0, 0, 0, 0))) {
     const out = [];
-    for (const [field, word, brief] of PAPERS) {
+    for (const [field, word] of PAPERS) {
       const v = String(bus?.[field] ?? '').slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) continue;
       const [y, m, d] = v.split('-').map(Number);
@@ -228,16 +235,14 @@
       if (n > WARN_DAYS) continue;
       const plural = k => `${k} day${k === 1 ? '' : 's'}`;
       out.push({ n, tone: n < 0 ? 'error' : 'warning',
-        words: n < 0 ? `${word} expired ${plural(-n)} ago` : n === 0 ? `${word} expires today` : `${word} expires in ${plural(n)}`,
-        short: n < 0 ? `No ${word.toLowerCase()}` : `${brief} ${n}d` });
+        words: n < 0 ? `${word} expired ${plural(-n)} ago` : n === 0 ? `${word} expires today` : `${word} expires in ${plural(n)}` });
     }
-    return out.sort((a, b) => a.n - b.n).map(({ tone, words, short }) => ({ tone, words, short }));
+    return out.sort((a, b) => a.n - b.n).map(({ tone, words }) => ({ tone, words }));
   }
 
   /* The kit's marks this draws, the papers' one mark in the worst tone and
-     the engine's lamp, each with its words on its label and its few words,
-     the tile's alert line's, as `data-short`, or none. `late` is
-     `{ words, short }`. */
+     the engine's lamp, each with its words on its label, or none. `late`
+     is `{ words }`. */
   function drawMarks(head, papers, lamp, live, unsafe = null, late = null, state = null) {
     const top = head.querySelector(':scope > .scheduler-row-head__top');
     if (!top) return;
@@ -248,15 +253,15 @@
     if (papers.length) {
       const error = papers.some(p => p.tone === 'error');
       marks.push(['scheduler-row-head__papers', error ? 'error' : 'warning', ALERT_ICON[error ? 'error' : 'warning'],
-        papers.map(p => p.words).join('. '), papers[0].short]);
+        papers.map(p => p.words).join('. ')]);
     }
-    if (lamp) marks.push(['scheduler-row-head__lamp', lamp.tone, '#i-car--front', [lamp.word, ...(live?.faults ?? [])].join('. '), lamp.short]);
-    if (unsafe) marks.push(['scheduler-row-head__unsafe', unsafe.tone, ALERT_ICON.error, unsafe.word, 'Unsafe']);
-    if (late) marks.push(['scheduler-row-head__late', 'warning', ALERT_ICON.warning, late.words, late.short]);
-    // Speeding or idling too long, which the Mac's tile spells on its alert line.
-    if (state?.tone === 'warning') marks.push(['scheduler-row-head__state', 'warning', ALERT_ICON.warning, state.words, state.engine === 'moving' ? 'Speeding' : 'Idle too long']);
+    if (lamp) marks.push(['scheduler-row-head__lamp', lamp.tone, '#i-car--front', [lamp.word, ...(live?.faults ?? [])].join('. ')]);
+    if (unsafe) marks.push(['scheduler-row-head__unsafe', unsafe.tone, ALERT_ICON.error, unsafe.word]);
+    if (late) marks.push(['scheduler-row-head__late', 'warning', ALERT_ICON.warning, late.words]);
+    // Speeding or idling too long.
+    if (state?.tone === 'warning') marks.push(['scheduler-row-head__state', 'warning', ALERT_ICON.warning, state.words]);
     if (def === 'low' || def === 'critical') marks.push(['scheduler-row-head__def', def === 'critical' ? 'error' : 'warning',
-      def === 'critical' ? ALERT_ICON.error : ALERT_ICON.warning, `DEF ${live.def}%, ${def}`, `DEF ${live.def}%`]);
+      def === 'critical' ? ALERT_ICON.error : ALERT_ICON.warning, `DEF ${live.def}%, ${def}`]);
     if (!marks.length) {
       if (kit && !kit.childElementCount) kit.remove();
       markHead(head);
@@ -265,10 +270,9 @@
     if (!kit) top.appendChild(kit = el('div', 'scheduler-row-head__kit'));
     // The worst first in the kit, before data.js's out-of-service mark.
     marks.sort((a, b) => (a[1] === b[1] ? 0 : a[1] === 'error' ? -1 : 1)).reverse();
-    for (const [cls, tone, icon, words, short] of marks) {
+    for (const [cls, tone, icon, words] of marks) {
       const mark = el('span', cls);
       mark.dataset.tone = tone;
-      mark.dataset.short = short;
       mark.setAttribute('role', 'img');
       mark.setAttribute('aria-label', words);
       mark.appendChild(svgUse(icon, '16', '0 0 32 32'));
@@ -277,7 +281,7 @@
     markHead(head);
   }
 
-  /* Where the bus is, as the tile's second line says it: `{ words, yard }`,
+  /* Where the bus is, as the tile's third line says it: `{ words, yard }`,
      `Yard` within a quarter mile of the yard and otherwise its town as a
      bar names a destination, bar.js's placeName, the home state dropped and
      any other kept, "Dallas" or "Marksville, LA", and a county, which
@@ -316,7 +320,7 @@
     head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning' || !!noSignal(shown));
 
     head.querySelector(':scope > .scheduler-row-head__place')?.remove();
-    // The place, under the number, after its pin, as the pump leads the fuel.
+    // The place, on the tile's third line, after its pin, as the pump leads the fuel.
     if (where) {
       const line = el('span', 'scheduler-row-head__place');
       line.append(svgUse('#i-location', '16', '0 0 32 32'), el('span', 'scheduler-row-head__place-name', where.words));
@@ -325,13 +329,13 @@
     }
     head.querySelector(':scope > .scheduler-row-head__equipment')?.remove();
     // The sleeper and the wheelchair lift, each its drawing, named together for a screen reader.
-    const kit = window.SchedulerLegFacts.equipmentOf(bus).filter(e => FOOT_KIT.includes(e.id) && e.icon);
+    const kit = window.SchedulerLegFacts.equipmentOf(bus).filter(e => TILE_KIT.includes(e.id) && e.icon);
     if (kit.length) {
-      const foot = el('span', 'scheduler-row-head__equipment');
-      foot.setAttribute('role', 'img');
-      foot.setAttribute('aria-label', kit.map(e => e.label).join(', '));
-      foot.append(...kit.map(e => svgUse(e.icon, '16', '0 0 32 32')));
-      head.appendChild(foot);
+      const has = el('span', 'scheduler-row-head__equipment');
+      has.setAttribute('role', 'img');
+      has.setAttribute('aria-label', kit.map(e => e.label).join(', '));
+      has.append(...kit.map(e => svgUse(e.icon, '16', '0 0 32 32')));
+      head.appendChild(has);
     }
     head.querySelector('.scheduler-row-head__body')?.remove();
     const body = el('div', 'scheduler-row-head__body');
@@ -356,7 +360,7 @@
       const facts = lines.filter(l => !l.tone);
       opts.tip.querySelectorAll(':scope > :is(.scheduler-tip__live, .scheduler-tip__facts)').forEach(n => n.remove());
       const tipHead = opts.tip.querySelector('.scheduler-tip__head');
-      // Each warning leads with the tile's alert mark in its tone.
+      // Each warning leads with the alert's round icon in its tone.
       const warnBox = warnings.length ? el('div', 'scheduler-tip__row scheduler-tip__live') : null;
       warnBox?.append(...warnings.map(({ words, tone }) => {
         const said = el('div', `scheduler-tip__lamp scheduler-tip__lamp--${tone}`, words);
@@ -379,17 +383,17 @@
     }
   }
 
-  /* A MARK IS SPELLED OUT WHERE THE TILE HAS A LINE FOR IT, AND A DOT
-     ONLY WHERE IT HAS NONE, docs/board-layout.md's alert rule. On the
-     Mac's tile the worst mark's few words stand on the third line, the
-     alert line, after the alert's round icon, a count of the rest after
-     them, `No insurance +1`, and the drawing stays plain; on a phone's
-     narrow column, which has no line for
-     them, the drawing wears its --dot twin, red while a mark in the kit is
-     red, else yellow. The marks themselves are not drawn on the tile but
-     stay for a screen reader, each with its words, and the tip says them
-     all. The drawing holds both names, so data.js's out-of-service mark
-     swaps it too. */
+  /* AN ALERT ON A BUS IS A DRAWING WITH A DOT, AND ITS WORDS ARE THE TIP'S,
+     docs/board-layout.md's alert rule. On the Mac's tile each kind of the
+     bus's own alerts has its sign at the number's line end, SIGNS: the
+     document for its papers and the engine for what is wrong with the bus
+     itself, each wearing the dot of its kind's worst mark, red or yellow,
+     and the bus's drawing stays plain. On a phone's narrow column, which
+     has no room for them, the bus's drawing wears its --dot twin, red
+     while a mark in the kit is red, else yellow. The marks themselves are
+     not drawn on the tile but stay for a screen reader, each with its
+     words, and the tip says them all. The drawing holds both names, so
+     data.js's out-of-service mark swaps it too. */
   function iconEl(plain, dot) {
     const svg = svgUse(plain, '16', '0 0 32 32');
     Object.assign(svg.dataset, { plain, dot });
@@ -406,18 +410,23 @@
       svg.firstChild.setAttribute('href', dot ? svg.dataset.dot : svg.dataset.plain);
       if (dot) svg.dataset.tone = tone; else delete svg.dataset.tone;
     }
-    let line = head.querySelector(':scope > .scheduler-row-head__alert');
-    if (!worst) { line?.remove(); return; }
-    if (!line) {
-      line = el('span', 'scheduler-row-head__alert');
+    const top = head.querySelector(':scope > .scheduler-row-head__top');
+    let signs = top?.querySelector(':scope > .scheduler-row-head__signs');
+    const drawn = SIGNS.map(([icon, classes]) => {
+      const mine = marks.filter(m => classes.some(c => m.classList.contains(c)));
+      if (!mine.length) return null;
+      const sign = svgUse(icon, '16', '0 0 32 32');
+      sign.dataset.tone = mine.some(m => rankOf(m) === 2) ? 'error' : 'warning';
+      return sign;
+    }).filter(Boolean);
+    if (!drawn.length) { signs?.remove(); return; }
+    if (!signs) {
+      signs = el('span', 'scheduler-row-head__signs');
       // The kit's marks say it to a screen reader, each in full.
-      line.setAttribute('aria-hidden', 'true');
-      head.appendChild(line);
+      signs.setAttribute('aria-hidden', 'true');
+      top.appendChild(signs);
     }
-    line.dataset.tone = tone;
-    const more = marks.length - 1;
-    line.replaceChildren(svgUse(ALERT_ICON[tone], '16', '0 0 32 32'), el('span', 'scheduler-row-head__alert-words', worst.dataset.short || worst.getAttribute('aria-label')),
-      ...(more ? [el('span', 'scheduler-row-head__alert-more', `+${more}`)] : []));
+    signs.replaceChildren(...drawn);
   }
 
 
@@ -429,8 +438,8 @@
   };
 
   /* The lines the number's toggletip adds, warnings first, each
-     `{ words, tone }` with the tone `warning` or `error`, marked as the
-     tile's alert is: an engine lamp, an unsafe inspection, a bar not out
+     `{ words, tone }` with the tone `warning` or `error`, each led by the
+     alert's round icon in its tone: an engine lamp, an unsafe inspection, a bar not out
      past its yard-out, `late`, papers expiring within WARN_DAYS,
      maintenance overdue, a bus speeding or idling too long. Then the facts,
      each `{ label, words }` on a short row of its own: what it is doing now

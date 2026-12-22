@@ -29,6 +29,45 @@
   background: var(--rux-background);
 }
 
+/* THE BAR OF PLACES, `frame-places`: a phone's way round an app, where a
+   thumb reaches. Fixed along the window's foot on the first layer, under a
+   hairline, it shares its width among its places, each a `frame-place`: a
+   24px icon over its word, 56px to press, with a phone's home bar added
+   under them. The place the page is, marked by aria-current, stands in the
+   primary text, semibold, with a line on the edge that meets the page. The
+   bar never moves. Which places it holds, the widths it is shown at and the
+   room a page keeps clear over it, 3.5rem and `--frame-safe-bottom`, are
+   the app's. */
+.frame-places {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 0 0 var(--frame-safe-bottom);
+  background: var(--rux-layer-01);
+  border-block-start: 1px solid var(--rux-border-subtle-01);
+}
+.frame-place {
+  display: grid;
+  justify-items: center;
+  gap: .125rem;
+  padding: .5rem 0 .25rem;
+  margin-block-start: -1px;
+  border-block-start: 2px solid transparent;
+  color: var(--rux-text-secondary);
+  font-size: .75rem;
+  line-height: 1rem;
+  text-decoration: none;
+}
+.frame-place > svg { inline-size: 1.5rem; block-size: 1.5rem; }
+.frame-place:hover { color: var(--rux-text-primary); background: var(--rux-layer-hover-01); }
+.frame-place:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.frame-place[aria-current] { color: var(--rux-text-primary); font-weight: 600; border-block-start-color: var(--rux-border-interactive); }
+/* Each part's display would outrank the hidden attribute. */
+.frame-places[hidden], .frame-place[hidden] { display: none; }
+
 /* THE HANDLE THAT DRAGS A PANE WIDER, `frame-resize`: a strip in the gap
    beside the pane it sizes, as tall as the pane and as wide as the gap,
    `--frame-resize-gap`, 16px unless the page says another. It stands past

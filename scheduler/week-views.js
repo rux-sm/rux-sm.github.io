@@ -2,11 +2,11 @@
    Rux Scheduler — WEEK VIEWS, a phone's week as its trips and as its buses
    --------------------------------------------------------------------------
    On a phone the week is drawn two ways, which the content switcher over it
-   picks. Trips is the week as a list of its days, each day's head saying
+   picks, Buses under the name By bus and Trips under By day. Trips is the week as a list of its days, each day's head saying
    how many trips are on it and how many buses are free, and under it a row
    a trip. Buses is a week on screen out of the board's whole run of days,
-   which a finger scrolls sideways: a column a day under a head that carries
-   the day's free buses, a row a bus, and a trip a bar in its colour across
+   which a finger scrolls sideways: a column a day under its weekday and
+   date, a row a bus, and a trip a bar in its colour across
    its days, saying where it goes, in initials on one day, over who drives
    it. Only the days near the ones on screen are drawn, the model's.
 
@@ -170,7 +170,7 @@
   /* The run's days, one element each behind the rows and as tall as them
      all, which is where a scroll across comes to rest. */
   function daysEl(total) {
-    const days = el('div', 'scheduler-wk__days');
+    const days = el('div', 'scheduler-wk__rests');
     days.setAttribute('aria-hidden', 'true');
     days.dataset.total = String(total);
     for (let i = 0; i < total; i++) days.appendChild(el('span', 'scheduler-wk__day-at'));
@@ -186,19 +186,19 @@
     if (model.busy) box.setAttribute('aria-busy', 'true');
     else box.removeAttribute('aria-busy');
     const top = box.children[1];
-    const word = el('span', 'scheduler-wk__free-word', 'Free');
+    // The corner over the bus column, which the days pass under.
+    const corner = el('span', 'scheduler-wk__corner');
     const cols = model.days.map((d, i) => {
       const date = parseISO(d.day);
       const col = el('span', 'scheduler-wk__col');
       if (d.today) col.dataset.today = '';
       across(col, model.from + i, 1);
-      col.append(el('span', 'scheduler-wk__dow', LETTER.format(date)), el('span', 'scheduler-wk__num', String(date.getDate())),
-        el('span', 'scheduler-wk__free', d.held ? String(d.free) : ''));
+      col.append(el('span', 'scheduler-wk__dow', LETTER.format(date)), el('span', 'scheduler-wk__num', String(date.getDate())));
       col.setAttribute('role', 'img');
-      col.setAttribute('aria-label', `${LONG.format(date)}${d.held ? `: ${count(d.free, `${vehicleWord(1)} free`, `${vehicleWord(2)} free`)}` : ''}`);
+      col.setAttribute('aria-label', LONG.format(date));
       return col;
     });
-    top.replaceChildren(word, ...cols);
+    top.replaceChildren(corner, ...cols);
     while (top.nextSibling) top.nextSibling.remove();
     for (const r of model.rows) {
       // A row that is not a bus of the fleet says what it is on a line over it, the head having no room for its name.

@@ -37,14 +37,22 @@ what you do not need.
 **A game's three pages have no side nav, and are one column a phone wide on
 every screen.** Below 66rem one bar of places along its foot is their way
 round; from 66rem every page takes the header instead, the places as its
-links. `css/rux-game.css` holds the parts Carbon lacks, under
-`game-`; the comment at the head of `templates/game-hub.html` says what each
+links. The bar is the frame's, below. `css/rux-game.css` holds the parts
+Carbon lacks, under `game-`; the comment at the head of `templates/game-hub.html` says what each
 page is for.
 
 **A game's buttons are three kinds and red.** Primary for the one thing a
 screen is for, secondary for every other action, and a ghost link only for a
 way back or a small extra; danger only where a delete is confirmed. Tertiary
 is not used, since a grey box with link-coloured words reads as neither.
+
+**A phone's way round an app is `frame-places`,** from `css/rux-frame.css`:
+a bar fixed along the foot, each place a `frame-place`, a 24px icon over its
+word, the one the page is marked with `aria-current`. It suits an app with
+three to five places a thumb goes between. The app says which places, hides
+the bar at the widths its header or side nav serves, and keeps 3.5rem and
+`--frame-safe-bottom` clear under its page; `templates/game-hub.html` has
+one.
 
 **A bar of actions fixed to a page's foot is `frame-bar`,** from
 `css/rux-frame.css`, linked after `css/rux-overrides.css`. It keeps its

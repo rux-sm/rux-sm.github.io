@@ -1072,10 +1072,9 @@
       const bus = panelIndex.buses.get(head.dataset.busId);
       if (!bus) continue;
       const live = roadAnswer?.buses?.find(b => b.bus_id === bus.id) ?? null;
-      // A bar of the bus's still at the yard past its yard-out, road-bar.js's `data-not-out`, in full and in the tile's few words.
+      // A bar of the bus's still at the yard past its yard-out, road-bar.js's `data-not-out`.
       const late = [...gridEl.querySelectorAll(`.scheduler-bar[data-not-out][data-bus-id="${CSS.escape(String(bus.id))}"]`)]
-        .map(bar => ({ words: `Not out ${bar.dataset.notOut} minutes past its ${bar.dataset.depart ?? 'yard-out'} yard-out`,
-          short: `Not out ${bar.dataset.notOut}m` }))[0] ?? null;
+        .map(bar => ({ words: `Not out ${bar.dataset.notOut} minutes past its ${bar.dataset.depart ?? 'yard-out'} yard-out` }))[0] ?? null;
       BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting(), yard: yardPoint(), late });
     }
     placeBusTip();
@@ -1334,8 +1333,8 @@
   /* The mark beside a bus's number for its out-of-service windows in the
      days shown, a state that changes what the row can take, and the same
      words in the number's tip, since the mark takes no press of its own. The
-     type is the tip's to show, and the lift and sleeper are at the head's
-     foot. */
+     type is the tip's to show, and the lift and sleeper are bus-head.js's
+     to draw. */
   function markOutOfService(head, windows) {
     const words = windows.length ? oosWords(windows) : null;
     const top = head.querySelector(':scope > .scheduler-row-head__top');
@@ -1349,7 +1348,6 @@
       const mark = el('span', 'scheduler-row-head__oos');
       mark.setAttribute('role', 'img');
       mark.setAttribute('aria-label', words);
-      mark.dataset.short = 'Out of service';
       mark.appendChild(svgUse('#i-warning--filled', '16', '0 0 16 16'));
       kit.appendChild(mark);
       const said = el('div', 'scheduler-tip__row scheduler-tip__status', words);
@@ -16487,7 +16485,7 @@
   });
 
   /* THE ⋮ ON THE TRIP'S SCREEN: the bar menu's actions a phone needs, Copy
-     tracking link, Show in Week, Send to chat, History, Copy trip and
+     tracking link, Show in Trips, Send to chat, History, Copy trip and
      Cancel trip, the last apart from the rest. */
   const SCREEN_MENU = new Set(['track', 'week', 'chat', 'history', 'copy', 'cancel'].map(id => `scheduler-bar-menu-${id}`));
   let barMenuFromScreen = false;
@@ -16523,7 +16521,7 @@
     const ref = panelIndex.trips.get(bar.dataset.tripId)?.trip_ref;
     noteItem('open', ref ? `#${ref}` : null);
     barMenu.setAttribute('aria-label', ref ? `Trip ${ref}` : 'Trip');
-    // Show in Week is the trip's screen's alone: on a board the bar is already in its week.
+    // Show in Trips is the trip's screen's alone: on a board the bar is already in its week.
     document.getElementById('scheduler-bar-menu-week').hidden = floatingCard();
     document.getElementById('scheduler-bar-menu-unassign').hidden =
       !bar.dataset.assignmentId || !bar.dataset.busId || isEditorTrip(bar);
@@ -23653,13 +23651,14 @@
     if (phoneWeek()) wkAim = at;
     schEl.scrollTo({ left: at * w, behavior: reducedMotion.matches || phoneWeek() ? 'instant' : 'smooth' });
   }
-  /* WEEK ON A PHONE: Trips and Buses, week-views.js's, in place of the
+  /* WEEK ON A PHONE: Trips and Buses, week-views.js's, which the screen
+     names By day and By bus, in place of the
      board, which stands under them out of sight, seven days to its pane, so
      the days it holds in view are the week's and a trip still opens from its
-     bar there. The content switcher over them picks the view, kept in this
-     browser with the board's other view settings, and the arrows beside it
-     move it a week. A finger scrolls Buses across the strip's days as the
-     board's scroll goes on a Mac, and a swipe across Trips moves it a week.
+     bar there. Two toggles in the toolbar pick the view, kept in this
+     browser with the board's other view settings. A finger scrolls Buses
+     across the strip's days as the board's scroll goes on a Mac, and a
+     swipe across Trips moves it a week.
      Both are drawn from the strip's rows as `layOutBoard` laid them, with
      every bar drawn and every day the view crosses, and only where what
      they say has changed. Over Trips stands the week as the iPhone's
@@ -23668,14 +23667,14 @@
      the list. */
   const WeekViews = window.SchedulerWeekViews;
   const wkEl = document.getElementById('scheduler-wk');
-  const wkBarEl = document.getElementById('scheduler-wk-bar');
+  const wkViewEls = document.querySelectorAll('.scheduler-toolbar__view');
   const weekStripEl = document.getElementById('scheduler-weekstrip');
   function phoneWeek() { return pageEl?.getAttribute('data-board') === 'compact'; }
   let wkPrint = '';
   let wkWeek = '';
   // Each bar the week holds, by the board's key for it, with its row.
   let wkBars = new Map();
-  // The bar Show in Week marks, by its key, and the day the list is brought to, once drawn.
+  // The bar Show in Trips marks, by its key, and the day the list is brought to, once drawn.
   let wkMarked = null;
   let wkGoTo = null;
   /* What week-views.js draws: for Trips the week `cursor` falls in, and for
@@ -23802,12 +23801,7 @@
       return;
     }
     pageEl.dataset.weekView = view.week;
-    for (const btn of wkBarEl?.querySelectorAll('[data-week-view]') ?? []) {
-      const on = btn.dataset.weekView === view.week;
-      btn.classList.toggle('rux--content-switcher--selected', on);
-      btn.setAttribute('aria-selected', String(on));
-      btn.tabIndex = on ? 0 : -1;
-    }
+    for (const btn of wkViewEls) pressToggle(btn, btn.dataset.weekView === view.week);
     // A first read that failed has hidden the board and said why.
     if (schEl.hidden) { wkPrint = wkWeek = ''; wkEl.replaceChildren(); return; }
     if (!stripStart || !stripData) {
@@ -23866,8 +23860,6 @@
   let wkDayW = 0;
   // A day's width in Buses, measured once a draw or a new width.
   const wkDayWidth = () => (wkDayW ||= wkEl.querySelector('.scheduler-wk__day-at')?.getBoundingClientRect().width || 0);
-  // The day an arrow's last press is going to, while Buses is still on its way there.
-  let wkAimDay = null;
   wkEl?.addEventListener('scroll', () => {
     if (view.week !== 'buses' || !stripStart || wkAt == null || wkAim != null || !phoneWeek()) return;
     const w = wkDayWidth();
@@ -23880,7 +23872,6 @@
     askWeek();
   }, { passive: true });
   wkEl?.addEventListener('scrollend', () => {
-    wkAimDay = null;
     if (!wkMoving) return;
     wkMoving = false;
     scrollStopped();
@@ -23896,20 +23887,10 @@
       if (view.week === 'buses' && wkAt != null) { wkAim ??= wkAt; askWeek(); }
     }).observe(wkEl);
   }
-  /* The week `weeks` on from the one in view. Buses scrolls there, seven
-     days on from the day at its start, or from the day its last press was
-     going to, as the board's arrows do; Trips, and Buses past the strip's
-     end, go to that week's first day as the View menu sets it. */
+  // The week `weeks` on from the one in view, its first day as the View menu sets it: a swipe across Trips'.
   function stepPhoneWeek(weeks) {
     wkMarked = null;
     toast(null);
-    const w = view.week === 'buses' && stripStart && wkAt != null ? wkDayWidth() : 0;
-    const to = (wkAimDay ?? wkAt) + weeks * WEEK;
-    if (w && to >= 0 && to <= daysBetween(stripStart, stripEnd) + 1 - WEEK) {
-      wkAimDay = to;
-      wkEl.scrollTo({ left: to * w, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-      return;
-    }
     stopStripScroll();
     cursor = addDays(firstDayOf(cursor), weeks * WEEK);
     show();
@@ -23919,18 +23900,7 @@
     if (view.week !== name) { view.week = name; saveView('week'); }
     drawWeek();
   }
-  wkBarEl?.addEventListener('click', e => {
-    const step = e.target.closest('[data-week-step]');
-    if (step) { stepPhoneWeek(Number(step.dataset.weekStep)); return; }
-    const pick = e.target.closest('[data-week-view]');
-    if (pick) setWeekView(pick.dataset.weekView);
-  });
-  wkBarEl?.addEventListener('keydown', e => {
-    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !e.target.closest('[data-week-view]')) return;
-    e.preventDefault();
-    setWeekView(view.week === 'trips' ? 'buses' : 'trips');
-    wkBarEl.querySelector(`[data-week-view="${view.week}"]`)?.focus();
-  });
+  for (const btn of wkViewEls) btn.addEventListener('click', () => setWeekView(btn.dataset.weekView));
   weekStripEl?.addEventListener('click', e => {
     const b = e.target.closest('[data-day]');
     if (b) setWeekView('trips', { day: b.dataset.day });
@@ -23959,7 +23929,7 @@
     const day = e.target.closest('[data-wk-day]');
     if (day) setWeekView('trips', { day: day.dataset.wkDay });
   });
-  /* SHOW IN WEEK, on the trip's screen's ⋮: the screen goes, and Buses
+  /* SHOW IN TRIPS, on the trip's screen's ⋮: the screen goes, and Buses
      opens on the trip's week with its bar marked and in view, the mark
      lasting until another press in the week or a step to another. */
   function showInWeek(bar) {
@@ -23975,8 +23945,7 @@
     drawWeek();
   }
 
-  /* A SWIPE ACROSS TRIPS MOVES IT A WEEK, as the arrows beside the
-     switcher do. app.css lets a finger pan Trips up and down only, so a
+  /* A SWIPE ACROSS TRIPS MOVES IT A WEEK. app.css lets a finger pan Trips up and down only, so a
      swipe that starts up or down is the list's own scroll, and one that
      starts sideways and goes far enough, or is a flick, steps a week once
      the finger lifts. Buses scrolls sideways itself, so it has none. It reads touch events, which Safari keeps sending once

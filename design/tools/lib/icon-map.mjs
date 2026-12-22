@@ -128,12 +128,15 @@ export const ICONS = {
   'diamond-fill': { material: 'diamond-fill', rux: null },  // Material draws the diamond; `square` is low-severity's.
   'document--tasks': { material: 'assignment', rux: null },
   'document': { material: 'description', rux: null },
+  'document--dot': { material: null, rux: 'document--dot' },  // A vehicle's papers with something wrong: Carbon's document, its corner cut round the alert's dot.
   'download': { material: 'download', rux: null },
   'driver-analysis': { material: 'search_hands_free', rux: null },  // Both draw a steering wheel: a driver at the wheel.
   'draggable': { material: 'drag_indicator', rux: null },
   'edit': { material: 'edit', rux: null },
   'education': { material: 'school', rux: null },
   'email': { material: 'mail', rux: null },
+  'engine': { material: null, rux: 'engine' },  // An engine from the side, as a dashboard's engine lamp draws it; Carbon draws none.
+  'engine--dot': { material: null, rux: 'engine--dot' },  // A vehicle with a mechanical fault: the engine, its corner cut round the alert's dot.
   'erase': { material: 'ink_eraser', rux: null },
   'error--filled': { material: 'error-fill', rux: null },
   'error--outline': { material: 'block', rux: null },  // A ring with a bar across it, in both families: barred.

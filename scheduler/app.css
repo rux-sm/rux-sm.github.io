@@ -25,6 +25,9 @@
   --scheduler-role-fs: calc(var(--rux-label-01-font-size) * 5 / 6);
   --scheduler-role-h: calc(var(--scheduler-role-fs) * 1.2);
   --scheduler-safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* WHAT STANDS UNDER A PAGE AT ITS FOOT, which anything placed there keeps
+     clear of: a phone's home bar, and on a phone the bar of places over it. */
+  --scheduler-foot: var(--scheduler-safe-bottom);
   --scheduler-safe-left: env(safe-area-inset-left, 0px);
   --scheduler-safe-right: env(safe-area-inset-right, 0px);
   /* A HOVER ON THE BOARD'S CARDS fades as Carbon's controls fade theirs,
@@ -973,14 +976,15 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    ON THE MAC'S BOARD THE BUS COLUMN HOLDS THE BUS'S TILE, 144px, a 128px card
    8px clear of the panel's side and on the column's edge, so it stands 8px
    from the first day's bars as a bar does from the next, its parts on the
-   bar's lines 8px inside it: the number, and the speed or state at that
-   line's end; where the bus is; its worst alert in a few words; and at the foot the fuel's
-   percent, with the bus's sleeper and wheelchair lift at that line's end.
+   bar's lines 8px inside it: the number, and at that line's end a sign for
+   its papers and one for the bus itself while either has an alert; its
+   sleeper and wheelchair lift; where the bus is; and at the foot the fuel's
+   percent, with the speed or state at that line's end.
    `scheduler/docs/board-layout.md` has the measures; its type and seats
    are the tip's. A phone's board keeps the narrow column above, so the
    parts only the tile shows are drawn here alone. */
 .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state) { display: none; }
-.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal, .scheduler-row-head__equipment, .scheduler-row-head__alert) { display: none; }
+.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal, .scheduler-row-head__equipment, .scheduler-row-head__signs) { display: none; }
 /* The tile, with no rule beside it: the tiles are the column's edge, and the
    board comes to rest on a day, so no trip stands cut by it. */
 .scheduler-page:not([data-board="compact"]) :is(.scheduler-week--scroll, .scheduler-band) { --scheduler-head-min: var(--scheduler-tile-head); }
@@ -1059,7 +1063,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-head-moving: var(--scheduler-on-road-ink);
   --scheduler-quiet: 1;
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place, .scheduler-row-head__equipment, .scheduler-row-head__alert) {
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place, .scheduler-row-head__equipment, .scheduler-row-head__signs) {
   --rux-text-primary: var(--scheduler-on-road-ink);
   --rux-text-secondary: var(--scheduler-on-road-ink);
   --rux-icon-primary: var(--scheduler-on-road-ink);
@@ -1126,11 +1130,28 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-/* ON A PHONE'S COLUMN, WHICH HAS NO LINE FOR AN ALERT, THE DRAWING WEARS
-   THE ALERT'S DOT, bus-head.js's --dot twin, in the status colour as a
-   bar's Updates dot is: red where a mark is red, else yellow. */
-.scheduler-row-head__num > svg[data-tone="error"] { --rux-icon-inner: var(--rux-status-red); }
-.scheduler-row-head__num > svg[data-tone="warning"] { --rux-icon-inner: var(--rux-status-yellow); }
+/* AN ALERT ON A BUS IS A DRAWING WITH A DOT, Design's --dot twin, the dot
+   in the status colour as a bar's Updates dot is: red where a mark is red,
+   else yellow. On a phone's column, which has no room for more, the bus's
+   own drawing wears it, for any mark. */
+.scheduler-row-head :is(.scheduler-row-head__num, .scheduler-row-head__signs) > svg[data-tone="error"] { --rux-icon-inner: var(--rux-status-red); }
+.scheduler-row-head :is(.scheduler-row-head__num, .scheduler-row-head__signs) > svg[data-tone="warning"] { --rux-icon-inner: var(--rux-status-yellow); }
+/* THE MAC'S TILE HAS A SIGN FOR EACH KIND OF THE BUS'S OWN ALERTS at the
+   number's line end, bus-head.js's SIGNS: a document for its papers and an
+   engine for the bus itself, 16px and 4px apart, in the number's ink, the
+   card's dark ink on a green card, each with its kind's dot. Their words
+   are the tip's, so the tile says only that there is something and of
+   which kind, and the number is cut short before them. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__signs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--rux-spacing-02);
+  margin-inline-start: auto;
+  color: var(--rux-text-primary);
+  pointer-events: none;
+}
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__signs > svg { display: block; flex: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__kit {
   position: absolute;
   inline-size: 1px;
@@ -1140,13 +1161,14 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   white-space: nowrap;
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state) { display: inline-flex; }
-/* THE STATE AT THE NUMBER'S LINE END, as a bar's Updates age and a driver's
-   hours stand: the speed, Idle, Off or No signal in label-01, the times'
-   type on the bar beside it, a speed's figure in semibold, each unit and
-   elapsed time on its baseline, dimmed as a time's a or p is. It takes the
-   reading's ink, quiet with the engine off and green moving; a warning is
-   the alert's dot's to say, so it keeps the primary ink. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial { grid-row: 1; justify-self: end; display: flex; align-items: center; block-size: var(--scheduler-row-h); max-inline-size: 100%; margin: 0; padding-inline-start: var(--rux-spacing-03); }
+/* THE STATE AT THE FUEL'S LINE END, the tile's last, as a bar's Updates age
+   and a driver's hours stand at theirs: the speed, Idle, Off or No signal
+   in label-01, the times' type on the bar beside it, a speed's figure in
+   semibold, each unit and elapsed time on its baseline, dimmed as a time's
+   a or p is. It takes the reading's ink, quiet with the engine off and
+   green moving; a speed or an idle past its limit keeps the primary ink,
+   its words the tip's. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial { grid-row: -2; justify-self: end; display: flex; align-items: center; block-size: var(--scheduler-row-h); max-inline-size: 100%; margin: 0; padding-inline-start: var(--rux-spacing-03); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial--warning { color: var(--rux-text-primary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial--warning .scheduler-row-head__under { color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__speed {
@@ -1170,7 +1192,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__under { display: inline; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; opacity: var(--scheduler-quiet, .85); }
-/* WHERE THE BUS IS, under its number: Carbon's location pin at 16px, as
+/* WHERE THE BUS IS, the third line, over the fuel: Carbon's location pin at 16px, as
    the drawing leads the number and the pump the fuel, then 4px on `Yard`
    in the head's quiet ink, or its town cut short where it is too long, in the
    customer line's type on the bar beside it, the pin in the words' ink.
@@ -1180,7 +1202,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   display: flex;
   align-items: center;
   gap: var(--rux-spacing-02);
-  grid-row: 2;
+  grid-row: 3;
   grid-column: 1;
   justify-self: stretch;
   min-inline-size: 0;
@@ -1191,49 +1213,16 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
   opacity: var(--scheduler-quiet, .85);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > :is(.scheduler-row-head__place, .scheduler-row-head__alert) > svg { display: block; flex: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place > svg { display: block; flex: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place[data-yard] { color: var(--scheduler-head-quiet-ink); }
 .scheduler-row-head__place-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-/* THE ALERT LINE, the third, under the place: the alert's round icon at
-   16px, then 4px on the worst mark's few words, both in the alert's
-   colour, so the alert reads first on a tile that has one: the icon the
-   status yellow or red a mark in the kit wears, and the words the head's
-   yellow for a warning and its red for an error. A count of
-   the rest follows in the secondary grey, `+1`, every one in full in the
-   tip. On a green card, where yellow and red do not read, the icon and
-   the words take the card's dark ink, and the icon's mark the card's
-   green. The dot is the phone's alone, where there is no line for it. A
-   tile with no mark leaves the line empty. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__alert {
-  display: flex;
-  align-items: center;
-  gap: var(--rux-spacing-02);
-  grid-row: 3;
-  grid-column: 1;
-  justify-self: stretch;
-  min-inline-size: 0;
-  white-space: nowrap;
-  color: var(--scheduler-head-low);
-  font-size: var(--rux-label-01-font-size);
-  font-weight: var(--rux-label-01-font-weight);
-  line-height: var(--scheduler-row-h);
-  letter-spacing: var(--rux-label-01-letter-spacing);
-  pointer-events: none;
-}
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__alert[data-tone="error"] { color: var(--scheduler-head-critical); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__alert > svg { color: var(--scheduler-mark-warning); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__alert[data-tone="error"] > svg { color: var(--scheduler-head-critical); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] > .scheduler-row-head__alert > svg { color: inherit; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] > .scheduler-row-head__alert > svg > use { --rux-icon-inner: var(--scheduler-tile-state, var(--scheduler-tile-fill)); }
-.scheduler-row-head__alert-words { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-.scheduler-row-head__alert-more { flex: none; color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head[data-signal-lost] .scheduler-row-head__speed { display: none; }
 /* "No signal" on one line, the age the tip's. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__no-signal { display: block; white-space: nowrap; }
 /* A bus with no tracker leaves its inspection to the papers' dot and the tip. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__insp { display: none; }
-/* THE FUEL: Carbon's gas station at 16px, then its percent, on the card's
-   foot, level with the bar's last line. Grey, orange when low and red when
+/* THE FUEL: Carbon's gas station at 16px, then its percent, at the start of
+   the card's foot, level with the bar's last line. Grey, orange when low and red when
    critical, the pump with it, the percent in semibold; the four blocks are
    the phone's column's. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__level[data-tank="F"] { grid-row: 5; justify-self: stretch; align-self: center; margin: 0; }
@@ -1249,13 +1238,14 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__fuel-icon { display: block; flex: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__fuel-meter { display: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head:not([data-on-trip]) .scheduler-row-head__fuel[data-level="critical"] { --scheduler-tank-ink: var(--rux-text-error); }
-/* WHAT THE BUS HAS at the fuel's line end: its sleeper, which sets its
-   seats, and its wheelchair lift, each its 16px drawing in the icon grey,
-   4px apart, as a bar's tags stand, so the office picks a bus by them. */
+/* WHAT THE BUS HAS on the second line, under the number: its sleeper, which
+   sets its seats, and its wheelchair lift, each its 16px drawing in the
+   icon grey, 4px apart, as a bar's tags stand, so the office picks a bus
+   by them. A bus with neither leaves the line empty. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__equipment {
-  grid-row: -2;
+  grid-row: 2;
   grid-column: 1;
-  justify-self: end;
+  justify-self: start;
   align-self: center;
   display: flex;
   gap: var(--rux-spacing-02);
@@ -1263,9 +1253,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   pointer-events: none;
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__equipment > svg { display: block; flex: none; }
-/* THE TILE'S FOUR ROWS ARE THE BAR'S FOUR LINES: the number and its state
-   level with the destination, where the bus is with the customer, the
-   times' line left empty, and the fuel and what the bus has with the
+/* THE TILE'S FOUR ROWS ARE THE BAR'S FOUR LINES: the number and its signs
+   level with the destination, what the bus has on the bar's second line,
+   where the bus is on its third, and the fuel and its state with the
    drivers. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head {
   grid-template-rows: repeat(4, var(--scheduler-row-h));
@@ -4821,7 +4811,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* ITS TOP IS THE MONTH AND TODAY, as the iPhone's Calendar names the
    month: the calendar's button gives way, and the month takes its short
    name, as on any narrow toolbar, so the controls beside it fit a phone,
-   and the steps of a week stand with the week's switcher below. New trip
+   and a finger moves the week. New trip
    is the header's, where a thumb finds it, beside search, which is the
    header's everywhere. */
 .scheduler-page[data-board="compact"] .scheduler-toolbar__range { display: none; }
@@ -4873,27 +4863,18 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* A PHONE'S WEEK, Trips and Buses, week-views.js's, in the board's place.
    The board itself stands under them out of sight, in the same cell of the
    frame, keeping its size, since a trip still opens from its bar there.
-   Over the week are its switcher, Carbon's at 48px, with the two steps of a
-   week at its end, and over Trips the row of its days. */
-.scheduler-wk-bar,
+   The toolbar's two toggles pick between them, and over Trips is the row
+   of its days. */
 .scheduler-wk { display: none; }
 .scheduler-page[data-board="compact"] .scheduler-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
 }
-.scheduler-page[data-board="compact"] .scheduler-frame > :is(.scheduler-band, .scheduler-week, .scheduler-wk) { grid-area: 4 / 1; }
+.scheduler-page[data-board="compact"] .scheduler-frame > :is(.scheduler-band, .scheduler-week, .scheduler-wk) { grid-area: 3 / 1; }
 .scheduler-page[data-board="compact"] .scheduler-frame > :is(.scheduler-band, .scheduler-week) { visibility: hidden; }
 /* A trip's screen stands in its bar's row there, and shows. */
 .scheduler-page[data-board="compact"] .scheduler-week .scheduler-bar-shortcuts { visibility: visible; }
-.scheduler-page[data-board="compact"] .scheduler-wk-bar {
-  display: flex;
-  align-items: center;
-  padding: var(--rux-spacing-03);
-  background: var(--rux-layer);
-  border-block-start: 1px solid var(--rux-border-subtle-01);
-}
-.scheduler-wk-bar > .rux--content-switcher { flex: 1 1 auto; min-inline-size: 0; margin-inline-end: var(--rux-spacing-03); }
 .scheduler-page[data-board="compact"][data-week-view="buses"] .scheduler-weekstrip { display: none; }
 .scheduler-page[data-board="compact"] .scheduler-wk {
   display: block;
@@ -4984,8 +4965,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    across, each as far from the run's start as the day is from the bus
    column, and a row is where it rests down. The head holds at the top and
    the bus column at the start: each day its weekday's letter over its
-   date, today's in the day band's colour, and under it how many buses are
-   free, the row's word at its start. A bus is a 44px row, its number a
+   date, today's in the day band's colour. A bus is a 44px row, its number a
    press that opens its screen; a trip is a bar in its colour across its
    days, saying where it goes, on one day in initials, over who drives it,
    each cut at the bar's end, the words staying beside the bus column
@@ -5000,14 +4980,14 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   scroll-snap-type: both mandatory;
   scroll-padding-block-start: var(--scheduler-wk-top);
 }
-.scheduler-wk { --scheduler-wk-top: 4.5rem; }
+.scheduler-wk { --scheduler-wk-top: 3.5rem; }
 .scheduler-wk__buses {
   --scheduler-wk-head: clamp(2.1875rem, 100cqi - 7 * 2.75rem, 3rem);
   --scheduler-wk-day: calc((100cqi - var(--scheduler-wk-head)) / 7);
   position: relative;
   inline-size: calc(var(--scheduler-wk-head) + var(--scheduler-wk-days, 7) * var(--scheduler-wk-day));
 }
-.scheduler-wk__days {
+.scheduler-wk__rests {
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
@@ -5033,7 +5013,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   border-block-end: 1px solid var(--rux-border-subtle-01);
 }
 /* The bus column holds at the start while the days pass under it. */
-.scheduler-wk__free-word,
+.scheduler-wk__corner,
 .scheduler-wk__head,
 .scheduler-wk__group {
   position: sticky;
@@ -5041,17 +5021,14 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   z-index: 1;
   background: var(--rux-background);
 }
-.scheduler-wk__free-word { display: grid; align-self: stretch; align-content: end; }
+.scheduler-wk__corner { align-self: stretch; }
 .scheduler-wk__col { display: grid; justify-items: center; gap: var(--rux-spacing-01); }
-.scheduler-wk__dow,
-.scheduler-wk__free,
-.scheduler-wk__free-word {
+.scheduler-wk__dow {
   color: var(--rux-text-secondary);
   font-size: var(--rux-label-01-font-size);
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-wk__free { min-block-size: var(--rux-label-01-line-height); font-variant-numeric: tabular-nums; }
 .scheduler-wk__num {
   font-size: var(--rux-heading-compact-01-font-size);
   font-weight: var(--rux-heading-compact-01-font-weight);
@@ -5665,6 +5642,34 @@ button.scheduler-wk__head {
    last item cut at the foot shows there is more. */
 .scheduler-long-menu { max-block-size: 60dvh; overflow-y: auto; scrollbar-width: none; }
 
+/* ══ A phone's places ══════════════════════════════════════════════════════
+   The bar at a phone's foot, Design's `frame-places`, which place-bar.js
+   draws on every page and marks on the root: Trips, Map, Drivers and More.
+   It shows below md alone, where it is the way round in the side nav's
+   place: the header's ☰ goes, More listing its pages, and the account's
+   button with it, which More's own header keeps. The page's foot grows by
+   the bar, 3.5rem, so a page ends over it and a toast stands clear of it; a
+   trip's screen, a window and the editor stand in front of it. */
+.scheduler-places { display: none; }
+/* More's rows are links in Carbon's contained list, which is drawn for
+   buttons, so a row drops the link's underline. */
+.scheduler-more__row { text-decoration: none; }
+@media (max-width: 41.98rem) {
+  :root[data-scheduler-places] { --scheduler-foot: calc(3.5rem + var(--scheduler-safe-bottom)); }
+  .scheduler-places { display: grid; }
+  :root[data-scheduler-places] .rux--content { padding-block-end: calc(var(--rux-spacing-05) + var(--scheduler-foot)); }
+  /* Forms' <main> is its own, with its own 32px under it. */
+  :root[data-scheduler-places] .scheduler-print { padding-block-end: calc(var(--rux-spacing-07) + var(--scheduler-foot)); }
+  /* The week ends over the bar, which holds the home bar's room itself. */
+  :root[data-scheduler-places] .scheduler-page[data-board="compact"] .scheduler-wk { padding-block-end: var(--rux-spacing-07); }
+  :root[data-scheduler-places] .rux--header__menu-toggle,
+  :root[data-scheduler-places]:not([data-scheduler-places="more"]) .rux--header__action[aria-controls="rux-account-panel"] { display: none; }
+  /* The Quote calculator's total is pinned over the bar, which holds the home bar's room itself. */
+  :root[data-scheduler-places] .scheduler-quote-bar { inset-block-end: var(--scheduler-foot); padding-block-end: var(--rux-spacing-04); }
+  /* With no ☰ before it the logo starts at the page's gutter, as Carbon's header name does. */
+  :root[data-scheduler-places] .rux--header__name { padding-inline-start: var(--rux-spacing-05); }
+}
+
 /* ══ Below Carbon's md, 41.98rem ═══════════════════════════════════════════
    42rem is Carbon's md, where `.rux--side-panel` turns on its 75vw limit. Below
    it the companions leave the board's row, and the week stays a week that
@@ -5681,8 +5686,8 @@ button.scheduler-wk__head {
   :root:not([data-scheduler-room="tight"]) .scheduler-menu-item--sm-only { display: none; }
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-toolbar[data-room="tight"] .scheduler-toolbar__lg-only { display: none; }
-/* On a phone the steps of a week stand with the week's switcher, so the two
-   chevrons come off here and `Today` takes their place. The two chevrons are
+/* On a phone a finger moves the week, scrolling By bus and swiping By day, so
+   the two chevrons come off here and `Today` takes their place. The two chevrons are
    40px each and the `Today` button 71px, so the swap hands the week label
    back 9px. `Today` then sits in one place rather than two, and the menu row
    that stood in for it goes. */
@@ -5692,6 +5697,11 @@ button.scheduler-wk__head {
    phone's toolbar has no room for its button, and the button everywhere
    else. */
 .scheduler-page[data-board="compact"] .scheduler-toolbar__cancelled { display: none; }
+/* A phone's week has two views, which two toggles pick in the place the To
+   do list's and Trip prep's buttons leave: those two lists are panes beside
+   the board, which a phone has no room for. */
+.scheduler-page:not([data-board="compact"]) .scheduler-toolbar__view { display: none; }
+.scheduler-page[data-board="compact"] .scheduler-toolbar__list { display: none; }
 :root:not([data-scheduler-board="compact"]) .scheduler-menu-item--compact-only { display: none; }
 /* New trip is the menu's first row on a tight toolbar, where the week
    label needs the 40px; on a phone's compact board it is the header's. */
@@ -8087,7 +8097,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 20rem;
-  block-size: calc(100dvh - var(--frame-header, 3rem) - var(--frame-header-gap, var(--rux-spacing-05)) - var(--rux-spacing-05) - var(--scheduler-safe-bottom));
+  block-size: calc(100dvh - var(--frame-header, 3rem) - var(--frame-header-gap, var(--rux-spacing-05)) - var(--rux-spacing-05) - var(--scheduler-foot));
   min-block-size: 24rem;
   border: 1px solid var(--rux-border-subtle-01);
   background: var(--rux-layer-01);
@@ -8644,18 +8654,11 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   padding-inline: var(--rux-spacing-03);
 }
 .scheduler-header-people[hidden] { display: none; }
-/* A phone's bar holds the menu, the logo and the actions, with no room for
-   the faces of whoever else is here, so they are left off it, and each
-   action is 40px wide in place of 48, its glyph still centred and its
-   height the bar's. */
+/* A phone's bar holds the logo and the actions, each 48px square as Carbon
+   draws them, since the bar of places took the menu's and the account's
+   room; the faces of whoever else is here are left off it. */
 @media (max-width: 41.98rem) {
   .scheduler-header-people { display: none; }
-  .rux--header__global .rux--header__action {
-    justify-content: center;
-    inline-size: 2.5rem;
-    min-inline-size: 2.5rem;
-    padding-inline: 0;
-  }
 }
 .scheduler-header-people__link {
   display: flex;
@@ -9067,7 +9070,7 @@ a.scheduler-team-link__open:hover { text-decoration: underline; }
    never behind the button pressed. */
 .scheduler-toast {
   position: fixed;
-  inset-block-end: calc(var(--rux-spacing-05) + var(--scheduler-safe-bottom));
+  inset-block-end: calc(var(--rux-spacing-05) + var(--scheduler-foot));
   inset-inline-end: calc(var(--rux-spacing-05) + var(--scheduler-safe-right));
   z-index: 9000;
   display: flex;
@@ -9086,9 +9089,9 @@ a.scheduler-team-link__open:hover { text-decoration: underline; }
    it shows and hides it; read from `body` with `:has()` it would cost every
    change on the page a full style pass. */
 :root[data-scheduler-panel] .scheduler-toast:not([data-place="header"]) {
-  /* Plus the home bar, which the toast keeps above whether the panel is beside
+  /* Plus the page's foot, which the toast keeps above whether the panel is beside
      the week or in front of the board. */
-  inset-block-end: calc(var(--rux-spacing-09) + var(--rux-spacing-07) + var(--rux-spacing-05) + var(--scheduler-safe-bottom));
+  inset-block-end: calc(var(--rux-spacing-09) + var(--rux-spacing-07) + var(--rux-spacing-05) + var(--scheduler-foot));
 }
 
 /* Where the header has room the toast stands in it instead, centred in the

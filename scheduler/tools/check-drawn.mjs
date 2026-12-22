@@ -1,9 +1,8 @@
 // Proves what the scheduler draws stands on Carbon's scales. Serves the
 // site on a free port and opens, in headless Chrome with the account stood
 // in, `components.html`, every state of the trip bar, the bus tile, the crew
-// and the tips drawn by the board's own code from invented trips, on its
-// Full board and its Compact one, and then each list page, which the
-// stand-in gives no rows, so its frame, toolbar and empty state. It reads
+// and the tips drawn by the board's own code from invented trips, and then
+// each list page, which the stand-in gives no rows, so its frame, toolbar and empty state. It reads
 // what Chrome drew on each, in each theme asked for:
 //   - no text under 10px, the role over a seat's name, two steps under
 //     Carbon's smallest 12px;
@@ -19,7 +18,7 @@
 // `--themes=g100,white` names the themes, `--themes=all` every one the
 // profile's theme picker offers; Gray 100 alone when none is named, and every
 // one in a full check (CHECK_FULL=1, as `npm run check -- --full` and CI run
-// it); `--pages=full,trips` names the pages, every one
+// it); `--pages=components,trips` names the pages, every one
 // when none is named; `DRAWN_LINES=60` lists more of each fault than eight. Needs Chrome on this Mac, or `CHROME` naming
 // one; says so and passes when there is none.
 import { existsSync, readFileSync } from 'node:fs';
@@ -35,13 +34,10 @@ if (!ALL.length) { console.log('  FAIL  drawn   no theme picker in scheduler/ind
 const asked = process.argv.find(a => a.startsWith('--themes='))?.slice(9) ?? (process.env.CHECK_FULL === '1' ? 'all' : undefined);
 const THEMES = asked === 'all' ? ALL : asked ? asked.split(',') : ['g100'];
 
-/* What is read: the components page on each board, then the list pages. */
+/* What is read: the components page, then the list pages. */
 const LISTS = ['trips', 'customers', 'contacts', 'locations', 'drivers', 'buses', 'fleet', 'maintenance', 'partners', 'documents', 'quickbooks', 'history', 'settings'];
 const PAGES = [
-  { name: 'full', path: 'components.html', ready: "document.querySelectorAll('.scheduler-bar').length > 100" },
-  { name: 'compact', path: 'components.html', ready: "document.querySelectorAll('.scheduler-bar').length > 100",
-    // The page's own Board switcher, pressed as a person presses it.
-    then: "document.querySelector('#scheduler-components-board [data-board=\"compact\"]').click()", after: "document.documentElement.dataset.schedulerBoard === 'compact'" },
+  { name: 'components', path: 'components.html', ready: "document.querySelectorAll('.scheduler-bar').length > 100" },
   ...LISTS.map(name => ({ name, path: `${name}.html`, ready: "document.readyState === 'complete'" })),
 ];
 const named = process.argv.find(a => a.startsWith('--pages='))?.slice(8).split(',');
@@ -205,7 +201,6 @@ async function main() {
       await within(loaded, 20000, `${at.path} never loaded`);
       // The page has drawn once what it is known by is there, and is read once that has settled.
       await waitFor(() => run(at.ready), 20000, at.name);
-      if (at.then) { await run(at.then); await waitFor(() => run(at.after), 10000, at.name); }
       await run(`(${SETTLE})()`);
       for (const theme of THEMES) {
         const { counts, faults } = await run(`${DRAWN}(${JSON.stringify(theme)})`);

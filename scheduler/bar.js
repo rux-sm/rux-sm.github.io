@@ -19,8 +19,6 @@
      itineraryOf(trip, key)   the itinerary the leg's drivers are handed;
      staffedUntil             the ISO day the office staffs to, exclusive,
                               where an empty seat stops being due;
-     compact                  true on the compact board, whose bar stands
-                              every relief in its head;
      roadOf(trip, key, id)    what the road says of the leg's bus while it is
                               out, `{ passed, hours }`: the relief handover
                               stops it has passed and Short on hours' words,
@@ -816,9 +814,8 @@
        leg's first day and a relief at end on its last, counted from the
        bar's first day; the driver and co-driver stand in the head. standCrew
        puts the seats on the line for the day the head stands on. A one-day
-       bar has one day, and the compact board's bar is one tone, so there
-       every seat is the head's. */
-    const spread = place.span > 1 && !board.compact;
+       bar has one day, so there every seat is the head's. */
+    const spread = place.span > 1;
     const dayOf = c => {
       if (!spread || !isRelief(c)) return null;
       return (c.role === 'relief-end' ? dayNumber(leg.to) - dayNumber(leg.from) : 0) - (place.cut ?? 0);

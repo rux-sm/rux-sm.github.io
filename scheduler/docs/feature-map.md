@@ -68,8 +68,8 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Forms | ⋮ → Forms; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
 | Quote calculator | ⋮ → Quote calculator; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
 | New trip | toolbar; header on a phone | — | `data.js` |
-| More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, Time at the yard, Confirmed trips in gray, Week starts, Motion, Activity | the row switches hide on a phone | `data.js`, `view.js` |
-| Drivers rail | left of the week; sort, Show the week; a solid person before a full-time driver, outline for the rest, the driver's worst mark in words under the name, or a red or yellow dot on the person with the week shown | not on a phone or a small tablet; the week, room beside the board | `data.js`, `driver-head.js` |
+| More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, Time at the yard, Confirmed trips in gray, Week starts, Motion, Activity | the row switches hide on a phone | `data.js` |
+| Drivers rail | left of the week; sort, Show the week; a solid person before a full-time driver, outline for the rest, green while their bus is out on their trip; the driver's worst alert under the name, its icon and words in yellow or red, or its icon alone with the week shown | not on a phone or a small tablet; the week, room beside the board | `data.js`, `driver-head.js` |
 
 A driver tile's right-click: Pick out trips, Send trips, Add time off…,
 Call, Text, Open driver.

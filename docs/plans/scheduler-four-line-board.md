@@ -14,8 +14,7 @@ yard is its number and `Yard`.
 
 ## Decisions
 
-- **Only the Mac's full board changes.** The compact board and the phone's
-  board keep their own layouts.
+- **Only the board changes.** A phone's week keeps its own layout.
 - **The bus card is 216px wide in a 232px column,** in place of the
   128px card in 144px that `scheduler-live-or-planned.md` gives it.
 - **The tile's lines are the bar's lines,** 8px in from the top and 16px in

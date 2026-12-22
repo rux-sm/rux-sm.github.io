@@ -2,15 +2,13 @@
    Rux Scheduler — BUS HEAD, what the bus column says of each bus
    --------------------------------------------------------------------------
    The head of a bus's row on the board says what belongs to the bus rather
-   than a trip: the number at its top, the readings under it and the kit at
-   its foot. On the Mac's board it is the bus's tile, app.css's, the
-   readings at the start in their own rows. What it draws:
+   than a trip, in the bus's tile, app.css's: the number at its top and the
+   readings under it at the start, each in its own row. What it draws:
    - For a bus Samsara answers for, in whatever week is shown, its state:
      the speed and mph, green while moving, or Idle, Off or a dash and how
-     long, amber past SPEEDING or IDLE_MS. The fuel
-     is one gauge of four blocks over its percent on the phone's column.
-     Fuel is grey until low, orange, or critical, red.
-     On the Mac's tile the second line is the bus's sleeper and wheelchair
+     long, amber past SPEEDING or IDLE_MS. Fuel is grey until low, orange,
+     or critical, red.
+     The second line is the bus's sleeper and wheelchair
      lift, what the office picks a bus by. On its third line, after Carbon's
      location pin, where the bus is: `Yard` within a quarter mile of the
      yard, road.js's awayFrom, and otherwise its town, its state only
@@ -21,10 +19,9 @@
      the engine runs, the state warns or the signal is lost, so a bus at
      rest says nothing of an engine off. Its whole place, when it was last
      seen and its inspection are the number's toggletip's.
-   - For a bus Samsara does not answer for: its inspection expiry, in the
-     warning colour within WARN_DAYS, on the phone's column; the Mac's tile
-     leaves it to the papers' mark and the tip. Its seats are the number's
-     toggletip's.
+   - For a bus Samsara does not answer for: its number and what it has. Its
+     inspection expiry is the papers' mark's and the tip's, and its seats
+     are the number's toggletip's.
    - In the kit, with data.js's out-of-service mark, one mark for its
      papers, the insurance, registration and inspection, as the Fleet page
      compares them: amber while one expires within WARN_DAYS and red once
@@ -36,18 +33,15 @@
      office. The kit also marks maintenance Samsara counts overdue, a bar
      of the bus's not out past its yard-out and a bus speeding or idling
      too long, amber. The words of each are the number's toggletip's. The
-     kit holds them worst first. The Mac's tile draws, at the number's line
+     kit holds them worst first, for a screen reader. The tile draws, at the number's line
      end, a sign for each kind of the bus's own alerts, SIGNS: a document
      for its papers and an engine for the lamp, an unsafe inspection, DEF,
      maintenance overdue and out of service, each in its kind's worst
      tone, as the pump is while the fuel is low; a bar not out is the trip's to say and a speed or a
      long idle the driver's, so neither draws a sign, and the state itself
-     turns amber past its limit. A phone's narrow column shows the papers'
-     mark with the out-of-service mark and the worst mark's tone as the
-     drawing's dot, maintenance overdue aside, since it does not stop the
-     bus going out today.
+     turns amber past its limit.
    Until samsara-now first answers, every bus is drawn at rest, Off with
-   an empty fuel and a dash for its percent, so the column has its shape
+   a dash for its percent, so the column has its shape
    while it loads.
 
    `draw(head, bus, live, opts)` draws it inside a head data.js made: `bus`
@@ -84,24 +78,22 @@
   };
 
   // Each tank's low and critical marks, in percent.
-  const FUEL = { low: 25, critical: 10, letter: 'F', word: 'Fuel' };
-  const DEF = { low: 15, critical: 5, letter: 'D', word: 'DEF' };
+  const FUEL = { low: 25, critical: 10 };
+  const DEF = { low: 15, critical: 5 };
   // The speed past which a moving bus turns amber.
   const SPEEDING = 75;
   const IDLE_MS = 30 * 60e3;
   // An expiry this close shows as a warning, as the Fleet page warns.
   const WARN_DAYS = 45;
   const DAY = 864e5;
-  // What the Mac's tile shows on its second line of what a bus has, as leg-facts.js names it.
+  // What the tile shows on its second line of what a bus has, as leg-facts.js names it.
   const TILE_KIT = ['sleeper', 'adaLift'];
-  /* The Mac's tile's signs, one for each kind of the bus's own alerts: its
+  /* The tile's signs, one for each kind of the bus's own alerts: its
      drawing, Design's --tint twin, and the kit's marks it answers for. */
   const SIGNS = [
     ['#r-document--tint', ['scheduler-row-head__papers']],
     ['#r-engine--tint', ['scheduler-row-head__lamp', 'scheduler-row-head__unsafe', 'scheduler-row-head__def', 'scheduler-row-head__overdue', 'scheduler-row-head__oos']],
   ];
-  // The one mark a phone's dot does not answer for.
-  const UNDOTTED = 'scheduler-row-head__overdue';
   // A bus before samsara-now answers: at rest, its fuel not yet read.
   const WAITING = { engine: 'off', mph: 0, fuel: null, waiting: true };
 
@@ -174,20 +166,16 @@
     return box;
   }
 
-  // The fuel: a gauge of four blocks and its percent, grey until low or
-  // critical.
+  // The fuel: its pump and percent, grey until low or critical.
   function fuelReadout(pct) {
     const box = el('span', 'scheduler-row-head__fuel');
     const lv = levelOf(pct, FUEL);
     if (lv) box.dataset.level = lv;
-    // The gauge is lit in quarters, to the nearest, as a fuel gauge reads, and one while any fuel is left.
-    const tank = Math.max(0, Math.min(100, pct ?? 0));
-    box.style.setProperty('--scheduler-tank-lit', String(tank > 0 ? Math.max(1, Math.round(tank / 25)) : 0));
     const pump = svgUse('#r-gas-station--tint', '16', '0 0 32 32');
     pump.classList.add('scheduler-row-head__fuel-icon');
     const percent = el('span', 'scheduler-row-head__fuel-pct', pct == null ? '–' : String(pct));
     if (pct != null) percent.appendChild(el('span', 'scheduler-row-head__fuel-unit', '%'));
-    box.append(pump, el('span', 'scheduler-row-head__fuel-meter'), percent);
+    box.append(pump, percent);
     return box;
   }
 
@@ -196,8 +184,7 @@
     const lv = levelOf(pct, FUEL);
     const g = el('span', 'scheduler-row-head__level');
     if (lv) g.dataset.level = lv;
-    g.dataset.tank = FUEL.letter;
-    const name = stale ? 'Last reported fuel' : FUEL.word;
+    const name = stale ? 'Last reported fuel' : 'Fuel';
     const words = pct == null ? `${name} not read yet` : `${name} ${pct}%${lv === 'critical' ? ', critical' : lv === 'low' ? ', low' : ''}`;
     g.setAttribute('role', 'img');
     g.setAttribute('aria-label', words);
@@ -205,7 +192,7 @@
     return g;
   }
 
-  // The inspection's state, as the Fleet page words it.
+  // The inspection's words, as the Fleet page has them, or null with no date.
   function inspection(bus) {
     const v = String(bus.inspection_exp ?? '').slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
@@ -214,13 +201,8 @@
     const now = new Date();
     const n = Math.round((when - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY);
     const plural = k => `${k} day${k === 1 ? '' : 's'}`;
-    return {
-      // "Nov 18": the column has no room for a year, which the title gives.
-      short: when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
-      soon: n <= WARN_DAYS,
-      words: n < 0 ? `Inspection expired ${plural(-n)} ago` : n === 0 ? 'Inspection expires today'
-        : `Inspection expires ${n <= WARN_DAYS ? `in ${plural(n)}` : when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`,
-    };
+    return n < 0 ? `Inspection expired ${plural(-n)} ago` : n === 0 ? 'Inspection expires today'
+      : `Inspection expires ${n <= WARN_DAYS ? `in ${plural(n)}` : when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
   }
 
   // The papers the Fleet page compares, and the words it gives them.
@@ -306,8 +288,7 @@
     const where = placeOf(shown, opts.yard ?? null);
     const key = JSON.stringify([papers, where, opts.late ?? null, !!bus.sleeper, !!bus.ada_lift, ...(shown ? [shown.waiting, shown.engine, shown.mph, shown.fuel, shown.def, shown.place, shown.fault, unsafeOf(shown)?.word, overdueOf(shown)?.word,
       shown.seen && ago(shown.seen), shown.engine_at && ago(shown.engine_at)] : [bus.inspection_exp])]);
-    // Marked again either way, since a head drawn before it joined the board could not yet tell which board it is on.
-    if (head.dataset.live === key) { markHead(head); return; }
+    if (head.dataset.live === key) return;
     head.dataset.live = key;
     head.toggleAttribute('data-signal-lost', !!noSignal(shown));
     const lamp = lampOf(shown);
@@ -316,7 +297,6 @@
 
     // What the engine is doing, for a theme that quiets a bus at rest.
     if (state) head.dataset.engine = state.engine; else delete head.dataset.engine;
-    const insp = shown ? null : inspection(bus);
     /* Whether the state says something off a trip: the engine running,
        idling or speeding too long, or the signal lost. Off a trip and
        without it, app.css leaves the state's place empty, so an engine off
@@ -343,21 +323,14 @@
       head.appendChild(has);
     }
     head.querySelector('.scheduler-row-head__body')?.remove();
-    const body = el('div', 'scheduler-row-head__body');
     if (shown) {
-      body.classList.add('scheduler-row-head__body--live');
+      const body = el('div', 'scheduler-row-head__body');
       const gauges = el('div', 'scheduler-row-head__gauges');
       gauges.append(dial(shown, state));
       if (shown.fuel != null || shown.waiting) gauges.appendChild(fuelLevel(shown.fuel, state.engine === 'none'));
       body.appendChild(gauges);
-    } else if (insp) {
-      const line = el('span', `scheduler-row-head__line scheduler-row-head__insp${insp.soon ? ' scheduler-row-head__insp--soon' : ''}`);
-      // The word goes where the inspection has one row, and the date stays.
-      line.append(el('span', 'scheduler-row-head__insp-word', 'Insp'), el('span', null, insp.short));
-      line.setAttribute('aria-label', insp.words);
-      body.appendChild(line);
+      head.appendChild(body);
     }
-    if (body.childElementCount) head.appendChild(body);
 
     if (opts.tip) {
       const lines = tipLines(bus, live, opts.late ?? null);
@@ -389,33 +362,17 @@
   }
 
   /* AN ALERT ON A BUS IS A DRAWING IN ITS COLOUR, AND ITS WORDS ARE THE TIP'S,
-     docs/board-layout.md's alert rule. On the Mac's tile each kind of the
+     docs/board-layout.md's alert rule. Each kind of the
      bus's own alerts has its sign at the number's line end, SIGNS: the
      document for its papers and the engine for what is wrong with the bus
      itself, each in the colour of its kind's worst mark, red or yellow,
-     and the bus's drawing stays plain. On a phone's narrow column, which
-     has no room for them, the bus's drawing wears its --dot twin, red
-     while a mark in the kit is red, else yellow, maintenance overdue
-     raising none. The marks themselves are
+     and the bus's drawing stays plain. The marks themselves are
      not drawn on the tile but stay for a screen reader, each with its
-     words, and the tip says them all. The drawing holds both names, so
-     data.js's out-of-service mark swaps it too. */
-  function iconEl(plain, dot) {
-    const svg = svgUse(plain, '16', '0 0 32 32');
-    Object.assign(svg.dataset, { plain, dot });
-    return svg;
-  }
+     words, and the tip says them all. data.js calls it for its
+     out-of-service mark. */
   const rankOf = m => (m.dataset.tone === 'error' ? 2 : 1);
   function markHead(head) {
     const marks = [...head.querySelectorAll('.scheduler-row-head__kit > *')];
-    const worst = marks.filter(m => !m.classList.contains(UNDOTTED)).reduce((w, m) => (!w || rankOf(m) > rankOf(w) ? m : w), null);
-    const tone = !worst ? null : rankOf(worst) === 2 ? 'error' : 'warning';
-    const svg = head.querySelector('.scheduler-row-head__num > svg[data-dot]');
-    if (svg) {
-      const dot = tone && !!head.closest?.('[data-board="compact"]');
-      svg.firstChild.setAttribute('href', dot ? svg.dataset.dot : svg.dataset.plain);
-      if (dot) svg.dataset.tone = tone; else delete svg.dataset.tone;
-    }
     const top = head.querySelector(':scope > .scheduler-row-head__top');
     let signs = top?.querySelector(':scope > .scheduler-row-head__signs');
     const drawn = SIGNS.map(([icon, classes]) => {
@@ -456,7 +413,7 @@
     const notOut = late ? { words: late.words, tone: 'warning' } : null;
     const insp = inspection(bus);
     // An inspection further off than WARN_DAYS is a fact, not an alert; a nearer one is among the papers.
-    const later = !papers.length && insp ? { label: 'Inspection', words: insp.words.replace(/^Inspection expires /, '') } : null;
+    const later = !papers.length && insp ? { label: 'Inspection', words: insp.replace(/^Inspection expires /, '') } : null;
     if (!live) return [notOut, ...papers, later].filter(Boolean);
     const state = stateOf(live);
     const lamp = lampOf(live);
@@ -481,5 +438,5 @@
   // The same lines as words alone, a fact's label before it.
   const tipOf = (bus, live) => tipLines(bus, live).map(line => (line.label ? `${line.label}: ${line.words}` : line.words));
 
-  window.SchedulerBusHead = { draw, iconEl, markHead, tipOf, tipLines, stateOf, placeOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
+  window.SchedulerBusHead = { draw, markHead, tipOf, tipLines, stateOf, placeOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
 })();

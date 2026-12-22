@@ -109,11 +109,13 @@ export const ICONS = {
   'open-panel--filled--right': { material: 'dock_to_right-fill', rux: null },  // The same box with its right column inked, for a panel that is open.
   'open-panel--right': { material: 'dock_to_right', rux: null },  // A box with a column marked off at its right, the side the panel opens on.
   'send': { material: 'send', rux: null },
+  'send--tint': { material: null, rux: 'send--tint' },  // A trip still to send or tell of: Carbon's send, its inside filled in the alert's colour.
   'circle-fill': { material: 'circle-fill', rux: null },
   'circle-stroke': { material: 'trip_origin', rux: null },  // A plain ring; `radio_button_unchecked` is taken by radio-button.
   'close': { material: 'close', rux: null },
   'close--filled': { material: 'cancel-fill', rux: null },
   'coach--side': { material: null, rux: 'coach--side' },  // A charter coach from the side; Carbon and Material's sharp set draw a bus from the front.
+  'coach--side--tint': { material: null, rux: 'coach--side--tint' },  // A driver not in their own bus: the coach in outline, its body and windows filled in the alert's colour.
   'coach--side--filled': { material: null, rux: 'coach--side--filled' },  // Its filled twin.
   'coach--side--filled--dot': { material: null, rux: 'coach--side--filled--dot' },  // A coach with something wrong, its corner cut round the alert's dot.
   'collaborate': { material: 'partner_exchange', rux: null },  // A company that covers a bus with its own coach and driver: two people, and the exchange between them.
@@ -213,6 +215,7 @@ export const ICONS = {
   'subtract': { material: 'remove', rux: null },
   'text--fill': { material: 'format_color_fill', rux: null },  // A tipped paint bucket over a bar, in both families: the tool that fills an area.
   'time': { material: 'schedule', rux: null },
+  'time--tint': { material: null, rux: 'time--tint' },  // A limit on hours reached: Carbon's time, its face filled in the alert's colour.
   'tram': { material: 'tram', rux: null },  // A trolley, as a vehicle type draws it.
   'tram--dot': { material: null, rux: 'tram--dot' },  // A trolley type with something wrong, drawn the same way.
   'trash-can': { material: 'delete', rux: null },

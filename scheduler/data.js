@@ -883,25 +883,31 @@
   };
   /* Whether a leg's bus is due out and not yet seen out: from READY_MS
      before its yard-out, while none of its buses is seen out, `out` being
-     busesOut's set. */
+     busesOut's map. */
   const readying = (leg, out, now = Date.now()) => {
     const at = window.SchedulerWeek.departAt(leg);
     return at - Live.READY_MS <= now && now < Math.max(window.SchedulerWeek.backAt(leg), at)
       && !(leg.buses ?? []).some(id => out.has(String(id)));
   };
+  /* Whether a leg's bus is seen out on that leg, `out` being busesOut's: a
+     bus out early or home late is still out on it, and a relief is on it
+     only for the hours they drive. */
+  const outOn = (leg, out, now = Date.now()) => (!leg.relief || underWay(leg, now))
+    && (leg.buses ?? []).some(id => out.get(String(id))?.has(`${leg.tripId} ${leg.key}`));
   /* Whether a trip the driver sits on is under way now, or due out. Null on
-     none; on one, `{ away, unlogged }`: `away` the number of the bus Samsara
-     has them logged into when it is none of the buses they ride on those
-     legs, as a trip bar's Wrong bus says, or null; `unlogged` true while a
-     leg of theirs is due out and Samsara has them in no bus. */
+     none; on one, `{ away, unlogged, out }`: `away` the number of the bus
+     Samsara has them logged into when it is none of the buses they ride on
+     those legs, as a trip bar's Wrong bus says, or null; `unlogged` true
+     while a leg of theirs is due out and Samsara has them in no bus; `out`
+     true while a bus of theirs is seen out on one, as its tile is green. */
   function tripNow(row, now = Date.now(), out = busesOut()) {
     const due = (row?.legs ?? []).filter(l => readying(l, out, now));
-    const under = (row?.legs ?? []).filter(l => underWay(l, now));
+    const under = (row?.legs ?? []).filter(l => underWay(l, now) || outOn(l, out, now));
     if (!under.length && !due.length) return null;
     const theirs = new Set([...under, ...due].flatMap(l => l.buses ?? []));
     const inBus = roadAnswer?.buses?.find(b => b.drivers?.some(d => String(d.driver_id) === String(row.driver.id)));
     return { away: inBus && !theirs.has(String(inBus.bus_id)) ? panelIndex.buses.get(inBus.bus_id)?.number ?? `another ${vehicleNoun(1)}` : null,
-      unlogged: !!due.length && !inBus };
+      unlogged: !!due.length && !inBus, out: under.some(l => outOn(l, out, now)) };
   }
   /* The time off a driver is on today, their `driver_time_off` row, or
      null: read off the roster's days, so it is known while today is in the
@@ -997,33 +1003,34 @@
       for (const range of rangesOf(trip)) {
         const span = range.vehicles.some(a => a.bus_id != null) ? Road.span(range) : null;
         if (!span || now < span[0] || now > span[1]) continue;
-        for (const assign of range.vehicles) if (assign.bus_id != null) found.push({ busId: String(assign.bus_id), span, assign });
+        for (const assign of range.vehicles) if (assign.bus_id != null) found.push({ busId: String(assign.bus_id), leg: `${trip.id} ${range.key}`, span, assign });
       }
     }
     return found;
   }
-  /* The buses seen out on a trip now, by id, by the rule their bars' green
-     follows, from the trips in hand rather than the bars drawn, so a bus's
-     tile is green in whatever week the board shows. */
+  /* The buses seen out on a trip now, a Map of each one's id to the legs it
+     is out on, `<trip id> <leg key>`, by the rule their bars' green follows,
+     from the trips in hand rather than the bars drawn, so a bus's tile and
+     its driver's are green in whatever week the board shows. */
   function busesOut() {
-    const out = new Set();
-    for (const { busId, span, assign } of routesNow()) {
+    const out = new Map();
+    for (const { busId, leg, span, assign } of routesNow()) {
       const bus = roadAnswer?.buses?.find(b => String(b.bus_id) === busId) ?? null;
-      if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) out.add(busId);
+      if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) out.set(busId, (out.get(busId) ?? new Set()).add(leg));
     }
     return out;
   }
   /* WHAT THE BUSES SEEN OUT DRAW: each bus's tile, green while the bus is
-     seen out on a trip, as its bar is, and the drivers' heads, whose due out
-     reads the same set. Both are drawn again whenever bars are drawn or
+     seen out on a trip, as its bar is, and the drivers' heads, green with
+     it, whose due out reads the same map. Both are drawn again whenever bars are drawn or
      taken out, as a saved move can change the trips in hand, not left to
-     Samsara's next answer. `outDrawn` is the set the drivers' heads were
+     Samsara's next answer. `outDrawn` is the map the drivers' heads were
      last drawn with, so a draw that changes nothing redraws none of them. */
   let outDrawn = null;
   function drawOut({ drivers = false } = {}) {
     const out = busesOut();
     for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) head.toggleAttribute('data-on-trip', out.has(head.dataset.busId));
-    const key = [...out].sort().join(' ');
+    const key = [...out].map(([id, legs]) => [id, ...[...legs].sort()].join(' ')).sort().join('; ');
     if (drivers || key !== outDrawn) drawDriverHeads(out);
     outDrawn = key;
   }
@@ -1236,10 +1243,8 @@
     // What the bar says for the trip's customer in place of its name, or null.
     shortNameOf: trip => (lists.customers || []).find(c => c.id === trip.customer_id)?.short_name ?? null,
     staffedUntil: iso(addDays(firstDayOf(new Date()), 14)),
-    // Each seat a button that fills it, logged in on a full board; a phone's sheet fills the Driver seat.
-    seatButtons: !!client && pageEl?.getAttribute('data-board') !== 'compact',
-    // The compact board stands every relief in the bar's head.
-    compact: pageEl?.getAttribute('data-board') === 'compact',
+    // Each seat a button that fills it, logged in.
+    seatButtons: !!client,
     roadOf: (trip, key, id) => roadSaid.get(roadKeyOf(trip.id, key, id)) ?? null,
   });
   function barEl(b, driversById, busesById, statuses) {
@@ -1427,9 +1432,9 @@
          its type's drawing in its number's place, so it never reads as one
          more coach; its number is in the label, the title and the tip. */
       const typeIcon = r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
-      if (typeIcon) trigger.appendChild(BusHead.iconEl(typeIcon, window.SchedulerVehicles.dotOf(r.bus.type)));
+      if (typeIcon) trigger.appendChild(svgUse(typeIcon, '16', '0 0 32 32'));
       else {
-        const mark = BusHead.iconEl('#r-coach--side--filled', '#r-coach--side--filled--dot');
+        const mark = svgUse('#r-coach--side--filled', '16', '0 0 32 32');
         mark.classList.add('scheduler-row-head__num-icon');
         trigger.append(mark, String(r.bus.number));
       }
@@ -13647,7 +13652,7 @@
                one their row sits on and each a co-driver also rides. */
             const had = row.legs.find(l => l.tripId === ref.tripId && l.key === ref.legKey);
             const rides = busesOfRow(trip, a, td).map(String);
-            if (!had) row.legs.push({ ...leg, tripId: ref.tripId, what, buses: rides });
+            if (!had) row.legs.push({ ...leg, tripId: ref.tripId, what, buses: rides, relief: RELIEF.has(td.role) });
             else had.buses.push(...rides.filter(id => !had.buses.includes(id)));
           }
         }
@@ -14797,9 +14802,9 @@
   // The panel and the whole-pixel day columns move a bar's start edge, a frame
   // after the grid's own size changes.
   /* The faces are placed from a bar's measured width, so a board that has just
-     changed width -- the editor opening beside it, the window resized, the
-     compact board taking over -- has to place them again, or a shrunken bar
-     keeps a face it can no longer hold and a grown one never gets its. */
+     changed width -- the editor opening beside it, the window resized -- has
+     to place them again, or a shrunken bar keeps a face it can no longer hold
+     and a grown one never gets its. */
   new ResizeObserver(() => requestAnimationFrame(() => { placeBarOpen(); placeBusTip(); markTripBars(); presenceDraw(); })).observe(gridEl);
   /* The shortcut bar scrolls with its trip, but which side of the trip it fits
      on changes as the board scrolls under the sticky day band, so it is placed
@@ -14902,7 +14907,10 @@
   const PANELS_MAX = 2;
   const weekMin = () => (schEl ? toPx(getComputedStyle(schEl).getPropertyValue('--scheduler-week-min')) : 0);
   const boardEl = document.querySelector('.scheduler-board');
-  const phoneBoard = window.SchedulerView.phone;
+  /* What a phone is to the board, whose week week-views.js draws: a window
+     below Carbon's md, or a touch screen under 31rem tall, which is a phone
+     held sideways. */
+  const phoneBoard = matchMedia('(max-width: 41.98rem), (pointer: coarse) and (max-height: 30.98rem)');
   const isNarrow = () => {
     const board = boardEl?.getBoundingClientRect().width ?? 0;
     return phoneBoard.matches || (board > 0 && board < weekMin());
@@ -15475,8 +15483,6 @@
      Start on Sunday, two weeks at a time and time at the yard between trips.
      Saved in `localStorage` and read with a try-catch, so a browser that
      refuses storage gets the defaults. */
-  // The bar's height, which view.js sets on the week before the first paint.
-  const { dress: dressRows } = window.SchedulerView;
   /* `motion` is how much the board moves: full; calm, every light held
      still; or off, nothing moving. It starts calm for a computer set to
      reduce motion. */
@@ -15551,10 +15557,7 @@
     dressWeekPicker();
     // Time at the yard: the cards between trips, and the bar ends that part for them.
     schEl.classList.toggle('scheduler-week--yard', view.yard);
-    // Four lines, or on a compact board three; the bus heads lay out their parts by the count, from app.css.
-    dressRows(schEl, pageEl?.getAttribute('data-board') === 'compact');
-    // The bars change height and lane, which the scroll pane may not report as
-    // a resize, so the trip tabs follow here.
+    // The bars change place, which the scroll pane may not report as a resize, so the trip tabs follow here.
     placeBarOpen();
     markTripBars();
     // On the page, which holds the panels beside the week as well as the week.
@@ -19778,7 +19781,7 @@
      disabled, with the reason as its label. `short` is the word under
      Itinerary, where a phone has no hover to show the name. */
   const SHORTCUT_ACTIONS = [
-    // A vehicle or a driver from a list, since a phone cannot drag a bar or right-click, and the compact board has no seat buttons.
+    // A vehicle or a driver from a list, since a phone has no bar to drag or right-click, nor its seat buttons.
     { id: 'move', get label() { return `Move to ${vehicleNoun(1)}`; }, icon: '#i-bus', get short() { return vehicleNoun(1, { capital: true }); }, keeps: true,
       blocked: () => null, run: (bar, slot) => openPick('bus', bar, slot) },
     { id: 'driver', label: 'Change driver', icon: '#i-user', short: 'Driver', keeps: true,
@@ -21185,7 +21188,11 @@
       ]),
       group('Each driver', [
         row(icon('#i-user'), 'An outline person: part-time, contract or seasonal.'),
-        row(icon('#r-user--filled--dot', 'warning'), 'A dot on the person: a paper within 45 days, Logged out, or another alert in their card; red when they cannot drive.'),
+        row(line('#r-document--tint', 'warning'), 'A licence or medical card expires within 45 days, red once one has expired.'),
+        row(line('#r-time--tint', 'critical'), 'Over their hours, out of hours, or on the wrong hours rules in Samsara.'),
+        row(line('#r-coach--side--tint', 'warning'), 'Logged out of their bus, red when logged into another bus.'),
+        row(line('#r-send--tint', 'warning'), 'A trip not sent to them, or changed since they said yes.'),
+        row(swatch('out'), 'Green while their bus is out on their trip. There each sign is filled with its colour.'),
         row(term('Rest to 3:11p'), 'Resting: when their eight hours of rest end. Rested once they have.'),
         row(term('Logged out'), `On a trip, or within ${RL} minutes of its yard-out, and not logged into their bus.`),
         row(term('1h'), 'Driving time left, amber under two hours.'),
@@ -22131,7 +22138,7 @@
      person is a 16px face at the end of the destination row, the alert
      count's size, before the live dot and the count, so the corner marks
      stay in view; past PRESENCE_FACES the rest are a count. A bar too narrow
-     for a face beside its name, as on the compact board, shows none and
+     for a face beside its name shows none and
      leaves the rule to say an open one alone. */
   const PRESENCE_FACES = 2;
   const PRESENCE_MIN_WIDTH = 64;

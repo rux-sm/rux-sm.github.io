@@ -6,15 +6,16 @@
    under the parts this draws inside the cell data.js makes:
    - A person before the name, at 16px in the name's ink: solid for a
      full-time driver, outline for part-time, contract and seasonal.
-   - The name at 14px semibold. A driver on the job has the lighter card:
-     on a trip under way, from its yard-out to its return, whatever their
-     duty, or driving or on duty in Samsara, so a dispatcher sees at a
-     glance whom not to call.
+   - The name at 14px semibold. A driver whose bus is seen out on their trip
+     has the green card their bus's tile and bar have. One on the job but
+     not out has the lighter card: their trip due out or under way with its
+     bus not seen out, or driving or on duty in Samsara off a trip. So a
+     dispatcher sees at a glance whom not to call.
    - Their status, what Samsara says of them now, as a bus tile says its
      state: their duty, as "Driving" or "Off duty", and apart from it the
      driving time left, the least of the drive, shift and cycle clocks, as
      "3h" or "45m", amber under RoadBar's LOW. Where they have a mark, its
-     few words stand for the duty, in the primary ink: "Medical 25d", "Not
+     few words stand for the duty, in the mark's colour: "Medical 25d", "Not
      sent", "Medical expired", "In vehicle 133", "Wrong rules", and a red one
      shows no time, since then they cannot drive. A driver on no trip and
      on time off today has "Time off to Thu", the whole tile dimmed, and
@@ -24,11 +25,11 @@
      line under the name and the time at the name's line's end in the rail
      with its week shut, and with the week open, where the tile is one line
      level with its days, keeps the time alone, since the days show time off.
-   - The driver's most urgent mark, its few words on the status line with
-     the rail's week shut, where the tile has a line for them, and with it
-     open, where the tile is one line, worn as the person's --dot twin, the
-     person moved left of a dot yellow for an amber mark and red for a red
-     one, as a bar's Updates wears it:
+   - The driver's most urgent mark, its kind's sign, SIGNS, in yellow for an
+     amber mark and red for a red one, as a bus tile's signs are: before its
+     few words on the status line, under the person, with the rail's week
+     shut, and with it open, where the tile is one line with no room for
+     words, alone at the name's line's end, before the time:
        rules   Samsara keeping them to hours rules that are not a
                passenger carrier's, red
        papers  the licence or medical card running out within WARN_DAYS,
@@ -50,8 +51,8 @@
    and their words as they change: `driver` is the driver's row,
    `live` their entry in samsara-now's `drivers` or null, `alerts` their
    list from to-do.js's `driverAlerts`, `trip` data.js's `tripNow`,
-   null with no trip of theirs under way, between its yard-out and its
-   return, or `{ away }`, and `off` their `driver_time_off` row that covers
+   null with no trip of theirs under way or due out, or `{ away, unlogged,
+   out }`, and `off` their `driver_time_off` row that covers
    today, or null. It draws again only when what it shows has
    changed. `stateOf(live, trip)`,
    `marksOf(driver, alerts, live, today)`, `offWords(off, today)` and
@@ -77,6 +78,17 @@
     away: { kind: 'away', tone: 'error', icon: ALERT_ICON.error },
     over: { kind: 'over', tone: 'error', icon: ALERT_ICON.error, short: 'Over hours' },
     out: { kind: 'out', tone: 'error', icon: ALERT_ICON.error, short: 'Out of hours' },
+  };
+
+  /* EACH KIND OF MARK'S SIGN, Design's --tint twin of Carbon's icon, whose
+     inside app.css fills on a green card: a document for a paper, a clock
+     for the hours, a coach for the bus they are in or not in, and send for a
+     trip to send or tell of. */
+  const SIGNS = {
+    papers: '#r-document--tint',
+    rules: '#r-time--tint', over: '#r-time--tint', out: '#r-time--tint',
+    unlogged: '#r-coach--side--tint', away: '#r-coach--side--tint',
+    tell: '#r-send--tint', unsent: '#r-send--tint',
   };
 
   const el = (tag, cls, text) => {
@@ -209,8 +221,8 @@
      a card open from the tile stays open: the person; the name; the empty
      button of the card's toggletip, with the structure from
      `carbon-ibm-products-dom.json` that js/popover.js opens, its content
-     data.js's, filled as it opens; the status, its words and its time
-     apart so app.css can keep the time alone; and the mark. The
+     data.js's, filled as it opens; the mark's sign; and the status, its
+     words and its time apart so app.css can keep the time alone. The
      whole tile is that button's to press, as the whole bus tile is its
      number's: app.css spreads its press over the tile, so the name, the
      words and the mark are in it and the button's label says them all. */
@@ -218,6 +230,9 @@
     const kind = el('span', 'scheduler-avail__kind');
     kind.setAttribute('aria-hidden', 'true');
     const name = el('span', 'scheduler-avail__who');
+    const sign = el('span', 'scheduler-avail__sign');
+    sign.setAttribute('aria-hidden', 'true');
+    sign.hidden = true;
     const status = el('span', 'scheduler-avail__status');
     status.setAttribute('aria-hidden', 'true');
     status.hidden = true;
@@ -229,7 +244,7 @@
     const pop = el('span', 'rux--popover');
     pop.append(el('span', 'rux--popover-content'), el('span', 'rux--popover-caret'));
     card.append(line, pop);
-    cell.replaceChildren(kind, name, status, card);
+    cell.replaceChildren(kind, name, sign, status, card);
   }
 
   function draw(cell, driver, live, alerts = [], trip = null, off = null) {
@@ -248,9 +263,7 @@
     const restWord = rest == null ? null : rest < RoadBar.REST
       ? `Rest to ${window.SchedulerLiveTrip.clock(Date.parse(live.rest_since) + RoadBar.REST)}` : 'Rested';
     const duty = live?.duty ? restWord ?? DUTY_WORD[live.wheel ? 'driving' : live.duty] ?? 'On duty' : null;
-    // The rail's week open leaves the tile one line, with no room for a mark's words.
-    const oneLine = !!cell.closest?.('[data-week]');
-    const key = JSON.stringify([oneLine, name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, away, duty, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
+    const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, !!trip?.out, away, duty, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
     if (cell.dataset.head === key) return;
     cell.dataset.head = key;
     if (!cell.querySelector(':scope > .scheduler-avail__who')) build(cell);
@@ -260,26 +273,27 @@
     // A driver with no type saved is full-time, as the Drivers page's form has them.
     const full_time = !driver.employment_type || driver.employment_type === 'full-time';
     /* The mark, the worse of the one what Samsara says now earns and their
-       worst, the first on a tie, spelled on the status line, and worn as the
-       person's dot in its tone only on one line, where its words have no room. */
+       worst, the first on a tie: its sign, and its words on the status line. */
     const rank = m => (!m ? 0 : m.tone === 'error' ? 2 : 1);
     const shown = rank(state.mark) >= rank(marks[0]) ? state.mark : marks[0];
-    const kind = cell.querySelector('.scheduler-avail__kind');
-    const dot = shown && oneLine;
-    kind.replaceChildren(dot ? svgUse(full_time ? '#r-user--filled--dot' : '#r-user--dot', '16', '0 0 32 32')
-      : full_time ? svgUse('#i-user--filled', '16', '0 0 32 32') : svgUse('#i-user', '16', '0 0 16 16'));
-    if (dot) kind.dataset.tone = shown.tone; else delete kind.dataset.tone;
+    cell.querySelector('.scheduler-avail__kind').replaceChildren(full_time ? svgUse('#i-user--filled', '16', '0 0 32 32') : svgUse('#i-user', '16', '0 0 16 16'));
+    const sign = cell.querySelector('.scheduler-avail__sign');
+    sign.hidden = !shown;
+    sign.replaceChildren(...(shown ? [svgUse(SIGNS[shown.kind], '16', '0 0 32 32')] : []));
+    sign.dataset.tone = shown?.tone ?? 'quiet';
     /* The status: the mark's few words, as every alert on a line with
        room says it, docs/board-layout.md's alert rule; time off
        on no trip; else their duty; else Logged out; nothing before Samsara
        answers, or for a driver it does not know. The time left is apart,
        app.css setting it at the name's line's end, and a red mark has none,
-       since then they cannot drive. The card is lighter while they are on
-       the job: a trip of theirs under way, or Samsara has them driving or on
+       since then they cannot drive. The card is green while their bus is
+       seen out on their trip, and else lighter while they are on the job: a
+       trip of theirs under way or due out, or Samsara has them driving or on
        duty. Off the job the tile is the name alone, unless the status warns:
        a mark, time off, or the time left running low. */
     const onJob = !!trip || ['driving', 'on', 'yard'].includes(live?.duty);
     cell.toggleAttribute('data-on-job', onJob);
+    cell.toggleAttribute('data-on-trip', !!trip?.out);
     // Time off on no trip dims the tile, since the driver cannot be sent.
     cell.toggleAttribute('data-away', !!away && !trip);
     const status = cell.querySelector('.scheduler-avail__status');
@@ -292,6 +306,7 @@
     status.hidden = !words;
     const [said, left] = status.children;
     said.textContent = words ?? '';
+    said.dataset.tone = shown?.tone ?? 'quiet';
     left.hidden = !time;
     left.textContent = time ? leftText(state.left) : '';
     status.dataset.duty = shown ? 'alert' : away && !trip ? 'away' : duty ? (live.wheel ? 'driving' : live.duty) : 'none';

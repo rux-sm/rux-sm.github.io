@@ -6,10 +6,9 @@
    live-trip.js says of it. So a change to the board shows here at once.
 
    Each sample is a board of its own a few days wide, a bus to a row, under
-   its name and a sentence saying what it shows. Above them, Motion, the
-   board are the view menu's, opening as the board was last left and
-   changing only this page: Motion is `data-motion` on the page and the
-   compact board `data-board`. The theme is the account's, from the header, as on the board.
+   its name and a sentence saying what it shows. Above them, Motion is the
+   view menu's, opening as the board was last left and changing only this
+   page, as `data-motion` on it. The theme is the account's, from the header, as on the board.
    A sample that plays once has a button to play it again, drawn afresh.
    A sample with a tip draws, under its bar, what a press on the bar opens,
    by trip-tips.js or the phone's trip screen by trip-sheet.js, each handed
@@ -53,14 +52,11 @@
     return n;
   };
 
-  // Each sample's board, dressed for a full board or a compact one as data.js dresses the board's.
-  const { dress } = window.SchedulerView;
   const MOTIONS = ['full', 'calm', 'off'];
   /* The board's view as it was last left, read and never written, so the
      page opens as the board looks and changing it here changes nothing
      there. */
-  const view = { compact: false,
-    motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full' };
+  const view = { motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full' };
   try {
     const saved = JSON.parse(localStorage.getItem('scheduler.view') || '{}');
     if (MOTIONS.includes(saved.motion)) view.motion = saved.motion;
@@ -285,11 +281,11 @@
     /* A vehicle of a later type than the coach wears its type's drawing in
        its number's place, as data.js draws it. */
     const typeIcon = Vehicles.iconOf(bus.type);
-    if (typeIcon && typeIcon !== Vehicles.ICONS.coach.href) num.append(BusHead.iconEl(typeIcon, Vehicles.dotOf(bus.type)));
+    if (typeIcon && typeIcon !== Vehicles.ICONS.coach.href) num.append(icon(typeIcon));
     else {
-      const icon = BusHead.iconEl('#r-coach--side--filled', '#r-coach--side--filled--dot');
-      icon.classList.add('scheduler-row-head__num-icon');
-      num.append(icon, String(bus.number));
+      const drawing = icon('#r-coach--side--filled');
+      drawing.classList.add('scheduler-row-head__num-icon');
+      num.append(drawing, String(bus.number));
     }
     top.append(num);
     head.appendChild(top);
@@ -340,7 +336,6 @@
       grid.appendChild(row);
     }
     board.appendChild(grid);
-    dress(board, view.compact);
     return board;
   }
 
@@ -471,25 +466,15 @@
 
   // ── The view ──────────────────────────────────────────────────────────────
   const motionSwitch = document.getElementById('scheduler-components-motion');
-  const boardSwitch = document.getElementById('scheduler-components-board');
   const select = (switcher, value, key) => {
     const option = switcher?.querySelector(`[data-${key}="${value}"]`);
     if (option) window.Rux?.contentSwitcher?.select?.(switcher, option, { focus: false, silent: true });
   };
   function applyView() {
     page.dataset.motion = view.motion;
-    if (view.compact) page.dataset.board = 'compact'; else delete page.dataset.board;
-    if (view.compact) document.documentElement.dataset.schedulerBoard = 'compact'; else delete document.documentElement.dataset.schedulerBoard;
-    for (const board of root.querySelectorAll('.scheduler-components__board')) dress(board, view.compact);
-    // A bus tile spells its alert on the Mac's board and wears its dot on a phone's, so each is marked again.
-    for (const head of root.querySelectorAll('.scheduler-row-head[data-bus-id]')) BusHead.markHead(head);
   }
   motionSwitch?.addEventListener('rux:content-switcher-selected', e => {
     view.motion = e.detail?.option?.dataset.motion ?? view.motion;
-    applyView();
-  });
-  boardSwitch?.addEventListener('rux:content-switcher-selected', e => {
-    view.compact = e.detail?.option?.dataset.board === 'compact';
     applyView();
   });
 
@@ -500,6 +485,6 @@
     draw();
     select(motionSwitch, view.motion, 'motion');
     applyView();
-    if (client) drawBuses(client).then(applyView);
+    if (client) drawBuses(client);
   });
 })();

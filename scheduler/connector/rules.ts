@@ -3411,14 +3411,14 @@ const window = {};
      they sit beside. Each href is written whole, because a page carries only
      the symbols its scripts name. */
   const ICONS = {
-    coach: { href: '#r-coach--side--filled', dot: '#r-coach--side--filled--dot', label: 'Coach' },
-    bus: { href: '#i-bus', dot: '#r-bus--dot', label: 'Bus' },
-    shuttle: { href: '#r-shuttle--filled', dot: '#r-shuttle--filled--dot', label: 'Shuttle' },
-    van: { href: '#i-van', dot: '#r-van--dot', label: 'Van' },
-    tram: { href: '#i-tram', dot: '#r-tram--dot', label: 'Trolley' },
-    suv: { href: '#i-car--front', dot: '#r-car--front--dot', label: 'Car from the front' },
-    car: { href: '#i-car', dot: '#r-car--dot', label: 'Car' },
-    truck: { href: '#i-delivery-truck', dot: '#r-delivery-truck--dot', label: 'Truck' },
+    coach: { href: '#r-coach--side--filled', label: 'Coach' },
+    bus: { href: '#i-bus', label: 'Bus' },
+    shuttle: { href: '#r-shuttle--filled', label: 'Shuttle' },
+    van: { href: '#i-van', label: 'Van' },
+    tram: { href: '#i-tram', label: 'Trolley' },
+    suv: { href: '#i-car--front', label: 'Car from the front' },
+    car: { href: '#i-car', label: 'Car' },
+    truck: { href: '#i-delivery-truck', label: 'Truck' },
   };
 
   /* The standard types, in the order a new office lists them. `key` never
@@ -3585,9 +3585,8 @@ const window = {};
     .map((v, i) => ({ id: v.id, sort_order: i + 1, was: v.sort_order }))
     .filter(r => r.sort_order !== r.was);
 
-  // The drawing for a type, or null where it has none, and its twin with an alert's dot.
+  // The drawing for a type, or null where it has none.
   const iconOf = typeName => ICONS[typeOf(typeName)?.icon]?.href ?? null;
-  const dotOf = typeName => ICONS[typeOf(typeName)?.icon]?.dot ?? null;
 
   /* The ink that reads on a vehicle's colour, black or white, or null where
      the colour is not a six-digit hex and so draws nothing. */
@@ -3639,7 +3638,7 @@ const window = {};
   }
 
   window.SchedulerVehicles = {
-    ICONS, STANDARD, KEY, WORD_KEY, label, name, title, key, order, iconOf, dotOf, inkOn, typeOf, offered, choices, defaultType,
+    ICONS, STANDARD, KEY, WORD_KEY, label, name, title, key, order, iconOf, inkOn, typeOf, offered, choices, defaultType,
     seatsOf, count, numberOf, typeRank, fleetOrder, renumbering, word: wordFor, read, save, saveWord, rename, setWord,
     get types() { return types.map(t => ({ ...t })); },
     get wordSetting() { return word; },

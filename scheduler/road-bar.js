@@ -318,17 +318,14 @@
   // What a screen reader hears after a trip out's destination, as its green is not read.
   const progressEl = () => el('span', 'rux--visually-hidden scheduler-bar__progress', 'In progress');
 
-  /* How late the bus is, after the times on a board's bar and after the
-     destination on a phone's, which has no room on its times line; app.css
-     shows the one the board has room for: `12m late` to the spot, or `Not
+  /* How late the bus is, after the times: `12m late` to the spot, or `Not
      out 12m` for a bus still at the yard past its yard-out. */
   function lateTo(bar, words) {
-    const had = bar.querySelector(':scope > .scheduler-bar__row > .scheduler-bar__late');
+    const had = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__late');
     if ((had?.textContent ?? '') === words) return;
-    for (const n of bar.querySelectorAll(':scope > .scheduler-bar__row > .scheduler-bar__late')) n.remove();
+    had?.remove();
     if (!words) return;
     bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at')?.after(el('span', 'scheduler-bar__late', words));
-    bar.querySelector(':scope > .scheduler-bar__dest > :first-child')?.after(el('span', 'scheduler-bar__late', words));
   }
   // When the leg is due out of the yard, as an instant.
   const plannedOut = bar => Number(bar.dataset.roadFrom) + Road.MARGIN;

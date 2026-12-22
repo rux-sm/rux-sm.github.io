@@ -144,8 +144,8 @@ const data = window.SchedulerComponentsData.build();
 
 // Each sample's bars drawn as components.js draws them, every seat a button as on the full board.
 const factsByBar = new WeakMap();
-// `later` draws each as the second of two buses on its leg; `phone` as the compact board does, its seats no buttons.
-function drawn(sectionId, name, later = false, phone = false) {
+// `later` draws each as the second of two buses on its leg; `buttons` false as a board that asks for no seat buttons does.
+function drawn(sectionId, name, later = false, buttons = true) {
   const sample = data.sections.find(s => s.id === sectionId)?.samples.find(s => s.name === name);
   if (!sample) throw new Error(`no sample ${sectionId} / ${name}`);
   return sample.rows.flatMap(r => r.bars).map(spec => {
@@ -155,7 +155,7 @@ function drawn(sectionId, name, later = false, phone = false) {
     const leg = later ? { ...found, count: 2 } : found;
     const b = { trip: spec.trip, leg, slot: spec.slot, nth: later ? 2 : (spec.slot ?? 0) + 1, lane: 0, assign,
       place: { start: spec.start, span: spec.span, fromPrev: !!spec.fromPrev, toNext: !!spec.toNext } };
-    const { bar, facts } = Bar.draw(b, { ...data, saving: () => !!spec.state?.saving, seatButtons: !phone });
+    const { bar, facts } = Bar.draw(b, { ...data, saving: () => !!spec.state?.saving, seatButtons: buttons });
     factsByBar.set(bar, facts);
     if (spec.live) {
       const { bus, look, before, drivers = [] } = spec.live;
@@ -350,8 +350,8 @@ expect('the "+1" is a button too, named for how many seats it stands for',
 expect('a trip out on the road keeps its seat buttons',
   [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.tagName, c.dataset.seat]),
   [['BUTTON', 'driver'], ['BUTTON', 'co-driver'], ['BUTTON', 'relief-end']]);
-expect('no button on a trip that is back, a cancelled trip, a partner\'s bus or the phone\'s board',
-  [...drawn('trip-bar', 'Back at the yard'), ...drawn('trip-bar', 'Cancelled'), ...drawn('trip-bar', "A partner's answer and its trip back"), ...drawn('crew', 'Co-driver and relief', false, true)]
+expect('no button on a trip that is back, a cancelled trip, a partner\'s bus or a board that asks for none',
+  [...drawn('trip-bar', 'Back at the yard'), ...drawn('trip-bar', 'Cancelled'), ...drawn('trip-bar', "A partner's answer and its trip back"), ...drawn('crew', 'Co-driver and relief', false, false)]
     .map(b => b.querySelectorAll('[data-menu-opener], button.scheduler-crew, button.scheduler-bar__more').length),
   [0, 0, 0, 0, 0, 0, 0, 0, 0]);
 
@@ -807,34 +807,10 @@ const busHead = (live, bus = { id: 'b1', capacity: 52 }) => {
   BusHead.draw(head, bus, live && { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), ...live });
   return head;
 };
-/* A head with its drawing, on a phone's compact board, where the drawing
-   wears the alert's dot, or with `mac` on the Mac's, where each kind of
-   the bus's own alerts has its sign: the drawing, then each sign's
-   drawing and its tone. */
-const dotHead = (live, { mac = false, bus = { id: 'b1', capacity: 52 } } = {}) => {
-  const page = document.createElement('div');
-  if (!mac) page.setAttribute('data-board', 'compact');
-  const head = document.createElement('div');
-  page.appendChild(head);
-  head.className = 'scheduler-row-head';
-  const top = document.createElement('div');
-  top.className = 'scheduler-row-head__top';
-  const num = document.createElement('button');
-  num.className = 'scheduler-row-head__num';
-  num.appendChild(BusHead.iconEl('#r-coach--side--filled', '#r-coach--side--filled--dot'));
-  top.appendChild(num);
-  head.appendChild(top);
-  BusHead.draw(head, bus, live && { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), ...live });
-  const svg = head.querySelector('.scheduler-row-head__num > svg');
-  if (mac) return [svg.querySelector('use').getAttribute('href'), ...head.querySelectorAll('.scheduler-row-head__top > .scheduler-row-head__signs > svg').map(s => [s.querySelector('use').getAttribute('href'), s.dataset.tone])];
-  return [svg.querySelector('use').getAttribute('href'), svg.dataset.tone ?? null];
-};
-expect('on a phone\'s column a bus with a mark wears its drawing\'s dot twin, yellow for an amber mark and red for a red one, and its plain drawing with none',
-  [dotHead({ engine: 'off', mph: 0 }), dotHead({ engine: 'off', mph: 0, fault: 'check' }), dotHead({ engine: 'off', mph: 0, fault: 'stop' })],
-  [['#r-coach--side--filled', null], ['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled--dot', 'error']]);
-const levels = h => h.querySelectorAll('.scheduler-row-head__level').map(g => [g.dataset.tank, g.dataset.level]);
+// The signs at a head's number, one for each kind of the bus's own alerts: each its drawing and its tone.
+const signs = (live, bus) => busHead(live, bus).querySelectorAll('.scheduler-row-head__top > .scheduler-row-head__signs > svg').map(s => [s.querySelector('use').getAttribute('href'), s.dataset.tone]);
+const levels = h => h.querySelectorAll('.scheduler-row-head__level').map(g => g.dataset.level);
 const marks = h => h.querySelectorAll('.scheduler-row-head__mark').map(m => m.classes().find(c => /__mark--/.test(c)).split('--')[1]);
-const line = h => text(h, '.scheduler-row-head__line');
 const dial = h => [text(h, '.scheduler-row-head__speed'), h.querySelector('.scheduler-row-head__dial').classes().find(c => /__dial--/.test(c)).split('--')[1], has(h, '.scheduler-row-head__dial--running')];
 const ago = min => new Date(Date.now() - min * 60e3).toISOString();
 // The day `n` days on, as the head counts an inspection's days from the day it is.
@@ -849,25 +825,21 @@ expect('a vehicle off a trip tells its state only while its engine runs, the sta
     busHead({ engine: null, mph: null, fuel: 55, seen: ago(180) }),
     busHead(null, { id: 'b2', inspection_exp: dayIn(200) }), busHead(null, { id: 'b2', inspection_exp: dayIn(10) })].map(h => h.hasAttribute('data-tells')),
   [false, true, true, false, true, false, false]);
-expect('on a phone\'s column speeding or idling too long raises the drawing\'s yellow dot, as any warning does; a bus within its limits wears none',
-  [dotHead({ engine: 'on', mph: 79 }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }), dotHead({ engine: 'on', mph: 64 })],
-  [['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled', null]]);
-expect('on the Mac\'s tile the drawing stays plain and each kind of the bus\'s own alerts has its sign, the document for its papers and the engine for the bus itself, each in its kind\'s worst tone; a speed or a long idle is the driver\'s and draws none',
-  [dotHead({ engine: 'off', mph: 0 }, { mac: true }), dotHead({ engine: 'off', mph: 0, fault: 'check' }, { mac: true }),
-    dotHead({ engine: 'off', mph: 0, fault: 'check' }, { mac: true, bus: { id: 'b1', capacity: 52, insurance_exp: dayIn(-2) } }),
-    dotHead({ engine: 'off', mph: 0 }, { mac: true, bus: { id: 'b1', capacity: 52, registration_exp: dayIn(12) } }),
-    dotHead({ engine: 'on', mph: 79 }, { mac: true }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }, { mac: true }),
-    dotHead({ engine: 'off', mph: 0, fault: 'check', def: 4 }, { mac: true }), dotHead({ engine: 'off', mph: 0, inspections: [{ status: 'unsafe', kind: 'pre', at: ago(60) }] }, { mac: true })],
-  [['#r-coach--side--filled'], ['#r-coach--side--filled', ['#r-engine--tint', 'warning']], ['#r-coach--side--filled', ['#r-document--tint', 'error'], ['#r-engine--tint', 'warning']],
-    ['#r-coach--side--filled', ['#r-document--tint', 'warning']], ['#r-coach--side--filled'], ['#r-coach--side--filled'],
-    ['#r-coach--side--filled', ['#r-engine--tint', 'error']], ['#r-coach--side--filled', ['#r-engine--tint', 'error']]]);
+expect('each kind of the bus\'s own alerts has its sign, the document for its papers and the engine for the bus itself, each in its kind\'s worst tone; a speed or a long idle is the driver\'s and draws none',
+  [signs({ engine: 'off', mph: 0 }), signs({ engine: 'off', mph: 0, fault: 'check' }),
+    signs({ engine: 'off', mph: 0, fault: 'check' }, { id: 'b1', capacity: 52, insurance_exp: dayIn(-2) }),
+    signs({ engine: 'off', mph: 0 }, { id: 'b1', capacity: 52, registration_exp: dayIn(12) }),
+    signs({ engine: 'on', mph: 79 }), signs({ engine: 'idle', mph: 0, engine_at: ago(45) }),
+    signs({ engine: 'off', mph: 0, fault: 'check', def: 4 }), signs({ engine: 'off', mph: 0, inspections: [{ status: 'unsafe', kind: 'pre', at: ago(60) }] })],
+  [[], [['#r-engine--tint', 'warning']], [['#r-document--tint', 'error'], ['#r-engine--tint', 'warning']],
+    [['#r-document--tint', 'warning']], [], [], [['#r-engine--tint', 'error']], [['#r-engine--tint', 'error']]]);
 {
   const head = busHead({ engine: 'off', mph: 0 });
   BusHead.draw(head, { id: 'b1', capacity: 52 }, { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), engine: 'off', mph: 0 }, { late: { words: 'Not out 12 minutes past its yard-out' } });
   expect('a bar not out past its yard-out is the trip\'s to say: a mark in the kit and a line of the tip, and no sign on the tile',
     [has(head, '.scheduler-row-head__late'), has(head, '.scheduler-row-head__signs')], [true, false]);
 }
-/* The Mac's tile's place line: its icon, its words and whether it is the yard. */
+/* The tile's place line: its icon, its words and whether it is the yard. */
 const tilePlace = (live, yard = null) => {
   const head = document.createElement('div');
   head.className = 'scheduler-row-head';
@@ -901,31 +873,31 @@ expect('the tile names a sleeper and a wheelchair lift on its second line, each 
   const due = [{ title: 'Oil change', status: 'overdue', words: 'Overdue by 2,533 mi' }, { title: 'Brakes', status: 'upcoming', words: 'Due in 900 mi' }];
   const head = busHead({ engine: 'off', mph: 0, due });
   const mark = head.querySelector('.scheduler-row-head__overdue');
-  expect('maintenance Samsara counts overdue is an amber mark on the vehicle, a warning of the tip, the engine sign\'s yellow on the Mac\'s tile and no dot on a phone\'s column; upcoming is none of them',
+  expect('maintenance Samsara counts overdue is an amber mark on the vehicle, a warning of the tip, the engine sign\'s yellow; upcoming is none of them',
     [mark?.dataset.tone, mark?.getAttribute('aria-label'), BusHead.tipOf({}, { engine: 'off', mph: 0, due }).includes('Oil change: overdue by 2,533 mi'),
-      dotHead({ engine: 'off', mph: 0, due }, { mac: true }), dotHead({ engine: 'off', mph: 0, due }),
+      signs({ engine: 'off', mph: 0, due }),
       BusHead.overdueOf({ due: [due[1]] }), has(busHead({ engine: 'off', mph: 0, due: [due[1]] }), '.scheduler-row-head__overdue')],
-    ['warning', 'Oil change: overdue by 2,533 mi', true, ['#r-coach--side--filled', ['#r-engine--tint', 'warning']], ['#r-coach--side--filled', null], null, false]);
+    ['warning', 'Oil change: overdue by 2,533 mi', true, [['#r-engine--tint', 'warning']], null, false]);
 }
-expect('moving: the speed over mph in a filled green display, the fuel\'s percent and meter, alone while DEF is normal, no line under them, no marks',
-  (() => { const h = busHead({ engine: 'on', mph: 64, fuel: 72, def: 60, place: '625 Gregsons Bend, San Marcos, TX, 78666' }); return [dial(h), levels(h), text(h, '.scheduler-row-head__fuel-pct'), line(h), marks(h)]; })(),
-  [['64mph', 'moving', true], [['F', 'normal']], '72%', null, []]);
+expect('moving: the speed over mph in a filled green display, the fuel\'s percent, alone while DEF is normal, no marks',
+  (() => { const h = busHead({ engine: 'on', mph: 64, fuel: 72, def: 60, place: '625 Gregsons Bend, San Marcos, TX, 78666' }); return [dial(h), levels(h), text(h, '.scheduler-row-head__fuel-pct'), marks(h)]; })(),
+  [['64mph', 'moving', true], ['normal'], '72%', []]);
 expect('fuel is low at 25% and critical at 10%; DEF is a mark on the vehicle only while low, at 15%, amber, and critical at 5%, red',
   [[25, 15], [10, 5], [26, 16]].map(([fuel, def]) => (h => [levels(h), (m => m && [m.dataset.tone, m.getAttribute('aria-label')])(h.querySelector('.scheduler-row-head__def'))])(busHead({ engine: 'off', mph: 0, fuel, def, place: 'McAllen, TX, 78504' }))),
-  [[[['F', 'low']], ['warning', 'DEF 15%, low']], [[['F', 'critical']], ['error', 'DEF 5%, critical']], [[['F', 'normal']], null]]);
+  [[['low'], ['warning', 'DEF 15%, low']], [['critical'], ['error', 'DEF 5%, critical']], [['normal'], null]]);
 expect('a county is Co. on the tile, its state kept off home, and whole in the tip',
   ['San Patricio County, TX', 'Caddo Parish County, LA', 'Countyline, TX'].map(place => BusHead.placeOf({ place, lat: 1, lng: 1 }, null)?.words)
     .concat(BusHead.tipOf({}, { engine: 'off', mph: 0, place: 'San Patricio County, TX' }).some(l => l.includes('San Patricio County'))),
   ['San Patricio Co.', 'Caddo Parish Co., LA', 'Countyline', true]);
-expect('a vehicle that reports no DEF draws the fuel alone', levels(busHead({ engine: 'off', mph: 0, fuel: 50, def: null })), [['F', 'normal']]);
+expect('a vehicle that reports no DEF draws the fuel alone', levels(busHead({ engine: 'off', mph: 0, fuel: 50, def: null })), ['normal']);
 expect('over 75 mph the display turns amber', dial(busHead({ engine: 'on', mph: 79, fuel: 50 })), ['79mph', 'warning', true]);
 expect('a vehicle standing with its engine on past 30 minutes is as long idle as one Samsara calls idle',
   [busHead({ engine: 'on', mph: 0, engine_at: ago(45), fuel: 50 }), busHead({ engine: 'idle', mph: 0, engine_at: ago(45), fuel: 50 }), busHead({ engine: 'on', mph: 0, engine_at: ago(10), fuel: 50 })].map(dial),
   [['Idle45m', 'warning', true], ['Idle45m', 'warning', true], ['Idle10m', 'quiet', true]]);
 expect('standing: Idle over how long, amber past 30 minutes, or Off over how long the engine has been off; the place left to the tip',
   [[busHead({ engine: 'idle', engine_at: ago(14), mph: 0, fuel: 50, place: 'Laredo, TX' })], [busHead({ engine: 'idle', engine_at: ago(45), mph: 0, fuel: 50, place: 'Laredo, TX' })], [busHead({ engine: 'off', engine_at: ago(130), mph: 0, fuel: 50, place: 'McAllen, TX, 78504' })], [busHead({ engine: 'off', mph: 0, fuel: 50 })]]
-    .map(([h]) => [...dial(h), h.querySelector('.scheduler-row-head__dial').getAttribute('aria-label'), line(h)]),
-  [['Idle14m', 'quiet', true, 'Idling 14m', null], ['Idle45m', 'warning', true, 'Idling 45m, past 30 minutes', null], ['Off2h', 'quiet', false, 'Engine off 2h', null], ['Off', 'quiet', false, 'Engine off', null]]);
+    .map(([h]) => [...dial(h), h.querySelector('.scheduler-row-head__dial').getAttribute('aria-label')]),
+  [['Idle14m', 'quiet', true, 'Idling 14m'], ['Idle45m', 'warning', true, 'Idling 45m, past 30 minutes'], ['Off2h', 'quiet', false, 'Engine off 2h'], ['Off', 'quiet', false, 'Engine off']]);
 const kitOrder = (bus, live) => busHead(live, { id: 'b1', capacity: 52, ...bus }).querySelectorAll('.scheduler-row-head__kit > *').map(m => m.classes().find(c => /__(papers|lamp)$/.test(c)).split('__')[1]);
 expect('the kit holds the worst mark first, which is the one the tile shows',
   [kitOrder({ insurance_exp: dayIn(-2) }, { engine: 'on', mph: 40, fuel: 50, fault: 'check' }), kitOrder({ insurance_exp: dayIn(20) }, { engine: 'on', mph: 40, fuel: 50, fault: 'stop' })],
@@ -941,20 +913,20 @@ expect('a vehicle with its engine running writes its state in the primary ink, m
   [{ engine: 'on', mph: 40, fuel: 50 }, { engine: 'idle', engine_at: ago(5), mph: 0, fuel: 50 }, { engine: 'off', mph: 0, fuel: 50 }, { engine: null, mph: null, fuel: 50 }]
     .map(l => has(busHead(l), '.scheduler-row-head__dial--running')),
   [true, true, false, false]);
-expect('no answer for the bus: the inspection alone, amber within 45 days, and no seats',
-  [line(busHead(null)),
-    has(busHead(null, { capacity: 56, inspection_exp: dayIn(20) }), '.scheduler-row-head__insp--soon'),
-    has(busHead(null, { capacity: 56, inspection_exp: dayIn(90) }), '.scheduler-row-head__insp--soon')],
-  [null, true, false]);
+expect('no answer for the bus: no readings, its inspection the papers\' mark within 45 days',
+  [has(busHead(null), '.scheduler-row-head__body'),
+    has(busHead(null, { capacity: 56, inspection_exp: dayIn(20) }), '.scheduler-row-head__papers'),
+    has(busHead(null, { capacity: 56, inspection_exp: dayIn(90) }), '.scheduler-row-head__papers')],
+  [false, true, false]);
 expect('a live vehicle\'s tip puts its warnings first, the lamp then the inspection, and its state after them',
   BusHead.tipOf({ inspection_exp: dayIn(20) }, { engine: 'off', mph: 0, fault: 'check', faults: [] }),
   ['Engine warning lamp on', 'Inspection expires in 20 days', 'Now: Engine off']);
 expect('an inspection further off than 45 days is a fact of the tip, under its label',
   BusHead.tipOf({ inspection_exp: dayIn(90) }, { engine: 'off', mph: 0 }).at(-1).startsWith('Inspection: '), true);
-const fuel = h => { const f = h.querySelector('.scheduler-row-head__fuel'); return f ? [text(f, '.scheduler-row-head__fuel-pct'), f.dataset.level ?? null, f.style.getPropertyValue('--scheduler-tank-lit')] : null; };
-expect('the fuel: its percent and a gauge lit to the nearest quarter, one block while any is left, low at 25% and critical at 10%',
+const fuel = h => { const f = h.querySelector('.scheduler-row-head__fuel'); return f ? [text(f, '.scheduler-row-head__fuel-pct'), f.dataset.level ?? null] : null; };
+expect('the fuel: its percent, low at 25% and critical at 10%',
   [{ engine: 'on', mph: 52, fuel: 68 }, { engine: 'on', mph: 52, fuel: 20 }, { engine: 'idle', engine_at: ago(5), mph: 0, fuel: 8 }].map(l => fuel(busHead(l))),
-  [['68%', 'normal', '3'], ['20%', 'low', '1'], ['8%', 'critical', '1']]);
+  [['68%', 'normal'], ['20%', 'low'], ['8%', 'critical']]);
 expect('a vehicle that reports no fuel draws no fuel', fuel(busHead({ engine: 'on', mph: 30, fuel: null })), null);
 expect('the tip words what the head shows',
   BusHead.tipOf({}, { engine: 'on', mph: 64, place: 'San Marcos, TX', fuel: 72, def: 60, odometer: 292044, seen: new Date().toISOString(), fault: 'check', faults: ['Coolant level: Low'] }),
@@ -1002,16 +974,24 @@ expect('hours rules that are not a passenger carrier\'s are a red mark first; pa
 expect('a card further off than 45 days, or none on file, marks nothing',
   DriverHead.marksOf({ license_exp: dayIn(46), med_card_expiry: null }, [], null, today), []);
 const cell = document.createElement('div');
+// The tile's sign, its icon and tone, or null with none.
+const signOf = c => { const n = c.querySelector('.scheduler-avail__sign'); return n.hidden ? null : [n.querySelector('use').getAttribute('href'), n.dataset.tone]; };
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'driving', left_ms: 2 * H }, []);
-expect('the tile draws the short name, its most urgent mark\'s words for the status with the person plain, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
-  [text(cell, '.scheduler-avail__who'), cell.querySelector('.scheduler-avail__kind').dataset.tone ?? null, cell.querySelector('.scheduler-avail__kind use').getAttribute('href'),
-    text(cell, '.scheduler-avail__duty'), cell.querySelector('.scheduler-avail__status').dataset.duty, text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-job'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
-  ['Rigo', null, '#i-user--filled', 'Licence 5d', 'alert', '2h', true, 1, false]);
-expect('on one line, the rail\'s week open, the same mark is the person\'s dot in its tone, its words having no room',
-  (() => { const wrap = document.createElement('div'); wrap.setAttribute('data-week', ''); const c = document.createElement('div'); wrap.appendChild(c);
-    DriverHead.draw(c, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'driving', left_ms: 2 * H }, []);
-    return [c.querySelector('.scheduler-avail__kind').dataset.tone, c.querySelector('.scheduler-avail__kind use').getAttribute('href')]; })(),
-  ['warning', '#r-user--filled--dot']);
+expect('the tile draws the short name, its most urgent mark\'s sign and words for the status in its tone with the person plain, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
+  [text(cell, '.scheduler-avail__who'), signOf(cell), cell.querySelector('.scheduler-avail__kind use').getAttribute('href'),
+    text(cell, '.scheduler-avail__duty'), cell.querySelector('.scheduler-avail__duty').dataset.tone, cell.querySelector('.scheduler-avail__status').dataset.duty, text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-job'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
+  ['Rigo', ['#r-document--tint', 'warning'], '#i-user--filled', 'Licence 5d', 'warning', 'alert', '2h', true, 2, false]);
+expect('each kind of mark has its sign in its tone, a document for a paper, a clock for the hours, a bus for the bus they are in or not in and send for a trip to send or tell of; and none with no mark',
+  [[{ duty: 'off' }, [], null, { med_card_expiry: dayIn(-1) }], [{ duty: 'driving', left_ms: 0, over_ms: 60e3 }, [], true], [{ duty: 'on', left_ms: 0 }, [], true],
+    [{ duty: 'off', rules: ['US Interstate Property'] }, []], [{ duty: null }, [], true], [{ duty: 'driving', left_ms: 4 * H }, [], { away: '133' }],
+    [{ duty: 'off' }, [{ kind: 'tell' }]], [{ duty: 'off' }, [{ kind: 'unsent' }]], [{ duty: 'off' }, []]]
+    .map(([l, alerts, trip = null, papers = {}]) => { const c = document.createElement('div'); DriverHead.draw(c, { id: 'd1', name: 'Rigoberto Soto', ...papers }, l, alerts, trip); return signOf(c); }),
+  [['#r-document--tint', 'error'], ['#r-time--tint', 'error'], ['#r-time--tint', 'error'], ['#r-time--tint', 'error'], ['#r-coach--side--tint', 'warning'], ['#r-coach--side--tint', 'error'],
+    ['#r-send--tint', 'warning'], ['#r-send--tint', 'warning'], null]);
+expect('the green card only while their bus is seen out on their trip',
+  [null, { away: null, unlogged: false, out: false }, { away: null, unlogged: false, out: true }].map(trip => { const c = document.createElement('div');
+    DriverHead.draw(c, { id: 'd1', name: 'Rigoberto Soto' }, { duty: 'driving', left_ms: 4 * H }, [], trip); return c.hasAttribute('data-on-trip'); }),
+  [false, false, true]);
 expect('the person before the name: solid for a full-time driver and one with no type saved, outline for the rest, the type on the hover',
   [undefined, 'full-time', 'part-time', 'contract', 'seasonal'].map(t => {
     const c = document.createElement('div');
@@ -1027,16 +1007,12 @@ expect('the tile\'s one button is the toggletip button of the driver\'s card, la
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'off', left_ms: 1.5 * H, rest_since: ago(90) }, [], true);
 expect('a live answer changes the tile\'s status in place, so a card open from it stays open',
   [text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.querySelectorAll('.scheduler-avail__line').length], ['Licence 5d', '1h', 1]);
-// On one line, the rail's week open, where a mark is the person's dot, so its tone is read there.
-const oneLine = document.createElement('div');
-oneLine.setAttribute('data-week', '');
 const tripCell = document.createElement('div');
-oneLine.appendChild(tripCell);
 const tripTile = (live, onTrip, driver = { id: 'd2', name: 'Ana Ruiz' }, off = null) => {
   DriverHead.draw(tripCell, driver, live, [], onTrip, off);
   const status = tripCell.querySelector('.scheduler-avail__status');
   const left = tripCell.querySelector('.scheduler-avail__left');
-  return [tripCell.querySelector('.scheduler-avail__kind').dataset.tone ?? null, status.hidden ? null : text(tripCell, '.scheduler-avail__duty'),
+  return [signOf(tripCell)?.[1] ?? null, status.hidden ? null : text(tripCell, '.scheduler-avail__duty'),
     left.hidden ? null : left.textContent, left.hidden ? null : left.dataset.tone, tripCell.hasAttribute('data-on-job')];
 };
 expect('the status is Samsara\'s duty and the time left, at the wheel driving, a yard move on duty and personal conveyance off, amber under two hours and minutes under one; the lighter card on a trip under way whatever the duty, and off one only on duty; off the job the name alone unless the time is low',

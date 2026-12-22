@@ -54,7 +54,7 @@ something needs doing:
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it. One with no row open takes no room |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
 | A bus row | a lane for each stacked trip, the bar and 4px above and below it; on four lines 125px for one, 250px for two |
-| A driver row | 40px, Carbon's md: the 32px tile and 4px above and below it |
+| A driver row | the tile and 4px above and below it: 60px round the 52px tile with the rail's week shut, 40px, Carbon's md, round the 32px tile with it open |
 | Insets | 8px inside a card on the board: a bar, a bus tile or a driver tile |
 
 ## The day band
@@ -203,13 +203,13 @@ The rail is 160px, Carbon's spacing 13, and in it each driver is a tile as
 a bus is: a card of the second layer with the bar's corners, 128px wide,
 16px clear of the rail's sides, its band and its foot, as the to do list's and
 Trip prep's tiles are of theirs. With the rail's week shut the tile is two
-lines, as a bus tile stacks its number over its state: its row is 56px and
-the card Carbon's lg, 48px, from 4px to 52px of the row, holding the name's
-18px line over the status's 16px line, 7px inside it above and below and
-8px in from its sides, 112px wide. With the week open it is one line level
-with its days: the row Carbon's md, 40px, the card Carbon's sm, 32px, from
-4px to 36px, and its 18px line 7px inside it. Two cards stand 8px apart, as
-two bars do; a scroll at rest leaves the top card 16px under the band. A
+lines, as a bus tile stacks its number over its state: its row is 60px and
+the card 52px, from 4px to 56px of the row, holding the name's 18px line
+over the status's, the bar's 8px inside it on every side, 112px wide, so a
+name is level with the bus number of a card that starts level with its own.
+With the week open it is one line level with its days: the row Carbon's md,
+40px, the card Carbon's sm, 32px, from 4px to 36px, and its 18px line 7px
+inside it. Two cards stand 8px apart, as two bars do; a scroll at rest leaves the top card 16px under the band. A
 theme that draws a line round each pane draws it inside the rail's 160px,
 so there the card and its line are 2px narrower. The Apple themes, whose
 Layer 02 is their Layer 01, fill the bus and driver tiles with the layer's
@@ -222,7 +222,7 @@ accent.
 | Sign | Their worst mark's, 16px, in its colour, on a green card filled with it in a black outline. Week shut: under the person, before the words. A driver resting with no mark has a moon there, in the words' ink. Week open: at the line's end, 4px before the time |
 | Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end 8px after the name, on the job or when low, yellow when low, or on a green card its ink; none while they rest |
 | Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, under the name: the mark's words in its colour, "Medical 25d", on a green card in its ink, else the duty, "Driving", "Time off to Thu" or "Logged out", the last on a trip or within 30 minutes of its yard-out while they are in none of its buses, until the bus is back; a driver resting, on a trip or off one, "Ready at 3:11p", when their eight hours end, and on a trip "Rested" once they have; off the job only while they rest or it warns, and else no line. Week open: none |
-| Bar | 2px along the card's foot, 4px off it and 8px in from its sides, over a 30% track of itself: filling over the eight hours while they rest, an alert's words standing or not, and else the time left's share of ten hours, wherever the time shows. In the secondary ink, yellow when the time is low, or a green card's ink |
+| Bar | 2px along the card's foot, 4px off it, 2px under the status, and 8px in from its sides, over a 30% track of itself: filling over the eight hours while they rest, an alert's words standing or not, and else the time left's share of ten hours, wherever the time shows. In the secondary ink, yellow when the time is low, or a green card's ink |
 
 ## The driver's week
 
@@ -242,7 +242,7 @@ pointing the way it goes on, unless it carries its rest's hours.
 ## Each view
 
 A view with fewer bar lines keeps the card the bar's size and drops the
-tile's parts from the foot up. The driver rows stay 40px in every view.
+tile's parts from the foot up. The driver rows stay the same in every view.
 
 | Lines | Bar | Bus row | Bus tile |
 | :--- | :--- | :--- | :--- |

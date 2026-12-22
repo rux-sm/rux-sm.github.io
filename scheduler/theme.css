@@ -857,7 +857,6 @@
 :is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-yard--short .scheduler-yard__hours { color: inherit; }
 /* Rux 100's fuel meter lies on Geist's default border, gray 400, rather than a wash of its ink. */
 [data-theme="rux-100"] .scheduler-row-head { --scheduler-head-track: var(--geist-gray-400); }
-[data-theme="rux-100"] .scheduler-bus-sheet { box-shadow: 0 -2px 8px var(--rux-shadow); }
 /* A Rux 100 bus head whose tip is open is back at the board's own sheet,
    pointer or not: the open tip and the selection ring are the mark, as an
    open menu marks Geist's trigger without a fill. */

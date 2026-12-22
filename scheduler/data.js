@@ -298,98 +298,17 @@
     return tip;
   }
 
-  /* A BUS'S SHEET: on a compact board, a phone's, a press on a bus opens what
-     its number's toggletip says as a sheet across the foot of the screen, as
-     a trip's card opens, since a phone has no room to float the tip beside
-     the column, and under it the bus's trips in view, a tap on one opening
-     that trip's card in its place. The sheet is the page's own element and
-     the tip is copied into it, kept current with each answer from Samsara:
-     Safari clips anything fixed inside the sticky column to the board. A
-     trip's screen and a bus's sheet are never open together, and the board
-     is given the sheet's height to scroll, so the bus pressed stands clear
-     of it. */
-  const busSheet = document.getElementById('scheduler-bus-sheet');
-  let busSheetFor = null;
-  const sheetHead = () => (busSheetFor ? gridEl.querySelector(`.scheduler-row-head[data-bus-id="${CSS.escape(busSheetFor)}"]`) : null);
-  function openBusSheet(head) {
-    for (const bar of gridEl.querySelectorAll('.scheduler-bar[aria-current="true"]')) bar.setAttribute('aria-current', 'false');
-    busSheetFor = head.dataset.busId;
-    head.toggleAttribute('data-sheet', true);
-    head.querySelector('.scheduler-row-head__num')?.setAttribute('aria-expanded', 'true');
-    drawBusSheet();
-    busSheet.hidden = false;
-    /* After the card the selection closed has given its room back. Up and
-       down only: the head is sticky, and scrolled into view it would move
-       the days as well. */
-    requestAnimationFrame(() => {
-      const top = busSheet.getBoundingClientRect().top;
-      const sheet = Math.max(0, Math.round(innerHeight - top));
-      schEl.style.paddingBlockEnd = `${sheet}px`;
-      schEl.style.scrollPaddingBlockEnd = `calc(${sheet}px + var(--rux-spacing-03))`;
-      const under = head.getBoundingClientRect().bottom - top;
-      if (under > 0) schEl.scrollBy({ top: under, behavior: 'smooth' });
-    });
-  }
-  function drawBusSheet() {
-    const head = sheetHead();
-    if (!head || !busSheet) { closeBusSheet(); return; }
-    const at = busSheet.scrollTop;
-    head.toggleAttribute('data-sheet', true);
-    const tip = head.querySelector('.scheduler-tip')?.cloneNode(true);
-    tip?.appendChild(busTrips(head));
-    busSheet.replaceChildren(...[tip].filter(Boolean));
-    busSheet.scrollTop = at;
-  }
-  function closeBusSheet() {
-    if (!busSheet || busSheet.hidden) return;
-    const head = sheetHead();
-    head?.removeAttribute('data-sheet');
-    head?.querySelector('.scheduler-row-head__num')?.setAttribute('aria-expanded', 'false');
-    busSheetFor = null;
-    busSheet.hidden = true;
-    busSheet.replaceChildren();
-    clearDocked();
-  }
-  // The press is the sheet's here, so the number's toggletip, the wider board's, never opens.
+  /* A BUS'S SCREEN: on a compact board, a phone's, a press on a bus opens
+     its screen over the board, screens.js's, in place of its number's
+     toggletip, which a phone has no room to float beside the column. */
   gridEl.addEventListener('click', e => {
     const head = e.target.closest('.scheduler-row-head[data-bus-id]');
     if (!head || pageEl?.getAttribute('data-board') !== 'compact') return;
     e.stopPropagation();
-    const again = busSheetFor === head.dataset.busId;
-    closeBusSheet();
-    if (!again) openBusSheet(head);
+    window.SchedulerScreen?.open('bus', head.dataset.busId, head.querySelector('.scheduler-row-head__num'));
   });
-  // A press anywhere else puts it away, as Escape does.
-  document.addEventListener('pointerdown', e => {
-    if (busSheetFor && !busSheet.contains(e.target) && !sheetHead()?.contains(e.target)) closeBusSheet();
-  });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBusSheet(); });
-  // The bus's trips in view, each a button saying where, when and who, as its bar does.
-  function busTrips(head) {
-    const box = el('div', 'scheduler-tip__row scheduler-tip__trips');
-    const row = stripRows.find(r => r.head === head);
-    const days = viewDays();
-    const items = row && days ? row.items.filter(i => i.el?.classList.contains('scheduler-bar') && i.end > days[0] && i.start < days[1]) : [];
-    items.sort((a, b) => a.start - b.start || a.lane - b.lane);
-    box.appendChild(el('div', 'scheduler-tip__trips-head', items.length ? 'Trips in view' : 'No trips in view'));
-    for (const { el: bar } of items) {
-      const go = el('button', 'scheduler-tip__trip');
-      go.type = 'button';
-      const times = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at:not([data-empty])')?.textContent.trim();
-      // The drivers by name alone: a live seat also writes its hours.
-      const drivers = bar.querySelector(':scope > .scheduler-bar__drivers');
-      const names = [...drivers?.querySelectorAll('.scheduler-crew__name') ?? []].map(n => n.textContent.trim()).join(', ')
-        || drivers?.textContent.trim();
-      go.append(el('strong', null, panelIndex.trips.get(bar.dataset.tripId)?.destination || 'No destination'),
-        ...[times, names].filter(Boolean).map(w => el('span', null, w)));
-      go.addEventListener('click', () => {
-        closeBusSheet();
-        bar.click();
-      });
-      box.appendChild(go);
-    }
-    return box;
-  }
+  // Days out saved from a bus's screen are read back as any change to them is.
+  document.addEventListener('scheduler:away-saved', e => liveSoon({ table: e.detail?.kind === 'driver' ? 'driver_time_off' : 'bus_out_of_service' }));
 
   // Carbon's small loading spinner, the inline loading's and the file item's.
   function loadingSpinner(extra = '') {
@@ -1152,8 +1071,7 @@
     placeBusTip();
     // The tiles green while out, and the drivers' heads with what Samsara now says.
     drawOut({ drivers: true });
-    if (busSheetFor) drawBusSheet();
-    // The phone's sheet follows its bus with each answer, saying what is happening now.
+    // The phone's screen follows its trip with each answer, saying what is happening now.
     const shown = selectedBar();
     if (shown && !floatingCard()) placeBarOpen(shown);
   }
@@ -14069,11 +13987,6 @@
     // Focus that was on a slot goes back to the trip, until the action takes it.
     if (focused) bar.focus();
   }
-  // The room a bus's sheet takes at the board's foot, given back once it goes.
-  const clearDocked = () => {
-    schEl.style.paddingBlockEnd = '';
-    schEl.style.scrollPaddingBlockEnd = '';
-  };
   /* A TIP STANDS OVER THE ICON PRESSED, as Carbon's toggletip stands over
      its button: the container is laid on the icon, fixed to the window so
      the pane's edge never cuts it, and Carbon's CSS draws the surface and
@@ -14376,7 +14289,8 @@
      its address, and a screen shut any other way, by Escape or a trip
      cancelled, goes back off the history too. */
   function screenAddress() {
-    if (floatingCard()) return;
+    // A bus's, a driver's or a customer's screen over the trip's keeps the address while it stands.
+    if (floatingCard() || history.state?.schedulerScreen) return;
     const bar = selectedBar();
     const at = history.state?.schedulerTrip ?? null;
     if (bar?.dataset.tripId && !barShortcuts.hidden && barShortcuts.hasAttribute('data-docked')) {
@@ -14390,7 +14304,7 @@
     } else if (at && !bar) history.back();
   }
   addEventListener('popstate', () => {
-    if (floatingCard()) return;
+    if (floatingCard() || history.state?.schedulerScreen) return;
     const want = history.state?.schedulerTrip ?? null;
     const bar = selectedBar();
     if (!want) { if (bar) clearSelection(); return; }
@@ -15247,8 +15161,7 @@
       if (compact) pageEl.setAttribute('data-board', 'compact');
       else pageEl.removeAttribute('data-board');
       // Its rows are drawn again, three lines a trip on a compact board, and its
-      // days fitted again, two to the pane there; a bus's sheet is the phone's alone.
-      closeBusSheet();
+      // days fitted again, two to the pane there.
       applyView();
     }
     // The menus the view menu holds stand outside the page, so they read it from the root.
@@ -23491,6 +23404,14 @@
     try { url = new URL(e.detail?.href, location.href); } catch { return; }
     if (url.origin !== location.origin || url.pathname !== location.pathname || !url.searchParams.has('trip')) return;
     e.preventDefault();
+    /* A trip opened from a bus's, a driver's or a customer's screen is
+       pushed over it: its address goes onto the history first, so Back
+       comes back to that screen, and the screen gives way to the trip's. */
+    if (history.state?.schedulerScreen && !floatingCard()) {
+      const leg = url.searchParams.get('leg') || 'outbound';
+      history.pushState({ schedulerTrip: url.searchParams.get('trip'), leg, day: url.searchParams.get('date') || '' }, '', url.pathname + url.search);
+      window.SchedulerScreen?.sync();
+    }
     openAsked(url.searchParams, e.detail?.opener);
   });
 

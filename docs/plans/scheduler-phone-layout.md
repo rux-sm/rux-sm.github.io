@@ -152,8 +152,6 @@ None open.
 
 ## Tasks
 
-- [ ] The bus screen in place of the bus's sheet, and the driver and
-      customer screens, opened from a trip, a bus and their lists.
 - [ ] Today at phone width, with On the road and the counts, once
       `docs/plans/scheduler-today.md` is answered and its page built; no
       task before this one waits on it.

@@ -388,10 +388,12 @@
 
       // A click anywhere on a row opens its record, in the panel where the
       // page has one; the name is the link a keyboard reaches, and a button
-      // in the row does its own work.
+      // in the row does its own work. On a phone a bus, a driver or a
+      // customer opens as its screen, screens.js's, which leads to the record.
       $(id(`${list}-rows`))?.addEventListener('click', e => {
         const tr = e.target.closest('tr[data-id]');
         if (!tr || e.target.closest('a, button')) return;
+        if (window.SchedulerScreen?.open(one, tr.dataset.id, tr)) return;
         if (openRecord) openRecord(tr.dataset.id);
         else location.href = open(tr);
       });
@@ -642,6 +644,8 @@
         $(id(one)).hidden = !isOpen();
         if (!isOpen()) document.title = listTitle;
         if (push) history.pushState(null, '', address(target));
+        // A screen the record was opened from gives way to it, and comes back with Back.
+        window.SchedulerScreen?.sync();
         mark();
       }
       const go = target => keeper.ask(() => show(target));
@@ -665,7 +669,10 @@
         if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash) return;
         if ([...new URLSearchParams(to.search).keys()].some(k => k !== 'id' && k !== 'new')) return;
         e.preventDefault();
-        go(sought(to.search));
+        // On a phone a row's name opens the screen its row does.
+        const target = sought(to.search);
+        if (target != null && rows?.contains(a) && window.SchedulerScreen?.open(one, target, a)) return;
+        go(target);
       }, true);
       $(id(`${one}-close`))?.addEventListener('click', () => go(undefined));
 

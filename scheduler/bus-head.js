@@ -53,8 +53,9 @@
    that is not out past its yard-out, in full and in the tile's few words,
    an amber mark in the kit; what
    the bus is doing now stands in every week. `tipOf(bus, live)` is
-   the lines the number's toggletip adds. data.js draws every head with it,
-   and tools/check-bar.mjs checks each state.
+   the lines the number's toggletip adds, and `tipLines(bus, live)` the same
+   lines apart, which screens.js draws a bus's screen from. data.js draws
+   every head with it, and tools/check-bar.mjs checks each state.
    ========================================================================== */
 (() => {
   'use strict';
@@ -464,5 +465,5 @@
   // The same lines as words alone, a fact's label before it.
   const tipOf = (bus, live) => tipLines(bus, live).map(line => (line.label ? `${line.label}: ${line.words}` : line.words));
 
-  window.SchedulerBusHead = { draw, iconEl, markHead, tipOf, stateOf, placeOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
+  window.SchedulerBusHead = { draw, iconEl, markHead, tipOf, tipLines, stateOf, placeOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
 })();

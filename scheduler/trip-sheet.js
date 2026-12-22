@@ -5,9 +5,10 @@
    the trip's number and its ⋮; then where it goes, its customer, its days
    and passengers and its status; four large buttons, Call, Text, Itinerary
    and Track; and its parts, Now, Crew, Route, People, Money, Files and
-   Updates. Crew's rows open the vehicle and driver lists, and Route's,
-   People's and Money's Edit open the editor at that tab, so the editor stays
-   the one form for a trip. data.js draws the selected trip's with it and
+   Updates. Crew's vehicle and each of its drivers, and People's customer,
+   open that one's own screen, screens.js's; Crew's Change opens the vehicle
+   and driver lists, and Route's, People's and Money's Edit open the editor
+   at that tab, so the editor stays the one form for a trip. data.js draws the selected trip's with it and
    places it, and components.html draws its samples with it, so the two
    cannot differ.
 
@@ -20,7 +21,7 @@
 
    A press data.js answers carries `data-screen`, back or menu, an Edit
    `data-screen-edit` with the editor's tab, and a file `data-screen-file`
-   with its id. Every value from the database is written with textContent.
+   with its id; one screens.js answers carries `data-screen-open`. Every value from the database is written with textContent.
    ========================================================================== */
 (() => {
   'use strict';
@@ -63,20 +64,15 @@
   const usd = n => Number(n).toLocaleString(undefined, { style: 'currency', currency: 'USD' });
   const DAY = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
-  // A press of one of the bar menu's actions, drawn as `kind`: a large button or a row.
-  function sheetAction(id, bar, kind, words, board) {
+  // A press of one of the bar menu's actions, drawn as a large button.
+  function sheetAction(id, bar, board) {
     const action = board.action(id);
     const why = action.blocked(bar);
     const label = why ?? (action.label_for ? action.label_for(bar) : action.label);
-    const btn = el('button', kind === 'row' ? 'scheduler-sheet__row scheduler-sheet__row--press' : 'scheduler-bar-shortcut');
+    const btn = el('button', 'scheduler-bar-shortcut');
     btn.type = 'button';
     btn.dataset.shortcut = action.id;
     if (why) btn.setAttribute('aria-disabled', 'true');
-    if (kind === 'row') {
-      btn.setAttribute('aria-label', `${label}: ${words.textContent}`);
-      btn.append(words, svgUse('#i-chevron--right', '16', '0 0 16 16'));
-      return btn;
-    }
     btn.setAttribute('aria-label', label);
     btn.append(svgUse(action.icon_for ? action.icon_for(bar) : action.icon, '20', '0 0 32 32'),
       el('span', 'scheduler-bar-shortcut__label', action.short));
@@ -134,27 +130,18 @@
   // The bar's vehicle, and the partner covering it, if one does.
   const assignOf = (trip, bar) => (trip.trip_assignments || []).find(a => String(a.id) === bar.dataset.assignmentId);
   const partnerOf = (assign, board) => (assign?.partner_id != null ? board.partnersById?.get(assign.partner_id) ?? { name: 'A partner' } : null);
-  /* The bar's bus and its seats, each its role over the driver's name with
-     the bar's own mark before it and state after it where it has them, as the bar's drivers row draws them, or
-     the partner covering it with its answer's mark, which the bus's place
-     already names. */
-  function sheetCrew(trip, bar, board) {
-    const assign = assignOf(trip, bar);
-    const leg = legByKey(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) ?? { from: trip.start_date, to: trip.end_date };
-    const stage = Bar.stageOf(trip, leg);
-    const partner = partnerOf(assign, board);
-    if (partner) {
-      const seat = el('span', 'scheduler-sheet__seat');
-      seat.append(el('span', 'scheduler-crew__role', Bar.roleWord('partner')), el('span', null, partner.name), Bar.partnerMark(assign, stage));
-      return [seat];
-    }
-    return (assign ? crewOf(trip, assign, board.driversById, board.statuses, { riders: true }) : []).map(c => {
-      const seat = el('span', 'scheduler-sheet__seat');
-      const glyph = Bar.crewGlyph(c, stage);
-      const state = Bar.answerMark(c, stage);
-      seat.append(el('span', 'scheduler-crew__role', Bar.roleWord(c.role)), ...(glyph ? [Bar.glyphEl(glyph)] : []), el('span', null, Bar.seatName(c, stage)), ...(state ? [state] : []));
-      return seat;
-    });
+  // The bar's leg's stage, which a seat's mark and name are drawn by.
+  const stageOf = (trip, bar) => Bar.stageOf(trip,
+    legByKey(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) ?? { from: trip.start_date, to: trip.end_date });
+  /* A seat: its role over the driver's name with the bar's own mark before
+     it and state after it where it has them, as the bar's drivers row draws
+     them. */
+  function sheetSeat(c, stage) {
+    const seat = el('span', 'scheduler-sheet__seat');
+    const glyph = Bar.crewGlyph(c, stage);
+    const state = Bar.answerMark(c, stage);
+    seat.append(el('span', 'scheduler-crew__role', Bar.roleWord(c.role)), ...(glyph ? [Bar.glyphEl(glyph)] : []), el('span', null, Bar.seatName(c, stage)), ...(state ? [state] : []));
+    return seat;
   }
   // A person and the number that dials them.
   function sheetPerson(c) {
@@ -242,35 +229,64 @@
     acts.append(
       sheetLink('Call', '#i-phone', number ? `tel:${number}` : null, number ? `Call ${who.name}` : 'No number to call'),
       sheetLink('Text', '#i-chat', number ? `sms:${number}` : null, number ? `Text ${who.name}` : 'No number to text'),
-      sheetAction('itinerary', bar, 'slot', null, board),
+      sheetAction('itinerary', bar, board),
       sheetLink('Track', '#i-location', out ? `live.html?bus=${encodeURIComponent(bar.dataset.busId)}` : null,
         out ? 'Track on the Live map' : 'Not on the road'));
     return acts;
   }
-  /* CREW: the bar's vehicle and its seats, each row a press that opens its
-     list, as a phone cannot drag a bar; a vehicle a partner covers is the
-     partner's, its coach and its driver as the partner gave them, the
+  /* A row that opens a bus's, a driver's or a customer's screen, screens.js's. */
+  function sheetOpens(kind, id, words, label) {
+    const btn = el('button', 'scheduler-sheet__row scheduler-sheet__row--press');
+    btn.type = 'button';
+    btn.dataset.screenOpen = `${kind}:${id}`;
+    btn.setAttribute('aria-label', label);
+    btn.append(words, svgUse('#i-chevron--right', '16', '0 0 16 16'));
+    return btn;
+  }
+  // Change, at a Crew row's end: the bar menu's action that opens the vehicle or driver list.
+  function sheetChange(id, bar, board) {
+    const action = board.action(id);
+    const why = action.blocked(bar);
+    const btn = el('button', 'rux--btn rux--btn--ghost rux--layout--size-lg scheduler-sheet__change', 'Change');
+    btn.type = 'button';
+    btn.dataset.shortcut = action.id;
+    btn.setAttribute('aria-label', why ?? (action.label_for ? action.label_for(bar) : action.label));
+    if (why) btn.setAttribute('aria-disabled', 'true');
+    return btn;
+  }
+  /* CREW: the bar's vehicle and its seats, each a press that opens the
+     vehicle's or the driver's screen, with Change at the row's end, which
+     opens its list, as a phone cannot drag a bar; a vehicle a partner covers
+     is the partner's, its coach and its driver as the partner gave them, the
      driver dialling, changed only on the Assign tab. */
   function sheetCrewPart(trip, bar, board) {
     const bus = bar.dataset.busId ? board.busesById.get(bar.dataset.busId) : null;
     const assign = assignOf(trip, bar);
     const partner = partnerOf(assign, board);
-    const crewWords = el('span', 'scheduler-sheet__crew');
-    crewWords.append(...sheetCrew(trip, bar, board));
+    const stage = stageOf(trip, bar);
     if (partner) {
+      // The partner covering it, with its answer's mark.
+      const covers = el('span', 'scheduler-sheet__seat');
+      covers.append(el('span', 'scheduler-crew__role', Bar.roleWord('partner')), el('span', null, partner.name), Bar.partnerMark(assign, stage));
       const driver = window.SchedulerLegFacts.partnerDriverOf(assign, partner);
       return sheetFacts([
-        ['Partner', crewWords],
+        ['Partner', covers],
         [vehicleWord(1, { capital: true }), assign.partner_vehicle],
         ['Driver', driver ? sheetPerson({ name: driver.name, phone: driver.phone }) : null],
         ['Call', partner.phone ? sheetPerson({ name: partner.name, phone: partner.phone }) : null],
       ]);
     }
     const busWords = el('span', null, bus ? [vehicleName(bus), bus.capacity ? `${bus.capacity} seats` : null].filter(Boolean).join(' · ') : `No ${vehicleWord(1)}`);
-    if (!crewWords.childElementCount) crewWords.append(window.SchedulerLegFacts.isSelfDrive(assign) ? 'Customer drives' : 'No driver seat');
+    const line = (...children) => { const row = el('div', 'scheduler-sheet__crew-row'); row.append(...children); return row; };
+    // Each seat with a driver opens that driver; an empty seat is words alone.
+    const seats = (assign ? crewOf(trip, assign, board.driversById, board.statuses, { riders: true }) : []).map(c => (c.driverId != null
+      ? sheetOpens('driver', c.driverId, sheetSeat(c, stage), `${Bar.roleWord(c.role)}: ${Bar.seatName(c, stage)}`) : sheetSeat(c, stage)));
+    if (!seats.length) seats.push(el('span', null, window.SchedulerLegFacts.isSelfDrive(assign) ? 'Customer drives' : 'No driver seat'));
+    const who = el('div', 'scheduler-sheet__seats');
+    who.append(...seats);
     return sheetFacts([
-      [vehicleWord(1, { capital: true }), sheetAction('move', bar, 'row', busWords, board)],
-      ['Driver', sheetAction('driver', bar, 'row', crewWords, board)],
+      [vehicleWord(1, { capital: true }), line(bus ? sheetOpens('bus', bus.id, busWords, `${vehicleWord(1, { capital: true })}: ${busWords.textContent}`) : busWords, sheetChange('move', bar, board))],
+      ['Driver', line(who, sheetChange('driver', bar, board))],
     ]);
   }
   // MONEY: the price, what is paid and what is left, the PO and the invoice.
@@ -332,7 +348,8 @@
       sheetPart('Crew', null, sheetCrewPart(trip, bar, board)),
       sheetPart('Route', 'route', Tips.route(trip, bar, board, Infinity)),
       sheetPart('People', 'details', sheetFacts([
-        ['Customer', trip.customer],
+        ['Customer', trip.customer && trip.customer_id != null
+          ? sheetOpens('customer', trip.customer_id, el('span', null, trip.customer), `Customer: ${trip.customer}`) : trip.customer],
         ['Pickup', pickup ? [pickup.spot ? hhmm(pickup.spot, true) : null, (pickup.name || pickup.address || '').trim()].filter(Boolean).join(' · ') : null],
         [people.length > 1 ? 'Contacts' : 'Contact', ...people.map(sheetPerson)],
       ])),

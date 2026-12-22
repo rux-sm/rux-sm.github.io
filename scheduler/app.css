@@ -4909,8 +4909,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 .scheduler-weekstrip__day[data-today] .scheduler-weekstrip__num { color: var(--rux-link-primary-hover); }
 /* A PHONE'S WEEK, Trips and Buses, week-views.js's, in the board's place.
-   The board itself stands under them out of sight, in the same cell of the
-   frame, keeping its size, since a trip still opens from its bar there.
+   The board itself stands under them out of sight and empty, in the same
+   cell of the frame, keeping its size, which says the days in view; the
+   trip opened is drawn there, `drawTrip` in data.js, for its screen.
    The toolbar's two toggles pick between them, and over Trips is the row
    of its days. */
 .scheduler-wk { display: none; }

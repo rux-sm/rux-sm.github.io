@@ -192,12 +192,10 @@ None open.
 - [ ] Today at phone width, with On the road and the counts, and its place
       first in the bar, once `docs/plans/scheduler-today.md` has its page
       built; no task before this one waits on it.
-- [ ] The trip's screen opened from the trip itself rather than from its bar
-      on the strip, so a phone draws no strip under Trips; then take out the
-      strip's compact dressing nobody sees: `view.js`'s three lines,
-      `bar.js`'s compact bar, `bus-head.js`'s narrow head, their rules in
-      `app.css`, the Compact samples on `components.html` and their cases in
-      `tools/check-bar.mjs` and `tools/check-drawn.mjs`.
+- [ ] Take out the strip's compact dressing nobody sees: `view.js`'s three
+      lines, `bar.js`'s compact bar, `bus-head.js`'s narrow head, their
+      rules in `app.css`, the Compact samples on `components.html` and their
+      cases in `tools/check-bar.mjs` and `tools/check-drawn.mjs`.
 - [ ] Delete `docs/plans/scheduler-phone-board.md`, which this plan replaces.
 - [ ] `scheduler/docs/feature-map.md`, `screen-inventory.md` and
       `board-layout.md` with each task, and `scheduler/README.md`.

@@ -308,15 +308,6 @@
     return tip;
   }
 
-  /* A BUS'S SCREEN: on a compact board, a phone's, a press on a bus opens
-     its screen over the board, screens.js's, in place of its number's
-     toggletip, which a phone has no room to float beside the column. */
-  gridEl.addEventListener('click', e => {
-    const head = e.target.closest('.scheduler-row-head[data-bus-id]');
-    if (!head || pageEl?.getAttribute('data-board') !== 'compact') return;
-    e.stopPropagation();
-    window.SchedulerScreen?.open('bus', head.dataset.busId, head.querySelector('.scheduler-row-head__num'));
-  });
   // Days out saved from a bus's screen are read back as any change to them is.
   document.addEventListener('scheduler:away-saved', e => liveSoon({ table: e.detail?.kind === 'driver' ? 'driver_time_off' : 'bus_out_of_service' }));
 
@@ -1410,8 +1401,86 @@
     bandFrom = from;
     bandTo = to;
   }
+  // A row's head, marked for the days in view once the strip is placed, in `markHeads`. `firstType` is the first vehicle type on the board.
+  function rowHead(r, firstType) {
+    /* The head is the bus number, its marks and the bus's own state, which
+       bus-head.js draws under them; the rest of what the bus knows, its
+       type among it, is in the number's toggletip and the head's title. */
+    const head = el('div', 'scheduler-row-head');
+    const top = el('div', 'scheduler-row-head__top');
+    head.appendChild(top);
+    if (r.bus) head.dataset.busId = r.bus.id;
+    // "No vehicle" wraps in the narrow column, and the head's title carries the sense.
+    /* The number is a toggletip trigger, with the structure from
+       `carbon-ibm-products-dom.json`; js/popover.js opens it from the markup
+       alone. `right-start`, because this column is the board's left edge and
+       any other placement covers the week the tip describes. */
+    if (r.bus) {
+      // High contrast, Carbon's own toggletip surface: the inverse chip the
+      // trip card is, so its caret shows against the board.
+      const tip = el('span', 'rux--popover-container rux--popover--caret rux--popover--high-contrast rux--popover--drop-shadow rux--popover--right-start rux--toggletip');
+      const trigger = el('button', 'rux--toggletip-button scheduler-row-head__num');
+      trigger.type = 'button';
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-label', `${vehicleName(r.bus)} details`);
+      /* A vehicle of a later type than the first, a van among them, wears
+         its type's drawing in its number's place, so it never reads as one
+         more coach; its number is in the label, the title and the tip. */
+      const typeIcon = r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
+      if (typeIcon) trigger.appendChild(BusHead.iconEl(typeIcon, window.SchedulerVehicles.dotOf(r.bus.type)));
+      else {
+        const mark = BusHead.iconEl('#r-coach--side--filled', '#r-coach--side--filled--dot');
+        mark.classList.add('scheduler-row-head__num-icon');
+        trigger.append(mark, String(r.bus.number));
+      }
+      const pop = el('span', 'rux--popover');
+      const content = el('span', 'rux--popover-content');
+      content.appendChild(busTip(r.bus));
+      content.addEventListener('wheel', keepWheel, { passive: false });
+      // The caret is the popover's own last child, where Carbon draws it.
+      pop.append(content, el('span', 'rux--popover-caret'));
+      tip.append(trigger, pop);
+      top.append(tip);
+    } else {
+      // The Cancelled row's tile is empty: the band over the row names it.
+      if (!r.cancelled) top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name) : el('div', 'scheduler-row-head__num', `No\n${vehicleNoun(1)}`));
+    }
+    // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
+    if (r.partner) {
+      head.dataset.partner = String(r.partner.id);
+      const mark = el('span', 'scheduler-row-head__partner');
+      mark.appendChild(svgUse('#i-collaborate', '16', '0 0 32 32'));
+      head.appendChild(mark);
+    }
+    // The unassigned row's tile carries how many buses still want one, which `markHeads` writes.
+    if (r.id === UNASSIGNED) {
+      head.dataset.unassigned = '';
+      head.appendChild(openEl());
+    }
+    if (!r.bus) head.title = r.partner ? `${r.partner.name}, a partner covering ${vehicleNoun(2)} with its own ${vehicleNoun(1)} and driver`
+      : r.cancelled ? 'Cancelled trips, which open to be read' : `Trips with no ${vehicleNoun(1)} yet`;
+    if (r.cancelled) head.dataset.cancelled = '';
+    if (r.bus) {
+      head.title = [
+        vehicleName(r.bus),
+        r.bus.capacity ? `${r.bus.capacity} pax` : null,
+        r.bus.type,
+        ...window.SchedulerLegFacts.equipmentOf(r.bus).map(e => e.label),
+        r.bus.status !== 'active' ? r.bus.status : null,
+      ].filter(Boolean).join(' · ');
+    }
+
+    if (r.bus) {
+      // Green once drawRoad, at the end, finds the bus seen out on one of its bars.
+      BusHead.draw(head, r.bus, null, { waiting: roadWaiting() });
+    }
+    return head;
+  }
   /* Draws the strip's rows, from `weekStart` to `weekEnd`, its day band and
-     every bus, and leaves the trips to be drawn as they come near the view. */
+     every bus, and leaves the trips to be drawn as they come near the view.
+     A phone's strip is out of sight under its week, week-views.js's, which
+     draws from the rows' items; its rows stand empty, there to say which
+     days are in view, and `drawTrip` draws a trip's bars as it is opened. */
   function render(data) {
     const { trips, timeOff, oos, statuses, weekStart, weekEnd } = data;
     boardNearby = { trips, off: timeOff, oos };
@@ -1447,7 +1516,8 @@
     bandFrom = bandTo = 0;
     // The days round the week asked for, before the strip is placed on it, so a day is there to measure.
     const at = Math.max(0, daysBetween(weekStart, cursor));
-    drawBand([at, at + WEEK], true);
+    stripBare = phoneWeek();
+    if (!stripBare) drawBand([at, at + WEEK], true);
     /* A SURFACE FOR EACH KIND OF ROW: the fleet's, one for each vehicle type
        in `layOutBoard`'s order, then the partners' and No bus's, each a
        section of its own that app.css draws apart from the next, so a van,
@@ -1467,79 +1537,8 @@
         : r.cancelled ? ' scheduler-row--cancelled' : ''));
       if (r.empty) rowEl.hidden = true;
 
-      /* The head is the bus number, its marks and the bus's own state, which
-         bus-head.js draws under them; the rest of what the bus knows, its
-         type among it, is in the number's toggletip and the head's title. */
-      const head = el('div', 'scheduler-row-head');
-      const top = el('div', 'scheduler-row-head__top');
-      head.appendChild(top);
-      if (r.bus) head.dataset.busId = r.bus.id;
-      // "No vehicle" wraps in the narrow column, and the head's title carries the sense.
-      /* The number is a toggletip trigger, with the structure from
-         `carbon-ibm-products-dom.json`; js/popover.js opens it from the markup
-         alone. `right-start`, because this column is the board's left edge and
-         any other placement covers the week the tip describes. */
-      if (r.bus) {
-        // High contrast, Carbon's own toggletip surface: the inverse chip the
-        // trip card is, so its caret shows against the board.
-        const tip = el('span', 'rux--popover-container rux--popover--caret rux--popover--high-contrast rux--popover--drop-shadow rux--popover--right-start rux--toggletip');
-        const trigger = el('button', 'rux--toggletip-button scheduler-row-head__num');
-        trigger.type = 'button';
-        trigger.setAttribute('aria-expanded', 'false');
-        trigger.setAttribute('aria-label', `${vehicleName(r.bus)} details`);
-        /* A vehicle of a later type than the first, a van among them, wears
-           its type's drawing in its number's place, so it never reads as one
-           more coach; its number is in the label, the title and the tip. */
-        const typeIcon = r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
-        if (typeIcon) trigger.appendChild(BusHead.iconEl(typeIcon, window.SchedulerVehicles.dotOf(r.bus.type)));
-        else {
-          const mark = BusHead.iconEl('#r-coach--side--filled', '#r-coach--side--filled--dot');
-          mark.classList.add('scheduler-row-head__num-icon');
-          trigger.append(mark, String(r.bus.number));
-        }
-        const pop = el('span', 'rux--popover');
-        const content = el('span', 'rux--popover-content');
-        content.appendChild(busTip(r.bus));
-        content.addEventListener('wheel', keepWheel, { passive: false });
-        // The caret is the popover's own last child, where Carbon draws it.
-        pop.append(content, el('span', 'rux--popover-caret'));
-        tip.append(trigger, pop);
-        top.append(tip);
-      } else {
-        // The Cancelled row's tile is empty: the band over the row names it.
-        if (!r.cancelled) top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name) : el('div', 'scheduler-row-head__num', `No\n${vehicleNoun(1)}`));
-      }
-      // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
-      if (r.partner) {
-        head.dataset.partner = String(r.partner.id);
-        const mark = el('span', 'scheduler-row-head__partner');
-        mark.appendChild(svgUse('#i-collaborate', '16', '0 0 32 32'));
-        head.appendChild(mark);
-      }
-      // The unassigned row's tile carries how many buses still want one, which `markHeads` writes.
-      if (r.id === UNASSIGNED) {
-        head.dataset.unassigned = '';
-        head.appendChild(openEl());
-      }
-      if (!r.bus) head.title = r.partner ? `${r.partner.name}, a partner covering ${vehicleNoun(2)} with its own ${vehicleNoun(1)} and driver`
-        : r.cancelled ? 'Cancelled trips, which open to be read' : `Trips with no ${vehicleNoun(1)} yet`;
-      if (r.cancelled) head.dataset.cancelled = '';
-      if (r.bus) {
-        head.title = [
-          vehicleName(r.bus),
-          r.bus.capacity ? `${r.bus.capacity} pax` : null,
-          r.bus.type,
-          ...window.SchedulerLegFacts.equipmentOf(r.bus).map(e => e.label),
-          r.bus.status !== 'active' ? r.bus.status : null,
-        ].filter(Boolean).join(' · ');
-      }
-
-      // The days in view are marked once the strip is placed, in `markHeads`.
+      const head = stripBare ? el('div', 'scheduler-row-head') : rowHead(r, firstType);
       const windows = windowsOf(r);
-      if (r.bus) {
-        // Green once drawRoad, at the end, finds the bus seen out on one of its bars.
-        BusHead.draw(head, r.bus, null, { waiting: roadWaiting() });
-      }
 
       const track = el('div', 'scheduler-track');
       if (r.bus) track.dataset.busId = r.bus.id;
@@ -1547,7 +1546,7 @@
       else if (r.cancelled) track.dataset.cancelled = 'true';
       else track.dataset.unassigned = 'true';
       if (r.bus && r.bus.status !== 'active') track.dataset.retired = '';
-      for (const w of windows) track.appendChild(oosEl(w, clip(w.start_date, w.end_date, weekStart, weekEnd)));
+      if (!stripBare) for (const w of windows) track.appendChild(oosEl(w, clip(w.start_date, w.end_date, weekStart, weekEnd)));
       const items = rowItems(bars, r.bus ? yardGaps(bars) : [], { driversById, busesById, statuses });
       /* A row starts with the fewest lanes it takes, which `fitLanesInView`
          grows for the trips in view once the strip is placed. */
@@ -1698,11 +1697,13 @@
      while the board pages; `stripData` is the payload it was drawn from,
      which a read is compared against; `stripRows` is each row's track, its
      head, its out-of-service windows and its bars and yard cards, drawn or
-     not; `placedLeft` is where this script last scrolled it, so its own
-     scroll is told apart from a person's. */
+     not; `stripBare` is whether its rows were drawn empty, for a phone, whose
+     strip is out of sight; `placedLeft` is where this script last scrolled
+     it, so its own scroll is told apart from a person's. */
   let stripStart = null, stripEnd = null;
   let stripData = null;
   let stripRows = [];
+  let stripBare = false;
   let placedLeft = null;
   /* A WIDE READ, which brings the strip's months either side so scrolling
      and jumping never wait on the network: it neither waits for the hand to
@@ -1824,12 +1825,38 @@
     return null;
   }
 
+  /* DRAWS A TRIP'S BARS on a phone, whose strip has none: every vehicle's and
+     leg's, as the trip opens, for its screen and its actions to read it by.
+     Another trip's go, but for the one still open and the editor's. Where
+     what the road says of them changes the trip's alert, they are drawn
+     again with it. */
+  function drawTrip(id) {
+    const drawn = [];
+    for (const row of stripRows) {
+      for (const item of row.items) {
+        if (item.b && String(item.b.trip.id) === id) { if (!item.el) drawn.push([item, row]); continue; }
+        if (!item.el || item.el.getAttribute('aria-current') === 'true' || item.el === panelOpener) continue;
+        item.el.remove();
+        item.el = null;
+      }
+    }
+    if (!drawn.length) return;
+    const draw = () => afterDrawn(drawn.map(([item, row]) => { item.el?.remove(); return drawItem(item, row); }));
+    draw();
+    if (takeRoadSaid()) draw();
+  }
+  // A trip's bars on the board: on a phone every one, and elsewhere the ones drawn.
+  function barsOfTrip(id) {
+    if (stripBare) drawTrip(String(id));
+    return [...gridEl.querySelectorAll(`.scheduler-bar[data-trip-id="${CSS.escape(String(id))}"]`)];
+  }
+
   /* DRAWS THE TRIPS NEAR THE VIEW: those on screen and a day either side at
      once, so the hand never meets a gap, and the rest within NEAR_VIEW days
-     after, in `settleOwed`. */
+     after, in `settleOwed`. A phone's strip draws none. */
   let nearView = null;
   function drawNear(days = viewDays()) {
-    nearView = stripStart ? days : null;
+    nearView = stripStart && !stripBare ? days : null;
     if (!nearView) return;
     drawBand(nearView);
     const [first, last] = nearView;
@@ -1956,7 +1983,7 @@
       // Every window the payload holds, striped under the bars.
       row.windows = laid.windowsOf(r);
       row.track.querySelectorAll(':scope > .scheduler-oos').forEach(node => node.remove());
-      row.track.prepend(...row.windows.map(w => oosEl(w, clip(w.start_date, w.end_date, stripStart, stripEnd))));
+      if (!stripBare) row.track.prepend(...row.windows.map(w => oosEl(w, clip(w.start_date, w.end_date, stripStart, stripEnd))));
       const rowEl = row.track.parentElement;
       if ((r.id === UNASSIGNED || r.id === CANCELLED || r.partner) && rowEl.hidden !== !!r.empty) rowEl.hidden = !!r.empty;
     });
@@ -1989,7 +2016,7 @@
      and the unassigned row's count, for the buses with none in the same
      days: those of the board's label. */
   function markHeads() {
-    if (!stripStart) return;
+    if (!stripStart || stripBare) return;
     const to = viewEnd(cursor);
     const first = daysBetween(stripStart, cursor), past = first + inView();
     for (const row of stripRows) {
@@ -2052,7 +2079,7 @@
      writes. */
   let unreadPrint = null, unreadAt = null;
   function markUnread(days = viewDays()) {
-    if (!stripStart || !days) return;
+    if (!stripStart || !days || stripBare) return;
     unreadAt = Math.floor(days[0]);
     const length = daysBetween(stripStart, stripEnd) + 1;
     const near = [Math.max(0, Math.floor(days[0]) - 2 * NEAR_VIEW), Math.min(length, Math.ceil(days[1]) + 2 * NEAR_VIEW)];
@@ -2115,7 +2142,7 @@
      hand, and fit once it stops, in `scrollStopped`; a stacked trip that
      comes on screen meanwhile stands folded in the first lane until then. */
   function fitLanesInView({ days = viewDays() } = {}) {
-    if (!stripStart || barsInHand || !days) return;
+    if (!stripStart || barsInHand || !days || stripBare) return;
     const [first, last] = days;
     for (const row of stripRows) {
       const now = row.track.style.getPropertyValue('--scheduler-lanes');
@@ -9694,8 +9721,7 @@
     const trip = panelIndex.trips.get(String(editing?.id)) ?? panelArgs?.trip;
     const leg = trip ? legByKey(trip, key) : null;
     if (!leg) return;
-    const bar = [...gridEl.querySelectorAll(`.scheduler-bar[data-trip-id="${CSS.escape(String(trip.id))}"]`)]
-      .find(b => barOnLeg(b, leg.key));
+    const bar = barsOfTrip(trip.id).find(b => barOnLeg(b, leg.key));
     if (bar) { selectBar(bar); openPanel(bar); }
     else {
       const first = (trip.trip_assignments || []).filter(a => legKeyOfVehicle(trip, a) === leg.key)
@@ -10002,8 +10028,7 @@
     const trip = panelIndex.trips.get(String(editing?.id)) ?? panelArgs?.trip;
     const leg = trip ? legByKey(trip, key) : null;
     if (!leg) return;
-    const bar = [...gridEl.querySelectorAll(`.scheduler-bar[data-trip-id="${CSS.escape(String(trip.id))}"]`)]
-      .find(b => barOnLeg(b, leg.key) && b.dataset.routeId === routeId);
+    const bar = barsOfTrip(trip.id).find(b => barOnLeg(b, leg.key) && b.dataset.routeId === routeId);
     if (bar) { selectBar(bar); openPanel(bar); }
     else openPanel(null, null, { ref: { tripId: String(trip.id), leg: leg.leg, legKey: leg.key, routeId, busId: null, assignmentId: null }, trip });
     document.getElementById('scheduler-f-route')?.focus();
@@ -15189,10 +15214,16 @@
     const compact = phoneBoard.matches;
     const kind = compact ? 'compact' : overlay ? 'narrow' : null;
     if (kind !== pageEl.getAttribute('data-board')) {
+      const turned = compact !== phoneWeek();
       if (kind) pageEl.setAttribute('data-board', kind);
       else pageEl.removeAttribute('data-board');
-      // Its rows are drawn again, three lines a trip on a compact board, and its days fitted again.
+      // Its days are fitted again, and its rows drawn again where it becomes a phone's or stops being one.
       applyView();
+      if (turned && stripStart) {
+        stopStripScroll();
+        if (barsInHand) drawOwed = true;
+        else { drawBoard(cached.data); placeStrip(); }
+      }
     }
     // The menus the view menu holds stand outside the page, so they read it from the root.
     if (compact) document.documentElement.setAttribute('data-scheduler-board', 'compact');
@@ -19860,9 +19891,10 @@
       disabled: !!busy,
     });
     const busyOf = row => {
-      const way = inTheWay(row.track, start, span);
-      return !way ? null : way.classList.contains('scheduler-oos') ? 'Out of service'
-        : panelIndex.trips.get(way.dataset.tripId)?.destination || 'Another trip';
+      const trip = row.items.find(item => item.b && overlaps(start, span, item.start, item.end - item.start));
+      if (trip) return trip.b.trip.destination || 'Another trip';
+      const off = row.windows.some(w => { const at = clip(w.start_date, w.end_date, stripStart, stripEnd); return at && overlaps(start, span, at.start, at.span); });
+      return off ? 'Out of service' : null;
     };
     const marked = rows.map(r => [r, busyOf(r)]);
     const rule = () => { const r = el('li', 'rux--menu-item-divider'); r.setAttribute('role', 'separator'); return r; };
@@ -23373,7 +23405,7 @@
   async function goToTrip(id, day, { open = true, leg = null } = {}) {
     if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? '')) { show(); return; }
     stopStripScroll();
-    const bars = () => [...gridEl.querySelectorAll(`.scheduler-bar[data-trip-id="${CSS.escape(id)}"]`)];
+    const bars = () => barsOfTrip(id);
     const legBar = () => (leg ? bars().find(b => barOnLeg(b, leg)) : bars()[0]);
     let bar = legBar();
     // Whole in view as the board stands, before any week is moved to.
@@ -23398,7 +23430,9 @@
       return;
     }
     // A bar whole in view stays where it is; any other is put in the first column, halfway down.
-    schEl.scrollTo({ left: schEl.scrollLeft + (inPlace ? 0 : acrossBy(bar, 'start')), top: schEl.scrollTop + downBy(bar, 'center'), behavior: 'instant' });
+    if (!phoneWeek()) schEl.scrollTo({ left: schEl.scrollLeft + (inPlace ? 0 : acrossBy(bar, 'start')), top: schEl.scrollTop + downBy(bar, 'center'), behavior: 'instant' });
+    // A phone's week, which follows the strip across alone, goes to the trip's first day.
+    else if (!inPlace) scrollStripTo(Math.min(+bar.dataset.start, daysBetween(stripStart, stripEnd) + 1 - WEEK));
     const ref = barRef(bar);
     selectBar(bar);
     if (open && !isEditorBar(bar)) whenSafe(() => openRef(ref));
@@ -23681,9 +23715,9 @@
   }
   /* WEEK ON A PHONE: Trips and Buses, week-views.js's, which the screen
      names By day and By bus, in place of the
-     board, which stands under them out of sight, seven days to its pane, so
-     the days it holds in view are the week's and a trip still opens from its
-     bar there. Two toggles in the toolbar pick the view, kept in this
+     board, which stands empty under them out of sight, seven days to its
+     pane, so the days it holds in view are the week's; the trip opened is
+     drawn there, `drawTrip`, for its screen to read. Two toggles in the toolbar pick the view, kept in this
      browser with the board's other view settings. A finger scrolls Buses
      across the strip's days as the board's scroll goes on a Mac, and a
      swipe across Trips moves it a week.
@@ -23933,8 +23967,7 @@
     const b = e.target.closest('[data-day]');
     if (b) setWeekView('trips', { day: b.dataset.day });
   });
-  /* A press in the week: a trip opens from its bar on the board, drawn there
-     if it was not yet, as a press on that bar opens it; an empty day starts
+  /* A press in the week: a trip opens its screen; an empty day starts
      a trip on its bus and day, as the board's New trip here does; and a
      count of trips with no bus lists its day. */
   wkEl?.addEventListener('click', e => {
@@ -23942,10 +23975,9 @@
     if (trip) {
       const held = wkBars.get(trip.dataset.wkKey);
       if (!held) return;
-      let bar = held.item.el;
-      if (!bar) { bar = drawItem(held.item, held.row); afterDrawn([bar]); }
+      drawTrip(String(held.item.b.trip.id));
       wkMarked = null;
-      selectBar(bar);
+      selectBar(held.item.el);
       return;
     }
     const cell = e.target.closest('[data-wk-new]');

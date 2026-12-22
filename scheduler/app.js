@@ -116,10 +116,10 @@
      width take a tenth of a second. What is counted is the whole days in
      view, which data.js reads back to label the board by.
 
-     A COMPACT BOARD, a phone's, is the one exception: two days fill its pane,
-     each a whole number of pixels, since a fractional day paints every bar
-     edge across two device pixels. That width is written on the week, and
-     only changes when the phone turns. */
+     A PHONE'S BOARD is the one exception: it stands out of sight under the
+     week's Trips and Buses, and seven days fill its pane, each a whole number
+     of pixels, so the days it holds in view are that week's. That width is
+     written on the week, and only changes when the phone turns. */
   function fitStrip(sch) {
     const band = document.getElementById('scheduler-band');
     const corner = band?.querySelector('.scheduler-corner');
@@ -128,7 +128,7 @@
        pane's right edge, which the corner's margin is. */
     const edge = parseFloat(getComputedStyle(corner).marginInlineEnd) || 0;
     const available = sch.clientWidth - corner.offsetWidth - 2 * edge;
-    const pinned = sch.closest('[data-board="compact"]') ? `${Math.floor(available / 2)}px` : '';
+    const pinned = sch.closest('[data-board="compact"]') ? `${Math.floor(available / 7)}px` : '';
     // The band above the week counts its days by the same width.
     for (const box of [sch, band]) {
       if (box.style.getPropertyValue('--scheduler-day-w') === pinned) continue;

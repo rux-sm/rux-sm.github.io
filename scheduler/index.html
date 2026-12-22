@@ -449,8 +449,8 @@
             <!-- Moving through weeks comes straight after the week it changes:
                  Today, then the two steps side by side so going back and forth
                  is one place for the pointer. Today gives way to a menu row
-                 where the toolbar is too narrow, and the arrows to a swipe on
-                 the compact board, both in app.css. -->
+                 where the toolbar is too narrow, and the arrows to the ones
+                 beside a phone's week, both in app.css. -->
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--md rux--layout--size-md scheduler-toolbar__lg-only" id="scheduler-today">Today</button>
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-toolbar__step" id="scheduler-prev" aria-label="Previous week"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-toolbar__step" id="scheduler-next" aria-label="Next week"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
@@ -483,10 +483,20 @@
                  the options for how the board draws. -->
           <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-toolbar__more" id="scheduler-view-trigger" aria-label="More" aria-haspopup="menu" aria-expanded="false"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
           </div>
-            <!-- The week the first day in view falls in, on a phone, under the
-                 month: a day a button, the two days in view one pill and a
-                 dot under a day with a trip carrying a warning. data.js
-                 draws it. -->
+            <!-- A phone's week: Trips or Buses, by Carbon's content switcher,
+                 and the two steps of a week beside it, which a swipe across
+                 the week takes too. data.js works them. -->
+            <div class="scheduler-wk-bar" id="scheduler-wk-bar">
+              <div class="rux--content-switcher rux--content-switcher--lg rux--layout--size-lg" role="tablist" aria-label="Week as">
+                <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0" data-week-view="trips"><span class="rux--content-switcher__label">Trips</span></button>
+                <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-week-view="buses"><span class="rux--content-switcher__label">Buses</span></button>
+              </div>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" data-week-step="-1" aria-label="Previous week"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" data-week-step="1" aria-label="Next week"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
+            </div>
+            <!-- The week over Trips, on a phone: a day a button that brings
+                 its trips to the top of the list, with a dot under a day
+                 where a trip carries a warning. data.js draws it. -->
             <div class="scheduler-weekstrip" id="scheduler-weekstrip" role="group" aria-label="This week"></div>
             <!-- The loading skeleton: the day band, its corner and three weeks of
                  day cells, above the week, which scrolls under it, and ten rows of
@@ -620,6 +630,9 @@
                 </div>
               </div>
             </div>
+            <!-- A phone's week, over the board: its trips or its buses,
+                 week-views.js's, which data.js draws. -->
+            <div class="scheduler-wk" id="scheduler-wk"></div>
           </div>
           <!-- The driver rail, always beside the board but on a phone's, where
                app.css hides it. It is in the page from the first paint, so the
@@ -1409,6 +1422,12 @@
       </ul>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
+    <!-- On a phone's trip screen alone: Buses on the trip's week, its bar marked. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-week" hidden>
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-calendar"/></svg></div>
+      <div class="rux--menu-item__label">Show in Week</div>
+    </li>
     <!-- Opens the team chat with this trip, and its email thread when it has
          one, as links above the box; team-chat.js. Hidden while the chat is
          not on the page. -->
@@ -2354,6 +2373,7 @@
 <script src="pair.js"></script>
 <script src="away.js"></script>
 <script src="screens.js"></script>
+<script src="week-views.js"></script>
 <script src="/design/js/frame-resize.js"></script>
 <script src="/design/js/frame-sticky.js"></script>
 <script src="customer-names.js"></script>

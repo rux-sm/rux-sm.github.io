@@ -65,11 +65,11 @@ out of it.
   a day out of service hatched and a count of free buses under each day; a
   tap on a bar opens the trip and a tap on an empty day starts a trip on that
   bus and day.
-- **In Buses, a partner's bus is a row after the fleet's only in a week it
-  has a trip, and the trips with no bus are one row at the foot,** each day
-  there a bar counting them that opens their list, as the board gives each a
-  row.
-- **A bar in Buses carries no words on one day,** about 41px at 375, only its
+- **In Buses, a partner's buses are a row after the fleet's only in a week
+  it has a trip, and the trips with no bus are one row at the foot,** each
+  day there a count of them that opens Trips at that day, as the board gives
+  each a row.
+- **A bar in Buses carries no words on one day,** 44px at 375, only its
   colour and its alert's dot, and across two days or more the customer's
   short name, else the destination, cut at the bar's end.
 - **Week's Trips and Buses replace the phone board's two days,** because the
@@ -155,8 +155,6 @@ None open.
 - [ ] Today at phone width, with On the road and the counts, once
       `docs/plans/scheduler-today.md` is answered and its page built; no
       task before this one waits on it.
-- [ ] Week's Trips and Buses on `index.html` in place of the two-day board,
-      taking out its phone rules, and Show in Week on the trip screen's ⋮.
 - [ ] `to-do.html`: the To do list, the Waiting list and the follow-ups under
       one count.
 - [ ] Map: the Live map with its list as a sheet.
@@ -167,6 +165,12 @@ None open.
       three actions, and the ☰ and the toolbar taken off a phone; the Back on
       Forms and the Quote calculator then has `more.html` as its address.
 - [ ] A small tablet: the Mac's board, three days at 768.
+- [ ] The trip's screen opened from the trip itself rather than from its bar
+      on the strip, so a phone draws no strip under Week; then take out the
+      strip's compact dressing nobody sees: `view.js`'s three lines,
+      `bar.js`'s compact bar, `bus-head.js`'s narrow head, their rules in
+      `app.css`, the Compact samples on `components.html` and their cases in
+      `tools/check-bar.mjs` and `tools/check-drawn.mjs`.
 - [ ] Delete `docs/plans/scheduler-phone-board.md`, which this plan replaces.
 - [ ] `scheduler/docs/feature-map.md`, `screen-inventory.md` and
       `board-layout.md` with each task, and `scheduler/README.md`.

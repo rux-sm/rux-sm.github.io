@@ -132,7 +132,7 @@
   /* One day's width, which every bar, out-of-service span and day rule is
      placed from. A percentage of the track by default, so the stylesheet
      stands alone, as Maintenance's weeks are. The strip fixes it at 200px,
-     and on a compact board app.js fits two days to the pane on whole
+     and under a phone's week app.js fits seven days to the pane on whole
      pixels. */
   --scheduler-day-w: calc(100% / var(--scheduler-days));
   --scheduler-bar-rows: 4;
@@ -217,15 +217,11 @@
    band, its card 16px from it as the first row's is, and the board to the
    nearest day at the bus column's edge as well, so no trip's first day stays
    cut by it. A row's place is its track's or its tile's top less this
-   margin, the 16px less the 4px a row keeps above its card. A compact board
-   pages by the browser's snap instead, as its own rules below say. */
+   margin, the 16px less the 4px a row keeps above its card. */
 .scheduler-week--scroll .scheduler-track,
 .scheduler-week--avail .scheduler-avail__name {
   scroll-margin-block-start: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear));
 }
-/* A mark at each day's edge, inside what scrolls, where a compact board
-   under a mouse stops; it draws nothing and takes no press. */
-.scheduler-snaps { display: none; }
 .scheduler-week--scroll,
 .scheduler-band {
   /* THE DAYS IN VIEW STAND 8PX CLEAR OF THE BUS COLUMN AND THE PANE'S RIGHT
@@ -4806,27 +4802,26 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-grid--driver .scheduler-bar:not(.scheduler-bar--driver) { opacity: .3; }
 .scheduler-crew--focus .scheduler-crew__name { font-weight: var(--rux-heading-compact-01-font-weight); }
 
-/* ══ The compact board ═════════════════════════════════════════════════════
+/* ══ A phone's board ═══════════════════════════════════════════════════════
    Where the schedule cannot show three readable days at the strip's width,
-   on a window as narrow as a phone's, the strip shows two, which app.js
-   fits to the pane, the phone's one view, as rux decided, laid out as the
-   iPhone's Calendar shows two days. `placeRoom` in data.js turns it on from
-   the whole board's width, panels and all, not from the room they leave the
-   week, so opening a panel never turns it on. */
+   on a window as narrow as a phone's, the week is drawn as its trips or as
+   its buses instead, week-views.js's, and the strip stands out of sight
+   under them, seven days to its pane, which app.js fits. `placeRoom` in
+   data.js turns it on from the whole board's width, panels and all, not
+   from the room they leave the week, so opening a panel never turns it on. */
 /* ITS TOP IS THE MONTH AND TODAY, as the iPhone's Calendar names the
-   month, with no arrows, a swipe being the step: the calendar's button
-   gives way, and the month takes its short name, as on any narrow toolbar,
-   so the controls beside it fit a phone. New trip is the header's,
-   where a thumb finds it, beside search, which is the header's everywhere. */
+   month: the calendar's button gives way, and the month takes its short
+   name, as on any narrow toolbar, so the controls beside it fit a phone,
+   and the steps of a week stand with the week's switcher below. New trip
+   is the header's, where a thumb finds it, beside search, which is the
+   header's everywhere. */
 .scheduler-page[data-board="compact"] .scheduler-toolbar__range { display: none; }
 :root:not([data-scheduler-board="compact"]) .scheduler-header-phone { display: none; }
-/* UNDER THEM THE WEEK, data.js's `drawWeekStrip`: seven days sharing the
+/* OVER TRIPS THE WEEK, data.js's `drawWeekStrip`: seven days sharing the
    width on the toolbar's own surface, each its weekday's letter at the
    label size over its date at the heading size and a 4px dot, the space for
-   which every day keeps so none moves when one shows. The two days in view
-   are one pill, round at both ends, as the iPhone's Calendar marks them;
-   today's date is in the day band's colour; the dot is the warning's or the
-   error's. */
+   which every day keeps so none moves when one shows. Today's date is in
+   the day band's colour; the dot is the warning's or the error's. */
 .scheduler-weekstrip { display: none; }
 .scheduler-page[data-board="compact"] .scheduler-weekstrip {
   display: grid;
@@ -4852,15 +4847,6 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   .scheduler-weekstrip__day:hover { background: var(--rux-background-hover); }
 }
 .scheduler-weekstrip__day:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.scheduler-weekstrip__day[data-in-view] { background: var(--rux-layer-selected); }
-.scheduler-weekstrip__day[data-in-view]:not([data-in-view] + [data-in-view]) {
-  border-start-start-radius: 100vmax;
-  border-end-start-radius: 100vmax;
-}
-.scheduler-weekstrip__day[data-in-view]:not(:has(+ [data-in-view])) {
-  border-start-end-radius: 100vmax;
-  border-end-end-radius: 100vmax;
-}
 .scheduler-weekstrip__name {
   color: var(--rux-text-secondary);
   font-size: var(--rux-label-01-font-size);
@@ -4877,37 +4863,237 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-weekstrip__dot { inline-size: 4px; block-size: 4px; border-radius: 50%; }
 .scheduler-weekstrip__day[data-mark="warning"] .scheduler-weekstrip__dot { background: var(--rux-support-warning); }
 .scheduler-weekstrip__day[data-mark="error"] .scheduler-weekstrip__dot { background: var(--rux-support-error); }
-/* A SWIPE MOVES IT ONE DAY. Under a finger, a phone's, the strip pans up
-   and down only, so a scroll up and down never slides it sideways however
-   the thumb drifts, and a swipe sideways is data.js's, which moves it a day
-   and settles it on the day's edge; a bar takes the same, as it would
-   otherwise let a finger pan both ways, and the browser's own settling on a
-   day is off, since the script places the strip under the finger as it
-   moves. Under a mouse or a trackpad, the strip stops at the next day's edge
-   however hard the flick, as a phone's own pages do. Either way a scroll up
-   or down stops on a row, by the browser's snap on each bus's track.
-   `scroll-snap-align` names the block axis first. */
-.scheduler-page[data-board="compact"] .scheduler-week--scroll .scheduler-track { scroll-snap-align: start none; }
-@media (pointer: coarse) {
-  .scheduler-page[data-board="compact"] :is(.scheduler-week--scroll, .scheduler-week--scroll .scheduler-bar) { touch-action: pan-y; }
-  .scheduler-page[data-board="compact"] .scheduler-week--scroll { scroll-snap-type: y mandatory; }
+/* A PHONE'S WEEK, Trips and Buses, week-views.js's, in the board's place.
+   The board itself stands under them out of sight, in the same cell of the
+   frame, keeping its size, since a trip still opens from its bar there.
+   Over the week are its switcher, Carbon's at 48px, with the two steps of a
+   week at its end, and over Trips the row of its days. */
+.scheduler-wk-bar,
+.scheduler-wk { display: none; }
+.scheduler-page[data-board="compact"] .scheduler-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
 }
-@media not (pointer: coarse) {
-  .scheduler-page[data-board="compact"] .scheduler-week--scroll { scroll-snap-type: both mandatory; }
-  /* As tall as the grid, behind its rows, because the browser stops only on
-     a mark that is in view up and down, and the rows scroll. */
-  .scheduler-page[data-board="compact"] .scheduler-snaps {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: var(--scheduler-head-w);
-    display: grid;
-    grid-template-columns: repeat(var(--scheduler-days), var(--scheduler-day-track));
-    pointer-events: none;
-  }
-  .scheduler-page[data-board="compact"] .scheduler-snaps > i {
-    scroll-snap-align: none start;
-    scroll-snap-stop: always;
-  }
+.scheduler-page[data-board="compact"] .scheduler-frame > :is(.scheduler-band, .scheduler-week, .scheduler-wk) { grid-area: 4 / 1; }
+.scheduler-page[data-board="compact"] .scheduler-frame > :is(.scheduler-band, .scheduler-week) { visibility: hidden; }
+/* A trip's screen stands in its bar's row there, and shows. */
+.scheduler-page[data-board="compact"] .scheduler-week .scheduler-bar-shortcuts { visibility: visible; }
+.scheduler-page[data-board="compact"] .scheduler-wk-bar {
+  display: flex;
+  align-items: center;
+  padding: var(--rux-spacing-03);
+  background: var(--rux-layer);
+  border-block-start: 1px solid var(--rux-border-subtle-01);
+}
+.scheduler-wk-bar > .rux--content-switcher { flex: 1 1 auto; min-inline-size: 0; margin-inline-end: var(--rux-spacing-03); }
+.scheduler-page[data-board="compact"][data-week-view="buses"] .scheduler-weekstrip { display: none; }
+.scheduler-page[data-board="compact"] .scheduler-wk {
+  display: block;
+  /* As tall as the board under it, which app.js fits to the window: its own
+     trips add nothing to the cell's height, and scroll inside it. A
+     container, so Buses' bus column can be sized from its width. */
+  container-type: size;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  /* Up and down is the list's own scroll, and sideways is data.js's swipe of a week. */
+  touch-action: pan-y;
+  padding-block-end: calc(var(--rux-spacing-07) + var(--scheduler-safe-bottom));
+  background: var(--rux-background);
+  font-size: var(--rux-body-compact-01-font-size);
+  line-height: var(--rux-body-compact-01-line-height);
+  letter-spacing: var(--rux-body-compact-01-letter-spacing);
+}
+.scheduler-wk__loading { display: grid; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
+.scheduler-wk [aria-busy="true"] :is(.scheduler-wk__row, .scheduler-wk__list) { opacity: 0.5; }
+/* An alert's dot, the warning's or the error's, ringed in the ink it
+   stands on so it reads on any trip's colour. */
+.scheduler-wk__dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--rux-support-warning);
+  box-shadow: 0 0 0 1.5px var(--scheduler-wk-ring, var(--rux-background));
+}
+.scheduler-wk__dot[data-tone="error"] { background: var(--rux-support-error); }
+/* The bar or row Show in Week marks. */
+.scheduler-wk [data-marked] { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+
+/* TRIPS: a day's head, which holds at the top while its trips pass under
+   it, its date at the start and its trips and free buses at the end, then
+   a row a trip, 56px at least: its colour down its start, where it goes
+   over who it is for, with which buses and drivers, and at its end its
+   alert's dot and when it leaves or is back. */
+.scheduler-wk__day-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rux-spacing-05);
+  margin: 0;
+  padding: var(--rux-spacing-03) var(--rux-spacing-05);
+  background: var(--rux-layer);
+  border-block: 1px solid var(--rux-border-subtle-01);
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-heading-compact-01-line-height);
+  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+}
+.scheduler-wk__day + .scheduler-wk__day > .scheduler-wk__day-head { border-block-start: 0; }
+.scheduler-wk__day-name[data-today] { color: var(--rux-link-primary-hover); }
+.scheduler-wk__day-sum { color: var(--rux-text-secondary); font-weight: 400; white-space: nowrap; }
+.scheduler-wk__list { margin: 0; padding: 0; list-style: none; }
+.scheduler-wk__list > li + li { border-block-start: 1px solid var(--rux-border-subtle-00); }
+.scheduler-wk__trip {
+  appearance: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--rux-spacing-04);
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: var(--rux-spacing-03) var(--rux-spacing-05);
+  border: 0;
+  background: none;
+  color: var(--rux-text-primary);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .scheduler-wk__trip:hover { background: var(--rux-background-hover); }
+}
+.scheduler-wk__trip:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.scheduler-wk__pip { align-self: stretch; inline-size: 4px; border-radius: 2px; background: var(--scheduler-bg); }
+.scheduler-wk__trip-words { display: grid; gap: var(--rux-spacing-01); min-inline-size: 0; }
+.scheduler-wk__where,
+.scheduler-wk__who { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.scheduler-wk__where { font-weight: 600; }
+.scheduler-wk__who,
+.scheduler-wk__when { color: var(--rux-text-secondary); }
+.scheduler-wk__trip-end { display: flex; align-items: center; gap: var(--rux-spacing-03); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scheduler-wk__trip-end > .rux--tag { margin: 0; }
+
+/* BUSES: the whole week on one screen. Every row is the same eight
+   columns, the bus's, then seven days sharing the rest. The bus's column
+   is what seven 44px days leave it, from 35px, which a number fills, on
+   the narrowest phone, 375, up to 48px. Its head holds at the top: each day its weekday's letter over its
+   date, today's in the day band's colour, and under it how many buses are
+   free, the row's word at its start. A bus is a 44px row, its number a
+   press that opens its screen; a trip is a bar in its colour across its
+   days, square where it runs on past the week, with its alert's dot and,
+   across two days or more, the customer's short name or else where it
+   goes, cut at the bar's end; a day out of service is hatched; and an empty
+   day is a press that starts a trip there. Trips that share a bus and a
+   day stack, each its own 44px. A row that is not one of the fleet's, a
+   partner's, the trips with no bus or the cancelled ones, has its name on
+   a line over it, and the trips with no bus are a count a day. */
+.scheduler-wk__buses { --scheduler-wk-head: clamp(2.1875rem, 100cqi - 7 * 2.75rem, 3rem); }
+.scheduler-wk__top,
+.scheduler-wk__row {
+  display: grid;
+  grid-template-columns: var(--scheduler-wk-head) repeat(7, minmax(0, 1fr));
+}
+.scheduler-wk__top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  align-items: end;
+  padding-block: var(--rux-spacing-03);
+  background: var(--rux-background);
+  border-block-end: 1px solid var(--rux-border-subtle-01);
+}
+.scheduler-wk__col { display: grid; justify-items: center; gap: var(--rux-spacing-01); }
+.scheduler-wk__dow,
+.scheduler-wk__free,
+.scheduler-wk__free-word {
+  color: var(--rux-text-secondary);
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+}
+.scheduler-wk__free { min-block-size: var(--rux-label-01-line-height); font-variant-numeric: tabular-nums; }
+.scheduler-wk__num {
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-heading-compact-01-line-height);
+  font-variant-numeric: tabular-nums;
+}
+.scheduler-wk__col[data-today] .scheduler-wk__num { color: var(--rux-link-primary-hover); }
+.scheduler-wk__row {
+  grid-template-rows: repeat(var(--scheduler-wk-lanes, 1), 2.75rem);
+  border-block-end: 1px solid var(--rux-border-subtle-00);
+}
+.scheduler-wk__row > * { min-inline-size: 0; }
+.scheduler-wk__head { grid-column: 1; grid-row: 1 / -1; }
+button.scheduler-wk__head,
+.scheduler-wk__cell,
+.scheduler-wk__count,
+.scheduler-wk__bar {
+  appearance: none;
+  border: 0 solid transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+button.scheduler-wk__head {
+  padding: 0;
+  background: none;
+  color: var(--rux-text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.scheduler-wk__cell,
+.scheduler-wk__off { grid-row: 1 / -1; border-inline-start: 1px solid var(--rux-border-subtle-00); }
+.scheduler-wk__cell { padding: 0; background: none; }
+.scheduler-wk__off { background: repeating-linear-gradient(135deg, var(--rux-layer-02) 0 6px, var(--rux-border-subtle-02) 6px 7px); }
+@media (hover: hover) {
+  :is(button.scheduler-wk__head, .scheduler-wk__cell):hover { background: var(--rux-background-hover); }
+}
+:is(button.scheduler-wk__head, .scheduler-wk__cell, .scheduler-wk__count, .scheduler-wk__bar):focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.scheduler-wk__bar {
+  --scheduler-wk-ring: var(--scheduler-fg);
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--rux-spacing-02);
+  /* The press is the whole of its days, 44px a day; its colour stands 2px
+     in from the row's rules and 1px from the days beside it, inside a clear
+     border. */
+  border-width: 2px 1px;
+  border-radius: 5px;
+  background: var(--scheduler-bg) padding-box;
+  color: var(--scheduler-fg);
+  font-weight: 600;
+  text-align: start;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.scheduler-wk__bar[data-from-prev] { border-inline-start-width: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
+.scheduler-wk__bar[data-to-next] { border-inline-end-width: 0; border-start-end-radius: 0; border-end-end-radius: 0; }
+.scheduler-wk__label { min-inline-size: 0; overflow: hidden; }
+.scheduler-wk__bar > .scheduler-wk__dot { position: absolute; inset-block-start: 5px; inset-inline-end: 5px; }
+.scheduler-wk__count {
+  grid-row: 1;
+  padding: 0;
+  border-width: 2px 1px;
+  border-radius: 5px;
+  background: var(--rux-layer-accent) padding-box;
+  color: var(--rux-text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.scheduler-wk__group {
+  margin: 0;
+  padding: var(--rux-spacing-05) var(--rux-spacing-02) var(--rux-spacing-02);
+  color: var(--rux-text-secondary);
 }
 
 /* A TRIP BAR HERE IS THREE LINES, data.js's `rowShown`: the destination with
@@ -5437,11 +5623,11 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   :root:not([data-scheduler-room="tight"]) .scheduler-menu-item--sm-only { display: none; }
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-toolbar[data-room="tight"] .scheduler-toolbar__lg-only { display: none; }
-/* On the compact board a swipe changes the week, so the two chevrons come off
-   and `Today` takes their place: a gesture replaces a step, and nothing
-   replaces a jump home. The two chevrons are 40px each and the `Today` button
-   71px, so the swap hands the week label back 9px. `Today` then sits in one
-   place rather than two, and the menu row that stood in for it goes. */
+/* On a phone the steps of a week stand with the week's switcher, so the two
+   chevrons come off here and `Today` takes their place. The two chevrons are
+   40px each and the `Today` button 71px, so the swap hands the week label
+   back 9px. `Today` then sits in one place rather than two, and the menu row
+   that stood in for it goes. */
 .scheduler-page[data-board="compact"] .scheduler-toolbar__step { display: none; }
 :root[data-scheduler-board="compact"] .scheduler-menu-item--sm-only { display: none; }
 /* Cancelled trips is a row of the menu on the compact board, where a

@@ -67,8 +67,7 @@ from it, and the day at the bus column's edge. At a list's foot the last
 card stands 16px from the foot instead. A press, a key or the wheel in that
 second starts it again. While a menu or a list is open the rows neither fit
 nor glide, since any scroll closes it; once it shuts they fit, and the glide
-waits its second again. A phone's swipe moves the strip one day, and its
-rows stop by the browser's own snap.
+waits its second again. A phone's strip is out of sight and never glides.
 
 ## The trip bar, on four lines
 
@@ -243,11 +242,19 @@ Every bar has 8px inside it on every side.
 
 ## The phone's board
 
-A phone's board is the compact view whatever the View menu holds: three
-lines, the destination, the times under it and the drivers. Its bar is
-those lines and 8px inside it, 70px, in a row of 78px. The bus column is the narrow one, 41px: the number on
-line 1, level with the destination, and under it, from line 2, the state
-and fuel centred in what the row leaves, across every lane of a row of
-stacked trips: the state its word or its speed's figure alone, in label-01
-semibold, and the fuel the tile's four blocks, 34px wide, over its percent
-in label-01.
+A phone shows the week as Trips or Buses, `week-views.js`'s, in place of
+the strip, which stands out of sight under them, seven days to the pane, in
+the compact view: three lines, the destination, the times under it and the
+drivers, a bar 70px in a row of 78px, and the narrow bus column.
+
+| Part | Size |
+| :--- | :--- |
+| Trips and Buses, and the two arrows | Carbon's content switcher, large, 48px, and two 48px ghost icon buttons |
+| Trips: the week row | seven days sharing the width, 56px tall, the weekday's letter in label-01 over the date in heading-compact-01 |
+| Trips: a day's head | 14px semibold, its trips and free buses at its end, held at the top while its day scrolls |
+| Trips: a trip | 56px at least: a 4px band in the trip's colour, where it goes in heading-compact-01 over who and which bus in body-compact-01, its time at its end |
+| Buses: a day's column | what seven share of the width less the bus's column, 44px at 375 |
+| Buses: the bus's column | what seven 44px days leave it, 35px at 375 and 48px at most |
+| Buses: a row | 44px a lane, a row of stacked trips a lane each |
+| Buses: a bar | its days wide and 44px tall to a press, its colour 2px in from the row's rules and 1px from the days beside it; its words 14px semibold, only across two days or more; its alert a 10px dot at its top end |
+| Buses: the days' head | the weekday's letter and the free count in label-01, the date in heading-compact-01 |

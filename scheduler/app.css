@@ -694,6 +694,11 @@ button.scheduler-row-head__num::after {
 .scheduler-tip__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--rux-spacing-02) var(--rux-spacing-05); margin: 0; }
 .scheduler-tip__facts > dt { opacity: .75; }
 .scheduler-tip__facts > dd { margin: 0; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* A driver's card is one width whatever it says, Carbon's widest for a
+   toggletip, so its four links stand on one line; its facts wrap, where a
+   time off or a rest runs long. */
+.scheduler-tip--driver.rux--toggletip-content { inline-size: 18rem; }
+.scheduler-tip--driver .scheduler-tip__facts > dd { white-space: normal; }
 .scheduler-tip__status { font-weight: var(--rux-heading-compact-01-font-weight); }
 /* A warning, or an engine lamp that is on: the lamp before its words, in
    Carbon's support colour for an inverse surface, its inner mark filled as
@@ -2020,8 +2025,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-tip__clock--low .scheduler-tip__meter { --scheduler-meter: var(--rux-support-warning-inverse); }
 .scheduler-tip__map { padding: 0; }
 .scheduler-tip--card .scheduler-card__live-map-box { block-size: 8rem; }
-.scheduler-tip__next { display: flex; align-items: baseline; gap: var(--rux-spacing-03); }
-.scheduler-tip__next--late > .scheduler-tip__when { font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-tip__words { min-inline-size: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .scheduler-tip__when { flex: none; margin-inline-start: auto; font-weight: var(--rux-body-compact-01-font-weight); white-space: nowrap; }
 /* UPDATES: each its words over who wrote it and how long ago, 12px in the
@@ -3782,7 +3785,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 /* The line that opens a trip's earlier itineraries sits under the newest,
    indented to its words. */
-.scheduler-files-earlier { padding-inline-start: var(--scheduler-surface-inset); }
+.scheduler-files-earlier { padding-inline-start: var(--rux-spacing-05); }
 /* Under the list: that no itinerary has come, and its Not needed or Undo
    beside the words. */
 .scheduler-files-note {
@@ -3948,14 +3951,16 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* A typed quoted price stands 16px under the lines' add rows rather than
    the list's own 8px. */
 /* The Billing tile: a row per step, each a press that runs to the tile's
-   edges, its name and amount over its state, the first and last 8px from
+   edges, its name and amount over its state, the first and last 16px from
    the tile's edge as a tile's content is and 16px between, as the Quote
    tile's lines. */
+.scheduler-billing-steps > :first-child { padding-block-start: var(--rux-spacing-05); }
+.scheduler-billing-steps > :last-child { padding-block-end: var(--rux-spacing-05); }
 .scheduler-billing-step {
   display: grid;
   gap: var(--rux-spacing-02);
   inline-size: 100%;
-  padding: var(--scheduler-surface-inset);
+  padding: var(--rux-spacing-03) var(--rux-spacing-05);
   border: 0;
   background: none;
   color: inherit;
@@ -3977,16 +3982,16 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 .scheduler-billing-step--done .scheduler-billing-step__mark { color: var(--rux-support-success); }
 /* A step's files, as the signed quote's PDF, a line of links under the
-   steps, set in past the mark as the names are and 8px over the tile's foot. */
+   steps, set in past the mark as the names are. */
 .scheduler-billing-step-files {
   display: flex;
   flex-wrap: wrap;
   gap: var(--rux-spacing-02) var(--rux-spacing-05);
-  padding: var(--rux-spacing-02) var(--scheduler-surface-inset) var(--scheduler-surface-inset) calc(var(--scheduler-surface-inset) + 1rem + var(--rux-spacing-03));
+  padding: var(--rux-spacing-02) var(--rux-spacing-05) var(--rux-spacing-03) calc(var(--rux-spacing-05) + 1rem + var(--rux-spacing-03));
 }
 .scheduler-billing-step:hover { background: var(--rux-layer-hover); }
 /* A row a draft filled keeps its words in line with the others beside the mark. */
-.scheduler-billing-step.scheduler-drafted { padding-inline-start: calc(var(--scheduler-surface-inset) - 2px); }
+.scheduler-billing-step.scheduler-drafted { padding-inline-start: calc(var(--rux-spacing-05) - 2px); }
 .scheduler-billing-step:focus-visible {
   outline: 2px solid var(--rux-focus);
   outline-offset: -2px;
@@ -4003,7 +4008,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   display: flex;
   justify-content: space-between;
   margin: 0;
-  padding: var(--scheduler-surface-inset);
+  padding: var(--rux-spacing-03) var(--rux-spacing-05);
   font-weight: var(--rux-heading-compact-01-font-weight);
   color: var(--rux-text-primary);
 }
@@ -7233,7 +7238,7 @@ html[data-scheduler-takeover] {
   display: flex;
   align-items: center;
   gap: var(--rux-spacing-03);
-  padding-inline: var(--scheduler-surface-inset);
+  padding-inline: var(--rux-spacing-05);
   color: var(--rux-text-secondary);
   font-size: var(--rux-label-01-font-size);
   line-height: var(--rux-label-01-line-height);

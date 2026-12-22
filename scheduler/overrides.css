@@ -524,13 +524,10 @@
 }
 /* EVERYTHING IN THE EDITOR SHARES ONE EDGE, the 16px Carbon pads the panel's
    sides with: a section's title, its fields, its tiles, the dashed add rows
-   and the notices. A tile holds its words 8px inside it, as the board's cards
-   do, and is as tall as what it holds, without Carbon's 4rem floor, so its
-   foot keeps the 8px too. */
-#scheduler-panel-body .rux--tile {
-  --rux-layout-density-padding-inline-local: var(--scheduler-surface-inset);
-  min-block-size: 0;
-}
+   and the notices. A tile keeps Carbon's 16px all round, so its words start
+   where a field's do, and is as tall as what it holds, without Carbon's 4rem
+   floor, so its foot keeps the 16px too. */
+#scheduler-panel-body .rux--tile { min-block-size: 0; }
 /* A record panel's strip is the editor's too, at the top of what scrolls and
    across it edge to edge, out of the 16px Carbon pads the sides with; what is
    under it starts 16px down, as the editor's tab does, the strip shown or
@@ -886,6 +883,11 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   inline-size: var(--scheduler-open-w, 0px);
   block-size: var(--scheduler-open-h, 0px);
 }
+/* With the rail's week open a driver's tile runs to its cell's end, where with
+   it shut, and on a bus, the cell keeps the surface inset past the tile. The
+   box the card stands off takes that inset back, so every tile's card stands
+   the same space from its tile. */
+.scheduler-aside[data-week] .scheduler-avail__name .rux--popover { inline-size: calc(var(--scheduler-open-w, 0px) + var(--scheduler-surface-inset)); }
 :is(.scheduler-row-head, .scheduler-avail__name) .rux--popover-container[data-out] > .rux--popover { visibility: hidden; }
 
 /* An update's author on the trip card is 16px, a step under Carbon's
@@ -942,7 +944,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 }
 
 /* The Billing tile's rows run to its edges, so a row's hover fills it, and
-   each row's own 8px is the tile's inset. Two classes, over Carbon's tile
+   each row's own padding is the tile's. Two classes, over Carbon's tile
    padding. */
 .rux--tile.scheduler-billing-steps { padding: 0; }
 /* A list with no rows yet, as an invoice not made, is not drawn; Carbon's tile display would keep it. */

@@ -380,14 +380,21 @@
     }
     return clocks.children.length ? clocks : null;
   }
-  // When a resting driver is ready to drive again, after their rest so far.
-  const readyWords = d => {
-    const at = RoadBar.readyAt(d);
-    return at == null ? '' : `, ready at ${window.SchedulerLiveTrip.clock(at)}`;
+  /* What a driver does now, as their card says it: their duty, the bus Samsara
+     has them in, at the wheel where the duty does not say so, and rested once
+     their eight hours are done. */
+  const dutyWords = (d, bus) => {
+    if (!d) return 'No clock from Samsara';
+    const word = (ROAD_DUTY[d.duty] ?? ROAD_DUTY.unknown).word;
+    return [bus ? `${word} in ${bus}` : word, d.wheel && d.duty !== 'driving' ? 'at the wheel' : null,
+      RoadBar.restElapsed(d) >= RoadBar.REST ? 'rested' : null].filter(Boolean).join(', ');
   };
-  // A resting driver's rest so far of the eight hours, or null while they work.
-  const restRowOf = d => (RoadBar.resting(d)
-    ? el('div', 'scheduler-tip__row', roadRest(d) ? `${roadRest(d)} of 8h${readyWords(d)}` : 'Continuous rest unknown') : null);
+  // A resting driver's rest so far and when they are ready to drive, or null once rested or while they work.
+  const restSoFar = d => {
+    if (!RoadBar.resting(d) || RoadBar.restElapsed(d) >= RoadBar.REST) return null;
+    const at = RoadBar.readyAt(d);
+    return [roadRest(d)?.replace(/^Rested /, '') ?? 'Not known', at == null ? null : `ready at ${window.SchedulerLiveTrip.clock(at)}`].filter(Boolean).join(', ');
+  };
 
   // A tip's footer, Carbon's toggletip actions, and a Carbon link in it.
   const footer = () => el('div', 'rux--toggletip-actions scheduler-tip__foot');
@@ -786,42 +793,36 @@
     return pop;
   }
 
-  /* A DRIVER'S CARD, from their tile in the driver rail: the bar's driver
-     tip with nothing about one trip. Its head is the tip's, their face, their
-     name and under it their priority and Part-time; then their time off
-     where they are on it today; what they are doing
-     now and which bus Samsara has them in, their three clocks and their
-     rest; each of their marks' words in its tone; their phone, language and
-     papers; their next trip; and in its footer Call, Send trips and
-     Open driver, links. `info` is what data.js holds of them: `{ driver,
-     live, bus, marks, off, next }`, `live` their entry in samsara-now's
-     drivers or null, `bus` the number of the bus it has them in, `marks`
-     driver-head.js's, `off` its words for time off under way or null, and
-     `next` their next trip's words or null. */
-  function driverCard({ driver, live, bus, marks = [], tells = [], off = null, next = null }, board) {
+  /* A DRIVER'S CARD, from their tile in the driver rail, laid out as a bus's
+     tip is: their face, their name and under it their priority, Part-time and
+     language; what is wrong, each mark's words in its tone; their three
+     clocks' bars, on a trip or off one; then a row a fact, its label before
+     it: what they do now or their time off, their rest while it runs, the
+     trip they are on, their next one and their phone; and in its footer Call,
+     Text, Send trips and Open driver, links. A paper has a line only as a
+     mark, near its end or past it. `info` is what data.js holds of them:
+     `{ driver, live, bus, marks, tells, off, trip, next, text }`, `live` their
+     entry in samsara-now's drivers or null, `bus` the number of the bus it has
+     them in, `marks` driver-head.js's, `off` its words for time off under way
+     or null, `trip` and `next` the words of the trip under way and the next
+     one or null, and `text` the link that texts them, `{ href, away }`, `away`
+     when it opens in a new tab, or null. */
+  function driverCard({ driver, live, bus, marks = [], tells = [], off = null, trip = null, next = null, text = null }, board) {
     const tip = el('div', 'rux--toggletip-content scheduler-tip scheduler-tip--driver');
     tip.dataset.driverId = driver.id;
     const name = driver.name || driver.short_name || 'Unnamed driver';
     const head = el('div', 'scheduler-tip__head');
     const said = el('div', 'scheduler-tip__text');
     said.append(el('strong', 'scheduler-tip__name', name), el('span', 'scheduler-tip__by',
-      [driver.priority == null ? 'No priority' : `Priority ${driver.priority}`, driver.employment_type === 'part-time' ? 'Part-time' : null].filter(Boolean).join(' · ')));
+      [driver.priority == null ? 'No priority' : `Priority ${driver.priority}`, driver.employment_type === 'part-time' ? 'Part-time' : null,
+        driver.language ? ({ en: 'English', es: 'Spanish' })[driver.language] ?? driver.language : null].filter(Boolean).join(' · ')));
     head.append(faceOf(name, driver.photo_path, board), said);
     tip.appendChild(head);
-    if (off) tip.appendChild(el('div', 'scheduler-tip__row', off));
-    tip.appendChild(el('div', 'scheduler-tip__row scheduler-tip__now', live?.duty
-      ? [(ROAD_DUTY[live.duty] ?? ROAD_DUTY.unknown).word, bus ? `in ${bus}` : null, live.wheel ? 'at the wheel' : null].filter(Boolean).join(' · ')
-      : 'No hours-of-service clock from Samsara'));
-    if (live) {
-      const clocks = clocksOf(live);
-      if (clocks) tip.appendChild(clocks);
-      const rest = restRowOf(live);
-      if (rest) tip.appendChild(rest);
-    }
+    const warnings = el('div', 'scheduler-tip__row scheduler-tip__live');
     const lamp = (tone, words) => {
-      const row = el('div', `scheduler-tip__row scheduler-tip__lamp scheduler-tip__lamp--${tone}`);
+      const row = el('div', `scheduler-tip__lamp scheduler-tip__lamp--${tone}`);
       row.append(svgUse(ALERT_ICON[tone], '16', '0 0 32 32'), el('span', 'scheduler-tip__words', words));
-      tip.appendChild(row);
+      warnings.appendChild(row);
       return row;
     };
     /* A change to tell is a row a leg, each with Tell at its end, which
@@ -840,24 +841,27 @@
         lamp('warning', `Tell of a change: ${t.words}`).appendChild(tell);
       }
     }
-    const day = v => (v ? new Date(`${String(v).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : null);
-    /* Their facts stand in two groups, each tight as the bus tip's lines
-       are and 16px from the next: how to reach them, then their papers. */
-    const group = lines => {
-      const said = lines.filter(Boolean);
-      if (!said.length) return;
-      const row = el('div', 'scheduler-tip__row');
-      row.append(...said.map(words => el('div', null, words)));
-      tip.appendChild(row);
-    };
-    group([driver.phone ? showPhone(driver.phone) : null, driver.language ? `Speaks ${({ en: 'English', es: 'Spanish' })[driver.language] ?? driver.language}` : null]);
-    group([driver.license_exp ? `Licence to ${day(driver.license_exp)}` : null, driver.med_card_expiry ? `Medical card to ${day(driver.med_card_expiry)}` : null]);
-    if (next) tip.appendChild(el('div', 'scheduler-tip__row scheduler-tip__next', `Next: ${next}`));
+    if (warnings.children.length) tip.appendChild(warnings);
+    const clocks = live ? clocksOf(live) : null;
+    if (clocks) tip.appendChild(clocks);
+    const facts = el('dl', 'scheduler-tip__row scheduler-tip__facts');
+    const now = off && (!live || RoadBar.resting(live)) ? off : [off, dutyWords(live, bus)].filter(Boolean).join(' · ');
+    for (const [label, words] of [['Now', now], ['Rest', live ? restSoFar(live) : null], ['Trip', trip], ['Next', next],
+      ['Phone', driver.phone ? showPhone(driver.phone) : 'No number']]) {
+      if (words) facts.append(el('dt', null, label), el('dd', null, words));
+    }
+    tip.appendChild(facts);
     const foot = footer();
     if (driver.phone) {
       const call = footLink('Call', `tel:${dial(driver.phone)}`);
       call.setAttribute('aria-label', `Call ${name}, ${showPhone(driver.phone)}`);
       foot.appendChild(call);
+    }
+    if (text) {
+      const a = footLink('Text', text.href);
+      a.setAttribute('aria-label', `Text ${name}`);
+      if (text.away) { a.target = '_blank'; a.rel = 'noopener'; }
+      foot.appendChild(a);
     }
     for (const [words, href] of [['Send trips', `drivers.html?id=${encodeURIComponent(driver.id)}#send`], ['Open driver', `drivers.html?id=${encodeURIComponent(driver.id)}`]]) {
       const a = footLink(words, href);

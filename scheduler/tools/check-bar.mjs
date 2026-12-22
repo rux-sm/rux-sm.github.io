@@ -1076,17 +1076,31 @@ expect('time off in the tile\'s words: today on its last day, the weekday within
 expect('time off in words: through its last day with its reason, and today on that day',
   [/^Time off through \w{3}, \w{3} \d{1,2} · personal$/.test(DriverHead.offWords(offNow, today)), DriverHead.offWords({ start_date: dayIn(-3), end_date: dayIn(0) }, today)],
   [true, 'Time off today']);
-expect('a driver\'s card opens with their time off while they are on it',
-  text(Tips.driverCard({ driver: { id: 'd3', name: 'Ana Ruiz' }, off: 'Time off today' }, { photo: () => Promise.resolve('') }), '.scheduler-tip__row'), 'Time off today');
+const factsOf = tip => {
+  const [labels, values] = ['dt', 'dd'].map(tag => [...tip.querySelectorAll(tag)].map(n => n.textContent));
+  return Object.fromEntries(labels.map((label, i) => [label, values[i]]));
+};
+const cardOf = info => Tips.driverCard({ driver: { id: 'd3', name: 'Ana Ruiz' }, ...info }, { photo: () => Promise.resolve('') });
+const H8 = { drive_ms: 10 * H, shift_ms: 15 * H, cycle_ms: 70 * H };
+expect('a driver\'s card says now their time off while they are on it, and what they do beside it only when they work',
+  [factsOf(cardOf({ off: 'Time off today', live: { duty: 'off', ...H8 } })).Now, factsOf(cardOf({ off: 'Time off today', live: { duty: 'driving', wheel: true, ...H8 }, bus: '218' })).Now],
+  ['Time off today', 'Time off today · Driving in 218']);
+const restCard = cardOf({ live: { duty: 'sleeper', ...H8, rest_since: ago(3 * 60) }, bus: '470' }), restedCard = cardOf({ live: { duty: 'off', ...H8, rest_since: ago(24 * 60) } });
+expect('a driver\'s card has their clocks on a trip or off one, their rest while it runs, and rested once it is done; with no clock it says so',
+  [restCard.querySelectorAll('.scheduler-tip__clock').length, factsOf(restCard).Now, /^3h 00m, ready at /.test(factsOf(restCard).Rest),
+    restedCard.querySelectorAll('.scheduler-tip__clock').length, factsOf(restedCard).Now, factsOf(restedCard).Rest,
+    factsOf(cardOf({ live: null })).Now, factsOf(cardOf({ live: null })).Phone],
+  [3, 'Sleeper in 470', true, 3, 'Off duty, rested', undefined, 'No clock from Samsara', 'No number']);
 const card = Tips.driverCard({
-  driver: { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, employment_type: 'part-time', phone: '9565550142', language: 'es', license_exp: dayIn(5), med_card_expiry: null },
+  driver: { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, employment_type: 'part-time', phone: '9565550142', language: 'es', license_exp: dayIn(5), med_card_expiry: dayIn(400) },
   live: { duty: 'driving', left_ms: 2 * H, drive_ms: 2 * H, shift_ms: 5 * H, cycle_ms: 40 * H, wheel: true }, bus: '218',
-  marks: DriverHead.marksOf({ license_exp: dayIn(5) }, [], null, today), next: 'Galveston, Sat, Nov 7' }, { photo: () => Promise.resolve('') });
-expect('a driver\'s card: their name over their priority, what they do now and in which vehicle, their clocks, their marks, their facts, their next trip, and Call, Send trips and Open driver',
-  [text(card, '.scheduler-tip__name'), text(card, '.scheduler-tip__by'), text(card, '.scheduler-tip__now'), card.querySelectorAll('.scheduler-tip__clock').length,
-    card.querySelectorAll('.scheduler-tip__lamp--warning').length, [...card.querySelectorAll('.scheduler-tip__row')].filter(r => !String(r.className).includes('scheduler-tip__lamp')).flatMap(r => [...r.children]).map(line => line.textContent).filter(t => /^(Speaks|Licence|\(956\))/.test(t)).length,
-    text(card, '.scheduler-tip__next'), [...card.querySelectorAll('.scheduler-tip__foot a')].map(a => a.textContent)],
-  ['Rigoberto Soto', 'Priority 2 · Part-time', 'Driving · in 218 · at the wheel', 3, 1, 3, 'Next: Galveston, Sat, Nov 7', ['Call', 'Send trips', 'Open driver']]);
+  marks: DriverHead.marksOf({ license_exp: dayIn(5), med_card_expiry: dayIn(400) }, [], null, today), trip: 'Galveston · back Thu', next: 'Sat, Nov 7 · Austin',
+  text: { href: 'sms:9565550142', away: false } }, { photo: () => Promise.resolve('') });
+expect('a driver\'s card: their name over their priority and language, what is wrong before their clocks, a row a fact, and Call, Text, Send trips and Open driver',
+  [text(card, '.scheduler-tip__name'), text(card, '.scheduler-tip__by'), [...card.children].map(n => n.className.split('__').pop()), text(card, '.scheduler-tip__lamp--warning'),
+    factsOf(card), [...card.querySelectorAll('.scheduler-tip__foot a')].map(a => a.textContent)],
+  ['Rigoberto Soto', 'Priority 2 · Part-time · Spanish', ['head', 'live', 'clocks', 'facts', 'foot'], 'Licence expires in 5 days',
+    { Now: 'Driving in 218', Trip: 'Galveston · back Thu', Next: 'Sat, Nov 7 · Austin', Phone: '(956) 555-0142' }, ['Call', 'Text', 'Send trips', 'Open driver']]);
 
 const tellAlerts = [
   { kind: 'tell', trip: { destination: 'Galveston' }, legName: 'Outbound' },

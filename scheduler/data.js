@@ -13377,6 +13377,12 @@
     return to && (to.onPhone || !phone) ? to : null;
   };
 
+  // The link that texts a driver, their conversation in a new tab or their number, or null with neither.
+  const textLinkOf = driver => {
+    const to = chatOf(driver);
+    return to ? { href: to.link(), away: true } : driver?.phone ? { href: `sms:${dial(driver.phone)}`, away: false } : null;
+  };
+
   function openDriverMenu(name, e) {
     const id = name.dataset.driverId;
     const driver = availAll?.rows.find(r => String(r.driver.id) === id)?.driver;
@@ -13385,7 +13391,7 @@
     const call = document.getElementById('scheduler-driver-menu-call');
     const text = document.getElementById('scheduler-driver-menu-text');
     call.hidden = !driver.phone;
-    text.hidden = !driver.phone && !chatOf(driver);
+    text.hidden = !textLinkOf(driver);
     document.getElementById('scheduler-driver-menu-reach').hidden = call.hidden && text.hidden;
     document.getElementById('scheduler-driver-menu-phone').textContent = driver.phone ? showPhone(driver.phone) : '';
     document.querySelector('#scheduler-driver-menu-pick .rux--menu-item__label').textContent =
@@ -13435,9 +13441,8 @@
     else if (item.id === 'scheduler-driver-menu-open') follow(`drivers.html?id=${ref}`);
     else if (item.id === 'scheduler-driver-menu-call') follow(`tel:${dial(driver.phone)}`);
     else if (item.id === 'scheduler-driver-menu-text') {
-      const to = chatOf(driver);
-      if (to) follow(to.link(), true);
-      else follow(`sms:${dial(driver.phone)}`);
+      const to = textLinkOf(driver);
+      if (to) follow(to.href, to.away);
     } else if (item.id === 'scheduler-driver-menu-pick') pickDriver(id);
     else if (item.id === 'scheduler-driver-menu-away') addAway('driver', id, driver.short_name || driver.name || 'this driver');
   });
@@ -14136,7 +14141,7 @@
     const inBus = roadAnswer?.buses?.find(b => b.drivers?.some(d => String(d.driver_id) === String(id)));
     const bus = inBus ? panelIndex.buses?.get(inBus.bus_id)?.number ?? null : null;
     const alerts = driverAlertsOf(id);
-    return { driver, live, bus, marks: DriverHead.marksOf(driver, alerts, live), tells: alerts.filter(a => a.kind === 'tell').map(a => tellOf(id, a)), off: off ? DriverHead.offWords(off) : null, next: nextTripOf(row) };
+    return { driver, live, bus, marks: DriverHead.marksOf(driver, alerts, live), tells: alerts.filter(a => a.kind === 'tell').map(a => tellOf(id, a)), off: off ? DriverHead.offWords(off) : null, ...tripsOf(row), text: textLinkOf(driver) };
   }
   /* A leg to tell a driver of, as its card offers it: its words, and the
      board's address for the leg with the Contact list's Tell pressed for the
@@ -14150,38 +14155,55 @@
       + `${a.leg ? `&leg=${encodeURIComponent(a.leg)}` : ''}&open=contacts${seat?.id ? `&press=${encodeURIComponent(seat.id)}` : ''}`;
     return { words, href };
   }
-  // The first of a roster row's legs from today on, one under way as today's: its words and its day, or null.
-  function nextLegWords(row) {
-    const today = iso(new Date());
-    const dayOf = leg => (leg.from > today ? leg.from : today);
-    const next = row.legs.filter(l => l.to >= today).sort((a, b) => dayOf(a).localeCompare(dayOf(b)))[0];
-    return next ? `${next.what}, ${parseISO(dayOf(next)).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : null;
+  /* A ROSTER ROW'S TRIPS IN WORDS, `{ trip, next }`: the leg under way, by the
+     rule its tile's On a trip follows, and the day it is back, and the first
+     leg still to leave, its day before its place; each null with none. A leg whose bus is home, or whose return has
+     passed with its bus not out, is neither. */
+  function legWords(row, now = Date.now()) {
+    const { out, home } = busesNow(), today = iso(new Date(now));
+    const legs = row.legs.filter(l => !homeFrom(l, home));
+    const on = legs.find(l => underWay(l, now) || outOn(l, out, now));
+    const next = legs.filter(l => l !== on && window.SchedulerWeek.departAt(l) > now)
+      .sort((a, b) => window.SchedulerWeek.departAt(a) - window.SchedulerWeek.departAt(b))[0];
+    const dayWords = (day, form) => (day <= today ? null : parseISO(day).toLocaleDateString(undefined, form));
+    const place = l => window.SchedulerBar.placeName(l.what);
+    const week = iso(addDays(parseISO(today), 6));
+    return {
+      trip: on ? `${place(on)} · back ${dayWords(on.to, on.to <= week ? { weekday: 'short' } : { month: 'short', day: 'numeric' }) ?? 'today'}` : null,
+      next: next ? `${dayWords(next.from, { weekday: 'short', month: 'short', day: 'numeric' }) ?? 'Today'} · ${place(next)}` : null,
+    };
   }
-  /* THE DRIVER'S NEXT TRIP, in whatever week the board shows: from the trips
-     in hand where they run on from today and hold one, and else read as the
-     card opens, `nextRead` being the last driver asked about and the answer,
-     so the card has no Next until it comes rather than a later trip's. */
-  let nextRead = null;
-  function nextInHand(row) {
+  /* THE DRIVER'S TRIPS, in whatever week the board shows: from the trips in
+     hand where they run on from today and hold a next one, and else read as
+     the card opens, `tripsRead` being the last driver asked about and the
+     answer, so the card has no Next until it comes rather than a later
+     trip's, and then says when nothing is booked. */
+  let tripsRead = null;
+  function tripsInHand(row) {
     const [from, to] = heldOf(availAll.from).map(iso), today = iso(new Date());
-    return from <= today && today <= to ? nextLegWords(row) : null;
+    return from <= today && today <= to ? legWords(row) : null;
   }
-  const nextTripOf = row => nextInHand(row) ?? (nextRead?.id === String(row.driver.id) ? nextRead.words : null);
-  async function readNextTrip(id) {
+  function tripsOf(row) {
+    const held = tripsInHand(row);
+    if (held?.next) return held;
+    const read = tripsRead?.id === String(row.driver.id) && tripsRead.row ? legWords(tripsRead.row) : null;
+    return { trip: held?.trip ?? read?.trip ?? null, next: read ? read.next ?? 'Nothing booked' : null };
+  }
+  async function readTrips(id) {
     const row = availAll?.rows.find(r => String(r.driver.id) === String(id));
-    if (!row || nextInHand(row)) return;
-    const asked = nextRead = { id: String(id), words: null };
+    if (!row || tripsInHand(row)?.next) return;
+    const asked = tripsRead = { id: String(id), row: null };
     const day = new Date(new Date().setHours(0, 0, 0, 0)), today = iso(day);
     try {
       const trips = await withTimeout(client.from('trips')
         .select(`${TRIP_COLUMNS},ends:trip_legs!inner(),mine:trip_assignments!inner(seat:trip_drivers!inner())`).is('cancelled_at', null)
         .eq('mine.seat.driver_id', id).or(`end_date.gte.${today},start_date.gte.${today}`, { referencedTable: 'ends' })
         .order('start_date').then(rowsOf));
-      asked.words = nextLegWords(availabilityRows({ trips, drivers: [row.driver], weekStart: day, weekEnd: day })[0]);
+      asked.row = availabilityRows({ trips, drivers: [row.driver], weekStart: day, weekEnd: day })[0] ?? null;
     } catch (e) {
       console.info(`scheduler: a driver's next trip could not be read (${String(e?.message ?? e)}).`);
     }
-    if (nextRead !== asked || !asked.words) return;
+    if (tripsRead !== asked || !asked.row) return;
     const open = availGrid?.querySelector('.scheduler-avail__card.rux--popover--open')?.closest('.scheduler-avail__name');
     if (open?.dataset.driverId === asked.id) { fillDriverCard(open); placeDriverCard(); }
   }
@@ -14189,7 +14211,16 @@
     const info = driverInfo(tile.dataset.driverId);
     const content = tile.querySelector('.scheduler-avail__card .rux--popover-content');
     if (!info || !content) return;
-    content.replaceChildren(window.SchedulerTripTips.driverCard(info, tipBoard()));
+    const card = window.SchedulerTripTips.driverCard(info, tipBoard());
+    /* The keyboard stays on the link it is on, found in the new card by the
+       name a screen reader says for it, or goes to the tile where that link
+       is gone. It moves before the old card leaves, so it is never dropped. */
+    const nameOf = link => link.getAttribute('aria-label') ?? link.textContent;
+    const held = content.contains(document.activeElement) ? document.activeElement : null;
+    const old = [...content.childNodes];
+    content.append(card);
+    if (held) ([...card.querySelectorAll('a')].find(a => nameOf(a) === nameOf(held)) ?? tile.querySelector('.scheduler-avail__line'))?.focus({ preventScroll: true });
+    for (const node of old) node.remove();
   }
   function placeDriverCard() {
     const tip = availGrid?.querySelector('.scheduler-avail__card.rux--popover--open');
@@ -14204,7 +14235,7 @@
     if (!tile) return;
     fillDriverCard(tile);
     placeDriverCard();
-    readNextTrip(tile.dataset.driverId);
+    readTrips(tile.dataset.driverId);
   });
   availEl?.addEventListener('scroll', () => placeDriverCard(), { passive: true });
   addEventListener('resize', () => placeDriverCard());

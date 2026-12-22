@@ -34,7 +34,8 @@ something needs doing:
   are the tooltip's, the tip's and the card's. A bus tile on the Mac's
   board has a sign for each kind of the bus's own alerts, a document for
   its papers and an engine for the bus itself; on a phone's narrow column
-  the bus's own drawing wears the dot, for any mark.
+  the bus's own drawing wears the dot, for any mark but maintenance
+  overdue.
 
 ## The grid
 
@@ -169,15 +170,16 @@ space otherwise, so a bus at rest in the yard is its number, what it has,
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
-| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place. At the line's end a sign for each kind of the bus's own alerts, 16px and 4px apart, in the number's ink: Carbon's document for its papers, the insurance, registration and inspection, then an engine for the bus itself, the engine's lamp, an unsafe inspection, a low DEF and out of service. Each is Design's `--dot` twin, its dot red while a mark of its kind is red and else yellow, and stands only while its kind has a mark; on a green card the drawing takes the dark ink and the dot keeps its colour. Their words are the tip's. A bar not out past its yard-out is the trip's to say and a speed or a long idle the driver's, so neither is a sign | 18px, the bar's line 1 |
+| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place. At the line's end a sign for each kind of the bus's own alerts, 16px and 4px apart, in the number's ink: Carbon's document for its papers, the insurance, registration and inspection, then an engine for the bus itself, the engine's lamp, an unsafe inspection, a low DEF, maintenance Samsara counts overdue and out of service. Each is Design's `--dot` twin, its dot red while a mark of its kind is red and else yellow, and stands only while its kind has a mark; on a green card the drawing takes the dark ink and the dot keeps its colour. Their words are the tip's. A bar not out past its yard-out is the trip's to say and a speed or a long idle the driver's, so neither is a sign | 18px, the bar's line 1 |
 | Has | What the bus has, 4px apart in the icon grey: its sleeper, which sets its seats, and its wheelchair lift, as the trip's tags draw them; the rest it holds and its seats are the tip's. Empty with neither | 18px, the bar's line 2 |
 | Place | Carbon's location pin at 16px, then 4px on where the bus is, in label-01 as the bar's customer line, dimmed as it is, the pin in the words' ink: `Yard` in the head's quiet ink within a quarter mile of the yard, else its town as a bar names its destination, the home state dropped and any other kept, `Dallas` or `Marksville, LA`, a county shortened to `Co.`, `Atascosa Co.`, cut short where it is still too long, whole in the tile's tip; parked or moving, on a trip or off it, for every bus Samsara gives a point for | 18px, the bar's line 3 |
-| Fuel | Carbon's gas station at 16px, then 4px on the percent in label-01, grey, orange when low and red when critical, in semibold, the pump with it; on a green card the dark ink, in semibold. At the line's end the state in label-01 as the bar's times: the speed in semibold with mph, `Idle` or `Off` with how long, or `No signal`, each unit and elapsed time dimmed as a time's a or p is; in the reading's ink, green while moving off a trip, and never amber | 18px, the bar's line 4 |
+| Fuel | Carbon's gas station at 16px, then 4px on the percent in label-01, grey, orange when low and red when critical, in semibold, the pump with it; on a green card the dark ink, in semibold. At the line's end the state in label-01 as the bar's times: the speed in semibold with mph, `Idle` or `Off` with how long, or `No signal`, each unit and elapsed time dimmed as a time's a or p is; in the reading's ink, green while moving off a trip, and past its limit, a speed over 75 or an idle past 30 minutes, the head's yellow and all semibold, its time undimmed, or on a green card the dark ink in that semibold | 18px, the bar's line 4 |
 
 The state stands on the card on the fuel's line, with no box. While the
 engine runs, idle or moving, its words are the primary ink, a moving speed
-green off a trip. A low DEF and an engine lamp are the engine sign's, and
-speeding or idling too long the tip's alone, every one in full there.
+green off a trip. A low DEF, an engine lamp and maintenance overdue are the
+engine sign's, and speeding or idling too long the state's own yellow,
+every one in full in the tip.
 
 56px is the least that holds a number, 8px and its alert.
 

@@ -7,7 +7,7 @@
    readings at the start in their own rows. What it draws:
    - For a bus Samsara answers for, in whatever week is shown, its state:
      the speed and mph, green while moving, or Idle, Off or a dash and how
-     long, amber past SPEEDING or IDLE_MS on the phone's column. The fuel
+     long, amber past SPEEDING or IDLE_MS. The fuel
      is one gauge of four blocks over its percent on the phone's column.
      Fuel is grey until low, orange, or critical, red.
      On the Mac's tile the second line is the bus's sleeper and wheelchair
@@ -33,18 +33,19 @@
      in the tip; an inspection in Samsara that marked the bus unsafe,
      red, until a mechanic resolves it there; and DEF while it is low,
      amber, or critical, red, since a normal DEF needs nothing of the
-     office. The kit also marks a bar of the bus's not out past its
-     yard-out and a bus speeding or idling too long, amber. Maintenance
-     Samsara counts overdue is the tip's alone and the Fleet page's, since
-     it does not stop the bus going out today. The words of each are the
-     number's toggletip's. The kit holds them worst first. The Mac's tile
-     draws, at the number's line end, a sign for each kind of the bus's own
-     alerts, SIGNS: a document for its papers and an engine for the lamp, an
-     unsafe inspection, DEF and out of service, each with the dot of its
+     office. The kit also marks maintenance Samsara counts overdue, a bar
+     of the bus's not out past its yard-out and a bus speeding or idling
+     too long, amber. The words of each are the number's toggletip's. The
+     kit holds them worst first. The Mac's tile draws, at the number's line
+     end, a sign for each kind of the bus's own alerts, SIGNS: a document
+     for its papers and an engine for the lamp, an unsafe inspection, DEF,
+     maintenance overdue and out of service, each with the dot of its
      kind's worst tone; a bar not out is the trip's to say and a speed or a
-     long idle the driver's, so neither draws a sign. A phone's narrow
-     column shows the papers' mark with the out-of-service mark and the
-     worst mark's tone as the drawing's dot.
+     long idle the driver's, so neither draws a sign, and the state itself
+     turns amber past its limit. A phone's narrow column shows the papers'
+     mark with the out-of-service mark and the worst mark's tone as the
+     drawing's dot, maintenance overdue aside, since it does not stop the
+     bus going out today.
    Until samsara-now first answers, every bus is drawn at rest, Off with
    an empty fuel and a dash for its percent, so the column has its shape
    while it loads.
@@ -97,8 +98,10 @@
      drawing, Design's --dot twin, and the kit's marks it answers for. */
   const SIGNS = [
     ['#r-document--dot', ['scheduler-row-head__papers']],
-    ['#r-engine--dot', ['scheduler-row-head__lamp', 'scheduler-row-head__unsafe', 'scheduler-row-head__def', 'scheduler-row-head__oos']],
+    ['#r-engine--dot', ['scheduler-row-head__lamp', 'scheduler-row-head__unsafe', 'scheduler-row-head__def', 'scheduler-row-head__overdue', 'scheduler-row-head__oos']],
   ];
+  // The one mark a phone's dot does not answer for.
+  const UNDOTTED = 'scheduler-row-head__overdue';
   // A bus before samsara-now answers: at rest, its fuel not yet read.
   const WAITING = { engine: 'off', mph: 0, fuel: null, waiting: true };
 
@@ -247,8 +250,9 @@
     const top = head.querySelector(':scope > .scheduler-row-head__top');
     if (!top) return;
     let kit = top.querySelector(':scope > .scheduler-row-head__kit');
-    kit?.querySelectorAll(':scope > :is(.scheduler-row-head__papers, .scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state)').forEach(m => m.remove());
+    kit?.querySelectorAll(':scope > :is(.scheduler-row-head__papers, .scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__overdue, .scheduler-row-head__late, .scheduler-row-head__state)').forEach(m => m.remove());
     const def = live?.def != null ? levelOf(live.def, DEF) : null;
+    const overdue = overdueOf(live);
     const marks = [];
     if (papers.length) {
       const error = papers.some(p => p.tone === 'error');
@@ -257,6 +261,7 @@
     }
     if (lamp) marks.push(['scheduler-row-head__lamp', lamp.tone, '#i-car--front', [lamp.word, ...(live?.faults ?? [])].join('. ')]);
     if (unsafe) marks.push(['scheduler-row-head__unsafe', unsafe.tone, ALERT_ICON.error, unsafe.word]);
+    if (overdue) marks.push(['scheduler-row-head__overdue', 'warning', ALERT_ICON.warning, overdue.word]);
     if (late) marks.push(['scheduler-row-head__late', 'warning', ALERT_ICON.warning, late.words]);
     // Speeding or idling too long.
     if (state?.tone === 'warning') marks.push(['scheduler-row-head__state', 'warning', ALERT_ICON.warning, state.words]);
@@ -390,7 +395,8 @@
      itself, each wearing the dot of its kind's worst mark, red or yellow,
      and the bus's drawing stays plain. On a phone's narrow column, which
      has no room for them, the bus's drawing wears its --dot twin, red
-     while a mark in the kit is red, else yellow. The marks themselves are
+     while a mark in the kit is red, else yellow, maintenance overdue
+     raising none. The marks themselves are
      not drawn on the tile but stay for a screen reader, each with its
      words, and the tip says them all. The drawing holds both names, so
      data.js's out-of-service mark swaps it too. */
@@ -402,7 +408,7 @@
   const rankOf = m => (m.dataset.tone === 'error' ? 2 : 1);
   function markHead(head) {
     const marks = [...head.querySelectorAll('.scheduler-row-head__kit > *')];
-    const worst = marks.reduce((w, m) => (!w || rankOf(m) > rankOf(w) ? m : w), null);
+    const worst = marks.filter(m => !m.classList.contains(UNDOTTED)).reduce((w, m) => (!w || rankOf(m) > rankOf(w) ? m : w), null);
     const tone = !worst ? null : rankOf(worst) === 2 ? 'error' : 'warning';
     const svg = head.querySelector('.scheduler-row-head__num > svg[data-dot]');
     if (svg) {

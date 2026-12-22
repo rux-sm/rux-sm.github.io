@@ -900,11 +900,12 @@ expect('the tile names a sleeper and a wheelchair lift on its second line, each 
 {
   const due = [{ title: 'Oil change', status: 'overdue', words: 'Overdue by 2,533 mi' }, { title: 'Brakes', status: 'upcoming', words: 'Due in 900 mi' }];
   const head = busHead({ engine: 'off', mph: 0, due });
-  const mark = head.querySelector('.scheduler-row-head__due');
-  expect('maintenance Samsara counts overdue is a warning of the tip and no mark on the vehicle; upcoming is neither',
-    [mark, BusHead.tipOf({}, { engine: 'off', mph: 0, due }).includes('Oil change: overdue by 2,533 mi'),
-      BusHead.overdueOf({ due: [due[1]] })],
-    [null, true, null]);
+  const mark = head.querySelector('.scheduler-row-head__overdue');
+  expect('maintenance Samsara counts overdue is an amber mark on the vehicle, a warning of the tip, the engine sign\'s yellow dot on the Mac\'s tile and no dot on a phone\'s column; upcoming is none of them',
+    [mark?.dataset.tone, mark?.getAttribute('aria-label'), BusHead.tipOf({}, { engine: 'off', mph: 0, due }).includes('Oil change: overdue by 2,533 mi'),
+      dotHead({ engine: 'off', mph: 0, due }, { mac: true }), dotHead({ engine: 'off', mph: 0, due }),
+      BusHead.overdueOf({ due: [due[1]] }), has(busHead({ engine: 'off', mph: 0, due: [due[1]] }), '.scheduler-row-head__overdue')],
+    ['warning', 'Oil change: overdue by 2,533 mi', true, ['#r-coach--side--filled', ['#r-engine--dot', 'warning']], ['#r-coach--side--filled', null], null, false]);
 }
 expect('moving: the speed over mph in a filled green display, the fuel\'s percent and meter, alone while DEF is normal, no line under them, no marks',
   (() => { const h = busHead({ engine: 'on', mph: 64, fuel: 72, def: 60, place: '625 Gregsons Bend, San Marcos, TX, 78666' }); return [dial(h), levels(h), text(h, '.scheduler-row-head__fuel-pct'), line(h), marks(h)]; })(),

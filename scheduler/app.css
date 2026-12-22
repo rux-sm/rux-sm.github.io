@@ -779,6 +779,9 @@ button.scheduler-row-head__num::after {
   color: var(--rux-text-secondary);
 }
 .scheduler-row-head__kit svg { display: block; }
+/* A phone's column shows nothing for maintenance overdue, so a kit holding
+   that mark alone takes no room beside the number. */
+.scheduler-page[data-board="compact"] .scheduler-row-head__kit:not(:has(> :not(.scheduler-row-head__overdue))) { display: none; }
 .scheduler-row-head__oos { color: var(--rux-support-warning); display: inline-flex; }
 /* The papers' mark in the bus head's readings' warning and error inks, as a
    driver's mark in the roster. */
@@ -983,7 +986,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    `scheduler/docs/board-layout.md` has the measures; its type and seats
    are the tip's. A phone's board keeps the narrow column above, so the
    parts only the tile shows are drawn here alone. */
-.scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state) { display: none; }
+.scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__overdue, .scheduler-row-head__late, .scheduler-row-head__state) { display: none; }
 .scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal, .scheduler-row-head__equipment, .scheduler-row-head__signs) { display: none; }
 /* The tile, with no rule beside it: the tiles are the column's edge, and the
    board comes to rest on a day, so no trip stands cut by it. */
@@ -1043,8 +1046,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    yard-out to its return, so the buses on the road stand out of the column
    as their green bars do, with its number and readings in the ink the Paid
    tag wears on that green, a moving speed too, as the card already says
-   the bus is out, and a low or critical tank too, in its semibold, since
-   orange and red do not read on the green. Nothing on it is dimmed, as
+   the bus is out, and a low or critical tank and a speed or an idle past
+   its limit too, in their semibold, since orange, red and yellow do not
+   read on the green. Nothing on it is dimmed, as
    nothing on a green bar is, since a dimmed word falls under 4.5 to 1 on
    the light themes' green.
    Carbon gives a status colour no hover, so hovered or selected it takes
@@ -1061,6 +1065,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-fuel-critical: var(--scheduler-on-road-ink);
   --scheduler-head-quiet-ink: var(--scheduler-on-road-ink);
   --scheduler-head-moving: var(--scheduler-on-road-ink);
+  --scheduler-head-low: var(--scheduler-on-road-ink);
   --scheduler-quiet: 1;
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place, .scheduler-row-head__equipment, .scheduler-row-head__signs) {
@@ -1160,17 +1165,17 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state) { display: inline-flex; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__overdue, .scheduler-row-head__late, .scheduler-row-head__state) { display: inline-flex; }
 /* THE STATE AT THE FUEL'S LINE END, the tile's last, as a bar's Updates age
    and a driver's hours stand at theirs: the speed, Idle, Off or No signal
    in label-01, the times' type on the bar beside it, a speed's figure in
    semibold, each unit and elapsed time on its baseline, dimmed as a time's
    a or p is. It takes the reading's ink, quiet with the engine off and
-   green moving; a speed or an idle past its limit keeps the primary ink,
-   its words the tip's. */
+   green moving. A speed or an idle past its limit is the head's yellow and
+   all semibold, its time undimmed, so it reads as a warning; on a green
+   card, where yellow does not read, it is the card's dark ink and the
+   semibold says it, as a low tank's does. Its words are the tip's. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial { grid-row: -2; justify-self: end; display: flex; align-items: center; block-size: var(--scheduler-row-h); max-inline-size: 100%; margin: 0; padding-inline-start: var(--rux-spacing-03); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial--warning { color: var(--rux-text-primary); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial--warning .scheduler-row-head__under { color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__speed {
   flex-direction: row;
   align-items: baseline;
@@ -1192,6 +1197,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__under { display: inline; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; opacity: var(--scheduler-quiet, .85); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__dial--warning .scheduler-row-head__speed > * { font-weight: var(--rux-heading-compact-01-font-weight); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__dial--warning .scheduler-row-head__under { opacity: 1; }
 /* WHERE THE BUS IS, the third line, over the fuel: Carbon's location pin at 16px, as
    the drawing leads the number and the pump the fuel, then 4px on `Yard`
    in the head's quiet ink, or its town cut short where it is too long, in the

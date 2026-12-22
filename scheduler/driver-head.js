@@ -51,7 +51,8 @@
    and their words as they change: `driver` is the driver's row,
    `live` their entry in samsara-now's `drivers` or null, `alerts` their
    list from to-do.js's `driverAlerts`, `trip` data.js's `tripNow`,
-   null with no trip of theirs under way or due out, or `{ away, unlogged,
+   null with no trip of theirs under way or due out, their bus home from
+   it included, or `{ away, unlogged,
    out }`, and `off` their `driver_time_off` row that covers
    today, or null. It draws again only when what it shows has
    changed. `stateOf(live, trip)`,

@@ -394,7 +394,7 @@
        count it out a while longer as it parks: its bar is drawn as one back. */
     // The stops `next` reads the bus on, whose indexes `where` counts.
     const stops = bus ? next?.stops ?? [] : [];
-    const home = !!stops.length && next?.where?.reached === stops.length - 1;
+    const home = Road.isHome(stops, next?.where);
     const out = !!bus && !home;
     /* GREEN IS SEEN OUT, road.js's seenOut as data.js reads it: a bus
        watched on its leg but still at the yard keeps the bar's own colour. */

@@ -764,9 +764,9 @@ button.scheduler-row-head__num::after {
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-/* The fuel is the secondary ink until low, orange, or critical, red, its
-   percent in semibold then, so a bus asks nothing of the office unless its
-   tank does. */
+/* The fuel is the secondary ink until low, orange, or critical, red, always
+   at the regular weight, so a bus asks nothing of the office unless its tank
+   does and its number alone is heavy. */
 .scheduler-row-head {
   --scheduler-fuel-low: var(--rux-status-orange);
   --scheduler-fuel-critical: var(--scheduler-head-critical);
@@ -781,8 +781,8 @@ button.scheduler-row-head__num::after {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.scheduler-row-head__fuel[data-level="low"] { color: var(--scheduler-fuel-low); font-weight: var(--rux-heading-compact-01-font-weight); }
-.scheduler-row-head__fuel[data-level="critical"] { color: var(--scheduler-fuel-critical); font-weight: var(--rux-heading-compact-01-font-weight); }
+.scheduler-row-head__fuel[data-level="low"] { color: var(--scheduler-fuel-low); }
+.scheduler-row-head__fuel[data-level="critical"] { color: var(--scheduler-fuel-critical); }
 /* The whole head opens the tip, so the whole head answers the pointer, and
    stays marked while its tip is open: a head with a tile on its tile, as a
    trip bar is marked on itself, and a head with none, a shut
@@ -927,8 +927,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    as their green bars do, a bus's with its number and readings in the ink the Paid
    tag wears on that green, a moving speed too, as the card already says
    the bus is out, and a low or critical tank's percent and a speed or an
-   idle past its limit too, in their semibold, since orange, red and yellow
-   words do not read on the green; a sign and a low tank's pump keep their
+   idle past its limit too, since orange, red and yellow words do not read on
+   the green, the last two in semibold, with no icon to say it; a sign and a low tank's pump keep their
    colour there as a fill in a black outline. Nothing on it is dimmed, as
    nothing on a green bar is, since a dimmed word falls under 4.5 to 1 on
    the light themes' green.
@@ -1054,13 +1054,12 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 }
 /* THE STATE AT THE FUEL'S LINE END, the tile's last, as a bar's Updates age
    and a driver's hours stand at theirs: the speed, Idle, Off or No signal
-   in label-01, the times' type on the bar beside it, a speed's figure in
-   semibold, each unit and elapsed time on its baseline, dimmed as a time's
-   a or p is. It takes the reading's ink, quiet with the engine off and
-   green moving. A speed or an idle past its limit is the head's yellow and
-   all semibold, its time undimmed, so it reads as a warning; on a green
-   card, where yellow does not read, it is the card's dark ink and the
-   semibold says it, as a low tank's does. Its words are the tip's. */
+   in label-01 at its regular weight, the times' type on the bar beside it,
+   each unit and elapsed time on its baseline, dimmed as a time's a or p is.
+   It takes the reading's ink, quiet with the engine off and green moving. A
+   speed or an idle past its limit is the head's yellow, its time undimmed,
+   so it reads as a warning; on a green card, where yellow does not read and
+   no icon says it, it is the card's ink in semibold. Its words are the tip's. */
 .scheduler-week--scroll .scheduler-row-head__dial { grid-row: -2; justify-self: end; display: flex; align-items: center; block-size: var(--scheduler-row-h); max-inline-size: 100%; margin: 0; padding-inline-start: var(--rux-spacing-03); }
 .scheduler-week--scroll .scheduler-row-head__speed {
   align-items: baseline;
@@ -1074,7 +1073,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-week--scroll .scheduler-row-head__speed:not(.scheduler-row-head__speed--word) > :first-child { font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__under, .scheduler-row-head__fuel-unit, .scheduler-row-head__no-signal) {
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-label-01-font-weight);
@@ -1082,7 +1080,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__under { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; opacity: var(--scheduler-quiet, .85); }
-.scheduler-week--scroll .scheduler-row-head .scheduler-row-head__dial--warning .scheduler-row-head__speed > * { font-weight: var(--rux-heading-compact-01-font-weight); }
+.scheduler-week--scroll .scheduler-row-head[data-on-trip] .scheduler-row-head__dial--warning .scheduler-row-head__speed > * { font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__dial--warning .scheduler-row-head__under { opacity: 1; }
 /* WHERE THE BUS IS, the third line, over the fuel: Carbon's location pin at 16px, as
    the drawing leads the number and the pump the fuel, then 4px on `Yard`,
@@ -4391,10 +4389,11 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    amber when low, and a mark's sign and words in its colour, as a low
    tank's pump and percent are, red for a red mark and yellow for an amber
    one. On the green card, where those colours do not read as words, they
-   take its ink in semibold and the sign is filled, as a bus's are. */
+   take its ink and the sign is filled, as a bus's are, and a low time, with
+   no sign, is semibold. */
 :is(.scheduler-avail__sign, .scheduler-avail__duty)[data-tone="error"] { color: var(--scheduler-head-critical); }
 :is(.scheduler-avail__sign, .scheduler-avail__duty)[data-tone="warning"] { color: var(--scheduler-head-low); }
-.scheduler-avail__name[data-on-trip] > .scheduler-avail__status > :is([data-tone="error"], [data-tone="warning"]) { font-weight: var(--rux-heading-compact-01-font-weight); }
+.scheduler-avail__name[data-on-trip] .scheduler-avail__left[data-tone="warning"] { font-weight: var(--rux-heading-compact-01-font-weight); }
 
 .scheduler-avail__days > .scheduler-avail__day--head {
   font-size: var(--rux-heading-compact-01-font-size);

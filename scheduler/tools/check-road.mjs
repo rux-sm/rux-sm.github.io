@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 
 const window = {};
 for (const f of ['../trip-shape.js', '../past-midnight.js', '../week.js', '../road.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
-const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
+const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, isHome, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
 const { officeInstant } = window.SchedulerWeek;
 
 let failed = 0;
@@ -89,6 +89,8 @@ expect('home at the yard, each stop says when the bus got to it, the first point
   [true, true, , true, true]);
 const lateStart = path(T('2026-10-15', '18:00'), [[20, 20], [20, 12]]);
 expect('a stop due before the path begins is taken as reached', where(lateStart), [1, false, 3]);
+expect('a bus is home once it reaches its yard return, and not on the way, before its path is read or on a leg with no stops',
+  [isHome(stops, whereOn(stops, home)), isHome(stops, whereOn(stops, toArena)), isHome(stops, null), isHome([], whereOn(stops, home))], [true, false, false, false]);
 expect('and when it got there is not known', whereOn(stops, lateStart).arrived[1], undefined);
 
 // A bus that drives past the arena hours before it is due has not reached it.

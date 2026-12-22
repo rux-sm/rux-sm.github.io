@@ -979,7 +979,12 @@ const window = {};
     return { stops, where, stop, at: false, arrival, late: lateBy(stop, arrival) };
   }
 
-  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
+  /* WHETHER A BUS IS HOME FROM ITS LEG, the one rule its bar's outline and
+     its driver's tile follow: `where`, whereOn's answer, has it at the last
+     of its stops, the yard return, so it is back whatever the clock says. */
+  const isHome = (stops, where) => !!stops?.length && where?.reached === stops.length - 1;
+
+  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, isHome, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
 })();
 
 export default window;

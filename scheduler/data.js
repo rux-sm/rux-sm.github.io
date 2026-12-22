@@ -883,26 +883,33 @@
   };
   /* Whether a leg's bus is due out and not yet seen out: from READY_MS
      before its yard-out, while none of its buses is seen out, `out` being
-     busesOut's map. */
+     busesNow's map. */
   const readying = (leg, out, now = Date.now()) => {
     const at = window.SchedulerWeek.departAt(leg);
     return at - Live.READY_MS <= now && now < Math.max(window.SchedulerWeek.backAt(leg), at)
       && !(leg.buses ?? []).some(id => out.has(String(id)));
   };
-  /* Whether a leg's bus is seen out on that leg, `out` being busesOut's: a
+  // Whether a bus is on a leg in one of busesNow's maps.
+  const busOn = (map, id, leg) => !!map.get(String(id))?.has(`${leg.tripId} ${leg.key}`);
+  /* Whether a leg's bus is seen out on that leg, `out` being busesNow's: a
      bus out early or home late is still out on it, and a relief is on it
      only for the hours they drive. */
   const outOn = (leg, out, now = Date.now()) => (!leg.relief || underWay(leg, now))
-    && (leg.buses ?? []).some(id => out.get(String(id))?.has(`${leg.tripId} ${leg.key}`));
+    && (leg.buses ?? []).some(id => busOn(out, id, leg));
+  /* Whether a leg is done, every bus of theirs on it home, `home` being
+     busesNow's: before its planned return too, and on a leg with none set. */
+  const homeFrom = (leg, home) => !!leg.buses?.length && leg.buses.every(id => busOn(home, id, leg));
   /* Whether a trip the driver sits on is under way now, or due out. Null on
      none; on one, `{ away, unlogged, out }`: `away` the number of the bus
      Samsara has them logged into when it is none of the buses they ride on
      those legs, as a trip bar's Wrong bus says, or null; `unlogged` true
      while a leg of theirs is due out and Samsara has them in no bus; `out`
-     true while a bus of theirs is seen out on one, as its tile is green. */
-  function tripNow(row, now = Date.now(), out = busesOut()) {
-    const due = (row?.legs ?? []).filter(l => readying(l, out, now));
-    const under = (row?.legs ?? []).filter(l => underWay(l, now) || outOn(l, out, now));
+     true while a bus of theirs is seen out on one, as its tile is green. A
+     leg whose bus is home is neither, as its bar is back. */
+  function tripNow(row, now = Date.now(), { out, home } = busesNow()) {
+    const legs = (row?.legs ?? []).filter(l => !homeFrom(l, home));
+    const due = legs.filter(l => readying(l, out, now));
+    const under = legs.filter(l => underWay(l, now) || outOn(l, out, now));
     if (!under.length && !due.length) return null;
     const theirs = new Set([...under, ...due].flatMap(l => l.buses ?? []));
     const inBus = roadAnswer?.buses?.find(b => b.drivers?.some(d => String(d.driver_id) === String(row.driver.id)));
@@ -914,10 +921,10 @@
      board's range, as their next trip is. */
   const offToday = row => row?.days[daysBetween(availAll.weekStart, new Date(new Date().setHours(0, 0, 0, 0)))]?.offOf ?? null;
   // Each roster head again, with what Samsara and the trips say now.
-  function drawDriverHeads(out = busesOut()) {
+  function drawDriverHeads(road = busesNow()) {
     for (const n of availGrid?.querySelectorAll('.scheduler-avail__name[data-driver-id]') ?? []) {
       const row = availAll?.rows.find(r => String(r.driver.id) === n.dataset.driverId);
-      if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, Date.now(), out), offToday(row));
+      if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, Date.now(), road), offToday(row));
     }
     const open = availGrid?.querySelector('.scheduler-avail__card.rux--popover--open')?.closest('.scheduler-avail__name');
     if (open) { fillDriverCard(open); placeDriverCard(); }
@@ -994,8 +1001,9 @@
     && Road.seenOut(bus, roadSpan(bar), { yard: yardPoint(), departed: roadDeparted(bar, bus) });
 
   /* Every bus on a route whose span holds now, among the trips in hand,
-     whether or not its bar is drawn: `{ busId, span, assign }`, the span
-     road.js's, as its bar's would be. */
+     whether or not its bar is drawn: `{ busId, leg, stops, span, assign }`,
+     `leg` its trip's id and leg's key, and `stops()` and the span road.js's,
+     as its bar's would be. */
   function routesNow(now = Date.now()) {
     const found = [];
     for (const trip of panelIndex.trips.values()) {
@@ -1003,35 +1011,40 @@
       for (const range of rangesOf(trip)) {
         const span = range.vehicles.some(a => a.bus_id != null) ? Road.span(range) : null;
         if (!span || now < span[0] || now > span[1]) continue;
-        for (const assign of range.vehicles) if (assign.bus_id != null) found.push({ busId: String(assign.bus_id), leg: `${trip.id} ${range.key}`, span, assign });
+        for (const assign of range.vehicles) if (assign.bus_id != null) found.push({ busId: String(assign.bus_id), leg: `${trip.id} ${range.key}`, stops: () => Road.stopsOf(trip, range.key, range.routeId), span, assign });
       }
     }
     return found;
   }
-  /* The buses seen out on a trip now, a Map of each one's id to the legs it
-     is out on, `<trip id> <leg key>`, by the rule their bars' green follows,
-     from the trips in hand rather than the bars drawn, so a bus's tile and
-     its driver's are green in whatever week the board shows. */
-  function busesOut() {
-    const out = new Map();
-    for (const { busId, leg, span, assign } of routesNow()) {
+  /* The buses seen out on a trip now, `out`, and those home from one,
+     `home`, each a Map of a bus's id to its legs, `<trip id> <leg key>`, by
+     the rules their bars' green and outline follow, from the trips in hand
+     rather than the bars drawn, so a bus's tile and its driver's say the
+     same in whatever week the board shows. */
+  function busesNow() {
+    const out = new Map(), home = new Map();
+    const add = (map, id, leg) => map.set(id, (map.get(id) ?? new Set()).add(leg));
+    for (const { busId, leg, stops, span, assign } of routesNow()) {
       const bus = roadAnswer?.buses?.find(b => String(b.bus_id) === busId) ?? null;
-      if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) out.set(busId, (out.get(busId) ?? new Set()).add(leg));
+      if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) add(out, busId, leg);
+      if (!bus?.path) continue;
+      const at = stops();
+      if (Road.isHome(at, Road.whereOn(at, bus.path, bus))) add(home, busId, leg);
     }
-    return out;
+    return { out, home };
   }
   /* WHAT THE BUSES SEEN OUT DRAW: each bus's tile, green while the bus is
      seen out on a trip, as its bar is, and the drivers' heads, green with
-     it, whose due out reads the same map. Both are drawn again whenever bars are drawn or
+     it, whose trip under way reads the same maps. Both are drawn again whenever bars are drawn or
      taken out, as a saved move can change the trips in hand, not left to
-     Samsara's next answer. `outDrawn` is the map the drivers' heads were
+     Samsara's next answer. `outDrawn` is the maps the drivers' heads were
      last drawn with, so a draw that changes nothing redraws none of them. */
   let outDrawn = null;
   function drawOut({ drivers = false } = {}) {
-    const out = busesOut();
+    const road = busesNow(), { out } = road;
     for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) head.toggleAttribute('data-on-trip', out.has(head.dataset.busId));
-    const key = [...out].map(([id, legs]) => [id, ...[...legs].sort()].join(' ')).sort().join('; ');
-    if (drivers || key !== outDrawn) drawDriverHeads(out);
+    const key = JSON.stringify([out, road.home].map(map => [...map].map(([id, legs]) => [id, ...[...legs].sort()].join(' ')).sort()));
+    if (drivers || key !== outDrawn) drawDriverHeads(road);
     outDrawn = key;
   }
 
@@ -21194,7 +21207,7 @@
         row(line('#r-send--tint', 'warning'), 'A trip not sent to them, or changed since they said yes.'),
         row(swatch('out'), 'Green while their bus is out on their trip. There each sign is filled with its colour.'),
         row(term('Rest to 3:11p'), 'Resting: when their eight hours of rest end. Rested once they have.'),
-        row(term('Logged out'), `On a trip, or within ${RL} minutes of its yard-out, and not logged into their bus.`),
+        row(term('Logged out'), `On a trip, or within ${RL} minutes of its yard-out, and not logged into their bus. It goes once the bus is back.`),
         row(term('1h'), 'Driving time left, amber under two hours.'),
       ]),
     );

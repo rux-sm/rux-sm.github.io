@@ -43,7 +43,13 @@
 
    A change to a row arrives on the `scheduler-to-do` channel and redraws.
 
-   Needs to-do-rows.js for a row's trip, departures-panel.js for Trip prep,
+   On a phone's To do page, `to-do.html`, the list stands on the page: no
+   toolbar button opens it, and the other two lists are the page's own to
+   show. Each reading says `scheduler:to-do-changed`, which the count of what
+   is due follows.
+
+   Needs to-do-rows.js for a row's trip, to-do-due.js for which are due,
+   departures-panel.js for Trip prep,
    waiting-list.js for Waiting,
    /account.js for the client, and Design's accordion.js and menu.js, which
    open a row and its menu.
@@ -65,8 +71,10 @@
   };
   // The lists another file draws, which this only shows and hides.
   const drawer = name => (name === 'prep' ? window.SchedulerDeparturesPanel : name === 'waiting' ? window.SchedulerWaitingList : null);
-  if (!client || !panel || !LISTS.tasks.button) return;
+  if (!client || !panel) return;
 
+  // A form's fields stand a layer over its tile: Design's third in a pane, and on the To do page, whose tiles are the first, its second.
+  const FIELDS = panel.classList.contains('scheduler-to-do--page') ? 'rux--layer-two' : 'rux--layer-three';
   const GROUPS = ['Overdue', 'Today', 'This week', 'Later', 'No date'];
   const NEW = 'new';
   /* Whose rows the toolbar can list: its words on the button and in the
@@ -178,6 +186,7 @@
     reading = (async () => {
       try { await readStored(); failure = ''; } catch (e) { failure = `The list did not load. ${e?.message || e}`; }
       draw();
+      document.dispatchEvent(new CustomEvent('scheduler:to-do-changed'));
     })();
     await reading;
     reading = null;
@@ -487,7 +496,7 @@
   function editForm(row) {
     const adding = !row.id;
     const li = el('li', 'scheduler-to-do__row scheduler-to-do__row--editing');
-    const form = el('form', 'scheduler-to-do__form rux--layer-three rux--stack-vertical rux--stack-scale-4');
+    const form = el('form', `scheduler-to-do__form ${FIELDS} rux--stack-vertical rux--stack-scale-4`);
     const kind = el('select', 'rux--select-input');
     kind.append(option('', 'To do', !row.kind),
       ...[...KINDS].map(([name, [text]]) => option(name, text, name === row.kind)),
@@ -616,7 +625,9 @@
     if (window.Rux?.menu?.isOpen?.(whoseMenu)) { window.Rux.menu.close(whoseMenu); return; }
     drawTools();
     const r = whoseButton.getBoundingClientRect();
-    window.SchedulerMenus?.popAt(whoseMenu, { clientX: r.left, clientY: r.bottom }, whoseButton, { matchWidth: true });
+    // The board places its own menus; on the To do page Design's anchors it to the button.
+    if (window.SchedulerMenus) window.SchedulerMenus.popAt(whoseMenu, { clientX: r.left, clientY: r.bottom }, whoseButton, { matchWidth: true });
+    else { whoseMenu.hidden = false; window.Rux?.menu?.open?.(whoseMenu, whoseButton); }
     whoseButton.setAttribute('aria-expanded', 'true');
   });
   whoseMenu?.addEventListener('rux:menu-closed', () => {
@@ -664,8 +675,8 @@
   document.body.appendChild(menu);
 
   /* Whether any are due, on each list's button: Design's plain badge dot,
-     and how many the button's name and tooltip say. The to do list counts its
-     Overdue and Today rows. */
+     and how many the button's name and tooltip say. The to do list counts the
+     rows to-do-due.js says are due. */
   function drawCount(list, n) {
     const { button, name, due } = LISTS[list];
     if (!button) return;
@@ -690,8 +701,7 @@
   }
 
   function draw() {
-    const rows = grouped();
-    drawCount('tasks', rows.get('Overdue').length + rows.get('Today').length);
+    drawCount('tasks', stored.filter(window.SchedulerToDoDue.task).length);
     error.textContent = failure;
     error.hidden = !failure;
     // A redraw somebody else's change caused would empty a form being typed in, so it waits for the form to shut.

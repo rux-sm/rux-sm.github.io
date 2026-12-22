@@ -28,9 +28,17 @@
    its stops, filled once reached, the road on to its next stop dashed and
    on through the stops after dotted, and in the panel the board's live card
    with Call, Open trip and Google Maps, All buses going back to the list.
-   live.html?bus=<bus id> opens on that bus, as the board's Show on map
+   live.html?show=<bus id> opens on that bus, as the board's Show on map
    does. road.js says which stop is next and when the bus gets
    there, so the map and the board always agree.
+
+   ON A PHONE the map fills the page and the list is a sheet over it. Its
+   head says the counts and always shows; it opens halfway, and a finger
+   pulls it up over the map, on through the list, or down to its head, as
+   does a press on the head. A bus's tile opens the bus's own screen,
+   screens.js's, at `?bus=`; a bus pressed on the map is shown there with its
+   leg, its tile alone in the sheet. The map is fitted to what the sheet
+   leaves of it.
 
    samsara-now is asked once a minute while the page is in view, and the
    trips around today are read again every five minutes.
@@ -59,7 +67,10 @@
   let client = null, road = null, map = null, slow = 0, yard = null;
   let busesById = new Map(), driversById = new Map(), legsByBus = new Map(), answer = null;
   let tripsRead = 0, asked = 0, asking = false, stopped = false;
-  let chosen = new URLSearchParams(location.search).get('bus');
+  const phone = matchMedia('(max-width: 41.98rem)');
+  // A link to a bus's screen, opened where there are no screens, shows the bus on the map.
+  const asks = new URLSearchParams(location.search);
+  let chosen = asks.get('show') ?? (phone.matches ? null : asks.get('bus'));
   const pins = new Map();
   let legLayer = null, trailLayer = null, fitted = false, states = [];
 
@@ -287,16 +298,23 @@
     return lines;
   }
 
-  /* A bus out on a trip, as a tile that presses to show it on the map: its
-     number on its trip's colour, the destination, its warnings, the driver
-     at the wheel with their hours, what the bus is doing, and its next stop. */
+  /* A tile presses to its bus: on a phone its screen, elsewhere the bus on
+     the map, the tile pressed while it is shown. */
+  function pressTo(tile, s) {
+    const id = s.bus.bus_id;
+    if (!phone.matches) tile.setAttribute('aria-pressed', String(id === chosen));
+    tile.addEventListener('click', () => { if (!window.SchedulerScreen.open('bus', id, tile)) choose(id); });
+  }
+
+  /* A bus out on a trip, as a tile: its number on its trip's colour, the
+     destination, its warnings, the driver at the wheel with their hours,
+     what the bus is doing, and its next stop. */
   function roadTile(s) {
     const item = el('li');
-    const chosenNow = s.bus.bus_id === chosen;
+    const chosenNow = !phone.matches && s.bus.bus_id === chosen;
     const tile = el('button', `rux--tile rux--tile--selectable scheduler-live__tile${chosenNow ? ' rux--tile--is-selected' : ''}${s.stale ? ' scheduler-live__tile--stale' : ''}`);
     tile.type = 'button';
-    tile.setAttribute('aria-pressed', String(chosenNow));
-    tile.addEventListener('click', () => choose(s.bus.bus_id));
+    pressTo(tile, s);
     const said = el('span', 'scheduler-live__said');
     said.appendChild(el('span', 'scheduler-live__dest', s.leg.trip.destination || 'Trip'));
     said.append(...s.warnings.map(warningLine));
@@ -313,15 +331,14 @@
     return item;
   }
 
-  // A bus on no trip, as a small tile that presses to show it: its number, and what it is doing.
+  // A bus on no trip, as a small tile: its number, and what it is doing.
   function parkedTile(s) {
     const item = el('li');
-    const chosenNow = s.bus.bus_id === chosen;
+    const chosenNow = !phone.matches && s.bus.bus_id === chosen;
     const tile = el('button', `rux--tile rux--tile--selectable scheduler-live__yard-tile${chosenNow ? ' rux--tile--is-selected' : ''}`);
     tile.type = 'button';
-    tile.setAttribute('aria-pressed', String(chosenNow));
-    tile.disabled = !s.here;
-    tile.addEventListener('click', () => choose(s.bus.bus_id));
+    pressTo(tile, s);
+    tile.disabled = !s.here && !phone.matches;
     tile.append(el('span', 'scheduler-live__yard-num', s.number), el('span', 'scheduler-live__line', doing(s)));
     item.appendChild(tile);
     return item;
@@ -331,21 +348,19 @@
   // "6 out · 1 needs attention · 3 not on a trip", and when Samsara answered.
   function summary(out, parked) {
     const need = out.filter(s => s.warnings.length).length;
-    const box = el('div', 'scheduler-live__summary');
-    const line = el('p', 'scheduler-live__counts');
+    const line = el('span', 'scheduler-live__counts');
     line.append(`${out.length} out · `,
       el('span', need ? 'scheduler-live__need' : '', `${need} ${need === 1 ? 'needs' : 'need'} attention`),
       ` · ${parked.length} not on a trip`);
     const at = answer?.at ? Date.parse(answer.at) : asked;
-    box.append(line, el('p', 'scheduler-live__line', `Updated ${clock(at)}`));
-    return box;
+    return [line, el('span', 'scheduler-live__line', `Updated ${clock(at)}`)];
   }
 
   /* A pressed bus has the panel to itself: All vehicles back to the list, then
      for a bus out its number, destination and what it is doing over the
      board's live card, trip-tips.js's, which says the rest, with Call for
      the driver at the wheel, Open trip and Google Maps where the board's
-     card has its map; for a bus on no trip, its tile. */
+     card has its map; for a bus on no trip, or on a phone, its tile. */
   function drawChosen(s) {
     const back = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm scheduler-live__back', `All ${Vehicles.word(2)}`);
     back.type = 'button';
@@ -354,6 +369,10 @@
     if (!s.out) {
       const list = el('ul', 'scheduler-live__yard');
       list.appendChild(parkedTile(s));
+      parts.push(list);
+    } else if (phone.matches) {
+      const list = el('ul', 'scheduler-live__tiles');
+      list.appendChild(roadTile(s));
       parts.push(list);
     } else {
       const head = el('div', 'scheduler-live__head');
@@ -372,13 +391,20 @@
       if (caller) card.querySelector('a[href^="tel:"]')?.setAttribute('aria-label', `Call ${caller.d.name}, ${showPhone(caller.who.phone)}`);
       parts.push(card);
     }
-    $('scheduler-live-panel').replaceChildren(...parts);
+    $('scheduler-live-list').replaceChildren(...parts);
   }
 
   function drawPanel(out, parked) {
+    $('scheduler-live-sheet').hidden = false;
+    $('scheduler-live-pull-words').replaceChildren(...summary(out, parked), el('span', 'rux--visually-hidden', `List of ${Vehicles.word(2)}`));
     const shown = chosen && states.find(s => s.bus.bus_id === chosen);
     if (shown) { drawChosen(shown); return; }
-    const parts = [summary(out, parked), group('On the road')];
+    const parts = [group('On the road')];
+    if (!phone.matches) {
+      const said = el('div', 'scheduler-live__summary');
+      said.append(...summary(out, parked));
+      parts.unshift(said);
+    }
     if (out.length) {
       const list = el('ul', 'scheduler-live__tiles');
       list.append(...out.map(roadTile));
@@ -389,8 +415,30 @@
       list.append(...parked.map(parkedTile));
       parts.push(group('Not on a trip'), list);
     }
-    $('scheduler-live-panel').replaceChildren(...parts);
+    $('scheduler-live-list').replaceChildren(...parts);
   }
+
+  /* ── the sheet ───────────────────────────────────────────────────────────
+     On a phone the panel is a scroller laid over the map that only its sheet
+     takes a finger on, so pulling the sheet is the browser's own scroll and
+     app.css says where it rests. How far up it is, in pixels scrolled: 0 is
+     its head alone, HALF of the panel shows the first few buses, and a bus
+     shown on the map has its whole tile up. Smooth scrolling is the
+     browser's, since Carbon has no motion for a scroll. */
+  const HALF = 0.45;
+  const panel = $('scheduler-live-panel');
+  const sheet = $('scheduler-live-sheet');
+  const pull = $('scheduler-live-pull');
+  // How much of the map the sheet covers once it is up, and at most, so a fit always has room.
+  const upTo = () => Math.min(sheet.offsetHeight, panel.clientHeight * (chosen ? 0.6 : HALF));
+  function rest(up, behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') {
+    if (phone.matches) panel.scrollTo({ top: up ? upTo() - pull.offsetHeight : 0, behavior });
+  }
+  const isUp = () => panel.scrollTop > (upTo() - pull.offsetHeight) / 2;
+  panel.addEventListener('scroll', () => pull.setAttribute('aria-expanded', String(isUp())), { passive: true });
+  pull.addEventListener('click', () => rest(!isUp()));
+  // The room a fit keeps round the buses, the sheet's part of the map left out: `up` where it is on its way to.
+  const room = (up = isUp()) => ({ paddingTopLeft: [48, 48], paddingBottomRight: [48, 48 + (phone.matches ? (up ? upTo() : pull.offsetHeight) : 0)] });
 
   // Each group by bus number, and On the road with its warned buses first, the worst first.
   const byNumber = (a, b) => String(a.number).localeCompare(String(b.number), undefined, { numeric: true });
@@ -407,6 +455,7 @@
     $('scheduler-live-all').hidden = !states.some(s => s.here);
     if (!fitted) {
       fitted = true;
+      rest(true, 'instant');
       const chosenState = states.find(s => s.bus.bus_id === chosen && s.here);
       if (chosenState) focus(chosenState);
       else showAll();
@@ -416,20 +465,20 @@
   // The map fitted to every bus with a position.
   function showAll() {
     const points = states.filter(s => s.here).map(s => s.here);
-    if (points.length) map.fitBounds(points, { padding: [48, 48], maxZoom: 13 });
+    if (points.length) map.fitBounds(points, { ...room(), maxZoom: 13 });
   }
 
   // The map moves to a bus: one out, with its whole leg; one on no trip, to where it is.
   function focus(s) {
     const points = s.out ? LiveMap.pointsOf(legOf(s)) : [];
-    if (points.length > 1) map.fitBounds(points, { padding: [48, 48], maxZoom: 15 });
-    else map.setView(s.here, 15);
+    map.fitBounds(points.length ? points : [s.here], { ...room(true), maxZoom: 15 });
   }
 
   function choose(busId) {
     chosen = chosen === busId ? null : busId;
-    history.replaceState(null, '', chosen ? `live.html?bus=${encodeURIComponent(chosen)}` : 'live.html');
+    history.replaceState(null, '', chosen ? `live.html?show=${encodeURIComponent(chosen)}` : 'live.html');
     draw();
+    rest(true);
     const s = chosen && states.find(x => x.bus.bus_id === chosen);
     if (s?.here) focus(s);
   }
@@ -465,6 +514,8 @@
     // Pins join and part as the map zooms.
     map.on('zoomend', () => { if (answer) drawPins(); });
     $('scheduler-live-all').addEventListener('click', showAll);
+    // Turned past a phone's width or back, the list is drawn as that width has it.
+    phone.addEventListener('change', () => { draw(); rest(true, 'instant'); });
     new ResizeObserver(() => map.invalidateSize()).observe($('scheduler-live-map'));
     // A theme picked while the page is open turns the tiles with it.
     new MutationObserver(() => requestAnimationFrame(styleMap))

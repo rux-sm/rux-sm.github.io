@@ -33,7 +33,9 @@
    thumb reaches. Fixed along the window's foot on the first layer, under a
    hairline, it shares its width among its places, each a `frame-place`: a
    24px icon over its word, 56px to press, with a phone's home bar added
-   under them. The place the page is, marked by aria-current, stands in the
+   under them. A place with something waiting in it wears Carbon's badge dot,
+   `rux--badge-indicator`, at its icon's upper corner, how many said to a
+   reader in its words. The place the page is, marked by aria-current, stands in the
    primary text, semibold, with a line on the edge that meets the page. The
    bar never moves. Which places it holds, the widths it is shown at and the
    room a page keeps clear over it, 3.5rem and `--frame-safe-bottom`, are
@@ -50,6 +52,7 @@
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }
 .frame-place {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: .125rem;
@@ -62,6 +65,7 @@
   text-decoration: none;
 }
 .frame-place > svg { inline-size: 1.5rem; block-size: 1.5rem; }
+.frame-place > .rux--badge-indicator { inset: .5rem auto auto calc(50% + .625rem); margin: 0; }
 .frame-place:hover { color: var(--rux-text-primary); background: var(--rux-layer-hover-01); }
 .frame-place:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .frame-place[aria-current] { color: var(--rux-text-primary); font-weight: 600; border-block-start-color: var(--rux-border-interactive); }

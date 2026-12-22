@@ -328,7 +328,7 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
   .rux--number input[type=text] { font-size: 1rem; }
 }
 
-/* A BUTTON, A CHECKBOX AND A RADIO BUTTON ARE 44PX OR MORE TO A FINGER. On
+/* A BUTTON, A MENU'S ROW, A CHECKBOX AND A RADIO BUTTON ARE 44PX OR MORE TO A FINGER. On
    a touch screen a medium button is Carbon's large, 48px, as tall as the
    large field beside it in a toolbar or a form, and any smaller button takes
    Carbon's own floor on its size, the layout token's minimum, at 44px; an
@@ -337,7 +337,7 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
    large too. A checkbox's label
    is its hit area, 20px tall: it takes 13px above and below, and its box
    and its mark move down with its words. A radio button's label centres
-   its circle and words, so it only grows. */
+   its circle and words, and a menu's row its words, so each only grows. */
 @media (pointer: coarse) {
   .rux--btn {
     --rux-layout-size-height-md: var(--rux-layout-size-height-lg, 3rem);
@@ -348,6 +348,7 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
   .rux--checkbox-label::after { inset-block-start: 1.15625rem; }
   .rux--checkbox:indeterminate + .rux--checkbox-label::after { inset-block-start: 1.4375rem; }
   .rux--radio-button__label { min-block-size: 2.75rem; }
+  .rux--menu-item { min-block-size: 2.75rem; }
 }
 
 /* THE PHONE'S OWN DATE PICKER LIES UNSEEN OVER A DATE FIELD. On a touch

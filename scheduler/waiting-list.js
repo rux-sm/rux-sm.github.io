@@ -21,7 +21,9 @@
    Waiting is opened from a row of the toolbar's ⋮, which carries no count. A
    change to a row arrives on the `scheduler-waiting` channel, and a change to
    a trip, a bus or its days out on the board's own, so a cancelled trip
-   lights a row at once.
+   lights a row at once. On a phone's To do page the list stands on the
+   page, which has no board and no pane to open. Each reading says
+   `scheduler:to-do-changed`.
 
    Needs availability.js and waiting.js, /account.js for the client, and
    Design's accordion.js and menu.js.
@@ -35,6 +37,8 @@
   const panel = document.getElementById('scheduler-waiting-panel');
   if (!client || !panel || !Waiting) return;
 
+  // A form's fields stand a layer over its tile: Design's third in a pane, and on the To do page, whose tiles are the first, its second.
+  const FIELDS = panel.classList.contains('scheduler-to-do--page') ? 'rux--layer-two' : 'rux--layer-three';
   const MENU_ID = 'scheduler-waiting-menu';
 
   // -- small things ---------------------------------------------------------
@@ -94,6 +98,7 @@
       try { rows = await Waiting.read(client, iso(new Date())); failure = ''; known = true; }
       catch (e) { failure = `The list did not load. ${e?.message || e}`; }
       draw();
+      document.dispatchEvent(new CustomEvent('scheduler:to-do-changed'));
     })();
     await reading;
     reading = null;
@@ -281,7 +286,7 @@
 
   function editForm(row) {
     const li = el('li', 'scheduler-to-do__row scheduler-to-do__row--editing');
-    const form = el('form', 'scheduler-to-do__form rux--layer-three rux--stack-vertical rux--stack-scale-4');
+    const form = el('form', `scheduler-to-do__form ${FIELDS} rux--stack-vertical rux--stack-scale-4`);
     const f = {
       customer: input('text', row.customer, 120), contact_name: input('text', row.contact_name, 120),
       contact_email: input('email', row.contact_email, 200), contact_phone: input('tel', row.contact_phone, 40),

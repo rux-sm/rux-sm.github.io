@@ -61,8 +61,10 @@ something needs doing:
 or foot bounces the rows and the band holds still. Its corner stands over
 the bus column and its days follow the strip sideways, tied to the week's
 scroll by a scroll timeline. It holds the days near the view, three weeks
-either side, drawn again as the view nears where they end. The driver
-list's band stands above its list the same way.
+either side, drawn again as the view nears where they end. Today's fill is
+as wide as a one-day bar, 4px clear of each edge of its day; Rux dark and
+Rux 100 mark the date alone instead. The driver list's band stands above its
+list the same way, its today as wide as a one-day mark.
 
 A scroll stops where the hand leaves it, between rows and days. Once the
 board has stood still for a second it glides to the nearest of each: the

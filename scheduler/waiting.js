@@ -35,11 +35,13 @@
     .is('closed_at', null).gte('first_day', today).then(unwrap);
 
   // Each row with how many of its buses its days can promise, one count of its days a row.
-  const withSpare = (client, rows) => Promise.all(rows.map(async row => {
-    const count = await Availability.read(client, { from: row.first_day, to: row.last_day });
-    const spare = Availability.spareFor(count, row.vehicle_type);
-    return { ...row, spare, bus_free: spare >= row.bus_count };
-  }));
+  const withSpare = async (client, rows) => {
+    const counts = await Availability.readEach(client, rows.map(row => ({ from: row.first_day, to: row.last_day })));
+    return rows.map((row, i) => {
+      const spare = Availability.spareFor(counts[i], row.vehicle_type);
+      return { ...row, spare, bus_free: spare >= row.bus_count };
+    });
+  };
 
   // First-call order: a bus free first, then the first day, a direct customer before a third party, then who asked first.
   const order = rows => [...rows].sort((a, b) => (Number(!!b.bus_free) - Number(!!a.bus_free))

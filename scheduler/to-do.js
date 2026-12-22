@@ -311,6 +311,19 @@
     return finish(new Map(merged(light, heavy).map(t => [t.id, t])), basics, nearby, statuses);
   }
 
+  /* The trips whose follow-up is due, by follow-up.js's `due`, read alone:
+     only a trip leaving within its days can be, so the read is short. */
+  async function followUpsDue(client) {
+    const [trips, settings] = await Promise.all([
+      lightOf(client).gte('start_date', FollowUp.today()).lte('start_date', dayFrom(FollowUp.DUE_DAYS)).then(unwrap),
+      client.from('settings').select('key,value').in('key', [FollowUp.KEY, 'billing-workflow-v1']).then(unwrap),
+    ]);
+    const setting = new Map(settings.map(s => [s.key, s.value]));
+    FollowUp.set(setting.get(FollowUp.KEY));
+    window.SchedulerBilling.setWorkflow(setting.get('billing-workflow-v1'));
+    return trips.filter(FollowUp.due);
+  }
+
   /* What `read` returned, with the trips `ids` read again by the same tests:
      one that no longer passes them is taken out. Their driver answers are
      read again, and what is around, which any of them may change. */
@@ -329,5 +342,5 @@
     return finish(new Map(trips.map(t => [t.id, t])), held.basics, nearby, statuses);
   }
 
-  window.SchedulerToDo = { KINDS, SOON_DAYS, SHORT_DAYS, TIMES_DAYS, LIGHT, HEAVY, TRIP_LEGS, rows, driverAlerts, handed, read, readAgain, legDay, legName, hasTimes, estimatesOf };
+  window.SchedulerToDo = { KINDS, SOON_DAYS, SHORT_DAYS, TIMES_DAYS, LIGHT, HEAVY, TRIP_LEGS, rows, driverAlerts, handed, read, readAgain, followUpsDue, legDay, legName, hasTimes, estimatesOf };
 })();

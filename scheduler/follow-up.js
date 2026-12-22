@@ -125,6 +125,9 @@
     return !(since && Date.now() - Date.parse(since) <= setting.waitDays * 864e5);
   }
 
+  // The trips quiet longest first, the order a list of follow-ups stands in.
+  const quietFirst = (a, b) => Date.parse(quietSince(a) || 0) - Date.parse(quietSince(b) || 0);
+
   /* "today", then "1d", "7d", the way a chat says it, so the ages line up.
      Days are counted on the office's calendar, so last night's update is "1d"
      this morning even though fewer than 24 hours have passed. */
@@ -135,7 +138,7 @@
   };
 
   window.SchedulerFollowUp = {
-    KEY, WORDS, today, set, read, save, waitsOf, updatesOf, quietSince, due, daysToGo, asks, agoShort,
+    KEY, WORDS, DUE_DAYS, today, set, read, save, waitsOf, updatesOf, quietSince, quietFirst, due, daysToGo, asks, agoShort,
     get setting() { return { ...setting }; },
   };
 })();

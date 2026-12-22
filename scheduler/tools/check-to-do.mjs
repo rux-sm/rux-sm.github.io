@@ -1,5 +1,6 @@
 // Runs to-do.js, the to-do list's computed rules, against sample trips and
 // fails when a row appears or disappears, or the Trip prep list joins them, where it should not.
+// Then counts what is due with the files place-bar.js fetches on a phone, in its order.
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
@@ -129,6 +130,23 @@ expect('leaving soon leaves out what the follow-up and Short rows already say',
     'follow-up:a Trip unconfirmed · Itinerary missing [1d]',
     'short:b:l1 Short of vehicles [1 of 2]',
     'leaving:b:l1 1 driver not confirmed']);
+
+/* The bar of places counts with only the files it names, in that order, so
+   each is loaded here alone: a file renamed or one that needs another loads
+   nothing and the dot would never show. The three reads are stand-ins. */
+const bar = {};
+const named = [...readFileSync(new URL('../place-bar.js', import.meta.url), 'utf8').matchAll(/\['(Scheduler\w+)', '([\w-]+\.js)'\]/g)];
+for (const [, , file] of named) runInNewContext(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), { window: bar });
+expect('every file the bar of places fetches gives the name it is fetched for', named.filter(([, name]) => !bar[name]).map(m => m[1]), []);
+bar.SchedulerWaiting.read = async () => [{ bus_free: true }, { bus_free: false }];
+const answers = {
+  to_dos: [{ due_on: day(-1) }, { due_on: day(0) }, { due_on: day(1) }],
+  trips: [{ ...good, id: 'asks', confirmed: false, start_date: day(3), end_date: day(3) }, { ...good, id: 'far', confirmed: false, start_date: day(20), end_date: day(20) }].map(withLegs),
+  settings: [],
+};
+const asking = table => { const q = new Proxy({}, { get: (_, key) => (key === 'then' ? done => done({ data: answers[table], error: null }) : () => q) }); return q; };
+expect('due is a task of today or past, a customer whose days have a vehicle free, and a trip within a week still waiting on its customer',
+  await bar.SchedulerToDoDue.read({ from: asking }), { tasks: 2, waiting: 1, followUps: 1, total: 4 });
 
 console.log(failed ? `\n  ${failed} to-do case(s) failed` : '\n  to-do: every case passed');
 process.exit(failed ? 1 : 0);

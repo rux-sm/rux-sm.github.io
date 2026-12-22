@@ -378,7 +378,7 @@
         const value = el('dd', null);
         if (f.place && bus.id != null) {
           const a = el('a', 'rux--link', f.words);
-          a.href = `live.html?bus=${encodeURIComponent(bus.id)}`;
+          a.href = `live.html?show=${encodeURIComponent(bus.id)}`;
           a.title = f.place;
           value.appendChild(a);
         } else value.textContent = f.words;

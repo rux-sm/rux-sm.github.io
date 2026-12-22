@@ -37,7 +37,7 @@ expect('the rows waiting on a range are those whose days overlap it',
   on(rows, '2027-05-20', '2027-05-31').map(r => r.id), ['later']);
 
 // Vehicle free is the row's vehicles against what its days can promise, by a stand-in count.
-window.SchedulerAvailability.read = async (_client, { from }) => ({ spare_buses: { Coach: from === '2027-03-25' ? 2 : 0, Van: 3 } });
+window.SchedulerAvailability.readEach = async (_client, ranges) => ranges.map(({ from }) => ({ spare_buses: { Coach: from === '2027-03-25' ? 2 : 0, Van: 3 } }));
 const spared = await withSpare(null, [row('two', '2027-03-25', '2027-03-25', { bus_count: 2 }),
   row('three', '2027-03-25', '2027-03-25', { bus_count: 3 }), row('none', '2027-04-01', '2027-04-01')]);
 expect('a row has a vehicle free only when its days can promise all its vehicles',

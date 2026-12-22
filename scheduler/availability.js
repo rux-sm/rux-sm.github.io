@@ -13,7 +13,9 @@
    taken: the number that can be promised. A placeholder asks for no bus.
 
    `read(client, { from, to, vehicleType })` reads what it needs and answers
-   the whole count; `spareFor(count, vehicleType)` is how many vehicles of a
+   the whole count; `readEach(client, ranges)` answers one count for each
+   range, reading once for the ranges that lie within a month of each other;
+   `spareFor(count, vehicleType)` is how many vehicles of a
    type it can promise, of the office's first type, vehicles.js's
    `defaultType`, where none is named.
    ========================================================================== */
@@ -76,10 +78,17 @@
     return [trip.vehicle_type, ...asked].filter(Boolean);
   };
 
-  async function read(client, { from, to, vehicleType } = {}) {
-    const until = to ?? from;
-    if (until < from) throw new Error('to is before from.');
+  // A trip runs on the days its legs take: the days between a drop-off and its pickup are nobody's.
+  const legRuns = (l, from, until) => l.start <= until && l.end >= from;
+  // A leg that took the day before and is back on the first day asked, past midnight.
+  const backThatMorning = (l, from, until) => !legRuns(l, from, until) && !!l.back && l.back.slice(0, 10) === from;
+  // A leg that takes the day after and leaves the yard on the last day asked, after the night hour.
+  const outThatNight = (l, from, until) => !legRuns(l, from, until) && !!l.out && l.out.slice(0, 10) === until;
 
+  /* What a count of any days from `from` to `until` is made from: the buses
+     and drivers, the trips around those days with the days their legs take,
+     and the vehicles on each. */
+  async function gather(client, { from, until, vehicleType }) {
     let busQuery = client.from('buses').select('id, number, type, capacity, ada_lift, sleeper, equipment').eq('status', 'active').order('sort_order');
     if (vehicleType) busQuery = busQuery.eq('type', vehicleType);
 
@@ -106,23 +115,25 @@
     // The office's needs, which name what a trip asks of a vehicle and what each one has.
     window.SchedulerLegFacts.setRequirementList(setting('requirements-v1'));
     const takenOf = new Map(trips.map(t => [t.id, legsTaken(t)]));
-    const takenBy = t => takenOf.get(t.id) ?? [];
-
-    // A trip runs on the days its legs take: the days between a drop-off and its pickup are nobody's.
-    const legRuns = l => l.start <= until && l.end >= from;
-    // A leg that took the day before and is back on the first day asked, past midnight.
-    const backThatMorning = l => !legRuns(l) && !!l.back && l.back.slice(0, 10) === from;
-    // A leg that takes the day after and leaves the yard on the last day asked, after the night hour.
-    const outThatNight = l => !legRuns(l) && !!l.out && l.out.slice(0, 10) === until;
-    const runningTrips = trips.filter(t => takenBy(t).some(legRuns));
-    const running = runningTrips.map(t => t.id);
-    const lateTrips = trips.filter(t => takenBy(t).some(backThatMorning));
-    const nightTrips = trips.filter(t => takenBy(t).some(outThatNight));
-    const wanted = [...new Set([...running, ...lateTrips.map(t => t.id), ...nightTrips.map(t => t.id)])];
+    const wanted = trips.filter(t => takenOf.get(t.id).some(l => legRuns(l, from, until)
+      || backThatMorning(l, from, until) || outThatNight(l, from, until))).map(t => t.id);
     const assignments = wanted.length
       ? unwrap(await client.from('trip_assignments')
         .select('id, bus_id, trip_id, leg, route_id, partner_id, self_drive, trip_drivers(id, driver_id, role, relief_number)').in('trip_id', wanted))
       : [];
+    return { buses, drivers, trips, offRoad, timeOff, takenOf, assignments };
+  }
+
+  // The count of the days from `from` to `until`, out of what `gather` read around them.
+  function countOf({ buses, drivers, trips, offRoad, timeOff, takenOf, assignments }, from, until) {
+    const takenBy = t => takenOf.get(t.id) ?? [];
+    const runs = l => legRuns(l, from, until);
+    const backLate = l => backThatMorning(l, from, until);
+    const outEarly = l => outThatNight(l, from, until);
+    const runningTrips = trips.filter(t => takenBy(t).some(runs));
+    const running = runningTrips.map(t => t.id);
+    const lateTrips = trips.filter(t => takenBy(t).some(backLate));
+    const nightTrips = trips.filter(t => takenBy(t).some(outEarly));
 
     /* A bus and its crew are busy only on their own leg's days, and a relief
        driver only on the day of their part of it, each part where the Route
@@ -138,7 +149,7 @@
     for (const a of assignments) {
       if (!legOf.has(a.trip_id)) continue;
       const leg = legOf.get(a.trip_id)?.get(keyOf(a));
-      if (leg && !legRuns(leg)) continue;
+      if (leg && !runs(leg)) continue;
       if (a.bus_id) busyBuses.add(a.bus_id);
       const week = leg ? Week.legByKey(tripOf.get(a.trip_id), leg.key, a.route_id ?? null) : null;
       for (const d of window.SchedulerLegFacts.seatRowsOf(withVehicles.get(a.trip_id) ?? { trip_assignments: [a] }, a)) {
@@ -153,7 +164,7 @@
     const numberOf = new Map(buses.map(b => [b.id, b.number]));
     const tripLines = runningTrips.map(t => {
       const mine = assignments.filter(a => a.trip_id === t.id);
-      const legs = takenBy(t).filter(legRuns).map(l => {
+      const legs = takenBy(t).filter(runs).map(l => {
         const onLeg = mine.filter(a => keyOf(a) === l.key && a.bus_id);
         return {
           leg: l.leg ?? `leg ${l.number}`, takes_to: l.end, ...(l.back ? { back: l.back } : {}), needed: l.needed,
@@ -189,10 +200,10 @@
       ...(l.routes.length > 1 ? { route: r.name ?? `route ${r.number}` } : {}), ...crewOn(t, l, r),
     });
     // Back at the yard on the first day asked, past midnight, from a leg that took the day before.
-    const backAfterMidnight = lateTrips.flatMap(t => takenBy(t).filter(backThatMorning)
+    const backAfterMidnight = lateTrips.flatMap(t => takenBy(t).filter(backLate)
       .flatMap(l => l.routes.filter(r => r.back).map(r => ({ ...routeLine(t, l, r), back: r.back }))));
     // Out of the yard on the last day asked, in the evening, for a leg that takes the day after.
-    const leavesThatNight = nightTrips.flatMap(t => takenBy(t).filter(outThatNight)
+    const leavesThatNight = nightTrips.flatMap(t => takenBy(t).filter(outEarly)
       .flatMap(l => l.routes.filter(r => r.out).map(r => ({ ...routeLine(t, l, r), out: r.out }))));
 
     const missingOn = line => line.legs.reduce((m, l) => m + l.missing, 0);
@@ -219,9 +230,36 @@
     };
   }
 
+  async function read(client, { from, to, vehicleType } = {}) {
+    const until = to ?? from;
+    if (until < from) throw new Error('to is before from.');
+    return countOf(await gather(client, { from, until, vehicleType }), from, until);
+  }
+
+  /* One count for each `{ from, to }`, in the order given. The ranges are
+     read a month at a time, so a long list of days asks for each month once
+     and no read is longer than one answer holds. */
+  const WINDOW_DAYS = 31;
+  async function readEach(client, ranges) {
+    const windows = [];
+    for (const r of [...ranges].sort((a, b) => a.from.localeCompare(b.from))) {
+      const w = windows.at(-1);
+      if (w && r.to <= dayFrom(w.from, WINDOW_DAYS)) {
+        w.ranges.push(r);
+        if (r.to > w.until) w.until = r.to;
+      } else windows.push({ from: r.from, until: r.to, ranges: [r] });
+    }
+    const counts = new Map();
+    await Promise.all(windows.map(async w => {
+      const around = await gather(client, w);
+      for (const r of w.ranges) counts.set(r, countOf(around, r.from, r.to));
+    }));
+    return ranges.map(r => counts.get(r));
+  }
+
   /* How many vehicles a count can promise of a type, the office's first type
      where none is named, since one type is never offered in place of another. */
   const spareFor = (count, vehicleType) => count?.spare_buses?.[vehicleType || Vehicles.defaultType()] ?? 0;
 
-  window.SchedulerAvailability = { read, spareFor, dayFrom };
+  window.SchedulerAvailability = { read, readEach, spareFor, dayFrom };
 })();

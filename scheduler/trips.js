@@ -103,8 +103,7 @@
   // With no column sorted, upcoming trips run soonest first, the follow-ups
   // longest quiet first, and every other view newest first, so the trip most
   // likely wanted is at the top.
-  const quietFirst = (a, b) => Date.parse(FollowUp.quietSince(a) || 0) - Date.parse(FollowUp.quietSince(b) || 0);
-  const standing = () => (filter === 'upcoming' ? byDate : filter === 'followup' ? quietFirst : (a, b) => byDate(b, a));
+  const standing = () => (filter === 'upcoming' ? byDate : filter === 'followup' ? FollowUp.quietFirst : (a, b) => byDate(b, a));
 
   let trips = [];
   let filter = $('scheduler-trips-filter')?.value || 'upcoming';

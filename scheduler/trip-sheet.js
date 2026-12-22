@@ -230,7 +230,7 @@
       sheetLink('Call', '#i-phone', number ? `tel:${number}` : null, number ? `Call ${who.name}` : 'No number to call'),
       sheetLink('Text', '#i-chat', number ? `sms:${number}` : null, number ? `Text ${who.name}` : 'No number to text'),
       sheetAction('itinerary', bar, board),
-      sheetLink('Track', '#i-location', out ? `live.html?bus=${encodeURIComponent(bar.dataset.busId)}` : null,
+      sheetLink('Track', '#i-location', out ? `live.html?show=${encodeURIComponent(bar.dataset.busId)}` : null,
         out ? 'Track on the Live map' : 'Not on the road'));
     return acts;
   }

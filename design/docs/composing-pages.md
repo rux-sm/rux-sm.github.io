@@ -48,7 +48,8 @@ is not used, since a grey box with link-coloured words reads as neither.
 
 **A phone's way round an app is `frame-places`,** from `css/rux-frame.css`:
 a bar fixed along the foot, each place a `frame-place`, a 24px icon over its
-word, the one the page is marked with `aria-current`. It suits an app with
+word, the one the page is marked with `aria-current`, and a
+`rux--badge-indicator` dot on one with something waiting in it. It suits an app with
 three to five places a thumb goes between. The app says which places, hides
 the bar at the widths its header or side nav serves, and keeps 3.5rem and
 `--frame-safe-bottom` clear under its page; `templates/game-hub.html` has

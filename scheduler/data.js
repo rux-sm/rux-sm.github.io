@@ -13490,7 +13490,7 @@
     busMenu.hidden = true;
     const ref = encodeURIComponent(busMenuFor);
     if (item.id === 'scheduler-bus-menu-open') follow(`fleet.html?id=${ref}`);
-    else if (item.id === 'scheduler-bus-menu-map') location.href = `live.html?bus=${ref}`;
+    else if (item.id === 'scheduler-bus-menu-map') location.href = `live.html?show=${ref}`;
     else if (item.id === 'scheduler-bus-menu-away') {
       addAway('bus', busMenuFor, panelIndex.buses?.get(busMenuFor)?.number ?? `this ${vehicleNoun(1)}`);
     }
@@ -16420,7 +16420,7 @@
     }
 
     if (item.id === 'scheduler-bar-menu-map') {
-      location.href = `live.html?bus=${encodeURIComponent(bar.dataset.busId)}`;
+      location.href = `live.html?show=${encodeURIComponent(bar.dataset.busId)}`;
       return;
     }
 

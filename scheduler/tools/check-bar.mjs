@@ -632,7 +632,7 @@ expect('its Crew is the vehicle and driver, each a press that opens its list, Pe
   [[['Vehicle', 'Driver'], ['Customer', 'Pickup', 'Contacts'], ['Price']], ['move', 'driver'], 'No files']);
 expect('Track waits for the vehicle to be out, and on the road it opens the Live map on it',
   [screen.querySelectorAll('.scheduler-sheet__acts > *').map(a => a.getAttribute('aria-disabled')).at(-1),
-    /^live\.html\?bus=/.test(tipDrawn("The trip's screen on the road").querySelectorAll('.scheduler-sheet__acts > a').at(-1)?.href ?? '')],
+    /^live\.html\?show=/.test(tipDrawn("The trip's screen on the road").querySelectorAll('.scheduler-sheet__acts > a').at(-1)?.href ?? '')],
   ['true', true]);
 expect('its Updates hold the card\'s, with one box kept across redraws, the draft preserved, and its alerts are under Now',
   [screen.querySelectorAll('.scheduler-sheet__part').at(-1).querySelectorAll('.scheduler-card__update').length,

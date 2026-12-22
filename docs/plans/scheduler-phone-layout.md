@@ -62,8 +62,8 @@ out of it.
   at `today.html`, and `index.html` stays Trips' address with no redirect,
   so a link to the board still opens the board.
 - **Today's counts are the Live map's line, on the road and needing
-  attention,** and a third, buses free, only as the Today plan's free-buses
-  question is answered, because no rule lives only on Today.
+  attention,** and a third, today's buses free, as the Today plan counts
+  them, because no rule lives only on Today.
 - **An alert is said once,** as one row on Today and one line on its trip,
   never again in the same screen.
 - **The place is named Trips, and its two views By bus and By day,** so no
@@ -99,6 +99,9 @@ out of it.
   in More.
 - **A tapped trip opens its screen whole,** because the half sheet kept the
   board in view behind it, and the phone no longer has that board.
+- **Back on a trip's screen returns to the page it was opened from,** To do,
+  the Map or a bus's screen as well as Trips, because the person is not done
+  with the list they came from.
 - **A trip's screen:** its head (its status tags, where, the customer, the
   dates and passengers), four 64px actions (Call, Text, Itinerary, Track),
   then Crew, Now, Route, People, Money, Files and Updates, so its status
@@ -128,11 +131,20 @@ out of it.
 - **A customer's screen:** coming trips, contacts with Call and Text, and
   the bill address; Open full record goes to Customers.
 - **Map is the Live map,** its list of buses a sheet over the map that pulls
-  up, and a bus opens its screen.
+  up, and a bus opens its screen; a bus pressed on the map is shown there
+  with its leg first, its tile in the sheet opening the screen, because a
+  press on a map asks where the bus has been and is going.
+- **`live.html?show=` is a bus on the map and `?bus=` its screen,** so the
+  screen's own Map action leads to the map rather than back to itself.
 - **To do is a page, a new `to-do.html`, first in More:** the To do list,
   the Waiting list and the trips to follow up under one count on its row,
   and a dot on More in the bar while anything is due, because the office's
   lists are worked at the desk and the bar's fifth place is Drivers'.
+- **Due is a task of today or past, a waiting customer whose days now have
+  their buses free, and a trip leaving within a week still waiting on its
+  customer,** because nearly every trip months away has gone quiet, so a
+  count of all of them would never be nothing; the page lists them all, the
+  due ones first.
 - **More lists every other page in groups,** To do first, then People,
   Buses and trips, and Office, with the account's panel in its header, and
   the Quote calculator, Locations, QuickBooks, History and Settings under
@@ -177,15 +189,12 @@ None open.
 ## Tasks
 
 - [ ] Today at phone width, with On the road and the counts, and its place
-      first in the bar, once `docs/plans/scheduler-today.md` is answered and
-      its page built; no task before this one waits on it.
-- [ ] `to-do.html`: the To do list, the Waiting list and the follow-ups under
-      one count, its row first in More and a dot on More while anything is
-      due.
-- [ ] Map: the Live map with its list as a sheet.
+      first in the bar, once `docs/plans/scheduler-today.md` has its page
+      built; no task before this one waits on it.
 - [ ] A small tablet: the Mac's board, three days at 768.
 - [ ] The trip's screen opened from the trip itself rather than from its bar
-      on the strip, so a phone draws no strip under Trips; then take out the
+      on the strip, so a phone draws no strip under Trips, with Back going to
+      the page it was opened from; then take out the
       strip's compact dressing nobody sees: `view.js`'s three lines,
       `bar.js`'s compact bar, `bus-head.js`'s narrow head, their rules in
       `app.css`, the Compact samples on `components.html` and their cases in

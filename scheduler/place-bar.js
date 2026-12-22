@@ -9,6 +9,15 @@
    there. The root says the bar is drawn, `data-scheduler-places`, and which
    place the page is, for app.css to keep the page's foot clear of it.
 
+   MORE WEARS A DOT WHILE ANYTHING IS DUE in the office's three lists, whose
+   page, To do, is More's first row, and that row says how many. to-do-due.js
+   counts it, by the lists' own rules, and the pages that show no list do not
+   carry those rules, so on a phone, where the bar shows, this fetches the
+   ones a page lacks once the page has loaded. It counts again when a list
+   on the page is read, `scheduler:to-do-changed` or `scheduler:to-do-rows`,
+   and when a person comes back to the page, and says each count as
+   `scheduler:to-do-due`.
+
    A page framed in the board's panel, as Forms and the Quote calculator are
    beside the week, is not a place to go from, so it draws no bar.
    ========================================================================== */
@@ -24,6 +33,15 @@
     { href: 'live.html', file: 'live.html', name: 'map', word: 'Map', icon: '#r-route' },
     { href: 'drivers.html', file: 'drivers.html', name: 'drivers', word: 'Drivers', icon: '#i-user--multiple' },
     { href: 'more.html', file: 'more.html', name: 'more', word: 'More', icon: '#i-overflow-menu--horizontal' },
+  ];
+
+  // What to-do-due.js counts by, each file's export and the file, in the order they load.
+  const RULES = [
+    ['SchedulerRequirements', 'requirements.js'], ['SchedulerLegFacts', 'leg-facts.js'], ['SchedulerBilling', 'billing.js'],
+    ['SchedulerFollowUp', 'follow-up.js'], ['SchedulerChecklist', 'checklist.js'], ['SchedulerTripShape', 'trip-shape.js'],
+    ['SchedulerPastMidnight', 'past-midnight.js'], ['SchedulerWeek', 'week.js'], ['SchedulerClashes', 'clashes.js'],
+    ['SchedulerToDo', 'to-do.js'], ['SchedulerVehicles', 'vehicles.js'], ['SchedulerAvailability', 'availability.js'],
+    ['SchedulerWaiting', 'waiting.js'], ['SchedulerToDoDue', 'to-do-due.js'],
   ];
 
   const file = location.pathname.split('/').pop() || 'index.html';
@@ -56,4 +74,53 @@
   const main = document.querySelector('main');
   if (main) main.after(bar);
   else document.body.appendChild(bar);
+
+  // -- what is due ----------------------------------------------------------
+  const narrow = window.matchMedia('(max-width: 41.98rem)');
+  const more = bar.lastElementChild;
+  let staff = null;     // whether a staff member is logged in, asked once
+  let rules = null;     // the rules' loading, asked once
+
+  const loadRules = () => Promise.all(RULES.filter(([name]) => !window[name]).map(([, src]) => new Promise((done, failed) => {
+    // Not async, so they run in the order asked for, each after what it reads.
+    document.head.appendChild(Object.assign(document.createElement('script'), { src, async: false, onload: done, onerror: failed }));
+  })));
+
+  function draw({ total }) {
+    more.querySelectorAll('.rux--badge-indicator, .rux--visually-hidden').forEach(n => n.remove());
+    if (total) {
+      const dot = document.createElement('div');
+      dot.className = 'rux--badge-indicator';
+      const said = document.createElement('span');
+      said.className = 'rux--visually-hidden';
+      said.textContent = `, ${total} due`;
+      more.append(said, dot);
+    }
+    const row = document.getElementById('scheduler-more-due');
+    if (row) {
+      row.textContent = total ? `${total} due` : '';
+      row.hidden = !total;
+    }
+  }
+
+  async function count() {
+    const account = window.Rux?.account;
+    if (!narrow.matches || !account?.client) return;
+    staff ??= account.person().then(me => !!me?.staff, () => false);
+    if (!await staff) return;
+    try {
+      await (rules ??= loadRules());
+      const due = await window.SchedulerToDoDue.read(account.client);
+      draw(due);
+      document.dispatchEvent(new CustomEvent('scheduler:to-do-due', { detail: due }));
+    } catch { /* the bar keeps the last count it had, and the next reading asks again */ }
+  }
+  // A burst of readings, as a page with the lists makes when it opens, counts once.
+  let timer = null;
+  const soon = () => { clearTimeout(timer); timer = setTimeout(count, 400); };
+  narrow.addEventListener('change', soon);
+  document.addEventListener('scheduler:to-do-changed', soon);
+  document.addEventListener('scheduler:to-do-rows', soon);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(); });
+  soon();
 })();

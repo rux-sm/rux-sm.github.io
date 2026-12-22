@@ -295,7 +295,7 @@
 
     return [name, [
       head,
-      acts(act('Map', '#i-location', { href: `live.html?bus=${enc(bus.id)}`, label: `Show ${name} on the map` }),
+      acts(act('Map', '#i-location', { href: `live.html?show=${enc(bus.id)}`, label: `Show ${name} on the map` }),
         act('Call driver', '#i-phone', number ? { href: `tel:${number}`, label: `Call ${calls.name}` } : { label: 'No driver to call' }),
         act('Out of service', '#i-error--outline', { act: 'away', label: `Mark ${name} out of service` })),
       part('Now', ...alerts, state, read, quiet),

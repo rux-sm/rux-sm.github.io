@@ -503,9 +503,17 @@
    Carbon's date picker fills its chosen day, so it stands out from the band:
    Carbon's blue 60 under white at 5 to 1, and every other theme's brand under
    its own words at 4.5 or more; Rux dark and Rux 100 mark it their own way
-   in theme.css. Every other day is the same, weekends included. data.js
+   in theme.css. The fill is as wide as a one-day bar under it, clear of the
+   day's edges by the bar's own two gaps, over the band's surface, which
+   shows in them. Every other day is the same, weekends included. data.js
    also sets `aria-current="date"` on the cell. */
-.scheduler-day--today { background: var(--scheduler-today-fill); color: var(--scheduler-today-ink); }
+.scheduler-day--today {
+  background:
+    linear-gradient(var(--scheduler-today-fill), var(--scheduler-today-fill))
+      var(--scheduler-gap-clear) 0 / calc(100% - var(--scheduler-gap) - var(--scheduler-gap-clear)) 100% no-repeat,
+    var(--scheduler-band-surface);
+  color: var(--scheduler-today-ink);
+}
 
 /* ── Bus column ─────────────────────────────────────────────────────────────
    Each bus's head, sticky on the left: on a phone's board the narrow column
@@ -4567,17 +4575,27 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-avail__days > .scheduler-avail__day:last-child { padding-inline-end: var(--scheduler-gap-clear); }
 /* The selected trip's days are shaded in the header, in primary text, with
    the mark's corners at the run's two top ends; today's letter takes the
-   fill and words the board's own today does. Two classes, to beat the header
-   row's surface and colour; today comes second, so a selected today stays
-   today's. The shade lies over the band's surface, because in some themes the
-   selected token is a wash. */
+   fill and words the board's own today does, as wide as a one-day mark under
+   it, `--scheduler-mark-start` to `--scheduler-mark-end`. Two classes, to beat
+   the header row's surface and colour; today comes second, so a selected today
+   stays today's, with the shade running on either side of its fill. The shade
+   lies over the band's surface, because in some themes the selected token is a
+   wash. */
 .scheduler-avail__days > .scheduler-avail__day--on-day {
-  background: linear-gradient(var(--rux-background-selected), var(--rux-background-selected)), var(--scheduler-band-surface);
+  --scheduler-day-shade: linear-gradient(var(--rux-background-selected), var(--rux-background-selected));
+  background: var(--scheduler-day-shade), var(--scheduler-band-surface);
   color: var(--rux-text-primary);
 }
 .scheduler-avail__days > :not(.scheduler-avail__day--on-day) + .scheduler-avail__day--on-day { border-start-start-radius: var(--frame-radius-small, 0); }
 .scheduler-avail__days > .scheduler-avail__day--on-day:not(:has(+ .scheduler-avail__day--on-day)) { border-start-end-radius: var(--frame-radius-small, 0); }
-.scheduler-avail__days > .scheduler-avail__day--today { background: var(--rux-background-brand); color: var(--rux-text-on-color); }
+.scheduler-avail__days > .scheduler-avail__day--today {
+  background:
+    linear-gradient(var(--scheduler-today-fill), var(--scheduler-today-fill))
+      var(--scheduler-mark-start) 0 / calc(100% - var(--scheduler-mark-start) - var(--scheduler-mark-end)) 100% no-repeat,
+    var(--scheduler-day-shade, none),
+    var(--scheduler-band-surface);
+  color: var(--scheduler-today-ink);
+}
 /* The roster's corner, holding the Sort button flush
    to its edge and the band's full height, as the toolbar's buttons stand,
    so its open menu hangs from the band's foot; the button's own inset puts
@@ -4607,12 +4625,18 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   letter-spacing: var(--scheduler-ls);
   --scheduler-mark-top: var(--scheduler-row-clear);
   --scheduler-mark-h: var(--scheduler-tile-card-h);
+}
+/* Where a one-day mark starts and ends in its day, for the marks and for the
+   header's today above them. The week's first and last days hold theirs 8px
+   from its edges. */
+.scheduler-avail__cell,
+.scheduler-avail__day {
   --scheduler-mark-start: var(--scheduler-gap-clear);
   --scheduler-mark-end: var(--scheduler-gap-clear);
 }
-/* The week's first and last days hold their marks 8px from its edges. */
-.scheduler-avail__name + .scheduler-avail__cell { --scheduler-mark-start: var(--scheduler-side-clear); }
-.scheduler-avail__cell:last-child { --scheduler-mark-end: var(--scheduler-side-clear); }
+.scheduler-avail__name + .scheduler-avail__cell,
+.scheduler-avail__day--head + .scheduler-avail__day { --scheduler-mark-start: var(--scheduler-side-clear); }
+:is(.scheduler-avail__cell, .scheduler-avail__day):last-child { --scheduler-mark-end: var(--scheduler-side-clear); }
 /* A DRIVER FREE FOR THE WHOLE SELECTED TRIP has an open slot across its
    days: a booking's box in the success tint with the success edge, and one
    check at the middle of the slot in the success ink, so it reads as room
@@ -5661,6 +5685,10 @@ button.scheduler-wk__head {
 /* More's rows are links in Carbon's contained list, which is drawn for
    buttons, so a row drops the link's underline. */
 .scheduler-more__row { text-decoration: none; }
+/* To do's row ends in how much of the office's lists is due, in the ink the
+   board's to do button wears its dot in. */
+.scheduler-more__line { display: flex; justify-content: space-between; gap: var(--rux-spacing-05); }
+.scheduler-more__due { color: var(--scheduler-head-low); }
 @media (max-width: 41.98rem) {
   :root[data-scheduler-places] { --scheduler-foot: calc(3.5rem + var(--scheduler-safe-bottom)); }
   .scheduler-places { display: grid; }
@@ -5706,9 +5734,11 @@ button.scheduler-wk__head {
 .scheduler-page[data-board="compact"] .scheduler-toolbar__cancelled { display: none; }
 /* A phone's week has two views, which two toggles pick in the place the To
    do list's and Trip prep's buttons leave: those two lists are panes beside
-   the board, which a phone has no room for. */
+   the board, which a phone has no room for. The To do page, More's first,
+   has the to do list there and Waiting, so Waiting's row goes too. */
 .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__view { display: none; }
-.scheduler-page[data-board="compact"] .scheduler-toolbar__list { display: none; }
+.scheduler-page[data-board="compact"] .scheduler-toolbar__list,
+:root[data-scheduler-board="compact"] #scheduler-menu-waiting { display: none; }
 :root:not([data-scheduler-board="compact"]) .scheduler-menu-item--compact-only { display: none; }
 /* New trip is the menu's first row on a tight toolbar, where the week
    label needs the 40px; on a phone's compact board it is the header's. */
@@ -7891,6 +7921,37 @@ html[data-scheduler-takeover] {
 .scheduler-to-do__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03); }
 .scheduler-to-do__end { margin-inline-start: auto; }
 
+/* ══ The To do page ══════════════════════════════════════════════════════
+   to-do.html, a phone's page of the same lists: each stands on the page and
+   scrolls with it, flush to the page's gutters, in place of a pane beside
+   the week. Its lines are 14px, a tag's aside, and what a finger presses is
+   44px or more, as on every page of a phone. */
+.scheduler-to-do--page {
+  --scheduler-list-inset: var(--rux-spacing-05);
+  --scheduler-row-inset: var(--rux-spacing-05);
+  /* On the page itself a tile is its first layer, as a list's rows are, where the pane it stands in elsewhere is that layer. */
+  --scheduler-tile-fill: var(--rux-layer-01);
+  --scheduler-tile-hover: var(--rux-layer-hover-01);
+  /* A cell of the page's stack, which is as wide as its longest line unless it may shrink. */
+  min-inline-size: 0;
+  overflow: visible;
+}
+.scheduler-to-do--page .scheduler-to-do__body { overflow: visible; }
+.scheduler-to-do--page .scheduler-to-do__rows { padding-inline: 0; padding-block-start: 0; }
+.scheduler-to-do--page :is(.scheduler-to-do__error, .scheduler-to-do__none) { padding-inline: 0; }
+.scheduler-to-do--page :is(.scheduler-to-do__context, .scheduler-to-do__meta) { font-size: var(--rux-body-compact-01-font-size); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+/* The toolbar is a line of the page rather than a pane's band. */
+.scheduler-to-do--page .scheduler-pane-tools { position: static; block-size: auto; margin-block-end: var(--rux-spacing-03); background: none; }
+.scheduler-to-do--page .scheduler-to-do__trip { min-block-size: 2.75rem; }
+/* A trip to follow up is one link, the tile: when, where and who for, then what it waits on. */
+.scheduler-to-do__link { display: block; padding: var(--scheduler-row-inset) var(--scheduler-list-inset); color: var(--rux-text-primary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-decoration: none; }
+.scheduler-to-do__link:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.scheduler-to-do__link .scheduler-to-do__number { margin-inline-start: auto; }
+.scheduler-to-do__asks { margin-block-start: var(--rux-spacing-02); color: var(--rux-text-secondary); }
+@media (any-hover: hover) {
+  .scheduler-to-do__link:hover { background: var(--scheduler-tile-hover); }
+}
+
 /* ══ Trip prep ═══════════════════════════════════════════════════════════
    The Trip prep list, drawn by departures-panel.js: the legs leaving on the days
    to prep for, each a tile that opens, an item of Design's accordion,
@@ -8097,7 +8158,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 /* ── The Live map ─────────────────────────────────────────────────────────
    live.html: the map of every bus, with the panel of buses beside it, in one
    card that fills the window under the header, as the board does; on a
-   phone the panel goes under the map. A bus out wears its trip's colour from
+   phone the panel is a sheet over the map. A bus out wears its trip's colour from
    the bar's own palette on its pin and the number in its tile. */
 .scheduler-live-page [hidden] { display: none; }
 .scheduler-live {
@@ -8160,14 +8221,87 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   background: var(--rux-background);
   border-inline-start: 1px solid var(--rux-border-subtle-01);
 }
+/* The sheet's head, a phone's alone: a press to pull the list up or put it
+   down, the counts in it and a grip over them, which a finger takes. */
+.scheduler-live__pull { display: none; }
+/* ON A PHONE the map fills the page from the header to the bar of places, and
+   the list is a sheet over it. The panel is a scroller over the whole map
+   that a finger passes through to the map, all but its sheet, so pulling the
+   sheet up is the browser's own scroll, on from the map through the list. It
+   opens with room for all but the sheet's head, and rests with the head
+   alone, near half the map, where live.js opens it, or the whole of it up. */
 @media (max-width: 41.98rem) {
-  .scheduler-live { grid-template-columns: minmax(0, 1fr); grid-template-rows: 60% minmax(0, 1fr); }
-  .scheduler-live__panel { border-inline-start: 0; border-block-start: 1px solid var(--rux-border-subtle-01); }
+  :root .rux--content.scheduler-live-page { padding: 0; }
+  .scheduler-live {
+    --scheduler-live-low: 4.25rem;
+    grid-template-columns: minmax(0, 1fr);
+    block-size: calc(100dvh - var(--frame-header, 3rem) - var(--scheduler-foot));
+    border: 0;
+  }
+  .scheduler-live__panel {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 0;
+    background: none;
+    border: 0;
+    pointer-events: none;
+    scroll-snap-type: y proximity;
+    scrollbar-width: none;
+  }
+  .scheduler-live__panel::before { content: ''; display: block; block-size: calc(100% - var(--scheduler-live-low)); scroll-snap-align: start; }
+  .scheduler-live__panel::after { content: ''; position: absolute; inset-block-start: calc(45% - var(--scheduler-live-low)); block-size: 1px; inline-size: 1px; scroll-snap-align: start; }
+  .scheduler-live__sheet {
+    background: var(--rux-background);
+    box-shadow: 0 -2px 6px var(--rux-shadow);
+    pointer-events: auto;
+    scroll-snap-align: start;
+  }
+  .scheduler-live__pull {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--rux-spacing-03);
+    inline-size: 100%;
+    block-size: var(--scheduler-live-low);
+    padding: var(--rux-spacing-04) var(--rux-spacing-05) 0;
+    border: 0;
+    border-block: 1px solid var(--rux-border-subtle-01);
+    background: var(--rux-background);
+    color: var(--rux-text-primary);
+    font: inherit;
+    font-size: var(--rux-body-compact-01-font-size);
+    line-height: var(--rux-body-compact-01-line-height);
+    letter-spacing: var(--rux-body-compact-01-letter-spacing);
+    text-align: start;
+    cursor: pointer;
+  }
+  .scheduler-live__pull::before {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--rux-spacing-03);
+    inset-inline-start: calc(50% - var(--rux-spacing-05));
+    inline-size: var(--rux-spacing-07);
+    block-size: var(--rux-spacing-02);
+    background: var(--rux-border-strong-01);
+  }
+  .scheduler-live__pull:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+  .scheduler-live__pull > svg { flex: none; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+  .scheduler-live__pull[aria-expanded="true"] > svg { transform: rotate(180deg); }
+  .scheduler-live__pull-words { display: grid; min-inline-size: 0; }
+  .scheduler-live__list { padding: var(--rux-spacing-05); }
+  /* The map's credit stands clear of the sheet's head. */
+  .scheduler-live__map .leaflet-bottom { inset-block-end: var(--scheduler-live-low); }
+  /* The numbers of buses joined in one pin wrap, three to a line, rather than run off the map. */
+  .scheduler-live__map .scheduler-live-pin--group { flex-wrap: wrap; max-inline-size: 6rem; }
 }
 /* The panel's first line: how many are out, need attention and are on no
    trip, the attention in the error's colour while any do, and when Samsara
    answered under it. */
-.scheduler-live__summary { margin-block-end: var(--rux-spacing-05); }
+.scheduler-live__summary { display: grid; margin-block-end: var(--rux-spacing-05); }
 .scheduler-live__counts { font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-live__need { color: var(--rux-text-error); }
 /* A pressed bus: All buses at the top, its number and destination laid out
@@ -8239,6 +8373,10 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   inline-size: max-content;
   translate: calc(var(--scheduler-live-bus) / -2) -50%;
   cursor: pointer;
+}
+/* To a finger one bus's pin takes 44px, over and under what is drawn. */
+@media (pointer: coarse) {
+  .scheduler-live-mark:not(.scheduler-live-mark--group)::before { content: ''; position: absolute; z-index: -1; inset: calc(50% - 1.375rem) 0; }
 }
 /* One Samsara has no fresh reading of, faded. */
 .scheduler-live-mark--stale { opacity: .55; }

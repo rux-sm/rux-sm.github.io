@@ -54,7 +54,7 @@ pickup is never deleted.
 Locations and a bill-to address only when bills go somewhere else, and opens
 one at `customers.html?id=` in a panel beside the list. Two customers never share a name, since
 QuickBooks matches on it; renaming one renames the organization text its
-contacts carry. `partners.html` lists and edits the partners that cover a bus.
+contacts carry. `partners.html` lists and edits the partners that cover a bus. `more.html` is a phone's list of every page its bar does not hold, first `to-do.html`, the to do list, Waiting and the trips to follow up.
 
 Those six pages save through `pair.js`, which also holds what they show and do
 alike: the notices, search, sort, field errors, the unsaved-changes and conflict

@@ -426,7 +426,7 @@
     // Two secondary buttons sharing the tile's width, outlined in this app's own theme.
     for (const l of extra ?? []) buttons.appendChild(link(l.words, l.href, l.away));
     if (bus.lat != null && bus.lng != null) buttons.appendChild(link('Google Maps', `https://www.google.com/maps/search/?api=1&query=${bus.lat},${bus.lng}`, true));
-    if (!extra) buttons.appendChild(link('Live map', `live.html?bus=${encodeURIComponent(busId)}`, false));
+    if (!extra) buttons.appendChild(link('Live map', `live.html?show=${encodeURIComponent(busId)}`, false));
     const foot = el('div', 'scheduler-card__live-foot');
     foot.append(el('span', 'scheduler-card__live-place', bus.place || (bus.lat != null ? 'Place unknown' : 'No position')),
       el('span', 'scheduler-card__live-seen', bus.seen ? `Seen ${roadAgo(bus.seen)} ago` : 'Not seen'));

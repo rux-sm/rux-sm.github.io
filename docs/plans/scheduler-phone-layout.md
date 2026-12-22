@@ -193,8 +193,7 @@ None open.
       first in the bar, once `docs/plans/scheduler-today.md` has its page
       built; no task before this one waits on it.
 - [ ] The trip's screen opened from the trip itself rather than from its bar
-      on the strip, so a phone draws no strip under Trips, with Back going to
-      the page it was opened from; then take out the
+      on the strip, so a phone draws no strip under Trips; then take out the
       strip's compact dressing nobody sees: `view.js`'s three lines,
       `bar.js`'s compact bar, `bus-head.js`'s narrow head, their rules in
       `app.css`, the Compact samples on `components.html` and their cases in

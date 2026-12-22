@@ -14292,22 +14292,39 @@
      phone's own back and the screen's Back both close it and a reload opens
      it again. Another trip opened from it takes its place in the history
      rather than adding to it. The screen set aside behind the editor keeps
-     its address, and a screen shut any other way, by Escape or a trip
-     cancelled, goes back off the history too. */
+     its address.
+     BACK AND ESCAPE GO WHERE THE TRIP WAS OPENED FROM: the week, a driver's
+     screen, or another page whose link was followed. `over` in the history's
+     state says it was not the week. A screen that goes any other way, its
+     trip cancelled or shown in the week, leaves the week on screen: over the
+     week it goes back off the history, and over anything else the week takes
+     its place there. */
+  function tripAddress(id, day, leg, over, put) {
+    const url = `${location.pathname}?trip=${encodeURIComponent(id)}&date=${encodeURIComponent(day)}&leg=${encodeURIComponent(leg)}`;
+    history[put]({ schedulerTrip: id, leg, day, over }, '', url);
+  }
+  const boardAddress = () => history.replaceState(null, '', location.pathname);
+  const leaveTrip = () => { if (history.state?.schedulerTrip && !floatingCard()) history.back(); else clearSelection(); };
+  // Whether another of the Scheduler's pages is what a Back from this one shows.
+  const cameFromPage = () => history.length > 1 && document.referrer.startsWith(new URL('.', location.href).href);
+  // Whether the screen has stood: a trip asked for has its address before its bar is drawn.
+  let screenStood = false;
   function screenAddress() {
     // A bus's, a driver's or a customer's screen over the trip's keeps the address while it stands.
     if (floatingCard() || history.state?.schedulerScreen) return;
     const bar = selectedBar();
     const at = history.state?.schedulerTrip ?? null;
     if (bar?.dataset.tripId && !barShortcuts.hidden && barShortcuts.hasAttribute('data-docked')) {
+      screenStood = true;
       const leg = bar.dataset.legKey || bar.dataset.leg || 'outbound';
       if (at === bar.dataset.tripId && history.state.leg === leg) return;
       const trip = panelIndex.trips.get(bar.dataset.tripId);
       const day = (trip && legByKey(trip, leg)?.from) || trip?.start_date || '';
-      const state = { schedulerTrip: bar.dataset.tripId, leg, day };
-      const url = `${location.pathname}?trip=${encodeURIComponent(state.schedulerTrip)}&date=${encodeURIComponent(day)}&leg=${encodeURIComponent(leg)}`;
-      if (at) history.replaceState(state, '', url); else history.pushState(state, '', url);
-    } else if (at && !bar) history.back();
+      tripAddress(bar.dataset.tripId, day, leg, !!at && !!history.state.over, at ? 'replaceState' : 'pushState');
+    } else if (!bar && screenStood) {
+      screenStood = false;
+      if (at) { if (history.state.over) boardAddress(); else history.back(); }
+    }
   }
   addEventListener('popstate', () => {
     if (floatingCard() || history.state?.schedulerScreen) return;
@@ -20741,7 +20758,7 @@
     const bar = selectedBar();
     if (!bar) return;
     if (btn.dataset.screen === 'back') {
-      if (history.state?.schedulerTrip) history.back(); else clearSelection();
+      leaveTrip();
       return;
     }
     if (btn.dataset.screen === 'menu') { openScreenMenu(bar, btn); return; }
@@ -21287,7 +21304,7 @@
       if (inCard) cardOrigin(picked).focus();
       return;
     }
-    if (!inEditor && picked) { e.preventDefault(); clearSelection(); return; }
+    if (!inEditor && picked) { e.preventDefault(); leaveTrip(); return; }
     if (!panelEl.hidden) { e.preventDefault(); whenSafe(() => closePanel()); }
   });
 
@@ -23374,6 +23391,8 @@
       // A cancelled trip has no bar, so its link opens it in the editor, to be read.
       const { data: trip } = await withTimeout(client.from('trips')
         .select('id,cancelled_at').eq('id', id).maybeSingle().then(r => r)).catch(() => ({ data: null }));
+      // No screen opens over the week for it, so the address asked for goes too.
+      if (history.state?.schedulerTrip === id && !selectedBar()) boardAddress();
       if (trip?.cancelled_at && await openTripById(id)) return;
       toast('info', 'That week is showing', `The trip has no bar; it may have no ${vehicleNoun(1)} yet.`);
       return;
@@ -23435,8 +23454,7 @@
        pushed over it: its address goes onto the history first, so Back
        comes back to that screen, and the screen gives way to the trip's. */
     if (history.state?.schedulerScreen && !floatingCard()) {
-      const leg = url.searchParams.get('leg') || 'outbound';
-      history.pushState({ schedulerTrip: url.searchParams.get('trip'), leg, day: url.searchParams.get('date') || '' }, '', url.pathname + url.search);
+      tripAddress(url.searchParams.get('trip'), url.searchParams.get('date') || '', url.searchParams.get('leg') || 'outbound', true, 'pushState');
       window.SchedulerScreen?.sync();
     }
     openAsked(url.searchParams, e.detail?.opener);
@@ -24114,12 +24132,16 @@
       return;
     }
     // A link to one trip opens it once, and the address drops the request so a
-    // reload shows the week rather than reopening the trip; on a phone the
-    // trip's screen then gives the address its own, as it does any trip's.
+    // reload shows the week rather than reopening the trip. On a phone the
+    // trip's screen has an address: a reload keeps the one it has, a link
+    // followed from another page takes the link's place in the history, so
+    // Back returns to that page, and any other opens over the week.
     const asked = new URLSearchParams(location.search);
     if (asked.has('trip') || asked.has('draft')) placeTop = 0;
     if (asked.has('trip')) {
-      history.replaceState(null, '', location.pathname);
+      const held = history.state?.schedulerTrip === asked.get('trip');
+      if (!phoneBoard.matches || !(held || cameFromPage())) boardAddress();
+      else if (!held) tripAddress(asked.get('trip'), asked.get('date') || '', asked.get('leg') || 'outbound', true, 'replaceState');
       openAsked(asked);
     } else if (asked.has('draft')) {
       history.replaceState(null, '', location.pathname);

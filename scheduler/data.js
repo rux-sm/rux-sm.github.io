@@ -483,13 +483,20 @@
   // Counts the changes made to the held week in place, so a week drawn ahead from it before one is not used.
   let heldEdits = 0;
 
-  // Writes one move into a week's payload: the row's bus, or the row a slot was given.
+  /* What a bus really did on its leg, by Samsara or a person's mark: the
+     columns a move to another bus empties, since that bus did not reach the
+     stops or leave and come back when this one did. `realOf` is a row's, for
+     Undo to write back. */
+  const NOTHING_REAL = { pickup_at: null, stop_arrivals: null, actual_yard_depart_at: null, actual_yard_return_at: null, yard_return_by: null };
+  const realOf = row => Object.fromEntries(Object.keys(NOTHING_REAL).map(k => [k, row?.[k] ?? null]));
+
+  // Writes one move into a week's payload: the row's bus and real times, or the row a slot was given.
   function moveInto(data, id, move) {
     const trip = data?.trips?.find(t => String(t.id) === String(move.tripId));
     if (!trip) return false;
     const rows = trip.trip_assignments || [];
     const row = rows.find(a => String(a.id) === id);
-    if (row) row.bus_id = move.busId;
+    if (row) Object.assign(row, { bus_id: move.busId, ...move.real });
     /* A slot some row already fills gets no stand-in beside it: a read can come
        back holding the row the insert made before the insert's own answer. */
     else if (move.standIn && rows.some(a => (a.leg || 'outbound') === move.row.leg && (a.position ?? 0) === move.row.position)) return true;
@@ -500,10 +507,11 @@
 
   /* Holds a move and writes it into the held week. `saving` is a move the
      database has not answered yet, which its bar wears; the other kind counts
-     the reads begun so far, so a later one can let it go. */
-  function holdMove(tripId, assignmentId, busId, { saving = false, row = null, standIn = false } = {}) {
+     the reads begun so far, so a later one can let it go. `real` is the row's
+     real times on that bus, none unless an undo gives them back. */
+  function holdMove(tripId, assignmentId, busId, { saving = false, row = null, standIn = false, real = NOTHING_REAL } = {}) {
     const id = String(assignmentId);
-    const move = { tripId, busId, saving, standIn, row: row ?? heldMoves.get(id)?.row ?? null, since: readsBegun };
+    const move = { tripId, busId, real, saving, standIn, row: row ?? heldMoves.get(id)?.row ?? null, since: readsBegun };
     heldMoves.set(id, move);
     heldEdits++;
     // The held week changes under the strip drawn from it, which must be drawn again.
@@ -514,10 +522,10 @@
   // The trip a held move is on, in the held week.
   const heldTrip = tripId => cached?.data.trips.find(t => String(t.id) === String(tripId));
 
-  /* Lets go of a move the database refused. The bus it came from is written
-     back into the held week; a stand-in row is taken out, which leaves the
+  /* Lets go of a move the database refused. The bus it came from and its
+     real times are written back into the held week; a stand-in row is taken out, which leaves the
      slot empty as it was. */
-  function dropMove(tripId, assignmentId, busId) {
+  function dropMove(tripId, assignmentId, busId, real) {
     const id = String(assignmentId);
     const move = heldMoves.get(id);
     heldMoves.delete(id);
@@ -526,7 +534,7 @@
     const trip = heldTrip(tripId);
     if (!trip) return;
     if (move?.standIn) trip.trip_assignments = (trip.trip_assignments || []).filter(a => String(a.id) !== id);
-    else moveInto(cached.data, id, { tripId, busId });
+    else moveInto(cached.data, id, { tripId, busId, real });
   }
 
   /* Turns a slot's stand-in into the row the database made, in the held week
@@ -1722,10 +1730,11 @@
   /* Timed like a read: a hung write would otherwise leave the copy in its row
      and silent, with no way to tell it from a move that never happened. The
      row is asked back, because the board draws the move on this answer and an
-     update that matched no row reports no error. */
-  async function moveToBus(assignmentId, busId) {
+     update that matched no row reports no error. The old bus's real times go
+     with it, unless `real` gives the row its own back. */
+  async function moveToBus(assignmentId, busId, real = NOTHING_REAL) {
     const { data, error } = await withTimeout(client.from('trip_assignments')
-      .update({ bus_id: busId }).eq('id', assignmentId).select('id').then(r => r));
+      .update({ bus_id: busId, ...real }).eq('id', assignmentId).select('id').then(r => r));
     if (error) throw new Error(error.message);
     if (!data?.length) throw new Error(`That ${vehicleNoun(1)} assignment is no longer there.`);
   }
@@ -2248,8 +2257,8 @@
   /* Draws a move the database has taken, from the held week, and asks for the
      read that confirms it. Its bar takes one ring, the sign the move is saved.
      The answer is that bar, or nothing when its week is not on the board. */
-  function drawBusMove(tripId, assignmentId, busId, row) {
-    holdMove(tripId, assignmentId, busId, { row });
+  function drawBusMove(tripId, assignmentId, busId, { row, real } = {}) {
+    holdMove(tripId, assignmentId, busId, { row, real });
     if (barsInHand) drawOwed = true;
     readAfterMove();
     const bar = barOn(assignmentId, busId);
@@ -2273,11 +2282,11 @@
 
   /* ── Undoing a move ──
      Undo writes back, with `moveToBus`, the bus the drag captured before it
-     moved; `null` puts the trip back on the unassigned row. `toast` holds one
+     moved and its real times, `real`; `null` puts the trip back on the unassigned row. `toast` holds one
      notice, so the next one drops the offer and only the last move is
      undoable. The offer has no timer, so it cannot vanish while being read, and
      the undo ends on a plain notice, so the pair cannot ping-pong. */
-  function offerUndo(assignmentId, tripId, movedTo, backTo, label) {
+  function offerUndo(assignmentId, tripId, movedTo, backTo, label, real) {
     toast('success', 'Trip moved', `Undo puts it back on ${label}.`, {
       label: 'Undo',
       onClick: async () => {
@@ -2285,7 +2294,7 @@
         try {
           schEl.setAttribute('aria-busy', 'true');
           gridEl.classList.add('scheduler-grid--busy');
-          await moveToBus(assignmentId, backTo);
+          await moveToBus(assignmentId, backTo, real);
           recordBusChange(tripId, movedTo, backTo);
         } catch (e) {
           toast('error', 'Could not put that trip back', String(e && e.message ? e.message : e));
@@ -2294,7 +2303,7 @@
           schEl.removeAttribute('aria-busy');
           gridEl.classList.remove('scheduler-grid--busy');
         }
-        drawBusMove(tripId, assignmentId, backTo);
+        drawBusMove(tripId, assignmentId, backTo, { real });
         refreshEditor(assignmentId);
         toast('success', 'Move undone', `The trip is back on ${label}.`);
       },
@@ -2315,6 +2324,7 @@
     const { tripId, leg, slot } = bar.dataset;
     const fromBus = bar.dataset.busId || null;
     const label = busLabel(fromBus);
+    const real = realOf(roadAssign(bar));
     schEl.setAttribute('aria-busy', 'true');
     // An empty slot's row goes on its bar's route, or by its word on a trip read without its legs.
     const slotTrip = panelIndex.trips.get(tripId);
@@ -2338,7 +2348,7 @@
         if (failed) {
           /* The bar is drawn back where it was, and the week is read after,
              because a move that threw may still have landed. */
-          dropMove(tripId, heldAs, fromBus);
+          dropMove(tripId, heldAs, fromBus, real);
           drawHeld();
           toast('error', 'Could not move that trip', failed);
           readAfterMove();
@@ -2346,12 +2356,12 @@
         }
         recordBusChange(tripId, fromBus, toBus);
         if (made) { fillStandIn(tripId, heldAs, made); assignmentId = made.id; }
-        const landed = drawBusMove(tripId, assignmentId, toBus, made);
+        const landed = drawBusMove(tripId, assignmentId, toBus, { row: made });
         refreshEditor(assignmentId);
         /* An undo is offered only for a bar still on the board: the week may
            have changed while the move was written, and an undo there would
            move a trip nobody is looking at. */
-        if (landed) offerUndo(assignmentId, tripId, toBus, fromBus, label);
+        if (landed) offerUndo(assignmentId, tripId, toBus, fromBus, label, real);
         else toast('success', 'Trip moved');
       },
     };

@@ -71,7 +71,3 @@ None.
   check and its deploy on rux's yes.
 - [ ] Deploy the scheduler connector on rux's yes, so its `find_availability`
   frees the days after an early return too.
-- [ ] Deploy `samsara-miles` on rux's yes, so the nightly run leaves a marked
-  return alone.
-- [ ] Clear a bus's real times and its mark when the board moves the trip to
-  another bus, as the trip editor does, and put them back on Undo.

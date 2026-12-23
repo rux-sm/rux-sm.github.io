@@ -31,6 +31,9 @@ whole units and centred, every letter 16 high from 8 to 24.
 
 `chat--plain` is Carbon's `chat` bubble with no lines inside.
 
+`meter--plain` is a dial for a small size: a ring, a solid hub and a needle
+tilted to the upper right, so it is not taken for Carbon's `power`.
+
 `engine` is the engine a dashboard's lamp draws, from the side: a block with
 its corners cut, walls 2 thick, a cap on its stem above and a stub at each
 end, every edge on an even unit.

@@ -859,7 +859,7 @@ expect('every vehicle Samsara answers for draws its state\'s sign, the last thin
     busHead({ engine: 'on', mph: 52, fuel: 80 }), busHead({ engine: 'on', mph: 0, fuel: 80, engine_at: ago(5) }),
     busHead({ engine: null, mph: null, fuel: 55, seen: ago(180) }), busHead(null, { id: 'b2', inspection_exp: dayIn(200) })]
     .map(h => [...engine(h), h.querySelector('.scheduler-row-head__dial')?.children.at(-1).classes().includes('scheduler-row-head__engine') ?? null]),
-  [['off', '#i-power', true], ['idle', '#i-pause--filled', true], ['moving', '#i-meter', true], ['idle', '#i-pause--filled', true], ['none', '#i-connection-signal--off', true], [null, null, null]]);
+  [['off', '#i-power', true], ['idle', '#i-pause--filled', true], ['moving', '#r-meter--plain', true], ['idle', '#i-pause--filled', true], ['none', '#i-connection-signal--off', true], [null, null, null]]);
 expect('each kind of the bus\'s own alerts has its sign, the document for its papers and the engine for the bus itself, each in its kind\'s worst tone; a speed or a long idle is the driver\'s and draws none',
   [signs({ engine: 'off', mph: 0 }), signs({ engine: 'off', mph: 0, fault: 'check' }),
     signs({ engine: 'off', mph: 0, fault: 'check' }, { id: 'b1', capacity: 52, insurance_exp: dayIn(-2) }),

@@ -17,7 +17,7 @@
      pump, its body filled as far as the tank in tenths, and the fuel's
      percent, and at that line's end the state on
      every bus, its figure then its sign, a drawing for each state where
-     every tile has it: the speed before Carbon's dial, and how long the
+     every tile has it: the speed before the plain dial, and how long the
      bus has idled before the pause bars, stood with its engine off before
      the power mark or gone unheard before the crossed-out antenna, `62`,
      `12m`, `5h`. A bus at rest off a trip quiets them, app.css's. Its whole
@@ -132,10 +132,10 @@
     const off = live.engine_at ? ago(live.engine_at) : null;
     return { engine: 'off', dial: off, tone: 'quiet', words: `Engine off${off ? ` ${off}` : ''}` };
   }
-  /* The engine's sign, a drawing for each state: Carbon's dial moving, its
+  /* The engine's sign, a drawing for each state: the plain dial moving, Carbon's
      pause bars idling, its power mark with the engine off and its
      crossed-out antenna while the bus is not heard from. */
-  const ENGINE_SIGN = { moving: '#i-meter', idle: '#i-pause--filled', off: '#i-power', none: '#i-connection-signal--off' };
+  const ENGINE_SIGN = { moving: '#r-meter--plain', idle: '#i-pause--filled', off: '#i-power', none: '#i-connection-signal--off' };
 
   // The engine's lamp, which leads its line in the number's toggletip.
   /* The newest inspection in Samsara that marked the bus unsafe and is not

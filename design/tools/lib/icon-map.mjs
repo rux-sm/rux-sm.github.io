@@ -171,7 +171,8 @@ export const ICONS = {
   'low-severity': { material: 'square', rux: null },
   'maximize': { material: 'open_in_full', rux: null },
   'menu': { material: 'menu', rux: null },
-  'meter': { material: 'speed', rux: null },  // A bus's engine in the bus column, a dial with its needle in both families.
+  'meter': { material: 'speed', rux: null },  // A dial with its needle in both families.
+  'meter--plain': { material: null, rux: 'meter--plain' },  // A moving bus's speed on its tile: the dial with no inner arc, which crowds at 16px, its needle tilted so it is never the power mark's upright bar.
   'minimize': { material: 'close_fullscreen', rux: null },
   'next--filled': { material: 'arrow_circle_right-fill', rux: null },
   'next--outline': { material: 'arrow_circle_right', rux: null },

@@ -1023,16 +1023,16 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    the same ink, placed by Design's bar. */
 .scheduler-places .rux--badge-indicator { background: var(--scheduler-head-low); }
 
-/* Today in the toolbar, Sort in the rail's corner and a list's dropdown are the board's worded
+/* Today in the toolbar, Sort in the rail's and the Fleet column's corners and a list's dropdown are the board's worded
    ghost buttons, and Carbon writes a ghost button's words in the link colour,
    which on the board is today's. They take the text colour their icon
    neighbours draw in. */
-:is(.scheduler-toolbar, .scheduler-avail__days, .scheduler-pane-tools) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
+:is(.scheduler-toolbar, .scheduler-band, .scheduler-avail__days, .scheduler-pane-tools) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
 /* Sort heads the names' column, so it is the band's height between its
    rules, which a theme that rules the band takes from Carbon's 32px, and its
    label is in the column headings' type, the day letters' beside it. Its
    size is set where Carbon reads it, so the button's padding follows. */
-.scheduler-avail__day--head > .rux--btn {
+:is(.scheduler-avail__day--head, .scheduler-band > .scheduler-corner) > .rux--btn {
   --rux-layout-size-height-local: calc(2rem - 2 * var(--scheduler-band-rule-w));
   font-weight: var(--rux-heading-compact-01-font-weight);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);

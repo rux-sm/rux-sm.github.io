@@ -499,7 +499,12 @@
                  six rows, the board's own, until data.js sets the saved count.
                  render() in data.js replaces all of it. -->
             <div class="scheduler-band scheduler-band--skeleton frame-sticky frame-translucent" id="scheduler-band" data-frame-sticky-for="scheduler-week">
-              <div class="scheduler-corner"></div>
+              <!-- The corner over the buses holds their Sort, which names the
+                   order, and the column's own ⋮. render() keeps it. -->
+              <div class="scheduler-corner">
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-fleet-sort" aria-haspopup="menu" aria-expanded="false" aria-label="Sorted newest first. Change the order"><span id="scheduler-fleet-sort-text">Newest</span><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--sm rux--layout--size-sm" id="scheduler-fleet-more" aria-haspopup="menu" aria-expanded="false" aria-label="Fleet column options"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
+              </div>
               <div class="scheduler-band__strip"><div class="scheduler-days">
                 <div class="scheduler-day"><div class="scheduler-skeleton-label"><p class="rux--skeleton__text"></p></div></div>
                 <div class="scheduler-day"><div class="scheduler-skeleton-label"><p class="rux--skeleton__text"></p></div></div>
@@ -914,6 +919,38 @@
 
   <!-- Whose tasks the to do list lists, opened from its toolbar, filled by to-do-list.js: everyone's, mine, or those nobody has taken. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-to-do-whose-menu" role="menu" aria-label="Whose tasks" tabindex="-1" hidden></ul>
+
+  <!-- The Fleet column's Sort: newest first, or the buses that have every ticked thing first. -->
+  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-fleet-sort-menu" role="menu" aria-label="Sort the fleet" tabindex="-1" hidden>
+    <li class="rux--menu-item" role="menuitemradio" aria-checked="false" tabindex="0" data-fleet-newest>
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__label">Newest first</div>
+    </li>
+    <li class="rux--menu-item-divider" role="separator"></li>
+    <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-fleet-pick="free">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__label">Free these days</div>
+    </li>
+    <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-fleet-pick="sleeper">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__label">Sleeper</div>
+    </li>
+    <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-fleet-pick="lift">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__label">Wheelchair lift</div>
+    </li>
+    <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-fleet-pick="seats">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__label">Most seats</div>
+    </li>
+  </ul>
+  <!-- The Fleet column's ⋮. -->
+  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-fleet-more-menu" role="menu" aria-label="Fleet column options" tabindex="-1" hidden>
+    <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-fleet-equipment>
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__label">Show equipment</div>
+    </li>
+  </ul>
 
   <!-- The driver rail's Sort, opened from the rail's corner: one order at a time. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-rail-sort-menu" role="menu" aria-label="Sort drivers" tabindex="-1" hidden>
@@ -2357,6 +2394,7 @@
 <script src="phone.js"></script>
 <script src="places.js"></script>
 <script src="vehicles.js"></script>
+<script src="fleet-sort.js"></script>
 <script src="billing.js"></script>
 <script src="follow-up.js"></script>
 <script src="checklist.js"></script>

@@ -294,7 +294,7 @@
 
   function boardOf(sample, data) {
     // A sample of the Mac's vehicle tile is drawn on a board of the Mac's own kind.
-    const board = el('div', `scheduler-week scheduler-components__board${sample.tiles ? ' scheduler-week--scroll' : ''}${sample.bare ? ' scheduler-components__board--bare' : ''}`);
+    const board = el('div', `scheduler-week scheduler-components__board${sample.tiles ? ' scheduler-week--scroll scheduler-week--equipment' : ''}${sample.bare ? ' scheduler-components__board--bare' : ''}`);
     board.style.setProperty('--scheduler-days', sample.days);
     const grid = el('div', 'scheduler-grid');
     for (const r of sample.rows) {

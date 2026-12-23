@@ -387,6 +387,9 @@
 }
 .scheduler-band > .scheduler-corner { position: relative; flex: none; z-index: 1; }
 .scheduler-band :is(.scheduler-corner, .scheduler-day) { block-size: 100%; border-block: 0; }
+/* The column's Sort and ⋮ stand flush in the corner, the rail's Sort's way,
+   one at each end. */
+.scheduler-band > .scheduler-corner { align-items: stretch; justify-content: space-between; gap: 0; padding-inline: 0; }
 /* The days travel inside a box that stands still beside the corner and
    clips them where the rows below clip their bars, at the line beside the
    buses, as the corner is glass once bars scroll under the band and no day
@@ -975,6 +978,13 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) :is(.scheduler-row-head__engine, .scheduler-row-head__level[data-level="normal"] .scheduler-row-head__fuel-icon),
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) .scheduler-row-head__level[data-level="normal"] > .scheduler-row-head__fuel::before { opacity: .7; }
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:not([data-on-trip]) .scheduler-row-head__level:not([data-level]) { visibility: hidden; }
+/* A BUS THE COLUMN'S SORT PASSED OVER is quieted, its card and what is on it
+   and never its tip, and reads in full under the pointer or the focus. A
+   green card fades alone, its words kept whole, since a dimmed word does not
+   read on the green. Its trips keep their colours, since they still run. */
+.scheduler-week--scroll .scheduler-row[data-unfit] > .scheduler-row-head:not(:hover, :focus-within)::before { opacity: .6; }
+.scheduler-week--scroll .scheduler-row[data-unfit] > .scheduler-row-head:not(:hover, :focus-within)[data-on-trip]::before { opacity: .75; }
+.scheduler-week--scroll .scheduler-row[data-unfit] > .scheduler-row-head:not(:hover, :focus-within):not([data-on-trip]) :is(.scheduler-row-head__num, .scheduler-row-head__signs, .scheduler-row-head__equipment, .scheduler-row-head__place, .scheduler-row-head__gauges > *) { opacity: .6; }
 /* Cancelled's empty card runs the row's whole height, its last lane's foot
    included, so its bars scroll under a card however many lanes they take. */
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-cancelled]::before {
@@ -1141,8 +1151,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 }
 /* WHAT THE BUS HAS on the second line, under the number: its sleeper, which
    sets its seats, and its wheelchair lift, each its 16px drawing in the
-   dim ink, 4px apart, as a bar's tags stand, so the office picks a bus
-   by them. A bus with neither leaves the line empty. */
+   dim ink, 4px apart, as a bar's tags stand. A bus with neither leaves the line empty, and so does every bus
+   until the column's ⋮ shows equipment. */
+.scheduler-week--scroll:not(.scheduler-week--equipment) .scheduler-row-head > .scheduler-row-head__equipment { display: none; }
 .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__equipment {
   grid-row: 2;
   grid-column: 1;

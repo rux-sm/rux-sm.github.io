@@ -9,7 +9,7 @@
      or gone unheard, amber past SPEEDING or IDLE_MS. Fuel is grey until low, orange,
      or critical, red.
      The second line is the bus's sleeper and wheelchair
-     lift, what the office picks a bus by. On its third line, after Carbon's
+     lift, which the column's ⋮ shows. On its third line, after Carbon's
      location pin, where the bus is while it is away: its town, its state only
      outside Texas, for a bus parked or moving alike, on a trip or off it,
      or `Unknown` where Samsara cannot say. The line is empty in the yard,

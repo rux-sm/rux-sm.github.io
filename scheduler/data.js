@@ -1366,8 +1366,8 @@
     }
     rows.push({ id: UNASSIGNED, bus: null, empty: !tracks.has(UNASSIGNED) });
     if (showCancelled) rows.push({ id: CANCELLED, bus: null, cancelled: true, empty: !tracks.has(CANCELLED) });
-    /* Which of its leg's buses a bar is, counted down the board, so the
-       topmost is the leg's first bus and bar.js tells the rest apart. */
+    /* Which of its leg's buses a bar is, counted down the fleet's own order,
+       so the board's Sort renames none, and bar.js tells them apart. */
     const nth = new Map();
     for (const r of rows) for (const b of tracks.get(r.id) ?? []) {
       if ((b.leg.count || 1) < 2) continue;
@@ -1569,11 +1569,11 @@
     gridEl.classList.remove('scheduler-grid--skeleton');
     gridEl.replaceChildren();
 
-    // The band's corner over the bus numbers is empty: each head draws its own type.
+    // The band's corner stays, since it holds the column's Sort and its ⋮.
     bandEl?.classList.remove('scheduler-band--skeleton');
     const daysClip = el('div', 'scheduler-band__strip');
     daysClip.appendChild(el('div', 'scheduler-days'));
-    bandEl?.replaceChildren(el('div', 'scheduler-corner'), daysClip);
+    bandEl?.querySelector(':scope > .scheduler-band__strip')?.replaceWith(daysClip);
     bandStart = weekStart;
     bandDays = days;
     bandFrom = bandTo = 0;
@@ -2211,6 +2211,7 @@
      comes on screen meanwhile stands folded in the first lane until then. */
   function fitLanesInView({ days = viewDays() } = {}) {
     if (!stripStart || barsInHand || !days || stripBare) return;
+    sortFleet();
     const [first, last] = days;
     for (const row of stripRows) {
       const now = row.track.style.getPropertyValue('--scheduler-lanes');
@@ -2228,6 +2229,41 @@
         if (lanes) { rowEl.dataset.opening = ''; setTimeout(() => delete rowEl.dataset.opening, ROW_MOTION_MS + 40); }
       }
     }
+  }
+  /* THE FLEET COLUMN'S SORT. The buses that have everything picked lead their
+     type, newest first as the rest are, and the rest are marked for app.css
+     to quiet, so no bus or trip is hidden. Free is no trip and no day out of
+     service in the days of the board's label, so it is asked again whenever
+     the rows fit the days in view, and waits for days not yet read. The rows
+     alone move: `stripRows` keeps the fleet's order, which a read is compared
+     by. Like Cancelled it starts off on each load. */
+  const fleetPicks = new Set();
+  function sortFleet() {
+    if (!stripStart || barsInHand || stripBare) return;
+    if (fleetPicks.has('free') && !holds(cursor)) return;
+    const rows = stripRows.filter(r => r.bus);
+    const from = daysBetween(stripStart, cursor), past = from + inView(), to = viewEnd(cursor);
+    const most = window.SchedulerFleetSort.mostSeats(rows.map(r => r.bus));
+    const isFree = r => !r.items.some(i => i.b && i.start < past && i.end > from) && !r.windows.some(w => clip(w.start_date, w.end_date, cursor, to));
+    const fitting = new Set(fleetPicks.size ? rows.filter(r => window.SchedulerFleetSort.fits(r.bus, [...fleetPicks], { free: isFree(r), most })) : []);
+    const sections = new Map();
+    for (const r of rows) {
+      const rowEl = r.track.parentElement;
+      rowEl.toggleAttribute('data-unfit', fleetPicks.size > 0 && !fitting.has(r));
+      if (!sections.has(rowEl.parentElement)) sections.set(rowEl.parentElement, []);
+      sections.get(rowEl.parentElement).push(r);
+    }
+    const focused = document.activeElement;
+    for (const [section, list] of sections) {
+      const want = window.SchedulerFleetSort.fitFirst(list, r => fitting.has(r)).map(r => r.track.parentElement);
+      if (want.some((node, i) => section.children[i] !== node)) section.append(...want);
+    }
+    // A row that moved drops the focus it held.
+    if (focused !== document.activeElement && gridEl.contains(focused)) focused.focus({ preventScroll: true });
+    const button = document.getElementById('scheduler-fleet-sort');
+    document.getElementById('scheduler-fleet-sort-text').textContent = fleetPicks.size ? `${fitting.size} match` : 'Newest';
+    button.setAttribute('aria-label', fleetPicks.size
+      ? `${fitting.size} ${vehicleNoun(fitting.size)} match and stand first. Change the order` : 'Sorted newest first. Change the order');
   }
   // How long a row takes to open or close, as app.css draws it.
   const ROW_MOTION_MS = 220;
@@ -15614,13 +15650,13 @@
      `sunday` is the key it replaced, still written beside it so a tab running
      the older script reads a Sunday start. */
   const view = { weekStart: 'monday', sunday: false,
-    yard: false, grayConfirmed: false, activity: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority',
+    yard: false, grayConfirmed: false, activity: false, equipment: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority',
     // A phone's week, as its buses or its trips.
     week: 'buses' };
   const { VIEW_KEY } = window.SchedulerWeek;
   try {
     const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
-    for (const k of ['yard', 'grayConfirmed', 'activity']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
+    for (const k of ['yard', 'grayConfirmed', 'activity', 'equipment']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
     if (MOTIONS.includes(saved.motion)) view.motion = saved.motion;
     if (['priority', 'name', 'left'].includes(saved.railSort)) view.railSort = saved.railSort;
     if (['trips', 'buses'].includes(saved.week)) view.week = saved.week;
@@ -15680,6 +15716,8 @@
     dressWeekPicker();
     // Time at the yard: the cards between trips, and the bar ends that part for them.
     schEl.classList.toggle('scheduler-week--yard', view.yard);
+    // The sleeper and wheelchair lift on the bus tiles.
+    schEl.classList.toggle('scheduler-week--equipment', view.equipment);
     // The bars change place, which the scroll pane may not report as a resize, so the trip tabs follow here.
     placeBarOpen();
     markTripBars();
@@ -15743,6 +15781,54 @@
     saveView(key);
     if (key === 'grayConfirmed') drawHeld();
   });
+
+  /* The Fleet column's Sort and ⋮ open their menus under the corner as the
+     rail's does. A pick sorts at once and shuts the menu, as every menu's
+     does, and the board goes to its top, where the matches are. */
+  const tickItem = (item, on) => {
+    item.setAttribute('aria-checked', String(on));
+    item.querySelector('.rux--menu-item__selection-icon')?.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
+  };
+  const fleetMenus = [
+    ['scheduler-fleet-sort', 'scheduler-fleet-sort-menu', menu => {
+      const most = window.SchedulerFleetSort.mostSeats(stripRows.filter(r => r.bus).map(r => r.bus));
+      for (const item of menu.querySelectorAll('[data-fleet-pick]')) tickItem(item, fleetPicks.has(item.dataset.fleetPick));
+      tickItem(menu.querySelector('[data-fleet-newest]'), !fleetPicks.size);
+      menu.querySelector('[data-fleet-pick="seats"] .rux--menu-item__label').textContent = most ? `${most} seats` : 'Most seats';
+    }],
+    ['scheduler-fleet-more', 'scheduler-fleet-more-menu', menu => tickItem(menu.querySelector('[data-fleet-equipment]'), view.equipment)],
+  ];
+  for (const [triggerId, menuId, dress] of fleetMenus) {
+    const trigger = document.getElementById(triggerId);
+    const menu = document.getElementById(menuId);
+    if (!trigger || !menu) continue;
+    trigger.addEventListener('click', () => {
+      if (window.Rux?.menu?.isOpen?.(menu)) { window.Rux.menu.close(menu); return; }
+      dress(menu);
+      const r = trigger.getBoundingClientRect();
+      popMenuAt(menu, { clientX: r.left, clientY: r.bottom }, trigger);
+      trigger.setAttribute('aria-expanded', 'true');
+    });
+    menu.addEventListener('click', e => {
+      const item = e.target.closest('.rux--menu-item');
+      if (!item) return;
+      if (item.hasAttribute('data-fleet-equipment')) {
+        view.equipment = !view.equipment;
+        applyView();
+        saveView('equipment');
+      } else {
+        const pick = item.dataset.fleetPick;
+        if (!pick) fleetPicks.clear();
+        else if (!fleetPicks.delete(pick)) fleetPicks.add(pick);
+        sortFleet();
+        schEl.scrollTo({ top: 0, behavior: boardStill() ? 'instant' : 'smooth' });
+      }
+    });
+    menu.addEventListener('rux:menu-closed', () => {
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    });
+  }
 
   /* The rail's Sort opens its menu under the corner, joined to it as the ⋮'s
      is, a radio item an order; a pick saves the view and draws the rail

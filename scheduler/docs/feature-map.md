@@ -69,6 +69,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Quote calculator | ⋮ → Quote calculator; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
 | New trip | toolbar; header on a phone | — | `data.js` |
 | More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, Time at the yard, Confirmed trips in gray, Week starts, Motion, Activity | the row switches hide on a phone | `data.js` |
+| Sort the fleet | the button under Fleet, Newest or a count, `2 match`: Newest first, Free these days, Sleeper, Wheelchair lift, `56 seats`; the ⋮ beside it: Show equipment | not on a phone | `data.js`, `fleet-sort.js` |
 | Drivers rail | right of the week; sort, Show the week; a solid person before a full-time driver, outline for the rest, green while their bus is out on their trip; the driver's worst alert under the name, its icon and words in yellow or red, or its icon alone with the week shown; a moon and `Ready at 2:53p` while they rest under eight hours, and a bar that fills as they rest and empties as they drive | not on a phone or a small tablet; the week, room beside the board | `data.js`, `driver-head.js` |
 
 A driver tile's right-click: Pick out trips, Send trips, Add time off…,

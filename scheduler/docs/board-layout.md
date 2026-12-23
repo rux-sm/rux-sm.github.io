@@ -62,8 +62,10 @@ something needs doing:
 32px, above the week and outside what scrolls, so a pull at the board's top
 or foot bounces the rows and the band holds still. Over it in the toolbar,
 Fleet starts 16px in, over the tiles' words, as Drivers does on the rail, and the
-calendar's button stands flush on the line beside the buses, or 8px past it in
-a theme whose buttons stand apart; a phone has no Fleet.
+calendar's button stands flush on the bus column's edge, or 8px past it in
+a theme whose buttons stand apart; a phone has no Fleet. Where the buttons
+stand edge to edge a 1px divider, the line beside the buses in its colour,
+parts Fleet and every button from the next, at both ends of the bar.
 The band's corner stands over the bus column and its days follow the strip sideways, tied to the week's
 scroll by a scroll timeline. It holds the days near the view, three weeks
 either side, drawn again as the view nears where they end. Today's fill is
@@ -153,10 +155,11 @@ sides.
 ## The bus tile, on four lines
 
 The column is 145px: the tile, 8px either side of it, and one still line, 1px
-in the day band's grey, or its rules' where a theme rules the band, from the
-toolbar's top to the board's foot. The first day's bars stand 8px past the
-line. What scrolls out of the days is cut at the line on the left and at the
-panel's edge on the right, so a trip that runs on past the view reaches it.
+in the day band's grey, or its rules' where a theme rules the band. The rows
+draw it, from the top to the foot of each surface they stand on, so none
+crosses the day band, the gaps between surfaces or the cancelled trips'
+heading. The first day's bars stand 8px past the line. What scrolls out of
+the days is cut at the line on the left and at the panel's edge on the right, so a trip that runs on past the view reaches it.
 In the column each bus is a tile as a trip is a bar: a card of the second layer
 the bar's size and place, 128px wide, `--scheduler-tile-w`, as tall as the bar
 and level with it, 8px clear of the next bus's tile, as a bar is of the next bar,

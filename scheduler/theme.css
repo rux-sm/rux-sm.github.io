@@ -656,6 +656,8 @@
 }
 [data-theme="ant-dark"] { --scheduler-head-inset: 8px; --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme^="apple-"] { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
+/* The themes whose toolbar buttons stand apart need no divider between them. */
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) { --scheduler-toolbar-rule-w: 0px; }
 @media (min-width: 42rem) {
   :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-toolbar {
     padding: var(--scheduler-head-inset);
@@ -982,10 +984,10 @@
   --scheduler-band-surface: var(--rux-layer);
   --scheduler-band-rule-w: 1px;
 }
-/* A theme that rules its day band draws the line beside the buses as it does
-   the band's rules, which it crosses. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .scheduler-page:not([data-board="compact"]) .scheduler-frame::after {
-  background: var(--rux-border-subtle-01);
+/* A theme that rules its day band draws the line beside the buses, and the
+   toolbar's dividers, in the colour of the band's rules. */
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.scheduler-frame, .scheduler-week--scroll) {
+  --scheduler-head-line: var(--rux-border-subtle-01);
 }
 /* RUX-DARK'S BOARD IS ONE SHEET UNDER THE HEADER, as GitHub lays out its
    panes: no page around it and no gutter between its regions, which meet on a

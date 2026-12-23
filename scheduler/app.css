@@ -861,11 +861,26 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    percent, with the speed or state at that line's end.
    `scheduler/docs/board-layout.md` has the measures; its type and seats
    are the tip's. */
-/* The head keeps its rule's 1px, unpainted, for the line between the buses
-   and the days, which is the frame's: what scrolls past the days is cut
-   there, so a trip that started on a day out of view reaches the line, and
-   one that starts in the first day stands 8px from it. */
+/* ONE LINE PARTS THE BUSES FROM THE DAYS, each row's head drawing its own
+   length of it, so it stands still with the heads while the days scroll and
+   there is none where there is no bus: the day band, the gaps between
+   surfaces and the cancelled trips' heading. It stands in the 1px of
+   the head's own rule, left unpainted, and runs past the row at both ends by
+   the 4px a surface keeps there, so it meets the surface's edges. What
+   scrolls past the days is cut at it, so a trip that started on a day out of
+   view reaches the line, and one that starts in the first day stands 8px from
+   it. It is the accent layer, the grey the dark themes' bus tiles share;
+   theme.css gives a theme that rules its day band the rule's own colour. */
 .scheduler-week--scroll .scheduler-row-head { border-inline-end-color: transparent; }
+.scheduler-week--scroll .scheduler-row-head::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--scheduler-row-clear) - var(--scheduler-surface-inset));
+  inset-inline-end: -1px;
+  inline-size: 1px;
+  background: var(--scheduler-head-line, var(--rux-layer-accent-01));
+  pointer-events: none;
+}
 /* THE TILE'S FOUR ROWS ARE THE BAR'S FOUR LINES: the number and its signs
    level with the destination, what the bus has on the bar's second line,
    where the bus is on its third, and the fuel and its state with the
@@ -3053,24 +3068,6 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   flex: 1 1 auto;
   min-inline-size: min(19.5rem, var(--scheduler-room, 0px));
 }
-/* ONE LINE PARTS THE BUSES FROM THE DAYS, from the toolbar's top to the
-   board's foot, 8px from a bus's card and 8px from the first day's bars. It
-   is the accent layer, the day band's grey, which the dark themes' bus tiles
-   share, so the band and the line read as one frame round the days; theme.css
-   gives a theme that rules its band the rule's own colour. It is the frame's
-   own and not the rows', so it stands still while they scroll either way,
-   over what passes under the bus column. A phone's week draws its own. */
-.scheduler-page:not([data-board="compact"]) .scheduler-frame { position: relative; }
-.scheduler-page:not([data-board="compact"]) .scheduler-frame::after {
-  content: "";
-  position: absolute;
-  z-index: 4;
-  inset-block: 0;
-  inset-inline-start: calc(var(--scheduler-tile-head) - 1px);
-  inline-size: 1px;
-  background: var(--rux-layer-accent-01);
-  pointer-events: none;
-}
 /* The roster: its head, then the grid filling the height app.js gives it. */
 .scheduler-aside { display: flex; flex-direction: column; }
 /* `display: flex` beats the browser's own `[hidden]` rule, so hidden is
@@ -3335,13 +3332,18 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   min-block-size: var(--rux-layout-size-height-md);
 }
 /* FLEET, the bus column's title, as Drivers is the rail's: it starts 16px in,
-   over the tiles' words, and ends at the line beside the buses, so the calendar's button
-   stands flush on the line as the toolbar's buttons do on each other, or the
+   over the tiles' words, and ends where the bus column does, so the calendar's button
+   stands flush on the column's edge as the toolbar's buttons do on each other, or the
    toolbar's own gap past it in a theme that parts them. What the toolbar's
    inset takes in a rounded theme comes off its start. A phone's week is
-   titled by the month alone. */
+   titled by the month alone. It is the bar's whole height, so its divider,
+   overrides.css's, is as tall as the buttons' and stands over the line beside
+   the buses. */
 .scheduler-toolbar__fleet {
   flex: none;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
   margin-inline-start: calc(var(--rux-spacing-05) - var(--scheduler-head-inset, 0px));
   inline-size: calc(var(--scheduler-tile-head) - var(--rux-spacing-05));
 }
@@ -3596,8 +3598,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   .scheduler-monthdial__short { display: inline-block; }
   .scheduler-monthdial__long { display: none; }
 }
-/* Everything before this sits left, everything after it right. */
-.scheduler-toolbar__spacer { flex: 1; }
+/* Everything before this sits left, everything after it right. It is the
+   bar's whole height for the divider on its end, before the right buttons. */
+.scheduler-toolbar__spacer { flex: 1; align-self: stretch; }
 /* The controls between the week and the menu, as one row: the toolbar's own
    row carried on, so nothing about them changes where they fit. Where they do
    not, on a phone and beside open panels, the row scrolls sideways under a

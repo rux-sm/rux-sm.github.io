@@ -364,10 +364,11 @@ off as §5 is, and answers the site and the log-in preview.
 `maintenance-status`, source in `scheduler/maintenance-status/`, says, for a bar's details on the
 maintenance pages, whether each bus on a leg now has not left, is on the road or is back, with when
 it is expected in once its next stop is at the yard, the return or a drop-off there, and when it
-came in. It takes the link's token, finds it live in `maintenance_schedule_shares` and reads
-`trips`, their legs, stops and assignments, and the `settings` rows `geoapify-key-v1`,
+came in, back being the board's own rule, `road.js`'s `homeOf`. It takes the link's token, finds it live in `maintenance_schedule_shares` and reads
+`trips`, their legs, stops, assignments and drivers' ids, `drivers`' names, and the `settings` rows `geoapify-key-v1`,
 `yard-location-v1`, `route-times-v1` and `late-return-v1` with the service role, as §5 does. Each
-bus's readings and path are samsara-now's, asked as the board asks, and the drive home is
+bus's readings and path are samsara-now's, asked as the board asks, with who is logged in, the
+drivers' duties and the day's inspections, which that rule reads, and the drive home is
 Geoapify's, chosen as `places.js` chooses and slowed by the office's percent. It answers only
 `{ tripId, leg, legId, busId, state, back }` for each bus, the leg by its id and its old word, never a place, speed, fuel or driver, and one
 answer serves every caller for a minute. `road.ts` and `samsara.ts` are built from `trip-shape.js`,

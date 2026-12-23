@@ -320,8 +320,12 @@
   const stopStatus = () => { clearInterval(statusTimer); statusTimer = 0; current = null; };
   detailsEl?.addEventListener('rux:modal-closed', stopStatus);
 
+  // When a bus came in, with its day where that is not today.
+  const officeDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
+  const officeWeekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' });
+  const cameIn = at => (officeDay.format(new Date(at)) === officeToday() ? '' : `${officeWeekday.format(new Date(at))} `) + officeClock(at);
   const statusWords = s => (s.state === 'yard' ? 'Not left yet'
-    : s.state === 'back' ? (s.back ? `Back at the yard, ${officeClock(s.back)}` : 'Back at the yard')
+    : s.state === 'back' ? (s.back ? `Back at the yard, ${cameIn(s.back)}` : 'Back at the yard')
       : s.back ? `On the road, back about ${officeClock(s.back)}` : 'On the road');
 
   /* The bus's status, or none: a leg the function has no word of, outside

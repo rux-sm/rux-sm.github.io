@@ -67,7 +67,5 @@ None.
 
 ## Tasks
 
-- [ ] Have `scheduler/maintenance-status/` read back by the same rule, with its
-  check and its deploy on rux's yes.
-- [ ] Deploy the scheduler connector on rux's yes, so its `find_availability`
-  frees the days after an early return too.
+- [ ] Deploy `maintenance-status` on rux's yes, so the maintenance pages read
+  back by the same rule.

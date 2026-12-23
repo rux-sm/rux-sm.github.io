@@ -153,6 +153,26 @@ H.forget();
 r = await ask(deps('15:10', [busAt(0.1, '15:02', HOME, { mph: 0 })], { trips: async () => [dropAtYard] }));
 expect('and once it reaches that drop-off, it is back', r.body.buses.map(b => [b.state, b.back]), [['back', iso('15:02')]]);
 
+// ── back by the board's own rule ────────────────────────────────────────────
+const backs = async (time, bus, assign = {}, more = {}) => {
+  H.forget();
+  const one = { ...trip, ...more, trip_assignments: [{ ...trip.trip_assignments[0], ...assign }] };
+  const inner = deps(time, bus ? [bus] : [], { trips: async () => [one] });
+  const live = inner.live;
+  inner.live = async (...a) => ({ ...await live(...a), drivers: more.drivers ?? [] });
+  return (await ask(inner)).body.buses.map(b => [b.state, b.back]);
+};
+// Out to the pickup, back in the yard before the museum.
+const VISIT = [P(0, '07:55'), P(3, '08:10'), P(5, '08:30'), P(3, '08:50'), P(0.1, '09:05')];
+expect('a yard visit with stops still to make is not back', await backs('09:15', busAt(0.1, '09:14', VISIT, { mph: 0 })), [['road', null]]);
+expect('an hour in the yard is back, from when it came in', await backs('10:10', busAt(0.1, '10:09', VISIT, { mph: 0 })), [['back', iso('09:05')]]);
+expect('so is one whose driver went off duty since', await backs('09:15', busAt(0.1, '09:14', VISIT, { mph: 0, drivers: [] }),
+  { trip_drivers: [{ driver_id: 'd1' }] }, { drivers: [{ driver_id: 'd1', duty: 'off', rest_since: iso('09:10') }] }), [['back', iso('09:05')]]);
+expect('a return a person marked is back, on a bus Samsara does not know', await backs('13:00', null,
+  { actual_yard_return_at: iso('12:10'), yard_return_by: 'u1' }), [['back', iso('12:10')]]);
+expect('and a bus out again after its return is on the road', (await backs('13:00', busAt(15, '12:59', [...VISIT, P(15, '12:55')]),
+  { actual_yard_depart_at: iso('08:00'), actual_yard_return_at: iso('09:05') })).map(b => b[0]), ['road']);
+
 // ── once a minute ───────────────────────────────────────────────────────────
 H.forget();
 d = deps('13:00', [busAt(15, '12:55', OUT)]);

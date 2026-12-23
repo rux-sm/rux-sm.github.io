@@ -17,7 +17,7 @@ import 'jsr:@supabase/functions-js@2.116.0/edge-runtime.d.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2.116.0'
 import { handle, type Point, type Route } from './handler.ts'
 import board from './road.ts'
-import { liveFor, type Clock, type Fix, type Stat, type Vehicle } from './samsara.ts'
+import { liveFor, type Clock, type Dvir, type Fix, type HosLogs, type Stat, type Vehicle } from './samsara.ts'
 
 const TOKEN = Deno.env.get('SAMSARA_API_TOKEN') ?? ''
 const SAMSARA = 'https://api.samsara.com'
@@ -53,7 +53,7 @@ const TRIP = [
   'id,trip_type,start_date,end_date,departure_time,return_time',
   'trip_stops(id,position,leg,route_id,type,name,address,lat,lng,depart_prev,arrive,spot,depart_prev_date,arrive_date,spot_date)',
   'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name))',
-  'trip_assignments(id,leg,route_id,bus_id,buses(number))',
+  'trip_assignments(id,leg,route_id,bus_id,actual_yard_depart_at,actual_yard_return_at,yard_return_by,buses(number),trip_drivers(driver_id))',
   'ends:trip_legs!inner()',
 ].join(',')
 
@@ -94,25 +94,31 @@ Deno.serve(req => handle(req, {
       lateReturn: byKey.get('late-return-v1') ?? null,
     }
   },
-  live(buses, paths) {
-    return liveFor(buses, [], {
+  async live(buses, paths) {
+    // Drivers that cannot be read leave whether they went off duty unknown, and the rest stands.
+    const { data: drivers } = await admin.from('drivers').select('id,name')
+    return liveFor(buses, drivers ?? [], {
       keyed: !!TOKEN,
       now: () => Date.now(),
       buses: async () => buses,
-      drivers: async () => [],
+      drivers: async () => drivers ?? [],
       async vehicles() {
         const rows = await samsara<Vehicle>('/fleet/vehicles', { limit: '512' })
         return rows.map(v => ({ id: String(v.id), name: String(v.name ?? '') }))
       },
       stats: vehicleIds => samsara<Stat>('/fleet/vehicles/stats', { types: 'engineStates,gps', vehicleIds: vehicleIds.join(',') }),
-      // No driver, inspection or maintenance leaves this function, so none is asked.
-      clocks: async () => [] as Clock[],
+      // Who is logged in, their duty and the day's inspections say whether a bus is home; none of them leaves.
+      clocks: () => samsara<Clock>('/fleet/hos/clocks', { limit: '512' }),
+      dvirs: async (from, to, unsafe = false) => unsafe ? [] : samsara<Dvir>('/dvirs/stream', {
+        startTime: new Date(from).toISOString(), endTime: new Date(to).toISOString(), limit: '200',
+      }),
+      logs: (driverIds, from, to) => samsara<HosLogs>('/fleet/hos/logs', {
+        driverIds: driverIds.join(','), startTime: new Date(from).toISOString(), endTime: new Date(to).toISOString(),
+      }),
+      // The hours' rules and maintenance say nothing of where a bus is, so none is asked.
       rules: async () => [],
-      dvirs: async () => [],
       schedules: async () => [],
       upcoming: async () => [],
-      // With no clocks there is no resting driver, so no duty logs are asked.
-      logs: async () => [],
       async history(vehicleIds, from, to) {
         const rows = await samsara<{ id: string; gps?: Fix[] }>('/fleet/vehicles/stats/history', {
           types: 'gps', vehicleIds: vehicleIds.join(','),

@@ -278,6 +278,7 @@ expect('a doubtful bus that could not be the farthest leaves Actual miles', [a.b
 // ── the pickup ──────────────────────────────────────────────────────────────
 // The yard, and a pickup about six miles north; a quarter mile is 0.0036°.
 const YARD = [26.2000, -98.2300];
+const FARAWAY = [29.4200, -98.4900];
 const PICK = [26.2900, -98.2300];
 const fix = (time, [lat, lng]) => ({ time, latitude: lat, longitude: lng });
 const north = d => [PICK[0] + d, PICK[1]];
@@ -374,6 +375,41 @@ p = parts({ odometer, found: placed, fixes: { v101: DAYOUT } });
 a = await milesFor(placed, p.deps);
 expect('with no yard set it says neither', [a.buses[0].legs[0].yard_depart_at, a.buses[0].legs[0].yard_return_at], [null, null]);
 
+expect('a pickup under two miles from the yard is left for too', yt([at('09:00', YARD), at('11:50', off(0.1)), at('12:00', off(1)), at('12:04', off(1.5)),
+  at('17:00', YARD)], '12:04'), ['2026-10-10T11:50:00.000Z', '2026-10-10T17:00:00.000Z']);
+expect('a pickup in the yard itself is not', yt([at('09:00', YARD), at('12:04', YARD), at('17:00', YARD)], '12:04')[0], null);
+
+// ── a bus back late ─────────────────────────────────────────────────────────
+// Planned back at noon, 17:00Z, so read to 19:00Z; its last drive is the one home.
+const lateDay = home => [...DAYOUT.slice(0, 5), at('18:55', off(60)), { ...fix(home, YARD) }];
+const lateDrives = home => ({ v101: [drive('11:05', '12:04', 11, 6), { ...drive('18:00', '18:01', 11, 60), startMs: Date.parse('2026-10-10T18:30:00Z'), endMs: Date.parse(home) },
+  { ...drive('18:00', '18:01', 12, 40), startMs: Date.parse(home) + 3 * 3600_000, endMs: Date.parse(home) + 4 * 3600_000 }] });
+const lateBus = async (home, more = {}) => {
+  const segments = lateDrives(home);
+  const q = parts({ found: placed, yard: YARD, fixes: { v101: lateDay(home) }, segments, odometer: counted(segments), now: Date.parse('2026-10-20T00:00:00Z'), ...more });
+  const l = (await milesFor(more.found ?? placed, q.deps)).buses[0].legs[0];
+  return { got: [l.yard_return_at, l.miles, l.drivers.map(d => d.miles), l.note, l.check], gps: q.asked.filter(x => x[0] === 'gps').length };
+};
+expect('a bus back four minutes past the reading has its return and its last drive',
+  (await lateBus('2026-10-10T19:04:00.000Z')).got, ['2026-10-10T19:04:00.000Z', 66, [66], null, null]);
+let lb = await lateBus('2026-10-11T07:00:00.000Z');
+expect('so has one back twelve hours past it, read six hours at a time and no further than it needs', [lb.got, lb.gps], [['2026-10-11T07:00:00.000Z', 66, [66], null, null], 4]);
+lb = await lateBus('2026-10-10T23:30:00.000Z', { now: Date.parse('2026-10-10T22:00:00Z') });
+expect('one still out is not back yet, and has no miles', [lb.got[0], lb.got[1], lb.got[3]], [null, null, 'not-finished']);
+lb = await lateBus('2026-10-13T12:00:00.000Z');
+expect('one not back in 36 hours has no return, and its drive is said to be cut', [lb.got[0], lb.got[3], lb.got[4]?.cut], [null, null, true]);
+lb = await lateBus('2026-10-10T23:30:00.000Z', { others: [trip(12, { trip_stops: [stop('pickup', 'outbound', 0, { depart_prev: '16:00' }), stop('return', 'outbound', 1, { arrive: '20:00' })],
+  trip_assignments: [{ bus_id: 'b1', leg: 'outbound' }] })] });
+expect('it is not read into its next trip', lb.got[0], null);
+const away = { ...placed, trip_stops: placed.trip_stops.map(x => (x.type === 'return' ? { ...x, lat: String(FARAWAY[0]), lng: String(FARAWAY[1]) } : x)) };
+lb = await lateBus('2026-10-10T23:30:00.000Z', { found: away });
+expect('a route that ends away from the yard is read as planned', [lb.got[0], lb.gps], [null, 1]);
+lb = await lateBus('2026-10-10T19:04:00.000Z', { fixes: { v101: [...DAYOUT.slice(0, 6), at('17:30', YARD), at('18:58', off(1)), at('19:20', YARD)] } });
+expect('one that came back near its time and went out again for a moment is not read on', lb.gps, 1);
+const bare = trip(13, { trip_assignments: [{ bus_id: 'b1', leg: 'outbound' }] });
+lb = await lateBus('2026-10-11T13:07:00.000Z', { found: bare });
+expect('a trip with no stops and no planned return is read until its bus is back', lb.got[0], '2026-10-11T13:07:00.000Z');
+
 // ── the stops after the pickup ──────────────────────────────────────────────
 // Two stops north of the pickup, due 9:00 and 10:00, 14:00Z and 15:00Z, and one with no map point between them.
 const MID = north(0.43), FAR = north(0.86);
@@ -453,6 +489,16 @@ n.deps.tripsBetween = async () => [{ ...routed,
   trip_assignments: [{ id: 'row-2', bus_id: 'b1', leg: 'outbound', route_id: 'r1' }] }];
 await night(n.deps, '2026-10-10', '2026-10-11', true);
 expect('a bus is saved as reaching only its own route\'s stops', n.saved.map(r => Object.keys(r.stop_arrivals)), [['s-mid', 's-far']]);
+// A leg that ended before the range, whose bus had not come back when the last run looked.
+const again = async saved => {
+  n = nightParts();
+  n.deps.tripsBetween = async () => [{ ...rowed, trip_assignments: [{ ...rowed.trip_assignments[0], ...saved }] }];
+  await night(n.deps, '2026-10-12', '2026-10-13', true);
+  return n.saved;
+};
+expect('a bus with no return from the days before is looked for again', await again({ actual_yard_depart_at: '2026-10-10T10:00:00Z', actual_yard_return_at: null }),
+  [{ id: 'row-1', actual_yard_return_at: '2026-10-10T16:58:00.000Z' }]);
+expect('and one that has its return is not', await again({ actual_yard_return_at: '2026-10-10T16:00:00Z' }), []);
 n = nightParts();
 got = await night(n.deps, '2026-10-01', '2026-10-11', false);
 expect('a run that may not write says what it found and saves nothing', [got.rows.length, n.saved.length], [1, 0]);
@@ -470,7 +516,7 @@ expect('a run without the key is turned away', [r.status, r.ranged], [401, null]
 r = await nightPost({}, { 'x-night-key': 'k' }, '');
 expect('with no key set nothing runs', r.status, 401);
 r = await nightPost({});
-expect('a run with no dates reads the day before and today, and saves', [r.status, r.ranged, r.saved], [200, ['2026-10-10', '2026-10-11'], 1]);
+expect('a run with no dates reads the day before and today, looking again three days back, and saves', [r.status, r.ranged, r.saved], [200, ['2026-10-07', '2026-10-11'], 1]);
 r = await nightPost({ from: '2026-08-01', to: '2026-10-11' });
 expect('a range past a month is refused', [r.status, r.body], [400, { error: 'range' }]);
 

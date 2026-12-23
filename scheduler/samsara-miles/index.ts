@@ -141,7 +141,7 @@ Deno.serve(req => {
       ...depsOn(db),
       async tripsBetween(from, to) {
         const { data, error } = await db.from('trips')
-          .select(`${TRIP},trip_assignments(id,bus_id,leg,route_id,yard_return_by),ends:trip_legs!inner()`)
+          .select(`${TRIP},trip_assignments(id,bus_id,leg,route_id,yard_return_by,actual_yard_depart_at,actual_yard_return_at,stop_arrivals),ends:trip_legs!inner()`)
           .is('cancelled_at', null)
           .lte('start_date', to)
           .or(`end_date.gte.${from},start_date.gte.${from}`, { referencedTable: 'ends' })

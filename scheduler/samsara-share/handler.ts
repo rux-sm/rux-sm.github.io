@@ -5,7 +5,8 @@
 // trip stands and, while a leg is out, where to watch each of its buses.
 //
 // A BUS IS SHOWN ONLY WHILE IT IS OUT ON ITS LEG: from its own route's yard-out
-// to an hour after that route's yard-back, so one that leaves hours after
+// to three hours after that route's yard-back, since a bus is often late, or
+// to the bus's next trip where that is sooner, so one that leaves hours after
 // another is not shown before then. With no bus out the answer is `before`
 // with when the next one leaves, and after the last `ended`, as it is for a
 // cancelled trip. A trip none of whose buses is the company's own
@@ -31,13 +32,13 @@
 // longer than this gets a new link when its first runs out.
 export const MAX_MS = 7 * 24 * 3600_000
 // How long after its yard-back a bus still shows.
-export const AFTER_MS = 3600_000
+export const AFTER_MS = 3 * 3600_000
 // How soon a link no longer wanted stops working: Samsara takes no time past.
 export const END_MS = 60_000
 
 // A leg of the trip with the company's own buses on it, each with its route's
-// planned yard-out and yard-back.
-export type Out = { id: string; start: number; end: number }
+// planned yard-out and yard-back, and when its next trip leaves, if one is near.
+export type Out = { id: string; start: number; end: number; next?: number | null }
 export type Leg = { id: string; buses: Out[] }
 export type Trip = { id: string; cancelled: boolean; legs: Leg[] }
 export type Bus = { id: string; number: string | null; type?: string | null }
@@ -124,10 +125,11 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   }
 
   const now = deps.now()
-  const runs = trip.legs.flatMap(l => l.buses.map(b => ({ leg: l.id, bus: b.id, start: b.start, end: b.end })))
+  const runs = trip.legs.flatMap(l => l.buses.map(b => ({ leg: l.id, bus: b.id, start: b.start,
+    shows: Math.max(b.end, Math.min(b.end + AFTER_MS, b.next ?? Infinity)) })))
     .sort((a, b) => a.start - b.start)
   // The buses out now, each once, on the first of its legs still showing.
-  const live = trip.cancelled ? [] : runs.filter(r => r.start <= now && now < r.end + AFTER_MS)
+  const live = trip.cancelled ? [] : runs.filter(r => r.start <= now && now < r.shows)
     .filter((r, i, all) => all.findIndex(x => x.bus === r.bus) === i)
 
   // A kept link that ran out is forgotten; one still working whose bus is not
@@ -171,8 +173,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   }
 
   const urls = new Map(standing.map(r => [r.bus_id, r.url]))
-  for (const { leg, bus: id, end } of missing) {
-    const expires = iso(Math.min(end + AFTER_MS, now + MAX_MS))
+  for (const { leg, bus: id, shows } of missing) {
+    const expires = iso(Math.min(shows, now + MAX_MS))
     const bus = buses.find(b => b.id === id)
     const vehicle = bus?.number ? vehicles.find(v => nameOf(v.name) === nameOf(bus.number)) : undefined
     if (!bus || !vehicle) continue
@@ -197,7 +199,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
   return reply(200, {
     state: 'live',
-    until: iso(Math.max(...live.map(r => r.end)) + AFTER_MS),
+    until: iso(Math.max(...live.map(r => r.shows))),
     buses: live
       .map(({ bus: id }) => {
         const bus = buses.find(b => b.id === id)

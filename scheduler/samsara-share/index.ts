@@ -19,7 +19,7 @@
 import 'jsr:@supabase/functions-js@2.116.0/edge-runtime.d.ts'
 
 import { createClient } from 'npm:@supabase/supabase-js@2.116.0'
-import { handle, type Kept, type ShareBody, type Shared, type Vehicle } from './handler.ts'
+import { AFTER_MS, handle, type Kept, type ShareBody, type Shared, type Vehicle } from './handler.ts'
 import { legsOf, legWindow, type Trip as MilesTrip } from './miles.ts'
 
 const TOKEN = Deno.env.get('SAMSARA_API_TOKEN') ?? ''
@@ -69,10 +69,31 @@ Deno.serve(req => handle(req, {
       if (!l.id) return []
       const buses = (trip.trip_assignments || []).filter(a => a.bus_id && l.routes.includes(a.route_id ?? '')).flatMap(a => {
         const window = legWindow(trip, l.key, a.route_id)
-        return window ? [{ id: a.bus_id!, start: window.start, end: window.end }] : []
+        return window ? [{ id: a.bus_id!, start: window.start, end: window.end, next: null as number | null }] : []
       })
       return [{ id: l.id, buses }]
     })
+    // When each bus leaves on another trip soon after, so its link does not
+    // follow it there.
+    const outs = legs.flatMap(l => l.buses)
+    if (outs.length && !trip.cancelled_at) {
+      const day = (ms: number) => new Date(ms).toISOString().slice(0, 10)
+      const early = day(Math.min(...outs.map(b => b.start)) - 86_400_000)
+      const { data: others, error: othersError } = await admin.from('trips')
+        .select(`${TRIP.replace('trip_assignments(', 'trip_assignments!inner(')},ends:trip_legs!inner()`)
+        .in('trip_assignments.bus_id', [...new Set(outs.map(b => b.id))])
+        .neq('id', trip.id).is('cancelled_at', null)
+        .lte('start_date', day(Math.max(...outs.map(b => b.end)) + AFTER_MS))
+        .or(`end_date.gte.${early},start_date.gte.${early}`, { referencedTable: 'ends' })
+      if (othersError) throw othersError
+      const starts = ((others ?? []) as unknown as MilesTrip[]).flatMap(o => legsOf(o).flatMap(l => (o.trip_assignments || [])
+        .filter(a => a.bus_id && l.routes.includes(a.route_id ?? ''))
+        .map(a => ({ bus: a.bus_id!, start: legWindow(o, l.key, a.route_id)?.start ?? Infinity }))))
+      for (const b of outs) {
+        const next = Math.min(...starts.filter(s => s.bus === b.id && s.start >= b.end).map(s => s.start))
+        b.next = Number.isFinite(next) ? next : null
+      }
+    }
     return { id: trip.id, cancelled: !!trip.cancelled_at, legs }
   },
   async kept(tripId) {

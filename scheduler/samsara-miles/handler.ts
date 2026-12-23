@@ -13,6 +13,12 @@
 // same bus's previous or next trip begins, and a bus booked on another trip
 // inside the window itself gets no miles for that leg.
 //
+// A BUS NOT IN THE YARD WHEN ITS WINDOW ENDS IS READ ON until it is back and
+// stays ten minutes, for 36 hours past its planned yard-back at most and never
+// into its next leg, and everything it did runs to then. One still out is
+// `not-finished`. Only a route that ends at the yard, or one with no stops, is
+// read on.
+//
 // MILES ARE CHECKED: Samsara's own trips for the bus, added up, against its
 // odometer. Where the two are too far apart, or a drive ran past the window,
 // the leg's `check` says so, and the editor fills none of its miles.
@@ -69,7 +75,9 @@ export type Stop = {
   lat?: number | string | null
   lng?: number | string | null
 }
-export type Assignment = { id?: string; bus_id: string | null; leg: string | null; route_id?: string | null; yard_return_by?: string | null }
+export type Assignment = { id?: string; bus_id: string | null; leg: string | null; route_id?: string | null; yard_return_by?: string | null
+  // What the nightly run saved before, read by that run alone.
+  actual_yard_depart_at?: string | null; actual_yard_return_at?: string | null; stop_arrivals?: Record<string, string> | null }
 export type LegRow = {
   id: string
   leg: string | null
@@ -468,6 +476,26 @@ export function stopArrivals(stops: LegStop[], fixes: Fix[], pickupAt: number | 
 
 // How far a bus goes from the yard before it has set out from it.
 const LEFT_MILES = 2
+// How long past its planned yard-back a bus is read, how much of that is asked
+// for at once, and how long it stands in the yard to be back.
+const READ_ON_MS = 36 * 3600_000
+const READ_ON_STEP_MS = 6 * 3600_000
+const HOME_MS = 10 * 60_000
+
+// When a bus that was out at `after` came back to the yard for ten minutes,
+// from its points up to `until`, or null; at an `until` that ends the reading,
+// a shorter stay counts.
+export function homeAfter(yard: [number, number], fixes: Fix[], after: number, until: number, ends: boolean): number | null {
+  const pts = fixes.map(f => ({ at: Date.parse(f.time), d: crow(yard, [f.latitude, f.longitude]) }))
+    .filter(f => Number.isFinite(f.at) && Number.isFinite(f.d) && f.at > after).sort((a, b) => a.at - b.at)
+  let came: number | null = null
+  for (const f of pts) {
+    if (f.d <= NEAR_MILES) came ??= f.at
+    else if (came != null && f.at - came >= HOME_MS) return came
+    else came = null
+  }
+  return came != null && (ends || until - came >= HOME_MS) ? came : null
+}
 
 // When the bus left the yard and got back, as instants or null, from its
 // points across the leg's window; `reached`, its pickup arrival, ends where
@@ -479,11 +507,15 @@ export function yardTimes(yard: [number, number], fixes: Fix[], reached: number 
     .filter(f => Number.isFinite(f.at) && Number.isFinite(f.d)).sort((a, b) => a.at - b.at)
   let depart: number | null = null
   let lastIn: number | null = null
+  let out = false
   for (const f of pts) {
     if (reached != null && f.at > reached) break
-    if (f.d <= NEAR_MILES) lastIn = f.at
+    out = f.d > NEAR_MILES
+    if (!out) lastIn = f.at
     else if (f.d > LEFT_MILES && lastIn != null) { depart = lastIn; lastIn = null }
   }
+  // A pickup nearer than that is reached without going so far.
+  if (reached != null && out && lastIn != null) depart = lastIn
   let back: number | null = null
   if (finished && pts.length && pts[pts.length - 1].d <= NEAR_MILES) {
     const from = Math.max(depart ?? -Infinity, reached ?? -Infinity)
@@ -569,7 +601,7 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
   const last = Math.max(...legs.map(l => l.w.end))
   const [buses, others, vehicles] = await Promise.all([
     deps.buses(busIds),
-    deps.others(busIds, day(first - DAY_MS), day(last + DAY_MS), trip.id),
+    deps.others(busIds, day(first - DAY_MS), day(last + READ_ON_MS), trip.id),
     deps.vehicles(),
   ])
   // A bus is its Samsara vehicle when the vehicle's name is the bus's number.
@@ -590,7 +622,9 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
   // Each bus on each of its legs: the instants to read at, or why not.
   type Ask = { bus: string; leg: Leg; route: string | null; vehicle: string | null; from: number; to: number; note: LegNote | null
     // Whether each end is the leg's own margin, not where another trip or now stops it.
-    openFrom: boolean; openTo: boolean }
+    openFrom: boolean; openTo: boolean
+    // The planned yard-back, and how far past it the bus may be read.
+    end: number; limit: number }
   const asks: Ask[] = []
   const now = deps.now()
   for (const bus of busIds) {
@@ -602,17 +636,66 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
       const near = busy.get(bus) ?? []
       let from = w.start - MARGIN_MS
       let to = w.end + MARGIN_MS
+      let limit = w.end + READ_ON_MS
       let note: LegNote | null = vehicle ? null : 'not-in-samsara'
       for (const o of near) {
         if (o.start < w.end && o.end > w.start) note = note ?? 'other-trip'
         else if (o.end <= w.start) from = Math.max(from, o.end)
-        else if (o.start >= w.end) to = Math.min(to, o.start)
+        else if (o.start >= w.end) { to = Math.min(to, o.start); limit = Math.min(limit, o.start) }
+      }
+      // Its other legs of this trip stop it the same way.
+      for (const { w: o } of legs.filter(l => l.leg !== leg).flatMap(l => l.rows).filter(r => r.bus === bus)) {
+        if (o.end <= w.start) from = Math.max(from, o.end)
+        else if (o.start >= w.end) { to = Math.min(to, o.start); limit = Math.min(limit, o.start) }
       }
       if (!note && w.end > now) note = 'not-finished'
       asks.push({ bus, leg, route: row.route, vehicle, from, to: Math.min(to, now), note,
-        openFrom: from === w.start - MARGIN_MS, openTo: to === w.end + MARGIN_MS && to <= now })
+        openFrom: from === w.start - MARGIN_MS, openTo: to === w.end + MARGIN_MS && to <= now,
+        end: w.end, limit: Math.min(limit, now) })
     }
   }
+
+  // Each bus's points across its window, and on past it for one not back yet;
+  // a vehicle whose points do not come is read across its window alone.
+  const yard = await deps.yard().catch(() => null)
+  const points = new Map<Ask, Fix[]>()
+  await Promise.all(asks.map(async a => {
+    if (!a.vehicle || (a.note && a.note !== 'not-finished') || a.to <= a.from) return
+    const stops = legStops(trip, a.leg.key, a.route)
+    if (!yard && !stops.some(s => s.point)) return
+    let fixes = await deps.gps(a.vehicle, a.from, a.to).catch(() => [] as Fix[])
+    points.set(a, fixes)
+    const final = stops.at(-1)
+    const toYard = !final || (final.type === 'return' && (!final.point || !yard || crow(yard, final.point) <= PARKED_MILES))
+    if (!yard || a.note || !toYard || !fixes.length) return
+    const latest = fixes.reduce((x, f) => (Date.parse(f.time) > Date.parse(x.time) ? f : x))
+    if (crow(yard, [latest.latitude, latest.longitude]) <= NEAR_MILES) return
+    // Back near its time and gone again is an errand, not a late return.
+    if (homeAfter(yard, fixes, Math.max(a.from, a.end - MARGIN_MS), a.to, false) != null) return
+    const planned = a.to
+    const now = deps.now()
+    let until = planned
+    let home: number | null = null
+    try {
+      while (home == null && until < a.limit) {
+        const next = Math.min(until + READ_ON_STEP_MS, a.limit)
+        fixes = [...fixes, ...await deps.gps(a.vehicle, until, next)]
+        until = next
+        home = homeAfter(yard, fixes, planned, until, until === a.limit && a.limit < now)
+      }
+    } catch {
+      return
+    }
+    a.openTo = home == null && a.limit === a.end + READ_ON_MS
+    if (home == null) {
+      a.to = a.limit
+      if (a.limit >= now) a.note = 'not-finished'
+      points.set(a, fixes)
+    } else {
+      a.to = Math.min(home + HOME_MS, a.limit)
+      points.set(a, fixes.filter(f => Date.parse(f.time) <= home!))
+    }
+  }))
 
   // One Samsara call per instant, for every vehicle read at it.
   const wanted = new Map<number, Set<string>>()
@@ -624,18 +707,14 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
   await Promise.all([...wanted].map(async ([at, ids]) => { read.set(at, await deps.readings([...ids], iso(at))) }))
 
   // Each bus's arrival at each leg's pickup, and when it left the yard and
-  // got back, from its GPS points across the leg's window; a vehicle whose
-  // points do not come has none of them.
-  const yard = await deps.yard().catch(() => null)
+  // got back, from its points; a vehicle whose points do not come has none of
+  // them.
   const arrived = new Map<string, number | null>()
   const yardAt = new Map<string, { depart: number | null; back: number | null }>()
   const stopsAt = new Map<string, Record<string, number>>()
-  await Promise.all(asks.map(async a => {
-    if (!a.vehicle || (a.note && a.note !== 'not-finished') || a.to <= a.from) return
+  for (const [a, fixes] of points) {
     const pickup = pickupOf(trip, a.leg.key, a.route)
     const stops = legStops(trip, a.leg.key, a.route)
-    if (!pickup && !yard && !stops.some(s => s.point)) return
-    const fixes = await deps.gps(a.vehicle, a.from, a.to).catch(() => [] as Fix[])
     let reached: number | null = null
     if (pickup) {
       const cut = pickup.due != null ? pickup.due + AFTER_DUE_MS : Infinity
@@ -644,7 +723,7 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
     }
     if (yard) yardAt.set(`${a.bus}|${a.leg.key}`, yardTimes(yard, fixes, reached, a.note !== 'not-finished'))
     stopsAt.set(`${a.bus}|${a.leg.key}`, stopArrivals(stops, fixes, reached))
-  }))
+  }
   const pickupAt = (bus: string, leg: string) => {
     const at = arrived.get(`${bus}|${leg}`)
     return at == null ? null : iso(at)
@@ -832,6 +911,9 @@ export type NightDeps = Deps & {
 }
 export type YardRow = { id: string; actual_yard_depart_at?: string; actual_yard_return_at?: string; stop_arrivals?: Record<string, string> }
 
+// How many days before its range a run looks again for a bus with no return.
+const AGAIN_DAYS = 3
+
 // The longest range one run reads, so a run stays inside the function's time.
 const NIGHT_DAYS = 31
 
@@ -840,7 +922,10 @@ const NIGHT_DAYS = 31
    Samsara answers it; each bus row's actual yard depart and return that were
    found are saved, and a time not found, or a return a person marked, leaves
    the one saved; the stops it
-   reached replace the stops saved, since each run reads the whole leg. Then
+   reached replace the stops saved, since each run reads the whole leg. A bus
+   whose leg ended in the three days before with no return saved is read again,
+   since it may have come back after the last run, and only what is blank on it
+   is saved. Then
    every driver's days on duty across the range replace the range's saved
    days, the log read from a day early to a day late so a shift across either
    end of the range is whole; a log that does not come, as with a key without the hours
@@ -852,7 +937,16 @@ export async function night(deps: NightDeps, from: string, to: string, write: bo
   const once = <T>(f: () => Promise<T>) => { let p: Promise<T> | null = null; return () => (p ??= f()) }
   const shared: NightDeps = { ...deps, vehicles: once(deps.vehicles), drivers: once(deps.drivers),
     samsaraDrivers: once(deps.samsaraDrivers), yard: once(deps.yard) }
-  const trips = await deps.tripsBetween(from, to)
+  const early = new Date(Date.parse(`${from}T00:00:00Z`) - AGAIN_DAYS * DAY_MS).toISOString().slice(0, 10)
+  const trips: Trip[] = []
+  const again = new Set<string>()
+  for (const trip of await deps.tripsBetween(early, to)) {
+    if (legsOf(trip).some(l => l.start && l.start <= to && (l.end ?? l.start) >= from)) { trips.push(trip); continue }
+    const blank = (trip.trip_assignments || []).filter(a => a.id && a.bus_id && !a.actual_yard_return_at)
+    if (!blank.length) continue
+    for (const a of blank) again.add(a.id!)
+    trips.push({ ...trip, trip_assignments: blank })
+  }
   const rows: YardRow[] = []
   for (const trip of trips) {
     const answer = await milesFor(trip, shared)
@@ -860,10 +954,13 @@ export async function night(deps: NightDeps, from: string, to: string, write: bo
       for (const leg of bus.legs) {
         const a = (trip.trip_assignments || []).find(x => x.bus_id === bus.bus_id && legKeyOf(trip, x) === (leg.leg_id ?? leg.leg) && x.id)
         const back = a?.yard_return_by ? null : leg.yard_return_at
-        if (!a?.id || (!leg.yard_depart_at && !back && !leg.stop_arrivals)) continue
-        rows.push({ id: a.id, ...(leg.yard_depart_at ? { actual_yard_depart_at: leg.yard_depart_at } : {}),
+        const blankOnly = !!a?.id && again.has(a.id)
+        const depart = blankOnly && a?.actual_yard_depart_at ? null : leg.yard_depart_at
+        const reached = blankOnly && a?.stop_arrivals ? null : leg.stop_arrivals
+        if (!a?.id || (!depart && !back && !reached)) continue
+        rows.push({ id: a.id, ...(depart ? { actual_yard_depart_at: depart } : {}),
           ...(back ? { actual_yard_return_at: back } : {}),
-          ...(leg.stop_arrivals ? { stop_arrivals: leg.stop_arrivals } : {}) })
+          ...(reached ? { stop_arrivals: reached } : {}) })
       }
     }
   }

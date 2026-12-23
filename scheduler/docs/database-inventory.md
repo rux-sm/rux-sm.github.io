@@ -323,7 +323,10 @@ it has none, who drove it and how far on each leg and in all, matched as §8
 matches drivers, and the farthest bus's total, each leg named by its old word
 and, in `leg_id`, its id. A bus is the Samsara vehicle named with its number. A
 bus on a leg is read from its own route's yard-out to its yard-back, widened by
-two hours each side but never into the same bus's trip before or after. Its
+two hours each side but never into the same bus's trip before or after. A bus
+not in the yard by then is read on until it is back ten minutes, for 36 hours
+past its planned yard-back at most, and one still out is not back yet; only a
+route that ends at the yard, or a trip with no stops, is read on. Its
 Samsara trips are added up against its odometer: more than 10 miles and 5
 percent apart, or a drive cut at the window's end, is answered in the leg's
 `check`, and the Billing tab says Check miles and fills none of that bus's. Without Read Vehicle
@@ -333,7 +336,9 @@ writes nothing; Save writes `trips.actual_miles` and each seat's
 schedule, through `pg_net`, asks it for the day before and that day with the
 vault's `samsara_night_key` in `x-night-key`, which matches the function's
 `SAMSARA_NIGHT_KEY`, and it saves each bus row's yard times and stop arrivals
-on the service role. The same run reads every active driver's Samsara duty
+on the service role. It also looks again at the bus rows with no return whose
+legs ended in the three days before, and saves only what is blank on them. The
+same run reads every active driver's Samsara duty
 log across those days, from a day early, adds each driver's on-duty segments
 by McAllen calendar day, and replaces those days' `driver_duty_days`, the
 driver matched as §8 matches; a log that does not come leaves the saved days.
@@ -403,7 +408,7 @@ log-in preview. `scheduler/tools/check-driver-form.mjs` runs it against an inven
 the map starts, as the next one leaves, and after the last, or on a cancelled trip,
 that it has ended; a bus's yard-out and yard-back are its own route's and are read as `samsara-miles` reads them, in
 `miles.ts`, that function's handler as `scheduler/tools/build-samsara-share.mjs` copies it. While a
-bus is out, to an hour after its yard-back, it answers it and every other of the company's then out with
+bus is out, to three hours after its yard-back or to its next trip, whichever is sooner, it answers it and every other of the company's then out with
 Samsara's live sharing link of the vehicle, named for it by type and number, as Coach 218, and ending when the bus's
 showing does, a week on at most. A link is made on the first visit and kept in
 `trip_tracking_shares`, so a later visit gets the same one; a kept link whose bus is no longer out on

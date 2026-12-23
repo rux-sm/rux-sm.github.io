@@ -37,28 +37,16 @@ the nightly run. A bus still out says so and gets no part of its miles.
   for the bus to go two miles off before the pickup, which it never does for
   one closer than that, so reaching the pickup counts as having left.
 
+- **The tracking link stays open three hours past the planned yard-back,** or
+  until the bus's next trip leaves, so it never follows a bus to another
+  customer.
+
 ## Questions
 
-- The customer's tracking link closes an hour after the planned yard-back,
-  so a group on a late bus loses the map. Should it stay open longer? Three
-  hours is recommended: it covers most late buses, and a bus with its group
-  gone is not shown all night.
+None.
 
 ## Tasks
 
-- [ ] `scheduler/samsara-miles/handler.ts`: read on until the bus is back,
-  with the odometer asked after its points so both end at one time. Cases in
-  `scheduler/tools/check-samsara-miles.mjs`: back four minutes past the two
-  hours, back five hours late, no planned return, still out, a next leg that
-  starts first, and a route that ends away from the yard.
-- [ ] `yardTimes` in the same file, with a case for a pickup under two miles
-  from the yard.
-- [ ] The nightly run's second look, in the handler and its `index.ts`, with
-  a case for a bus back after the run and one for a time already saved.
-- [ ] `scheduler/samsara-share/`: rebuild `miles.ts`, and the longer showing
-  if the answer above is yes.
-- [ ] `scheduler/docs/database-inventory.md` §7: how far a bus is read, and
-  the second look.
 - [ ] Put `samsara-miles` and `samsara-share` live, on rux's yes.
 - [ ] Run it over November 20 to December 22 without saving, match five
   returns to Samsara's own trip lists, and list the blank returns it found

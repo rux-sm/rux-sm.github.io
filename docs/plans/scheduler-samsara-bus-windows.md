@@ -27,10 +27,6 @@ None.
 
 ## Tasks
 
-- [ ] Put `samsara-miles` and `samsara-share` live, on rux's yes.
-- [ ] Ask the live function about trip 100803 without saving, and match its
-  answer to Samsara's own trip lists: 476, 484 and 483 out, 478, 489 and 485
-  back.
 - [ ] Correct 100803's saved yard times and stop arrivals, which hold other
   buses' stops on 470 and 897 and miss yard times on 470, 897 and 898, on
   rux's yes to the list. This comes before trip 101179 on January 21, the

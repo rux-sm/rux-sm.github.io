@@ -206,28 +206,46 @@ for (const p of sheets) {
 console.log(`  ${fragments ? 'FAIL' : ' ok '}  sheets  ${sheets.length} files${fragments ? '' : ', every selector names its classes'}`);
 if (fragments) failed.push('selectors');
 
-// THE RUX 100 RULE. Every colour Rux 100 paints is one of Geist's dark tokens:
-// Design's Rux 100 block declares them as `--geist-*`, and every other
-// declaration in a rule that names the theme reads a token, never a literal
-// colour or a mix, which would be a colour Geist does not have.
+// THE RUX 100 RULE. The theme says each colour once, in its own block in
+// Design's rux-theme.css, in two sets: `--r100-*`, its own greys, and
+// `--geist-*`, the Geist colours it takes. Every other declaration in a rule
+// that names the theme reads a token, never a literal colour or a mix, and
+// every one of those two names it reads is declared. An `--r100-*` is a pure
+// grey, so colour on a Rux 100 page is only ever a status.
 console.log('\n── rux 100');
 const LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix)\(/i;
-let literals = 0, rux100 = 0;
-for (const p of text.filter(f => f.endsWith('.css'))) {
+const GREY = /^(?:hsl\(0 0% [\d.]+%\)|#([0-9a-f]{2})\1\1)$/i;
+const PALETTE = /^--(?:r100|geist)-/;
+const SHEET = 'design/css/rux-theme.css';
+const ruxRules = text.filter(f => f.endsWith('.css')).flatMap(p => {
   const s = readFileSync(join(ROOT, p), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const [, sel, body] of s.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (!sel.includes('[data-theme="rux-100"]')) continue;
-    rux100++;
-    for (const d of body.split(';')) {
-      const [prop, ...v] = d.split(':');
-      if (!v.length || prop.trim().startsWith('--geist-') || !LITERAL.test(v.join(':'))) continue;
-      literals++;
-      console.log(`  FAIL  ${p}: ${sel.trim().replace(/\s+/g, ' ').slice(0, 70)} sets ${prop.trim()} to a colour that is not a Geist token; read a --geist-* or a --rux-* token`);
+  return [...s.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, sel]) => sel.includes('[data-theme="rux-100"]'))
+    .map(([, sel, body]) => ({
+      p, sel: sel.trim().replace(/\s+/g, ' '),
+      decls: body.split(';').map(d => d.split(':')).filter(d => d.length > 1).map(([prop, ...v]) => [prop.trim(), v.join(':').trim()]),
+    }));
+});
+const isPalette = (r, prop) => r.p === SHEET && r.sel === '[data-theme="rux-100"]' && PALETTE.test(prop);
+const declared = new Set(ruxRules.flatMap(r => r.decls.filter(([prop]) => isPalette(r, prop)).map(([prop]) => prop)));
+let wrong = 0;
+const say = (r, why) => { wrong++; console.log(`  FAIL  ${r.p}: ${r.sel.slice(0, 70)} ${why}`); };
+for (const r of ruxRules) {
+  for (const [prop, value] of r.decls) {
+    if (isPalette(r, prop)) {
+      if (prop.startsWith('--r100-') && !GREY.test(value)) say(r, `sets ${prop} to ${value}, which is not a pure grey`);
+      continue;
+    }
+    if (PALETTE.test(prop)) say(r, `declares ${prop}; the theme's colours are declared in its block in ${SHEET}`);
+    if (LITERAL.test(value)) say(r, `sets ${prop} to a literal colour; read a --r100-*, a --geist-* or a --rux-* token`);
+    for (const [, name] of value.matchAll(/var\(\s*(--(?:r100|geist)-[a-z0-9-]+)/g)) {
+      if (!declared.has(name)) say(r, `reads ${name}, which the theme does not declare`);
     }
   }
 }
-console.log(`  ${literals ? 'FAIL' : ' ok '}  rules   ${rux100} rules name Rux 100${literals ? '' : ', every colour in them a Geist token'}`);
-if (literals) failed.push('rux 100');
+if (!declared.size) { wrong++; console.log(`  FAIL  ${SHEET}: no Rux 100 colours found where the theme declares them`); }
+console.log(`  ${wrong ? 'FAIL' : ' ok '}  rules   ${ruxRules.length} rules name Rux 100${wrong ? '' : `, every colour in them one of the theme's ${declared.size}`}`);
+if (wrong) failed.push('rux 100');
 
 if (FULL) step('design verify', 'npm', ['run', 'verify', '--silent'], { cwd: DS });
 if (FULL) step('paper', process.execPath, ['notes/tools/check-paper.mjs']);

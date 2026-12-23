@@ -205,12 +205,11 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
   box-shadow: 0 2px 6px var(--rux-shadow);
 }
 .rux--dropdown--inline.rux--dropdown--open[data-attached] > .rux--list-box__menu { clip-path: inset(0 -6px -6px -6px); }
-/* Rux 100's menus are Geist's menu material, Background 1 in its line, so a
-   joined button takes that sheet, its outline running up its sides and over
-   its top, and the menu's strip covering the menu's outline under it, so one
+/* Rux 100's menus are its raised surface in its line, so a joined
+   button takes that sheet, its outline running up its sides and over its top, and the menu's strip covering the menu's outline under it, so one
    line goes round the two. */
 [data-theme="rux-100"] .rux--btn[data-attached] {
-  --rux-layer: var(--geist-background-100);
+  --rux-layer: var(--r100-raised);
   box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow);
 }
 
@@ -533,7 +532,7 @@ a.rux--header__name,
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-10-magenta { background-color: #ffafd2; }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-11-purple { background-color: #d4bbff; }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-12-teal { background-color: #3ddbd9; }
-/* Rux 100's avatars are Geist's: each hue's 900 for the first six and its
+/* Rux 100's avatars are Geist's hues: the 900 for the first six and the
    1000 for the second, as Carbon's second six are its lighter, under the
    dark text-inverse. */
 [data-theme="rux-100"] .rux--user-avatar--order-1-cyan { background-color: var(--geist-blue-900); }
@@ -543,7 +542,7 @@ a.rux--header__name,
 [data-theme="rux-100"] .rux--user-avatar--order-5-purple { background-color: var(--geist-purple-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-6-teal { background-color: var(--geist-teal-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-7-cyan { background-color: var(--geist-blue-1000); }
-[data-theme="rux-100"] .rux--user-avatar--order-8-gray { background-color: var(--geist-gray-1000); }
+[data-theme="rux-100"] .rux--user-avatar--order-8-gray { background-color: var(--r100-words); }
 [data-theme="rux-100"] .rux--user-avatar--order-9-green { background-color: var(--geist-green-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-10-magenta { background-color: var(--geist-pink-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-11-purple { background-color: var(--geist-purple-1000); }
@@ -801,7 +800,7 @@ a.rux--header__name,
    Disabled is excluded from both, as it is for the ghost above: Carbon's
    disabled rule names one class and would lose to these, leaving a button that
    cannot be pressed looking like one that can. Rux 100 draws its secondary
-   as Geist does too, Background 1 inside the gray 400 ring. */
+   the same way, its raised surface inside its line. */
 :is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-subtle-02);
 }
@@ -1117,7 +1116,7 @@ a.rux--header__name,
    its menu and its panels on the window's edges on every page, narrow or
    wide, as Carbon's own header has them, so one bar reads the same in every
    app, and only the content stands in the frame. Geist's shell, in geist-dark,
-   rux-dark and rux-100, which draw the header on the page's own black, makes
+   rux-dark and rux-100, which draw the header on the page's own surface, makes
    the header the frame's width, so its line ends at the frame's edges, with
    the nav inside the frame, as Geist's documentation is; geist-dark's
    header keeps its 16px inset inside, and the others have none. A fixed
@@ -3882,25 +3881,24 @@ a.rux--header__name,
   .rux--side-nav__overlay { display: none; }
 }
 
-/* RUX 100'S FLOATING MENUS ARE GEIST'S MENU MATERIAL, its paint on Carbon's
+/* RUX 100'S FLOATING MENUS ARE ITS RAISED SURFACE, its paint on Carbon's
    shape, set here for Rux 100 alone so its tokens and every other theme stay
    as they are: an overflow menu, a context menu, a dropdown's list and a date
-   picker's calendar are Geist's Background 1, #0a0a0a, wherever they open,
-   with their groups parted in its default border, #2e2e2e. A row under the
-   pointer takes Geist's Color 1, #1a1a1a, a pressed or selected one its
-   Color 2, #1f1f1f, and a selected one under the pointer its Color 3,
-   #292929. An open overflow trigger joins its menu in it. */
+   picker's calendar are the one raised grey wherever they open, with their
+   groups parted in the theme's line. A row under the pointer takes fill 1, a
+   pressed or selected one fill 2, and a selected one under the pointer fill
+   3. An open overflow trigger joins its menu in it. */
 [data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar, .rux--overflow-menu.rux--overflow-menu--open) {
-  --rux-layer: var(--geist-background-100);
-  --rux-layer-hover: var(--geist-gray-100);
-  --rux-layer-active: var(--geist-gray-200);
-  --rux-layer-selected: var(--geist-gray-200);
-  --rux-layer-selected-hover: var(--geist-gray-300);
-  --rux-layer-accent: var(--geist-gray-200);
-  --rux-border-subtle: var(--geist-gray-400);
+  --rux-layer: var(--r100-raised);
+  --rux-layer-hover: var(--r100-fill-1);
+  --rux-layer-active: var(--r100-fill-2);
+  --rux-layer-selected: var(--r100-fill-2);
+  --rux-layer-selected-hover: var(--r100-fill-3);
+  --rux-layer-accent: var(--r100-fill-2);
+  --rux-border-subtle: var(--r100-line);
 }
-/* Each wears a 1px outline in that border, the edge Geist gives every
-   floating surface, so a menu still stands off the near-black it opens
+/* Each wears a 1px outline in that line, as Geist edges every floating
+   surface, so a menu still stands off what it opens
    over, a panel, a tile or a trip. Carbon's square corners, sizes and shadow
    stay. */
 [data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
@@ -3919,10 +3917,9 @@ a.rux--header__name,
 
 /* RUX 100'S FIELDS ARE RINGED AS GEIST'S ARE. Carbon underlines every field
    with the strong border; here the line goes all the way round, a 1px ring
-   in Geist's default border, #2e2e2e, the line its menus, panels and tiles
-   are drawn in, stepping to Geist's gray 500, #454545, its input's hover,
-   under the pointer. Carbon's focus and error are 2px outlines round the
-   same box, so every state is the ring changing colour. The ring is an inset shadow and the underline keeps its width in
+   in the theme's line, which its menus, panels and tiles are drawn in,
+   stepping to its hover line under the pointer. Carbon's focus and
+   error are 2px outlines round the same box, so every state is the ring changing colour. The ring is an inset shadow and the underline keeps its width in
    transparent, so nothing moves. */
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--number input[type="number"], .rux--number__control-btn, .rux--list-box, .rux--time-picker__input-field) {
   border-block-end-color: transparent;
@@ -3934,10 +3931,10 @@ a.rux--header__name,
    left to the list box it stands in, and a fluid text area's to the wrapper
    that holds its label. */
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *, .rux--text-area--fluid *) {
-  box-shadow: inset 0 0 0 1px var(--geist-gray-400);
+  box-shadow: inset 0 0 0 1px var(--r100-line);
 }
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *, .rux--text-area--fluid *):hover {
-  box-shadow: inset 0 0 0 1px var(--geist-gray-500);
+  box-shadow: inset 0 0 0 1px var(--r100-line-hover);
 }
 /* A field built of parts, a dropdown or combo box, a number with its
    steppers and a fluid text area with its label, wears one ring over the
@@ -3949,11 +3946,11 @@ a.rux--header__name,
   content: "";
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 0 1px var(--geist-gray-400);
+  box-shadow: inset 0 0 0 1px var(--r100-line);
   pointer-events: none;
 }
 [data-theme="rux-100"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):hover::after {
-  box-shadow: inset 0 0 0 1px var(--geist-gray-500);
+  box-shadow: inset 0 0 0 1px var(--r100-line-hover);
 }
 [data-theme="rux-100"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):is(:focus-within, [data-invalid], :has([data-invalid]))::after {
   box-shadow: none;
@@ -3968,10 +3965,10 @@ a.rux--header__name,
    at every seam, where two rings would make two. The ring's line is the
    divider, so Carbon's own divider goes. */
 [data-theme="rux-100"] .rux--time-picker--fluid__wrapper > * :is(.rux--text-input, .rux--select-input) {
-  box-shadow: inset 0 1px var(--geist-gray-400), inset -1px 0 var(--geist-gray-400), inset 0 -1px var(--geist-gray-400);
+  box-shadow: inset 0 1px var(--r100-line), inset -1px 0 var(--r100-line), inset 0 -1px var(--r100-line);
 }
 [data-theme="rux-100"] .rux--time-picker--fluid__wrapper > :first-child :is(.rux--text-input, .rux--select-input) {
-  box-shadow: inset 0 0 0 1px var(--geist-gray-400);
+  box-shadow: inset 0 0 0 1px var(--r100-line);
 }
 [data-theme="rux-100"] .rux--time-picker--fluid .rux--time-picker--fluid__wrapper > * .rux--select-input__wrapper::before { display: none; }
 /* A disabled field is its fill alone, as Carbon's loses its line. */
@@ -3984,7 +3981,7 @@ a.rux--header__name,
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--date-picker__input):not(.rux--list-box *):is([readonly], [readonly]:hover),
 [data-theme="rux-100"] .rux--select--readonly .rux--select-input:is(*, :hover),
 [data-theme="rux-100"] :is(.rux--dropdown--readonly, .rux--combo-box--readonly, .rux--multi-select--readonly, .rux--number--readonly .rux--number__input-wrapper):is(*, :hover)::after {
-  box-shadow: inset 0 0 0 1px var(--geist-gray-400);
+  box-shadow: inset 0 0 0 1px var(--r100-line);
 }
 
 /* A Rux 100 toast's shadow is the theme's shadow token, Geist's backdrop

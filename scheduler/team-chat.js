@@ -219,7 +219,7 @@
   const chips = el('div', 'scheduler-team__chips');
   chips.hidden = true;
   /* Design's list box menu, a layer up, so each theme dresses it as its
-     dropdowns' lists: Carbon's shadow and no line, Rux 100's Geist outline,
+     dropdowns' lists: Carbon's shadow and no line, Rux 100's outline,
      the floating themes' corners. */
   const picker = el('ul', 'rux--list-box__menu rux--layer-two scheduler-team__pick');
   picker.id = 'scheduler-team-pick';

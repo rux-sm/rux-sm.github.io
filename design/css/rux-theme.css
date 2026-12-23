@@ -82,7 +82,7 @@
   popover under light words. g90 and g100 differ in one of the twenty-one, the
   fill under the pointer, which is each one's own layer-hover-01, so each
   theme here takes its own. rux-dark sets the family in its own blue, Rux 100
-  in Geist's steps, and apple-light keeps white's.
+  in Geist's steps on its own greys, and apple-light keeps white's.
 
   THE CORNERS. A theme that rounds says its corners here, once, as six
   values that the rules in css/rux-overrides.css and an app's own parts
@@ -2687,36 +2687,41 @@
 }
 
 /* ==========================================================================
-   RUX 100, rux's own theme: CARBON'S GEOMETRY IN GEIST'S COLOURS. Its type,
-   sizes, spacing and square corners are Carbon's Gray 100; EVERY COLOUR IS
-   ONE OF GEIST'S DARK TOKENS, from vercel.com/geist/colors. The block below
-   declares Geist's palette as `--geist-*` under Geist's own names, and every
-   `--rux-*` colour reads one of them, so a value that is not Geist's has
-   nowhere to come from. A rule elsewhere that paints Rux 100 reads a token or
-   a `--geist-*`, never a literal.
+   RUX 100, rux's own theme: CARBON'S GEOMETRY ON ONE FLAT DARK GREY, with
+   white words. Its type, sizes, spacing and square corners are Carbon's Gray
+   100. Its surfaces, lines and main words are its own neutral greys, and
+   every colour, the quiet greys and the light surfaces are Geist's.
 
-   EACH ROLE TAKES THE STEP GEIST'S SCALE GUIDE GIVES IT. The page is
-   Background 2, black, and a surface on it Background 1. A component's fill,
-   hover and press are gray 100, 200 and 300, each layer one step up; every
-   line is gray 400, the default border, gray 500 under the pointer and gray
-   600 where a field's edge must hold 3 to 1. Words and icons are gray 1000
-   and gray 900. A wash over any surface is the gray-alpha step, since it
-   must show what is under it.
+   THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in two sets. `--r100-*` are the
+   theme's own greys, named for what they do, and they are greys only.
+   `--geist-*` are Geist's dark tokens under Geist's own names and at Geist's
+   own values, from vercel.com/geist/colors. Every `--rux-*` colour reads one
+   of the two, and a rule elsewhere that paints Rux 100 reads a token, never
+   a literal; tools/check.mjs holds this.
+
+   THE PAGE IS 18 18 18 AND A PANEL IS THE SAME SHEET, parted by a line and
+   not a fill. What stands on the sheet steps up from it: `raised` for a
+   tile, a field, a menu and a dialog, then fills 1, 2 and 3 for a
+   component's fill, hover and press, each layer one step up. Every line is
+   `line`, and `line-hover` under the pointer. The steps keep the contrast
+   with the page that Geist's have with black. Main words and icons are
+   `words`, white, and quiet ones Geist's gray 900. A strong border is
+   Geist's gray 600. A wash over any surface is Geist's gray-alpha step,
+   since it must show what is under it.
 
    ITS ACCENT IS WHITE, so colour on a Rux 100 page is only ever a status.
-   The primary button, the interactive line and the links are gray 1000,
+   The primary button, the interactive line and the links are `words`,
    links underlined in css/rux-overrides.css since no hue marks them. The
-   primary hovers to gray 900, the nearest step to the #cccccc Geist's own
-   button hovers to, which is no token. Focus is blue 700, which holds 3 to 1
-   on the white button and on the black page alike. The danger button is red
-   800 and darkens to red 500 and 400 under the pointer and the press, where
-   Geist's lighter red 700 holds its white words at only 4.0 to 1.
+   primary hovers to gray 900. Focus is blue 700, which holds 3 to 1 on the
+   white button, on the page and on a tile. The danger button is red 800 and darkens to red 500 and 400 under the pointer
+   and the press, where Geist's lighter red 700 holds its white words at only
+   4.0 to 1.
 
    A LIGHT SURFACE ON THE PAGE IS GEIST'S LIGHT PALETTE, as Geist's own
    invert theme draws one: a tooltip, a toggletip and a high-contrast note
    are its Background 1, white, gray 100 under the pointer, gray 400 for a
    line and gray 1000 and 900 for words, each declared as
-   `--geist-invert-*`. The dark gray 1000 stays the white accent's fill.
+   `--geist-invert-*`.
 
    EVERY STATUS IS A GEIST PAIR: the hue's 900 for words and marks, its 100
    for a notification's fill, and a tag Geist's subtle badge, its 200 fill,
@@ -2725,18 +2730,18 @@
    the nearest Geist token to Carbon's.
    ========================================================================== */
 [data-theme="rux-100"] {
-  --geist-background-100: hsl(0 0% 4%);
-  --geist-background-200: hsl(0 0% 0%);
-  --geist-gray-100: hsl(0 0% 10%);
-  --geist-gray-200: hsl(0 0% 12%);
-  --geist-gray-300: hsl(0 0% 16%);
-  --geist-gray-400: hsl(0 0% 18%);
-  --geist-gray-500: hsl(0 0% 27%);
+  --r100-page: #121212;
+  --r100-raised: hsl(0 0% 10%);
+  --r100-fill-1: hsl(0 0% 14%);
+  --r100-fill-2: hsl(0 0% 16%);
+  --r100-fill-3: hsl(0 0% 19%);
+  --r100-line: hsl(0 0% 21%);
+  --r100-line-hover: hsl(0 0% 30%);
+  --r100-words: #ffffff;
   --geist-gray-600: hsl(0 0% 53%);
   --geist-gray-700: hsl(0 0% 56%);
   --geist-gray-800: hsl(0 0% 49%);
   --geist-gray-900: hsl(0 0% 63%);
-  --geist-gray-1000: hsl(0 0% 93%);
   --geist-gray-alpha-100: #ffffff0f;
   --geist-gray-alpha-200: #ffffff17;
   --geist-gray-alpha-300: #ffffff21;
@@ -2833,131 +2838,131 @@
   --geist-invert-amber-900: oklch(52.79% .1496 54.65);
   --geist-invert-green-900: oklch(51.75% .1453 147.65);
   --rux-ai-aura-end: transparent;
-  --rux-ai-aura-hover-background: var(--geist-gray-400);
+  --rux-ai-aura-hover-background: var(--r100-line);
   --rux-ai-aura-hover-end: transparent;
   --rux-ai-aura-hover-start: var(--geist-blue-400);
-  --rux-ai-aura-start: var(--geist-background-100);
+  --rux-ai-aura-start: var(--r100-raised);
   --rux-ai-aura-start-sm: var(--geist-blue-100);
   --rux-ai-border-end: var(--geist-blue-600);
-  --rux-ai-border-start: var(--geist-gray-500);
+  --rux-ai-border-start: var(--r100-line-hover);
   --rux-ai-border-strong: var(--geist-blue-900);
-  --rux-ai-drop-shadow: var(--geist-background-200);
+  --rux-ai-drop-shadow: var(--geist-black);
   --rux-ai-inner-shadow: var(--geist-blue-100);
-  --rux-ai-overlay: var(--geist-background-200);
-  --rux-ai-popover-background: var(--geist-gray-100);
+  --rux-ai-overlay: var(--geist-black);
+  --rux-ai-popover-background: var(--r100-fill-1);
   --rux-ai-popover-caret-bottom: var(--geist-blue-600);
-  --rux-ai-popover-caret-bottom-background: var(--geist-gray-400);
-  --rux-ai-popover-caret-bottom-background-actions: var(--geist-gray-300);
+  --rux-ai-popover-caret-bottom-background: var(--r100-line);
+  --rux-ai-popover-caret-bottom-background-actions: var(--r100-fill-3);
   --rux-ai-popover-caret-center: var(--geist-blue-800);
-  --rux-ai-popover-shadow-outer-01: var(--geist-background-200);
-  --rux-ai-popover-shadow-outer-02: var(--geist-background-200);
+  --rux-ai-popover-shadow-outer-01: var(--geist-black);
+  --rux-ai-popover-shadow-outer-02: var(--geist-black);
   --rux-ai-skeleton-background: var(--geist-blue-500);
   --rux-ai-skeleton-element-background: var(--geist-blue-300);
-  --rux-background: var(--geist-background-200);
+  --rux-background: var(--r100-page);
   --rux-background-active: var(--geist-gray-alpha-500);
-  --rux-background-brand: var(--geist-gray-1000);
+  --rux-background-brand: var(--r100-words);
   --rux-background-hover: var(--geist-gray-alpha-200);
   --rux-background-inverse: var(--geist-invert-background-100);
   --rux-background-inverse-hover: var(--geist-invert-gray-100);
   --rux-background-selected: var(--geist-gray-alpha-300);
   --rux-background-selected-hover: var(--geist-gray-alpha-400);
   --rux-border-disabled: var(--geist-gray-alpha-500);
-  --rux-border-interactive: var(--geist-gray-1000);
-  --rux-border-inverse: var(--geist-gray-1000);
+  --rux-border-interactive: var(--r100-words);
+  --rux-border-inverse: var(--r100-words);
   --rux-border-strong-01: var(--geist-gray-600);
   --rux-border-strong-02: var(--geist-gray-600);
   --rux-border-strong-03: var(--geist-gray-600);
-  --rux-border-subtle-00: var(--geist-gray-400);
-  --rux-border-subtle-01: var(--geist-gray-400);
-  --rux-border-subtle-02: var(--geist-gray-400);
-  --rux-border-subtle-03: var(--geist-gray-400);
-  --rux-border-subtle-selected-01: var(--geist-gray-500);
-  --rux-border-subtle-selected-02: var(--geist-gray-500);
-  --rux-border-subtle-selected-03: var(--geist-gray-500);
-  --rux-border-tile-01: var(--geist-gray-400);
-  --rux-border-tile-02: var(--geist-gray-500);
-  --rux-border-tile-03: var(--geist-gray-500);
-  --rux-chat-avatar-agent: var(--geist-gray-1000);
+  --rux-border-subtle-00: var(--r100-line);
+  --rux-border-subtle-01: var(--r100-line);
+  --rux-border-subtle-02: var(--r100-line);
+  --rux-border-subtle-03: var(--r100-line);
+  --rux-border-subtle-selected-01: var(--r100-line-hover);
+  --rux-border-subtle-selected-02: var(--r100-line-hover);
+  --rux-border-subtle-selected-03: var(--r100-line-hover);
+  --rux-border-tile-01: var(--r100-line);
+  --rux-border-tile-02: var(--r100-line-hover);
+  --rux-border-tile-03: var(--r100-line-hover);
+  --rux-chat-avatar-agent: var(--r100-words);
   --rux-chat-avatar-bot: var(--geist-gray-900);
   --rux-chat-avatar-user: var(--geist-blue-900);
-  --rux-chat-bubble-agent: var(--geist-gray-100);
-  --rux-chat-bubble-agent-text: var(--geist-gray-1000);
-  --rux-chat-bubble-border: var(--geist-gray-400);
-  --rux-chat-bubble-user: var(--geist-gray-200);
-  --rux-chat-bubble-user-text: var(--geist-gray-1000);
+  --rux-chat-bubble-agent: var(--r100-fill-1);
+  --rux-chat-bubble-agent-text: var(--r100-words);
+  --rux-chat-bubble-border: var(--r100-line);
+  --rux-chat-bubble-user: var(--r100-fill-2);
+  --rux-chat-bubble-user-text: var(--r100-words);
   --rux-chat-button: var(--geist-blue-900);
   --rux-chat-button-active: var(--geist-gray-alpha-500);
   --rux-chat-button-hover: var(--geist-gray-alpha-200);
   --rux-chat-button-selected: var(--geist-gray-alpha-300);
   --rux-chat-button-text-hover: var(--geist-blue-1000);
   --rux-chat-button-text-selected: var(--geist-gray-900);
-  --rux-chat-header-background: var(--geist-background-100);
-  --rux-chat-header-text: var(--geist-gray-1000);
-  --rux-chat-prompt-background: var(--geist-background-200);
+  --rux-chat-header-background: var(--r100-raised);
+  --rux-chat-header-text: var(--r100-words);
+  --rux-chat-prompt-background: var(--r100-page);
   --rux-chat-prompt-border-end: transparent;
-  --rux-chat-prompt-border-start: var(--geist-gray-100);
-  --rux-chat-prompt-text: var(--geist-gray-1000);
-  --rux-chat-shell-background: var(--geist-background-100);
+  --rux-chat-prompt-border-start: var(--r100-fill-1);
+  --rux-chat-prompt-text: var(--r100-words);
+  --rux-chat-shell-background: var(--r100-raised);
   --rux-color-scheme: dark;
-  --rux-field-01: var(--geist-background-100);
-  --rux-field-02: var(--geist-background-100);
-  --rux-field-03: var(--geist-gray-100);
-  --rux-field-hover-01: var(--geist-gray-100);
-  --rux-field-hover-02: var(--geist-gray-100);
-  --rux-field-hover-03: var(--geist-gray-200);
+  --rux-field-01: var(--r100-raised);
+  --rux-field-02: var(--r100-raised);
+  --rux-field-03: var(--r100-fill-1);
+  --rux-field-hover-01: var(--r100-fill-1);
+  --rux-field-hover-02: var(--r100-fill-1);
+  --rux-field-hover-03: var(--r100-fill-2);
   --rux-focus: var(--geist-blue-700);
-  --rux-focus-inset: var(--geist-background-100);
+  --rux-focus-inset: var(--r100-raised);
   --rux-focus-inverse: var(--geist-invert-blue-700);
-  --rux-highlight: var(--geist-gray-500);
+  --rux-highlight: var(--r100-line-hover);
   --rux-icon-disabled: var(--geist-gray-alpha-500);
-  --rux-icon-interactive: var(--geist-gray-1000);
+  --rux-icon-interactive: var(--r100-words);
   --rux-icon-inverse: var(--geist-invert-gray-1000);
   --rux-icon-on-color: var(--geist-white);
   --rux-icon-on-color-disabled: var(--geist-gray-700);
-  --rux-icon-primary: var(--geist-gray-1000);
+  --rux-icon-primary: var(--r100-words);
   --rux-icon-secondary: var(--geist-gray-900);
-  --rux-interactive: var(--geist-gray-1000);
-  --rux-layer-01: var(--geist-background-100);
-  --rux-layer-02: var(--geist-gray-100);
-  --rux-layer-03: var(--geist-gray-200);
-  --rux-layer-accent-01: var(--geist-gray-100);
-  --rux-layer-accent-02: var(--geist-gray-200);
-  --rux-layer-accent-03: var(--geist-gray-300);
-  --rux-layer-accent-active-01: var(--geist-gray-300);
-  --rux-layer-accent-active-02: var(--geist-gray-400);
-  --rux-layer-accent-active-03: var(--geist-gray-500);
-  --rux-layer-accent-hover-01: var(--geist-gray-200);
-  --rux-layer-accent-hover-02: var(--geist-gray-300);
-  --rux-layer-accent-hover-03: var(--geist-gray-400);
-  --rux-layer-active-01: var(--geist-gray-300);
-  --rux-layer-active-02: var(--geist-gray-400);
-  --rux-layer-active-03: var(--geist-gray-500);
-  --rux-layer-background-01: var(--geist-background-200);
-  --rux-layer-background-02: var(--geist-background-100);
-  --rux-layer-background-03: var(--geist-gray-100);
-  --rux-layer-hover-01: var(--geist-gray-100);
-  --rux-layer-hover-02: var(--geist-gray-200);
-  --rux-layer-hover-03: var(--geist-gray-300);
-  --rux-layer-selected-01: var(--geist-gray-200);
-  --rux-layer-selected-02: var(--geist-gray-300);
-  --rux-layer-selected-03: var(--geist-gray-400);
+  --rux-interactive: var(--r100-words);
+  --rux-layer-01: var(--r100-raised);
+  --rux-layer-02: var(--r100-fill-1);
+  --rux-layer-03: var(--r100-fill-2);
+  --rux-layer-accent-01: var(--r100-fill-1);
+  --rux-layer-accent-02: var(--r100-fill-2);
+  --rux-layer-accent-03: var(--r100-fill-3);
+  --rux-layer-accent-active-01: var(--r100-fill-3);
+  --rux-layer-accent-active-02: var(--r100-line);
+  --rux-layer-accent-active-03: var(--r100-line-hover);
+  --rux-layer-accent-hover-01: var(--r100-fill-2);
+  --rux-layer-accent-hover-02: var(--r100-fill-3);
+  --rux-layer-accent-hover-03: var(--r100-line);
+  --rux-layer-active-01: var(--r100-fill-3);
+  --rux-layer-active-02: var(--r100-line);
+  --rux-layer-active-03: var(--r100-line-hover);
+  --rux-layer-background-01: var(--r100-page);
+  --rux-layer-background-02: var(--r100-raised);
+  --rux-layer-background-03: var(--r100-fill-1);
+  --rux-layer-hover-01: var(--r100-fill-1);
+  --rux-layer-hover-02: var(--r100-fill-2);
+  --rux-layer-hover-03: var(--r100-fill-3);
+  --rux-layer-selected-01: var(--r100-fill-2);
+  --rux-layer-selected-02: var(--r100-fill-3);
+  --rux-layer-selected-03: var(--r100-line);
   --rux-layer-selected-disabled: var(--geist-gray-700);
-  --rux-layer-selected-hover-01: var(--geist-gray-300);
-  --rux-layer-selected-hover-02: var(--geist-gray-400);
-  --rux-layer-selected-hover-03: var(--geist-gray-500);
-  --rux-layer-selected-inverse: var(--geist-gray-1000);
+  --rux-layer-selected-hover-01: var(--r100-fill-3);
+  --rux-layer-selected-hover-02: var(--r100-line);
+  --rux-layer-selected-hover-03: var(--r100-line-hover);
+  --rux-layer-selected-inverse: var(--r100-words);
   --rux-link-inverse: var(--geist-invert-gray-1000);
   --rux-link-inverse-active: var(--geist-invert-gray-1000);
   --rux-link-inverse-hover: var(--geist-invert-gray-900);
   --rux-link-inverse-visited: var(--geist-invert-gray-1000);
-  --rux-link-primary: var(--geist-gray-1000);
+  --rux-link-primary: var(--r100-words);
   --rux-link-primary-hover: var(--geist-white);
   --rux-link-secondary: var(--geist-gray-900);
-  --rux-link-visited: var(--geist-gray-1000);
+  --rux-link-visited: var(--r100-words);
   --rux-overlay: var(--geist-overlay);
   --rux-shadow: var(--geist-overlay);
-  --rux-skeleton-background: var(--geist-gray-100);
-  --rux-skeleton-element: var(--geist-gray-400);
+  --rux-skeleton-background: var(--r100-fill-1);
+  --rux-skeleton-element: var(--r100-line);
   --rux-support-caution-major: var(--geist-amber-900);
   --rux-support-caution-minor: var(--geist-amber-900);
   --rux-support-caution-undefined: var(--geist-purple-900);
@@ -2971,36 +2976,36 @@
   --rux-support-warning-inverse: var(--geist-invert-amber-900);
   --rux-syntax-angle-bracket: var(--geist-gray-700);
   --rux-syntax-annotation: var(--geist-teal-900);
-  --rux-syntax-arithmetic-operator: var(--geist-gray-1000);
+  --rux-syntax-arithmetic-operator: var(--r100-words);
   --rux-syntax-atom: var(--geist-blue-1000);
   --rux-syntax-attribute: var(--geist-blue-900);
   --rux-syntax-attribute-name: var(--geist-blue-900);
   --rux-syntax-attribute-value: var(--geist-blue-1000);
-  --rux-syntax-bitwise-operator: var(--geist-gray-1000);
+  --rux-syntax-bitwise-operator: var(--r100-words);
   --rux-syntax-block-comment: var(--geist-green-900);
   --rux-syntax-bool: var(--geist-blue-1000);
-  --rux-syntax-brace: var(--geist-gray-1000);
-  --rux-syntax-bracket: var(--geist-gray-1000);
+  --rux-syntax-brace: var(--r100-words);
+  --rux-syntax-bracket: var(--r100-words);
   --rux-syntax-character: var(--geist-blue-1000);
   --rux-syntax-class-name: var(--geist-teal-900);
   --rux-syntax-color: var(--geist-blue-1000);
   --rux-syntax-comment: var(--geist-green-900);
-  --rux-syntax-compare-operator: var(--geist-gray-1000);
+  --rux-syntax-compare-operator: var(--r100-words);
   --rux-syntax-constant: var(--geist-blue-600);
   --rux-syntax-content: var(--geist-blue-1000);
-  --rux-syntax-content-separator: var(--geist-gray-1000);
+  --rux-syntax-content-separator: var(--r100-words);
   --rux-syntax-control-keyword: var(--geist-purple-900);
   --rux-syntax-control-operator: var(--geist-purple-900);
   --rux-syntax-definition: var(--geist-blue-900);
   --rux-syntax-definition-keyword: var(--geist-blue-900);
   --rux-syntax-definition-operator: var(--geist-blue-900);
   --rux-syntax-deleted: var(--geist-red-500);
-  --rux-syntax-deref-operator: var(--geist-gray-1000);
+  --rux-syntax-deref-operator: var(--r100-words);
   --rux-syntax-doc-comment: var(--geist-green-900);
   --rux-syntax-doc-string: var(--geist-blue-1000);
   --rux-syntax-document-meta: var(--geist-green-900);
   --rux-syntax-emphasis: var(--geist-blue-1000);
-  --rux-syntax-escape: var(--geist-gray-1000);
+  --rux-syntax-escape: var(--r100-words);
   --rux-syntax-float: var(--geist-teal-900);
   --rux-syntax-function: var(--geist-amber-700);
   --rux-syntax-heading: var(--geist-blue-900);
@@ -3020,7 +3025,7 @@
   --rux-syntax-list: var(--geist-blue-1000);
   --rux-syntax-literal: var(--geist-blue-1000);
   --rux-syntax-local: var(--geist-blue-900);
-  --rux-syntax-logic-operator: var(--geist-gray-1000);
+  --rux-syntax-logic-operator: var(--r100-words);
   --rux-syntax-macro-name: var(--geist-blue-1000);
   --rux-syntax-meta: var(--geist-green-900);
   --rux-syntax-modifier: var(--geist-blue-600);
@@ -3030,19 +3035,19 @@
   --rux-syntax-namespace: var(--geist-teal-900);
   --rux-syntax-null: var(--geist-blue-1000);
   --rux-syntax-number: var(--geist-teal-900);
-  --rux-syntax-operator: var(--geist-gray-1000);
+  --rux-syntax-operator: var(--r100-words);
   --rux-syntax-operator-keyword: var(--geist-blue-600);
-  --rux-syntax-paren: var(--geist-gray-1000);
+  --rux-syntax-paren: var(--r100-words);
   --rux-syntax-processing-instruction: var(--geist-blue-1000);
   --rux-syntax-property-name: var(--geist-blue-900);
-  --rux-syntax-punctuation: var(--geist-gray-1000);
+  --rux-syntax-punctuation: var(--r100-words);
   --rux-syntax-quote: var(--geist-green-900);
   --rux-syntax-regexp: var(--geist-purple-900);
   --rux-syntax-self: var(--geist-teal-900);
-  --rux-syntax-separator: var(--geist-gray-1000);
+  --rux-syntax-separator: var(--r100-words);
   --rux-syntax-special: var(--geist-blue-600);
   --rux-syntax-special-string: var(--geist-purple-900);
-  --rux-syntax-square-bracket: var(--geist-gray-1000);
+  --rux-syntax-square-bracket: var(--r100-words);
   --rux-syntax-standard: var(--geist-blue-600);
   --rux-syntax-strikethrough: var(--geist-blue-1000);
   --rux-syntax-string: var(--geist-blue-1000);
@@ -3053,8 +3058,8 @@
   --rux-syntax-type-name: var(--geist-teal-900);
   --rux-syntax-type-operator: var(--geist-teal-900);
   --rux-syntax-unit: var(--geist-teal-900);
-  --rux-syntax-update-operator: var(--geist-gray-1000);
-  --rux-syntax-url: var(--geist-gray-1000);
+  --rux-syntax-update-operator: var(--r100-words);
+  --rux-syntax-url: var(--r100-words);
   --rux-syntax-variable: var(--geist-blue-900);
   --rux-syntax-variable-name: var(--geist-blue-900);
   --rux-text-disabled: var(--geist-gray-alpha-500);
@@ -3064,7 +3069,7 @@
   --rux-text-on-color: var(--geist-white);
   --rux-text-on-color-disabled: var(--geist-gray-700);
   --rux-text-placeholder: var(--geist-gray-700);
-  --rux-text-primary: var(--geist-gray-1000);
+  --rux-text-primary: var(--r100-words);
   --rux-text-secondary: var(--geist-gray-900);
   --rux-toggle-off: var(--geist-gray-600);
   --rux-spacing-01: 0.125rem;
@@ -3321,21 +3326,21 @@
   --rux-fluid-display-04-font-weight: 300;
   --rux-fluid-display-04-line-height: 1.19;
   --rux-fluid-display-04-letter-spacing: 0;
-  --rux-button-separator: var(--geist-background-200);
-  --rux-button-primary: var(--geist-gray-1000);
-  --rux-button-secondary: var(--geist-background-100);
-  --rux-button-tertiary: var(--geist-gray-1000);
+  --rux-button-separator: var(--r100-page);
+  --rux-button-primary: var(--r100-words);
+  --rux-button-secondary: var(--r100-raised);
+  --rux-button-tertiary: var(--r100-words);
   --rux-button-danger-primary: var(--geist-red-800);
   --rux-button-danger-secondary: var(--geist-red-900);
   --rux-button-danger-active: var(--geist-red-400);
   --rux-button-primary-active: var(--geist-gray-700);
-  --rux-button-secondary-active: var(--geist-gray-200);
+  --rux-button-secondary-active: var(--r100-fill-2);
   --rux-button-tertiary-active: var(--geist-gray-900);
   --rux-button-danger-hover: var(--geist-red-500);
   --rux-button-primary-hover: var(--geist-gray-900);
-  --rux-button-secondary-hover: var(--geist-gray-100);
-  --rux-button-tertiary-hover: var(--geist-gray-1000);
-  --rux-button-disabled: var(--geist-gray-100);
+  --rux-button-secondary-hover: var(--r100-fill-1);
+  --rux-button-tertiary-hover: var(--r100-words);
+  --rux-button-disabled: var(--r100-fill-1);
   --rux-tag-background-red: var(--geist-red-200);
   --rux-tag-color-red: var(--geist-red-900);
   --rux-tag-hover-red: var(--geist-red-300);
@@ -3357,9 +3362,9 @@
   --rux-tag-background-green: var(--geist-green-200);
   --rux-tag-color-green: var(--geist-green-900);
   --rux-tag-hover-green: var(--geist-green-300);
-  --rux-tag-background-gray: var(--geist-gray-200);
-  --rux-tag-color-gray: var(--geist-gray-1000);
-  --rux-tag-hover-gray: var(--geist-gray-300);
+  --rux-tag-background-gray: var(--r100-fill-2);
+  --rux-tag-color-gray: var(--r100-words);
+  --rux-tag-hover-gray: var(--r100-fill-3);
   --rux-tag-border-red: var(--geist-red-700);
   --rux-tag-border-blue: var(--geist-blue-700);
   --rux-tag-border-cyan: var(--geist-blue-700);
@@ -3370,12 +3375,12 @@
   --rux-tag-border-gray: var(--geist-gray-600);
   --rux-tag-border-cool-gray: var(--geist-gray-600);
   --rux-tag-border-warm-gray: var(--geist-gray-600);
-  --rux-tag-background-cool-gray: var(--geist-gray-200);
-  --rux-tag-color-cool-gray: var(--geist-gray-1000);
-  --rux-tag-hover-cool-gray: var(--geist-gray-300);
-  --rux-tag-background-warm-gray: var(--geist-gray-200);
-  --rux-tag-color-warm-gray: var(--geist-gray-1000);
-  --rux-tag-hover-warm-gray: var(--geist-gray-300);
+  --rux-tag-background-cool-gray: var(--r100-fill-2);
+  --rux-tag-color-cool-gray: var(--r100-words);
+  --rux-tag-hover-cool-gray: var(--r100-fill-3);
+  --rux-tag-background-warm-gray: var(--r100-fill-2);
+  --rux-tag-color-warm-gray: var(--r100-words);
+  --rux-tag-hover-warm-gray: var(--r100-fill-3);
   --rux-content-switcher-background: transparent;
   --rux-content-switcher-background-hover: var(--geist-gray-alpha-200);
   --rux-content-switcher-selected: var(--geist-gray-alpha-300);

@@ -1150,8 +1150,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   background: currentColor;
 }
 /* WHAT THE BUS HAS on the second line, under the number: its sleeper, which
-   sets its seats, and its wheelchair lift, each its 16px drawing in the
-   dim ink, 4px apart, as a bar's tags stand. A bus with neither leaves the line empty, and so does every bus
+   sets its seats, and its wheelchair lift, each its 16px drawing,
+   4px apart, as a bar's tags stand. A bus with neither leaves the line empty, and so does every bus
    until the column's ⋮ shows equipment. */
 .scheduler-week--scroll:not(.scheduler-week--equipment) .scheduler-row-head > .scheduler-row-head__equipment { display: none; }
 .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__equipment {
@@ -1165,6 +1165,11 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   pointer-events: none;
 }
 .scheduler-week--scroll .scheduler-row-head__equipment > svg { display: block; flex: none; }
+/* Each its own colour, so the two are told apart at a glance down the
+   column: the lift blue, as its sign is, and the sleeper purple. A green
+   card keeps its own ink, since neither reads on the green. */
+.scheduler-week--scroll .scheduler-row-head:not([data-on-trip]) > .scheduler-row-head__equipment > [data-has="adaLift"] { color: var(--rux-support-info); }
+.scheduler-week--scroll .scheduler-row-head:not([data-on-trip]) > .scheduler-row-head__equipment > [data-has="sleeper"] { color: var(--rux-status-purple); }
 /* The loading skeleton. index.html ships it inside the grid and render()
    replaces it, so it uses the real row, head and track rules and the week
    arrives without anything moving. The grey and the shimmer are Carbon's

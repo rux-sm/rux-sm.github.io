@@ -322,7 +322,11 @@
       const has = el('span', 'scheduler-row-head__equipment');
       has.setAttribute('role', 'img');
       has.setAttribute('aria-label', kit.map(e => e.label).join(', '));
-      has.append(...kit.map(e => svgUse(e.icon, '16', '0 0 32 32')));
+      has.append(...kit.map(e => {
+        const icon = svgUse(e.icon, '16', '0 0 32 32');
+        icon.dataset.has = e.id;
+        return icon;
+      }));
       head.appendChild(has);
     }
     head.querySelector('.scheduler-row-head__body')?.remove();

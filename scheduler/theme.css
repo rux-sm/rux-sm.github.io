@@ -82,6 +82,10 @@
    would hold the dark time at 2.9 in apple-light and 4.5 in apple-dark; it holds
    it at 6.9 and 7.6. */
 [data-theme^="apple-"] { --scheduler-rest-fill: #ea8dff; }
+/* Gray 90's cards are light enough that its status blue and purple fall to
+   2.3 to 1 on them; Blue 40 and Purple 40 hold the 3 an icon needs. */
+[data-theme="g90"] .scheduler-week--scroll .scheduler-row-head:not([data-on-trip]) > .scheduler-row-head__equipment > [data-has="adaLift"] { color: var(--rux-blue-40); }
+[data-theme="g90"] .scheduler-week--scroll .scheduler-row-head:not([data-on-trip]) > .scheduler-row-head__equipment > [data-has="sleeper"] { color: var(--rux-purple-40); }
 /* A bus tile's and a driver tile's card is Layer 02, the step up from the
    column it stands in, with Layer 02's hover and selected. The Apple themes'
    Layer 02 is their Layer 01, the rail's own surface and apple-light's

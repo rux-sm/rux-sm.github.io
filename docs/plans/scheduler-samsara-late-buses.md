@@ -47,7 +47,5 @@ None.
 
 ## Tasks
 
-- [ ] Put `samsara-miles` and `samsara-share` live, on rux's yes.
-- [ ] Run it over November 20 to December 22 without saving, match five
-  returns to Samsara's own trip lists, and list the blank returns it found
-  for rux's yes.
+- [ ] Save the blank returns found on trips from November 20 to December 22,
+  on rux's yes.

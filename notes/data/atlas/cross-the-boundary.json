@@ -32,7 +32,7 @@
   "role": null,
   "roles": [],
   "status": "draft",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Planning ➔ Order Planning ➔ Confirm Order Planning",
   "session": "Confirm Order Planning",
   "sessionCode": "cprrp1200m000",
@@ -657,6 +657,28 @@
               }
             ],
             "text": "Purchase Order Type is blank on the External tab. Choose it, IPO in the example, and a series, then transfer again. The planned orders are still there"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The planned purchase order has no supplier, but the item has one"
+              }
+            ],
+            "text": "The planned purchase order has no supplier, but the item has one"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Its start date may be before the scenario's start date. LN then leaves the supplier empty. Enter it on the planned order"
+              }
+            ],
+            "text": "Its start date may be before the scenario's start date. LN then leaves the supplier empty. Enter it on the planned order"
           }
         ]
       }

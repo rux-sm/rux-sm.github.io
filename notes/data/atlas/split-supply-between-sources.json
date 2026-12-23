@@ -1,0 +1,338 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "split-supply-between-sources",
+  "title": "Split supply between sources",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Planning",
+  "modules": [
+    "Planning"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Planning ➔ Master Data ➔ Sourcing ➔ Sourcing Strategy",
+  "session": "Sourcing Strategy",
+  "sessionCode": "cprpd7110m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Planning covers one item from more than one source, such as making most of it and buying the rest."
+      }
+    ],
+    "text": "Planning covers one item from more than one source, such as making most of it and buying the rest."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item is planned, and it can be supplied each way you name: a routing and bill of material to make it, a supplier to buy it."
+        }
+      ],
+      "text": "The item is planned, and it can be supplied each way you name: a routing and bill of material to make it, a supplier to buy it."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An item normally has one supply source. A sourcing strategy overrules it for a time, in one scenario. LN divides what's needed over the sources, either by percentage or by using the first source before the next."
+      }
+    ],
+    "text": "An item normally has one supply source. A sourcing strategy overrules it for a time, in one scenario. LN divides what's needed over the sources, either by percentage or by using the first source before the next."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click the button for a new view, and enter the actual scenario, plan level "
+                },
+                {
+                  "t": "literal",
+                  "v": "1"
+                },
+                {
+                  "t": "text",
+                  "v": ", the planning cluster and the item"
+                }
+              ],
+              "text": "Click the button for a new view, and enter the actual scenario, plan level 1, the planning cluster and the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The header is saved when you leave the item"
+                }
+              ],
+              "text": "The header is saved when you leave the item"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the effective and expiry dates"
+                }
+              ],
+              "text": "Click New and enter the effective and expiry dates"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A line, position "
+                },
+                {
+                  "t": "literal",
+                  "v": "10"
+                }
+              ],
+              "text": "A line, position 10"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Allocation Rule to Percentage or Priority"
+                }
+              ],
+              "text": "Set Allocation Rule to Percentage or Priority"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter a figure for each source: Distribution, Job Shop, Subcontract and Purchase. It's a share with Percentage and a rank with Priority"
+                }
+              ],
+              "text": "Enter a figure for each source: Distribution, Job Shop, Subcontract and Purchase. It's a share with Percentage and a rank with Priority"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the line's details. On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Boundaries"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter a minimum or maximum for a source if it has one, with its time period, and save"
+                }
+              ],
+              "text": "Open the line's details. On Boundaries, enter a minimum or maximum for a source if it has one, with its time period, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Run order planning with Allow Multiple Sources per Demand ticked"
+                }
+              ],
+              "text": "Run order planning with Allow Multiple Sources per Demand ticked"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Planned orders from each source"
+                }
+              ],
+              "text": "Planned orders from each source"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "All planned orders come from one source"
+              }
+            ],
+            "text": "All planned orders come from one source"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check the dates on the line, and that Allow Multiple Sources per Demand was ticked in the run"
+              }
+            ],
+            "text": "Check the dates on the line, and that Allow Multiple Sources per Demand was ticked in the run"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

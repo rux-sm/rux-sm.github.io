@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="137783a838ed945a98f7b921df9307b2680c68f8">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -178,6 +178,7 @@
 <tr><td data-k="Symptom">Warehousing shows nothing for the order</td><td data-k="What to do">Release the maintenance sales order</td></tr>
 <tr><td data-k="Symptom">Hours cannot be booked</td><td data-k="What to do">The work order's activity must be <span class="notes-t-exact notes-t-word">Released</span></td></tr>
 <tr><td data-k="Symptom">A part the repair needs has to be bought</td><td data-k="What to do">Planning the work order makes the purchase order. On the work order choose <span class="notes-t-route"><span class="notes-t-whole">References</span><span class="sep">➔</span><span class="dest notes-t-whole">Related Orders</span></span> and approve it</td></tr>
+<tr><td data-k="Symptom">A work order with no sales order can't be released</td><td data-k="What to do">Record the part first: on the work order's Logistic tab click <span class="notes-t-named">Item Receipt</span></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -337,13 +338,14 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 4</div>
+      <div class="rux--accordion__title">Stuck? · 5</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>No work order appears</b><p>The order must be released before the item receipt on the part maintenance line</p></li>
   <li><b>Warehousing shows nothing for the order</b><p>Release the maintenance sales order</p></li>
   <li><b>Hours cannot be booked</b><p>The work order's activity must be <span class="notes-t-exact notes-t-word">Released</span></p></li>
   <li><b>A part the repair needs has to be bought</b><p>Planning the work order makes the purchase order. On the work order choose <span class="notes-t-route"><span class="notes-t-whole">References</span><span class="sep">➔</span><span class="dest notes-t-whole">Related Orders</span></span> and approve it</p></li>
+  <li><b>A work order with no sales order can't be released</b><p>Record the part first: on the work order's Logistic tab click <span class="notes-t-named">Item Receipt</span></p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

@@ -1,9 +1,9 @@
-commit   2ad06be5d84a8efb038a889dd414b5c1f56bfeab
-date     2026-12-23T16:41:33Z
-subject  docs(plans): Narrow what the inbox still holds
+commit   137783a838ed945a98f7b921df9307b2680c68f8
+date     2026-12-23T17:38:40Z
+subject  docs(tasks): Mine what the SharePoint audit missed
 contract 25 contract 
 tier     export
-sha256   353044c43a3712686e6e3d4422ae67902f52a1133e582ce7cc9383c7bbefd350
+sha256   3a9cb940edb675695b28cd9a4f8297ede2e79ca58d3f0ecea563d8dc492e9246
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

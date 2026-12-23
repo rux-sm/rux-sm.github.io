@@ -871,6 +871,32 @@
             "text": "Planning the work order makes the purchase order. On the work order choose References ➔ Related Orders and approve it"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A work order with no sales order can't be released"
+              }
+            ],
+            "text": "A work order with no sales order can't be released"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Record the part first: on the work order's Logistic tab click "
+              },
+              {
+                "t": "chip",
+                "v": "Item Receipt"
+              }
+            ],
+            "text": "Record the part first: on the work order's Logistic tab click Item Receipt"
+          }
+        ]
       }
     ]
   },

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Cross the boundary · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
+<style>@page { @bottom-left { content: "Cross the boundary · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -116,7 +116,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="137783a838ed945a98f7b921df9307b2680c68f8">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -129,7 +129,7 @@
 <h1 class="rux--type-productive-heading-05">Cross the boundary</h1>
 <p class="rux--type-body-long-01">The proposals become a real purchase order and a real production order.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Sales, Enterprise Planning, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-02</dd></div><div><dt>Length</dt><dd>8 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Sales, Enterprise Planning, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-02</dd></div><div><dt>Length</dt><dd>8 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 4 of 7 in <a class="rux--link" href="../follow/demand-to-shipment-via-planning.html">Plan to shipment</a> · next: <a class="rux--link" href="../do/receive-the-components.html">Receive the components</a></p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -181,6 +181,7 @@
 <tr><td data-k="Symptom">LN has no supplier for the planned purchase order, and you need it now</td><td data-k="What to do">Type the buy-from partner on the planned order itself, then transfer it. Fix the item too, or the next run has the same problem</td></tr>
 <tr><td data-k="Symptom">The new purchase order isn't on the workbench</td><td data-k="What to do">The workbench is filtered on you as <span class="notes-t-named">Buyer</span>. Clear <span class="notes-t-named">Buyer</span></td></tr>
 <tr><td data-k="Symptom"><span class="notes-t-exact">Purchase Order cannot be generated. The Purchase Order Type field is required in Purchase Orders.</span></td><td data-k="What to do">Purchase Order Type is blank on the External tab. Choose it, <span class="notes-t-exact notes-t-word">IPO</span> in the example, and a series, then transfer again. The planned orders are still there</td></tr>
+<tr><td data-k="Symptom">The planned purchase order has no supplier, but the item has one</td><td data-k="What to do">Its start date may be before the scenario's start date. LN then leaves the supplier empty. Enter it on the planned order</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -331,7 +332,7 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 5</div>
+      <div class="rux--accordion__title">Stuck? · 6</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>The transfer runs and nothing happens</b><p>The orders were still <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Planned</span></span>.</span> Step 3. There is no message for &quot;nothing matched&quot;</p></li>
@@ -339,6 +340,7 @@
   <li><b>LN has no supplier for the planned purchase order, and you need it now</b><p>Type the buy-from partner on the planned order itself, then transfer it. Fix the item too, or the next run has the same problem</p></li>
   <li><b>The new purchase order isn't on the workbench</b><p>The workbench is filtered on you as <span class="notes-t-named">Buyer</span>. Clear <span class="notes-t-named">Buyer</span></p></li>
   <li><b><span class="notes-t-exact">Purchase Order cannot be generated. The Purchase Order Type field is required in Purchase Orders.</span></b><p>Purchase Order Type is blank on the External tab. Choose it, <span class="notes-t-exact notes-t-word">IPO</span> in the example, and a series, then transfer again. The planned orders are still there</p></li>
+  <li><b>The planned purchase order has no supplier, but the item has one</b><p>Its start date may be before the scenario's start date. LN then leaves the supplier empty. Enter it on the planned order</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

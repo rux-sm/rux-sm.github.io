@@ -371,7 +371,7 @@
     // hours-of-service form and the forms the customer asks for, each
     // printed or not, and how far its driver drove, which the Billing tab's
     // Miles edits.
-    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,pickup_at,stop_arrivals,actual_yard_depart_at,actual_yard_return_at,trip_drivers(id,driver_id,role,relief_number,also_on,instructions,miles,pay,envelope_printed,itinerary_printed,hos_form_printed,driver_forms_printed,trip_reminder_sent,trip_reminder_sent_at))',
+    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,pickup_at,stop_arrivals,actual_yard_depart_at,actual_yard_return_at,yard_return_by,trip_drivers(id,driver_id,role,relief_number,also_on,instructions,miles,pay,envelope_printed,itinerary_printed,hos_form_printed,driver_forms_printed,trip_reminder_sent,trip_reminder_sent_at))',
     // The driver details sent to the booking contact, or not, which the Contact list says and marks,
     // and whether the trip is on the QuickBooks page's list, which the bar menu's Invoice says.
     'trip_prep(driver_info_sent,driver_info_sent_at,qb_export)',
@@ -961,6 +961,11 @@
      about, as a trip drawn after it, has no path until it is asked, so the
      board asks at once rather than at the next minute. */
   let roadAskedFor = {};
+  /* The buses in the yard whose return the board cannot date from the path
+     it has, whose path is asked whole: at once the first time, and then with
+     each minute's ask until it comes. */
+  let roadWhole = [];
+  const roadWholeAsked = new Set();
   const roadUnasked = () => Object.entries(roadSince()).some(([busId, from]) => roadAskedFor[busId] !== from);
 
   async function askRoad() {
@@ -970,7 +975,7 @@
     roadLive ??= Road.live(client);
     roadBusy = true;
     let answer = null, status = null, failed = false;
-    try { answer = await roadLive.ask(since); } catch (error) { failed = true; status = error?.context?.status; }
+    try { answer = await roadLive.ask(since, roadWhole); } catch (error) { failed = true; status = error?.context?.status; }
     roadBusy = false;
     roadAsked = Date.now();
     /* No Samsara key, or no fleet this log-in may read, is nothing to show
@@ -982,7 +987,9 @@
     else if (roadAnswer && Date.now() - Date.parse(roadAnswer.at) > 5 * 60e3) roadAnswer = null;
     drawRoad();
     // A bus drawn out while this ask was away is asked about now.
-    if (!failed && roadUnasked()) askRoad();
+    const fresh = roadWhole.filter(id => !roadWholeAsked.has(`${id} ${since[id]}`));
+    for (const id of fresh) roadWholeAsked.add(`${id} ${since[id]}`);
+    if (!failed && (roadUnasked() || fresh.length)) askRoad();
   }
 
   // The yard's point [lat, lng], `yard-location-v1`'s, or null.
@@ -1031,17 +1038,19 @@
      the rules their bars' green and outline follow, from the trips in hand
      rather than the bars drawn, so a bus's tile and its driver's say the
      same in whatever week the board shows; and `homes` and `outs`, the same
-     by assignment, as close-out.js's `saw` takes them. */
+     by assignment, as close-out.js's `saw` takes them; and `whole`, the buses
+     whose path road.js's `wantsWhole` asks for whole. */
   function busesNow() {
-    const out = new Map(), home = new Map(), homes = new Map(), outs = new Set();
+    const out = new Map(), home = new Map(), homes = new Map(), outs = new Set(), whole = new Set();
     const add = (map, id, leg) => map.set(id, (map.get(id) ?? new Set()).add(leg));
     for (const { busId, leg, stops, span, assign, nextFrom } of routesNow()) {
       const bus = roadAnswer?.buses?.find(b => String(b.bus_id) === busId) ?? null;
       const back = Road.homeOf({ stops: stops(), bus, span, yard: yardPoint(), assign, drivers: roadAnswer?.drivers, nextFrom });
+      if (Road.wantsWhole({ bus, span, yard: yardPoint(), home: back })) whole.add(busId);
       if (back) { add(home, busId, leg); homes.set(String(assign.id), back); }
       else if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) { add(out, busId, leg); outs.add(String(assign.id)); }
     }
-    return { out, home, homes, outs };
+    return { out, home, homes, outs, whole };
   }
   /* WHAT THE BUSES SEEN OUT DRAW: each bus's tile, green while the bus is
      seen out on a trip, as its bar is, and the drivers' heads, green with
@@ -1054,6 +1063,7 @@
      and tip reads; the board is drawn again where that word changed. */
   function tellSeen() {
     const road = busesNow();
+    roadWhole = [...road.whole];
     if (window.SchedulerCloseOut.saw(road.homes, road.outs)) drawAgain();
     return road;
   }
@@ -1404,7 +1414,10 @@
     }
     const num = el('span', 'scheduler-day__num');
     dayNum(num, d);
-    cell.append(document.createTextNode(d.toLocaleDateString(undefined, { weekday: 'short' })), num);
+    // The weekday and its number are one box, which today's mark is drawn round.
+    const date = el('span', 'scheduler-day__date', d.toLocaleDateString(undefined, { weekday: 'short' }));
+    date.append(num);
+    cell.append(date);
     return cell;
   }
   /* Writes a day's number into its header's number span. A month's first day
@@ -3103,7 +3116,7 @@
     seats.driver.on = true;
     const needs = needsObject(needIds(seed.needs));
     const vehicleType = seed.vehicleType ?? null;
-    return { key: `new-${++fleetSeq}`, id: null, position: null, routeId: null, busId: null, partner: null, selfDrive: false, pickupAt: null, stopArrivals: null, yardDepartAt: null, yardReturnAt: null, seats,
+    return { key: `new-${++fleetSeq}`, id: null, position: null, routeId: null, busId: null, partner: null, selfDrive: false, pickupAt: null, stopArrivals: null, yardDepartAt: null, yardReturnAt: null, yardReturnBy: null, seats,
       needs, vehicleType, seed: { needs: { ...needs }, vehicleType } };
   };
 
@@ -3157,6 +3170,7 @@
     bus.stopArrivals = a.stop_arrivals ?? null;
     bus.yardDepartAt = a.actual_yard_depart_at ?? null;
     bus.yardReturnAt = a.actual_yard_return_at ?? null;
+    bus.yardReturnBy = a.yard_return_by ?? null;
     bus.needs = needsObject(needIds(a.needs));
     bus.vehicleType = a.vehicle_type ?? null;
     const on = activeRolesOf(a);
@@ -3411,6 +3425,7 @@
         if (!same(yardDepartAt, prev.yardDepartAt)) patch.actual_yard_depart_at = yardDepartAt;
         const yardReturnAt = kept ? b.yardReturnAt ?? null : null;
         if (!same(yardReturnAt, prev.yardReturnAt)) patch.actual_yard_return_at = yardReturnAt;
+        if (!kept && prev.yardReturnBy) patch.yard_return_by = null;
         if (!sameNeeds(b.needs, prev.needs)) patch.needs = needsObject(needIds(b.needs));
         if ((b.vehicleType ?? null) !== (prev.vehicleType ?? null)) patch.vehicle_type = b.vehicleType ?? null;
         if (renumber && prev.position !== i) patch.position = i;
@@ -3438,7 +3453,7 @@
     /* Any change to who sits where, or a status picked here, sends the crew.
        A seat's miles and pay and a bus's pickup arrival and yard times are
        the close-out filling in, and send nothing. */
-    const SAMSARA_TIMES = new Set(['pickup_at', 'stop_arrivals', 'actual_yard_depart_at', 'actual_yard_return_at']);
+    const SAMSARA_TIMES = new Set(['pickup_at', 'stop_arrivals', 'actual_yard_depart_at', 'actual_yard_return_at', 'yard_return_by']);
     const statusPicked = fleetLegs().some(leg => now[leg].some(b => SEATS.some(r => b.seats[r.role].statusDirty)));
     const onlyMiles = s => s.op === 'update' && Object.keys(s.patch).every(k => k === 'miles' || k === 'pay');
     const moved = work.legs.some(ops => ops.inserts.length || ops.deletes.length
@@ -12830,8 +12845,8 @@
            relief's miles across the buses they are marked on, once Samsara can
            say who drove every one of them, and
            when each bus reached the leg's pickup and each stop after it and
-           left the yard and got back; a time Samsara cannot find leaves the
-           one saved. */
+           left the yard and got back; a time Samsara cannot find, and a
+           return the office marked, leaves the one saved. */
         let filled = samsaraFound.actual != null;
         for (const leg of fleetLegs()) {
           for (const b of editing.fleet?.[leg] ?? []) {
@@ -12839,7 +12854,7 @@
             if (found?.pickup_at) { b.pickupAt = found.pickup_at; filled = true; }
             if (found?.stop_arrivals) { b.stopArrivals = found.stop_arrivals; filled = true; }
             if (found?.yard_depart_at) { b.yardDepartAt = found.yard_depart_at; filled = true; }
-            if (found?.yard_return_at) { b.yardReturnAt = found.yard_return_at; filled = true; }
+            if (found?.yard_return_at && !b.yardReturnBy) { b.yardReturnAt = found.yard_return_at; filled = true; }
             const drove = b.busId ? droveOn(b.busId, leg) : null;
             if (!drove) continue;
             for (const role of SEATS.map(x => x.role)) {
@@ -13802,7 +13817,7 @@
          the name beside it, with its date when two weeks are on the board.
          Spread rather than `slice`, so the unit is a code point. */
       const short = d.toLocaleDateString(undefined, { weekday: 'short' });
-      // The letter is its own span, so a theme can draw today's as a disc.
+      // The letter is its own span, for today's mark to be drawn round it.
       const cell = el('div', 'scheduler-avail__day');
       cell.appendChild(el('span', 'scheduler-avail__letter', [...short].slice(0, 1).join('')));
       cell.title = d.toLocaleDateString(undefined, two
@@ -16578,6 +16593,11 @@
       return;
     }
 
+    if (item.id === 'scheduler-bar-menu-back') {
+      openBackDialog(bar);
+      return;
+    }
+
     if (item.id === 'scheduler-bar-menu-hotel') {
       markHotel(bar);
       return;
@@ -16688,6 +16708,9 @@
     hotelItem.hidden = !bar.dataset.needHotel || locked;
     hotelItem.querySelector('.rux--menu-item__label').textContent =
       bar.dataset.hotelBooked ? 'Mark hotel not booked' : 'Mark hotel booked';
+    const backItem = document.getElementById('scheduler-bar-menu-back');
+    backItem.hidden = locked || !canMarkBack(bar);
+    backItem.querySelector('.rux--menu-item__label').textContent = roadAssign(bar)?.yard_return_by ? 'Change return time' : 'Mark as back';
     drawSheetItem(bar);
     drawQuoteItem(bar);
     drawInvoiceItem(bar);
@@ -16812,6 +16835,80 @@
       toast('success', booked ? 'The hotel is booked.' : 'The hotel is not booked.');
     } catch (err) {
       toast('error', `The hotel was not marked. ${err.message}`);
+    }
+  }
+
+  /* ── Mark as back ──
+     A person says a bus is back, where Samsara has not: its real return and
+     who marked it are saved on its row, never the planned return, and road.js
+     and close-out.js end the trip by it. It is for a bus of ours whose leg has
+     begun, not seen out on it, with no return from Samsara. */
+  const legMarked = bar => {
+    const trip = panelIndex.trips.get(bar.dataset.tripId);
+    return trip ? legByKey(trip, bar.dataset.legKey || bar.dataset.leg) : null;
+  };
+  function canMarkBack(bar) {
+    const assign = roadAssign(bar), leg = legMarked(bar);
+    if (!client || !assign?.bus_id || !leg || Date.now() < window.SchedulerWeek.departAt(leg)) return false;
+    const back = window.SchedulerCloseOut.returnOf(assign);
+    return (back?.at == null || !!back.by) && !busesNow().outs.has(String(assign.id));
+  }
+  /* The window opens at the time marked, else when the bus came into the
+     yard, else now, and on a leg already over, at its last day with no time. */
+  const BACK_STAMP = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  let backFor = null;
+  function openBackDialog(bar) {
+    const assign = roadAssign(bar), leg = legMarked(bar);
+    const host = document.getElementById('scheduler-back-fields');
+    if (!assign || !leg || !host) return;
+    const by = assign.yard_return_by ?? null;
+    const on = routesNow().find(r => String(r.assign.id) === String(assign.id));
+    const at = by ? Date.parse(assign.actual_yard_return_at) : on ? Road.stayOf({ ...on, stops: on.stops(), yard: yardPoint(), drivers: roadAnswer?.drivers,
+      bus: roadAnswer?.buses?.find(b => String(b.bus_id) === on.busId) ?? null })?.at ?? Date.now() : null;
+    backFor = { id: assign.id, tripId: bar.dataset.tripId, number: busLabel(assign.bus_id), was: by ? at : null, from: window.SchedulerWeek.departAt(leg) - Road.MARGIN };
+    document.getElementById('scheduler-back-h').textContent = by ? 'Change return time' : `Mark ${backFor.number} as back`;
+    const grid = el('div', 'scheduler-dialog-grid');
+    grid.append(dateOne('scheduler-f-backon', 'Day', at != null ? Bar.officeDayOf(at) : leg.to),
+      timeField('scheduler-f-backat', 'Back at the yard', at != null ? Road.clockOf(at) : ''));
+    host.replaceChildren(grid);
+    if (by) {
+      const actions = el('div', 'scheduler-quote-actions');
+      const undo = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Mark not back');
+      undo.type = 'button';
+      undo.addEventListener('click', () => saveBack(null));
+      actions.appendChild(undo);
+      host.appendChild(actions);
+    }
+    window.Rux?.datePicker?.init?.(host);
+    window.Rux?.modal?.open?.('scheduler-back-modal');
+  }
+  document.getElementById('scheduler-back-done')?.addEventListener('click', () => {
+    const day = isoOrNull(document.getElementById('scheduler-f-backon')?.value.trim() ?? '');
+    const time = document.getElementById('scheduler-f-backat')?.value;
+    if (!backFor) return;
+    if (!day || !time) { toast('error', 'Give the day and time', `When was ${backFor.number} back at the yard?`); return; }
+    const at = window.SchedulerWeek.officeInstant(day, time);
+    if (at > Date.now()) { toast('error', 'That time has not come yet', 'Give the time it was back.'); return; }
+    if (at < backFor.from) { toast('error', 'That is before the trip left', 'Give the time it was back.'); return; }
+    saveBack(at);
+  });
+  async function saveBack(at) {
+    const { id, tripId, number, was } = backFor;
+    const said = ms => (ms == null ? null : `${number}, ${BACK_STAMP.format(ms)}`);
+    window.Rux?.modal?.close?.('scheduler-back-modal');
+    toast('working', at == null ? `Marking ${number} not back…` : `Marking ${number} back…`);
+    try {
+      const by = at == null ? null : await profileId();
+      if (at != null && !by) throw new Error('Your account has no profile to mark it with.');
+      const { data, error } = await withTimeout(client.from('trip_assignments')
+        .update({ actual_yard_return_at: at == null ? null : new Date(at).toISOString(), yard_return_by: by }).eq('id', id).select('id').then(r => r));
+      if (error) throw new Error(error.message);
+      if (!data?.length) throw new Error(`That ${vehicleNoun(1)} assignment is no longer there.`);
+      recordHistory(tripId, 'updated', [{ field: 'yard_return', label: 'Back at the yard', before: said(was), after: said(at) }]);
+      await show();
+      toast('success', at == null ? `${number} is not marked back now.` : `${number} is back.`);
+    } catch (err) {
+      toast('error', `The return was not saved. ${err.message}`);
     }
   }
 
@@ -19262,6 +19359,15 @@
     return null;
   })());
 
+  // The person's row in `public.profiles`, whose id a mark of theirs is saved with; null with none.
+  async function profileId() {
+    const uid = await personId();
+    if (!uid) return null;
+    const { data, error } = await withTimeout(client.from('profiles').select('id').eq('user_id', uid).limit(1).maybeSingle().then(r => r));
+    if (error) throw new Error(error.message);
+    return data?.id ?? null;
+  }
+
   /* One history entry. With no snapshot given, the trip's own is read. An entry
      with no changes is not sent, and a failed one is logged and never undoes
      the change it records. */
@@ -21237,6 +21343,7 @@
         row(swatch('out'), 'Green: Samsara has seen the bus leave the yard, and it is not back. A bus still in the yard stays its own colour, whatever the clock says.'),
         row(swatch('back'), 'Grey: the bus is back at the yard.'),
         row(icon('#i-location'), 'Before a grey bar\'s return: the time Samsara saw the bus back, on a trip with none planned.'),
+        row(svgUse('#i-user', '16', '0 0 16 16'), 'Before a grey bar\'s return: the time the office marked the bus back.'),
         row(term('Sun 6:46a'), 'While it is out, the times are what happened: when it left the yard, its day first when that was not today.'),
         row(term('Back not set'), 'The trip has no yard-back time, so how late it is cannot be told.'),
         row(term('Not out 12m'), `Still in the yard past its yard-out by more than ${Road.LATE_MIN} minutes.`),

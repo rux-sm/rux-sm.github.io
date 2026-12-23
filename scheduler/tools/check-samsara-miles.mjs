@@ -380,6 +380,10 @@ let n = nightParts();
 let got = await night(n.deps, '2026-10-10', '2026-10-11', true);
 expect('each night saves each bus row\'s yard times', [got.trips, n.saved],
   [1, [{ id: 'row-1', actual_yard_depart_at: '2026-10-10T10:55:00.000Z', actual_yard_return_at: '2026-10-10T16:58:00.000Z' }]]);
+n = nightParts();
+n.deps.tripsBetween = async () => [{ ...rowed, trip_assignments: [{ ...rowed.trip_assignments[0], yard_return_by: 'p1' }] }];
+await night(n.deps, '2026-10-10', '2026-10-11', true);
+expect('a return a person marked is left alone', n.saved, [{ id: 'row-1', actual_yard_depart_at: '2026-10-10T10:55:00.000Z' }]);
 // Read with its legs, the row is found by its route's leg, whatever its old word says.
 n = nightParts();
 n.deps.tripsBetween = async () => [{ ...placed,

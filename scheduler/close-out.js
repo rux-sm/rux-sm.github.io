@@ -41,20 +41,22 @@
      whether that changed what `returnOf` or `isBack` say. */
   let seen = { home: new Map(), out: new Set() }, seenKey = '[[],[]]';
   function saw(home, out) {
-    const key = JSON.stringify([[...home].map(([id, h]) => [id, h.at]).sort(), [...out].sort()]);
+    const key = JSON.stringify([[...home].map(([id, h]) => [id, h.at, h.by]).sort(), [...out].sort()]);
     const changed = key !== seenKey;
     seen = { home, out }; seenKey = key;
     return changed;
   }
   /* A bus's real return on its leg: `{ at, left }`, `at` null where the bus
-     is home and nobody knows since when, or null while it has none. */
+     is home and nobody knows since when, and `by` who marked it where a person
+     did, or null while it has none. */
   function returnOf(assign) {
     if (!assign?.bus_id) return null;
     const id = String(assign.id), live = seen.home.get(id);
     if (live) return live;
     const time = key => { const t = Date.parse(assign[key] ?? ''); return Number.isFinite(t) ? t : null; };
     const at = time('actual_yard_return_at');
-    return at == null || seen.out.has(id) ? null : { at, left: time('actual_yard_depart_at') };
+    return at == null || seen.out.has(id) ? null
+      : { at, left: time('actual_yard_depart_at'), ...(assign.yard_return_by ? { by: assign.yard_return_by } : {}) };
   }
   function isBack(trip, now = Date.now()) {
     if (trip.cancelled_at) return false;

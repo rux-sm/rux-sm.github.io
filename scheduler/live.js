@@ -95,7 +95,7 @@
     + 'departure_time,return_time,'
     + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
     + 'trip_stops(id,position,leg,route_id,type,name,address,lat,lng,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,drive,dwell_status,relief_swaps),'
-    + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,actual_yard_depart_at,actual_yard_return_at,trip_drivers(id,driver_id,role,relief_number,also_on)),ends:trip_legs!inner()';
+    + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,actual_yard_depart_at,actual_yard_return_at,yard_return_by,trip_drivers(id,driver_id,role,relief_number,also_on)),ends:trip_legs!inner()';
 
   /* Each bus's legs from yesterday to tomorrow, with when it counts as out
      on each, so a bus is matched to the leg it is out on now: a trip that
@@ -142,7 +142,9 @@
         if (leg) since[busId] = leg.span[0];
       }
       road ??= Road.live(client);
-      answer = await road.ask(since);
+      // A bus in the yard whose return is not dated yet has its path asked whole, as the board asks it.
+      const whole = states.filter(s => s.whole).map(s => s.bus.bus_id);
+      answer = await road.ask(since, whole);
       say(null);
     } catch (error) {
       const status = error?.context?.status;
@@ -165,13 +167,13 @@
     const stops = leg ? Road.stopsOf(leg.trip, leg.leg, leg.assign?.route_id ?? null) : [];
     const nextFrom = leg ? Math.min(...legsByBus.get(bus.bus_id).map(l => l.span[0]).filter(at => at > leg.span[0])) : Infinity;
     // Out on its leg until it is home from it, by the board's rule.
-    const out = !!leg && Live.outOn(bus, leg.span)
-      && !Road.homeOf({ stops, bus, span: leg.span, yard, assign: leg.assign, drivers: answer?.drivers, nextFrom });
+    const home = leg ? Road.homeOf({ stops, bus, span: leg.span, yard, assign: leg.assign, drivers: answer?.drivers, nextFrom }) : null;
+    const out = !!leg && Live.outOn(bus, leg.span) && !home;
     const here = bus.lat != null ? [bus.lat, bus.lng] : null;
     const wheel = bus.drivers?.find(d => d.wheel) ?? null;
     // Samsara has heard nothing fresh from a bus last seen running, as the board's No signal.
     const stale = bus.engine == null;
-    const s = { bus, number: busesById.get(bus.bus_id)?.number ?? '?', out, leg: out ? leg : null, here, wheel, stale, warnings: [] };
+    const s = { bus, number: busesById.get(bus.bus_id)?.number ?? '?', out, leg: out ? leg : null, whole: !!leg && Road.wantsWhole({ bus, span: leg.span, yard, home }), here, wheel, stale, warnings: [] };
     if (!out) return s;
     s.hue = W.hueFor(leg.trip);
     s.stops = stops;

@@ -763,21 +763,22 @@
       backAt.append(mark);
     }
     /* A LEG WITH NO PLANNED RETURN SAYS WHEN ITS BUS WAS REALLY BACK, behind
-       the pin its bus's tile wears for where Samsara has it, beside when it
+       the pin its bus's tile wears for where Samsara has it, or a person where
+       the office marked it, beside when it
        really left. A planned return stays, and the route tip has both. */
     if (!back && returned?.at != null) {
-      const real = (when, at, day, word) => {
+      const real = (when, at, day, word, by = null) => {
         const on = officeDayOf(at), days = Math.round((parseDay(on) - parseDay(day)) / 864e5);
         const wrap = [clockEl(hhmm(window.SchedulerRoad.clockOf(at), true))];
         if (days) wrap.unshift(`${weekday(on)} `);
         when.replaceChildren(...wrap);
-        when.title = `${word} the yard ${weekday(on)} ${hhmm(window.SchedulerRoad.clockOf(at), true)}, from Samsara`;
+        when.title = `${word} the yard ${weekday(on)} ${hhmm(window.SchedulerRoad.clockOf(at), true)}, ${by ? 'marked by the office' : 'from Samsara'}`;
       };
       if (returned.left != null) real(outAt, returned.left, leg.from, 'Left');
-      real(backAt, returned.at, leg.to, 'Back at');
+      real(backAt, returned.at, leg.to, 'Back at', returned.by);
       delete times.dataset.empty;
       backAt.classList.add('scheduler-bar__real');
-      backAt.prepend(svgUse('#i-location', '12', '0 0 32 32'));
+      backAt.prepend(returned.by ? svgUse('#i-user', '12', '0 0 16 16') : svgUse('#i-location', '12', '0 0 32 32'));
     }
     times.append(outAt, el('span', 'scheduler-bar__dash', '\u00a0\u2013\u00a0'), backAt);
     times.title = dep || back ? `Out ${said(dep, departDay)}, back ${said(back, backDay)}` : 'Times not set';
@@ -941,6 +942,6 @@
   }
 
   window.SchedulerBar = {
-    draw, standCrew, placeName, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, standCrew, placeName, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, officeDayOf,
   };
 })();

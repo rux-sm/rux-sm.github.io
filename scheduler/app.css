@@ -479,21 +479,27 @@
   justify-content: center;
 }
 .scheduler-day__num { font-variant-numeric: tabular-nums; }
-/* Today is the day on the theme's brand fill in its on-colour words, as
-   Carbon's date picker fills its chosen day, so it stands out from the band:
-   Carbon's blue 60 under white at 5 to 1, and every other theme's brand under
-   its own words at 4.5 or more; Rux dark and Rux 100 mark it their own way
-   in theme.css. The fill is as wide as a one-day bar under it, clear of the
-   day's edges by the bar's own two gaps, over the band's surface, which
-   shows in them. Every other day is the same, weekends included. data.js
-   also sets `aria-current="date"` on the cell. */
-.scheduler-day--today {
-  background:
-    linear-gradient(var(--scheduler-today-fill), var(--scheduler-today-fill))
-      var(--scheduler-gap-clear) 0 / calc(100% - 2 * var(--scheduler-gap-clear)) 100% no-repeat,
-    var(--scheduler-band-surface);
+.scheduler-day__date { display: flex; align-items: center; gap: var(--rux-spacing-02); white-space: nowrap; }
+/* TODAY IS A 24PX MARK in the day bands, the board's a pill round the weekday
+   and its number and the roster's a circle round its letter, on the theme's
+   brand fill in its on-colour words: Carbon's blue 60 under white at 5 to 1,
+   and every other theme's brand under its own words at 4.5 or more; Rux dark
+   and Rux 100 mark it their own way in theme.css. It stands 4px clear
+   of the band's edges, 3px of its rules where a theme draws them, on the
+   day's own surface. Forced colours drop the
+   fill and draw the outline. data.js also sets `aria-current="date"` on the
+   cell. */
+.scheduler-day--today .scheduler-day__date,
+.scheduler-avail__day--today .scheduler-avail__letter {
+  box-sizing: border-box;
+  block-size: 1.5rem;
+  border-radius: 999px;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  background: var(--scheduler-today-fill);
   color: var(--scheduler-today-ink);
 }
+.scheduler-day--today .scheduler-day__date { padding-inline: var(--rux-spacing-04); }
 
 /* ── Bus column ─────────────────────────────────────────────────────────────
    Each bus's head, sticky on the left: on Maintenance's weeks the narrow
@@ -4443,13 +4449,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-avail__day--head + .scheduler-avail__day { padding-inline-start: var(--scheduler-gap-clear); }
 .scheduler-avail__days > .scheduler-avail__day:last-child { padding-inline-end: var(--scheduler-gap-clear); }
 /* The selected trip's days are shaded in the header, in primary text, with
-   the mark's corners at the run's two top ends; today's letter takes the
-   fill and words the board's own today does, as wide as a one-day mark under
-   it, `--scheduler-mark-start` to `--scheduler-mark-end`. Two classes, to beat
-   the header row's surface and colour; today comes second, so a selected today
-   stays today's, with the shade running on either side of its fill. The shade
-   lies over the band's surface, because in some themes the selected token is a
-   wash. */
+   the mark's corners at the run's two top ends, and it runs on behind
+   today's mark. Two classes, to beat the header row's surface and colour.
+   The shade lies over the band's surface, because in some themes the
+   selected token is a wash. */
 .scheduler-avail__days > .scheduler-avail__day--on-day {
   --scheduler-day-shade: linear-gradient(var(--rux-background-selected), var(--rux-background-selected));
   background: var(--scheduler-day-shade), var(--scheduler-band-surface);
@@ -4457,13 +4460,12 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 .scheduler-avail__days > :not(.scheduler-avail__day--on-day) + .scheduler-avail__day--on-day { border-start-start-radius: var(--frame-radius-small, 0); }
 .scheduler-avail__days > .scheduler-avail__day--on-day:not(:has(+ .scheduler-avail__day--on-day)) { border-start-end-radius: var(--frame-radius-small, 0); }
-.scheduler-avail__days > .scheduler-avail__day--today {
-  background:
-    linear-gradient(var(--scheduler-today-fill), var(--scheduler-today-fill))
-      var(--scheduler-mark-start) 0 / calc(100% - var(--scheduler-mark-start) - var(--scheduler-mark-end)) 100% no-repeat,
-    var(--scheduler-day-shade, none),
-    var(--scheduler-band-surface);
-  color: var(--scheduler-today-ink);
+.scheduler-avail__days > .scheduler-avail__day--today { display: grid; place-items: center; }
+.scheduler-avail__day--today .scheduler-avail__letter {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  line-height: 1;
 }
 /* The roster's corner, holding the Sort button flush
    to its edge and the band's full height, as the toolbar's buttons stand,
@@ -4495,17 +4497,14 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   --scheduler-mark-top: var(--scheduler-row-clear);
   --scheduler-mark-h: var(--scheduler-tile-card-h);
 }
-/* Where a one-day mark starts and ends in its day, for the marks and for the
-   header's today above them. The week's first and last days hold theirs 8px
-   from its edges. */
-.scheduler-avail__cell,
-.scheduler-avail__day {
+/* Where a one-day mark starts and ends in its day. The week's first and last
+   days hold theirs 8px from its edges. */
+.scheduler-avail__cell {
   --scheduler-mark-start: var(--scheduler-gap-clear);
   --scheduler-mark-end: var(--scheduler-gap-clear);
 }
-.scheduler-avail__name + .scheduler-avail__cell,
-.scheduler-avail__day--head + .scheduler-avail__day { --scheduler-mark-start: var(--scheduler-side-clear); }
-:is(.scheduler-avail__cell, .scheduler-avail__day):last-child { --scheduler-mark-end: var(--scheduler-side-clear); }
+.scheduler-avail__name + .scheduler-avail__cell { --scheduler-mark-start: var(--scheduler-side-clear); }
+.scheduler-avail__cell:last-child { --scheduler-mark-end: var(--scheduler-side-clear); }
 /* A DRIVER FREE FOR THE WHOLE SELECTED TRIP has an open slot across its
    days: a booking's box in the success tint with the success edge, and one
    check at the middle of the slot in the success ink, so it reads as room

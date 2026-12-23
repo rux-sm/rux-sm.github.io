@@ -68,10 +68,10 @@ stand edge to edge a 1px divider, the line beside the buses in its colour,
 parts Fleet and every button from the next, at both ends of the bar.
 The band's corner stands over the bus column and its days follow the strip sideways, tied to the week's
 scroll by a scroll timeline. It holds the days near the view, three weeks
-either side, drawn again as the view nears where they end. Today's fill is
-as wide as a one-day bar, 4px clear of each edge of its day; Rux dark and
-Rux 100 mark the date alone instead. The driver list's band stands above its
-list the same way, its today as wide as a one-day mark.
+either side, drawn again as the view nears where they end. Today is a
+24px pill round its weekday and number, centred in the band's height;
+Rux dark and Rux 100 mark the date alone instead. The driver list's band
+stands above its list the same way, its today a 24px circle round the letter.
 
 A scroll stops where the hand leaves it, between rows and days. Once the
 board has stood still for a second it glides to the nearest of each: the
@@ -115,7 +115,7 @@ its times are what happened: the yard-out it was seen leaving at, its
 day before it when that was not today, `Sun 6:46a`, and `Back not set` in
 semibold in place of a yard-back the trip lacks. Once home, a leg with no
 planned return says when its bus really left and was back, a pin before the
-return for Samsara, or keeps its `--:--` where that time is not known.
+return for Samsara or a person where the office marked it, or keeps its `--:--` where that time is not known.
 The bar is always these four lines, read as where, for whom, when and who
 drives, so the times stand over the crew, its two marks in one column at
 the first day's end.

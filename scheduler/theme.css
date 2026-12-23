@@ -1256,7 +1256,12 @@
    does, its weekday staying grey, and the roster's letter in a square of the
    same. Its column keeps its day's stripe, so the pattern runs unbroken
    through it. */
-[data-theme="rux-dark"] .scheduler-day--today { background: var(--scheduler-band-surface); color: var(--rux-text-secondary); }
+:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-day--today .scheduler-day__date {
+  padding-inline: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+}
 [data-theme="rux-dark"] .scheduler-day--today .scheduler-day__num {
   padding-inline: var(--rux-spacing-03);
   border-radius: 0;
@@ -1264,18 +1269,7 @@
   color: var(--scheduler-today-ink);
   line-height: 1.5rem;
 }
-:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-avail__days > .scheduler-avail__day--today {
-  display: grid;
-  place-items: center;
-  background: var(--scheduler-band-surface);
-  color: var(--scheduler-today-ink);
-}
-:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-avail__day--today .scheduler-avail__letter {
-  display: grid;
-  place-items: center;
-  background: var(--scheduler-today-fill);
-  line-height: 1;
-}
+:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-avail__days > .scheduler-avail__day--today { background: var(--scheduler-band-surface); }
 [data-theme="rux-dark"] .scheduler-avail__day--today .scheduler-avail__letter {
   inline-size: 1.375rem;
   block-size: 1.375rem;
@@ -1632,7 +1626,7 @@
    and in a phone's week is set in the inverse ink on a capsule of the
    primary text, as a calendar marks today, and the roster's letter on a
    disc of it. */
-[data-theme="rux-100"] .scheduler-day--today { background: var(--scheduler-band-surface); color: var(--rux-text-primary); }
+[data-theme="rux-100"] .scheduler-day--today { color: var(--rux-text-primary); }
 [data-theme="rux-100"] .scheduler-weekstrip__day[data-today] .scheduler-weekstrip__num,
 [data-theme="rux-100"] .scheduler-day--today .scheduler-day__num {
   padding-inline: var(--rux-spacing-03);

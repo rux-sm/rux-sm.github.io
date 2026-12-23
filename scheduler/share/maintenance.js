@@ -225,7 +225,10 @@
         cell.setAttribute('aria-current', 'date');
         todayCell = cell;
       }
-      cell.append(document.createTextNode(d.toLocaleDateString(undefined, { weekday: 'short' })), el('span', 'scheduler-day__num', String(d.getDate())));
+      // One box, as the board's day has, which today's mark is drawn round.
+      const date = el('span', 'scheduler-day__date', d.toLocaleDateString(undefined, { weekday: 'short' }));
+      date.append(el('span', 'scheduler-day__num', String(d.getDate())));
+      cell.append(date);
       band.append(cell);
     }
     gridEl.append(band);

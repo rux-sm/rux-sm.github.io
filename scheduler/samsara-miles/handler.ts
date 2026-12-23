@@ -64,7 +64,7 @@ export type Stop = {
   lat?: number | string | null
   lng?: number | string | null
 }
-export type Assignment = { id?: string; bus_id: string | null; leg: string | null; route_id?: string | null }
+export type Assignment = { id?: string; bus_id: string | null; leg: string | null; route_id?: string | null; yard_return_by?: string | null }
 export type LegRow = {
   id: string
   leg: string | null
@@ -778,7 +778,8 @@ const NIGHT_DAYS = 31
 /* EACH NIGHT a schedule inside Supabase asks for the day before and the day
    itself, and every trip whose dates touch them is answered as Get from
    Samsara answers it; each bus row's actual yard depart and return that were
-   found are saved, and a time not found leaves the one saved; the stops it
+   found are saved, and a time not found, or a return a person marked, leaves
+   the one saved; the stops it
    reached replace the stops saved, since each run reads the whole leg. Then
    every driver's days on duty across the range replace the range's saved
    days, the log read from a day early to a day late so a shift across either
@@ -798,9 +799,10 @@ export async function night(deps: NightDeps, from: string, to: string, write: bo
     for (const bus of answer.buses) {
       for (const leg of bus.legs) {
         const a = (trip.trip_assignments || []).find(x => x.bus_id === bus.bus_id && legKeyOf(trip, x) === (leg.leg_id ?? leg.leg) && x.id)
-        if (!a?.id || (!leg.yard_depart_at && !leg.yard_return_at && !leg.stop_arrivals)) continue
+        const back = a?.yard_return_by ? null : leg.yard_return_at
+        if (!a?.id || (!leg.yard_depart_at && !back && !leg.stop_arrivals)) continue
         rows.push({ id: a.id, ...(leg.yard_depart_at ? { actual_yard_depart_at: leg.yard_depart_at } : {}),
-          ...(leg.yard_return_at ? { actual_yard_return_at: leg.yard_return_at } : {}),
+          ...(back ? { actual_yard_return_at: back } : {}),
           ...(leg.stop_arrivals ? { stop_arrivals: leg.stop_arrivals } : {}) })
       }
     }

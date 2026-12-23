@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 
 const window = {};
 for (const f of ['../trip-shape.js', '../past-midnight.js', '../week.js', '../road.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
-const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, homeOf, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
+const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, homeOf, stayOf, wantsWhole, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
 const { officeInstant } = window.SchedulerWeek;
 
 let failed = 0;
@@ -237,6 +237,13 @@ const far = live({ functions: { invoke: async (n, { body }) => { sent.push(body)
 await far.ask({ b1: 0 });
 expect('a leg that left long ago is asked twelve hours back', sent.at(-1).paths.b1, new Date(8 * 3600e3).toISOString());
 
+// A path asked whole: from the leg's start, the old one kept until it comes, then on from its newest point.
+const DAY = 24 * 3600e3, wide = [{ path: [[1, 1, 5.8 * DAY]] }, {}, { path: [[1, 1, 4 * DAY], [1, 1, 5.8 * DAY]] }, { path: [[1, 1, 5.9 * DAY]] }];
+const asks = [], widening = live({ functions: { invoke: async (n, { body }) => { asks.push(Date.parse(body.paths.b1) / DAY); return { data: { buses: [{ bus_id: 'b1', ...wide.shift() }] } }; } } }, () => 6 * DAY);
+const widened = [];
+for (const whole of [[], ['b1'], ['b1'], ['b1']]) { const b = (await widening.ask({ b1: 3 * DAY }, whole)).buses[0]; widened.push([b.path.length, b.path_from / DAY]); }
+expect('a path asked whole goes back to its leg\'s start once, the one held kept until it comes',
+  [asks.map(d => Math.round(d * 10) / 10), widened], [[5.5, 3, 3, 5.8], [[1, 5.5], [1, 5.5], [2, 3], [3, 3]]]);
 
 // Seen out: a leg's span with its yard-out at an hour in, the yard at mile 0.
 const H = 3600e3, YARD = at(0);
@@ -307,6 +314,17 @@ expect('a bus in from another trip before this one leaves is not home from this 
 const kept = { actual_yard_return_at: new Date(whole.at(-1)[2]).toISOString() };
 expect('a stored return stands with no tracker, no path and no yard known, and falls once the bus goes out again',
   [homeOf({ assign: kept }), homeAt([...whole, ...path(whole.at(-1)[2] + 5 * MIN, [[0, 9]])], { assign: kept })].map(min), [cameBack, null]);
+const marked = { actual_yard_return_at: new Date(whole.at(-1)[2] - 30 * MIN).toISOString(), yard_return_by: 'p1' };
+const awayAgain = [...whole, ...path(whole.at(-1)[2] + 5 * MIN, [[0, 9]])];
+expect('a return a person marked stands though the bus came in later, and falls only while it is off again on this leg',
+  [homeOf({ assign: marked }), homeAt(whole, { assign: marked }), homeAt(awayAgain, { assign: marked }), homeAt(awayAgain, { assign: marked, nextFrom: whole.at(-1)[2] })].map(h => h && [min(h), h.by]),
+  [[cameBack - 30, 'p1'], [cameBack - 30, 'p1'], null, [cameBack - 30, 'p1']]);
+expect('a bus stopped in the yard, not home yet, still says when it came in',
+  (({ at, home }) => [Math.round((at - inAt) / MIN), home])(stayOf({ stops: roamStops, span: roamSpan, yard: YARD, assign: {}, now: inAt + 10 * MIN, bus: { path: stood(10), path_from: go - MARGIN, drivers: [{ driver_id: 'd1' }] } })), [0, false]);
+const inYard = { ...bus(0, 'off'), path: parked, path_from: begins };
+expect('a path is asked whole for a bus in the yard with no dated return, and not once dated, whole, or away',
+  [wantsWhole({ bus: inYard, span: roamSpan, yard: YARD, home: null }), wantsWhole({ bus: inYard, span: roamSpan, yard: YARD, home: { at: null } }), wantsWhole({ bus: inYard, span: roamSpan, yard: YARD, home: { at: 5 } }),
+    wantsWhole({ bus: { ...inYard, path_from: roamSpan[0] }, span: roamSpan, yard: YARD, home: null }), wantsWhole({ bus: { ...inYard, ...bus(9, 'on') }, span: roamSpan, yard: YARD, home: null })], [true, true, false, false, false]);
 expect('no tracker and nothing stored says nothing', homeOf({ stops: roamStops, span: roamSpan, yard: YARD, assign: {} }), null);
 expect('a trip across midnight home at 12:20 with its times set is home at once', (() => {
   const h = homeOf({ stops, bus: { path: home, path_from: 0, drivers: [{}] }, span: [yardOut - MARGIN, T('2026-10-16', '02:20')], yard: YARD, now: home.at(-1)[2] });

@@ -88,10 +88,16 @@
   // The invoice's number: the trip's first, or the first of its rows that has one.
   const invoiceOf = trip => trip.invoice_number || (trip.trip_invoices || []).find(i => i.number)?.number || null;
 
+  /* How many minutes after its planned return a bus back is far off the plan,
+     which a tip says behind a warning mark: the trip ran over, or its plan
+     was typed wrong. */
+  const OVER_MIN = 120;
+
   /* What a trip that is back came to, for its bar's marks and the post-trip
      entry first in its Updates: when its buses left the yard and were back,
      the earliest out and the latest back of Samsara's times on its buses,
-     beside the trip's planned departure and return, and how many of its buses
+     beside the trip's planned departure and return, none where its last leg
+     has no return planned, and how many of its buses
      have a time; whether it is paid in full and on which day, the PO and the
      invoice it carries, and the balance still owed that no PO covers; and
      what it still asks. Null for a trip that is not back or is a
@@ -101,6 +107,7 @@
     if (placeholder(trip) || !isBack(trip, now)) return null;
     const Week = window.SchedulerWeek;
     const legs = legsOf(trip);
+    const last = legs.reduce((x, l) => (!x || Week.backAt(l) > Week.backAt(x) ? l : x), null);
     const buses = (trip.trip_assignments || []).filter(a => a.bus_id);
     const times = key => buses.map(a => Date.parse(a[key] ?? '')).filter(Number.isFinite);
     const outs = times('actual_yard_depart_at');
@@ -111,7 +118,7 @@
       out: outs.length ? Math.min(...outs) : null,
       plannedOut: legs.length ? Math.min(...legs.map(Week.departAt)) : null,
       back: backs.length ? Math.max(...backs) : null,
-      plannedBack: backAt(trip),
+      plannedBack: last?.back ? Week.backAt(last) : null,
       timed: backs.length,
       buses: buses.length,
       paid: paidInFull,
@@ -123,5 +130,5 @@
     };
   }
 
-  window.SchedulerCloseOut = { FROM, WORDS, GO, backAt, saw, returnOf, isBack, asks, report };
+  window.SchedulerCloseOut = { FROM, OVER_MIN, WORDS, GO, backAt, saw, returnOf, isBack, asks, report };
 })();

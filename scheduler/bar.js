@@ -762,20 +762,23 @@
       mark.title = daysBack(leg) > 1 ? `Returns ${daysBack(leg)} days later` : 'Returns the next day';
       backAt.append(mark);
     }
-    /* A LEG WITH NO PLANNED RETURN SAYS WHEN ITS BUS WAS REALLY BACK, behind
+    /* A BUS THAT IS BACK SAYS WHEN IT REALLY WAS, in place of the plan, behind
        the pin its bus's tile wears for where Samsara has it, or a person where
-       the office marked it, beside when it
-       really left. A planned return stays, and the route tip has both. */
-    if (!back && returned?.at != null) {
-      const real = (when, at, day, word, by = null) => {
+       the office marked it, beside when it really left. The plan stays where
+       that is not known, and is in the time's own title. */
+    if (returned?.at != null) {
+      const real = (when, at, day, word, plan, by = null) => {
         const on = officeDayOf(at), days = Math.round((parseDay(on) - parseDay(day)) / 864e5);
         const wrap = [clockEl(hhmm(window.SchedulerRoad.clockOf(at), true))];
-        if (days) wrap.unshift(`${weekday(on)} `);
+        // The planned times' own marks, a return after the leg's last day or a departure before its first.
+        if (when === backAt && days > 0) wrap.push(el('span', 'scheduler-bar__next-day', `+${days}`));
+        else if (when === outAt && days < 0) wrap.push(el('span', 'scheduler-bar__day-before', `−${-days}`));
+        else if (days) wrap.unshift(`${weekday(on)} `);
         when.replaceChildren(...wrap);
-        when.title = `${word} the yard ${weekday(on)} ${hhmm(window.SchedulerRoad.clockOf(at), true)}, ${by ? 'marked by the office' : 'from Samsara'}`;
+        when.title = `${word} the yard ${weekday(on)} ${hhmm(window.SchedulerRoad.clockOf(at), true)}, ${by ? 'marked by the office' : 'from Samsara'}, planned ${plan}`;
       };
-      if (returned.left != null) real(outAt, returned.left, leg.from, 'Left');
-      real(backAt, returned.at, leg.to, 'Back at', returned.by);
+      if (returned.left != null) real(outAt, returned.left, leg.from, 'Left', said(dep, departDay));
+      real(backAt, returned.at, leg.to, 'Back at', said(back, backDay), returned.by);
       delete times.dataset.empty;
       backAt.classList.add('scheduler-bar__real');
       backAt.prepend(returned.by ? svgUse('#i-user', '12', '0 0 16 16') : svgUse('#i-location', '12', '0 0 32 32'));

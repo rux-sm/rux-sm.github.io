@@ -765,13 +765,25 @@ expect('a bus back at its yard before the clock says so wears the outline check 
   RoadBar.draw(b, { drivers: [] }, { home: true, next: { stops: [{}, {}], where: { reached: 1 } }, stops: [{}, {}] });
   return [...b.querySelectorAll('.scheduler-crew__state')].filter(p => !p.hidden).map(codeOf);
 })(), ['COMP', 'COMP']);
-expect('a leg with no planned return says when its bus was really back, behind a pin, and when it left; a planned one stays', (() => {
+expect('a bus back says when it really was, behind a pin, its return planned or not, with the day it is after, and the plan where that is not known', (() => {
   const { trip: t } = tipSample('Close-out').rows[0].bars[0], a = t.trip_assignments[0];
   const leg = Week.legByKey(t, Week.legsOf(t)[0].key, a.route_id ?? null), none = { ...leg, back: null };
-  const times = l => Bar.draw({ place: { start: 0, span: 2 }, ...tipSample('Close-out').rows[0].bars[0], leg: l, assign: a }, { ...data, busesById: data.busesById, driversById: data.driversById, statuses: data.statuses }).bar.querySelector('.scheduler-bar__at');
-  const real = times(none), planned = times(leg);
-  return [real.querySelector('.scheduler-bar__real')?.textContent, !!real.querySelector('.scheduler-bar__real svg'), !!planned.querySelector('.scheduler-bar__real')];
-})(), ['5:40p', true, false]);
+  const times = (l, seat = a) => Bar.draw({ place: { start: 0, span: 2 }, ...tipSample('Close-out').rows[0].bars[0], leg: l, assign: seat }, { ...data, busesById: data.busesById, driversById: data.driversById, statuses: data.statuses }).bar.querySelector('.scheduler-bar__at');
+  const real = [none, leg].map(l => times(l).querySelector('.scheduler-bar__real'));
+  const next = times(leg, { ...a, actual_yard_return_at: new Date(Date.parse(a.actual_yard_return_at) + 8 * 3600_000).toISOString() });
+  const unknown = times(leg, { ...a, actual_yard_return_at: null });
+  return [real.map(n => [n?.textContent, !!n?.querySelector('svg'), n?.title.split(', ').at(-1).replace(/^planned [A-Z]\w+ /, 'planned ')]), next.querySelector('.scheduler-bar__real')?.textContent,
+    unknown.querySelector('.scheduler-bar__real'), unknown.querySelectorAll('.scheduler-bar__when')[1].textContent];
+})(), [[['5:40p', true, 'planned not set'], ['5:40p', true, 'planned 5:00p']], '1:40a+1', null, '5:00p']);
+expect('back two hours late or more is behind a warning mark in the route and the close-out, under that is plain', (() => {
+  const { trip: t } = tipSample('Close-out').rows[0].bars[0], a = t.trip_assignments[0];
+  const at = min => ({ ...t, trip_assignments: [{ ...a, actual_yard_return_at: new Date(Date.parse(a.actual_yard_return_at) + min * 60e3).toISOString() }] });
+  const post = x => window.SchedulerTripTips.postTripRows(window.SchedulerTripTips.postTripOf(x), 'scheduler-tip', () => null)[0].querySelector('.scheduler-over')?.textContent ?? null;
+  const sample = tipSample('Close-out'), [b] = drawn('tips', 'Close-out');
+  const route = x => Tips.route(x, b, tipBoard(sample)).querySelectorAll('.scheduler-route__point').at(-1);
+  const over = x => [!!route(x).querySelector('.scheduler-over svg'), route(x).querySelector('.scheduler-route__place').textContent];
+  return [post(at(79)), post(at(80)), post(at(150)), over(at(79)), over(at(150))];
+})(), [null, '2 h 0 min late', '3 h 10 min late', [false, ''], [true, '3 h 10 min late']]);
 expect('a vehicle no longer out gives each seat back as bar.js drew it, no state and no mark it did not have', (() => {
   const b = lit('Wrong vehicle'); RoadBar.draw(b, null);
   return [b.classList.contains('scheduler-bar--road'), b.hasAttribute('data-road'), [...b.querySelectorAll('.scheduler-crew')].map(c => [icon(c), has(c, '.scheduler-crew__state'), c.dataset.said.includes('In 119')])];

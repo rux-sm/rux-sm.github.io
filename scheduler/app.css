@@ -679,6 +679,10 @@ button.scheduler-row-head__num::after {
 .scheduler-route__actual--expected { font-style: italic; }
 .scheduler-route__actual.scheduler-route__actual--late { color: var(--scheduler-late, var(--rux-status-red)); font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-route__late { margin-inline-start: var(--rux-spacing-02); }
+/* Back far later than planned: the warning's yellow mark before its words,
+   which keep the surface's own ink, as every alert's do. */
+.scheduler-over { white-space: nowrap; font-weight: var(--rux-heading-compact-01-font-weight); }
+.scheduler-over > svg { margin-inline-end: var(--rux-spacing-02); vertical-align: -3px; color: var(--rux-status-yellow); }
 /* The pickup on time in Carbon's green check, in the support colour for an
    inverse surface. */
 .scheduler-route__judged { display: inline-flex; align-items: center; gap: var(--rux-spacing-02); vertical-align: top; }

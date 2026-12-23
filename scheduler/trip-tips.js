@@ -168,7 +168,8 @@
      in red with the minutes after its time, reached or expected. A day heading stands over each
      day's points, and a departure on a later day names its weekday. The
      press selects the trip, as a press on any of its icons does. It is the
-     card's part `route:`. */
+     card's part `route:`. A bus back two hours or more after its planned
+     return says by how much behind the yellow warning mark, where a stop's place is. */
   const clockOfMs = ms => hhmm(Road.clockOf(ms), true);
   const OFFICE_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
   const OFFICE_DAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' });
@@ -193,6 +194,12 @@
     const by = el('span', 'scheduler-route__late', `+${late}`);
     by.append(el('span', 'rux--visually-hidden', ' minutes late'));
     actual.append(by);
+  };
+  // How far past its planned return a bus was back, behind the warning's mark.
+  const overMark = words => {
+    const n = el('span', 'scheduler-over');
+    n.append(svgUse(ALERT_ICON.warning, '16', '0 0 32 32'), words);
+    return n;
   };
   // A mark standing in the time column, named for a screen reader.
   const routeMark = (href, box, cls, words) => {
@@ -233,6 +240,8 @@
     });
     const back = { key: 'yard-back', word: 'Yard back', place: null, planned: track ? Number(track.dataset.back) : stops[home]?.due ?? null,
       actual: window.SchedulerCloseOut.returnOf(assign)?.at ?? null };
+    const over = back.actual != null && back.planned != null ? Math.round((back.actual - back.planned) / 60e3) : 0;
+    if (over >= window.SchedulerCloseOut.OVER_MIN) back.over = `${minutes(over)} late`;
     rows.push(home >= 0 ? said(back, stops[home], home) : back);
     return { rows, live: !!next };
   }
@@ -277,7 +286,9 @@
       else if (r.estimate != null) { actual.classList.add('scheduler-route__actual--expected'); actual.append('~', routeClock(r.estimate, on)); }
       else { actual.classList.add('scheduler-route__actual--none'); actual.append('--:--'); }
       if (r.late > 0 && (r.actual != null || r.estimate != null)) routeLate(actual, r.late);
-      point.append(actual, el('span', 'scheduler-route__place', r.place ?? ''));
+      const place = el('span', 'scheduler-route__place', r.over ? null : r.place ?? '');
+      if (r.over) place.append(overMark(r.over));
+      point.append(actual, place);
       if (r.leaves != null) {
         const later = dayOf(r.leaves) !== on;
         point.append(el('span', 'scheduler-route__clock', clockOfMs(r.leaves)),
@@ -534,7 +545,8 @@
      it is back: close-out.js's report in a few lines,
      worked out at every draw and never stored, so it says what is true now
      and is not an update, which would restart a follow-up's wait. When the
-     buses were back at the yard by Samsara, against the planned return, and
+     buses were back at the yard by Samsara, against the planned return, a
+     warning where that is two hours late or more, and
      when the first left; the money, Paid in green, the PO and the invoice;
      and each thing close-out still asks, in the words the Billing tab uses,
      as a press that goes where it is put right, as an alert does. */
@@ -547,9 +559,10 @@
       const diff = report.plannedBack != null ? Math.round((report.back - report.plannedBack) / 60e3) : null;
       const by = diff == null ? '' : diff === 0 ? ', on time' : `, ${minutes(Math.abs(diff))} ${diff < 0 ? 'early' : 'late'}`;
       const some = report.timed < report.buses ? ` · ${report.timed} of ${report.buses} ${vehicleWord(report.buses)}` : '';
-      lines.push(`Back at the yard ${setAt(report.back)}${by}${some}`);
+      lines.push(diff >= window.SchedulerCloseOut.OVER_MIN
+        ? [`Back at the yard ${setAt(report.back)}, `, { over: by.slice(2) }, some] : [`Back at the yard ${setAt(report.back)}${by}${some}`]);
     }
-    if (report.out != null) lines.push(`Out ${setAt(report.out)}`);
+    if (report.out != null) lines.push([`Out ${setAt(report.out)}`]);
     const paid = report.paid ? (report.paidOn ? `Paid ${dayWords(report.paidOn)}` : 'Paid') : null;
     const filed = [report.po ? `PO ${report.po}` : null, report.invoice ? `Invoice ${report.invoice}` : null].filter(Boolean);
     const from = [report.back != null || report.out != null ? 'Samsara' : null, 'Billing'].filter(Boolean).join(' and ');
@@ -561,7 +574,11 @@
      thing still to close, drawn by `pressOf` as the surface draws its own. */
   function postTripRows(post, cls, pressOf) {
     const block = el('div', `${cls}__row ${cls}__post`);
-    for (const line of post.lines) block.appendChild(el('span', `${cls}__words`, line));
+    for (const line of post.lines) {
+      const words = el('span', `${cls}__words`);
+      words.append(...line.map(part => (part.over ? overMark(part.over) : part)));
+      block.appendChild(words);
+    }
     if (post.paid || post.filed.length) {
       const money = el('span', `${cls}__words`);
       if (post.paid) money.appendChild(el('span', `${cls}__paid`, post.paid));

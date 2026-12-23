@@ -63,13 +63,15 @@ Deno.serve(req => handle(req, {
     if (error) throw error
     const trip = (Array.isArray(data?.trips) ? data?.trips[0] : data?.trips) as (MilesTrip & { cancelled_at: string | null }) | null | undefined
     if (!trip) return null
-    // Each leg that has its days, with its window and the company's buses on
-    // its routes.
+    // Each leg that has its days, with the company's buses on its routes, each
+    // across its own route's window.
     const legs = legsOf(trip).flatMap(l => {
-      const window = l.id ? legWindow(trip, l.key) : null
-      if (!l.id || !window) return []
-      const buses = (trip.trip_assignments || []).filter(a => a.bus_id && l.routes.includes(a.route_id ?? '')).map(a => a.bus_id!)
-      return [{ id: l.id, start: window.start, end: window.end, buses: [...new Set(buses)] }]
+      if (!l.id) return []
+      const buses = (trip.trip_assignments || []).filter(a => a.bus_id && l.routes.includes(a.route_id ?? '')).flatMap(a => {
+        const window = legWindow(trip, l.key, a.route_id)
+        return window ? [{ id: a.bus_id!, start: window.start, end: window.end }] : []
+      })
+      return [{ id: l.id, buses }]
     })
     return { id: trip.id, cancelled: !!trip.cancelled_at, legs }
   },

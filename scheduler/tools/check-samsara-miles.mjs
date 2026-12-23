@@ -233,6 +233,48 @@ expect('each leg in the answer is named by its old word and its id, a bus row on
 a = await milesFor(both, p.deps);
 expect('a trip read without its legs names none by id', [a.legs.map(l => l.leg_id), a.buses[0].legs.map(l => l.leg_id)], [[null, null], [null, null]]);
 
+// ── buses on routes of their own ────────────────────────────────────────────
+// Three buses home on one leg, two leaving at 4:16 and one at 7:24, which is the leg's first route.
+const own = (n, out, back, extra = {}) => [
+  { ...stop('pickup', 'return', 0, { depart_prev: out, ...extra }), route_id: `r${n}` },
+  { ...stop('return', 'return', 9, { arrive: back }), route_id: `r${n}` }];
+const staggered = trip(11, {
+  trip_legs: [{ id: 'l1', leg: 'return', start_date: '2026-10-10', end_date: '2026-10-10', created_at: '1',
+    trip_routes: [{ id: 'r1', position: 1 }, { id: 'r2', position: 2 }, { id: 'r3', position: 3 }] }],
+  trip_stops: [...own(1, '07:24', '16:38'), ...own(2, '04:16', '13:11'), ...own(3, '04:16', '15:08')],
+  trip_assignments: [{ id: 'row-a', bus_id: 'b1', leg: 'return', route_id: 'r1' }, { id: 'row-b', bus_id: 'b2', leg: 'return', route_id: 'r2' }],
+});
+expect('a leg\'s window is the named route\'s, and the first route\'s with none named',
+  ['r1', 'r2', 'r3', null].map(x => { const v = legWindow(staggered, 'l1', x); return [iso(v.start), iso(v.end)]; }),
+  [['2026-10-10T12:24:00.000Z', '2026-10-10T21:38:00.000Z'], ['2026-10-10T09:16:00.000Z', '2026-10-10T18:11:00.000Z'],
+    ['2026-10-10T09:16:00.000Z', '2026-10-10T20:08:00.000Z'], ['2026-10-10T12:24:00.000Z', '2026-10-10T21:38:00.000Z']]);
+const drive = (start, end, driverId, miles) => ({ startMs: Date.parse(`2026-10-10T${start}:00Z`), endMs: Date.parse(`2026-10-10T${end}:00Z`),
+  driverId, distanceMeters: Math.round(miles * MILE) });
+// An odometer that has counted each of a vehicle's drives that ended by then.
+const counted = segments => (v, at) => ({ obdOdometerMeters: reading(at, (segments[v] ?? []).filter(s => s.endMs <= Date.parse(at))
+  .reduce((n, s) => n + s.distanceMeters, 0)) });
+let drives = { v101: [drive('12:33', '14:47', 11, 153), drive('21:39', '23:23', 11, 113)], v102: [drive('09:35', '13:01', 12, 236), drive('13:44', '17:29', 12, 242)] };
+p = parts({ odometer: counted(drives), segments: drives });
+a = await milesFor(staggered, p.deps);
+expect('each bus is read across its own route, so an early one keeps its first drive',
+  [a.buses.map(b => [b.number, b.miles, b.drivers.map(d => d.miles), b.legs[0].check]), a.actual, a.legs.map(l => [l.from, l.to])],
+  [[['101', 266, [266], null], ['102', 478, [478], null]], 478, [['2026-10-10T09:16:00.000Z', '2026-10-10T21:38:00.000Z']]]);
+
+// ── miles that do not hold together ─────────────────────────────────────────
+const alone = (bus, drives, odo) => { const q = parts({ odometer: odo ?? counted(drives), segments: drives });
+  return milesFor({ ...staggered, trip_assignments: staggered.trip_assignments.filter(x => bus.includes(x.bus_id)) }, q.deps); };
+drives = { v102: [drive('06:00', '07:17', 12, 60), drive('13:44', '17:29', 12, 242)] };
+a = await alone(['b2'], drives, () => ({ obdOdometerMeters: reading('2026-10-10T19:00:00Z', 0) }));
+expect('a drive that was already going at the window\'s start is said to be cut', a.buses[0].legs[0].check, { trips: 242, odometer: 0, cut: true });
+const says = miles => (v, at) => ({ obdOdometerMeters: reading(at, Date.parse(at) > Date.parse('2026-10-10T18:00:00Z') ? Math.round(miles * MILE) : 0) });
+drives = { v102: [drive('13:44', '17:29', 12, 242)] };
+a = await alone(['b2'], drives, says(428));
+expect('drives and an odometer far apart are both given, and no Actual miles', [a.buses[0].legs[0].check, a.actual], [{ trips: 242, odometer: 428, cut: false }, null]);
+expect('a few percent apart is how Samsara\'s figures are', (await alone(['b2'], drives, says(234))).buses[0].legs[0].check, null);
+drives = { v101: [drive('12:33', '14:47', 11, 500)], v102: [drive('13:44', '17:29', 12, 100)] };
+a = await alone(['b1', 'b2'], drives, (v, at) => says(v === 'v101' ? 500 : 200)(v, at));
+expect('a doubtful bus that could not be the farthest leaves Actual miles', [a.buses.map(b => !!b.legs[0].check), a.actual], [[false, true], 500]);
+
 // ── the pickup ──────────────────────────────────────────────────────────────
 // The yard, and a pickup about six miles north; a quarter mile is 0.0036°.
 const YARD = [26.2000, -98.2300];
@@ -300,7 +342,7 @@ p = parts({ odometer, found: placed, fixes: FIXES, now: Date.parse('2026-10-10T1
 a = await milesFor(placed, p.deps);
 expect('a leg still out has its arrival, and no miles yet', [a.buses[0].legs[0].pickup_at, a.buses[0].legs[0].note],
   ['2026-10-10T12:04:00.000Z', 'not-finished']);
-p = parts({ found: placed, odometer: (v, at) => ({ obdOdometerMeters: reading(at, Math.round(Date.parse(at) / 360_000 * MILE)) }) });
+p = parts({ found: placed, segments: {}, odometer: (v, at) => ({ obdOdometerMeters: reading(at, Math.round(Date.parse(at) / 360_000 * MILE)) }) });
 p.deps.gps = async () => { throw new Error('403'); };
 a = await milesFor(placed, p.deps);
 expect('points that do not come leave the arrival empty and the miles whole', [a.buses[0].legs[0].pickup_at, a.actual], [null, 100]);
@@ -403,6 +445,14 @@ n.deps.tripsBetween = async () => [routed];
 await night(n.deps, '2026-10-10', '2026-10-11', true);
 expect('each night saves the stops each bus reached on its row', n.saved.map(r => [r.id, r.stop_arrivals]),
   [['row-2', { 's-mid': '2026-10-10T13:55:00.000Z', 's-far': '2026-10-10T14:58:00.000Z' }]]);
+// A second bus on a route of its own, first in the leg, to another place.
+n = nightParts({ fixes: { v101: ROUTE } });
+n.deps.tripsBetween = async () => [{ ...routed,
+  trip_legs: [{ id: 'l1', leg: 'outbound', start_date: '2026-10-10', end_date: '2026-10-10', trip_routes: [{ id: 'r9', position: 1 }, { id: 'r1', position: 2 }] }],
+  trip_stops: ['r9', 'r1'].flatMap(route => routed.trip_stops.map(x => ({ ...x, id: route === 'r9' ? `other-${x.id}` : x.id, route_id: route }))),
+  trip_assignments: [{ id: 'row-2', bus_id: 'b1', leg: 'outbound', route_id: 'r1' }] }];
+await night(n.deps, '2026-10-10', '2026-10-11', true);
+expect('a bus is saved as reaching only its own route\'s stops', n.saved.map(r => Object.keys(r.stop_arrivals)), [['s-mid', 's-far']]);
 n = nightParts();
 got = await night(n.deps, '2026-10-01', '2026-10-11', false);
 expect('a run that may not write says what it found and saves nothing', [got.rows.length, n.saved.length], [1, 0]);

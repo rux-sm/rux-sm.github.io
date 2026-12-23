@@ -6,11 +6,16 @@
 // leg's pickup, when each left the yard and got back, and the farthest bus's
 // total for the Actual miles box.
 //
-// A LEG'S WINDOW is its planned yard-out to yard-back, from its stops, widened
+// A BUS'S WINDOW on a leg is its own route's planned yard-out to yard-back,
+// from the route's stops, since buses on one leg may leave hours apart, widened
 // by two hours each side to catch an early start or a late return; a parked
 // bus adds no miles, so the margin costs nothing. The margin stops where the
 // same bus's previous or next trip begins, and a bus booked on another trip
 // inside the window itself gets no miles for that leg.
+//
+// MILES ARE CHECKED: Samsara's own trips for the bus, added up, against its
+// odometer. Where the two are too far apart, or a drive ran past the window,
+// the leg's `check` says so, and the editor fills none of its miles.
 //
 // A BUS'S PICKUP ARRIVAL is when it reached its leg's pickup by the reach the
 // board's live line keeps in scheduler/road.js, for a stay that lasts until
@@ -130,6 +135,9 @@ export type Deps = {
   now(): number
 }
 
+// Samsara's own trips for a bus on a leg, added up, beside its odometer, where
+// the two are too far apart or `cut` says a drive ran past the window's end.
+export type MilesCheck = { trips: number; odometer: number | null; cut: boolean }
 export type LegNote = 'not-in-samsara' | 'other-trip' | 'not-finished' | 'no-readings'
 export type BusLeg = {
   leg: string | null
@@ -140,6 +148,8 @@ export type BusLeg = {
   // Who drove the bus on this leg, for the leg's own seats, most miles first,
   // or null when Samsara could not say.
   drivers: Drove[] | null
+  // Why the leg's miles are not to be kept as they are, or null.
+  check: MilesCheck | null
   // When the bus reached the leg's pickup, or null when it did not, the
   // pickup has no map point, or Samsara could not say.
   pickup_at: string | null
@@ -247,11 +257,16 @@ function legNamed(trip: Trip, named: string | null | undefined): Leg | null {
   return legs.find(l => l.key === named) ?? legs.find(l => l.word === (named || 'outbound')) ?? null
 }
 
-// A leg's stops in route order: its routes' on a trip read with its legs,
-// and those naming its word on one that is not.
-const stopsOfLeg = (trip: Trip, leg: Leg): Stop[] => (trip.trip_stops || [])
-  .filter(s => (leg.id ? leg.routes.includes(s.route_id ?? '') : (s.leg || 'outbound') === leg.word))
-  .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+// A leg's stops in order, as scheduler/week.js reads them: those of the route
+// named, or of the leg's first route with none named, since two buses on one
+// leg may each run a route of their own; and on a trip read without its legs,
+// those naming its word.
+const stopsOfLeg = (trip: Trip, leg: Leg, routeId: string | null = null): Stop[] => {
+  const route = leg.routes.find(r => r === routeId) ?? leg.routes[0]
+  return (trip.trip_stops || [])
+    .filter(s => (leg.id ? !!route && s.route_id === route : (s.leg || 'outbound') === leg.word))
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+}
 
 // The key of the leg a bus row is on: its route's leg on a trip read with its
 // legs, or the leg its old word names while it has no route; on a trip read
@@ -267,18 +282,19 @@ function legKeyOf(trip: Trip, a: Assignment): string | null {
 
 export type Window = { start: number; end: number; timed: boolean }
 
-// A leg's planned yard-out to yard-back, read the way the Route tab reads the
+// A route's planned yard-out to yard-back on a leg, read the way the Route tab reads the
 // saved rows: the `pickup` row's departure is the yard-out, the last `return`
 // row's arrival the yard-back. With no times it is the leg's whole days, to
 // the late-return hour after the last. Null when the leg has no dates. The
-// leg is named by its key or its old word; the trip's own departure and return
-// times stand in for the word they belong to.
-export function legWindow(trip: Trip, named: string): Window | null {
+// leg is named by its key or its old word, and the route by its id, the leg's
+// first with none; the trip's own departure and return times stand in for the
+// word they belong to.
+export function legWindow(trip: Trip, named: string, routeId: string | null = null): Window | null {
   const leg = legNamed(trip, named)
   const from = leg?.start ?? null
   const to = leg?.end ?? from
   if (!leg || !from || !to) return null
-  const rows = stopsOfLeg(trip, leg)
+  const rows = stopsOfLeg(trip, leg, routeId)
   const pickup = rows.find(s => s.type === 'pickup') ?? null
   const back = [...rows].reverse().find(s => s.type === 'return') ?? null
 
@@ -323,11 +339,11 @@ export function crow(a: [number, number], b: [number, number]): number {
 // A leg's pickup, the row week.js picks, with its map point and when the bus
 // is due there: its Spot, or the leg's departure where it has none, on the
 // row's own date or the leg's first day. Null when it has no map point. The
-// leg is named by its key or its old word.
-export function pickupOf(trip: Trip, named: string): { point: [number, number]; due: number | null } | null {
+// leg and its route are named as `legWindow` names them.
+export function pickupOf(trip: Trip, named: string, routeId: string | null = null): { point: [number, number]; due: number | null } | null {
   const leg = legNamed(trip, named)
   if (!leg) return null
-  const rows = stopsOfLeg(trip, leg)
+  const rows = stopsOfLeg(trip, leg, routeId)
   const p = rows.find(s => s.type === 'pickup') ?? rows[0]
   if (!p || p.lat == null || p.lng == null || p.lat === '' || p.lng === '') return null
   const point: [number, number] = [Number(p.lat), Number(p.lng)]
@@ -380,16 +396,16 @@ const SKIP_MS = 10 * 60_000
 
 export type LegStop = { key: string; type: string | null; point: [number, number] | null; due: number | null }
 
-// A leg's stops in route order, each with its map point and when it is due:
+// A leg's stops on a route, in order, each with its map point and when it is due:
 // the pickup's spot and every other stop's arrival, on its saved date or the
 // stop before's, and on the day after where that puts it before the stop
 // before, as the board reads a time past midnight.
-export function legStops(trip: Trip, named: string): LegStop[] {
+export function legStops(trip: Trip, named: string, routeId: string | null = null): LegStop[] {
   const leg = legNamed(trip, named)
   if (!leg) return []
   let date = leg.start
   let before: number | null = null
-  return stopsOfLeg(trip, leg).map((s, i) => {
+  return stopsOfLeg(trip, leg, routeId).map((s, i) => {
     const [time, on] = s.type === 'pickup' ? (s.spot ? [s.spot, s.spot_date] : [s.depart_prev, s.depart_prev_date])
       : [s.arrive, s.arrive_date]
     let due: number | null = null
@@ -502,6 +518,13 @@ export function between(a: Readings[string] | undefined, b: Readings[string] | u
   return null
 }
 
+// How far a bus's trips and its odometer may be apart, in miles and as a share
+// of the farther, before neither is taken: Samsara's two figures for one bus
+// commonly differ by a few percent. A drive that ran past the window counts
+// only once it is as long.
+const APART_MILES = 10
+const APART_SHARE = 0.05
+
 const nameKey = (v: string | null | undefined) => String(v ?? '').trim().toLowerCase()
 
 /* A SAMSARA DRIVER IS THE SCHEDULER'S WITH THE SAME FIRST AND LAST NAME, the
@@ -523,9 +546,17 @@ function driverIndex(drivers: Driver[]): Map<string, string> {
 }
 
 export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
-  const legs = legsOf(trip)
-    .map(leg => ({ leg, w: legWindow(trip, leg.key) }))
-    .filter((l): l is { leg: Leg; w: Window } => !!l.w)
+  // Each leg with the bus rows on it, each bus across its own route's window,
+  // and the leg from the first of them out to the last back.
+  const legs = legsOf(trip).flatMap(leg => {
+    const rows = (trip.trip_assignments || []).filter(a => a.bus_id && legKeyOf(trip, a) === leg.key)
+      .map(a => ({ bus: a.bus_id!, route: a.route_id ?? null, w: legWindow(trip, leg.key, a.route_id ?? null) }))
+      .filter((r): r is { bus: string; route: string | null; w: Window } => !!r.w)
+    const windows = rows.length ? rows.map(r => r.w) : [legWindow(trip, leg.key)].filter((w): w is Window => !!w)
+    if (!windows.length) return []
+    return [{ leg, rows, w: { start: Math.min(...windows.map(w => w.start)), end: Math.max(...windows.map(w => w.end)),
+      timed: windows.every(w => w.timed) } }]
+  })
   // A leg in the answer, by the old word it mirrors and its id.
   const named = (l: Leg) => ({ leg: l.word, leg_id: l.id })
 
@@ -551,20 +582,23 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
     for (const a of o.trip_assignments || []) {
       const key = a.bus_id ? legKeyOf(o, a) : null
       if (!a.bus_id || key == null) continue
-      const w = legWindow(o, key)
+      const w = legWindow(o, key, a.route_id ?? null)
       if (w) busy.set(a.bus_id, [...(busy.get(a.bus_id) ?? []), w])
     }
   }
 
   // Each bus on each of its legs: the instants to read at, or why not.
-  type Ask = { bus: string; leg: Leg; vehicle: string | null; from: number; to: number; note: LegNote | null }
+  type Ask = { bus: string; leg: Leg; route: string | null; vehicle: string | null; from: number; to: number; note: LegNote | null
+    // Whether each end is the leg's own margin, not where another trip or now stops it.
+    openFrom: boolean; openTo: boolean }
   const asks: Ask[] = []
   const now = deps.now()
   for (const bus of busIds) {
-    const on = new Set((trip.trip_assignments || []).filter(a => a.bus_id === bus).map(a => legKeyOf(trip, a)))
     const vehicle = vehicleOf.get(nameKey(numberOf.get(bus))) ?? null
-    for (const { leg, w } of legs) {
-      if (!on.has(leg.key)) continue
+    for (const { leg, rows } of legs) {
+      const row = rows.find(r => r.bus === bus)
+      if (!row) continue
+      const w = row.w
       const near = busy.get(bus) ?? []
       let from = w.start - MARGIN_MS
       let to = w.end + MARGIN_MS
@@ -575,7 +609,8 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
         else if (o.start >= w.end) to = Math.min(to, o.start)
       }
       if (!note && w.end > now) note = 'not-finished'
-      asks.push({ bus, leg, vehicle, from, to: Math.min(to, now), note })
+      asks.push({ bus, leg, route: row.route, vehicle, from, to: Math.min(to, now), note,
+        openFrom: from === w.start - MARGIN_MS, openTo: to === w.end + MARGIN_MS && to <= now })
     }
   }
 
@@ -597,8 +632,8 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
   const stopsAt = new Map<string, Record<string, number>>()
   await Promise.all(asks.map(async a => {
     if (!a.vehicle || (a.note && a.note !== 'not-finished') || a.to <= a.from) return
-    const pickup = pickupOf(trip, a.leg.key)
-    const stops = legStops(trip, a.leg.key)
+    const pickup = pickupOf(trip, a.leg.key, a.route)
+    const stops = legStops(trip, a.leg.key, a.route)
     if (!pickup && !yard && !stops.some(s => s.point)) return
     const fixes = await deps.gps(a.vehicle, a.from, a.to).catch(() => [] as Fix[])
     let reached: number | null = null
@@ -661,26 +696,49 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
     }).filter(d => d.name || d.miles > 0).sort((x, y) => y.miles - x.miles)
   }
 
+  /* Whether a leg's miles hold together: every Samsara trip that starts in the
+     window, whoever was logged in, against the odometer across it. A drive
+     that crosses an end the leg's own margin set was cut there, which both
+     figures can miss alike. */
+  const checkOf = (a: Ask, odometer: number | null): MilesCheck | null => {
+    const found = segments.get(`${a.bus}|${a.leg.key}`)
+    if (!known || a.note || !found?.length) return null
+    const milesOf = (s: VehicleTrip) => (s.distanceMeters ?? 0) / METERS_PER_MILE
+    const trips = Math.round(found.filter(s => s.startMs >= a.from && s.startMs <= a.to).reduce((n, s) => n + milesOf(s), 0))
+    const crosses = (s: VehicleTrip, at: number) => s.startMs < at && (s.endMs ?? 0) > at
+    const cut = found.some(s => milesOf(s) > APART_MILES
+      && ((a.openFrom && crosses(s, a.from)) || (a.openTo && crosses(s, a.to))))
+    const apart = odometer == null ? 0 : Math.abs(trips - odometer)
+    const far = apart > APART_MILES && apart > APART_SHARE * Math.max(trips, odometer ?? 0)
+    return cut || far ? { trips, odometer, cut } : null
+  }
+
   const out: BusMiles[] = busIds.map(bus => {
     const mine: BusLeg[] = asks.filter(a => a.bus === bus).map(a => {
       const drivers = droveFor(bus, a.leg.key)
       const pickup_at = pickupAt(bus, a.leg.key)
       const times = { ...yardTimesOf(bus, a.leg.key), stop_arrivals: stopArrivalsOf(bus, a.leg.key) }
-      if (a.note || !a.vehicle) return { ...named(a.leg), miles: null, source: null, note: a.note, drivers, pickup_at, ...times }
+      if (a.note || !a.vehicle) return { ...named(a.leg), miles: null, source: null, note: a.note, drivers, check: null, pickup_at, ...times }
       const got = between(read.get(a.from)?.[a.vehicle], read.get(a.to)?.[a.vehicle], a.from)
+      const check = checkOf(a, got?.miles ?? null)
       return got
-        ? { ...named(a.leg), miles: got.miles, source: got.source, note: null, drivers, pickup_at, ...times }
-        : { ...named(a.leg), miles: null, source: null, note: 'no-readings' as const, drivers, pickup_at, ...times }
+        ? { ...named(a.leg), miles: got.miles, source: got.source, note: null, drivers, check, pickup_at, ...times }
+        : { ...named(a.leg), miles: null, source: null, note: 'no-readings' as const, drivers, check, pickup_at, ...times }
     })
     const whole = mine.length > 0 && mine.every(l => l.miles != null)
     return { bus_id: bus, number: numberOf.get(bus) ?? null, miles: whole ? mine.reduce((n, l) => n + (l.miles ?? 0), 0) : null,
       legs: mine, drivers: droveFor(bus) }
   })
-  const totals = out.map(b => b.miles).filter((m): m is number => m != null)
+  // The farthest bus, unless one whose miles do not hold together could be farther.
+  const sound = (b: BusMiles) => b.legs.every(l => !l.check)
+  const totals = out.filter(sound).map(b => b.miles).filter((m): m is number => m != null)
+  const farthest = totals.length ? Math.max(...totals) : null
+  const unsure = Math.max(0, ...out.filter(b => !sound(b))
+    .map(b => b.legs.reduce((n, l) => n + Math.max(l.miles ?? 0, l.check?.trips ?? 0), 0)))
   return {
     legs: legs.map(l => ({ ...named(l.leg), from: iso(l.w.start), to: iso(l.w.end), timed: l.w.timed })),
     buses: out,
-    actual: totals.length ? Math.max(...totals) : null,
+    actual: farthest != null && unsure <= farthest ? farthest : null,
   }
 }
 

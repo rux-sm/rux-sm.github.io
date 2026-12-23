@@ -12764,6 +12764,11 @@
             if (found) head.appendChild(el('span', 'scheduler-item__much',
               odometer != null ? mi(odometer) : SAMSARA_WHY[found.note] ?? 'no miles'));
             const group = el('div', 'rux--stack-vertical rux--stack-scale-4 scheduler-group');
+            if (found?.check) {
+              const tag = el('span', 'rux--tag rux--layout--size-sm rux--tag--sm rux--tag--warm-gray');
+              tag.append(el('span', 'rux--tag__label', 'Check miles'));
+              head.lastChild.replaceWith(tag);
+            }
             const after = el('div', 'rux--stack-vertical rux--stack-scale-2');
             const total = el('p', 'rux--form__helper-text');
             const notes = [];
@@ -12809,6 +12814,11 @@
               });
               return pair(field, payField);
             });
+            if (found?.check) {
+              const { trips, odometer: read, cut } = found.check;
+              notes.push(`Samsara's drives add up to ${mi(trips)}${read != null ? `, and the odometer says ${mi(read)}` : ''}`);
+              if (cut) notes.push('A drive ran past the planned times, so part of it is missing');
+            }
             const drove = b.busId ? droveOn(b.busId, leg) : null;
             if (drove) {
               const seated = new Set(crew.map(x => String(x.driverId)));
@@ -12859,8 +12869,10 @@
            say who drove every one of them, and
            when each bus reached the leg's pickup and each stop after it and
            left the yard and got back; a time Samsara cannot find, and a
-           return the office marked, leaves the one saved. */
+           return the office marked, leaves the one saved. A bus whose miles
+           do not hold together keeps the miles its seats had. */
         let filled = samsaraFound.actual != null;
+        let unsure = false;
         for (const leg of fleetLegs()) {
           for (const b of editing.fleet?.[leg] ?? []) {
             const found = b.busId ? legFound(b.busId, leg) : null;
@@ -12868,6 +12880,7 @@
             if (found?.stop_arrivals) { b.stopArrivals = found.stop_arrivals; filled = true; }
             if (found?.yard_depart_at) { b.yardDepartAt = found.yard_depart_at; filled = true; }
             if (found?.yard_return_at && !b.yardReturnBy) { b.yardReturnAt = found.yard_return_at; filled = true; }
+            if (found?.check) { unsure = true; continue; }
             const drove = b.busId ? droveOn(b.busId, leg) : null;
             if (!drove) continue;
             for (const role of SEATS.map(x => x.role)) {
@@ -12877,7 +12890,9 @@
             }
           }
           for (const relief of seatedReliefs(leg)) {
-            const droves = reliefBuses(leg, relief).map(b => droveOn(b.busId, leg));
+            const theirs = reliefBuses(leg, relief);
+            if (theirs.some(b => legFound(b.busId, leg)?.check)) continue;
+            const droves = theirs.map(b => droveOn(b.busId, leg));
             if (droves.some(d => !d)) continue;
             const seen = droves.flatMap(drove => drove.filter(x => same(x.driver_id, relief.driverId)));
             if (seen.length) { relief.miles = seen.reduce((n, d) => n + d.miles, 0); filled = true; }
@@ -12888,7 +12903,8 @@
         if (samsaraFound.actual != null && actual) actual.value = String(samsaraFound.actual);
         // Through the panel's own listener, so Save counts the miles.
         (actual ?? panelBilling).dispatchEvent(new Event('input', { bubbles: true }));
-        toast('success', 'Miles from Samsara', filled ? 'Save keeps them.' : 'It has none for this trip yet.');
+        if (unsure) toast('warning', 'Check miles', `Samsara's figures do not match for a ${vehicleNoun(1)}, so its miles were not filled in.`);
+        else toast('success', 'Miles from Samsara', filled ? 'Save keeps them.' : 'It has none for this trip yet.');
       };
       if (!editing.creating) {
         const fromSamsara = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'Get from Samsara');

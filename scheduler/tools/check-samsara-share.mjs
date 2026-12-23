@@ -43,7 +43,7 @@ const TOKEN = 'a'.repeat(32);
 const BUSES = [{ id: 'b1', number: '218', type: 'Coach' }, { id: 'b2', number: '999' }, { id: 'b3', number: '47' }];
 // A drop-off out now, back in five hours, and its pickup two days on.
 const trip = (over = {}) => ({ id: 't1', cancelled: false,
-  legs: [{ id: 'l1', start: NOW - H, end: NOW + 5 * H, buses: ['b1'] }, { id: 'l2', start: NOW + 48 * H, end: NOW + 54 * H, buses: ['b1'] }], ...over });
+  legs: [{ id: 'l1', buses: [{ id: 'b1', start: NOW - H, end: NOW + 5 * H }] }, { id: 'l2', buses: [{ id: 'b1', start: NOW + 48 * H, end: NOW + 54 * H }] }], ...over });
 
 // A world that keeps what the handler keeps, so one visit can follow another.
 function world({ trip: t = trip(), keyed = true, refuse = null, now = NOW, kept = [] } = {}) {
@@ -88,12 +88,12 @@ expect('a leg that is out shows its bus on its one vehicle\'s link, named for th
 expect('a second visit gets the same link and asks Samsara for none',
   [(await ask(w))[1].buses[0].url, w.asked.length, w.kept.length], ['https://cloud.samsara.com/o/1/fleet/viewer/1', 1, 1]);
 
-w.trip = trip({ legs: [{ id: 'l1', start: NOW - H, end: NOW + 5 * H, buses: ['b3'] }] });
+w.trip = trip({ legs: [{ id: 'l1', buses: [{ id: 'b3', start: NOW - H, end: NOW + 5 * H }] }] });
 expect('a swapped bus gets a link of its own, named Vehicle with no type, and the old bus\'s is ended in Samsara and forgotten',
   [(await ask(w))[1].buses, w.asked.at(-1).name, w.ended, w.kept.map(r => r.bus_id)],
   [[{ number: '47', type: null, url: 'https://cloud.samsara.com/o/1/fleet/viewer/2' }], 'Vehicle 47', [['s1', new Date(NOW + END_MS).toISOString()]], ['b3']]);
 
-w = world({ trip: trip({ legs: [{ id: 'l1', start: NOW - H, end: NOW + 5 * H, buses: ['b2', 'b1'] }] }) });
+w = world({ trip: trip({ legs: [{ id: 'l1', buses: [{ id: 'b2', start: NOW - H, end: NOW + 5 * H }, { id: 'b1', start: NOW - H, end: NOW + 5 * H }] }] }) });
 expect('two buses are listed by number, and one Samsara does not have has no link',
   (await ask(w))[1].buses, [{ number: '218', type: 'Coach', url: 'https://cloud.samsara.com/o/1/fleet/viewer/1' }, { number: '999', type: null, url: null }]);
 
@@ -109,13 +109,26 @@ expect('between a drop-off and its pickup it says when the next starts, and the 
 expect('after the last leg it has ended',
   await ask(world({ now: NOW + 60 * H })), [200, { state: 'ended' }]);
 
+// Two buses on routes of their own: one out now, one leaving in three hours and back later.
+const apart = trip({ legs: [{ id: 'l1', buses: [{ id: 'b1', start: NOW - H, end: NOW + 5 * H }, { id: 'b3', start: NOW + 3 * H, end: NOW + 9 * H }] }] });
+w = world({ trip: apart });
+expect('a bus that leaves later than another on its leg is not shown before then',
+  [(await ask(w))[1].buses.map(b => b.number), w.asked.map(x => x.expiresAtTime)], [['218'], [at(6)]]);
+w = world({ trip: apart, now: NOW + 4 * H });
+expect('with both out each link ends an hour after its own bus is back, and the map shows to the last',
+  [await ask(w).then(([, x]) => [x.until, x.buses.map(b => b.number)]), w.asked.map(x => [x.name, x.expiresAtTime])],
+  [[at(10), ['47', '218']], [['Coach 218', at(6)], ['Vehicle 47', at(10)]]]);
+w = world({ trip: apart, now: NOW + 7 * H, kept: [{ id: 'k1', leg_id: 'l1', bus_id: 'b1', samsara_id: 's1', url: 'u', expires_at: at(6) }] });
+expect('a bus back an hour is no longer shown while the other is out',
+  [(await ask(w))[1].buses.map(b => b.number), w.kept.map(r => r.bus_id)], [['47'], ['b3']]);
+
 w = world({ trip: trip({ cancelled: true }), kept: [{ id: 'k1', leg_id: 'l1', bus_id: 'b1', samsara_id: 's1', url: 'u', expires_at: at(6) }] });
 expect('a cancelled trip has ended, and its working link is ended in Samsara',
   [await ask(w), w.ended.map(e => e[0]), w.kept.length], [[200, { state: 'ended' }], ['s1'], 0]);
 expect('a trip with none of the company\'s buses has no map',
-  await ask(world({ trip: trip({ legs: [{ id: 'l1', start: NOW - H, end: NOW + 5 * H, buses: [] }] }) })), [200, { state: 'none' }]);
+  await ask(world({ trip: trip({ legs: [{ id: 'l1', buses: [] }] }) })), [200, { state: 'none' }]);
 
-w = world({ trip: trip({ legs: [{ id: 'l1', start: NOW - H, end: NOW + 30 * 24 * H, buses: ['b1'] }] }) });
+w = world({ trip: trip({ legs: [{ id: 'l1', buses: [{ id: 'b1', start: NOW - H, end: NOW + 30 * 24 * H }] }] }) });
 expect('a link lasts no longer than the most a link may, though the leg shows to its end',
   [(await ask(w))[1].until, w.asked[0].expiresAtTime], [at(30 * 24 + 1), new Date(NOW + MAX_MS).toISOString()]);
 w = world({ trip: w.trip, now: NOW + MAX_MS, kept: w.kept });

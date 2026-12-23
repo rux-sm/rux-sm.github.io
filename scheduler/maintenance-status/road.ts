@@ -1077,13 +1077,27 @@ const window = {};
     return home ? back : null;
   }
 
+  /* WHETHER THE OFFICE IS ASKED IF A BUS IS BACK: on a leg with no planned
+     return, `back`, where `homeOf` has not said so, for a bus in the yard since
+     it left on this leg, or one Samsara has not heard from on the leg's last
+     day, `to`, from noon and two hours past its yard-out. */
+  function asksBack({ back = null, to = null, ...what }) {
+    const { bus = null, span = null, yard = null, now = Date.now() } = what;
+    if (back || !to || !span || now < span[0] + MARGIN || now > span[1]) return false;
+    const stay = stayOf(what);
+    if (stay) return !stay.home && awayFrom(yard, bus) === false;
+    const at = time => window.SchedulerWeek.officeInstant(to, time);
+    const heard = bus?.lat != null && Date.parse(bus.seen ?? '') >= at('00:00');
+    return !heard && now >= Math.max(at('12:00'), span[0] + 2 * MARGIN);
+  }
+
   /* Whether a bus's path is to be asked whole, `live`'s `whole`: it is in the
      yard, its path begins after its leg did, and when it came back is neither
      stored nor seen, `home` being its `homeOf`. */
   const wantsWhole = ({ bus, span, yard, home }) => !!bus?.path && !!span && bus.path_from > span[0]
     && home?.at == null && awayFrom(yard, bus) === false;
 
-  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, homeOf, stayOf, wantsWhole, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
+  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, homeOf, stayOf, asksBack, wantsWhole, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
 })();
 
 export default window;

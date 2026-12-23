@@ -1011,7 +1011,8 @@
 
   /* Every bus on a route whose span holds now, among the trips in hand,
      whether or not its bar is drawn: `{ busId, leg, stops, span, assign,
-     nextFrom }`, `leg` its trip's id and leg's key, `stops()` and the span
+     to, back, nextFrom }`, `leg` its trip's id and leg's key, `to` and `back`
+     the leg's last day and planned return, `stops()` and the span
      road.js's, as its bar's would be, and `nextFrom` when the span of the
      bus's next leg begins, Infinity with none in hand. */
   function routesNow(now = Date.now()) {
@@ -1026,7 +1027,7 @@
           if (assign.bus_id == null) continue;
           const busId = String(assign.bus_id);
           starts.set(busId, [...(starts.get(busId) ?? []), span[0]]);
-          if (holds) found.push({ busId, leg: `${trip.id} ${range.key}`, stops: () => Road.stopsOf(trip, range.key, range.routeId), span, assign });
+          if (holds) found.push({ busId, leg: `${trip.id} ${range.key}`, stops: () => Road.stopsOf(trip, range.key, range.routeId), span, assign, to: range.to, back: range.back });
         }
       }
     }
@@ -1039,18 +1040,21 @@
      rather than the bars drawn, so a bus's tile and its driver's say the
      same in whatever week the board shows; and `homes` and `outs`, the same
      by assignment, as close-out.js's `saw` takes them; and `whole`, the buses
-     whose path road.js's `wantsWhole` asks for whole. */
+     whose path road.js's `wantsWhole` asks for whole; and `asks`, the
+     assignments whose bar asks if the bus is back, once Samsara has answered. */
   function busesNow() {
-    const out = new Map(), home = new Map(), homes = new Map(), outs = new Set(), whole = new Set();
+    const out = new Map(), home = new Map(), homes = new Map(), outs = new Set(), whole = new Set(), asks = new Set();
     const add = (map, id, leg) => map.set(id, (map.get(id) ?? new Set()).add(leg));
-    for (const { busId, leg, stops, span, assign, nextFrom } of routesNow()) {
+    for (const { busId, leg, stops, span, assign, to, back: planned, nextFrom } of routesNow()) {
       const bus = roadAnswer?.buses?.find(b => String(b.bus_id) === busId) ?? null;
-      const back = Road.homeOf({ stops: stops(), bus, span, yard: yardPoint(), assign, drivers: roadAnswer?.drivers, nextFrom });
+      const what = { stops: stops(), bus, span, yard: yardPoint(), assign, drivers: roadAnswer?.drivers, nextFrom };
+      const back = Road.homeOf(what);
+      if (roadAnswer && !back && Road.asksBack({ ...what, to, back: planned })) asks.add(String(assign.id));
       if (Road.wantsWhole({ bus, span, yard: yardPoint(), home: back })) whole.add(busId);
       if (back) { add(home, busId, leg); homes.set(String(assign.id), back); }
       else if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) { add(out, busId, leg); outs.add(String(assign.id)); }
     }
-    return { out, home, homes, outs, whole };
+    return { out, home, homes, outs, whole, asks };
   }
   /* WHAT THE BUSES SEEN OUT DRAW: each bus's tile, green while the bus is
      seen out on a trip, as its bar is, and the drivers' heads, green with
@@ -1129,10 +1133,11 @@
 
   // Draws what Samsara last said on each of these bars.
   function roadBars(bars) {
+    const { asks } = busesNow();
     for (const bar of bars) {
       const bus = roadBusOf(bar);
       const out = !!bar.dataset.roadFrom && Live.outOn(bus, roadSpan(bar));
-      roadBar(bar, out ? bus : null);
+      roadBar(bar, out ? bus : null, asks.has(bar.dataset.assignmentId));
     }
   }
 
@@ -1164,11 +1169,12 @@
   }
 
   // An out bar's stops, where its bus is on them and the day it stands on, drawn by road-bar.js from the board's answer.
-  function roadBar(bar, bus) {
+  function roadBar(bar, bus, asks) {
     const stops = bus ? roadStops(bar) : [];
     const next = bus ? roadNext(bar, bus, stops) : null;
     RoadBar.draw(bar, bus, { stops, next, day: bus ? roadDay(bar) : 0, said: bus ? roadLook(bar, bus, next) : null, driverOf: liveDriverOf,
-      home: !!window.SchedulerCloseOut.returnOf(roadAssign(bar)), seen: roadSeen(bar, bus), departed: bus ? roadDeparted(bar, bus) : null });
+      home: !!window.SchedulerCloseOut.returnOf(roadAssign(bar)), seen: roadSeen(bar, bus), departed: bus ? roadDeparted(bar, bus) : null,
+      asks: asks ? `Is ${panelIndex.buses.get(bar.dataset.busId)?.number ?? `the ${vehicleNoun(1)}`} back?` : null });
     if (bus) confirmFromSamsara(bar, bus);
   }
 
@@ -2365,7 +2371,7 @@
   function installDrag(bar) {
     if (!bar.dataset.tripId) return;
     bar.addEventListener('pointerdown', down => {
-      if (down.button !== 0 || down.target.closest('[data-card-opener]')) return;
+      if (down.button !== 0 || down.target.closest('[data-card-opener], [data-back-ask]')) return;
       // A finger's hold on a driver's name opens their seat menu instead.
       const seat = down.pointerType === 'touch' ? seatUnder(down.target) : null;
       if (seat) { holdSeat(seat, down); return; }
@@ -14941,10 +14947,17 @@
     cardTrigger = opener;
     askCard(bar, window.SchedulerBar.opensSection(cardShowing(bar), bar.dataset.road ? roadPartOf(bar) : cardSection, section), section);
   });
+  // Is 897 back? opens the menu's Mark as back, and leaves what is selected as it is.
+  gridEl.addEventListener('click', e => {
+    const bar = e.target.closest('[data-back-ask]')?.closest('.scheduler-bar[data-trip-id]');
+    if (!bar) return;
+    e.stopPropagation();
+    openBackDialog(bar);
+  });
   // A double-click on a trip opens it, as Enter does; its first click selected it.
   gridEl.addEventListener('dblclick', e => {
     const bar = e.target.closest('.scheduler-bar[data-trip-id]');
-    if (!bar || bar !== selectedBar() || e.target.closest('[data-card-opener]')) return;
+    if (!bar || bar !== selectedBar() || e.target.closest('[data-card-opener], [data-back-ask]')) return;
     window.getSelection?.()?.removeAllRanges();
     openSelected();
   });
@@ -21346,6 +21359,7 @@
         row(svgUse('#i-user', '16', '0 0 16 16'), 'Before a grey bar\'s return: the time the office marked the bus back.'),
         row(term('Sun 6:46a'), 'While it is out, the times are what happened: when it left the yard, its day first when that was not today.'),
         row(term('Back not set'), 'The trip has no yard-back time, so how late it is cannot be told.'),
+        row(term('Is 897 back?'), 'The bus is in the yard, or Samsara has not heard from it, and the trip has no yard-back time. Press it to mark when it was back.'),
         row(term('Not out 12m'), `Still in the yard past its yard-out by more than ${Road.LATE_MIN} minutes.`),
         row(term('12m late'), 'Late to the spot, as the drive from where it is says.'),
         row(icon('#r-chat--dot', 'warning'), 'The dot on Updates is the trip\'s worst alert, red or yellow; 1d beside it is how old the newest update is.'),

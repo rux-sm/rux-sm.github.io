@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 
 const window = {};
 for (const f of ['../trip-shape.js', '../past-midnight.js', '../week.js', '../road.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
-const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, homeOf, stayOf, wantsWhole, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
+const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, homeOf, stayOf, asksBack, wantsWhole, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
 const { officeInstant } = window.SchedulerWeek;
 
 let failed = 0;
@@ -321,6 +321,16 @@ expect('a return a person marked stands though the bus came in later, and falls 
   [[cameBack - 30, 'p1'], [cameBack - 30, 'p1'], null, [cameBack - 30, 'p1']]);
 expect('a bus stopped in the yard, not home yet, still says when it came in',
   (({ at, home }) => [Math.round((at - inAt) / MIN), home])(stayOf({ stops: roamStops, span: roamSpan, yard: YARD, assign: {}, now: inAt + 10 * MIN, bus: { path: stood(10), path_from: go - MARGIN, drivers: [{ driver_id: 'd1' }] } })), [0, false]);
+const askAt = (p, more = {}) => asksBack({ stops: roamStops, span: roamSpan, yard: YARD, assign: more.assign ?? {}, to: '2026-10-17', now: p.at(-1)[2], ...more,
+  bus: { path: p, path_from: go - MARGIN, drivers: [{ driver_id: 'd1' }], lat: p.at(-1)[0], lng: p.at(-1)[1], seen: new Date(p.at(-1)[2]).toISOString() } });
+expect('asked while a bus sits in the yard with stops still to make; not on the road, before it leaves, once home, once marked, or with a planned return',
+  [askAt(stood(10)), askAt(around(join([1, 0, 30]))), askAt([[...at(0), go - 5 * MIN], [...at(0), go + 5 * MIN]]), askAt(stood(61)), askAt(stood(10), { assign: { ...marked } }), askAt(stood(10), { back: '18:00' })],
+  [true, false, false, false, false, false]);
+const quiet = (clock, on = null, day = '2026-10-17') => asksBack({ stops: roamStops, span: roamSpan, yard: YARD, assign: {}, to: '2026-10-17', now: T(day, clock), bus: on });
+const heardAt = (day, clock) => ({ lat: YARD[0], lng: YARD[1] + 1, seen: new Date(T(day, clock)).toISOString() });
+expect('a bus Samsara has not heard from is asked about from noon on its last day, and one heard from that day is not',
+  [quiet('11:59'), quiet('12:00'), quiet('12:00', heardAt('2026-10-16', '20:00')), quiet('12:00', heardAt('2026-10-17', '08:00')), quiet('12:00', null, '2026-10-16')],
+  [false, true, true, false, false]);
 const inYard = { ...bus(0, 'off'), path: parked, path_from: begins };
 expect('a path is asked whole for a bus in the yard with no dated return, and not once dated, whole, or away',
   [wantsWhole({ bus: inYard, span: roamSpan, yard: YARD, home: null }), wantsWhole({ bus: inYard, span: roamSpan, yard: YARD, home: { at: null } }), wantsWhole({ bus: inYard, span: roamSpan, yard: YARD, home: { at: 5 } }),

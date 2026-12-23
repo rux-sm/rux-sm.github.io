@@ -695,6 +695,20 @@ expect('a trip seen out shows the yard-out it left at and Back not set where it 
     RoadBar.draw(bar, null);
     return [live, bar.querySelectorAll('.scheduler-bar__at > [data-live]').length, bar.querySelectorAll('.scheduler-bar__at > [hidden]').length];
   })(), [['when', 'Back not set'], 0, 0]);
+expect('a bus that may be back is asked about in place of the return not set, out or not, and not where one is planned',
+  (() => {
+    const bar = lit('Two drivers');
+    RoadBar.draw(bar, null);
+    const asked = () => { const b = bar.querySelector('.scheduler-bar__at > [data-back-ask]'); return b && [b.tagName.toLowerCase(), b.textContent, bar.querySelectorAll('.scheduler-bar__at > [data-live]').length]; };
+    const planned = bar.dataset.back;
+    RoadBar.draw(bar, null, { asks: 'Is 897 back?' });
+    const got = [!!planned, asked()];
+    delete bar.dataset.back;
+    RoadBar.draw(bar, null, { asks: 'Is 898 back?' });
+    got.push(asked());
+    RoadBar.draw(bar, null);
+    return [...got, asked()];
+  })(), [true, null, ['button', 'Is 898 back?', 1], null]);
 const badge = b => b.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__chat')?.getAttribute('aria-label') ?? '';
 expect('a live warning is no part of the bar\'s alert', badge(lit('Wrong vehicle')).includes('Wrong'), false);
 const pills = b => [...b.querySelectorAll('.scheduler-bar__drivers .scheduler-crew')].map(c => codeOf(c.querySelector('.scheduler-crew__state')));

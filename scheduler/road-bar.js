@@ -347,20 +347,22 @@
   /* THE TIMES WHILE THE BUS IS OUT ARE WHAT HAPPENED: the yard-out it was
      seen leaving at, `departed`, in place of the planned one, with its day
      before it when that was not today, `Sun 6:46a`, and `Back not set` in
-     place of a yard-back the trip does not have. bar.js's own times wait
-     hidden beside them and come back when the bus is not out. */
+     place of a yard-back the trip does not have. `asks`, `Is 897 back?`, stands
+     there instead as a button, out or not, where road.js's asksBack says to
+     ask, which data.js opens Mark as back from. bar.js's own times wait
+     hidden beside them and come back when neither holds. */
   const OFFICE_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
   const OFFICE_WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' });
-  function timesTo(bar, out, departed, now = Date.now()) {
+  function timesTo(bar, out, departed, asks, now = Date.now()) {
     const at = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at');
     if (!at) return;
-    const key = out ? `${departed ?? ''}:${bar.dataset.back ? '' : 'unset'}:${OFFICE_DAY.format(now)}` : '';
+    const key = out || asks ? `${departed ?? ''}:${bar.dataset.back ? '' : asks ?? 'unset'}:${OFFICE_DAY.format(now)}` : '';
     if ((at.dataset.live ?? '') === key) return;
     for (const n of at.querySelectorAll(':scope > [data-live]')) n.remove();
     const [outAt, backAt] = at.querySelectorAll(':scope > .scheduler-bar__when');
     for (const n of [outAt, backAt]) if (n) n.hidden = false;
     if (key) at.dataset.live = key; else delete at.dataset.live;
-    if (!out) return;
+    if (!key) return;
     if (departed != null && outAt) {
       const when = el('span', 'scheduler-bar__when');
       when.dataset.live = '';
@@ -371,7 +373,8 @@
       at.insertBefore(when, outAt);
     }
     if (!bar.dataset.back && backAt) {
-      const unset = el('span', 'scheduler-bar__when scheduler-bar__unset', 'Back not set');
+      const unset = el(asks ? 'button' : 'span', `scheduler-bar__when scheduler-bar__${asks ? 'ask' : 'unset'}`, asks ?? 'Back not set');
+      if (asks) { unset.type = 'button'; unset.dataset.backAsk = ''; }
       unset.dataset.live = '';
       backAt.hidden = true;
       backAt.after(unset);
@@ -432,7 +435,7 @@
     if (notOut) bar.dataset.notOut = String(notOut); else delete bar.dataset.notOut;
     const span = min => (min < 60 ? `${min}m` : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}m`);
     lateTo(bar, Number(progress) ? `${progress}m late` : notOut ? `Not out ${span(notOut)}` : '');
-    timesTo(bar, seen, seen ? live.departed ?? null : null, now);
+    timesTo(bar, seen, seen ? live.departed ?? null : null, live.asks ?? null, now);
     // Every seat, the head's and each relief's standing on their own day.
     const crew = [...bar.querySelectorAll(':scope > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-crew')];
     /* What the board knows of the bus, `data-road`, which data.js reads for

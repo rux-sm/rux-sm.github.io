@@ -74,5 +74,3 @@ None.
   return alone.
 - [ ] Clear a bus's real times and its mark when the board moves the trip to
   another bus, as the trip editor does, and put them back on Undo.
-- [ ] Ask `Is 897 back?` on the bar, and add it to
-  `scheduler/docs/feature-map.md`.

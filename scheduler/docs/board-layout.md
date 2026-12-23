@@ -115,7 +115,9 @@ its times are what happened: the yard-out it was seen leaving at, its
 day before it when that was not today, `Sun 6:46a`, and `Back not set` in
 semibold in place of a yard-back the trip lacks. Once home, a leg with no
 planned return says when its bus really left and was back, a pin before the
-return for Samsara or a person where the office marked it, or keeps its `--:--` where that time is not known.
+return for Samsara or a person where the office marked it, or keeps
+its `--:--` where that time is not known. While the bus may be back and
+nothing says so, `Is 897 back?` stands there, a button that opens Mark as back.
 The bar is always these four lines, read as where, for whom, when and who
 drives, so the times stand over the crew, its two marks in one column at
 the first day's end.

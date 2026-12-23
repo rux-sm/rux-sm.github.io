@@ -1700,6 +1700,22 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 /* "Back not set" in place of the yard-back a trip out lacks, road-bar.js's,
    at the late words' weight, since the board cannot time the trip without it. */
 .scheduler-bar__unset { font-weight: var(--rux-heading-compact-01-font-weight); }
+/* "Is 897 back?" in the same place, a button in the line's own type,
+   underlined as Carbon's inline link is, its press reaching 4px past its line. */
+.scheduler-bar__ask {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  letter-spacing: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.scheduler-bar__ask::before { content: ''; position: absolute; inset: calc(-1 * var(--rux-spacing-02)); }
+.scheduler-bar__ask:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 1px; }
 /* A bar whose bus is still out is not back, so it shows no close-out yet. */
 .scheduler-bar--road .scheduler-bar__end > .scheduler-bar__billed { display: none; }
 .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > * {

@@ -7,7 +7,8 @@
    A bus is busy on the days its leg takes, as week.js counts them, or while
    out of service; a driver on the days of the leg they drive, a relief only
    on the day of their part, as clashes.js's `seatRange` gives it, or on time
-   off. Between a drop-off and its pickup the trip holds neither. A trip still
+   off. A bus really back at the yard on an earlier day than its leg's last is
+   free from the next, and so is its crew, by clashes.js's `heldBy`. Between a drop-off and its pickup the trip holds neither. A trip still
    short of buses will take free ones of its own type, or of any where it
    names none, so `spare` is, for each type, the free ones left once those are
    taken: the number that can be promised. A placeholder asks for no bus.
@@ -119,7 +120,7 @@
       || backThatMorning(l, from, until) || outThatNight(l, from, until))).map(t => t.id);
     const assignments = wanted.length
       ? unwrap(await client.from('trip_assignments')
-        .select('id, bus_id, trip_id, leg, route_id, partner_id, self_drive, trip_drivers(id, driver_id, role, relief_number)').in('trip_id', wanted))
+        .select('id, bus_id, trip_id, leg, route_id, partner_id, self_drive, actual_yard_return_at, trip_drivers(id, driver_id, role, relief_number)').in('trip_id', wanted))
       : [];
     return { buses, drivers, trips, offRoad, timeOff, takenOf, assignments };
   }
@@ -150,8 +151,10 @@
       if (!legOf.has(a.trip_id)) continue;
       const leg = legOf.get(a.trip_id)?.get(keyOf(a));
       if (leg && !runs(leg)) continue;
+      const range = leg ? Week.legByKey(tripOf.get(a.trip_id), leg.key, a.route_id ?? null) : null;
+      const week = range ? Clashes.heldBy(a, range) : null;
+      if (week !== range && week.to < from) continue;
       if (a.bus_id) busyBuses.add(a.bus_id);
-      const week = leg ? Week.legByKey(tripOf.get(a.trip_id), leg.key, a.route_id ?? null) : null;
       for (const d of window.SchedulerLegFacts.seatRowsOf(withVehicles.get(a.trip_id) ?? { trip_assignments: [a] }, a)) {
         if (!d.driver_id) continue;
         const part = week ? Clashes.seatRange(week, d.role ?? 'driver', d.swap_at) : null;

@@ -29,7 +29,7 @@
   // The partner the panel holds, null for a new one.
   let partnerId = null;
 
-  const COLUMNS = 'id,name,phone,email,main_contact_id,usdot_number,notes,status,updated_at';
+  const COLUMNS = 'id,name,short_name,phone,email,main_contact_id,usdot_number,notes,status,updated_at';
   const usd = n => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   const folded = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
   const day = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
@@ -89,7 +89,7 @@
   };
   const matches = (p, q) => {
     if (!q) return true;
-    return folded([p.name, mains.get(p.main_contact_id)?.name, p.phone, p.email, p.usdot_number].filter(Boolean).join(' ')).includes(folded(q));
+    return folded([p.name, p.short_name, mains.get(p.main_contact_id)?.name, p.phone, p.email, p.usdot_number].filter(Boolean).join(' ')).includes(folded(q));
   };
 
   function drawList() {
@@ -170,7 +170,7 @@
   /* ══ One partner ════════════════════════════════════════════════════════ */
   const form = $('scheduler-partner-form');
   const field = key => $(`scheduler-pa-${key}`);
-  const TEXT = { name: 'name', phone: 'phone', email: 'email', usdot_number: 'usdot', notes: 'notes' };
+  const TEXT = { name: 'name', short_name: 'short', phone: 'phone', email: 'email', usdot_number: 'usdot', notes: 'notes' };
 
   let loaded = null;
   // A new record's id, made as the panel opens on it, so a Save sent again
@@ -582,6 +582,7 @@
       who.append(el('span', null, [main.name, main.title].filter(Boolean).join(', ')), phoneFact(main.name, main.phone) ?? '');
     }
     return [
+      ['Short name', loaded.short_name],
       ['Phone', phoneFact(loaded.name || 'this partner', loaded.phone)],
       ['Email', emailFact(loaded.email)],
       ['Main contact', who],

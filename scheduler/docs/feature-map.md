@@ -58,7 +58,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Search trips | header, or ⌘K | — | `data.js` |
 | Team chat | header; Ask Rux in its head | Ask Rux needs a Claude key | `team-chat.js` |
 | Face pile | header, wide screens only | someone else on the page | `people.js`, `app.css` |
-| The week (calendar), Month | toolbar's first two buttons, over the days, after the title Fleet over the buses, which a phone leaves out; Month also turns a month a swipe, or M or Y held with ←/→, its tooltip saying so | — | `data.js`, `app.css` |
+| Month, the week (calendar) | toolbar's first two buttons, over the days, after the title Fleet over the buses, which a phone leaves out; Month also turns a month a swipe, or M or Y held with ←/→, its tooltip saying so | — | `data.js`, `app.css` |
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); a phone has no arrows: a finger scrolls By bus across the days, and a swipe across By day steps it a week | Today is wide screens and phones | `data.js` |
 | By bus, By day | on a phone, two toggle icon buttons at the toolbar's end, a bus and a list, the one shown pressed; the week stands in place of the board, By bus first. By bus: a row a bus, its number opening the vehicle's screen, a bar a trip, where it goes over who drives it, an empty day starting New trip on that bus and day, No bus yet's counts opening By day at that day. By day: the week's seven days, a tap bringing a day to the top, then each day's head with its trips and free buses and a row a trip, which opens the trip's screen | a phone | `week-views.js`, `data.js` |
 | To do list | toolbar; pane on the left | not on a phone, where it is More → To do | `to-do-list.js`, `to-do-rows.js` |
@@ -69,7 +69,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Quote calculator | ⋮ → Quote calculator; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
 | New trip | toolbar; header on a phone | — | `data.js` |
 | More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, Time at the yard, Confirmed trips in gray, Week starts, Motion, Activity | the row switches hide on a phone | `data.js` |
-| Drivers rail | left of the week; sort, Show the week; a solid person before a full-time driver, outline for the rest, green while their bus is out on their trip; the driver's worst alert under the name, its icon and words in yellow or red, or its icon alone with the week shown; a moon and `Ready at 2:53p` while they rest under eight hours, and a bar that fills as they rest and empties as they drive | not on a phone or a small tablet; the week, room beside the board | `data.js`, `driver-head.js` |
+| Drivers rail | right of the week; sort, Show the week; a solid person before a full-time driver, outline for the rest, green while their bus is out on their trip; the driver's worst alert under the name, its icon and words in yellow or red, or its icon alone with the week shown; a moon and `Ready at 2:53p` while they rest under eight hours, and a bar that fills as they rest and empties as they drive | not on a phone or a small tablet; the week, room beside the board | `data.js`, `driver-head.js` |
 
 A driver tile's right-click: Pick out trips, Send trips, Add time off…,
 Call, Text, Open driver.

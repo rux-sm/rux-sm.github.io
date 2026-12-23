@@ -1063,12 +1063,12 @@
      Samsara's next answer. `outDrawn` is the maps the drivers' heads were
      last drawn with, so a draw that changes nothing redraws none of them. */
   let outDrawn = null;
-  /* The same maps, told to close-out.js, whose word on what is back every bar
-     and tip reads; the board is drawn again where that word changed. */
+  /* The same maps, told to close-out.js, whose word on what is back every bar,
+     tip and clash reads; the board is drawn again where that word changed. */
   function tellSeen() {
     const road = busesNow();
     roadWhole = [...road.whole];
-    if (window.SchedulerCloseOut.saw(road.homes, road.outs)) drawAgain();
+    if (window.SchedulerCloseOut.saw(road.homes, road.outs)) { standingOf.clear(); drawAgain(); }
     return road;
   }
   function drawOut({ drivers = false } = {}) {
@@ -1481,16 +1481,13 @@
       trigger.type = 'button';
       trigger.setAttribute('aria-expanded', 'false');
       trigger.setAttribute('aria-label', `${vehicleName(r.bus)} details`);
-      /* A vehicle of a later type than the first, a van among them, wears
-         its type's drawing in its number's place, so it never reads as one
-         more coach; its number is in the label, the title and the tip. */
+      /* Its drawing, then the number its Fleet page gives it, which may be a
+         word, as a van's is. A vehicle of a later type than the first wears
+         its own type's drawing, so it never reads as one more coach. */
       const typeIcon = r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
-      if (typeIcon) trigger.appendChild(svgUse(typeIcon, '16', '0 0 32 32'));
-      else {
-        const mark = svgUse('#r-coach--side--filled', '16', '0 0 32 32');
-        mark.classList.add('scheduler-row-head__num-icon');
-        trigger.append(mark, String(r.bus.number));
-      }
+      const mark = svgUse(typeIcon ?? '#r-coach--side--filled', '16', '0 0 32 32');
+      mark.classList.add('scheduler-row-head__num-icon');
+      trigger.append(mark, String(r.bus.number));
       const pop = el('span', 'rux--popover');
       const content = el('span', 'rux--popover-content');
       content.appendChild(busTip(r.bus));
@@ -1501,7 +1498,7 @@
       top.append(tip);
     } else {
       // The Cancelled row's tile is empty: the band over the row names it.
-      if (!r.cancelled) top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name) : el('div', 'scheduler-row-head__num', `No\n${vehicleNoun(1)}`));
+      if (!r.cancelled) top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name, r.partner.short_name) : el('div', 'scheduler-row-head__num', `No\n${vehicleNoun(1)}`));
     }
     // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
     if (r.partner) {
@@ -1582,7 +1579,7 @@
        a partner's row or No bus never reads as one more of the office's
        coaches. The first type's section is the board's own block, as it
        always stood; a vehicle of every later type wears its type's drawing
-       in its number's place. A section with no row open takes no room. */
+       before its number. A section with no row open takes no room. */
     gridEl.classList.add('scheduler-grid--sections');
     const sections = {};
     const sectionOf = key => sections[key] ?? (sections[key] = gridEl.appendChild(el('div', 'scheduler-section')));
@@ -14966,9 +14963,9 @@
   new MutationObserver(syncSelection).observe(gridEl, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
 
   /* ── Beside the week, two at most, the editor among them ───────────────────
-     Every panel has its own place beside the week: the to do list, Trip prep, Driver
-     availability, Forms, the quote calculator and the stored file stand left
-     of it, oldest farthest left, and the trip editor right of it. From md up
+     Every panel has its own place beside the week: the to do list, Trip prep,
+     Forms, the quote calculator and the stored file stand left of it, oldest
+     farthest left, and the driver rail and then the trip editor right of it. From md up
      nothing is drawn over the week, which would hide the toolbar's controls
      and the bus column, the two things the week cannot be read without.
 
@@ -15263,9 +15260,9 @@
        it while that one's column closes, so it grows from a still left edge and
        slides in from the left. A list coming back takes its own place again,
        beside the shutting panel that stood in it. Every other panel keeps its
-       place, a closing one included. The editor keeps its own place right of
-       the week. */
-    const lefts = open.filter(p => !p.editor).map(p => p.name);
+       place, a closing one included. The rail and the editor keep their own
+       places right of the week, the rail next to it. */
+    const lefts = open.filter(p => !p.editor && !p.rail).map(p => p.name);
     for (const name of lefts.filter(n => !leftShown.has(n))) {
       if (returning.delete(name) && leftOrder.includes(name)) continue;
       leftOrder = leftOrder.filter(n => n !== name);
@@ -15275,8 +15272,6 @@
       if (replacing?.name === name) replacing = null;
     }
     leftShown = new Set(lefts);
-    // The rail always stands next to the week; every other panel opens left of it.
-    leftOrder = [...leftOrder.filter(n => n !== 'roster'), ...(lefts.includes('roster') ? ['roster'] : [])];
     leftOrder.forEach((name, i) => {
       const p = all.find(x => x.name === name);
       if (p?.el) p.el.style.order = String(i - 100);
@@ -15400,10 +15395,10 @@
      Once the slide ends the frame lets its contents take their width, which
      moves only what its right edge already cut, and the board is fitted. A
      panel replacing another moves no bar, so the two columns keep app.css's
-     push; so does the editor, right of the week. */
+     push; so do the rail and the editor, right of the week. */
   const SLIDE_MS = 240;
   const SLIDE_EASE = 'cubic-bezier(.2, 0, .38, .9)';
-  const leftColumn = el => el.parentElement === boardEl && el !== frameEl && !el.classList.contains('scheduler-trip');
+  const leftColumn = el => el.parentElement === boardEl && el !== frameEl && el !== asideSlot && !el.classList.contains('scheduler-trip');
   const slides = () => pageEl.dataset.motion !== 'off' && !pageEl.hasAttribute('data-takeover')
     && !isNarrow() && matchMedia('(prefers-reduced-motion: no-preference)').matches;
   // Where the frame's contents stand on screen, read off the first of them drawn.
@@ -15548,7 +15543,7 @@
       const words = railWeek ? 'Hide the week' : 'Show the week';
       availWeekBtn.setAttribute('aria-label', words);
       availWeekBtn.title = words;
-      availWeekBtn.querySelector('use')?.setAttribute('href', railWeek ? '#i-chevron--left' : '#i-chevron--right');
+      availWeekBtn.querySelector('use')?.setAttribute('href', railWeek ? '#i-chevron--right' : '#i-chevron--left');
     }
   }
 
@@ -22782,9 +22777,10 @@
      and `calendarBody()`, with no label and no icon because the week label is
      its trigger.
 
-     The root sits inside the week row, after the heading, holding only a
-     hidden input. date-picker.js positions the calendar below the root and
-     does not portal it, so the calendar drops from the row's bottom edge. */
+     The root sits inside the week row, holding only a hidden input, and
+     app.css lays it on the foot of the calendar's button. date-picker.js
+     positions the calendar below the root and does not portal it, so the
+     calendar drops from its button. */
   const weekRow = document.getElementById('scheduler-weekrow');
   if (weekRow && rangeEl) {
     const root = el('div', 'rux--date-picker rux--date-picker--next rux--date-picker--single');
@@ -24020,7 +24016,7 @@
         if (!active && !bars.length) continue;
         if (active) taken.forEach((t, d) => { if (!t) days[d].free += 1; });
         const name = String(row.bus.number ?? vehicleName(row.bus));
-        rows.push({ kind, id: row.bus.id, name, words: vehicleName(row.bus), lanes: laneEnds.length, bars, off,
+        rows.push({ kind, id: row.bus.id, name, icon: window.SchedulerVehicles?.iconOf(row.bus.type) ?? '#r-coach--side--filled', words: vehicleName(row.bus), lanes: laneEnds.length, bars, off,
           empty: active && client ? taken.flatMap((t, d) => (t || !days[d].held ? [] : [d])) : [] });
       } else if (bars.length) {
         const name = row.partner ? row.partner.name : row.cancelled ? 'Cancelled trips' : `No ${vehicleNoun(1)} yet`;

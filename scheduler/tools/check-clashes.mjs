@@ -57,6 +57,20 @@ f = fit([trip({ from: '2026-10-14', dest: 'Austin', buses: [['a1', 'b1', 'd1']] 
 expect('the trip being edited is left out', [f.buses.size, f.drivers.size], [0, 0]);
 f = fit([trip({ from: '2026-10-14', dest: 'Austin', buses: [['a1', 'b1', 'd1'], ['a2', 'b2', 'd2']] })], mine, { skip: { assignmentId: 'a1' } });
 expect('the bar\'s own bus is left out, and the trip\'s other bus is not', [said(f.buses, 'b1'), said(f.buses, 'b2')], [[], ['On trip Austin']]);
+const early = (back, id = 'a1') => { const t = trip({ from: '2026-10-12', to: '2026-10-16', dest: 'Austin', buses: [['a1', 'b1', 'd1'], ['a2', 'b2', 'd2']] });
+  t.trip_assignments.find(a => a.id === id).actual_yard_return_at = back; return t; };
+f = fit([early('2026-10-13T23:00:00Z')], mine);
+expect('a bus really back the day before is free with its driver, rested by the clock, and the trip\'s other bus is not',
+  [said(f.buses, 'b1'), said(f.drivers, 'd1'), said(f.near, 'd1').length + said(f.rested, 'd1').length, said(f.buses, 'b2')], [[], [], 1, ['On trip Austin']]);
+f = fit([early('2026-10-14T18:00:00Z')], mine);
+expect('a bus back later on the day asked is still taken', said(f.buses, 'b1'), ['On trip Austin']);
+f = fit([early('2026-10-01T18:00:00Z')], mine);
+expect('a return from before the leg began frees nothing', said(f.buses, 'b1'), ['On trip Austin']);
+window.SchedulerCloseOut = { returnOf: () => null };
+f = fit([early('2026-10-13T23:00:00Z')], mine);
+expect('a bus the board has out again is taken, whatever is stored', said(f.buses, 'b1'), ['On trip Austin']);
+delete window.SchedulerCloseOut;
+expect('an early bus is not in the way of itself on the trip it ran', standing(early('2026-10-13T23:00:00Z'), 'outbound', { trips: [trip({ from: '2026-10-14', dest: 'Next', buses: [['a9', 'b1', 'd1']] })], off: [], oos: [] }).filter(c => c.assignmentId === 'a1' && c.what.startsWith('On trip')), []);
 const noCo = trip({ from: '2026-10-14', dest: 'Austin', buses: [['a1', 'b1', 'd1', 'd2']] });
 noCo.trip_assignments[0].active_roles = ['driver:confirmed'];
 f = fit([noCo], mine);
@@ -242,6 +256,18 @@ const yardPickup = trip({ from: '2026-12-14', to: '2026-12-16', back: '21:00' })
 yardPickup.trip_stops[0] = { leg: 'outbound', position: 0, type: 'pickup', depart_prev: null, spot: '03:15' };
 expect('a leg whose pickup has no yard departure starts its relief at the spot',
   part(seatRange(legOf(yardPickup), 'relief-start')), ['2026-12-14', '2026-12-14', '03:15', '05:15', 0]);
+
+// ── free by the day ─────────────────────────────────────────────────────────
+for (const f of ['../vehicles.js', '../availability.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
+const freeOn = async (t, day) => {
+  const rows = { buses: ['b1', 'b2'].map(id => ({ id, number: id, type: 'Coach', capacity: 56 })), drivers: ['d1', 'd2'].map(id => ({ id, name: id })), trips: [t],
+    trip_assignments: t.trip_assignments.map(a => ({ ...a, trip_id: t.id })), bus_out_of_service: [], driver_time_off: [], settings: [] };
+  const query = data => { const q = new Proxy({}, { get: (_, k) => (k === 'then' ? (...a) => Promise.resolve({ data, error: null }).then(...a) : () => q) }); return q; };
+  const { free_buses, free_drivers } = await window.SchedulerAvailability.read({ from: table => query(rows[table]) }, { from: day });
+  return [free_buses.map(b => b.id), free_drivers.map(d => d.id)];
+};
+expect('a bus back early is free with its driver from the next day, not on the day it is back, and its trip\'s other bus stays taken',
+  [await freeOn(early('2026-10-13T23:00:00Z'), '2026-10-13'), await freeOn(early('2026-10-13T23:00:00Z'), '2026-10-14')], [[[], []], [['b1'], ['d1']]]);
 
 console.log(failed ? `\n  ${failed} fault(s) in clashes` : '\n  clashes: every case passed');
 process.exit(failed ? 1 : 0);

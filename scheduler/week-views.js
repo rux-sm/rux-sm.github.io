@@ -20,9 +20,9 @@
             trips, held }: `day` its ISO date, `free` the active buses
             with no trip and no day out on it, `trips` the trips on it and
             `held` whether its trips are read;
-     rows   Buses' rows, each { kind, id, name, words, lanes, bars, off,
+     rows   Buses' rows, each { kind, id, name, icon, words, lanes, bars, off,
             empty, open }: `kind` is 'bus', 'partner', 'open' or
-            'cancelled'; `bars` are { key, start, span, lane, hue, label,
+            'cancelled'; `icon` is a bus's type's drawing; `bars` are { key, start, span, lane, hue, label,
             crew, words, marked }, days counted from the model's first,
             `label` where it goes and `crew` its
             driver, with a count of the rest; `off` the days out, { start, span, words };
@@ -124,6 +124,19 @@
     bar.setAttribute('aria-label', b.words);
     return bar;
   }
+  /* Whether a row has its name on a line over it: a row that is not a bus of
+     the fleet, or a bus called by a word, longer than the three characters
+     the column holds on the narrowest phone. */
+  const named = r => r.kind !== 'bus' || String(r.name).length > 3;
+  function drawing(href) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    const use = document.createElementNS(NS, 'use');
+    for (const [k, v] of Object.entries({ width: '16', height: '16', viewBox: '0 0 32 32', fill: 'currentColor', 'aria-hidden': 'true' })) svg.setAttribute(k, v);
+    use.setAttribute('href', href);
+    svg.appendChild(use);
+    return svg;
+  }
   function rowEl(r, model) {
     const row = el('div', 'scheduler-wk__row');
     row.dataset.kind = r.kind;
@@ -131,7 +144,8 @@
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', r.words);
     if (r.kind === 'bus') {
-      const head = el('button', 'scheduler-wk__head', r.name);
+      const head = el('button', 'scheduler-wk__head', named(r) ? undefined : r.name);
+      if (named(r)) head.appendChild(drawing(r.icon));
       head.type = 'button';
       head.dataset.screenOpen = `bus:${r.id}`;
       head.setAttribute('aria-label', r.words);
@@ -201,8 +215,7 @@
     top.replaceChildren(corner, ...cols);
     while (top.nextSibling) top.nextSibling.remove();
     for (const r of model.rows) {
-      // A row that is not a bus of the fleet says what it is on a line over it, the head having no room for its name.
-      if (r.kind !== 'bus') box.appendChild(el('p', 'scheduler-wk__group', r.name));
+      if (named(r)) box.appendChild(el('p', 'scheduler-wk__group', r.name));
       box.appendChild(rowEl(r, model));
     }
     return box;

@@ -450,12 +450,12 @@ const window = {};
      Lines" is VCL. The full name is the head's title and the bar's. */
   const partnerInitials = name => (String(name ?? '').match(/[\p{L}\p{N}]+/gu) ?? [])
     .map(w => w[0].toUpperCase()).join('').slice(0, 4) || '?';
-  // A partner row's head: its initials, the full name their expansion.
-  const partnerHeadEl = name => {
+  // A partner row's head: its short name, or its initials where it has none, the full name their expansion.
+  const partnerHeadEl = (name, shortName) => {
     const abbr = document.createElement('abbr');
     abbr.className = 'scheduler-row-head__num';
     abbr.title = name;
-    abbr.textContent = partnerInitials(name);
+    abbr.textContent = shortName || partnerInitials(name);
     return abbr;
   };
 
@@ -676,7 +676,7 @@ const window = {};
      for. Each comes with `drivers`, its own, whom a bus it covers names. */
   async function readPartners(client) {
     const [partners, kinds, papers, drivers] = await Promise.all([
-      client.from('partners').select('id,name,status,phone'),
+      client.from('partners').select('id,name,short_name,status,phone'),
       client.from('document_kinds').select('id,name').eq('partner_required', true).order('name'),
       client.from('company_documents').select('partner_id,kind_id,ends_on')
         .is('replaced_at', null).not('partner_id', 'is', null),
@@ -2611,7 +2611,8 @@ const window = {};
    licence or medical card that runs out before a leg ends, and
    `paperLapse` a paper a partner must hold that it lacks or that runs out.
    `seatRange` is the part of a leg a seat works: all of it, or a relief
-   driver's few hours at one end.
+   driver's few hours at one end, and `heldBy` the part a vehicle holds, which
+   ends the day it is really back.
 
    THE STANDING RULE: `standing(trip, leg, nearby, read)` is what stands in
    a saved leg's way, bus by bus and seat by seat: another trip, a bus's
@@ -2744,6 +2745,21 @@ const window = {};
       depart: start == null ? null : clockOf(start), departDays: start != null && end != null && (start < 0 || start > end) ? 1 : 0 };
   }
 
+  /* THE DAYS A VEHICLE HOLDS ITS LEG: the leg's own, or up to the day it was
+     really back at the yard, at that time, where that is an earlier day, so
+     the bus and its crew are free from the next. The board's word is
+     close-out.js's, which knows a bus out again; a page without it, and the
+     connector, read the return stored on its row. */
+  const REAL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const REAL_CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
+  function heldBy(a, range) {
+    const CloseOut = window.SchedulerCloseOut;
+    const at = CloseOut ? CloseOut.returnOf(a)?.at : Date.parse(a.actual_yard_return_at ?? '');
+    if (at == null || !Number.isFinite(at)) return range;
+    const day = REAL_DAY.format(at);
+    return day >= range.from && day < range.to ? { ...range, to: day, back: REAL_CLOCK.format(at), backDays: 0 } : range;
+  }
+
   /* How another leg sits against this one, by the clock: 'clash', 'near'
      with the hours of rest between them, or null when it is days away. Legs
      over the same days clash. Two that share only the day one ends and the
@@ -2808,14 +2824,14 @@ const window = {};
     for (const { t, l } of memo.all) {
       if (skip.tripId != null && String(t.id) === String(skip.tripId)) continue;
       if ((l.to && l.to < recent.from) || l.from > after) continue;
-      // The bus is out for the whole route; each seat on it for its own part.
-      const busClash = besideOf(range, l)?.kind === 'clash';
       const text = `On trip ${t.destination || 'with no destination'}`;
       for (const a of l.vehicles) {
         if (skip.assignmentId != null && String(a.id) === String(skip.assignmentId)) continue;
-        if (busClash) add(buses, a.bus_id, text);
+        // The bus is out for the whole route, or until it is really back; each seat on it for its own part.
+        const held = heldBy(a, l);
+        if (besideOf(range, held)?.kind === 'clash') add(buses, a.bus_id, text);
         for (const d of seatedOf(t, a)) {
-          const part = seatRange(l, d.role || 'driver', d.swap_at);
+          const part = seatRange(held, d.role || 'driver', d.swap_at);
           const beside = besideOf(range, part);
           if (beside?.kind === 'clash') add(drivers, d.driver_id, text);
           else if (beside?.kind === 'near') {
@@ -2965,20 +2981,22 @@ const window = {};
           if (lapse) put(a, null, name, lapse);
           continue;
         }
+        const held = heldBy(a, range);
+        const heldFit = held === range ? fit : fitFor(nearby, held, { tripId: trip.id });
         if (a.bus_id != null) {
           const bus = busesById.get(a.bus_id);
           const Vehicles = window.SchedulerVehicles;
           const subject = bus?.number != null
             ? Vehicles?.name(bus) ?? `Vehicle ${bus.number}`
             : `The ${Vehicles?.word(1) ?? 'vehicle'}`;
-          for (const what of fit.buses.get(a.bus_id) ?? []) put(a, null, subject, what);
+          for (const what of heldFit.buses.get(a.bus_id) ?? []) put(a, null, subject, what);
         }
         for (const d of seatedOf(trip, a)) {
           const who = driversById.get(d.driver_id);
           const name = who?.short_name || who?.name || 'A driver';
           // A relief is in the way of nothing off their own part of the leg.
-          const part = seatRange(range, d.role || 'driver', d.swap_at);
-          const seatFit = part === range ? fit : fitFor(nearby, part, { tripId: trip.id });
+          const part = seatRange(held, d.role || 'driver', d.swap_at);
+          const seatFit = part === held ? heldFit : fitFor(nearby, part, { tripId: trip.id });
           for (const what of seatFit.drivers.get(d.driver_id) ?? []) put(a, d.driver_id, name, what);
           if (who?.status && who.status !== 'active') put(a, d.driver_id, name, 'Inactive');
           const lapse = who ? cardLapse(who, range) : '';
@@ -3011,7 +3029,7 @@ const window = {};
         .select('id,destination,start_date,end_date,return_start_date,return_end_date,departure_time,return_time,bus_count,return_bus_count,trip_type,'
           + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
           + 'trip_stops(position,leg,route_id,type,name,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,relief_swaps),'
-          + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,trip_drivers(id,driver_id,role,relief_number)),'
+          + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,actual_yard_return_at,trip_drivers(id,driver_id,role,relief_number)),'
           + 'ends:trip_legs!inner()')
         .is('cancelled_at', null).lte('start_date', past)
         .or(`end_date.gte.${ended},start_date.gte.${ended}`, { referencedTable: 'ends' })
@@ -3023,7 +3041,7 @@ const window = {};
   }
 
   window.SchedulerClashes = {
-    REST_HOURS, RECENT_DAYS, RELIEF_HOURS, APART_COLUMNS, datesOverlap, seatRange, restBetween, besideOf, fitFor, rankDrivers, autoPicks, cardLapse, paperLapse,
+    REST_HOURS, RECENT_DAYS, RELIEF_HOURS, APART_COLUMNS, datesOverlap, seatRange, heldBy, restBetween, besideOf, fitFor, rankDrivers, autoPicks, cardLapse, paperLapse,
     apartPairs, pairWords, apartWords, tripCrew, standing, readNearby, driversInTheWay,
   };
 })();
@@ -3656,7 +3674,8 @@ const window = {};
    A bus is busy on the days its leg takes, as week.js counts them, or while
    out of service; a driver on the days of the leg they drive, a relief only
    on the day of their part, as clashes.js's `seatRange` gives it, or on time
-   off. Between a drop-off and its pickup the trip holds neither. A trip still
+   off. A bus really back at the yard on an earlier day than its leg's last is
+   free from the next, and so is its crew, by clashes.js's `heldBy`. Between a drop-off and its pickup the trip holds neither. A trip still
    short of buses will take free ones of its own type, or of any where it
    names none, so `spare` is, for each type, the free ones left once those are
    taken: the number that can be promised. A placeholder asks for no bus.
@@ -3768,7 +3787,7 @@ const window = {};
       || backThatMorning(l, from, until) || outThatNight(l, from, until))).map(t => t.id);
     const assignments = wanted.length
       ? unwrap(await client.from('trip_assignments')
-        .select('id, bus_id, trip_id, leg, route_id, partner_id, self_drive, trip_drivers(id, driver_id, role, relief_number)').in('trip_id', wanted))
+        .select('id, bus_id, trip_id, leg, route_id, partner_id, self_drive, actual_yard_return_at, trip_drivers(id, driver_id, role, relief_number)').in('trip_id', wanted))
       : [];
     return { buses, drivers, trips, offRoad, timeOff, takenOf, assignments };
   }
@@ -3799,8 +3818,10 @@ const window = {};
       if (!legOf.has(a.trip_id)) continue;
       const leg = legOf.get(a.trip_id)?.get(keyOf(a));
       if (leg && !runs(leg)) continue;
+      const range = leg ? Week.legByKey(tripOf.get(a.trip_id), leg.key, a.route_id ?? null) : null;
+      const week = range ? Clashes.heldBy(a, range) : null;
+      if (week !== range && week.to < from) continue;
       if (a.bus_id) busyBuses.add(a.bus_id);
-      const week = leg ? Week.legByKey(tripOf.get(a.trip_id), leg.key, a.route_id ?? null) : null;
       for (const d of window.SchedulerLegFacts.seatRowsOf(withVehicles.get(a.trip_id) ?? { trip_assignments: [a] }, a)) {
         if (!d.driver_id) continue;
         const part = week ? Clashes.seatRange(week, d.role ?? 'driver', d.swap_at) : null;

@@ -69,7 +69,8 @@ None.
 
 - [ ] Have `scheduler/maintenance-status/` read back by the same rule, with its
   check and its deploy on rux's yes.
-- [ ] Free the days after an early return in `scheduler/availability.js`.
+- [ ] Deploy the scheduler connector on rux's yes, so its `find_availability`
+  frees the days after an early return too.
 - [ ] Deploy `samsara-miles` on rux's yes, so the nightly run leaves a marked
   return alone.
 - [ ] Clear a bus's real times and its mark when the board moves the trip to

@@ -886,10 +886,6 @@
   color: var(--rux-gray-100);
 }
 :is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-yard--short .scheduler-yard__hours { color: inherit; }
-/* A Rux 100 bus head whose tip is open is back at the board's own sheet,
-   pointer or not: the open tip and the selection ring are the mark, as an
-   open menu marks Geist's trigger without a fill. */
-[data-theme="rux-100"] .scheduler-row-head:has(.rux--popover--open):is(*, :hover) { background: var(--rux-layer); --scheduler-tile-state: var(--scheduler-tile-fill); }
 /* Rux 100 dims the one-line board's state dot when the engine is off or
    unheard from. The state and the fuel beside it stay in secondary text,
    the faintest a word reads at 4.5 to 1. */
@@ -1010,16 +1006,18 @@
   [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .rux--content.scheduler-board-page > .rux--css-grid--full-width { --rux-grid-margin: 0; }
   [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .scheduler-board { margin-inline: -1px; }
 }
-[data-theme="rux-dark"] .scheduler-board { gap: 0; }
-[data-theme="rux-dark"] .scheduler-frame {
-  border-block: 0;
-  margin-inline-start: -1px;
-}
+/* Rux 100's regions meet on one line the same way, inside the page's margin
+   and with their own top and foot, and its board gives back the 1px the
+   first of them is drawn over by. */
+:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-page { --scheduler-board-gap: 0px; }
+[data-theme="rux-100"] .scheduler-board { padding-inline-start: 1px; }
+:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-frame { margin-inline-start: -1px; }
+[data-theme="rux-dark"] .scheduler-frame { border-block: 0; }
 @media (min-width: 42rem) {
   [data-theme="rux-dark"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel) {
     border-block: 0;
   }
-  [data-theme="rux-dark"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-trip, .scheduler-viewer) {
+  :is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-trip, .scheduler-viewer) {
     margin-inline-start: -1px;
   }
 }
@@ -1300,11 +1298,12 @@
    list from the month's, as the ⋮'s menu does from the ⋮: the button takes
    the surface's outline and shadow up its sides and over its top, stopping
    at its foot, and stands over the surface's top, so one line goes round the
-   two. The calendar is wider than its button, so it hangs 1px lower, its
+   two, in place of the button's own divider. The calendar is wider than its button, so it hangs 1px lower, its
    own top line lying on the board's top line, and a strip the button's
    width in the button's surface covers that line under the button; only
    its shadow stops there. */
 [data-theme="rux-100"] .scheduler-weekbtn[aria-expanded="true"] {
+  --scheduler-toolbar-rule-w: 0px;
   box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow);
   clip-path: inset(-6px -6px 0 -6px);
 }
@@ -1501,6 +1500,68 @@
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not([data-progress], .scheduler-bar--back, .scheduler-bar--cancelled)):hover { --scheduler-fg: var(--scheduler-strong); }
 /* The destination in the trip's 1000; a grey trip keeps its own ink. */
 [data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
+/* RUX 100'S BUSES AND DRIVERS LIE ON THE PANEL ITSELF, no card under them,
+   each row parted from the next by the theme's one line. The words stand
+   16px in from the panel's edge and a bus's number level with its trips'
+   destinations. The pointer brings the card up, a trip's height and 8px from
+   the lines round it. The green of a bus or
+   driver on the road and the grey of a driver on the job are that same card,
+   shown at rest. */
+/* Both columns are 160px between their lines, which holds a driver's whole
+   status line, such as time off with its date; the drivers' is that and the
+   panel's own line at each side, which its width counts. */
+:root[data-theme="rux-100"] {
+  --scheduler-tile-w: 9rem;
+  --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 2px);
+}
+/* A bus or driver whose card is open, or a driver picked out, keeps the
+   pointer's grey with no ring, since the card points at it. */
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name) {
+  --scheduler-tile-fill: transparent;
+  --scheduler-tile-hover: var(--scheduler-region-hover);
+  --scheduler-tile-selected: var(--scheduler-region-hover);
+  --scheduler-tile-ring: transparent;
+}
+[data-theme="rux-100"] :is(.scheduler-week--scroll .scheduler-row:not([data-shut]) > :is(.scheduler-row-head, .scheduler-track), .scheduler-avail__name, .scheduler-avail__cell) { box-shadow: inset 0 -1px var(--rux-border-subtle-01); }
+/* A row's line runs across the whole board, buses and days, so a bus can be
+   followed to its trips, and the kinds of row meet at one with no gap. The
+   cancelled trips' heading stands between two such lines, as the day band
+   does. */
+/* EVERY ROW IS THE SAME: 8px, the trip, 8px and the row's 1px line, so a
+   trip stands as far from the lines over and under it as from the buses' at
+   its side, and a list at rest starts on a line. The drivers' rows have the
+   same space, half of it with their week open, whose marks are close. */
+[data-theme="rux-100"] :is(.scheduler-week--scroll, .scheduler-week--avail) {
+  --scheduler-row-clear: var(--scheduler-surface-inset);
+  --scheduler-lane-gap: var(--rux-spacing-03);
+  --scheduler-rows-clear: 0px;
+  --scheduler-row-line: 1px;
+}
+[data-theme="rux-100"] .scheduler-aside[data-week] .scheduler-week--avail { --scheduler-row-clear: var(--rux-spacing-02); }
+/* The last row of all adds no line: it draws it just past its foot, where
+   the board's own edge covers it once the rows reach that far. */
+[data-theme="rux-100"] .scheduler-week--scroll .scheduler-section:not(:has(~ .scheduler-section > .scheduler-row:not([data-shut], [hidden]))) > .scheduler-row:not([data-shut], [hidden]):not(:has(~ .scheduler-row:not([data-shut], [hidden]))) { --scheduler-row-line: 0px; }
+[data-theme="rux-100"] .scheduler-avail__row:last-child > :is(.scheduler-avail__name, .scheduler-avail__cell) {
+  --scheduler-row-line: 0px;
+  block-size: calc(var(--scheduler-avail-h) - 1px);
+}
+[data-theme="rux-100"] :is(.scheduler-week--scroll .scheduler-section:not(:has(~ .scheduler-section > .scheduler-row:not([data-shut], [hidden]))) > .scheduler-row:not([data-shut], [hidden]):not(:has(~ .scheduler-row:not([data-shut], [hidden]))) > :is(.scheduler-row-head, .scheduler-track), .scheduler-avail__row:last-child > :is(.scheduler-avail__name, .scheduler-avail__cell)) { box-shadow: 0 1px var(--rux-border-subtle-01); }
+[data-theme="rux-100"] .scheduler-section + .scheduler-section { margin-block-start: 0; }
+[data-theme="rux-100"] .scheduler-cancelled-band {
+  padding-block: var(--rux-spacing-02) calc(var(--rux-spacing-02) + 1px);
+  box-shadow: inset 0 -1px var(--rux-border-subtle-01);
+}
+/* The line beside the buses runs through the day band too, so it is one line
+   from the toolbar's divider to the board's foot. */
+[data-theme="rux-100"] .scheduler-band > .scheduler-corner::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 1px;
+  background: var(--scheduler-head-line);
+  pointer-events: none;
+}
 /* A PANEL'S TILES ARE THE SAME CARD: a tile in the trip editor or the
    document panel is the raised surface inside the board's line with the
    same hover, and a field in a task's form is dark as Geist's

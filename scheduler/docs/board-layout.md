@@ -50,8 +50,8 @@ something needs doing:
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's pill | Carbon's small tag, its row's 18px, square; its press takes the same 18px and 4px past either side |
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset` |
-| A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it. One with no row open takes no room |
+| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the buses and drivers have no tile: each lies on the panel, 16px in, over a 1px line across the whole board that its row adds to its height, and only a bus or driver on the road and one on the job show their tile at rest, 8px from the lines round it; the pointer brings any other up the same, and an open card keeps it up with no ring; a trip stands 8px from the lines over and under its row, so a bus row is 105px, the last, whose line is the board's own edge, 104px, and a driver row 69px, 41px with the week open; both columns are 160px between their lines, whatever the sizes below say of a tile |
+| A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100 they meet at a row's line, with one more under the cancelled trips' heading. One with no row open takes no room |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
 | A bus row | a lane for each stacked trip, the bar and 4px above and below it; 96px for one, 192px for two |
 | A driver row | the tile and 4px above and below it: 60px round the 52px tile with the rail's week shut, 40px, Carbon's md, round the 32px tile with it open |
@@ -62,7 +62,7 @@ something needs doing:
 32px, above the week and outside what scrolls, so a pull at the board's top
 or foot bounces the rows and the band holds still. Over it in the toolbar,
 Fleet starts 16px in, over the tiles' words, as Drivers does on the rail, and the
-calendar's button stands flush on the bus column's edge, or 8px past it in
+month's button stands flush on the bus column's edge, its name over the trips' words, or 8px past it in
 a theme whose buttons stand apart; a phone has no Fleet. Where the buttons
 stand edge to edge a 1px divider, the line beside the buses in its colour,
 parts Fleet and every button from the next, at both ends of the bar.
@@ -70,7 +70,8 @@ The band's corner stands over the bus column and its days follow the strip sidew
 scroll by a scroll timeline. It holds the days near the view, three weeks
 either side, drawn again as the view nears where they end. Today is a
 24px pill round its weekday and number, centred in the band's height;
-Rux dark and Rux 100 mark the date alone instead. The driver list's band
+Rux dark and Rux 100 mark the date alone instead. In Rux 100 the line beside
+the buses runs through the band. The driver list's band
 stands above its list the same way, its today a 24px circle round the letter.
 
 A scroll stops where the hand leaves it, between rows and days. Once the
@@ -190,7 +191,7 @@ space otherwise, so a bus at rest in the yard is its number, what it has,
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
-| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place. At the line's end a sign for each kind of the bus's own alerts, 16px and 4px apart: Carbon's document for its papers, the insurance, registration and inspection, then an engine for the bus itself, the engine's lamp, an unsafe inspection, a low DEF, maintenance Samsara counts overdue and out of service. Each is Design's `--tint` twin, its outline red while a mark of its kind is red and else yellow, its inside empty, and stands only while its kind has a mark; on a green card the outline is black and the inside filled with the colour. Their words are the tip's. A bar not out past its yard-out is the trip's to say and a speed or a long idle the driver's, so neither is a sign | 18px, the bar's line 1 |
+| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, and on a vehicle of a later type than the first, a van among them, its type's drawing. The number is the Fleet page's, which may be a word. At the line's end a sign for each kind of the bus's own alerts, 16px and 4px apart: Carbon's document for its papers, the insurance, registration and inspection, then an engine for the bus itself, the engine's lamp, an unsafe inspection, a low DEF, maintenance Samsara counts overdue and out of service. Each is Design's `--tint` twin, its outline red while a mark of its kind is red and else yellow, its inside empty, and stands only while its kind has a mark; on a green card the outline is black and the inside filled with the colour. Their words are the tip's. A bar not out past its yard-out is the trip's to say and a speed or a long idle the driver's, so neither is a sign | 18px, the bar's line 1 |
 | Has | What the bus has, 4px apart in the head's dim ink, the quiet ink at the bar's quiet step, which every icon off a green card takes but the bus's own drawing and an alert: its sleeper, which sets its seats, and its wheelchair lift, as the trip's tags draw them; the rest it holds and its seats are the tip's. Empty with neither | 18px, the bar's line 2 |
 | Place | Carbon's location pin at 16px, then 4px on where the bus is, in label-01 as the bar's customer line, the pin in the dim ink: `Yard` in the dim ink within a quarter mile of the yard, else its town in the primary ink as a bar names its destination, the home state dropped and any other kept, `Dallas` or `Marksville, LA`, a county shortened to `Co.`, `Atascosa Co.`, cut short where it is still too long, whole in the tile's tip; parked or moving, on a trip or off it, for every bus Samsara gives a point for | 18px, the bar's line 3 |
 | Fuel | Carbon's gas station at 16px, then 4px on the percent in label-01, grey with the pump in the dim ink, orange when low, 25% and under, and red when critical, 10% and under, the pump's outline with it. On a green card the percent takes the card's ink, and a low or critical tank's pump is black and filled with its colour. At the line's end the state in label-01 as the bar's times: the speed with mph, `Idle` or `Off` with how long, or `No signal`, each unit and elapsed time dimmed as a time's a or p is; in the reading's ink, green while moving off a trip, and past its limit, a speed over 75 or an idle past 30 minutes, the head's yellow, its time undimmed, or on a green card the card's ink | 18px, the bar's line 4 |
@@ -209,7 +210,7 @@ A partner's row and No bus have the bus tile's card, their parts at the same sta
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
-| Name | The partner's initials, "Valley Coach Lines" VCL, four letters at most, the full name their title, or "No bus", in the bus number's heading-compact-01 on one line | Every row above the foot |
+| Name | The partner's short name from its page, or without one its initials, "Valley Coach Lines" VCL, four letters at most, the full name their title, or "No bus", in the bus number's heading-compact-01 on one line | Every row above the foot |
 | Foot | A partner's: Carbon's collaborate mark at 16px, where a bus tile has its kit. No bus's: the bus with its alert at 16px and how many buses a trip still wants in the days of the board's label, in heading-compact-01, in amber, and nothing while none does | The tile's last row, on the card's inset |
 
 A view of one row shows the name alone.
@@ -296,7 +297,7 @@ buses and legs, for the trip's screen and its actions to read.
 | By day: a day's head | 14px semibold, its trips and free buses at its end, held at the top while its day scrolls |
 | By day: a trip | 56px at least: a 4px band in the trip's colour, where it goes in heading-compact-01 over who and which bus in body-compact-01, its time at its end |
 | By bus: a day's column | what seven share of the width less the bus's column, 44px at 375; the run of days scrolls under the bus's column and rests on a day |
-| By bus: the bus's column | what seven 44px days leave it, 35px at 375 and 48px at most |
+| By bus: the bus's column | what seven 44px days leave it, 35px at 375 and 48px at most, its number 8px in; a vehicle called by a word, over three characters, has the word on a line over its row and its type's drawing in the column |
 | By bus: a row | 44px a lane, a row of stacked trips a lane each |
 | By bus: a bar | its days wide and 44px tall to a press, its colour 2px in from the row's rules and 1px from the days beside it; where it goes in 14px semibold, in initials on one day, over its driver in label-01 |
 | By bus: the days' head | 56px, held at the top: the weekday's letter in label-01 over the date in heading-compact-01 |

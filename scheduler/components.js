@@ -278,15 +278,12 @@
     // A button, as the board's number is the button of its tip.
     const num = el('button', 'scheduler-row-head__num');
     num.type = 'button';
-    /* A vehicle of a later type than the coach wears its type's drawing in
-       its number's place, as data.js draws it. */
+    /* A vehicle of a later type than the coach wears its type's drawing
+       before its number, as data.js draws it. */
     const typeIcon = Vehicles.iconOf(bus.type);
-    if (typeIcon && typeIcon !== Vehicles.ICONS.coach.href) num.append(icon(typeIcon));
-    else {
-      const drawing = icon('#r-coach--side--filled');
-      drawing.classList.add('scheduler-row-head__num-icon');
-      num.append(drawing, String(bus.number));
-    }
+    const drawing = icon(typeIcon && typeIcon !== Vehicles.ICONS.coach.href ? typeIcon : '#r-coach--side--filled');
+    drawing.classList.add('scheduler-row-head__num-icon');
+    num.append(drawing, String(bus.number));
     top.append(num);
     head.appendChild(top);
     head.dataset.busId = bus.id;

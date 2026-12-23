@@ -239,12 +239,12 @@
      Lines" is VCL. The full name is the head's title and the bar's. */
   const partnerInitials = name => (String(name ?? '').match(/[\p{L}\p{N}]+/gu) ?? [])
     .map(w => w[0].toUpperCase()).join('').slice(0, 4) || '?';
-  // A partner row's head: its initials, the full name their expansion.
-  const partnerHeadEl = name => {
+  // A partner row's head: its short name, or its initials where it has none, the full name their expansion.
+  const partnerHeadEl = (name, shortName) => {
     const abbr = document.createElement('abbr');
     abbr.className = 'scheduler-row-head__num';
     abbr.title = name;
-    abbr.textContent = partnerInitials(name);
+    abbr.textContent = shortName || partnerInitials(name);
     return abbr;
   };
 
@@ -465,7 +465,7 @@
      for. Each comes with `drivers`, its own, whom a bus it covers names. */
   async function readPartners(client) {
     const [partners, kinds, papers, drivers] = await Promise.all([
-      client.from('partners').select('id,name,status,phone'),
+      client.from('partners').select('id,name,short_name,status,phone'),
       client.from('document_kinds').select('id,name').eq('partner_required', true).order('name'),
       client.from('company_documents').select('partner_id,kind_id,ends_on')
         .is('replaced_at', null).not('partner_id', 'is', null),

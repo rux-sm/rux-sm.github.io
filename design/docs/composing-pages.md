@@ -69,6 +69,15 @@ pointer, the focus or a drag. The page keeps the width: the script asks it
 how wide the pane is and how far it may go, and hands back the width asked
 for. The scheduler's document panel and Emu's two side panes use it.
 
+**A window that floats over a page still in use is `frame-window`,** from the
+same file, with `js/frame-window.js`: dragged by its head, sized from its
+lower corner, moved and sized by the arrow keys, and held on screen under the
+header. The page says where it opens; what it
+holds fills it and draws its own fill, edge and shadow. It is for a form
+worked in beside what it is about. A question that has to be answered first is
+a modal, and a phone gives it the whole screen. The scheduler's trip editor
+uses it.
+
 **Every sticky header is `frame-sticky`,** from the same file, with
 `js/frame-sticky.js`: see-through until something scrolls under it, then
 filled with a soft shadow, never an app's own line or shadow. A band above

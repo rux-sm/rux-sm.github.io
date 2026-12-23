@@ -7,7 +7,7 @@ type: reference
 The surfaces of the retired trips app, `rux-ui`, each with a verdict and,
 for a keep, what it is in this app. The old app is a
 floating-window desktop; this one is a Carbon page, so every movable window
-becomes a panel, a modal or a page.
+becomes a panel, a modal or a page, but for the trip editor's (§7).
 
 Verdicts: **keep** builds next, **later** builds after the record tables work,
 **decide** is open, **drop** is not rebuilt. A drop can be reopened; the commit
@@ -180,15 +180,24 @@ Three homes, and one rule for choosing.
 
 | Home | What goes there |
 |---|---|
-| **The panel** | The detail of the thing you opened. One region right of the board, one open at a time. |
+| **The trip's window** | The trip you opened, floating over the board, one open at a time. |
+| **A panel** | What is read or worked through beside the board: a list, a form, a file. |
 | **A page** | A list, a feed or a workspace: something you navigate to. |
 | **A menu or a modal** | Options that change how the page draws, and one-off actions. |
 
-- **Trip detail goes in the panel.** One editing surface beats two. A driver, a bus, a contact, a
+- **Trip detail goes in the trip's window.** The trip editor floats over the board in Design's
+  `frame-window`, so the board keeps its width and stays in use, and nothing closes for it. It is
+  dragged by its head, sized from its lower corner, and moved and sized by the arrow keys from its
+  two handles; its top stops under the header, and 120px of its head always stays on screen. It
+  always opens in the middle of the page under the header, 24rem wide and 40rem tall, or as tall as
+  leaves 32px clear above and below; moved or sized, it stays so from trip to trip until it is
+  closed, and a double-click on its head puts it back. Carbon's menus and modals open over it. On a board under 873px, and
+  on a phone, it comes in front of the board as a panel does.
+- **One editing surface beats two.** A driver, a bus, a contact, a
   customer, a partner and a location are each edited on their own list's page, `drivers.html?id=`,
   `fleet.html?id=`, `contacts.html?id=`, `customers.html?id=`, `partners.html?id=` and
   `locations.html?id=`, because each is a list you go to: the list fills the window and the record
-  opens in the trip editor's panel beside it, and `scheduler/pair.js` is what they do alike. On a
+  opens in a side panel beside it, laid out as the trip editor is, and `scheduler/pair.js` is what they do alike. On a
   phone a list's band wraps to two rows, its table is the phone's width, and a driver's and a
   contact's row ends in Call and Text; a saved contact, partner or location opens read first,
   each fact under its name, with Edit at its foot.
@@ -237,15 +246,14 @@ Three homes, and one rule for choosing.
   Carbon's selected fill and its glyph turns solid; a second press shuts what
   it opened; and every one starts off when the page loads. `pressToggle` in
   `scheduler/data.js` draws it.
-- **Every panel is its own, two at most beside the week, the editor counted.** the to do list, Trip prep,
+- **Every panel is its own, two at most beside the week.** The to do list, Trip prep,
   Forms, the quote calculator and the stored file each
   have a panel, none replacing another, and stand left of the week in the order
   they opened, oldest farthest left, except that one opened in place of a panel
   closed for room takes that panel's place and slides in from the left there,
-  nothing else moving; the driver rail stands right of it, and the trip editor right of the rail. While
+  nothing else moving; the driver rail stands right of it. While
   the board holds the open panels and the week's minimum, the bus column and
-  three of its 240px days, 873px, up to two of them show, so with the editor open one list
-  stands left of the week. Opening one past either closes the
+  three of its 240px days, 873px, up to two of them show. Opening one past either closes the
   oldest, then the next, without a word,
   except one with something typed in it, which asks first and stays on a no.
   A list runs one errand at a time: a form or file opened from a list's line
@@ -257,12 +265,12 @@ Three homes, and one rule for choosing.
   scroll, once the errand's panel shuts and where it fits, unless another
   panel has opened since. Any other panel closed for room stays closed, its
   toolbar button no longer pressed.
-  The board never closes the editor: where it alone stands in the way, the
-  one other panel comes in front of the week, no wider than the week's side,
-  with the week dimmed and the editor open and in use beside it; a press on the
+  The trip editor's window takes no room and is not counted. While it is open,
+  a panel that does not fit beside the week comes in front of it, with the week
+  dimmed and the editor's window over both, in use; a press on the
   dim, its close button, or Escape outside the editor leave it. A narrowed
   window closes the oldest panels with nothing typed in them, keeping one
-  beside the editor. On a board under 873px wide, a small tablet's or a
+  while the editor is open. On a board under 873px wide, a small tablet's or a
   phone's, one panel is open at a time, in front of the board 16px in from
   the header and every edge, and Escape, its close button
   or the dim leave it. `placeRoom` and `makeRoom` in `scheduler/data.js`
@@ -305,7 +313,7 @@ Three homes, and one rule for choosing.
 ### The driver rail
 
 The drivers' tiles, always open right of the week on the Mac's board, next to
-it, the trip editor right of the rail, and there from the first paint,
+it, and there from the first paint,
 grey skeleton tiles until the drivers load, so nothing moves as the page
 comes up; a phone's board has none, and
 its trip screen and live card carry the drivers. Dispatch reads the schedule

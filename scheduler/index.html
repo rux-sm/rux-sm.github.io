@@ -700,11 +700,13 @@
               </button>
             </div>
           </div>
-          <!-- The trip editor is a column in the board, not an overlay, so the
-               board makes room by layout; it stays hidden until a trip is
-               opened. The rux--side-panel classes stay because every part
-               inside is styled from that ancestor, and overrides.css removes
-               the panel's fixed positioning from md up. -->
+          <!-- The trip editor floats over the board in Design's
+               `frame-window`, a class data.js gives this box where the board
+               is wide enough, so the board keeps its width; it stays hidden
+               until a trip is opened. The rux--side-panel classes stay
+               because every part inside is styled from that ancestor, and
+               overrides.css removes the panel's fixed positioning from md
+               up. -->
           <div class="scheduler-trip" id="scheduler-trip" hidden>
     <aside class="rux--side-panel rux--side-panel--md rux--side-panel--condensed-actions" id="scheduler-panel" aria-label="Trip" hidden>
       <!-- THE TITLE DOES NOT ANIMATE, in this panel or the document one.
@@ -2430,6 +2432,7 @@
 <script src="screens.js"></script>
 <script src="week-views.js"></script>
 <script src="/design/js/frame-resize.js"></script>
+<script src="/design/js/frame-window.js"></script>
 <script src="/design/js/frame-sticky.js"></script>
 <script src="customer-names.js"></script>
 <script src="data.js"></script>

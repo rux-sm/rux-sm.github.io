@@ -109,6 +109,57 @@
 .frame-resize[data-dragging]::after { background: var(--rux-border-strong-01); }
 .frame-resize:focus-visible::after { inset-inline-start: calc(50% - 1px); inline-size: 2px; background: var(--rux-focus); }
 
+/* A WINDOW OVER THE PAGE, `frame-window`: a box that floats over the page
+   without setting it aside, so the page behind keeps its width and stays in
+   use. It is dragged by its head and sized from its lower corner, and
+   js/frame-window.js holds its place, which it writes into the four custom
+   properties here. It is a fixed box rather than the browser's popover, so
+   it stands under the header, Carbon's menus and its modals, which what it
+   holds may open, and over a pane brought in front of the page. What it
+   holds fills it and draws its own fill, edge, corners and shadow. Its two
+   handles are the script's: `frame-window__move`, over the head, which only
+   the keyboard reaches, as the head itself takes the pointer; and
+   `frame-window__size`, 16px in the lower corner, marked by two short
+   strokes. */
+.frame-window {
+  position: fixed;
+  inset: var(--frame-window-y, 4rem) auto auto var(--frame-window-x, 1rem);
+  inline-size: var(--frame-window-w, 24rem);
+  block-size: var(--frame-window-h, 40rem);
+  z-index: 1002;
+}
+.frame-window[hidden] { display: none; }
+.frame-window__head { cursor: grab; touch-action: none; user-select: none; }
+.frame-window[data-dragging] .frame-window__head { cursor: grabbing; }
+.frame-window__move,
+.frame-window__size {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: 0;
+}
+.frame-window__move { inset: 0 0 auto; block-size: 2.5rem; pointer-events: none; }
+.frame-window__size {
+  inset: auto 0 0 auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  cursor: nwse-resize;
+  touch-action: none;
+  color: var(--rux-icon-secondary);
+}
+.frame-window__size::after {
+  content: "";
+  position: absolute;
+  inset: auto 3px 3px auto;
+  inline-size: 8px;
+  block-size: 8px;
+  background: linear-gradient(135deg, transparent 0 46%, currentColor 46% 56%, transparent 56% 71%, currentColor 71% 81%, transparent 81%);
+}
+.frame-window__move:focus-visible,
+.frame-window__size:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+
 /* THE ROW THAT STAYS AT A SCROLLER'S TOP, `frame-sticky`: sticky at the top
    of what scrolls it, see-through while nothing is under it, so what is
    behind shows. Once it is stuck with something scrolled under it,

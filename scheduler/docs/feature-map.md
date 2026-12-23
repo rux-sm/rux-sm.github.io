@@ -102,7 +102,9 @@ Call, Text, Open driver.
 
 ## The trip editor
 
-Opened from the board, Trips, a record's Trips tab or
+A window over the board: drag its head to move it, its lower corner to size
+it, double-click its head to put it back; it opens centred each time; in front of the board on a small
+tablet and a phone. Opened from the board, Trips, a record's Trips tab or
 `index.html?trip=<id>` (with `&leg=`, `&tab=`). Its ⋮ holds History and
 Cancel trip…; the foot holds Reset and Save, or Close and Bring back on a
 cancelled trip.

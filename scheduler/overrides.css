@@ -34,10 +34,10 @@
 .scheduler-pair-page .rux--list-box__wrapper > .rux--label { display: block; }
 
 
-/* From Carbon's md up, the trip editor is a column in `.scheduler-board`
-   rather than a fixed overlay, so the panel's positioning and transition are
-   undone; `.scheduler-trip` in app.css sets its width and height. Below md
-   there is no room for a column, and Carbon's fixed panel stands. */
+/* From Carbon's md up, a panel is a column in `.scheduler-board`, or fills
+   the trip editor's window, rather than a fixed overlay, so its positioning
+   and transition are undone; its box in app.css sets its width and height.
+   Below md there is no room for either, and Carbon's fixed panel stands. */
 @media (min-width: 42rem) {
 .rux--side-panel {
   position: static;
@@ -67,6 +67,21 @@
 .rux--side-panel.rux--side-panel--left-placement {
   border-inline-end: var(--frame-edge-surface, 0 solid transparent);
 }
+}
+
+/* The trip editor fills its window, Design's `frame-window`, whose hidden box
+   hides it, so it fades out with it whole. It floats over the board, so it
+   takes an edge in every theme, the board under it being its own colour in
+   some, and the theme's lift. */
+@media (min-width: 42rem) {
+  .scheduler-trip.frame-window > .rux--side-panel:not(.rux--side-panel--has-overlay) {
+    display: grid;
+    inline-size: 100%;
+    max-inline-size: none;
+    min-inline-size: 0;
+    border: 1px solid var(--rux-border-subtle-01);
+    box-shadow: var(--scheduler-lift, 0 2px 6px var(--rux-shadow));
+  }
 }
 
 /* ── A panel in front of the board ──
@@ -111,11 +126,6 @@
   inset-inline: var(--rux-spacing-05) auto;
   inline-size: min(var(--scheduler-viewer-w), calc(100% - 2 * var(--rux-spacing-05)));
 }
-/* Over the week beside the editor, it keeps to the week's side of the
-   editor, 16px short of it, as app.css's scrim stops. */
-.scheduler-page[data-cover][data-takeover="viewer"] .scheduler-viewer .rux--side-panel {
-  inline-size: min(var(--scheduler-viewer-w), calc(100% - var(--scheduler-editor-w) - 3 * var(--rux-spacing-05)));
-}
 
 /* A PANEL COMES AND GOES AS CARBON'S SIDE PANEL DOES, app.css's panels
    coming and going: it slides its --panel-transform, 320px, in from its side
@@ -123,23 +133,16 @@
    exit curve, the values of Carbon's own side-panel keyframes, as a
    transition, since the board shows and hides it by `hidden`. Beside the
    week each keeps its own width whatever its column's, so the column opening
-   or closing cuts it at its edge and lays nothing in it out again; the editor
-   stands against the column's far end. With less motion asked for it only
+   or closing cuts it at its edge and lays nothing in it out again. The trip
+   editor's window only fades, app.css's. With less motion asked for it only
    fades; with the view menu's Motion off, nothing moves. */
 @media (min-width: 42rem) {
-  .scheduler-trip:not([hidden]) { display: flex; justify-content: flex-end; }
   .scheduler-viewer:not([hidden]) { display: flex; }
-  .scheduler-trip > .rux--side-panel { flex: none; inline-size: var(--scheduler-editor-w); }
   .scheduler-viewer > .rux--side-panel { flex: none; inline-size: var(--scheduler-viewer-w); }
 }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer > .rux--side-panel {
     transition: opacity 150ms cubic-bezier(0, 0, .38, .9), transform 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
-  }
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip > .rux--side-panel[hidden] {
-    opacity: 0;
-    transform: translateX(var(--panel-transform, 320px));
-    transition-timing-function: cubic-bezier(.2, 0, 1, .9);
   }
   .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer[hidden] > .rux--side-panel {
     opacity: 0;
@@ -147,10 +150,6 @@
     transition-timing-function: cubic-bezier(.2, 0, 1, .9);
   }
   @starting-style {
-    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip > .rux--side-panel {
-      opacity: 0;
-      transform: translateX(var(--panel-transform, 320px));
-    }
     .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer > .rux--side-panel {
       opacity: 0;
       transform: translateX(calc(-1 * var(--panel-transform, 320px)));
@@ -175,12 +174,12 @@
   }
 }
 @media (min-width: 42rem) and (prefers-reduced-motion: reduce) {
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer > .rux--side-panel {
     transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
   }
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip > .rux--side-panel[hidden], .scheduler-viewer[hidden] > .rux--side-panel) { opacity: 0; }
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer[hidden] > .rux--side-panel { opacity: 0; }
   @starting-style {
-    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-trip, .scheduler-viewer) > .rux--side-panel { opacity: 0; }
+    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer > .rux--side-panel { opacity: 0; }
   }
 }
 
@@ -188,8 +187,9 @@
    front the board is the week alone, so there is no place beside it for a
    second panel to wait in -- and below md Carbon's fixed panel would otherwise
    stand full-width over whichever panel was asked for last. It is still open,
-   and comes back the moment the one in front closes. The editor beside a
-   panel over the week, `data-cover`, is drawn and in use. */
+   and comes back the moment the one in front closes. The editor's
+   window over a panel in front of the week, `data-cover`, is drawn and in
+   use. */
 .scheduler-page[data-takeover]:not([data-takeover="editor"], [data-cover]) .scheduler-trip .rux--side-panel,
 .scheduler-page[data-takeover]:not([data-takeover="viewer"]) .scheduler-viewer .rux--side-panel {
   display: none;

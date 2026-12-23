@@ -72,7 +72,7 @@
     const height = Math.max(12 * 16, Math.floor(window.innerHeight - top - edge - below));
     const next = `${height}px`;
     // A height, not a cap: a short week leaves the frame empty below its last
-    // bus, so the frame ends level with the roster and the editor beside it.
+    // bus, so the frame ends level with the roster and the panels beside it.
     if (sch.style.blockSize !== next) { sch.style.blockSize = next; sch.style.maxBlockSize = next; }
 
     // The regions beside the grid start at `.scheduler-board`'s top, above the
@@ -113,12 +113,12 @@
       }
     }
 
-    /* The trip editor and the document panels get a definite `block-size`, not
+    /* The document panels get a definite `block-size`, not
        a cap: the side panel inside each resolves `block-size: 100%` against
        this box, and a percentage against a parent with only a maximum resolves
        to auto, which leaves the form unscrollable and the Save bar unpinned.
        Shut or not, as the roster's, so a column closing keeps its height. */
-    for (const column of document.querySelectorAll('#scheduler-trip, .scheduler-viewer')) {
+    for (const column of document.querySelectorAll('.scheduler-viewer')) {
       if (column.style.blockSize !== panelNext) column.style.blockSize = panelNext;
     }
   }

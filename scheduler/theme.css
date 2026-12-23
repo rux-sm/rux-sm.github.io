@@ -760,10 +760,10 @@
   [data-theme="ant-dark"] #scheduler-panel .rux--action-set {
     padding-inline: var(--rux-spacing-05);
   }
-  /* The editor and the viewer are columns of the board here, not the panel
-     Design floats under the header, which geist-dark and rux-dark shorten by
-     their taller header; a column keeps the board's whole height, so its
-     foot meets the week's. */
+  /* The viewer is a column of the board here and the editor fills its own
+     window, neither the panel Design floats under the header, which
+     geist-dark and rux-dark shorten by their taller header; each keeps its
+     box's whole height. */
   :is([data-theme="geist-dark"], [data-theme="rux-dark"]) .scheduler-page .rux--side-panel {
     block-size: 100%;
   }
@@ -1018,10 +1018,10 @@
 :is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-frame { margin-inline-start: -1px; }
 [data-theme="rux-dark"] .scheduler-frame { border-block: 0; }
 @media (min-width: 42rem) {
-  [data-theme="rux-dark"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel) {
+  [data-theme="rux-dark"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-viewer .rux--side-panel) {
     border-block: 0;
   }
-  :is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-trip, .scheduler-viewer) {
+  :is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-viewer) {
     margin-inline-start: -1px;
   }
 }
@@ -1045,11 +1045,12 @@
 [data-theme="apple-light"] { --scheduler-lift: 0 8px 24px rgb(0 0 0 / .16); }
 /* Rux 100's lift is its own shadow token, Geist's backdrop black. */
 [data-theme="rux-100"] { --scheduler-lift: 0 10px 28px var(--rux-shadow); }
-/* The trip editor and the document panel are regions of this board like the
-   schedule and the roster, so they are told apart the same way: Design gives
-   every side panel in this theme a line, for a panel that slides over a page
-   of its own colour, and here the grey page already shows each one's shape. */
-[data-theme^="apple-"] .scheduler-page .rux--side-panel { border: 0; }
+/* The document panel is a region of this board like the schedule and the
+   roster, so it is told apart the same way: Design gives every side panel in
+   this theme a line, for a panel that slides over a page of its own colour,
+   and here the grey page already shows its shape. The editor's window floats
+   over the board and keeps the line. */
+[data-theme^="apple-"] .scheduler-page :not(.frame-window) > .rux--side-panel { border: 0; }
 /* A panel brought in front of the board floats, and takes this theme's lift
    in place of the hard shadow Carbon casts. */
 [data-theme^="apple-"] .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,

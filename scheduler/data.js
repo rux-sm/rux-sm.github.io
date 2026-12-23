@@ -5524,8 +5524,7 @@
   document.addEventListener('dragover', e => { if (carriesFiles(e)) e.preventDefault(); });
   document.addEventListener('drop', e => { if (carriesFiles(e)) e.preventDefault(); });
 
-  // The editor is a flex child of the board, not an animated overlay, so
-  // closing it is setting `hidden`.
+  // Closing the editor is setting `hidden`; app.css fades its window out.
   function closePanel(returnFocus = true) {
     if (panelEl.hidden) return;
     // A read that waited for this editor is owed as soon as it is out of the way.
@@ -13253,8 +13252,9 @@
     // The editor is open now, so the board is measured again before it is fit.
     placeRoom();
     window.Rux?.schedule?.fit?.();
+    if (editorWasShut) placeEditor();
     document.getElementById('scheduler-panel-close')?.focus();
-    // The narrower board can leave the trip half under its edge.
+    // A trip part off the board's edge is brought whole into view.
     if (!creating) requestAnimationFrame(() => {
       const before = schEl.scrollLeft;
       // A scroll since the last move leaves the strip where the person put it.
@@ -14956,7 +14956,7 @@
   // The panel and the whole-pixel day columns move a bar's start edge, a frame
   // after the grid's own size changes.
   /* The faces are placed from a bar's measured width, so a board that has just
-     changed width -- the editor opening beside it, the window resized -- has
+     changed width -- a panel opening beside it, the window resized -- has
      to place them again, or a shrunken bar keeps a face it can no longer hold
      and a grown one never gets its. */
   new ResizeObserver(() => requestAnimationFrame(() => { placeBarOpen(); placeBusTip(); markTripBars(); presenceDraw(); })).observe(gridEl);
@@ -15024,20 +15024,20 @@
   // Every selection change, from a click, a key or a script, lands here.
   new MutationObserver(syncSelection).observe(gridEl, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
 
-  /* ── Beside the week, two at most, the editor among them ───────────────────
+  /* ── Beside the week, two at most ──────────────────────────────────────────
      Every panel has its own place beside the week: the to do list, Trip prep,
      Forms, the quote calculator and the stored file stand left of it, oldest
-     farthest left, and the driver rail and then the trip editor right of it. From md up
-     nothing is drawn over the week, which would hide the toolbar's controls
-     and the bus column, the two things the week cannot be read without.
+     farthest left, and the driver rail right of it. The trip editor floats
+     over the board in a window of its own, takes no room from it and is
+     counted nowhere in this.
 
      One sum decides it. The week's minimum plus every open panel is what the
      board is asked for, and no more than two panels stand beside the week
-     however wide the window, the editor counted, so with it open one list stays
-     left of the week. Opening a panel past either closes the oldest, then the
-     next, until the new one fits; one with something typed in it asks first,
-     and the editor is never closed for room, so where it alone stands in the
-     way the new panel does not open and the board says why. A window narrowed
+     however wide the window. Opening a panel past either closes the oldest, then the
+     next, until the new one fits; one with something typed in it asks first.
+     While the editor is open, a panel that does not fit beside the week comes
+     in front of it instead, since a file is read while its trip is edited, and
+     the editor's window stands over both. A window narrowed
      past the sum closes the oldest panels with nothing typed in them. On a
      board too narrow for the week's minimum, a small tablet's or a phone's,
      one panel is open at a time, in front of the board.
@@ -15061,7 +15061,7 @@
 
      `weekMin` is app.css's `--scheduler-week-min`, the bus column and three
      of the strip's days, wide enough to read a week's bars by, which leaves
-     the rail and one list or the editor beside it on a 77rem board, a
+     the rail and one list beside it on a 77rem board, a
      laptop's. The board itself asks it too, `isNarrow`: one that cannot show
      those three days beside nothing at all has its panels in front of it, no
      rail, and its days fitted to its width by app.js. */
@@ -15118,8 +15118,8 @@
      the width it takes, how the board closes it for room, how a list it
      closed comes back as it was left, and whether something typed in it
      would be lost. A document panel has no way back, since what it showed was
-     an errand of its own. The trip editor is the exception: it stands right
-     of the week and the board never closes it. */
+     an errand of its own. The trip editor is the exception: its window takes
+     no room and the board never closes it. */
   const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
   const panels = () => [
     /* The rail is never closed for room and is not one of the two panels
@@ -15134,7 +15134,7 @@
       close: () => window.SchedulerToDoList?.close('waiting'), reopen: () => window.SchedulerToDoList?.reopen('waiting') },
     ...Object.values(viewers).map(v => ({ name: v.key, el: v.el, open: !!v.el && !v.el.hidden,
       width: () => ownWidth(v.el, '--scheduler-viewer-w'), close: () => v.close(false), dirty: () => v.dirty, from: () => v.from })),
-    { name: 'editor', el: tripEl, open: !!tripEl && !tripEl.hidden, width: () => panelWidth('--scheduler-editor-w'), editor: true },
+    { name: 'editor', el: tripEl, open: !!tripEl && !tripEl.hidden, width: () => 0, editor: true },
   ];
 
   /* The room the open panels ask for, `adding` among them, against the
@@ -15146,17 +15146,18 @@
     if (!board) return false;
     const open = panels().filter(p => (p.open || p.name === adding) && (!keeps || keeps(p)));
     if (isNarrow()) return open.length > 1;
-    if (open.filter(p => !p.rail).length > PANELS_MAX) return true;
+    const beside = open.filter(p => !p.editor);
+    if (beside.filter(p => !p.rail).length > PANELS_MAX) return true;
     const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
-    return open.reduce((sum, p) => sum + p.width(adding, !!keeps), 0) + open.length * gap + weekMin() > board;
+    return beside.reduce((sum, p) => sum + p.width(adding, !!keeps), 0) + beside.length * gap + weekMin() > board;
   }
-  /* Beside the editor one panel stays, over the week, on a board with room for the editor: `adding`,
+  /* While the editor is open one panel stays, over the week where it does not fit beside it: `adding`,
      or for the editor itself the newest open. The rail is not counted. */
   const besideEditor = adding => !isNarrow()
     && (adding === 'editor' || panels().find(p => p.editor)?.open)
     && panels().filter(p => (p.open || p.name === adding) && !p.editor && !p.rail).length <= 1;
   /* Whether `adding` can open with nothing else closing for it. The rail's
-     week is not a panel that may stand over the week beside the editor, so
+     week is not a panel that may stand over the week, so
      it opens only where it fits. */
   const hasRoomFor = adding => !overRoom(adding) || (adding !== 'roster' && besideEditor(adding));
   // The open list a control stands in, by name, or none.
@@ -15169,8 +15170,7 @@
      that one had put away are put away for the new one. Past what fits beside
      the week, the oldest panel closes, then the next, until the new one fits.
      One holding typed input asks first and stays on a no. The editor is never
-     closed for room: where it is what stands in the way, the new panel does
-     not open and the board says why. Where it would not fit even with every
+     closed for room, as it takes none. Where it would not fit even with every
      panel that could close for it closed, none closes, and the board says the
      window is too narrow. The editor itself always opens. On a narrow board one panel
      is open at a time, so opening one closes the one open. It answers
@@ -15215,8 +15215,8 @@
     }
     if (!displaced.closed.length) displaced = null;
     if (name === 'editor' || !overRoom(name)) return true;
-    /* Where the editor alone stands in the way, the panel opens over the week
-       beside it, which `placeRoom` lays out. A panel kept open on a no is
+    /* While the editor is open, the panel opens over the week, which
+       `placeRoom` lays out. A panel kept open on a no is
        named instead, since that was the answer just given. */
     if (mayCover && !kept.size) return true;
     replacing = null;
@@ -15307,7 +15307,7 @@
     /* A window narrowed past what fits closes the oldest panels with nothing
        typed in them, one at a time, each close laying the board out again. One
        holding typed input and the editor stay, and the week gives way. */
-    // Beside the editor one panel can always stay, over the week.
+    // While the editor is open one panel can always stay, over the week.
     const editorOpen = open.some(p => p.editor);
     if (overRoom() && !(editorOpen && !overlay && open.filter(p => !p.editor && !p.rail).length <= 1)) {
       // The rail's week folds before any panel closes.
@@ -15322,8 +15322,8 @@
        it while that one's column closes, so it grows from a still left edge and
        slides in from the left. A list coming back takes its own place again,
        beside the shutting panel that stood in it. Every other panel keeps its
-       place, a closing one included. The rail and the editor keep their own
-       places right of the week, the rail next to it. */
+       place, a closing one included. The rail keeps its own place right of
+       the week. */
     const lefts = open.filter(p => !p.editor && !p.rail).map(p => p.name);
     for (const name of lefts.filter(n => !leftShown.has(n))) {
       if (returning.delete(name) && leftOrder.includes(name)) continue;
@@ -15341,9 +15341,9 @@
 
     /* On a narrow board nothing is laid out beside the week at all: Carbon's
        own fixed panel stands there, and the one open is in front of the
-       board. On any other, where the editor and one other panel are open and the two do not fit
-       beside the week, that panel comes in front of the week alone and the
-       editor stays beside it, in use. */
+       board. On any other, where the editor and one other panel are open and
+       that panel does not fit beside the week, it comes in front of the week
+       and the editor's window stays over both, in use. */
     const others = open.filter(p => !p.editor && !p.rail);
     const cover = !overlay && others.length === 1 && open.some(p => p.editor) && overRoom() ? others[0].name : null;
     const front = overlay && openOrder.length ? openOrder.at(-1) : cover;
@@ -15358,18 +15358,18 @@
 
     /* Behind the one in front, the board is set aside rather than there to be
        read, so it takes no click and no Tab: what is on screen and what can be
-       reached are the same thing. The editor beside a panel over the week is
-       not behind it. */
+       reached are the same thing. The editor's window stands over a panel in
+       front of the week, not behind it. */
     frameEl.inert = !!front;
     for (const p of all) if (p.el) p.el.inert = !!front && p.name !== front && !(cover && p.editor);
 
     /* An open panel's wrapper keeps its place in the board's row whether the
        panel is beside the week or in front of it, so the gap beside it is
-       charged either way. */
-    const gaps = names.length * gap;
+       charged either way. The editor has no place in the row. */
+    const gaps = open.filter(p => !p.editor).length * gap;
     const widths = overlay ? 0 : open.reduce((sum, p) => sum + p.width(), 0);
-    // Over the week the panel gives its width up; the editor beside it keeps its own.
-    const room = board - gaps - (cover ? open.find(p => p.editor).width() : front ? 0 : widths);
+    // In front of the week the panel gives its width up.
+    const room = board - gaps - (front ? 0 : widths);
     frameEl.style.setProperty('--scheduler-room', `${Math.max(0, Math.round(room))}px`);
     fitToolbar();
 
@@ -15379,6 +15379,7 @@
        the board rather than the room, because a panel over the week never
        makes the week itself a different week. */
     const compact = phoneBoard.matches;
+    floatEditor(!overlay);
     const kind = compact ? 'compact' : overlay ? 'narrow' : null;
     if (kind !== pageEl.getAttribute('data-board')) {
       const turned = compact !== phoneWeek();
@@ -15413,6 +15414,41 @@
   if (boardEl && 'ResizeObserver' in window) {
     new ResizeObserver(() => placeRoom()).observe(boardEl);
   }
+  /* ── The trip editor's window ──────────────────────────────────────────────
+     Design's `frame-window` on the editor's box, wherever the board is not
+     narrow; on a narrow one the editor comes in front of the board as every
+     panel does. It always opens in the middle of the page under the header,
+     32px clear of the header and the window's foot at least, as Carbon's
+     modal stands; moved or sized, it stays so until it is closed. */
+  const WINDOW_CLEAR = 32;
+  let editorMoved = false;
+  const editorHead = panelEl?.querySelector('.rux--side-panel__header');
+  const editorWindow = tripEl && editorHead && window.Rux?.frameWindow?.attach(tripEl, {
+    head: editorHead,
+    label: 'the trip editor',
+    min: { w: 20 * remPx(), h: 20 * remPx() },
+    moved: () => { editorMoved = true; },
+    reset: () => placeEditor(),
+  });
+  function editorMiddle() {
+    const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
+    const w = panelWidth('--scheduler-window-w');
+    const h = Math.min(panelWidth('--scheduler-window-h'), window.innerHeight - top - 2 * WINDOW_CLEAR);
+    return { x: (document.documentElement.clientWidth - w) / 2, y: top + (window.innerHeight - top - h) / 2, w, h };
+  }
+  function placeEditor() {
+    if (!editorWindow || !tripEl.classList.contains('frame-window')) return;
+    editorMoved = false;
+    editorWindow.place(editorMiddle());
+  }
+  // A window not moved stays in the middle as the browser's changes size.
+  window.addEventListener('resize', () => { if (tripEl && !tripEl.hidden && !editorMoved) placeEditor(); });
+  function floatEditor(on) {
+    if (!editorWindow || tripEl.classList.contains('frame-window') === on) return;
+    tripEl.classList.toggle('frame-window', on);
+    if (on && !tripEl.hidden) placeEditor();
+  }
+
   /* A PANEL'S COLUMN OPENING OR CLOSING, app.css's 240ms push, is marked on
      the page as `data-pushing` while it runs, from the moment its `hidden`
      changes, before the frame that starts it, so the columns cut their
@@ -15442,8 +15478,7 @@
 
   /* A PANEL LEFT OF THE WEEK SLIDES THE WEEK, where a column growing would
      move every trip bar a little each frame and the bars' repaint cost more
-     than a frame at 120Hz: 3 to 5 of a push's 26 frames came late, against
-     none for the editor, whose push moves no bar. The board takes its new
+     than a frame at 120Hz: 3 to 5 of a push's 26 frames came late. The board takes its new
      shape at once, and the week is put back where it stood by a transform
      and slid to its place over the push's 240ms on its curve, which the
      compositor alone draws. The toolbar's right end is where it was, so only
@@ -15457,7 +15492,7 @@
      Once the slide ends the frame lets its contents take their width, which
      moves only what its right edge already cut, and the board is fitted. A
      panel replacing another moves no bar, so the two columns keep app.css's
-     push; so do the rail and the editor, right of the week. */
+     push; so does the rail, right of the week. */
   const SLIDE_MS = 240;
   const SLIDE_EASE = 'cubic-bezier(.2, 0, .38, .9)';
   const leftColumn = el => el.parentElement === boardEl && el !== frameEl && el !== asideSlot && !el.classList.contains('scheduler-trip');
@@ -18219,7 +18254,7 @@
   /* ── The document viewer ──
      From Carbon's xlg breakpoint up, a trip's file, an itinerary or any other,
      opens in a side panel left of
-     the board, beside the trip editor. Narrower, the two panels do not fit and
+     the board, under the trip editor's window. Narrower, it does not fit and
      a phone frames a PDF badly, so the document link page opens it in a new tab.
      The panel fetches the file and frames a blob address of it, because a frame
      of the bucket's own address is another origin, which the page may not
@@ -18610,7 +18645,7 @@
     const rem = remPx();
     const board = boardEl?.getBoundingClientRect().width ?? 0;
     const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
-    const open = panels().filter(p => p.open);
+    const open = panels().filter(p => p.open && !p.editor);
     const used = open.reduce((sum, p) => sum + p.width(), 0) + open.length * gap + weekMin();
     const max = Math.max(RESIZE_MIN * rem, Math.min(RESIZE_MAX * rem, viewerWidth() + board - used));
     return { min: RESIZE_MIN * rem, max };
@@ -21629,10 +21664,10 @@
     if (viewerExpanded()) { e.preventDefault(); setViewerExpanded(false); viewerExpandBtn?.focus(); return; }
     /* A panel in front of the board is the only thing on screen, so Escape
        leaves it wherever focus is: the board behind it is inert and has
-       nothing to take the key for. The editor beside a panel over the week
-       is still in use, so there Escape is the editor's. */
-    const inEditorBeside = pageEl?.hasAttribute('data-cover') && (tripEl?.contains(document.activeElement) || panelEl.contains(document.activeElement));
-    if (!inEditorBeside && leaveFront()) { e.preventDefault(); return; }
+       nothing to take the key for. The editor's window over it is still
+       in use, so there Escape is the editor's. */
+    const inEditorOver = pageEl?.hasAttribute('data-cover') && (tripEl?.contains(document.activeElement) || panelEl.contains(document.activeElement));
+    if (!inEditorOver && leaveFront()) { e.preventDefault(); return; }
     const inViewer = Object.values(viewers).find(v => v.el && !v.el.hidden && v.el.contains(document.activeElement));
     if (inViewer) {
       e.preventDefault();

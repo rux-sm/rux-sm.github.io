@@ -624,13 +624,15 @@ export async function milesFor(trip: Trip, deps: Deps): Promise<Answer> {
   }
 
   /* Who drove each bus: Samsara's own trips for it that start inside each
-     leg's window, their miles added up for each driver logged in. Without the
+     leg's window, their miles added up for each driver logged in. A leg whose
+     window has not begun has no trips to ask for, and Samsara refuses the
+     whole answer if asked. Without the
      key's permission to read them, nobody is known. */
   let known = true
   const segments = new Map<string, VehicleTrip[]>()
   let names = new Map<string, string>()
   let index = new Map<string, string>()
-  const askable = asks.filter(a => a.vehicle && a.note !== 'other-trip')
+  const askable = asks.filter(a => a.vehicle && a.note !== 'other-trip' && a.to > a.from)
   try {
     const [found, theirs, ours] = await Promise.all([
       Promise.all(askable.map(a => deps.vehicleTrips(a.vehicle!, a.from, a.to))),

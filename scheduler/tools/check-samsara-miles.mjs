@@ -116,7 +116,8 @@ function parts({ others = [], now = Date.parse('2026-10-20T00:00:00Z'), odometer
         return Object.fromEntries(ids.map(v => [v, odometer(v, at)]));
       },
       drivers: async () => [{ id: 'd1', name: 'Ana Maria Ruiz' }, { id: 'd2', name: 'Ben Ortiz' }],
-      vehicleTrips: async v => { if (tripsFail) throw new Error('401'); return segments[v] ?? []; },
+      // Samsara refuses a time range that does not run forward.
+      vehicleTrips: async (v, from, to) => { if (tripsFail) throw new Error('401'); if (to <= from) throw new Error('400'); return segments[v] ?? []; },
       gps: async (v, from, to) => {
         asked.push(['gps', v, iso(from), iso(to)]);
         return (fixes[v] ?? []).filter(f => Date.parse(f.time) >= from && Date.parse(f.time) <= to);
@@ -191,6 +192,11 @@ p = parts({ odometer, tripsFail: true });
 a = await milesFor(three, p.deps);
 expect('without permission to read Samsara\'s trips, nobody is known, and the miles still come',
   [a.buses.map(b => b.drivers), a.actual], [[null, null, null], 400]);
+
+p = parts({ odometer, now: Date.parse('2026-10-11T12:00:00Z') });
+a = await milesFor({ ...split, trip_assignments: [{ bus_id: 'b1', leg: 'outbound' }, { bus_id: 'b2', leg: 'return' }] }, p.deps);
+expect('a leg yet to begin does not hide who drove the leg that is back',
+  a.buses.map(b => [b.number, b.drivers]), [['101', [{ driver_id: 'd1', name: 'Ana Ruiz Jr', miles: 200 }]], ['102', []]]);
 
 const both = { ...split, trip_assignments: [{ bus_id: 'b1', leg: 'outbound' }, { bus_id: 'b1', leg: 'return' }] };
 p = parts({ odometer: (v, at) => ({ obdOdometerMeters: reading(at, Math.round((Date.parse(at) - Date.parse('2026-10-10T00:00:00Z')) / 3600_000 * 10 * MILE)) }) });

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Create a kit item · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Create a kit item · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Create a kit item</h1>
 <p class="rux--type-body-long-01">An item that is sold as a kit, whose sales order line brings its components in as lines of their own, and which has a standard cost.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Master Data, Sales, Manufacturing</dd></div><div><dt>Code</dt><dd>D2R-02</dd></div><div><dt>Role</dt><dd>Manufacturing Engineer</dd></div><div><dt>Length</dt><dd>11 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Master Data, Sales, Manufacturing</dd></div><div><dt>Code</dt><dd>D2R-02</dd></div><div><dt>Role</dt><dd>Manufacturing Engineer</dd></div><div><dt>Length</dt><dd>11 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -176,6 +176,17 @@
 <tbody>
 <tr><td data-k="Symptom">Component Handling cannot be changed on the item's sales data</td><td data-k="What to do">Turn on Extended Kit Handling Implemented in the sales order parameters or the sales office, and check the item type and its default supply source</td></tr>
 <tr><td data-k="Symptom">The kit has no standard cost after <a class="rux--link" href="#step-11">step 11</a></td><td data-k="What to do">Check the job shop bill of material is approved and set to Use for Costing for the site on the costing row</td></tr>
+<tr><td data-k="Symptom">Generate says an effective date is <span class="notes-t-exact">before effective date ... not allowed</span></td><td data-k="What to do">The job shop bill of material already has a revision with a later effective date. Give the production revision a later date, or tick Create New Bill of Material to make a new one</td></tr>
+</tbody>
+</table></div>
+</section>
+<section>
+<h2 class="rux--type-productive-heading-04 notes-proc__h2 notes-proc__h2--sect" id="cases">Variations</h2>
+<div class="rux--data-table-container notes-proc__table notes-proc__sect">
+<table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
+<thead><tr class="notes-proc__table-title"><th scope="colgroup" colspan="2">Variations</th></tr><tr><th scope="col" style="width:30%"><span class="rux--table-header-label">Case</span></th><th scope="col"><span class="rux--table-header-label">What changes</span></th></tr></thead>
+<tbody>
+<tr><td data-k="Case">The kit's components change later</td><td data-k="What changes"><p>On the production bill of material choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">New Revision</span></span>, change the lines and approve it. Then generate the job shop bill of material again, with Create New Bill of Material clear and the existing number. It gets a new revision, which you set and approve as in step 9. Until then costing still reads the old one</p></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -259,9 +270,9 @@
   <li data-k="8" data-ref="8" hidden>
     <div class="notes-step__main"><h1 class="notes-step__do">Choose <span class="notes-t-named">Job Shop BOM</span>, set the site, and click <span class="notes-t-press">GENERATE</span></h1><p class="notes-step__route"><span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="notes-t-whole">Generate</span><span class="sep">➔</span><span class="dest notes-t-whole">Job Shop BOM</span></span></p></div>
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>A message names the job shop bill of material it made</p><span class="notes-quiet notes-step__write">Write down</span><div class="notes-step__writes"><div class="rux--form-item rux--text-input-wrapper rux--layer-two">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-115">Job shop BOM</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-116">Job shop BOM</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="write-115" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="8/0" data-at="1.8" data-label="Job shop BOM">
+        <input id="write-116" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="8/0" data-at="1.8" data-label="Job shop BOM">
       </div></div>
     </div></div></div>
   </li>
@@ -285,9 +296,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-27">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-37">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-27" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-37" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -305,11 +316,12 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 2</div>
+      <div class="rux--accordion__title">Stuck? · 3</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>Component Handling cannot be changed on the item's sales data</b><p>Turn on Extended Kit Handling Implemented in the sales order parameters or the sales office, and check the item type and its default supply source</p></li>
   <li><b>The kit has no standard cost after step 11</b><p>Check the job shop bill of material is approved and set to Use for Costing for the site on the costing row</p></li>
+  <li><b>Generate says an effective date is <span class="notes-t-exact">before effective date ... not allowed</span></b><p>The job shop bill of material already has a revision with a later effective date. Give the production revision a later date, or tick Create New Bill of Material to make a new one </p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

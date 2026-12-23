@@ -1,0 +1,266 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "close-a-purchase-order",
+  "title": "Close a purchase order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement",
+  "modules": [
+    "Procurement"
+  ],
+  "codes": [
+    "R2R-03-040"
+  ],
+  "role": "Payables Administrator",
+  "roles": [
+    "Payables Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
+  "session": "Purchase Order Intake Workbench",
+  "sessionCode": "tdpur4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A purchase order that is received and invoiced is "
+      },
+      {
+        "t": "literal",
+        "v": "Closed"
+      },
+      {
+        "t": "text",
+        "v": ", so nothing more can be booked on it."
+      }
+    ],
+    "text": "A purchase order that is received and invoiced is Closed, so nothing more can be booked on it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Everything on the order is received. The team approves the invoice first, from "
+        },
+        {
+          "t": "link",
+          "v": "Match and approve a purchase invoice",
+          "href": "match-and-approve-a-purchase-invoice.md"
+        },
+        {
+          "t": "text",
+          "v": "; LN doesn't need it to close the order."
+        }
+      ],
+      "text": "Everything on the order is received. The team approves the invoice first, from Match and approve a purchase invoice; LN doesn't need it to close the order."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A purchase order can stay In Process after its invoice is approved. Processing it closes the order, so nothing more can be changed on it."
+      }
+    ],
+    "text": "A purchase order can stay In Process after its invoice is approved. Processing it closes the order, so nothing more can be changed on it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In the company that placed the order, open it and look at Payable Receipts"
+                }
+              ],
+              "text": "In the company that placed the order, open it and look at Payable Receipts"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Invoicing status "
+                },
+                {
+                  "t": "literal",
+                  "v": "All Approved"
+                },
+                {
+                  "t": "text",
+                  "v": " on every row"
+                }
+              ],
+              "text": "Invoicing status All Approved on every row"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Process..."
+                }
+              ],
+              "text": "Choose Actions ➔ Process..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tdpur4223m000",
+                  "name": "Process Delivered Purchase Orders"
+                },
+                {
+                  "t": "text",
+                  "v": " opens with today's date"
+                }
+              ],
+              "text": "Process Delivered Purchase Orders (tdpur4223m000) opens with today's date"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Leave Print Errors ticked and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                }
+              ],
+              "text": "Leave Print Errors ticked and click Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Close the window and refresh the order"
+                }
+              ],
+              "text": "Close the window and refresh the order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Closed"
+                },
+                {
+                  "t": "text",
+                  "v": ", with every field greyed"
+                }
+              ],
+              "text": "Status Closed, with every field greyed"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "change-a-released-production-order",
+  "title": "Change a released production order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Manufacturing",
+  "modules": [
+    "Manufacturing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
+  "session": "Production Orders",
+  "sessionCode": "tisfc0501m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The materials of a production order that is already released are changed, and it is released again."
+      }
+    ],
+    "text": "The materials of a production order that is already released are changed, and it is released again."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A released order's lines can't be changed as it stands. A new version puts the order in Modify, where they can, and releasing it again makes the changed version the one in force."
+      }
+    ],
+    "text": "A released order's lines can't be changed as it stands. A new version puts the order in Modify, where they can, and releasing it again makes the changed version the one in force."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the order and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ New Version"
+                }
+              ],
+              "text": "Open the order and choose Actions ➔ New Version"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status reads Modify"
+                }
+              ],
+              "text": "Status reads Modify"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Change the lines on the Materials tab and save"
+                }
+              ],
+              "text": "Change the lines on the Materials tab and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Release Order…"
+                },
+                {
+                  "t": "text",
+                  "v": " and release it in "
+                },
+                {
+                  "t": "session",
+                  "code": "tisfc0204m000",
+                  "name": "Release Production Orders"
+                }
+              ],
+              "text": "Click Release Order… and release it in Release Production Orders (tisfc0204m000)"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status reads Released and the version is one higher"
+                }
+              ],
+              "text": "Status reads Released and the version is one higher"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

@@ -1,0 +1,457 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "break-a-project-into-work-packages",
+  "title": "Break a project into work packages",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project",
+  "modules": [
+    "Project"
+  ],
+  "codes": [
+    "P2P-03-010",
+    "P2P-03-030",
+    "P2P-03-060"
+  ],
+  "role": "Project Administrator",
+  "roles": [
+    "Project Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Project ➔ Project 360",
+  "session": "Project 360",
+  "sessionCode": "tppdm6500m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The project's work is a tree of activities, and each piece at the bottom has dates and a way to measure progress."
+      }
+    ],
+    "text": "The project's work is a tree of activities, and each piece at the bottom has dates and a way to measure progress."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The project exists and is budgeted by activity, from "
+        },
+        {
+          "t": "link",
+          "v": "Create a project",
+          "href": "create-a-project.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The project exists and is budgeted by activity, from Create a project."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The tree has three levels. A WBS element is a heading, usually a product. A control account is where one manager owns the scope, the budget and the schedule. A work package is where costs are booked and progress is measured."
+      }
+    ],
+    "text": "The tree has three levels. A WBS element is a heading, usually a product. A control account is where one manager owns the scope, the budget and the schedule. A work package is where costs are booked and progress is measured."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the project, and on the Control tab set Register Progress to Yes"
+                }
+              ],
+              "text": "Open the project, and on the Control tab set Register Progress to Yes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Planning tab, choose the active plan and save"
+                }
+              ],
+              "text": "On the Planning tab, choose the active plan and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Activities tab, click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the top activity, a WBS element with no parent"
+                }
+              ],
+              "text": "On the Activities tab, click New and enter the top activity, a WBS element with no parent"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line, budget status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Free"
+                }
+              ],
+              "text": "One line, budget status Free"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add the control account with the top activity as its parent, then the work packages with the control account as theirs, and save"
+                }
+              ],
+              "text": "Add the control account with the top activity as its parent, then the work packages with the control account as theirs, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each line shows its type and parent"
+                }
+              ],
+              "text": "Each line shows its type and parent"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open a work package with its arrow, and on the Planning tab set Schedule Mode to Manually Scheduled and enter the start and finish dates"
+                }
+              ],
+              "text": "Open a work package with its arrow, and on the Planning tab set Schedule Mode to Manually Scheduled and enter the start and finish dates"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN works out the duration"
+                }
+              ],
+              "text": "LN works out the duration"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On its Tracking tab, choose how progress earns value, and save"
+                }
+              ],
+              "text": "On its Tracking tab, choose how progress earns value, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Repeat steps 5 and 6 for each work package"
+                }
+              ],
+              "text": "Repeat steps 5 and 6 for each work package"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Activities tab, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Views ➔ View Map"
+                }
+              ],
+              "text": "On the Activities tab, choose Views ➔ View Map"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The tree, with each work package under its control account"
+                }
+              ],
+              "text": "The tree, with each work package under its control account"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN asks for a plan when you add an activity"
+              }
+            ],
+            "text": "LN asks for a plan when you add an activity"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The project has no active plan. Do step 2 first"
+              }
+            ],
+            "text": "The project has no active plan. Do step 2 first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The dates change by themselves"
+              }
+            ],
+            "text": "The dates change by themselves"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The schedule mode isn't Manually Scheduled"
+              }
+            ],
+            "text": "The schedule mode isn't Manually Scheduled"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The work isn't detailed yet"
+              }
+            ],
+            "text": "The work isn't detailed yet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use a planning package. It holds budget for later, and no cost can be booked on it"
+              }
+            ],
+            "text": "Use a planning package. It holds budget for later, and no cost can be booked on it"
+          }
+        ]
+      }
+    ]
+  }
+}

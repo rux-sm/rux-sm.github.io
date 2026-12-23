@@ -1,0 +1,605 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "receive-goods-into-handling-units",
+  "title": "Receive goods into handling units",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "S2P-24-071",
+    "S2P-24-072",
+    "S2P-24-073",
+    "S2P-24-074",
+    "S2P-24-111"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Receipts/Inspections ➔ Receipts Overview",
+  "session": "Receipts Overview",
+  "sessionCode": "whinh3110m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Received goods are in stock in handling units, each with its own number."
+      }
+    ],
+    "text": "Received goods are in stock in handling units, each with its own number."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Handling units are on for the item in this warehouse, from step 11 of "
+        },
+        {
+          "t": "link",
+          "v": "Turn on handling units",
+          "href": "turn-on-handling-units.md"
+        },
+        {
+          "t": "text",
+          "v": ". For a pallet with boxes, the item also has a package definition, from step 12 of "
+        },
+        {
+          "t": "link",
+          "v": "Define how an item is packed",
+          "href": "define-how-an-item-is-packed.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "Handling units are on for the item in this warehouse, from step 11 of Turn on handling units. For a pallet with boxes, the item also has a package definition, from step 12 of Define how an item is packed."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "When Confirm Receipts is Always, confirming the receipt makes the handling units. With no package definition you get one for each receipt line. With one you get the pallet and its boxes. If the warehouse and the item both use locations, the goods then wait at the receiving location until you put them away."
+      }
+    ],
+    "text": "When Confirm Receipts is Always, confirming the receipt makes the handling units. With no package definition you get one for each receipt line. With one you get the pallet and its boxes. If the warehouse and the item both use locations, the goods then wait at the receiving location until you put them away."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the receipt, or make one and link the order line to it"
+                }
+              ],
+              "text": "Open the receipt, or make one and link the order line to it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt is Open, with the line's received quantity"
+                }
+              ],
+              "text": "The receipt is Open, with the line's received quantity"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the packing slip number and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Enter the packing slip number and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": " tab below"
+                }
+              ],
+              "text": "Open the Handling Units tab below"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It's empty"
+                }
+              ],
+              "text": "It's empty"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm Receipt"
+                }
+              ],
+              "text": "Click Confirm Receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt is Confirmed"
+                }
+              ],
+              "text": "The receipt is Confirmed"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Read the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Read the Handling Units tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One handling unit, or the pallet and its boxes. "
+                },
+                {
+                  "t": "literal",
+                  "v": "In Stock"
+                },
+                {
+                  "t": "text",
+                  "v": " means you're done. "
+                },
+                {
+                  "t": "literal",
+                  "v": "Advised"
+                },
+                {
+                  "t": "text",
+                  "v": " means the goods still have to be put away"
+                }
+              ],
+              "text": "One handling unit, or the pallet and its boxes. In Stock means you're done. Advised means the goods still have to be put away"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If they are Advised, open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Inbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": " tab and tick the line"
+                }
+              ],
+              "text": "If they are Advised, open the Inbound Advice tab and tick the line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Where the goods are now, and where LN wants them"
+                }
+              ],
+              "text": "Where the goods are now, and where LN wants them"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Put Away"
+                }
+              ],
+              "text": "Click Put Away"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The pallet and its boxes move together and become In Stock"
+                }
+              ],
+              "text": "The pallet and its boxes move together and become In Stock"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "No handling unit was made"
+              }
+            ],
+            "text": "No handling unit was made"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Handling units are off somewhere, or Confirm Receipts is Never. Check "
+              },
+              {
+                "t": "link",
+                "v": "Turn on handling units",
+                "href": "turn-on-handling-units.md"
+              }
+            ],
+            "text": "Handling units are off somewhere, or Confirm Receipts is Never. Check Turn on handling units"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Goods went straight to stock with no location"
+              }
+            ],
+            "text": "Goods went straight to stock with no location"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The warehouse uses locations and the item isn't location controlled. Both are needed"
+              }
+            ],
+            "text": "The warehouse uses locations and the item isn't location controlled. Both are needed"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says no handling units have been generated"
+              }
+            ],
+            "text": "LN says no handling units have been generated"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Refresh the "
+              },
+              {
+                "t": "chip",
+                "v": "Handling Units"
+              },
+              {
+                "t": "text",
+                "v": " tab before you generate again, or you may make two"
+              }
+            ],
+            "text": "Refresh the Handling Units tab before you generate again, or you may make two"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN made too many pallets"
+              }
+            ],
+            "text": "LN made too many pallets"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The package definition holds the wrong total. See step 5 of "
+              },
+              {
+                "t": "link",
+                "v": "Define how an item is packed",
+                "href": "define-how-an-item-is-packed.md"
+              }
+            ],
+            "text": "The package definition holds the wrong total. See step 5 of Define how an item is packed"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The label must be on the goods before you confirm"
+              }
+            ],
+            "text": "The label must be on the goods before you confirm"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "After step 3, choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Generate ➔ Handling Units..."
+              },
+              {
+                "t": "text",
+                "v": " on the tab, leave Generate by Line ticked and click "
+              },
+              {
+                "t": "button",
+                "label": "Generate"
+              },
+              {
+                "t": "text",
+                "v": ". LN may say none were generated. Refresh the tab before you try again: the handling unit is there, as Receipt Open. Confirming keeps it and makes no second one"
+              }
+            ],
+            "text": "After step 3, choose Actions ➔ Generate ➔ Handling Units... on the tab, leave Generate by Line ticked and click Generate. LN may say none were generated. Refresh the tab before you try again: the handling unit is there, as Receipt Open. Confirming keeps it and makes no second one"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item has lots"
+              }
+            ],
+            "text": "The item has lots"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Before step 4, tick the line and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Receipt Line ➔ Generate Lot"
+              },
+              {
+                "t": "text",
+                "v": ", or type the lot. Every handling unit of the line gets that lot"
+              }
+            ],
+            "text": "Before step 4, tick the line and choose Actions ➔ Receipt Line ➔ Generate Lot, or type the lot. Every handling unit of the line gets that lot"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods arrive loose"
+              }
+            ],
+            "text": "The goods arrive loose"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "See "
+              },
+              {
+                "t": "link",
+                "v": "Receive an item loose",
+                "href": "receive-an-item-loose.md"
+              }
+            ],
+            "text": "See Receive an item loose"
+          }
+        ]
+      }
+    ]
+  }
+}

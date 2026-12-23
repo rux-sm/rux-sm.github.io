@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Plan to shipment · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Plan to shipment · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -114,7 +114,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -127,7 +127,7 @@
 <h1 class="rux--type-productive-heading-05">Plan to shipment</h1>
 <p class="rux--type-body-long-01">Take a sales order stock cannot cover through planning, buying and building to a confirmed shipment.</p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-incomplete"/></svg>Walked 2 of 7</span></dd></div><div><dt>Module</dt><dd>Sales, Enterprise Planning, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>O2C-04, P2D-02, S2P-24, P2D-06, O2C-08</dd></div><div><dt>Length</dt><dd>7 tasks, 52 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-incomplete"/></svg>Walked 2 of 7</span></dd></div><div><dt>Module</dt><dd>Sales, Enterprise Planning, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>O2C-04, P2D-02, S2P-24, P2D-06, O2C-08</dd></div><div><dt>Length</dt><dd>7 tasks, 52 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="../do/preflight.html?walk=1">Start</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
 <h2 class="rux--type-productive-heading-04 notes-proc__h2" id="summary">Summary</h2>
@@ -241,7 +241,7 @@
     <svg class="rux--inline-notification__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-warning--filled"/></svg>
     <div class="rux--inline-notification__text-wrapper">
       <div class="rux--inline-notification__title">Warning</div>
-      <div class="rux--inline-notification__subtitle"><strong>Only the purchase half of this task has been walked.</strong> <a class="rux--link" href="#step-4-8">Step 4.8</a>, the production half, is the one step nobody has performed — <strong>you are testing it, not using it.</strong></div>
+      <div class="rux--inline-notification__subtitle"><strong>Only the purchase half of this task has been walked.</strong> <a class="rux--link" href="#step-4-8">Step 4.8</a>, the production half, has been done by the team but not yet walked here.</div>
     </div>
   </div>
 </div>
@@ -266,7 +266,9 @@
 <tbody>
 <tr><td data-k="Symptom">The transfer runs and nothing happens</td><td data-k="What to do">The orders were still <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Planned</span></span>.</span> <a class="rux--link" href="#step-4-3">Step 4.3</a>. There is no message for &quot;nothing matched&quot;</td></tr>
 <tr><td data-k="Symptom"><span class="notes-t-exact">Buy-from BP cannot be determined for item …</span></td><td data-k="What to do">No partner row on the item's <span class="notes-t-named">Item - Business Partner</span> tab. <a class="rux--link" href="#step-4-1">Steps 4.1–4.2</a>. The failed proposal survives, so fix it and rerun</td></tr>
-<tr><td data-k="Symptom">Purchase Order Type is blank</td><td data-k="What to do">LN gives an error. The walked run defaulted <span class="notes-t-exact notes-t-word">IPO</span></td></tr>
+<tr><td data-k="Symptom">LN has no supplier for the planned purchase order, and you need it now</td><td data-k="What to do">Type the buy-from partner on the planned order itself, then transfer it. Fix the item too, or the next run has the same problem</td></tr>
+<tr><td data-k="Symptom">The new purchase order isn't on the workbench</td><td data-k="What to do">The workbench is filtered on you as <span class="notes-t-named">Buyer</span>. Clear <span class="notes-t-named">Buyer</span></td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Purchase Order cannot be generated. The Purchase Order Type field is required in Purchase Orders.</span></td><td data-k="What to do">Purchase Order Type is blank on the External tab. Choose it, <span class="notes-t-exact notes-t-word">IPO</span> in the example, and a series, then transfer again. The planned orders are still there</td></tr>
 </tbody>
 </table></div>
 </section>

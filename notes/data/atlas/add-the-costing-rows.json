@@ -31,7 +31,7 @@
     "Controller"
   ],
   "status": "draft",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Master Data ➔ Items ➔ Items",
   "session": "Items",
   "sessionCode": "tcibd0501m000",
@@ -694,6 +694,52 @@
               }
             ],
             "text": "Its materials need their rows first, see step 11. A bought item reads 0 until it has a purchase price"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A finished item's receipt won't confirm: "
+              },
+              {
+                "t": "literal",
+                "v": "Costing Type Logistics is required"
+              }
+            ],
+            "text": "A finished item's receipt won't confirm: Costing Type Logistics is required"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item's row has Costing Type "
+              },
+              {
+                "t": "literal",
+                "v": "Purchase"
+              },
+              {
+                "t": "text",
+                "v": ". Set it to "
+              },
+              {
+                "t": "literal",
+                "v": "Logistics"
+              },
+              {
+                "t": "text",
+                "v": ", and Costing Source to "
+              },
+              {
+                "t": "literal",
+                "v": "Job Shop"
+              }
+            ],
+            "text": "The item's row has Costing Type Purchase. Set it to Logistics, and Costing Source to Job Shop"
           }
         ]
       }

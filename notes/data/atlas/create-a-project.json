@@ -1,0 +1,416 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "create-a-project",
+  "title": "Create a project",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project",
+  "modules": [
+    "Project"
+  ],
+  "codes": [
+    "P2P-01-010",
+    "P2P-01-020",
+    "P2P-01-090"
+  ],
+  "role": "Project Administrator",
+  "roles": [
+    "Project Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Project ➔ Project 360",
+  "session": "Project 360",
+  "sessionCode": "tppdm6500m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A project exists with status "
+      },
+      {
+        "t": "literal",
+        "v": "Free"
+      },
+      {
+        "t": "text",
+        "v": ", ready for its work structure and its budget."
+      }
+    ],
+    "text": "A project exists with status Free, ready for its work structure and its budget."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The planning group exists, from "
+        },
+        {
+          "t": "link",
+          "v": "Set up a planning group",
+          "href": "set-up-a-planning-group.md"
+        },
+        {
+          "t": "text",
+          "v": ", if the project isn't to use the default one."
+        }
+      ],
+      "text": "The planning group exists, from Set up a planning group, if the project isn't to use the default one."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The project office fills in the address, the enterprise unit and the currency, and the enterprise unit decides the financial company its costs are posted to. Choose how the project is budgeted now: it decides where every later budget line and cost lands. The customer isn't entered here; it comes from the contract line."
+      }
+    ],
+    "text": "The project office fills in the address, the enterprise unit and the currency, and the enterprise unit decides the financial company its costs are posted to. Choose how the project is budgeted now: it decides where every later budget line and cost lands. The customer isn't entered here; it comes from the contract line."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter a description of 30 characters or less and the project office"
+                }
+              ],
+              "text": "Click New and enter a description of 30 characters or less and the project office"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The address, enterprise unit, financial company and currency are filled in"
+                }
+              ],
+              "text": "The address, enterprise unit, financial company and currency are filled in"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the hierarchy type: a single project, a main project, or a subproject with its main project"
+                }
+              ],
+              "text": "Choose the hierarchy type: a single project, a main project, or a subproject with its main project"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Budget tab, choose whether to budget by activity or by element"
+                }
+              ],
+              "text": "On the Budget tab, choose whether to budget by activity or by element"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Planning tab, enter the start and finish dates and check the planning group"
+                }
+              ],
+              "text": "On the Planning tab, enter the start and finish dates and check the planning group"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save, and answer "
+                },
+                {
+                  "t": "button",
+                  "label": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": " if LN asks to update the cost control levels"
+                }
+              ],
+              "text": "Save, and answer Yes if LN asks to update the cost control levels"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The project number, status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Free"
+                }
+              ],
+              "text": "The project number, status Free"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The name is cut short"
+              }
+            ],
+            "text": "The name is cut short"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A description holds 30 characters"
+              }
+            ],
+            "text": "A description holds 30 characters"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A subproject has the wrong planning group"
+              }
+            ],
+            "text": "A subproject has the wrong planning group"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Changing it on the main project doesn't change it on the subprojects. Set it on each one"
+              }
+            ],
+            "text": "Changing it on the main project doesn't change it on the subprojects. Set it on each one"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "One award, priced in two ways"
+              }
+            ],
+            "text": "One award, priced in two ways"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Make a main project, and a subproject for each contract type. A project has one way of recognizing revenue, so each line needs its own"
+              }
+            ],
+            "text": "Make a main project, and a subproject for each contract type. A project has one way of recognizing revenue, so each line needs its own"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The project is much like another"
+              }
+            ],
+            "text": "The project is much like another"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Copy it instead: step 3 of "
+              },
+              {
+                "t": "link",
+                "v": "Set up a customer project",
+                "href": "set-up-a-customer-project.md"
+              }
+            ],
+            "text": "Copy it instead: step 3 of Set up a customer project"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The planning group must change later"
+              }
+            ],
+            "text": "The planning group must change later"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Change it on the Planning tab before there are planned orders or pegged stock for the project"
+              }
+            ],
+            "text": "Change it on the Planning tab before there are planned orders or pegged stock for the project"
+          }
+        ]
+      }
+    ]
+  }
+}

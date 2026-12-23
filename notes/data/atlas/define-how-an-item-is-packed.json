@@ -1,0 +1,817 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "define-how-an-item-is-packed",
+  "title": "Define how an item is packed",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "P2D-22-030"
+  ],
+  "role": "Warehouse Supervisor",
+  "roles": [
+    "Warehouse Supervisor"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Master Data ➔ Packaging ➔ Package Definitions",
+  "session": "Package Definitions",
+  "sessionCode": "whwmd4110m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN builds an item's pallet and boxes by itself when it's received, from a package definition."
+      }
+    ],
+    "text": "LN builds an item's pallet and boxes by itself when it's received, from a package definition."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The containers exist, from step 6 of "
+        },
+        {
+          "t": "link",
+          "v": "Define packaging items",
+          "href": "define-packaging-items.md"
+        },
+        {
+          "t": "text",
+          "v": ", and handling units are on for the item, from step 11 of "
+        },
+        {
+          "t": "link",
+          "v": "Turn on handling units",
+          "href": "turn-on-handling-units.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The containers exist, from step 6 of Define packaging items, and handling units are on for the item, from step 11 of Turn on handling units."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A package definition is a packing pattern. Its template lists the containers as nodes, each inside its parent. The pattern exists twice: a general one with no item, and a copy made when you link it to an item. LN packs from the item's copy. Linking locks the general one, so get it right first."
+      }
+    ],
+    "text": "A package definition is a packing pattern. Its template lists the containers as nodes, each inside its parent. The pattern exists twice: a general one with no item, and a copy made when you link it to an item. LN packs from the item's copy. Linking locks the general one, so get it right first."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter a code of up to 6 characters and a description, set the type to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Variable"
+                },
+                {
+                  "t": "text",
+                  "v": " and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Click New, enter a code of up to 6 characters and a description, set the type to Variable and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The definition, not validated"
+                }
+              ],
+              "text": "The definition, not validated"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick it and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Handling Unit Template"
+                }
+              ],
+              "text": "Tick it and choose References ➔ Handling Unit Template"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "whwmd4160m000",
+                  "name": "Handling Unit Templates"
+                },
+                {
+                  "t": "text",
+                  "v": " opens with an empty node 1"
+                }
+              ],
+              "text": "Handling Unit Templates (whwmd4160m000) opens with an empty node 1"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On node 1, enter the outer container, a quantity of 1 and a stacking height of 1, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "On node 1, enter the outer container, a quantity of 1 and a stacking height of 1, and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add node 2 with parent node 1, the inner container, how many go in one outer container, a stacking height of 1, and Labeled ticked"
+                }
+              ],
+              "text": "Add node 2 with parent node 1, the inner container, how many go in one outer container, a stacking height of 1, and Labeled ticked"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Two nodes. Labeled gives each box its own number"
+                }
+              ],
+              "text": "Two nodes. Labeled gives each box its own number"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open node 2 and enter the quantity in storage unit and its unit. Enter the total for all the boxes, not for one box"
+                }
+              ],
+              "text": "Open node 2 and enter the quantity in storage unit and its unit. Enter the total for all the boxes, not for one box"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The list shows the total on node 2"
+                }
+              ],
+              "text": "The list shows the total on node 2"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                },
+                {
+                  "t": "text",
+                  "v": ", go back to "
+                },
+                {
+                  "t": "chip",
+                  "v": "Package Definitions"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick the definition and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Validate"
+                }
+              ],
+              "text": "Click Save, go back to Package Definitions, tick the definition and click Validate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Validated is ticked"
+                }
+              ],
+              "text": "Validated is ticked"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4130m000",
+                  "name": "Item - Package Definitions"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Packaging ➔ Item - Package Definitions"
+                },
+                {
+                  "t": "text",
+                  "v": ", for the item"
+                }
+              ],
+              "text": "Open Item - Package Definitions (whwmd4130m000), Warehousing ➔ Master Data ➔ Packaging ➔ Item - Package Definitions, for the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose the definition and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Click New, choose the definition and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A row with the total from step 5"
+                }
+              ],
+              "text": "A row with the total from step 5"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick it, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Handling Unit Template"
+                },
+                {
+                  "t": "text",
+                  "v": " and check the item's copy"
+                }
+              ],
+              "text": "Tick it, choose References ➔ Handling Unit Template and check the item's copy"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same nodes and total"
+                }
+              ],
+              "text": "The same nodes and total"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back, tick the row and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Validate"
+                }
+              ],
+              "text": "Go back, tick the row and click Validate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Validated is ticked"
+                }
+              ],
+              "text": "Validated is ticked"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4600m000",
+                  "name": "Item - Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": ", set "
+                },
+                {
+                  "t": "field",
+                  "v": "Package Definition"
+                },
+                {
+                  "t": "text",
+                  "v": " to the definition and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "On Item - Warehousing (whwmd4600m000), set Package Definition to the definition and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN asks whether to update the item's data in every warehouse"
+                }
+              ],
+              "text": "LN asks whether to update the item's data in every warehouse"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": ". Don't press Enter: No is chosen"
+                }
+              ],
+              "text": "Click Yes. Don't press Enter: No is chosen"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "New receipts of the item use the definition"
+                }
+              ],
+              "text": "New receipts of the item use the definition"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [
+      "What",
+      "Value"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Description"
+              }
+            ],
+            "text": "Description"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Pallet - 2 Boxes x 50"
+              }
+            ],
+            "text": "Pallet - 2 Boxes x 50"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Node 1"
+              }
+            ],
+            "text": "Node 1"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "One pallet"
+              }
+            ],
+            "text": "One pallet"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Node 2"
+              }
+            ],
+            "text": "Node 2"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Two boxes, 100 ea in all"
+              }
+            ],
+            "text": "Two boxes, 100 ea in all"
+          }
+        ]
+      }
+    ]
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says the storage unit of a template's node is empty"
+              }
+            ],
+            "text": "LN says the storage unit of a template's node is empty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The lowest node needs a quantity and a unit, on the general template and on the item's copy. See step 5"
+              }
+            ],
+            "text": "The lowest node needs a quantity and a unit, on the general template and on the item's copy. See step 5"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A receipt makes too many pallets, with half-full boxes"
+              }
+            ],
+            "text": "A receipt makes too many pallets, with half-full boxes"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The quantity on the lowest node is for one box, not for all of them. See step 5"
+              }
+            ],
+            "text": "The quantity on the lowest node is for one box, not for all of them. See step 5"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The general definition can't be un-validated"
+              }
+            ],
+            "text": "The general definition can't be un-validated"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It's linked to an item. Correct the item's copy, or make a new definition"
+              }
+            ],
+            "text": "It's linked to an item. Correct the item's copy, or make a new definition"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item's copy can't be un-validated"
+              }
+            ],
+            "text": "The item's copy can't be un-validated"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Handling units made with it still exist, even closed ones. The simplest way out is a new definition: link it, validate it and make it the item's default"
+              }
+            ],
+            "text": "Handling units made with it still exist, even closed ones. The simplest way out is a new definition: link it, validate it and make it the item's default"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN won't delete the link between the item and the definition"
+              }
+            ],
+            "text": "LN won't delete the link between the item and the definition"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Orders have used it. Leave it un-validated so it isn't used again"
+              }
+            ],
+            "text": "Orders have used it. Leave it un-validated so it isn't used again"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

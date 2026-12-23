@@ -19,7 +19,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Project ➔ Contract 360",
   "session": "Contract 360",
   "sessionCode": "tpctm1300m000",
@@ -729,6 +729,111 @@
               }
             ],
             "text": "Link it to a contract line and activate the contract and line first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Project Status cannot be changed as Default Activity is not filled for this Project"
+              }
+            ],
+            "text": "Project Status cannot be changed as Default Activity is not filled for this Project"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the project's Miscellaneous tab, fill in Default Activity"
+              }
+            ],
+            "text": "On the project's Miscellaneous tab, fill in Default Activity"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Status cannot be changed, because Element Cost Control levels are not defined but Elements are present"
+              }
+            ],
+            "text": "Status cannot be changed, because Element Cost Control levels are not defined but Elements are present"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The project is controlled by activity but still has an element. Empty Budget Top Element, set the budget status to Free, delete what uses the element, such as a contract link or a deliverable, then delete the element"
+              }
+            ],
+            "text": "The project is controlled by activity but still has an element. Empty Budget Top Element, set the budget status to Free, delete what uses the element, such as a contract link or a deliverable, then delete the element"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Address Code Project must be filled when Project Status is Active"
+              }
+            ],
+            "text": "Address Code Project must be filled when Project Status is Active"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Enter the project's address by hand. The project office doesn't fill it"
+              }
+            ],
+            "text": "Enter the project's address by hand. The project office doesn't fill it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says a record is used in another table when you delete it"
+              }
+            ],
+            "text": "LN says a record is used in another table when you delete it"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Run "
+              },
+              {
+                "t": "session",
+                "code": "ttaad4229m000",
+                "name": "Print References To Parent"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Tools ➔ Database Management ➔ Miscellaneous ➔ Print References To Parent"
+              },
+              {
+                "t": "text",
+                "v": ". It names the tables that hold it"
+              }
+            ],
+            "text": "Run Print References To Parent (ttaad4229m000), Tools ➔ Database Management ➔ Miscellaneous ➔ Print References To Parent. It names the tables that hold it"
           }
         ]
       },

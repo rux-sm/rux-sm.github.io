@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Issue the materials · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Issue the materials · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -114,7 +114,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -127,7 +127,7 @@
 <h1 class="rux--type-productive-heading-05">Issue the materials</h1>
 <p class="rux--type-body-long-01">The materials are shipped to the work center, and the order is <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Active</span></span>.</span></p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-06</dd></div><div><dt>Length</dt><dd>12 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-06</dd></div><div><dt>Length</dt><dd>12 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 5 of 6 in <a class="rux--link" href="../follow/manual-production-order-existing-master-data.html">Production order from stock</a> · next: <a class="rux--link" href="../do/report-the-operation-complete-and-confirm-warehouse-receipt.html">Report the order complete and check the stock</a></p>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="?walk=1">Walk it</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
@@ -167,6 +167,9 @@
 <thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
 <tbody>
 <tr><td data-k="Symptom"><span class="notes-t-named">To Issue by Warehouse</span> stays 0 at <a class="rux--link" href="#step-7">step 5.7</a></td><td data-k="What to do"><span class="notes-t-named">To Date/Time</span> may be before the materials are due. Do <a class="rux--link" href="#step-2">steps 5.2 to 5.6</a> again with a later date</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Process completed.</span> at <a class="rux--link" href="#step-5">step 5.5</a>, but nothing was issued</td><td data-k="What to do"><span class="notes-t-named">To Date/Time</span> is before the material's date. Pick a later date and click <span class="notes-t-press">Initiate</span> again</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-named">To Issue</span> is 0 and the whole quantity is in <span class="notes-t-named">Subsequent Delivery</span></td><td data-k="What to do">In <span class="notes-t-named">Material to Issue for Production Orders</span>, type the quantity in <span class="notes-t-named">To Issue</span>, save, and start the issue from there</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Order type … does not allow an update for warehouse outbound line</span></td><td data-k="What to do">A first part of this material was already issued on the same line. Issue the whole quantity at once when you can</td></tr>
 <tr><td data-k="Symptom">The issue stops short and a shortage report prints</td><td data-k="What to do">A component is short and negative stock isn't allowed. The quantity waits in <span class="notes-t-named">To Issue by Warehouse</span>; restock it, then go on from <a class="rux--link" href="#step-8">step 5.8</a></td></tr>
 <tr><td data-k="Symptom">A Loading badge stays over the lines' <span class="notes-t-named">Actions</span> button</td><td data-k="What to do">Click <span class="notes-t-press">Refresh</span> on the <span class="notes-t-named">Outbound Lines</span> toolbar</td></tr>
 <tr><td data-k="Symptom">The lines are already <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Advised</span></span> or <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Shipped</span></span></td><td data-k="What to do">The material is set to process by itself. Go on to <a class="rux--link" href="#step-12">step 5.12</a></td></tr>
@@ -299,10 +302,13 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 4</div>
+      <div class="rux--accordion__title">Stuck? · 7</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b><span class="notes-t-named">To Issue by Warehouse</span> stays 0 at step 7</b><p><span class="notes-t-named">To Date/Time</span> may be before the materials are due. Do steps 2 to 6 again with a later date</p></li>
+  <li><b><span class="notes-t-exact">Process completed.</span> at step 5, but nothing was issued</b><p><span class="notes-t-named">To Date/Time</span> is before the material's date. Pick a later date and click <span class="notes-t-press">Initiate</span> again</p></li>
+  <li><b><span class="notes-t-named">To Issue</span> is 0 and the whole quantity is in <span class="notes-t-named">Subsequent Delivery</span></b><p>In <span class="notes-t-named">Material to Issue for Production Orders</span>, type the quantity in <span class="notes-t-named">To Issue</span>, save, and start the issue from there</p></li>
+  <li><b><span class="notes-t-exact">Order type … does not allow an update for warehouse outbound line</span></b><p>A first part of this material was already issued on the same line. Issue the whole quantity at once when you can </p></li>
   <li><b>The issue stops short and a shortage report prints</b><p>A component is short and negative stock isn't allowed. The quantity waits in <span class="notes-t-named">To Issue by Warehouse</span>; restock it, then go on from step 8</p></li>
   <li><b>A Loading badge stays over the lines' <span class="notes-t-named">Actions</span> button</b><p>Click <span class="notes-t-press">Refresh</span> on the <span class="notes-t-named">Outbound Lines</span> toolbar</p></li>
   <li><b>The lines are already <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Advised</span></span> or <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Shipped</span></span></b><p>The material is set to process by itself. Go on to step 12</p></li>

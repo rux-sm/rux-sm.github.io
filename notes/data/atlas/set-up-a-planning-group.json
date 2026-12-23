@@ -1,0 +1,410 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-up-a-planning-group",
+  "title": "Set up a planning group",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project · Planning",
+  "modules": [
+    "Project",
+    "Planning"
+  ],
+  "codes": [
+    "P2P-01-070",
+    "P2P-01-080"
+  ],
+  "role": "Project Administrator",
+  "roles": [
+    "Project Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Common ➔ Project Pegging ➔ Planning Groups",
+  "session": "Planning Groups",
+  "sessionCode": "tcpeg0101m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A group of projects can share supply and excess stock with each other, on rules you chose."
+      }
+    ],
+    "text": "A group of projects can share supply and excess stock with each other, on rules you chose."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Stock bought for a project belongs to that project. A planning group says whether planning may combine the demand of several projects in one order, and its transfer rule says where stock a project no longer needs may go. When stock moves, its cost moves with it."
+      }
+    ],
+    "text": "Stock bought for a project belongs to that project. A planning group says whether planning may combine the demand of several projects in one order, and its transfer rule says where stock a project no longer needs may go. When stock moves, its cost moves with it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter a code and a description"
+                }
+              ],
+              "text": "Click New and enter a code and a description"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A new line"
+                }
+              ],
+              "text": "A new line"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Commingle within Group Only if the group's supply must not mix with other projects', and save"
+                }
+              ],
+              "text": "Tick Commingle within Group Only if the group's supply must not mix with other projects', and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The box is ticked"
+                }
+              ],
+              "text": "The box is ticked"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the group and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Transfer Rules"
+                }
+              ],
+              "text": "Select the group and click Transfer Rules"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tcpeg1100m000",
+                  "name": "Cost Peg Transfer Rules"
+                }
+              ],
+              "text": "Cost Peg Transfer Rules (tcpeg1100m000)"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and leave the project, element and activity empty"
+                }
+              ],
+              "text": "Click New and leave the project, element and activity empty"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The rule applies to the whole group"
+                }
+              ],
+              "text": "The rule applies to the whole group"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose how far stock may come in and how far it may go out"
+                }
+              ],
+              "text": "Choose how far stock may come in and how far it may go out"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Leave Use Available to Transfer ticked if planning should use that stock before it orders more, and save"
+                }
+              ],
+              "text": "Leave Use Available to Transfer ticked if planning should use that stock before it orders more, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line for the group"
+                }
+              ],
+              "text": "One line for the group"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Commingle within Group Only isn't there"
+              }
+            ],
+            "text": "Commingle within Group Only isn't there"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Commingling Across Groups Allowed is off in "
+              },
+              {
+                "t": "session",
+                "code": "tcpeg0100m000",
+                "name": "Project Pegging Parameters"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Common ➔ Project Pegging ➔ Project Pegging Parameters"
+              }
+            ],
+            "text": "Commingling Across Groups Allowed is off in Project Pegging Parameters (tcpeg0100m000), Common ➔ Project Pegging ➔ Project Pegging Parameters"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning ignores stock another project could give"
+              }
+            ],
+            "text": "Planning ignores stock another project could give"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use Available to Transfer must be on in the planning parameters as well as in the rule"
+              }
+            ],
+            "text": "Use Available to Transfer must be on in the planning parameters as well as in the rule"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Fixed price and cost-plus projects are in one group"
+              }
+            ],
+            "text": "Fixed price and cost-plus projects are in one group"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Moving stock moves cost between contract types. If the customer or the auditors don't allow it, choose Within Project"
+              }
+            ],
+            "text": "Moving stock moves cost between contract types. If the customer or the auditors don't allow it, choose Within Project"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "One project needs its own rule"
+              }
+            ],
+            "text": "One project needs its own rule"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add a line for the group with that project. It can inherit from the group or replace its rule"
+              }
+            ],
+            "text": "Add a line for the group with that project. It can inherit from the group or replace its rule"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Generate outbound advice · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Generate outbound advice · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -114,7 +114,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -127,7 +127,7 @@
 <h1 class="rux--type-productive-heading-05">Generate outbound advice</h1>
 <p class="rux--type-body-long-01">Advised and Released match the order, and the picking list prints.</p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Sales, Warehousing</dd></div><div><dt>Code</dt><dd>O2C-08</dd></div><div><dt>Length</dt><dd>13 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Sales, Warehousing</dd></div><div><dt>Code</dt><dd>O2C-08</dd></div><div><dt>Length</dt><dd>13 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 4 of 7 in <a class="rux--link" href="../follow/ship-from-stock.html">Ship from stock</a> · next: <a class="rux--link" href="../do/pick-the-goods_ship-from-stock.html">Pick the items</a></p>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="?walk=1">Walk it</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
@@ -168,6 +168,7 @@
 <tr><td data-k="Symptom"><span class="notes-t-named">Generate Advice</span> greyed out, or <span class="notes-t-named">Advised Quantity</span> already filled before <a class="rux--link" href="#step-6">step 4.6</a></td><td data-k="What to do">The advice already exists. Some setups make it when you release. To start over, use <span class="notes-t-named">Undo Advice</span></td></tr>
 <tr><td data-k="Symptom">The outbound line's status says <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Planned</span></span></td><td data-k="What to do">You can't advise a planned line. Choose <span class="notes-t-named">Activate</span> on the warehousing order and the line turns <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Open</span></span></td></tr>
 <tr><td data-k="Symptom">The order won't advise</td><td data-k="What to do">Check that the <span class="notes-t-named">Warehouse</span> at the top has the stock. Compare it with <a class="rux--link" href="../do/confirm-there-is-stock.html#step-4">step 1.4</a> (Confirm there is stock)</td></tr>
+<tr><td data-k="Symptom">A shortage prints, but the stock is there and nothing is blocked</td><td data-k="What to do">The goods may lie in a location that doesn't allow outbound. Open the location in <span class="notes-t-named">Warehouse - Locations</span> and look at Outbound on its Transactions tab. Tick it, or move the goods to a location that has it</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -311,7 +312,7 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 5</div>
+      <div class="rux--accordion__title">Stuck? · 6</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>Your order isn't in the order grid</b><p>The <span class="notes-t-named">Order</span> filter may be wrong, or the release didn't run. See step 8 of <a class="rux--link" href="../do/release-to-warehousing.html">Release to warehousing</a></p></li>
@@ -319,6 +320,7 @@
   <li><b><span class="notes-t-named">Generate Advice</span> greyed out, or <span class="notes-t-named">Advised Quantity</span> already filled before step 6</b><p>The advice already exists. Some setups make it when you release. To start over, use <span class="notes-t-named">Undo Advice</span></p></li>
   <li><b>The outbound line's status says <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Planned</span></span></b><p>You can't advise a planned line. Choose <span class="notes-t-named">Activate</span> on the warehousing order and the line turns <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Open</span></span> <span class="notes-gap">Not documented for this release.</span></p></li>
   <li><b>The order won't advise</b><p>Check that the <span class="notes-t-named">Warehouse</span> at the top has the stock. Compare it with step 4 of <a class="rux--link" href="../do/confirm-there-is-stock.html">Confirm there is stock</a></p></li>
+  <li><b>A shortage prints, but the stock is there and nothing is blocked</b><p>The goods may lie in a location that doesn't allow outbound. Open the location in <span class="notes-t-named">Warehouse - Locations</span> and look at Outbound on its Transactions tab. Tick it, or move the goods to a location that has it</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

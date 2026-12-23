@@ -1,0 +1,314 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "move-stock-out-of-staging",
+  "title": "Move stock out of staging",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory",
+  "session": "Stock Point Inventory",
+  "sessionCode": "whinr1540m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Stock that was picked but not shipped is back on a storage location."
+      }
+    ],
+    "text": "Stock that was picked but not shipped is back on a storage location."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The shipment is confirmed, and the warehouse uses locations."
+        }
+      ],
+      "text": "The shipment is confirmed, and the warehouse uses locations."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Picking moves goods to the staging location. If they aren't shipped they stay there, and they don't go back by themselves. An inventory movement puts them on another location in the same warehouse."
+      }
+    ],
+    "text": "Picking moves goods to the staging location. If they aren't shipped they stay there, and they don't go back by themselves. An inventory movement puts them on another location in the same warehouse."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the warehouse and filter Location on its staging location, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "STG"
+                }
+              ],
+              "text": "Enter the warehouse and filter Location on its staging location, such as STG"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The items standing there"
+                }
+              ],
+              "text": "The items standing there"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick your item and choose the action that moves it to a location"
+                }
+              ],
+              "text": "Tick your item and choose the action that moves it to a location"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Inventory Movement"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Inventory Movement opens"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If the stock is in handling units, choose one in Handling Unit"
+                }
+              ],
+              "text": "If the stock is in handling units, choose one in Handling Unit"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The item, location and quantity fill in and go grey"
+                }
+              ],
+              "text": "The item, location and quantity fill in and go grey"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the Destination Location and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Move"
+                }
+              ],
+              "text": "Enter the Destination Location and click Move"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN confirms with a message"
+                }
+              ],
+              "text": "LN confirms with a message"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Repeat steps 3 and 4 for each handling unit, then refresh"
+                }
+              ],
+              "text": "Repeat steps 3 and 4 for each handling unit, then refresh"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The stock is on its new location"
+                }
+              ],
+              "text": "The stock is on its new location"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says the stock point of your warehouse, staging location and item is "
+              },
+              {
+                "t": "literal",
+                "v": "not found"
+              }
+            ],
+            "text": "LN says the stock point of your warehouse, staging location and item is not found"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Full Stock Point was ticked and the stock is in handling units. Choose the handling unit instead"
+              }
+            ],
+            "text": "Full Stock Point was ticked and the stock is in handling units. Choose the handling unit instead"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "No non-handling unit inventory was available for moving. Try to move handling unit inventory."
+              }
+            ],
+            "text": "No non-handling unit inventory was available for moving. Try to move handling unit inventory."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You entered a quantity or serial. Choose the handling unit"
+              }
+            ],
+            "text": "You entered a quantity or serial. Choose the handling unit"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

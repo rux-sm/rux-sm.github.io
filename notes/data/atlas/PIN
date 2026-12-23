@@ -1,9 +1,9 @@
-commit   7087b74235a865b0f0b804e1b2bc7a8355caadba
-date     2026-11-20T06:42:21Z
-subject  docs(walkthroughs): Record the messages review
+commit   29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97
+date     2026-12-23T06:32:50Z
+subject  fix(tasks): Keep the run's values off the site
 contract 25 
 tier     export
-sha256   bb03dec4efe71f267b01b2d1c5ceaeecdf0747e206a155b246c015837d933e93
+sha256   45f52d23b724e50d8607a4a6dbd39d76f1277afc3aaab23a44c204048088a400
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

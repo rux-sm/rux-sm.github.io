@@ -16,11 +16,15 @@
   "modules": [
     "Enterprise Planning"
   ],
-  "codes": [],
-  "role": null,
-  "roles": [],
+  "codes": [
+    "P2D-02"
+  ],
+  "role": "Production Planner",
+  "roles": [
+    "Production Planner"
+  ],
   "status": "approved",
-  "updated": "2026-11-19",
+  "updated": "2026-12-22",
   "route": "Planning ➔ Order Planning ➔ Item Order Plan",
   "session": "Item Order Plan",
   "sessionCode": "cprrp0520m000",
@@ -593,19 +597,19 @@
             "tokens": [
               {
                 "t": "text",
-                "v": "New demand before the fence gets no planned order"
+                "v": "New demand before the fence gets a planned order that comes too late"
               }
             ],
-            "text": "New demand before the fence gets no planned order"
+            "text": "New demand before the fence gets a planned order that comes too late"
           },
           {
             "tokens": [
               {
                 "t": "text",
-                "v": "That is the fence working: LN plans only after it. Plan inside it once, as in the first variant"
+                "v": "That is the fence working: LN plans only from the fence date on, so the new order is dated there. Plan inside it once, as in the first variant"
               }
             ],
-            "text": "That is the fence working: LN plans only after it. Plan inside it once, as in the first variant"
+            "text": "That is the fence working: LN plans only from the fence date on, so the new order is dated there. Plan inside it once, as in the first variant"
           }
         ]
       }

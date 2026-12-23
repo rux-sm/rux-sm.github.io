@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-10-22",
+  "updated": "2026-12-22",
   "route": null,
   "session": null,
   "sessionCode": null,
@@ -55,10 +55,19 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "set the line's delivery type to Cross-docking. Set it by hand, or from the shortage menu that appears when stock is short"
+                  "v": "set the line's delivery type to Cross-docking. Set it by hand, or choose Generate Cross-dock Order in "
+                },
+                {
+                  "t": "session",
+                  "code": "tdsls4830s000",
+                  "name": "Inventory Shortage Menu"
+                },
+                {
+                  "t": "text",
+                  "v": ", which opens when stock is short"
                 }
               ],
-              "text": "set the line's delivery type to Cross-docking. Set it by hand, or from the shortage menu that appears when stock is short"
+              "text": "set the line's delivery type to Cross-docking. Set it by hand, or choose Generate Cross-dock Order in Inventory Shortage Menu (tdsls4830s000), which opens when stock is short"
             },
             {
               "tokens": [

@@ -29,7 +29,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Manager Dashboard",
   "session": "Warehouse Manager Dashboard",
   "sessionCode": "whinh2300m000",
@@ -953,6 +953,36 @@
               }
             ],
             "text": "Check that the Warehouse at the top has the stock. Compare it with step 4 of Confirm there is stock"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A shortage prints, but the stock is there and nothing is blocked"
+              }
+            ],
+            "text": "A shortage prints, but the stock is there and nothing is blocked"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods may lie in a location that doesn't allow outbound. Open the location in "
+              },
+              {
+                "t": "chip",
+                "v": "Warehouse - Locations"
+              },
+              {
+                "t": "text",
+                "v": " and look at Outbound on its Transactions tab. Tick it, or move the goods to a location that has it"
+              }
+            ],
+            "text": "The goods may lie in a location that doesn't allow outbound. Open the location in Warehouse - Locations and look at Outbound on its Transactions tab. Tick it, or move the goods to a location that has it"
           }
         ]
       }

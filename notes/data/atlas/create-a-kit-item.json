@@ -21,7 +21,7 @@
     "Manufacturing Engineer"
   ],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Master Data ➔ Items ➔ Items",
   "session": "Items",
   "sessionCode": "tcibd0501m000",
@@ -632,12 +632,72 @@
             "text": "Check the job shop bill of material is approved and set to Use for Costing for the site on the costing row"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Generate says an effective date is "
+              },
+              {
+                "t": "literal",
+                "v": "before effective date ... not allowed"
+              }
+            ],
+            "text": "Generate says an effective date is before effective date ... not allowed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The job shop bill of material already has a revision with a later effective date. Give the production revision a later date, or tick Create New Bill of Material to make a new one "
+              }
+            ],
+            "text": "The job shop bill of material already has a revision with a later effective date. Give the production revision a later date, or tick Create New Bill of Material to make a new one"
+          }
+        ]
       }
     ]
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The kit's components change later"
+              }
+            ],
+            "text": "The kit's components change later"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the production bill of material choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ New Revision"
+              },
+              {
+                "t": "text",
+                "v": ", change the lines and approve it. Then generate the job shop bill of material again, with Create New Bill of Material clear and the existing number. It gets a new revision, which you set and approve as in step 9. Until then costing still reads the old one"
+              }
+            ],
+            "text": "On the production bill of material choose Actions ➔ New Revision, change the lines and approve it. Then generate the job shop bill of material again, with Create New Bill of Material clear and the existing number. It gets a new revision, which you set and approve as in step 9. Until then costing still reads the old one"
+          }
+        ]
+      }
+    ]
   }
 }

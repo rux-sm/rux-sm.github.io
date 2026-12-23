@@ -11,11 +11,15 @@
   "modules": [
     "Enterprise Planning"
   ],
-  "codes": [],
-  "role": null,
-  "roles": [],
+  "codes": [
+    "P2D-02"
+  ],
+  "role": "Production Planner",
+  "roles": [
+    "Production Planner"
+  ],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Planning ➔ Master Data ➔ Sourcing ➔ Supplying Relationships (old)",
   "session": "Supplying Relationships (old)",
   "sessionCode": "cprpd7130m000",

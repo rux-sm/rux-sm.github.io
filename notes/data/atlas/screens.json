@@ -110,6 +110,12 @@
       "route": "double-click a planned order in Planned Orders (cprrp1100m000)"
     },
     {
+      "code": "ecedi0500m000",
+      "name": "EDI Parameters",
+      "purpose": "Says whether a company uses EDI, and where its message files are kept.",
+      "route": "Common ➔ Electronic Data Interchange ➔ EDI Parameters"
+    },
+    {
       "code": "tccom0100s000",
       "name": "tccom0100s000"
     },
@@ -646,6 +652,12 @@
       "name": "Sales Order Intake Workbench",
       "purpose": "Shows sales order work that needs attention, in one place.",
       "route": "Sales ➔ Orders ➔ Order Intake Workbench"
+    },
+    {
+      "code": "tdsls4830s000",
+      "name": "Inventory Shortage Menu",
+      "purpose": "Offers what to do when a sales order line asks for more than there is in stock.",
+      "route": "opens by itself from a sales order line that stock cannot cover"
     },
     {
       "code": "tdsmi1500m000",

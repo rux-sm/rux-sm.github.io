@@ -28,7 +28,7 @@
   "role": null,
   "roles": [],
   "status": "draft",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Master Data ➔ Business Partners ➔ Business Partners",
   "session": "Business Partners",
   "sessionCode": "tccom4500m000",
@@ -935,7 +935,49 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer receives goods at another address"
+              }
+            ],
+            "text": "The customer receives goods at another address"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In your own company, open "
+              },
+              {
+                "t": "chip",
+                "v": "Ship-to"
+              },
+              {
+                "t": "text",
+                "v": " on the partner, make the receiving address from the lookup on the address, and on the "
+              },
+              {
+                "t": "chip",
+                "v": "Shipping"
+              },
+              {
+                "t": "text",
+                "v": " tab set the delivery terms and where title passes"
+              }
+            ],
+            "text": "In your own company, open Ship-to on the partner, make the receiving address from the lookup on the address, and on the Shipping tab set the delivery terms and where title passes"
+          }
+        ]
+      }
+    ]
   }
 }

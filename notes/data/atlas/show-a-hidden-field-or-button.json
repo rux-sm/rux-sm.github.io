@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Sales ➔ Orders ➔ Order Intake Workbench",
   "session": "Sales Order Intake Workbench",
   "sessionCode": "tdsls4601m200",
@@ -325,6 +325,28 @@
               }
             ],
             "text": "Close the session completely and open it again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A field's Hidden box is clear and it still doesn't show"
+              }
+            ],
+            "text": "A field's Hidden box is clear and it still doesn't show"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Look at Hidden by Parent. If it is ticked, the field it belongs to is hidden: show that one"
+              }
+            ],
+            "text": "Look at Hidden by Parent. If it is ticked, the field it belongs to is hidden: show that one"
           }
         ]
       }

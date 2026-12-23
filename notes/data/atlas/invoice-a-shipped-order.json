@@ -1,0 +1,420 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "invoice-a-shipped-order",
+  "title": "Invoice a shipped order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Sales",
+  "modules": [
+    "Sales"
+  ],
+  "codes": [
+    "R2R-10-050"
+  ],
+  "role": "Receivables Administrator",
+  "roles": [
+    "Receivables Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Invoicing ➔ Invoicing 360",
+  "session": "Invoicing 360",
+  "sessionCode": "cisli3600m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The customer's invoice for a shipped sales order is printed and posted."
+      }
+    ],
+    "text": "The customer's invoice for a shipped sales order is printed and posted."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The shipment is confirmed, from "
+        },
+        {
+          "t": "link",
+          "v": "Ship",
+          "href": "ship_ship-from-stock.md"
+        },
+        {
+          "t": "text",
+          "v": ", and the customer has its invoice and payment roles, from "
+        },
+        {
+          "t": "link",
+          "v": "Add the invoice and payment roles",
+          "href": "add-the-invoice-and-payment-roles.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The shipment is confirmed, from Ship, and the customer has its invoice and payment roles, from Add the invoice and payment roles."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A shipped line becomes a billable line in the financial company, not in the company that shipped it. Creating the invoice does three things at once: it composes the invoice, prints it and posts it."
+      }
+    ],
+    "text": "A shipped line becomes a billable line in the financial company, not in the company that shipped it. Creating the invoice does three things at once: it composes the invoice, prints it and posts it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the search, choose your financial company from the lookup and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Open the search, choose your financial company from the lookup and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Its name is at the top"
+                }
+              ],
+              "text": "Its name is at the top"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Billable Lines"
+                },
+                {
+                  "t": "text",
+                  "v": ", filter on the sales order number"
+                }
+              ],
+              "text": "On Billable Lines, filter on the sales order number"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line for each shipped line, with its shipment and amount"
+                }
+              ],
+              "text": "One line for each shipped line, with its shipment and amount"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the customer, the amount and that the status is "
+                },
+                {
+                  "t": "literal",
+                  "v": "Confirmed"
+                }
+              ],
+              "text": "Check the customer, the amount and that the status is Confirmed"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the line and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Create Invoice"
+                }
+              ],
+              "text": "Tick the line and click Create Invoice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN asks whether to create and post"
+                }
+              ],
+              "text": "LN asks whether to create and post"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": " only if the line is right. It posts to Finance"
+                }
+              ],
+              "text": "Click Yes only if the line is right. It posts to Finance"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN says one batch was composed, one invoice printed and one batch posted"
+                }
+              ],
+              "text": "LN says one batch was composed, one invoice printed and one batch posted"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Compare the invoice with the posting report"
+                }
+              ],
+              "text": "Compare the invoice with the posting report"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same amount"
+                }
+              ],
+              "text": "The same amount"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order has no billable line"
+              }
+            ],
+            "text": "The order has no billable line"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You're in the wrong financial company, or the shipment isn't confirmed. See step 1"
+              }
+            ],
+            "text": "You're in the wrong financial company, or the shipment isn't confirmed. See step 1"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You want to check a draft first"
+              }
+            ],
+            "text": "You want to check a draft first"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Tick the line and click "
+              },
+              {
+                "t": "button",
+                "label": "Preview Invoice"
+              },
+              {
+                "t": "text",
+                "v": ". It prints a draft and posts nothing"
+              }
+            ],
+            "text": "Tick the line and click Preview Invoice. It prints a draft and posts nothing"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A posted invoice is wrong"
+              }
+            ],
+            "text": "A posted invoice is wrong"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Correct it from the Invoices tab with "
+              },
+              {
+                "t": "button",
+                "label": "Credit and Rebill"
+              }
+            ],
+            "text": "Correct it from the Invoices tab with Credit and Rebill"
+          }
+        ]
+      }
+    ]
+  }
+}

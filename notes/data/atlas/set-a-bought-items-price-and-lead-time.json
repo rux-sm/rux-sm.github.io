@@ -1,0 +1,721 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-a-bought-items-price-and-lead-time",
+  "title": "Set a bought item's price and lead time",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Common",
+  "modules": [
+    "Procurement",
+    "Common"
+  ],
+  "codes": [
+    "D2R-02-030"
+  ],
+  "role": "Manufacturing Engineer",
+  "roles": [
+    "Manufacturing Engineer"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Master Data ➔ Items ➔ Items",
+  "session": "Items",
+  "sessionCode": "tcibd0501m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A bought item has a supplier, a purchase price its cost can be worked out from, and a lead time planning uses."
+      }
+    ],
+    "text": "A bought item has a supplier, a purchase price its cost can be worked out from, and a lead time planning uses."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item exists, as in "
+        },
+        {
+          "t": "link",
+          "v": "Create the three items",
+          "href": "create-the-three-items.md"
+        },
+        {
+          "t": "text",
+          "v": ", and so does the supplier, as in "
+        },
+        {
+          "t": "link",
+          "v": "Enter the business partner",
+          "href": "enter-the-business-partner.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The item exists, as in Create the three items, and so does the supplier, as in Enter the business partner."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The supplier you name on the item gets a record of its own for that item. What that record says about lead time is what planning goes by. The price you type becomes the item's actual purchase price only if you say so when LN asks, and the standard cost of a bought item is worked out from it."
+      }
+    ],
+    "text": "The supplier you name on the item gets a record of its own for that item. What that record says about lead time is what planning goes by. The price you type becomes the item's actual purchase price only if you say so when LN asks, and the standard cost of a bought item is worked out from it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item and click "
+                },
+                {
+                  "t": "chip",
+                  "v": "Purchase"
+                },
+                {
+                  "t": "text",
+                  "v": " under "
+                },
+                {
+                  "t": "chip",
+                  "v": "Subentities"
+                }
+              ],
+              "text": "Open the item and click Purchase under Subentities"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tdipu0601m000",
+                  "name": "Item - Purchase"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Item - Purchase (tdipu0601m000) opens"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Buying"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, enter the supplier in "
+                },
+                {
+                  "t": "field",
+                  "v": "Buy-from BP"
+                }
+              ],
+              "text": "On the Buying tab, enter the supplier in Buy-from BP"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Its name appears"
+                }
+              ],
+              "text": "Its name appears"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Assign To Me"
+                },
+                {
+                  "t": "text",
+                  "v": " beside the buyer, or enter another buyer"
+                }
+              ],
+              "text": "Click Assign To Me beside the buyer, or enter another buyer"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the purchase price and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Enter the purchase price and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Replace Latest Purchase Price - Buying by Actual Purchase Price?"
+                }
+              ],
+              "text": "Replace Latest Purchase Price - Buying by Actual Purchase Price?"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Yes"
+                }
+              ],
+              "text": "Click Yes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Replace Average Purchase Price - Buying by Actual Purchase Price?"
+                }
+              ],
+              "text": "Replace Average Purchase Price - Buying by Actual Purchase Price?"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": ". Don't press Enter: this question has No chosen"
+                }
+              ],
+              "text": "Click Yes. Don't press Enter: this question has No chosen"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Actual Item Prices"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the Actual Item Prices tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The average and the latest purchase price are the price you entered"
+                }
+              ],
+              "text": "The average and the latest purchase price are the price you entered"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Item - Business Partner"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the Item - Business Partner tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A row for the supplier, "
+                },
+                {
+                  "t": "literal",
+                  "v": "Preferred"
+                },
+                {
+                  "t": "text",
+                  "v": " and "
+                },
+                {
+                  "t": "literal",
+                  "v": "Approved"
+                }
+              ],
+              "text": "A row for the supplier, Preferred and Approved"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open that row"
+                }
+              ],
+              "text": "Open that row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tdipu0181m000",
+                  "name": "Item - Purchase Business Partner"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Item - Purchase Business Partner (tdipu0181m000) opens"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Lead Times"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, enter the supply time in days and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "On the Lead Times tab, enter the supply time in days and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The calculated lead time follows it"
+                }
+              ],
+              "text": "The calculated lead time follows it"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "cprpd1100m000",
+                  "name": "Items - Planning"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Planning ➔ Master Data ➔ Items ➔ Items - Planning"
+                },
+                {
+                  "t": "text",
+                  "v": ", for the item and go to "
+                },
+                {
+                  "t": "chip",
+                  "v": "Horizons"
+                }
+              ],
+              "text": "Open Items - Planning (cprpd1100m000), Planning ➔ Master Data ➔ Items ➔ Items - Planning, for the item and go to Horizons"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order lead time is the supplier's"
+                }
+              ],
+              "text": "The order lead time is the supplier's"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Back on the item, open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Enterprise Units"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick the row and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Calculate and Actualize Standard Costs..."
+                }
+              ],
+              "text": "Back on the item, open Enterprise Units, tick the row and choose Actions ➔ Calculate and Actualize Standard Costs..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The standard cost is the purchase price, dated today"
+                }
+              ],
+              "text": "The standard cost is the purchase price, dated today"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The standard cost stays 0"
+              }
+            ],
+            "text": "The standard cost stays 0"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "One of the two price questions was answered No, or the price was never saved. Check step 7"
+              }
+            ],
+            "text": "One of the two price questions was answered No, or the price was never saved. Check step 7"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning ignores the lead time"
+              }
+            ],
+            "text": "Planning ignores the lead time"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It was entered somewhere other than the supplier's own record. See step 9"
+              }
+            ],
+            "text": "It was entered somewhere other than the supplier's own record. See step 9"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item is made, not bought"
+              }
+            ],
+            "text": "The item is made, not bought"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It takes its lead time from its routing, and its cost from "
+              },
+              {
+                "t": "link",
+                "v": "Calculate a made item's standard cost",
+                "href": "calculate-a-made-items-standard-cost.md"
+              }
+            ],
+            "text": "It takes its lead time from its routing, and its cost from Calculate a made item's standard cost"
+          }
+        ]
+      }
+    ]
+  }
+}

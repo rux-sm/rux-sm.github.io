@@ -1,0 +1,549 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "receive-from-the-expected-order-lines",
+  "title": "Receive from the expected order lines",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "S2P-24"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Receipts/Inspections ➔ Receipts Overview",
+  "session": "Warehouse Receipts Overview",
+  "sessionCode": "whinh3110m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A receipt is confirmed for goods you picked from the list of what is expected, without opening each order."
+      }
+    ],
+    "text": "A receipt is confirmed for goods you picked from the list of what is expected, without opening each order."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Every released order line waits in one list until its goods arrive. You start an empty receipt and link the lines that came on this truck. One receipt can hold lines from several orders. Anything you don't receive stays expected."
+      }
+    ],
+    "text": "Every released order line waits in one list until its goods arrive. You start an empty receipt and link the lines that came on this truck. One receipt can hold lines from several orders. Anything you don't receive stays expected."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                }
+              ],
+              "text": "Click New"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Warehouse Receipt"
+                },
+                {
+                  "t": "text",
+                  "v": " opens, with status "
+                },
+                {
+                  "t": "status",
+                  "v": "Open"
+                }
+              ],
+              "text": "Warehouse Receipt opens, with status Open"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the warehouse"
+                }
+              ],
+              "text": "Enter the warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                }
+              ],
+              "text": "On the Lines tab, click New"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Expected Order Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " opens, with every line still to come: purchases, and other origins such as project contracts"
+                }
+              ],
+              "text": "Expected Order Lines opens, with every line still to come: purchases, and other origins such as project contracts"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Filter on your order number and tick its lines"
+                }
+              ],
+              "text": "Filter on your order number and tick its lines"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Link and Close"
+                }
+              ],
+              "text": "Click Link and Close"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The lines are on the receipt, and the ship-from partner fills in"
+                }
+              ],
+              "text": "The lines are on the receipt, and the ship-from partner fills in"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the packing slip number in the header, and answer "
+                },
+                {
+                  "t": "button",
+                  "label": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": " to put it on every line"
+                }
+              ],
+              "text": "Enter the packing slip number in the header, and answer Yes to put it on every line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each line has the number"
+                }
+              ],
+              "text": "Each line has the number"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Change the received quantity if less arrived"
+                }
+              ],
+              "text": "Change the received quantity if less arrived"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm"
+                }
+              ],
+              "text": "Click Confirm"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt is "
+                },
+                {
+                  "t": "status",
+                  "v": "Confirmed"
+                },
+                {
+                  "t": "text",
+                  "v": ". Saving alone doesn't confirm it"
+                }
+              ],
+              "text": "The receipt is Confirmed. Saving alone doesn't confirm it"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Your line isn't in the list"
+              }
+            ],
+            "text": "Your line isn't in the list"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order may not be released to warehousing. Check it as in "
+              },
+              {
+                "t": "link",
+                "v": "Approve the purchase order",
+                "href": "approve-the-purchase-order.md"
+              }
+            ],
+            "text": "The order may not be released to warehousing. Check it as in Approve the purchase order"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says the receipt date must be between two dates"
+              }
+            ],
+            "text": "LN says the receipt date must be between two dates"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods are early or late against the item's tolerance. If LN only warns, click "
+              },
+              {
+                "t": "button",
+                "label": "OK"
+              },
+              {
+                "t": "text",
+                "v": " and the line is linked"
+              }
+            ],
+            "text": "The goods are early or late against the item's tolerance. If LN only warns, click OK and the line is linked"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The received quantity is zero on a line you linked"
+              }
+            ],
+            "text": "The received quantity is zero on a line you linked"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order line is already linked, maybe on another receipt. LN asks first: "
+              },
+              {
+                "t": "literal",
+                "v": "An unconfirmed receipt ... already exists for the order line ... Continue creating a new receipt line?"
+              },
+              {
+                "t": "text",
+                "v": " Answer "
+              },
+              {
+                "t": "button",
+                "label": "No"
+              },
+              {
+                "t": "text",
+                "v": " and finish that receipt, or remove the line with "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Correction ➔ Unlink Order Line"
+              }
+            ],
+            "text": "The order line is already linked, maybe on another receipt. LN asks first: An unconfirmed receipt ... already exists for the order line ... Continue creating a new receipt line? Answer No and finish that receipt, or remove the line with Actions ➔ Correction ➔ Unlink Order Line"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The rest of a part receipt has to be received"
+              }
+            ],
+            "text": "The rest of a part receipt has to be received"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It is in the list again, under the next sequence number of the same line"
+              }
+            ],
+            "text": "It is in the list again, under the next sequence number of the same line"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line of a second supplier isn't in the list"
+              }
+            ],
+            "text": "The line of a second supplier isn't in the list"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Click "
+              },
+              {
+                "t": "button",
+                "label": "View All Expected"
+              }
+            ],
+            "text": "Click View All Expected"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

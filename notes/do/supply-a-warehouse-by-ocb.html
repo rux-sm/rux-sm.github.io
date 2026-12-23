@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Supply a warehouse by OCB · Ruxio Notes · Updated 8 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Supply a warehouse by OCB · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,20 +115,20 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
 <div class="notes-paper-only notes-brand">
 <div class="notes-brand__top"><span class="notes-brand__name">Ruxio Notes</span></div>
-<dl class="notes-brand__facts"><div><dt>Module</dt><dd>Warehousing</dd></div></dl>
+<dl class="notes-brand__facts"><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Code</dt><dd>P2D-08</dd></div><div><dt>Role</dt><dd>Material Handler</dd></div></dl>
 <dl class="notes-brand__facts"><div class="notes-brand__by"><dt>Client</dt><dd data-paper="client"></dd></div><div class="notes-brand__by"><dt>Prepared by</dt><dd data-paper="by"></dd></div></dl>
 </div>
 <div class="notes-proc__head">
 <h1 class="rux--type-productive-heading-05">Supply a warehouse by OCB</h1>
 <p class="rux--type-body-long-01">The material a production order needs is moved into the warehouse it is issued from.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Length</dt><dd>4 steps</dd></div><div><dt>Updated</dt><dd>8 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Code</dt><dd>P2D-08</dd></div><div><dt>Role</dt><dd>Material Handler</dd></div><div><dt>Length</dt><dd>4 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -147,7 +147,7 @@
 <section>
 <h2 class="rux--type-productive-heading-04 notes-proc__h2" id="steps">Steps</h2>
 <dl class="notes-proc__meta"><div><dt>Session</dt><dd><span class="notes-t-route"><span class="notes-t-whole">Warehousing</span><span class="sep">➔</span><span class="notes-t-whole">Inventory Planning &amp; Analysis</span><span class="sep">➔</span><span class="notes-t-whole">Planning</span><span class="sep">➔</span><span class="dest notes-t-whole">Generate Orders (OCB)</span></span> (<span class="notes-t-exact notes-t-word">whinh2205m000</span>)</dd></div></dl>
-<p class="notes-proc__lead"><strong>Why LN works this way.</strong> Order Controlled is a supply system that fills a warehouse from another one when an order needs the material. With Order Controlled/Batch, nothing moves until this session is run: it makes warehouse transfer orders from the supply warehouse for what the orders need. The transfer is an ordinary warehousing order, so it is shipped and received before the material can be issued.</p>
+<p class="notes-proc__lead"><strong>Why LN works this way.</strong> Order Controlled is a supply system that fills a warehouse from another one when an order needs the material. With Order Controlled/Batch, releasing the production order makes a supply request, and nothing moves until this session is run: it turns the requests into warehouse transfer orders from the supply warehouse. The transfer is an ordinary warehousing order, so it is shipped and received before the material can be issued.</p>
 
 <div class="rux--data-table-container notes-proc__table notes-proc__steps">
 <table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
@@ -168,6 +168,9 @@
 <thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
 <tbody>
 <tr><td data-k="Symptom">A material cannot be issued because the warehouse its bill of material names holds none</td><td data-k="What to do">Give the material an Order Controlled/Batch row for that warehouse in Item Data by Warehouse, then run this task</td></tr>
+<tr><td data-k="Symptom">The run says <span class="notes-t-exact">No data within selection</span></td><td data-k="What to do">Open <span class="notes-t-named">Supply Requests for Order Controlled/Batch</span> for the material and warehouse. No row means no released order has asked for it. A row that is Open means the run made no order for it: raise the Constant under Order Horizon and check the supply warehouse has stock, then run again</td></tr>
+<tr><td data-k="Symptom">Several warehousing orders carry the transfer's number</td><td data-k="What to do">Order numbers repeat between origins. Use the one whose origin is Transfer</td></tr>
+<tr><td data-k="Symptom">The received line says To be Inspected, or Advised again after the inspection</td><td data-k="What to do">In <span class="notes-t-named">Inbound Line Status Overview</span> (<span class="notes-t-exact notes-t-word">whinh2119m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Warehousing</span><span class="sep">➔</span><span class="notes-t-whole">Orders</span><span class="sep">➔</span><span class="dest notes-t-whole">Inbound Line Status Overview</span></span>, do the next activity whose Finished is No. After an inspection it can be <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Put Away Advice for Inspections</span></span></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -246,9 +249,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-70">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-105">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-70" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-105" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -266,10 +269,13 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 1</div>
+      <div class="rux--accordion__title">Stuck? · 4</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>A material cannot be issued because the warehouse its bill of material names holds none</b><p>Give the material an Order Controlled/Batch row for that warehouse in Item Data by Warehouse, then run this task</p></li>
+  <li><b>The run says <span class="notes-t-exact">No data within selection</span></b><p>Open <span class="notes-t-named">Supply Requests for Order Controlled/Batch</span> for the material and warehouse. No row means no released order has asked for it. A row that is Open means the run made no order for it: raise the Constant under Order Horizon and check the supply warehouse has stock, then run again</p></li>
+  <li><b>Several warehousing orders carry the transfer's number</b><p>Order numbers repeat between origins. Use the one whose origin is Transfer</p></li>
+  <li><b>The received line says To be Inspected, or Advised again after the inspection</b><p>In <span class="notes-t-named">Inbound Line Status Overview</span> (<span class="notes-t-exact notes-t-word">whinh2119m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Warehousing</span><span class="sep">➔</span><span class="notes-t-whole">Orders</span><span class="sep">➔</span><span class="dest notes-t-whole">Inbound Line Status Overview</span></span>, do the next activity whose Finished is No. After an inspection it can be <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Put Away Advice for Inspections</span></span></p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">
@@ -277,7 +283,7 @@
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
       <div class="rux--accordion__title">Why LN works this way</div>
     </button>
-    <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><p>Order Controlled is a supply system that fills a warehouse from another one when an order needs the material. With Order Controlled/Batch, nothing moves until this session is run: it makes warehouse transfer orders from the supply warehouse for what the orders need. The transfer is an ordinary warehousing order, so it is shipped and received before the material can be issued.</p></div></div>
+    <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><p>Order Controlled is a supply system that fills a warehouse from another one when an order needs the material. With Order Controlled/Batch, releasing the production order makes a supply request, and nothing moves until this session is run: it turns the requests into warehouse transfer orders from the supply warehouse. The transfer is an ordinary warehousing order, so it is shipped and received before the material can be issued.</p></div></div>
   </li>
 </ul>
 <div class="notes-step__more"><a class="rux--link" href="?full">Document</a><a class="rux--link" href="#main-content" data-listen>Read it to me</a></div>

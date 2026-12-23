@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Report the order complete and check the stock · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Report the order complete and check the stock · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -114,7 +114,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -127,7 +127,7 @@
 <h1 class="rux--type-productive-heading-05">Report the order complete and check the stock</h1>
 <p class="rux--type-body-long-01">The order is <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Production Completed</span></span>,</span> and the finished item's on-hand is up by the quantity made.</p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-06</dd></div><div><dt>Length</dt><dd>12 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-06</dd></div><div><dt>Length</dt><dd>12 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 6 of 6 in <a class="rux--link" href="../follow/manual-production-order-existing-master-data.html">Production order from stock</a></p>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="?walk=1">Walk it</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
@@ -171,6 +171,10 @@
 <tr><td data-k="Symptom"><span class="notes-t-named">Report Orders Completed</span> has nothing to deliver</td><td data-k="What to do">The operation isn't <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Completed</span></span> yet. Go back to <a class="rux--link" href="#step-4">step 6.4</a></td></tr>
 <tr><td data-k="Symptom"><span class="notes-t-named">Quantity to Deliver</span> keeps the quantity</td><td data-k="What to do">You clicked <span class="notes-t-press">No</span>. Receive the receipt order in Warehousing, then read the on-hand</td></tr>
 <tr><td data-k="Symptom">On-hand didn't go up</td><td data-k="What to do">Check <span class="notes-t-named">Delivered</span> on <span class="notes-t-named">Report Orders Completed</span>, and that the receipt order reads <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Received</span></span></td></tr>
+<tr><td data-k="Symptom">You clicked <span class="notes-t-press">Yes</span> and the inbound line reads <span class="notes-t-exact">Receipt Open</span></td><td data-k="What to do">A receipt was made and not confirmed. Don't click <span class="notes-t-press">Receive</span> again. Open the receipt from the <span class="notes-t-named">Receipt Lines</span> tab and confirm it; the message says what stopped it</td></tr>
+<tr><td data-k="Symptom">The operation is <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Completed</span></span> and there is still nothing to deliver</td><td data-k="What to do">It was completed with no quantity. Reset the operation, type the quantity in <span class="notes-t-named">Additional Completed</span>, save, and click <span class="notes-t-press">Complete</span> again</td></tr>
+<tr><td data-k="Symptom">You reported too many on the operation</td><td data-k="What to do">Type the difference as a minus in <span class="notes-t-named">Additional Completed</span>, such as <span class="notes-t-exact notes-t-word">-1</span>, and save</td></tr>
+<tr><td data-k="Symptom">LN asks <span class="notes-t-exact">No hours posted! Continue?</span></td><td data-k="What to do">No hours were booked on the order. Click <span class="notes-t-press">Yes</span> to go on without them</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -180,7 +184,7 @@
 <table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
 <thead><tr class="notes-proc__table-title"><th scope="colgroup" colspan="2">Variations</th></tr><tr><th scope="col" style="width:30%"><span class="rux--table-header-label">Case</span></th><th scope="col"><span class="rux--table-header-label">What changes</span></th></tr></thead>
 <tbody>
-<tr><td data-k="Case"><span class="notes-t-named">More than one operation</span> — the routing has two or more operations</td><td data-k="What changes"><p>Do steps 2 to 4 for each operation, in turn, before step 5</p></td></tr>
+<tr><td data-k="Case"><span class="notes-t-named">More than one operation</span> — the routing has two or more operations</td><td data-k="What changes"><p>Do steps 2 to 4 for each operation, in turn, before step 5. If you report only the last one, LN may ask <span class="notes-t-exact">Preceding operations will be updated! Continue anyway?</span>; <span class="notes-t-press">Yes</span> reports the earlier ones too</p></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -299,7 +303,7 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 5</div>
+      <div class="rux--accordion__title">Stuck? · 9</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b><span class="notes-t-press">Complete</span> is greyed out</b><p>Tick the operation's row first</p></li>
@@ -307,6 +311,10 @@
   <li><b><span class="notes-t-named">Report Orders Completed</span> has nothing to deliver</b><p>The operation isn't <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Completed</span></span> yet. Go back to step 4</p></li>
   <li><b><span class="notes-t-named">Quantity to Deliver</span> keeps the quantity</b><p>You clicked <span class="notes-t-press">No</span>. Receive the receipt order in Warehousing, then read the on-hand</p></li>
   <li><b>On-hand didn't go up</b><p>Check <span class="notes-t-named">Delivered</span> on <span class="notes-t-named">Report Orders Completed</span>, and that the receipt order reads <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Received</span></span></p></li>
+  <li><b>You clicked <span class="notes-t-press">Yes</span> and the inbound line reads <span class="notes-t-exact">Receipt Open</span></b><p>A receipt was made and not confirmed. Don't click <span class="notes-t-press">Receive</span> again. Open the receipt from the <span class="notes-t-named">Receipt Lines</span> tab and confirm it; the message says what stopped it</p></li>
+  <li><b>The operation is <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Completed</span></span> and there is still nothing to deliver</b><p>It was completed with no quantity. Reset the operation, type the quantity in <span class="notes-t-named">Additional Completed</span>, save, and click <span class="notes-t-press">Complete</span> again</p></li>
+  <li><b>You reported too many on the operation</b><p>Type the difference as a minus in <span class="notes-t-named">Additional Completed</span>, such as <span class="notes-t-exact notes-t-word">-1</span>, and save</p></li>
+  <li><b>LN asks <span class="notes-t-exact">No hours posted! Continue?</span></b><p>No hours were booked on the order. Click <span class="notes-t-press">Yes</span> to go on without them </p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

@@ -31,7 +31,7 @@
     "Production Planner"
   ],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
   "session": "Production Orders",
   "sessionCode": "tisfc0501m000",
@@ -540,10 +540,10 @@
             "tokens": [
               {
                 "t": "text",
-                "v": "The item may have no BOM or routing valid today. Stop, and check them with whoever maintains the item"
+                "v": "The item may have no BOM or routing valid today. Stop, and check them with whoever maintains the item. Once there is a BOM, choose it on the order. LN warns that it will overwrite the order's estimated materials and planning"
               }
             ],
-            "text": "The item may have no BOM or routing valid today. Stop, and check them with whoever maintains the item"
+            "text": "The item may have no BOM or routing valid today. Stop, and check them with whoever maintains the item. Once there is a BOM, choose it on the order. LN warns that it will overwrite the order's estimated materials and planning"
           }
         ]
       },

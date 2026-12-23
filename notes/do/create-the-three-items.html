@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Create the three items · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Create the three items · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Create the three items</h1>
 <p class="rux--type-body-long-01">The three items are saved, and each site row shows the supply source and item data its group gives.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Common, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>D2R-02</dd></div><div><dt>Role</dt><dd>Manufacturing Engineer</dd></div><div><dt>Length</dt><dd>13 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Common, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>D2R-02</dd></div><div><dt>Role</dt><dd>Manufacturing Engineer</dd></div><div><dt>Length</dt><dd>13 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 6 of 10 in <a class="rux--link" href="../follow/create-basic-test-items-and-defaults.html">Create test items</a> · next: <a class="rux--link" href="../do/build-the-job-shop-bill-of-material.html">Build the bill of material</a></p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -182,6 +182,7 @@
 <tr><td data-k="Symptom"><span class="notes-t-named">Create Items by Site</span> makes no row</td><td data-k="What to do">Click <span class="notes-t-press">New</span> on the <span class="notes-t-named">Sites</span> toolbar, choose your site, and save</td></tr>
 <tr><td data-k="Symptom">A kind of item data is missing after you save</td><td data-k="What to do">Check the defaults: <a class="rux--link" href="../do/configure-the-purchased-group.html">Set the defaults for bought items</a> for a bought item, <a class="rux--link" href="../do/configure-the-made-group.html">Set the defaults for made items</a> for the made one, and <a class="rux--link" href="../do/verify-site-creation-control.html">Check the site follows the defaults</a> for both</td></tr>
 <tr><td data-k="Symptom">The supply source isn't the one the group gives</td><td data-k="What to do">The item or the site may have its own value, or one that starts on a later date. Check those before you change the defaults</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Enter a value for the Unit Set field. Reason: Unit Set must be filled.</span></td><td data-k="What to do">The item group has no item default behind it, so nothing filled in. Use a group from <a class="rux--link" href="../do/create-two-item-groups.html">Create two item groups</a> once its defaults are set</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -334,7 +335,7 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 6</div>
+      <div class="rux--accordion__title">Stuck? · 7</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>LN won't take the item code</b><p>Choose a code that follows your company's pattern for item codes. Don't change the pattern for a test</p></li>
@@ -343,6 +344,7 @@
   <li><b><span class="notes-t-named">Create Items by Site</span> makes no row</b><p>Click <span class="notes-t-press">New</span> on the <span class="notes-t-named">Sites</span> toolbar, choose your site, and save</p></li>
   <li><b>A kind of item data is missing after you save</b><p>Check the defaults: <a class="rux--link" href="../do/configure-the-purchased-group.html">Set the defaults for bought items</a> for a bought item, <a class="rux--link" href="../do/configure-the-made-group.html">Set the defaults for made items</a> for the made one, and <a class="rux--link" href="../do/verify-site-creation-control.html">Check the site follows the defaults</a> for both</p></li>
   <li><b>The supply source isn't the one the group gives</b><p>The item or the site may have its own value, or one that starts on a later date. Check those before you change the defaults</p></li>
+  <li><b><span class="notes-t-exact">Enter a value for the Unit Set field. Reason: Unit Set must be filled.</span></b><p>The item group has no item default behind it, so nothing filled in. Use a group from <a class="rux--link" href="../do/create-two-item-groups.html">Create two item groups</a> once its defaults are set</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

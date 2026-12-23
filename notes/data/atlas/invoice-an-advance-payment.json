@@ -13,11 +13,17 @@
     "Invoicing",
     "Financials"
   ],
-  "codes": [],
-  "role": null,
-  "roles": [],
+  "codes": [
+    "C2C-03-090",
+    "R2R-10-060"
+  ],
+  "role": "Project Accountant · Receivables Administrator",
+  "roles": [
+    "Project Accountant",
+    "Receivables Administrator"
+  ],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Project ➔ Contract Management ➔ Contract Lines",
   "session": "Contract Lines",
   "sessionCode": "tpctm1110m000",

@@ -1,0 +1,472 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-an-overhead-rate-for-projects",
+  "title": "Set an overhead rate for projects",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project · Project Accounting",
+  "modules": [
+    "Project",
+    "Project Accounting"
+  ],
+  "codes": [
+    "P2P-02-010",
+    "P2P-02-020",
+    "P2P-02-030",
+    "P2P-02-040"
+  ],
+  "role": "Controller",
+  "roles": [
+    "Controller"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Project ➔ Project Accounting ➔ Overhead ➔ Overhead Application Bases",
+  "session": "Overhead Application Bases",
+  "sessionCode": "tppdm2100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Chosen projects take a share of overhead, as a percentage of their direct cost."
+      }
+    ],
+    "text": "Chosen projects take a share of overhead, as a percentage of their direct cost."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The projects exist, from "
+        },
+        {
+          "t": "link",
+          "v": "Create a project",
+          "href": "create-a-project.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The projects exist, from Create a project."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An overhead base answers four questions: which costs it is a percentage of, which projects take it, how much, and where the result is posted. Activating it posts nothing. The overhead is booked later, when "
+      },
+      {
+        "t": "session",
+        "code": "tpppc6120m000",
+        "name": "Calculate and Apply Overhead"
+      },
+      {
+        "t": "text",
+        "v": " reads the costs of the period."
+      }
+    ],
+    "text": "An overhead base answers four questions: which costs it is a percentage of, which projects take it, how much, and where the result is posted. Activating it posts nothing. The overhead is booked later, when Calculate and Apply Overhead (tpppc6120m000) reads the costs of the period."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter a code, a description, a version name and the dates the rate is good for"
+                }
+              ],
+              "text": "Click New and enter a code, a description, a version name and the dates the rate is good for"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Draft"
+                }
+              ],
+              "text": "Status Draft"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set the level to 1 if it is worked out on direct cost only, and the base type to Amount"
+                }
+              ],
+              "text": "Set the level to 1 if it is worked out on direct cost only, and the base type to Amount"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In Target Cost Object, choose the overhead cost object the result goes to. Choose a billable one if the customer pays overhead"
+                }
+              ],
+              "text": "In Target Cost Object, choose the overhead cost object the result goes to. Choose a billable one if the customer pays overhead"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Applied Rate and enter the percentage of cost. To bill it, tick Billing Rate and enter that percentage. Save"
+                }
+              ],
+              "text": "Tick Applied Rate and enter the percentage of cost. To bill it, tick Billing Rate and enter that percentage. Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On Project Assignments, add the range of projects and save"
+                }
+              ],
+              "text": "On Project Assignments, add the range of projects and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line"
+                }
+              ],
+              "text": "One line"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On Assignments Cost Base, add a line for the cost type, leave the ranges empty, and save"
+                }
+              ],
+              "text": "On Assignments Cost Base, add a line for the cost type, leave the ranges empty, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN fills in the full range"
+                }
+              ],
+              "text": "LN fills in the full range"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                }
+              ],
+              "text": "Click Activate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Active"
+                },
+                {
+                  "t": "text",
+                  "v": ", with every field greyed"
+                }
+              ],
+              "text": "Status Active, with every field greyed"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A project gets no overhead"
+              }
+            ],
+            "text": "A project gets no overhead"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It is outside the base's range of projects, or the cost is dated outside the version's dates"
+              }
+            ],
+            "text": "It is outside the base's range of projects, or the cost is dated outside the version's dates"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The base can't be changed"
+              }
+            ],
+            "text": "The base can't be changed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It is active. Click "
+              },
+              {
+                "t": "button",
+                "label": "Set to Draft"
+              },
+              {
+                "t": "text",
+                "v": ", change it and activate it again"
+              }
+            ],
+            "text": "It is active. Click Set to Draft, change it and activate it again"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A new rate year"
+              }
+            ],
+            "text": "A new rate year"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add a version with its own dates. Don't change the active one"
+              }
+            ],
+            "text": "Add a version with its own dates. Don't change the active one"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Overhead on top of other overhead"
+              }
+            ],
+            "text": "Overhead on top of other overhead"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Give the second base level 2. It is worked out after level 1 and can include it"
+              }
+            ],
+            "text": "Give the second base level 2. It is worked out after level 1 and can include it"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -29,7 +29,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
   "session": "Production Orders",
   "sessionCode": "tisfc0501m000",
@@ -714,6 +714,112 @@
               }
             ],
             "text": "To Date/Time may be before the materials are due. Do steps 2 to 6 again with a later date"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Process completed."
+              },
+              {
+                "t": "text",
+                "v": " at step 5, but nothing was issued"
+              }
+            ],
+            "text": "Process completed. at step 5, but nothing was issued"
+          },
+          {
+            "tokens": [
+              {
+                "t": "field",
+                "v": "To Date/Time"
+              },
+              {
+                "t": "text",
+                "v": " is before the material's date. Pick a later date and click "
+              },
+              {
+                "t": "button",
+                "label": "Initiate"
+              },
+              {
+                "t": "text",
+                "v": " again"
+              }
+            ],
+            "text": "To Date/Time is before the material's date. Pick a later date and click Initiate again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "field",
+                "v": "To Issue"
+              },
+              {
+                "t": "text",
+                "v": " is 0 and the whole quantity is in "
+              },
+              {
+                "t": "field",
+                "v": "Subsequent Delivery"
+              }
+            ],
+            "text": "To Issue is 0 and the whole quantity is in Subsequent Delivery"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "chip",
+                "v": "Material to Issue for Production Orders"
+              },
+              {
+                "t": "text",
+                "v": ", type the quantity in "
+              },
+              {
+                "t": "field",
+                "v": "To Issue"
+              },
+              {
+                "t": "text",
+                "v": ", save, and start the issue from there"
+              }
+            ],
+            "text": "In Material to Issue for Production Orders, type the quantity in To Issue, save, and start the issue from there"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Order type … does not allow an update for warehouse outbound line"
+              }
+            ],
+            "text": "Order type … does not allow an update for warehouse outbound line"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A first part of this material was already issued on the same line. Issue the whole quantity at once when you can "
+              }
+            ],
+            "text": "A first part of this material was already issued on the same line. Issue the whole quantity at once when you can"
           }
         ]
       },

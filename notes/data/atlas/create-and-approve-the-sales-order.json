@@ -29,7 +29,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Sales ➔ Orders ➔ Order Intake Workbench",
   "session": "Sales Order Intake Workbench",
   "sessionCode": "tdsls4601m200",
@@ -849,6 +849,134 @@
               }
             ],
             "text": "Check Allocated. Other orders may have already taken most of it. See step 4 of Confirm there is stock"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Inventory Shortage Menu"
+              },
+              {
+                "t": "text",
+                "v": " opens when you enter or save the line"
+              }
+            ],
+            "text": "Inventory Shortage Menu opens when you enter or save the line"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "There isn't enough stock for it. Choose "
+              },
+              {
+                "t": "literal",
+                "v": "No Action"
+              },
+              {
+                "t": "text",
+                "v": " and click "
+              },
+              {
+                "t": "button",
+                "label": "OK"
+              },
+              {
+                "t": "text",
+                "v": " to keep the line as it is; planning can then suggest the supply"
+              }
+            ],
+            "text": "There isn't enough stock for it. Choose No Action and click OK to keep the line as it is; planning can then suggest the supply"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Printing the acknowledgement again finds nothing"
+              }
+            ],
+            "text": "Printing the acknowledgement again finds nothing"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The print form is set to leave out lines already printed. Choose "
+              },
+              {
+                "t": "literal",
+                "v": "All Lines"
+              },
+              {
+                "t": "text",
+                "v": " under Order Line Types to Print"
+              }
+            ],
+            "text": "The print form is set to leave out lines already printed. Choose All Lines under Order Line Types to Print"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN refuses the item: "
+              },
+              {
+                "t": "literal",
+                "v": "Specified \"Item\" not found in \"Item - Sales\". Enter another \"Item\"."
+              }
+            ],
+            "text": "LN refuses the item: Specified \"Item\" not found in \"Item - Sales\". Enter another \"Item\"."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item has no Sales data. Add it on the item, or use another item "
+              }
+            ],
+            "text": "The item has no Sales data. Add it on the item, or use another item"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line's warehouse or date isn't the header's"
+              }
+            ],
+            "text": "The line's warehouse or date isn't the header's"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set it on the line. Changing the header's "
+              },
+              {
+                "t": "field",
+                "v": "Planned Delivery Date"
+              },
+              {
+                "t": "text",
+                "v": " doesn't move a line that is already there"
+              }
+            ],
+            "text": "Set it on the line. Changing the header's Planned Delivery Date doesn't move a line that is already there"
           }
         ]
       }

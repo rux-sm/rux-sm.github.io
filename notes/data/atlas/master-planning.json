@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Planning ➔ Master Planning ➔ Generate Master Planning",
   "session": "Generate Master Planning",
   "sessionCode": "cprmp1202m000",
@@ -427,7 +427,58 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Start the item's plan over"
+              }
+            ],
+            "text": "Start the item's plan over"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Click "
+              },
+              {
+                "t": "button",
+                "label": "DELETE MASTER PLAN..."
+              },
+              {
+                "t": "text",
+                "v": " in "
+              },
+              {
+                "t": "chip",
+                "v": "Item Master Plan"
+              },
+              {
+                "t": "text",
+                "v": " and tick only Delete Item Master Plan in "
+              },
+              {
+                "t": "session",
+                "code": "cprmp2210m000",
+                "name": "Delete Master Plan"
+              },
+              {
+                "t": "text",
+                "v": ". Its other boxes also delete planned orders, messages and the resource master plan"
+              }
+            ],
+            "text": "Click DELETE MASTER PLAN... in Item Master Plan and tick only Delete Item Master Plan in Delete Master Plan (cprmp2210m000). Its other boxes also delete planned orders, messages and the resource master plan"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Adjustment Orders · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Adjustment Orders · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Adjustment Orders</h1>
 <p class="rux--type-body-long-01">The stock LN holds at a location is set to what is really there, with a reason, and the change is valued and posted.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Code</dt><dd>P2D-13</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Code</dt><dd>P2D-13</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -167,6 +167,8 @@
 <thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
 <tbody>
 <tr><td data-k="Symptom">Processing the order stops on <span class="notes-t-exact">Financial control period not found.</span></td><td data-k="What to do">The fiscal period table named in the project accounting parameters has no periods for this year. Open <span class="notes-t-named">Periods</span> for that table and year, choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Generate Periods...</span></span>, generate the whole year, then process the order again</td></tr>
+<tr><td data-k="Symptom">Processing stops on <span class="notes-t-exact">Insufficient inventory. Total available inventory: 0 ea.</span> though the item has stock</td><td data-k="What to do">The stock is blocked. Look at Blocked in <span class="notes-t-named">Inventory 360</span>. If goods are waiting for inspection, approve them in <a class="rux--link" href="../screens/whinh3122m000.html"><span class="notes-t-named">Warehouse Inspections Overview</span></a> (<span class="notes-t-exact notes-t-word">whinh3122m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Warehousing</span><span class="sep">➔</span><span class="notes-t-whole">Receipts/Inspections</span><span class="sep">➔</span><span class="dest notes-t-whole">Inspections Overview</span></span>, then process the order again</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">End of process.</span> shows but the stock has not changed</td><td data-k="What to do">The message also comes after a failed run. The order still reads Open: look for the message before it</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -287,10 +289,12 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 1</div>
+      <div class="rux--accordion__title">Stuck? · 3</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>Processing the order stops on <span class="notes-t-exact">Financial control period not found.</span></b><p>The fiscal period table named in the project accounting parameters has no periods for this year. Open <span class="notes-t-named">Periods</span> for that table and year, choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Generate Periods...</span></span>, generate the whole year, then process the order again</p></li>
+  <li><b>Processing stops on <span class="notes-t-exact">Insufficient inventory. Total available inventory: 0 ea.</span> though the item has stock</b><p>The stock is blocked. Look at Blocked in <span class="notes-t-named">Inventory 360</span>. If goods are waiting for inspection, approve them in <a class="rux--link" href="../screens/whinh3122m000.html"><span class="notes-t-named">Warehouse Inspections Overview</span></a> (<span class="notes-t-exact notes-t-word">whinh3122m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Warehousing</span><span class="sep">➔</span><span class="notes-t-whole">Receipts/Inspections</span><span class="sep">➔</span><span class="dest notes-t-whole">Inspections Overview</span></span>, then process the order again</p></li>
+  <li><b><span class="notes-t-exact">End of process.</span> shows but the stock has not changed</b><p>The message also comes after a failed run. The order still reads Open: look for the message before it</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

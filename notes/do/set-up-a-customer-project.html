@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Set up a customer project · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Set up a customer project · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Set up a customer project</h1>
 <p class="rux--type-body-long-01">A customer order is in LN as a contract and an active project, with its budget released, so planning, purchasing and warehousing can supply it.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Project, Planning</dd></div><div><dt>Code</dt><dd>C2C-01, P2P-01</dd></div><div><dt>Length</dt><dd>14 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Project, Planning</dd></div><div><dt>Code</dt><dd>C2C-01, P2P-01</dd></div><div><dt>Length</dt><dd>14 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -174,6 +174,10 @@
 <thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
 <tbody>
 <tr><td data-k="Symptom">The project will not activate</td><td data-k="What to do">Link it to a contract line and activate the contract and line first</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Project Status cannot be changed as Default Activity is not filled for this Project</span></td><td data-k="What to do">On the project's Miscellaneous tab, fill in Default Activity</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Status cannot be changed, because Element Cost Control levels are not defined but Elements are present</span></td><td data-k="What to do">The project is controlled by activity but still has an element. Empty Budget Top Element, set the budget status to Free, delete what uses the element, such as a contract link or a deliverable, then delete the element</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Address Code Project must be filled when Project Status is Active</span></td><td data-k="What to do">Enter the project's address by hand. The project office doesn't fill it</td></tr>
+<tr><td data-k="Symptom">LN says a record is used in another table when you delete it</td><td data-k="What to do">Run <span class="notes-t-named">Print References To Parent</span> (<span class="notes-t-exact notes-t-word">ttaad4229m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Tools</span><span class="sep">➔</span><span class="notes-t-whole">Database Management</span><span class="sep">➔</span><span class="notes-t-whole">Miscellaneous</span><span class="sep">➔</span><span class="dest notes-t-whole">Print References To Parent</span></span>. It names the tables that hold it</td></tr>
 <tr><td data-k="Symptom">Planning makes nothing for the project</td><td data-k="What to do">Set the budget status to Actual, the work authorization to Released, and generate the control data</td></tr>
 </tbody>
 </table></div>
@@ -290,9 +294,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-62">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-93">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-62" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-93" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -310,10 +314,14 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 2</div>
+      <div class="rux--accordion__title">Stuck? · 6</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>The project will not activate</b><p>Link it to a contract line and activate the contract and line first</p></li>
+  <li><b><span class="notes-t-exact">Project Status cannot be changed as Default Activity is not filled for this Project</span></b><p>On the project's Miscellaneous tab, fill in Default Activity</p></li>
+  <li><b><span class="notes-t-exact">Status cannot be changed, because Element Cost Control levels are not defined but Elements are present</span></b><p>The project is controlled by activity but still has an element. Empty Budget Top Element, set the budget status to Free, delete what uses the element, such as a contract link or a deliverable, then delete the element</p></li>
+  <li><b><span class="notes-t-exact">Address Code Project must be filled when Project Status is Active</span></b><p>Enter the project's address by hand. The project office doesn't fill it</p></li>
+  <li><b>LN says a record is used in another table when you delete it</b><p>Run <span class="notes-t-named">Print References To Parent</span> (<span class="notes-t-exact notes-t-word">ttaad4229m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Tools</span><span class="sep">➔</span><span class="notes-t-whole">Database Management</span><span class="sep">➔</span><span class="notes-t-whole">Miscellaneous</span><span class="sep">➔</span><span class="dest notes-t-whole">Print References To Parent</span></span>. It names the tables that hold it</p></li>
   <li><b>Planning makes nothing for the project</b><p>Set the budget status to Actual, the work authorization to Released, and generate the control data</p></li>
 </ul></div></div>
   </li>

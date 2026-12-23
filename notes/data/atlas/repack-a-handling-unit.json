@@ -1,0 +1,497 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "repack-a-handling-unit",
+  "title": "Repack a handling unit",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "P2D-22-040"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Handling Units ➔ Compose Handling Units",
+  "session": "Compose Handling Units",
+  "sessionCode": "whwmd5130m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN's handling units match how the goods are packed now. The stock quantity doesn't change."
+      }
+    ],
+    "text": "LN's handling units match how the goods are packed now. The stock quantity doesn't change."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A handling unit can sit inside another, its parent. You can take a box off its pallet, put it back, or split it into smaller ones. Splitting asks you nothing: it uses the packaging item and the number saved on the handling unit, so set those first."
+      }
+    ],
+    "text": "A handling unit can sit inside another, its parent. You can take a box off its pallet, put it back, or split it into smaller ones. Splitting asks you nothing: it uses the packaging item and the number saved on the handling unit, so set those first."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Filter on the item and on status "
+                },
+                {
+                  "t": "literal",
+                  "v": "In Stock"
+                },
+                {
+                  "t": "text",
+                  "v": ", and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Apply"
+                }
+              ],
+              "text": "Filter on the item and on status In Stock, and click Apply"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The pallet and its boxes"
+                }
+              ],
+              "text": "The pallet and its boxes"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To take a box off, tick it and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Unlink from Parent"
+                }
+              ],
+              "text": "To take a box off, tick it and choose Actions ➔ Unlink from Parent"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN asks whether to unlink the child handling units too. In December's run, "
+                },
+                {
+                  "t": "button",
+                  "label": "No"
+                },
+                {
+                  "t": "text",
+                  "v": " left the goods on the pallet and emptied the box"
+                }
+              ],
+              "text": "LN asks whether to unlink the child handling units too. In December's run, No left the goods on the pallet and emptied the box"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To put it on a pallet, tick it, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Link to Parent"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter the pallet and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Link to Parent"
+                }
+              ],
+              "text": "To put it on a pallet, tick it, choose Actions ➔ Link to Parent, enter the pallet and click Link to Parent"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN says it's linked"
+                }
+              ],
+              "text": "LN says it's linked"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To split a box, open it in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd5130m000",
+                  "name": "Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Handling Units ➔ Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": ", and go to "
+                },
+                {
+                  "t": "chip",
+                  "v": "Packaging"
+                }
+              ],
+              "text": "To split a box, open it in Handling Units (whwmd5130m000), Warehousing ➔ Handling Units ➔ Handling Units, and go to Packaging"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the packaging item and how many you want in Quantity of Packaging Items, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Enter the packaging item and how many you want in Quantity of Packaging Items, and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save before you go on"
+                }
+              ],
+              "text": "Save before you go on"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the box in "
+                },
+                {
+                  "t": "chip",
+                  "v": "Compose Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": " and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Create Detail Handling Units"
+                }
+              ],
+              "text": "Tick the box in Compose Handling Units and choose Actions ➔ Create Detail Handling Units"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN splits it at once, evenly"
+                }
+              ],
+              "text": "LN splits it at once, evenly"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh, and check the pallet's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Handling Unit Tree"
+                }
+              ],
+              "text": "Refresh, and check the pallet's Handling Unit Tree"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new handling units, with the same total"
+                }
+              ],
+              "text": "The new handling units, with the same total"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The split made one handling unit for each piece"
+              }
+            ],
+            "text": "The split made one handling unit for each piece"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The packaging item and number weren't saved first. Undo the split, then do steps 4 to 6"
+              }
+            ],
+            "text": "The packaging item and number weren't saved first. Undo the split, then do steps 4 to 6"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Repack"
+              },
+              {
+                "t": "text",
+                "v": " won't put a box in another handling unit"
+              }
+            ],
+            "text": "Repack won't put a box in another handling unit"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Three things stop it: the target's package definition isn't one the item has, the target is full, or the two are in different locations. Moving a box to another pallet this way hasn't worked yet"
+              }
+            ],
+            "text": "Three things stop it: the target's package definition isn't one the item has, the target is full, or the two are in different locations. Moving a box to another pallet this way hasn't worked yet"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "All the boxes on the pallet are gone"
+              }
+            ],
+            "text": "All the boxes on the pallet are gone"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The details were removed from the pallet, not from one box. No stock is lost. On the pallet, set the packaging item to the box and the number of boxes, save, create the details, then set the pallet's own packaging item again. The boxes get new numbers"
+              }
+            ],
+            "text": "The details were removed from the pallet, not from one box. No stock is lost. On the pallet, set the packaging item to the box and the number of boxes, save, create the details, then set the pallet's own packaging item again. The boxes get new numbers"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Undo a split"
+              }
+            ],
+            "text": "Undo a split"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Tick the box that was split and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Remove Detail Handling Units"
+              },
+              {
+                "t": "text",
+                "v": ". Its quantity comes back into it"
+              }
+            ],
+            "text": "Tick the box that was split and choose Actions ➔ Remove Detail Handling Units. Its quantity comes back into it"
+          }
+        ]
+      }
+    ]
+  }
+}

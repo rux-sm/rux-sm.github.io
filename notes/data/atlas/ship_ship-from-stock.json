@@ -29,7 +29,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Shipments ➔ Shipments",
   "session": "Shipments",
   "sessionCode": "whinh4130m000",
@@ -696,14 +696,49 @@
               },
               {
                 "t": "text",
-                "v": ", see step 4. When you confirm the shipment, LN makes a backorder for the rest. Once Sales confirms the backorder, it becomes a new order line "
+                "v": ", see step 4. When you confirm the shipment, LN makes a backorder for the rest. Once Sales confirms the backorder, it becomes a new order line. In a warehouse with locations, move what didn't ship out of staging: "
               },
               {
-                "t": "strong",
-                "v": "Not documented for this release."
+                "t": "link",
+                "v": "Move stock out of staging",
+                "href": "move-stock-out-of-staging.md"
+              },
+              {
+                "t": "text",
+                "v": ". "
               }
             ],
-            "text": "Lower Shipped Quantity on Shipment Lines (whinh4131m000), see step 4. When you confirm the shipment, LN makes a backorder for the rest. Once Sales confirms the backorder, it becomes a new order line Not documented for this release."
+            "text": "Lower Shipped Quantity on Shipment Lines (whinh4131m000), see step 4. When you confirm the shipment, LN makes a backorder for the rest. Once Sales confirms the backorder, it becomes a new order line. In a warehouse with locations, move what didn't ship out of staging: Move stock out of staging."
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "The stock is in handling units"
+              }
+            ],
+            "text": "The stock is in handling units"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Don't type the quantity. Open the line's handling unit tree, right-click each unit that stays behind and choose "
+              },
+              {
+                "t": "chip",
+                "v": "Set to 'Not Shipped'"
+              },
+              {
+                "t": "text",
+                "v": ". LN lowers the shipped quantity"
+              }
+            ],
+            "text": "Don't type the quantity. Open the line's handling unit tree, right-click each unit that stays behind and choose Set to 'Not Shipped'. LN lowers the shipped quantity"
           }
         ]
       }

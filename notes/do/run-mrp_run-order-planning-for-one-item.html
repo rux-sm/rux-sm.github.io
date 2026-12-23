@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Run planning · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Run planning · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -114,7 +114,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -127,7 +127,7 @@
 <h1 class="rux--type-productive-heading-05">Run planning</h1>
 <p class="rux--type-body-long-01">LN has planned the finished item and its components, and kept the links between each order and the demand it serves.</p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Enterprise Planning, Sales</dd></div><div><dt>Code</dt><dd>P2D-02</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Enterprise Planning, Sales</dd></div><div><dt>Code</dt><dd>P2D-02</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 4 of 6 in <a class="rux--link" href="../follow/run-order-planning-for-one-item.html">Run order planning</a> · next: <a class="rux--link" href="../do/review-the-result.html">Read the planned orders</a></p>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="?walk=1">Walk it</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
@@ -162,6 +162,7 @@
 <thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
 <tbody>
 <tr><td data-k="Symptom">The finished item is planned but a component isn't</td><td data-k="What to do">The component has no plan, or its order horizon ends too early. <a class="rux--link" href="../do/make-the-item-visible-to-planning.html#step-5">Step 1.5</a> (Check each item has a plan)</td></tr>
+<tr><td data-k="Symptom">The run starts at once and shows no dialog</td><td data-k="What to do">Someone saved its settings with the gear's Save Defaults, which turns on quick flow, the lightning bolt. Turn it off in the <span class="notes-t-named">Actions</span> menu</td></tr>
 <tr><td data-k="Symptom">Nothing is planned for the finished item</td><td data-k="What to do">Check which item the run was started on. A run from a component doesn't plan the item above it. Run it again from the finished item</td></tr>
 <tr><td data-k="Symptom">A component has a plan and still gets no planned order</td><td data-k="What to do">That can be right: planning suggests supply only for what stock doesn't cover. Read the component's <span class="notes-t-named">Inventory on Hand</span> before you change anything</td></tr>
 </tbody>
@@ -259,10 +260,11 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 3</div>
+      <div class="rux--accordion__title">Stuck? · 4</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>The finished item is planned but a component isn't</b><p>The component has no plan, or its order horizon ends too early. Step 5 of <a class="rux--link" href="../do/make-the-item-visible-to-planning.html">Check each item has a plan</a></p></li>
+  <li><b>The run starts at once and shows no dialog</b><p>Someone saved its settings with the gear's Save Defaults, which turns on quick flow, the lightning bolt. Turn it off in the <span class="notes-t-named">Actions</span> menu</p></li>
   <li><b>Nothing is planned for the finished item</b><p>Check which item the run was started on. A run from a component doesn't plan the item above it. Run it again from the finished item</p></li>
   <li><b>A component has a plan and still gets no planned order</b><p>That can be right: planning suggests supply only for what stock doesn't cover. Read the component's <span class="notes-t-named">Inventory on Hand</span> before you change anything</p></li>
 </ul></div></div>

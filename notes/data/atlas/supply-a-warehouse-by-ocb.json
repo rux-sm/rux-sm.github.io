@@ -11,11 +11,15 @@
   "modules": [
     "Warehousing"
   ],
-  "codes": [],
-  "role": null,
-  "roles": [],
+  "codes": [
+    "P2D-08"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Generate Orders (OCB)",
   "session": "Generate Orders (OCB)",
   "sessionCode": "whinh2205m000",
@@ -93,10 +97,10 @@
     "tokens": [
       {
         "t": "text",
-        "v": "Order Controlled is a supply system that fills a warehouse from another one when an order needs the material. With Order Controlled/Batch, nothing moves until this session is run: it makes warehouse transfer orders from the supply warehouse for what the orders need. The transfer is an ordinary warehousing order, so it is shipped and received before the material can be issued."
+        "v": "Order Controlled is a supply system that fills a warehouse from another one when an order needs the material. With Order Controlled/Batch, releasing the production order makes a supply request, and nothing moves until this session is run: it turns the requests into warehouse transfer orders from the supply warehouse. The transfer is an ordinary warehousing order, so it is shipped and received before the material can be issued."
       }
     ],
-    "text": "Order Controlled is a supply system that fills a warehouse from another one when an order needs the material. With Order Controlled/Batch, nothing moves until this session is run: it makes warehouse transfer orders from the supply warehouse for what the orders need. The transfer is an ordinary warehousing order, so it is shipped and received before the material can be issued."
+    "text": "Order Controlled is a supply system that fills a warehouse from another one when an order needs the material. With Order Controlled/Batch, releasing the production order makes a supply request, and nothing moves until this session is run: it turns the requests into warehouse transfer orders from the supply warehouse. The transfer is an ordinary warehousing order, so it is shipped and received before the material can be issued."
   },
   "blocks": [
     {
@@ -321,6 +325,105 @@
               }
             ],
             "text": "Give the material an Order Controlled/Batch row for that warehouse in Item Data by Warehouse, then run this task"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The run says "
+              },
+              {
+                "t": "literal",
+                "v": "No data within selection"
+              }
+            ],
+            "text": "The run says No data within selection"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open "
+              },
+              {
+                "t": "chip",
+                "v": "Supply Requests for Order Controlled/Batch"
+              },
+              {
+                "t": "text",
+                "v": " for the material and warehouse. No row means no released order has asked for it. A row that is Open means the run made no order for it: raise the Constant under Order Horizon and check the supply warehouse has stock, then run again"
+              }
+            ],
+            "text": "Open Supply Requests for Order Controlled/Batch for the material and warehouse. No row means no released order has asked for it. A row that is Open means the run made no order for it: raise the Constant under Order Horizon and check the supply warehouse has stock, then run again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Several warehousing orders carry the transfer's number"
+              }
+            ],
+            "text": "Several warehousing orders carry the transfer's number"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Order numbers repeat between origins. Use the one whose origin is Transfer"
+              }
+            ],
+            "text": "Order numbers repeat between origins. Use the one whose origin is Transfer"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The received line says To be Inspected, or Advised again after the inspection"
+              }
+            ],
+            "text": "The received line says To be Inspected, or Advised again after the inspection"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "session",
+                "code": "whinh2119m000",
+                "name": "Inbound Line Status Overview"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Orders ➔ Inbound Line Status Overview"
+              },
+              {
+                "t": "text",
+                "v": ", do the next activity whose Finished is No. After an inspection it can be "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Put Away Advice for Inspections"
+              }
+            ],
+            "text": "In Inbound Line Status Overview (whinh2119m000), Warehousing ➔ Orders ➔ Inbound Line Status Overview, do the next activity whose Finished is No. After an inspection it can be Actions ➔ Put Away Advice for Inspections"
           }
         ]
       }

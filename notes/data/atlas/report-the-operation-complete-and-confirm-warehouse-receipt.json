@@ -26,7 +26,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
   "session": "Production Orders",
   "sessionCode": "tisfc0501m000",
@@ -940,6 +940,174 @@
             "text": "Check Delivered on Report Orders Completed, and that the receipt order reads Received"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You clicked "
+              },
+              {
+                "t": "button",
+                "label": "Yes"
+              },
+              {
+                "t": "text",
+                "v": " and the inbound line reads "
+              },
+              {
+                "t": "literal",
+                "v": "Receipt Open"
+              }
+            ],
+            "text": "You clicked Yes and the inbound line reads Receipt Open"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A receipt was made and not confirmed. Don't click "
+              },
+              {
+                "t": "button",
+                "label": "Receive"
+              },
+              {
+                "t": "text",
+                "v": " again. Open the receipt from the "
+              },
+              {
+                "t": "chip",
+                "v": "Receipt Lines"
+              },
+              {
+                "t": "text",
+                "v": " tab and confirm it; the message says what stopped it"
+              }
+            ],
+            "text": "A receipt was made and not confirmed. Don't click Receive again. Open the receipt from the Receipt Lines tab and confirm it; the message says what stopped it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The operation is "
+              },
+              {
+                "t": "status",
+                "v": "Completed"
+              },
+              {
+                "t": "text",
+                "v": " and there is still nothing to deliver"
+              }
+            ],
+            "text": "The operation is Completed and there is still nothing to deliver"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It was completed with no quantity. Reset the operation, type the quantity in "
+              },
+              {
+                "t": "field",
+                "v": "Additional Completed"
+              },
+              {
+                "t": "text",
+                "v": ", save, and click "
+              },
+              {
+                "t": "button",
+                "label": "Complete"
+              },
+              {
+                "t": "text",
+                "v": " again"
+              }
+            ],
+            "text": "It was completed with no quantity. Reset the operation, type the quantity in Additional Completed, save, and click Complete again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You reported too many on the operation"
+              }
+            ],
+            "text": "You reported too many on the operation"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Type the difference as a minus in "
+              },
+              {
+                "t": "field",
+                "v": "Additional Completed"
+              },
+              {
+                "t": "text",
+                "v": ", such as "
+              },
+              {
+                "t": "literal",
+                "v": "-1"
+              },
+              {
+                "t": "text",
+                "v": ", and save"
+              }
+            ],
+            "text": "Type the difference as a minus in Additional Completed, such as -1, and save"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN asks "
+              },
+              {
+                "t": "literal",
+                "v": "No hours posted! Continue?"
+              }
+            ],
+            "text": "LN asks No hours posted! Continue?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "No hours were booked on the order. Click "
+              },
+              {
+                "t": "button",
+                "label": "Yes"
+              },
+              {
+                "t": "text",
+                "v": " to go on without them "
+              }
+            ],
+            "text": "No hours were booked on the order. Click Yes to go on without them"
+          }
+        ]
       }
     ]
   },
@@ -969,10 +1137,26 @@
             "tokens": [
               {
                 "t": "text",
-                "v": "Do steps 2 to 4 for each operation, in turn, before step 5"
+                "v": "Do steps 2 to 4 for each operation, in turn, before step 5. If you report only the last one, LN may ask "
+              },
+              {
+                "t": "literal",
+                "v": "Preceding operations will be updated! Continue anyway?"
+              },
+              {
+                "t": "text",
+                "v": "; "
+              },
+              {
+                "t": "button",
+                "label": "Yes"
+              },
+              {
+                "t": "text",
+                "v": " reports the earlier ones too"
               }
             ],
-            "text": "Do steps 2 to 4 for each operation, in turn, before step 5"
+            "text": "Do steps 2 to 4 for each operation, in turn, before step 5. If you report only the last one, LN may ask Preceding operations will be updated! Continue anyway?; Yes reports the earlier ones too"
           }
         ]
       }

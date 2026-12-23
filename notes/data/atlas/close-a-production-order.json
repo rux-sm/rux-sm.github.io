@@ -1,0 +1,380 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "close-a-production-order",
+  "title": "Close a production order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Manufacturing",
+  "modules": [
+    "Manufacturing"
+  ],
+  "codes": [
+    "P2D-06-090"
+  ],
+  "role": "Production Supervisor",
+  "roles": [
+    "Production Supervisor"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ Close Production Orders",
+  "session": "Close Production Orders",
+  "sessionCode": "ticst0201m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A finished production order is "
+      },
+      {
+        "t": "status",
+        "v": "Closed"
+      },
+      {
+        "t": "text",
+        "v": ", and its final costs are posted."
+      }
+    ],
+    "text": "A finished production order is Closed, and its final costs are posted."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The order is "
+        },
+        {
+          "t": "status",
+          "v": "Completed"
+        },
+        {
+          "t": "text",
+          "v": " and everything is received, from "
+        },
+        {
+          "t": "link",
+          "v": "Report the operation complete",
+          "href": "report-the-operation-complete-and-confirm-warehouse-receipt.md"
+        },
+        {
+          "t": "text",
+          "v": ". All its hours and materials are booked."
+        }
+      ],
+      "text": "The order is Completed and everything is received, from Report the operation complete. All its hours and materials are booked."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Closing ends the order for good. LN compares what the order cost with the item's standard cost and posts the difference to Finance. A trial run shows you that first, without closing anything."
+      }
+    ],
+    "text": "Closing ends the order for good. LN compares what the order cost with the item's standard cost and posts the difference to Finance. A trial run shows you that first, without closing anything."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tisfc0501m000",
+                  "name": "Production Orders"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick the order and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Close Orders..."
+                }
+              ],
+              "text": "In Production Orders (tisfc0501m000), tick the order and choose Actions ➔ Close Orders..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Close Production Orders"
+                },
+                {
+                  "t": "text",
+                  "v": " opens with today as the closing date"
+                }
+              ],
+              "text": "Close Production Orders opens with today as the closing date"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Simulate Only, and leave Print Financial Transactions ticked"
+                }
+              ],
+              "text": "Tick Simulate Only, and leave Print Financial Transactions ticked"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Close Orders"
+                }
+              ],
+              "text": "Click Close Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report of the costs that would be posted. The order is still Completed"
+                }
+              ],
+              "text": "A report of the costs that would be posted. The order is still Completed"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the quantities ordered and delivered, and ask about any amount you can't explain"
+                }
+              ],
+              "text": "Check the quantities ordered and delivered, and ask about any amount you can't explain"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Do step 1 again, leave Simulate Only clear, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Close Orders"
+                }
+              ],
+              "text": "Do step 1 again, leave Simulate Only clear, and click Close Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The report says the order is Closed"
+                }
+              ],
+              "text": "The report says the order is Closed"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh "
+                },
+                {
+                  "t": "chip",
+                  "v": "Production Orders"
+                }
+              ],
+              "text": "Refresh Production Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "Order Status"
+                },
+                {
+                  "t": "text",
+                  "v": " is "
+                },
+                {
+                  "t": "status",
+                  "v": "Closed"
+                }
+              ],
+              "text": "Order Status is Closed"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Close Orders..."
+              },
+              {
+                "t": "text",
+                "v": " is greyed"
+              }
+            ],
+            "text": "Close Orders... is greyed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order isn't Completed. Report it completed and confirm its receipt first"
+              }
+            ],
+            "text": "The order isn't Completed. Report it completed and confirm its receipt first"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

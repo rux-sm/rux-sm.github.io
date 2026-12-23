@@ -1,0 +1,544 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "buy-a-cost-item",
+  "title": "Buy a cost item",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Warehousing",
+  "modules": [
+    "Procurement",
+    "Warehousing"
+  ],
+  "codes": [
+    "S2P-07",
+    "S2P-24-020"
+  ],
+  "role": "Buyer",
+  "roles": [
+    "Buyer"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
+  "session": "Purchase Order Intake Workbench",
+  "sessionCode": "tdpur4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Something that isn't stock, such as office supplies, is ordered and received, with its cost on the right ledger account."
+      }
+    ],
+    "text": "Something that isn't stock, such as office supplies, is ordered and received, with its cost on the right ledger account."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item exists with "
+        },
+        {
+          "t": "field",
+          "v": "Item Type"
+        },
+        {
+          "t": "text",
+          "v": " Cost. You know the ledger account for what you're buying and the dimensions that account needs, such as department. Ask Finance if you don't."
+        }
+      ],
+      "text": "The item exists with Item Type Cost. You know the ledger account for what you're buying and the dimensions that account needs, such as department. Ask Finance if you don't."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A cost item isn't planned and isn't kept as stock, so nobody proposes the order: you enter it by hand. A stocked item knows where its value goes. A cost item doesn't, so the order line has to say, with a ledger account and the dimensions that account requires. It can share an order with normal items."
+      }
+    ],
+    "text": "A cost item isn't planned and isn't kept as stock, so nobody proposes the order: you enter it by hand. A stocked item knows where its value goes. A cost item doesn't, so the order line has to say, with a ledger account and the dimensions that account requires. It can share an order with normal items."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Create the order's header, as in "
+                },
+                {
+                  "t": "link",
+                  "v": "Create the purchase order",
+                  "href": "create-the-purchase-order.md"
+                }
+              ],
+              "text": "Create the order's header, as in Create the purchase order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "status",
+                  "v": "Created"
+                }
+              ],
+              "text": "Status Created"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Order Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the cost item, the quantity and the price"
+                }
+              ],
+              "text": "On the Order Lines tab, click New and enter the cost item, the quantity and the price"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If LN says the account's mandatory dimensions can't be defaulted and asks "
+                },
+                {
+                  "t": "literal",
+                  "v": "make financial ledger empty?"
+                },
+                {
+                  "t": "text",
+                  "v": ", click "
+                },
+                {
+                  "t": "button",
+                  "label": "No"
+                },
+                {
+                  "t": "text",
+                  "v": " to keep the account, or "
+                },
+                {
+                  "t": "button",
+                  "label": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": " to choose another"
+                }
+              ],
+              "text": "If LN says the account's mandatory dimensions can't be defaulted and asks make financial ledger empty?, click No to keep the account, or Yes to choose another"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The account stays, or the field is empty"
+                }
+              ],
+              "text": "The account stays, or the field is empty"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the "
+                },
+                {
+                  "t": "field",
+                  "v": "Ledger Account"
+                }
+              ],
+              "text": "Enter the Ledger Account"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The dimension columns take their names from the account, such as Department"
+                }
+              ],
+              "text": "The dimension columns take their names from the account, such as Department"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Fill every dimension the account needs, then click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Fill every dimension the account needs, then click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line is saved with its account and dimensions"
+                }
+              ],
+              "text": "The line is saved with its account and dimensions"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a text to the line that says what is being bought"
+                }
+              ],
+              "text": "Add a text to the line that says what is being bought"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It prints under the line, so the supplier knows what the general item means"
+                }
+              ],
+              "text": "It prints under the line, so the supplier knows what the general item means"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Approve the order, and print and release it if the order type doesn't do so itself, as in "
+                },
+                {
+                  "t": "link",
+                  "v": "Approve the purchase order",
+                  "href": "approve-the-purchase-order.md"
+                }
+              ],
+              "text": "Approve the order, and print and release it if the order type doesn't do so itself, as in Approve the purchase order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "status",
+                  "v": "In Process"
+                }
+              ],
+              "text": "Status In Process"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When it arrives, receive it on a warehouse receipt, as in "
+                },
+                {
+                  "t": "link",
+                  "v": "Receive from the expected order lines",
+                  "href": "receive-from-the-expected-order-lines.md"
+                }
+              ],
+              "text": "When it arrives, receive it on a warehouse receipt, as in Receive from the expected order lines"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt is "
+                },
+                {
+                  "t": "status",
+                  "v": "Confirmed"
+                },
+                {
+                  "t": "text",
+                  "v": ", and the order's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Receipts"
+                },
+                {
+                  "t": "text",
+                  "v": " tab lists it"
+                }
+              ],
+              "text": "The receipt is Confirmed, and the order's Receipts tab lists it"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Dimension 3 of Ledger Account … must be filled"
+              },
+              {
+                "t": "text",
+                "v": ", and there is no such column"
+              }
+            ],
+            "text": "Dimension 3 of Ledger Account … must be filled, and there is no such column"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The column is hidden. Show it, as in "
+              },
+              {
+                "t": "link",
+                "v": "Show a hidden field or button",
+                "href": "show-a-hidden-field-or-button.md"
+              },
+              {
+                "t": "text",
+                "v": ", then enter the line again"
+              }
+            ],
+            "text": "The column is hidden. Show it, as in Show a hidden field or button, then enter the line again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Dimension 1 of Ledger Account … must be filled"
+              }
+            ],
+            "text": "Dimension 1 of Ledger Account … must be filled"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Fill the first dimension, usually the department. Its lookup lists the values"
+              }
+            ],
+            "text": "Fill the first dimension, usually the department. Its lookup lists the values"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A copied order's price is zero"
+              }
+            ],
+            "text": "A copied order's price is zero"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Type the price before you approve. LN recalculates prices on a copy when "
+              },
+              {
+                "t": "field",
+                "v": "Calculate New Prices and Discounts"
+              },
+              {
+                "t": "text",
+                "v": " is ticked, and a cost item may have none"
+              }
+            ],
+            "text": "Type the price before you approve. LN recalculates prices on a copy when Calculate New Prices and Discounts is ticked, and a cost item may have none"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

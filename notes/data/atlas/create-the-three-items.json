@@ -33,7 +33,7 @@
     "Manufacturing Engineer"
   ],
   "status": "draft",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Master Data ➔ Items ➔ Items",
   "session": "Items",
   "sessionCode": "tcibd0501m000",
@@ -935,6 +935,37 @@
               }
             ],
             "text": "The item or the site may have its own value, or one that starts on a later date. Check those before you change the defaults"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Enter a value for the Unit Set field. Reason: Unit Set must be filled."
+              }
+            ],
+            "text": "Enter a value for the Unit Set field. Reason: Unit Set must be filled."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item group has no item default behind it, so nothing filled in. Use a group from "
+              },
+              {
+                "t": "link",
+                "v": "Create two item groups",
+                "href": "create-two-item-groups.md"
+              },
+              {
+                "t": "text",
+                "v": " once its defaults are set"
+              }
+            ],
+            "text": "The item group has no item default behind it, so nothing filled in. Use a group from Create two item groups once its defaults are set"
           }
         ]
       }

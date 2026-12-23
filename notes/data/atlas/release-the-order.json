@@ -31,7 +31,7 @@
     "Production Planner"
   ],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
   "session": "Production Orders",
   "sessionCode": "tisfc0501m000",
@@ -347,6 +347,123 @@
               }
             ],
             "text": "Read LN's message. Release can wait until the order's documents are printed"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order isn't released because material is short"
+              }
+            ],
+            "text": "The order isn't released because material is short"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "chip",
+                "v": "Release Production Orders"
+              },
+              {
+                "t": "text",
+                "v": ", tick Check Shortages and Interactive. "
+              },
+              {
+                "t": "chip",
+                "v": "Select Orders for Release"
+              },
+              {
+                "t": "text",
+                "v": " opens: a green Shortage means material is short. Tick Release to release it anyway"
+              }
+            ],
+            "text": "In Release Production Orders, tick Check Shortages and Interactive. Select Orders for Release opens: a green Shortage means material is short. Tick Release to release it anyway"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Material is short, but the stock is there"
+              }
+            ],
+            "text": "Material is short, but the stock is there"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order may be tied to a project and the stock not. "
+              },
+              {
+                "t": "session",
+                "code": "whwmd2560m000",
+                "name": "Project Pegged Inventory"
+              },
+              {
+                "t": "text",
+                "v": " shows the stock with and without a project"
+              }
+            ],
+            "text": "The order may be tied to a project and the stock not. Project Pegged Inventory (whwmd2560m000) shows the stock with and without a project"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The shortage check finds nothing, but the shop floor warehouse is empty"
+              }
+            ],
+            "text": "The shortage check finds nothing, but the shop floor warehouse is empty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The check looked at the warehouse the bill of material names, before release moved the material line to the shop floor warehouse. Check that warehouse's stock yourself"
+              }
+            ],
+            "text": "The check looked at the warehouse the bill of material names, before release moved the material line to the shop floor warehouse. Check that warehouse's stock yourself"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "No data within selection"
+              },
+              {
+                "t": "text",
+                "v": " after releasing"
+              }
+            ],
+            "text": "No data within selection after releasing"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Look at the order's status. This can follow a release that worked"
+              }
+            ],
+            "text": "Look at the order's status. This can follow a release that worked"
           }
         ]
       },

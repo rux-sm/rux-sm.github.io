@@ -1,0 +1,597 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "create-a-project-contract",
+  "title": "Create a project contract",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project",
+  "modules": [
+    "Project"
+  ],
+  "codes": [
+    "C2C-01-010",
+    "C2C-01-020",
+    "C2C-01-030",
+    "C2C-01-050",
+    "C2C-01-100",
+    "C2C-01-110"
+  ],
+  "role": "Contract Manager",
+  "roles": [
+    "Contract Manager"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Project ➔ Contract 360",
+  "session": "Contract 360",
+  "sessionCode": "tpctm1300m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The customer's award is an active contract, with one line for each way the customer pays and each line linked to its project."
+      }
+    ],
+    "text": "The customer's award is an active contract, with one line for each way the customer pays and each line linked to its project."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The customer exists with its invoice and payment roles, from "
+        },
+        {
+          "t": "link",
+          "v": "Add the invoice and payment roles",
+          "href": "add-the-invoice-and-payment-roles.md"
+        },
+        {
+          "t": "text",
+          "v": ". The projects exist and are still "
+        },
+        {
+          "t": "literal",
+          "v": "Free"
+        },
+        {
+          "t": "text",
+          "v": ", from "
+        },
+        {
+          "t": "link",
+          "v": "Create a project",
+          "href": "create-a-project.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The customer exists with its invoice and payment roles, from Add the invoice and payment roles. The projects exist and are still Free, from Create a project."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The header holds what every line shares: the customer, the currency, the dates and the total. Each line is priced, invoiced and measured on its own. The contract must be active before its lines, and its lines before their projects."
+      }
+    ],
+    "text": "The header holds what every line shares: the customer, the currency, the dates and the total. Each line is priced, invoiced and measured on its own. The contract must be active before its lines, and its lines before their projects."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the description, customer, sales office, contract type, currency, contract amount and contract manager"
+                }
+              ],
+              "text": "Click New and enter the description, customer, sales office, contract type, currency, contract amount and contract manager"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Free"
+                }
+              ],
+              "text": "Status Free"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Invoicing tab, choose the invoice type and an invoicing method that belongs to it"
+                }
+              ],
+              "text": "On the Invoicing tab, choose the invoice type and an invoicing method that belongs to it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Dates tab, enter the award, effective and expiry dates"
+                }
+              ],
+              "text": "On the Dates tab, enter the award, effective and expiry dates"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the References tab, enter the customer's contract number as the first reference, and save"
+                }
+              ],
+              "text": "On the References tab, enter the customer's contract number as the first reference, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN gives the contract its number"
+                }
+              ],
+              "text": "LN gives the contract its number"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Contract Line tab, click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the line, and enter its description, contract type and amount"
+                }
+              ],
+              "text": "On the Contract Line tab, click New, open the line, and enter its description, contract type and amount"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The rest is copied from the header"
+                }
+              ],
+              "text": "The rest is copied from the header"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If the line's contract type isn't the header's, set its own invoice type and invoicing method on the line's Invoicing tab"
+                }
+              ],
+              "text": "If the line's contract type isn't the header's, set its own invoice type and invoicing method on the line's Invoicing tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the line's References tab, choose the DPAS rating if the award has one, and save"
+                }
+              ],
+              "text": "On the line's References tab, choose the DPAS rating if the award has one, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the line's Summary tab, enter its project and save. Don't click the "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                },
+                {
+                  "t": "text",
+                  "v": " beside the project"
+                }
+              ],
+              "text": "On the line's Summary tab, enter its project and save. Don't click the Activate beside the project"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Project status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Free"
+                }
+              ],
+              "text": "Project status Free"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Repeat steps 5 to 8 for each line, then compare the lines' amounts with the contract amount"
+                }
+              ],
+              "text": "Repeat steps 5 to 8 for each line, then compare the lines' amounts with the contract amount"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "They add up"
+                }
+              ],
+              "text": "They add up"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the contract, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                }
+              ],
+              "text": "On the contract, click Activate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The contract is "
+                },
+                {
+                  "t": "literal",
+                  "v": "Active"
+                },
+                {
+                  "t": "text",
+                  "v": "; its lines are still "
+                },
+                {
+                  "t": "literal",
+                  "v": "Free"
+                }
+              ],
+              "text": "The contract is Active; its lines are still Free"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Contract Line tab, tick all the lines and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                }
+              ],
+              "text": "On the Contract Line tab, tick all the lines and click Activate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Every line is "
+                },
+                {
+                  "t": "literal",
+                  "v": "Active"
+                }
+              ],
+              "text": "Every line is Active"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Activate"
+              },
+              {
+                "t": "text",
+                "v": " is greyed on the lines"
+              }
+            ],
+            "text": "Activate is greyed on the lines"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The contract is still Free. Activate it first"
+              }
+            ],
+            "text": "The contract is still Free. Activate it first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN doesn't accept the invoicing method"
+              }
+            ],
+            "text": "LN doesn't accept the invoicing method"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The method belongs to another invoice type. A cost reimbursement line needs a cost-plus method, and a fixed price line can take an installment one"
+              }
+            ],
+            "text": "The method belongs to another invoice type. A cost reimbursement line needs a cost-plus method, and a fixed price line can take an installment one"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

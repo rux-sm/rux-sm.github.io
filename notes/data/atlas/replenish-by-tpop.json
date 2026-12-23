@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Generate Orders (TPOP)",
   "session": "Generate Orders (TPOP)",
   "sessionCode": "whinh2201m000",
@@ -310,6 +310,28 @@
               }
             ],
             "text": "The receiving warehouse's supply system must be Time-Phased Order Point, and its stock below the reorder point within the horizon"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The transfer ran with no picking list"
+              }
+            ],
+            "text": "The transfer ran with no picking list"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order type leaves out the pick. Clearing Generate Picking List among its activities also removes Picking List"
+              }
+            ],
+            "text": "The order type leaves out the pick. Clearing Generate Picking List among its activities also removes Picking List"
           }
         ]
       },

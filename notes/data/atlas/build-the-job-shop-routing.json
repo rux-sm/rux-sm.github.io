@@ -33,7 +33,7 @@
     "Manufacturing Engineer"
   ],
   "status": "draft",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Manufacturing ➔ Job Shop ➔ Engineering ➔ Job Shop Routings",
   "session": "Job Shop Routings",
   "sessionCode": "tirou4100m000",
@@ -1013,6 +1013,136 @@
               }
             ],
             "text": "Its date is before the routing's Effective Date. See step 5"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A planned order names no routing, or an old revision"
+              }
+            ],
+            "text": "A planned order names no routing, or an old revision"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check the new revision is Approved and used for planning. Then compare its "
+              },
+              {
+                "t": "field",
+                "v": "Effective Date"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "chip",
+                "v": "with its time of day"
+              },
+              {
+                "t": "text",
+                "v": ", with the date the order is required"
+              }
+            ],
+            "text": "Check the new revision is Approved and used for planning. Then compare its Effective Date, with its time of day, with the date the order is required"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says the "
+              },
+              {
+                "t": "field",
+                "v": "Effective Date"
+              },
+              {
+                "t": "text",
+                "v": " "
+              },
+              {
+                "t": "literal",
+                "v": "cannot be before the Effective Date"
+              },
+              {
+                "t": "text",
+                "v": " of another revision"
+              }
+            ],
+            "text": "LN says the Effective Date cannot be before the Effective Date of another revision"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An earlier revision starts later than the date you typed. Expire that revision with "
+              },
+              {
+                "t": "button",
+                "label": "Expire Revisions"
+              },
+              {
+                "t": "text",
+                "v": ", then enter the date again"
+              }
+            ],
+            "text": "An earlier revision starts later than the date you typed. Expire that revision with Expire Revisions, then enter the date again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The production order's "
+              },
+              {
+                "t": "field",
+                "v": "Routing"
+              },
+              {
+                "t": "text",
+                "v": " stays empty"
+              }
+            ],
+            "text": "The production order's Routing stays empty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The routing is still "
+              },
+              {
+                "t": "status",
+                "v": "New"
+              },
+              {
+                "t": "text",
+                "v": ", or the order starts before its "
+              },
+              {
+                "t": "field",
+                "v": "Effective Date"
+              },
+              {
+                "t": "text",
+                "v": ". Approve it, or move the order's start: the routing fills in by itself"
+              }
+            ],
+            "text": "The routing is still New, or the order starts before its Effective Date. Approve it, or move the order's start: the routing fills in by itself"
           }
         ]
       }

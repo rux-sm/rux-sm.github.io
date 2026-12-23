@@ -1,0 +1,625 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "match-and-approve-a-purchase-invoice",
+  "title": "Match and approve a purchase invoice",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Financials · Accounts Payable",
+  "modules": [
+    "Financials",
+    "Accounts Payable"
+  ],
+  "codes": [
+    "R2R-03-040"
+  ],
+  "role": "Payables Administrator",
+  "roles": [
+    "Payables Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Financials ➔ Accounts Payable ➔ Accounts Payable 360",
+  "session": "Accounts Payable 360",
+  "sessionCode": "tfacp2560m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The supplier's invoice is recorded, matched to what was received, and approved so it can be paid."
+      }
+    ],
+    "text": "The supplier's invoice is recorded, matched to what was received, and approved so it can be paid."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The goods are received and the receipt is confirmed, from "
+        },
+        {
+          "t": "link",
+          "v": "Confirm the receipt",
+          "href": "confirm-the-receipt.md"
+        },
+        {
+          "t": "text",
+          "v": ". You have the supplier's invoice and the packing slip number of the receipt."
+        }
+      ],
+      "text": "The goods are received and the receipt is confirmed, from Confirm the receipt. You have the supplier's invoice and the packing slip number of the receipt."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The invoice belongs to the financial company of the purchase office, not to the company that received the goods. When the invoice carries the order and the packing slip, LN finds the receipt and matches it as you save. Matching proves you are paying for goods that arrived; approving posts the match."
+      }
+    ],
+    "text": "The invoice belongs to the financial company of the purchase office, not to the company that received the goods. When the invoice carries the order and the packing slip, LN finds the receipt and matches it as you save. Matching proves you are paying for goods that arrived; approving posts the match."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Options ➔ Change Company"
+                },
+                {
+                  "t": "text",
+                  "v": " and select the financial company of the purchase office"
+                }
+              ],
+              "text": "Choose Options ➔ Change Company and select the financial company of the purchase office"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The company at the top changes"
+                }
+              ],
+              "text": "The company at the top changes"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Accounts Payable 360"
+                },
+                {
+                  "t": "text",
+                  "v": " and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Purchase Invoice Entry..."
+                }
+              ],
+              "text": "Open Accounts Payable 360 and choose Actions ➔ Purchase Invoice Entry..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A new invoice, status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Registered"
+                },
+                {
+                  "t": "text",
+                  "v": ", with the invoice type for purchase orders"
+                }
+              ],
+              "text": "A new invoice, status Registered, with the invoice type for purchase orders"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In Order, open the lookup, tick the order line and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "In Order, open the lookup, tick the order line and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order number is filled in"
+                }
+              ],
+              "text": "The order number is filled in"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the packing slip, the supplier's invoice number, the invoice date and the total with tax"
+                }
+              ],
+              "text": "Enter the packing slip, the supplier's invoice number, the invoice date and the total with tax"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The due date follows the payment terms"
+                }
+              ],
+              "text": "The due date follows the payment terms"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Payment tab, enter the cash flow reason if it is empty"
+                }
+              ],
+              "text": "On the Payment tab, enter the cash flow reason if it is empty"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save"
+                }
+              ],
+              "text": "Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An invoice number, status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Matched"
+                },
+                {
+                  "t": "text",
+                  "v": ", and one row on Matched Lines for each receipt line"
+                }
+              ],
+              "text": "An invoice number, status Matched, and one row on Matched Lines for each receipt line"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the invoice in "
+                },
+                {
+                  "t": "session",
+                  "code": "tfacp2607m000",
+                  "name": "Process Purchase Invoice"
+                },
+                {
+                  "t": "text",
+                  "v": " and check it before you approve"
+                }
+              ],
+              "text": "Open the invoice in Process Purchase Invoice (tfacp2607m000) and check it before you approve"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Fully Matched"
+                },
+                {
+                  "t": "text",
+                  "v": ", with nothing unassigned and no price difference"
+                }
+              ],
+              "text": "Fully Matched, with nothing unassigned and no price difference"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Approve"
+                },
+                {
+                  "t": "text",
+                  "v": ", check the posting date and period, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Click Approve, check the posting date and period, and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Approved"
+                }
+              ],
+              "text": "Status Approved"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says the invoice is not found"
+              }
+            ],
+            "text": "LN says the invoice is not found"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You're in another financial company, or the business partner, supplier invoice or amount is still empty"
+              }
+            ],
+            "text": "You're in another financial company, or the business partner, supplier invoice or amount is still empty"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN won't save the invoice"
+              }
+            ],
+            "text": "LN won't save the invoice"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Fill in the cash flow reason on the Payment tab"
+              }
+            ],
+            "text": "Fill in the cash flow reason on the Payment tab"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The invoice saves but isn't matched"
+              }
+            ],
+            "text": "The invoice saves but isn't matched"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Click "
+              },
+              {
+                "t": "button",
+                "label": "Match Goods Receipt..."
+              },
+              {
+                "t": "text",
+                "v": " and select the receipt lines yourself"
+              }
+            ],
+            "text": "Click Match Goods Receipt... and select the receipt lines yourself"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says to post the integration transactions of the purchase order first"
+              }
+            ],
+            "text": "LN says to post the integration transactions of the purchase order first"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The receipt hasn't reached Finance. In "
+              },
+              {
+                "t": "session",
+                "code": "tfgld4582m000",
+                "name": "Integration Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Financials ➔ General Ledger ➔ Integration Transactions ➔ Integration Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", select the order's lines and use "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Map Specific Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", then "
+              },
+              {
+                "t": "chip",
+                "v": "Post Specific Transactions"
+              }
+            ],
+            "text": "The receipt hasn't reached Finance. In Integration Transactions (tfgld4582m000), Financials ➔ General Ledger ➔ Integration Transactions ➔ Integration Transactions, select the order's lines and use Actions ➔ Map Specific Transactions, then Post Specific Transactions"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "There is a price difference"
+              }
+            ],
+            "text": "There is a price difference"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A small one is posted by itself. A larger one must be authorized in "
+              },
+              {
+                "t": "session",
+                "code": "tfacp1142m000",
+                "name": "Authorize Purchase Invoices"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Financials ➔ Accounts Payable ➔ Purchase Invoices ➔ Authorize Purchase Invoices"
+              }
+            ],
+            "text": "A small one is posted by itself. A larger one must be authorized in Authorize Purchase Invoices (tfacp1142m000), Financials ➔ Accounts Payable ➔ Purchase Invoices ➔ Authorize Purchase Invoices"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The invoice isn't for a purchase order"
+              }
+            ],
+            "text": "The invoice isn't for a purchase order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose the cost invoice type in step 2. It is posted to ledger accounts, and nothing is matched"
+              }
+            ],
+            "text": "Choose the cost invoice type in step 2. It is posted to ledger accounts, and nothing is matched"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -257,8 +257,64 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "The Filter first needs to be saved before it can become the default."
+              }
+            ],
+            "text": "The Filter first needs to be saved before it can become the default."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Save the filter with a name first, as in step 2"
+              }
+            ],
+            "text": "Save the filter with a name first, as in step 2"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Adding a sort can result in a full table scan, before records are displayed. Are you sure you want to set this sort order?"
+              }
+            ],
+            "text": "Adding a sort can result in a full table scan, before records are displayed. Are you sure you want to set this sort order?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The sort can be slow on a long list. Click "
+              },
+              {
+                "t": "button",
+                "label": "Yes"
+              },
+              {
+                "t": "text",
+                "v": " to keep it, or cancel"
+              }
+            ],
+            "text": "The sort can be slow on a long list. Click Yes to keep it, or cancel"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",

@@ -12,11 +12,17 @@
     "Manufacturing",
     "People"
   ],
-  "codes": [],
-  "role": null,
-  "roles": [],
+  "codes": [
+    "H2A-02-060",
+    "H2A-02-140"
+  ],
+  "role": "Requestor · Production Supervisor",
+  "roles": [
+    "Requestor",
+    "Production Supervisor"
+  ],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
   "session": "Production Orders",
   "sessionCode": "tisfc0501m000",
@@ -328,8 +334,42 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The dates read 12/31/1969 and "
+              },
+              {
+                "t": "button",
+                "label": "New"
+              },
+              {
+                "t": "text",
+                "v": " is greyed"
+              }
+            ],
+            "text": "The dates read 12/31/1969 and New is greyed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The year and period don't name a period with dates. Look the period up in its zoom instead of typing it"
+              }
+            ],
+            "text": "The year and period don't name a period with dates. Look the period up in its zoom instead of typing it"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Add the costing rows · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Add the costing rows · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Add the costing rows</h1>
 <p class="rux--type-body-long-01">Each item has a costing row for your enterprise unit, and LN has worked out its standard cost.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Common, Manufacturing</dd></div><div><dt>Code</dt><dd>D2R-09</dd></div><div><dt>Role</dt><dd>Controller</dd></div><div><dt>Length</dt><dd>12 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Common, Manufacturing</dd></div><div><dt>Code</dt><dd>D2R-09</dd></div><div><dt>Role</dt><dd>Controller</dd></div><div><dt>Length</dt><dd>12 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 9 of 10 in <a class="rux--link" href="../follow/create-basic-test-items-and-defaults.html">Create test items</a> · next: <a class="rux--link" href="../do/confirm-costing-data.html">Read the standard costs</a></p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -177,6 +177,7 @@
 <tbody>
 <tr><td data-k="Symptom">The item isn't in <span class="notes-t-named">Item - Costing</span></td><td data-k="What to do">It has no costing row, see <a class="rux--link" href="#step-3">step 9.3</a>. Or the list was opened before the row was made: close it and open it again</td></tr>
 <tr><td data-k="Symptom">The made item's cost leaves out its materials</td><td data-k="What to do">Its materials need their rows first, see <a class="rux--link" href="#step-11">step 9.11</a>. A bought item reads 0 until it has a purchase price</td></tr>
+<tr><td data-k="Symptom">A finished item's receipt won't confirm: <span class="notes-t-exact">Costing Type Logistics is required</span></td><td data-k="What to do">The item's row has Costing Type <span class="notes-t-exact notes-t-word">Purchase</span>. Set it to <span class="notes-t-exact notes-t-word">Logistics</span>, and Costing Source to <span class="notes-t-exact">Job Shop</span></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -311,11 +312,12 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 2</div>
+      <div class="rux--accordion__title">Stuck? · 3</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>The item isn't in <span class="notes-t-named">Item - Costing</span></b><p>It has no costing row, see step 3. Or the list was opened before the row was made: close it and open it again</p></li>
   <li><b>The made item's cost leaves out its materials</b><p>Its materials need their rows first, see step 11. A bought item reads 0 until it has a purchase price</p></li>
+  <li><b>A finished item's receipt won't confirm: <span class="notes-t-exact">Costing Type Logistics is required</span></b><p>The item's row has Costing Type <span class="notes-t-exact notes-t-word">Purchase</span>. Set it to <span class="notes-t-exact notes-t-word">Logistics</span>, and Costing Source to <span class="notes-t-exact">Job Shop</span></p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

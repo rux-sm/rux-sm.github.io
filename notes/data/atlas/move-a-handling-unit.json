@@ -1,0 +1,373 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "move-a-handling-unit",
+  "title": "Move a handling unit",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "P2D-22-050"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Handling Units ➔ Handling Units",
+  "session": "Handling Units",
+  "sessionCode": "whwmd5130m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A pallet and everything on it is in stock at another location or in another warehouse."
+      }
+    ],
+    "text": "A pallet and everything on it is in stock at another location or in another warehouse."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The handling unit is In Stock."
+        }
+      ],
+      "text": "The handling unit is In Stock."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A direct transfer moves the stock at once and writes the transfer order behind it. There's no shipment or receipt to work through. Move the top handling unit and its boxes go with it."
+      }
+    ],
+    "text": "A direct transfer moves the stock at once and writes the transfer order behind it. There's no shipment or receipt to work through. Move the top handling unit and its boxes go with it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the pallet and tick it"
+                }
+              ],
+              "text": "Find the pallet and tick it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It's In Stock, with no parent"
+                }
+              ],
+              "text": "It's In Stock, with no parent"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Transfer ➔ Direct Process..."
+                }
+              ],
+              "text": "Choose Actions ➔ Transfer ➔ Direct Process..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "whwmd5230m400",
+                  "name": "Handling Unit Transfer - Direct Process"
+                },
+                {
+                  "t": "text",
+                  "v": " opens, with where the pallet is now"
+                }
+              ],
+              "text": "Handling Unit Transfer - Direct Process (whwmd5230m400) opens, with where the pallet is now"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the warehouse to move it to. For another location in the same warehouse, enter the same warehouse"
+                }
+              ],
+              "text": "Enter the warehouse to move it to. For another location in the same warehouse, enter the same warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order series and type fill in"
+                }
+              ],
+              "text": "The order series and type fill in"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If the warehouse uses locations, enter the location"
+                }
+              ],
+              "text": "If the warehouse uses locations, enter the location"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Move"
+                }
+              ],
+              "text": "Click Move"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Inventory successfully moved."
+                }
+              ],
+              "text": "Inventory successfully moved."
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                },
+                {
+                  "t": "text",
+                  "v": ", close the session and refresh"
+                }
+              ],
+              "text": "Click OK, close the session and refresh"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The pallet and its boxes are In Stock at the new place"
+                }
+              ],
+              "text": "The pallet and its boxes are In Stock at the new place"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Move"
+              },
+              {
+                "t": "text",
+                "v": " is greyed"
+              }
+            ],
+            "text": "Move is greyed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The destination warehouse isn't entered. See step 3"
+              }
+            ],
+            "text": "The destination warehouse isn't entered. See step 3"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The move must be shipped and received, such as between sites"
+              }
+            ],
+            "text": "The move must be shipped and received, such as between sites"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Transfer ➔ Full Procedure..."
+              },
+              {
+                "t": "text",
+                "v": " at step 2"
+              }
+            ],
+            "text": "Choose Actions ➔ Transfer ➔ Full Procedure... at step 2"
+          }
+        ]
+      }
+    ]
+  }
+}

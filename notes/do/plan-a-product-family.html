@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Plan a product family · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Plan a product family · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Plan a product family</h1>
 <p class="rux--type-body-long-01">The forecasts of several items are added up on a family item, the family is planned once, and its production plan is shared back down by percentage.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Planning</dd></div><div><dt>Code</dt><dd>P2D-01</dd></div><div><dt>Length</dt><dd>6 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Planning</dd></div><div><dt>Code</dt><dd>P2D-01</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -159,6 +159,7 @@
 <tr id="step-4"><td data-k="Step"><b>4</b></td><td data-k="Action">Plan the family with <a class="rux--link" href="../screens/cprrp1220m000.html"><span class="notes-t-named">Generate Order Planning (Item)</span></a> (<span class="notes-t-exact notes-t-word">cprrp1220m000</span>), with Item Master Plan's Generate ticked</td><td data-k="You should see">Production plans appear on the family's <a class="rux--link" href="../screens/cprrp0520m000.html"><span class="notes-t-named">Item Order Plan</span></a> (<span class="notes-t-exact notes-t-word">cprrp0520m000</span>)</td></tr>
 <tr id="step-5"><td data-k="Step"><b>5</b></td><td data-k="Action">Back on the family's master plan, choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="notes-t-whole">Aggregation</span><span class="sep">➔</span><span class="dest">Disaggregate Channel, Plans, Orders...</span></span></td><td data-k="You should see"><span class="notes-t-named">Disaggregate Channel, Plans &amp; Orders</span> (<span class="notes-t-exact notes-t-word">cprmp2260m000</span>)</td></tr>
 <tr id="step-6"><td data-k="Step"><b>6</b></td><td data-k="Action">Set Rule to <span class="notes-t-exact">Disaggregate Percentage</span>, tick Production Plan/ Orders/ Receipts only, and click <span class="notes-t-named">Disaggregate</span></td><td data-k="You should see">The sub-family's item order plan holds its share of the family's production plan</td></tr>
+<tr id="step-7"><td data-k="Step"><b>7</b></td><td data-k="Action">On the sub-family's or member's master plan, choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest">Convert Master Plan to Planned Orders...</span></span> and click <span class="notes-t-named">Convert</span></td><td data-k="You should see"><span class="notes-t-named">Convert Master Plan to Planned Orders</span> (<span class="notes-t-exact notes-t-word">cprmp2240m000</span>) turns the production plan into a planned production order, which reads Firm Planned when Order Status to Firm-Planned is ticked</td></tr>
 </tbody>
 </table></div>
 
@@ -171,6 +172,7 @@
 <tbody>
 <tr><td data-k="Case">Forecast the family, not the members</td><td data-k="What changes"><p>Enter the demand forecast on the family and disaggregate the forecast instead of the production plan: the relationships carry the members' shares of Demand Forecast, such as 60 and 40 or 80 and 20, and each member's demand forecast update in Items - Planning is set to <span class="notes-t-exact notes-t-word">(Dis)aggregate</span></p></td></tr>
 <tr><td data-k="Case">Several levels</td><td data-k="What changes"><p>Relationships can roll categories up to a category summary and summaries up to a plant summary at 100%, and disaggregate a category down to its component parts at a lower plan level</p></td></tr>
+<tr><td data-k="Case">A made item always yields some of a lower grade</td><td data-k="What changes"><p>Give the family a disaggregation percentage to the lower grade, convert the lower grade's share to planned orders, then plan the lower grade: LN plans only what is still missing</p></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -249,6 +251,10 @@
     <div class="notes-step__main"><h1 class="notes-step__do">Set Rule to <span class="notes-t-exact">Disaggregate Percentage</span>, tick Production Plan/ Orders/ Receipts only, and click <span class="notes-t-named">Disaggregate</span></h1></div>
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>The sub-family's item order plan holds its share of the family's production plan</p></div>
   </li>
+  <li data-k="7" data-ref="7" hidden>
+    <div class="notes-step__main"><h1 class="notes-step__do">On the sub-family's or member's master plan, choose <span class="notes-t-named">Convert Master Plan to Planned Orders...</span> and click <span class="notes-t-named">Convert</span></h1><p class="notes-step__route"><span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest">Convert Master Plan to Planned Orders...</span></span></p></div>
+    <div class="notes-step__see"><span class="notes-quiet">You should see</span><p><span class="notes-t-named">Convert Master Plan to Planned Orders</span> (<span class="notes-t-exact notes-t-word">cprmp2240m000</span>) turns the production plan into a planned production order, which reads Firm Planned when Order Status to Firm-Planned is ticked</p></div>
+  </li>
 </ol>
 <div class="notes-confirm" data-confirm="plan-a-product-family">
   <p class="notes-quiet" data-said>Nobody has confirmed this step in LN yet.</p>
@@ -258,9 +264,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-45">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-69">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-45" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-69" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>

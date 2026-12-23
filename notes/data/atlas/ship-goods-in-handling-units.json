@@ -1,0 +1,581 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "ship-goods-in-handling-units",
+  "title": "Ship goods in handling units",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "O2C-08-011",
+    "O2C-08-012",
+    "O2C-08-031"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Manager Dashboard",
+  "session": "Manager Dashboard",
+  "sessionCode": "whinh2300m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A sales order leaves in handling units, and each one it used is "
+      },
+      {
+        "t": "status",
+        "v": "Shipped"
+      },
+      {
+        "t": "text",
+        "v": "."
+      }
+    ],
+    "text": "A sales order leaves in handling units, and each one it used is Shipped."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The sales order is approved and released to warehousing, as in "
+        },
+        {
+          "t": "link",
+          "v": "Release to warehousing",
+          "href": "release-to-warehousing.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The sales order is approved and released to warehousing, as in Release to warehousing."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN picks whole handling units when the order's quantity fits them, and the boxes follow their pallet. The steps are those of any shipment. What differs is that the picking list names the handling unit, and at the pick LN may put a new one over everything on the shipment."
+      }
+    ],
+    "text": "LN picks whole handling units when the order's quantity fits them, and the boxes follow their pallet. The steps are those of any shipment. What differs is that the picking list names the handling unit, and at the pick LN may put a new one over everything on the shipment."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the sales order and open its warehousing order"
+                }
+              ],
+              "text": "Find the sales order and open its warehousing order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line is Open"
+                }
+              ],
+              "text": "The line is Open"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Outbound Lines"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick the line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Advice ➔ Generate Advice"
+                }
+              ],
+              "text": "On Outbound Lines, tick the line and choose Actions ➔ Advice ➔ Generate Advice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The picking list names the pallet, not its boxes. If your order type doesn't release by itself, release the advice too"
+                }
+              ],
+              "text": "The picking list names the pallet, not its boxes. If your order type doesn't release by itself, release the advice too"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the picking list and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Pick Run"
+                }
+              ],
+              "text": "Open the picking list and choose Actions ➔ Pick Run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The pallet is picked and the line is Staged"
+                }
+              ],
+              "text": "The pallet is picked and the line is Staged"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Shipment Lines"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the line"
+                }
+              ],
+              "text": "On Shipment Lines, open the line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Item"
+                },
+                {
+                  "t": "text",
+                  "v": ", under Packaging, Handling Unit(s) Present is ticked"
+                }
+              ],
+              "text": "On Item, under Packaging, Handling Unit(s) Present is ticked"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Handling Units"
+                }
+              ],
+              "text": "Click Handling Units"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The pallets on this line, with their shipped quantity"
+                }
+              ],
+              "text": "The pallets on this line, with their shipped quantity"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Freeze and confirm the shipment, as in "
+                },
+                {
+                  "t": "link",
+                  "v": "Ship",
+                  "href": "ship_ship-from-stock.md"
+                }
+              ],
+              "text": "Freeze and confirm the shipment, as in Ship"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line is Confirmed"
+                }
+              ],
+              "text": "The line is Confirmed"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the pallet in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd5130m000",
+                  "name": "Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Handling Units ➔ Handling Units"
+                }
+              ],
+              "text": "Find the pallet in Handling Units (whwmd5130m000), Warehousing ➔ Handling Units ➔ Handling Units"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The pallet and its boxes are Shipped"
+                }
+              ],
+              "text": "The pallet and its boxes are Shipped"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The advice was released before you could pack loose stock"
+              }
+            ],
+            "text": "The advice was released before you could pack loose stock"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order type releases it by itself. Undo the release, or ask for an order type that doesn't"
+              }
+            ],
+            "text": "The order type releases it by itself. Undo the release, or ask for an order type that doesn't"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You generated a handling unit before entering a package definition"
+              }
+            ],
+            "text": "You generated a handling unit before entering a package definition"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN makes one plain unit and locks the field. Go on to the shipment line, choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Handling Units ➔ Remove Handling Unit"
+              },
+              {
+                "t": "text",
+                "v": ", then "
+              },
+              {
+                "t": "chip",
+                "v": "Alternative Package Definition"
+              },
+              {
+                "t": "text",
+                "v": ", and pick the right one. LN makes the pallet and its boxes"
+              }
+            ],
+            "text": "LN makes one plain unit and locks the field. Go on to the shipment line, choose Actions ➔ Handling Units ➔ Remove Handling Unit, then Alternative Package Definition, and pick the right one. LN makes the pallet and its boxes"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "There's a handling unit you didn't make, with the same quantity as your pallet"
+              }
+            ],
+            "text": "There's a handling unit you didn't make, with the same quantity as your pallet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN made it to hold the whole shipment. It isn't a second pallet"
+              }
+            ],
+            "text": "LN made it to hold the whole shipment. It isn't a second pallet"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The stock is loose and must ship packed"
+              }
+            ],
+            "text": "The stock is loose and must ship packed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The advice must not release by itself. After step 2, open "
+              },
+              {
+                "t": "session",
+                "code": "whinh4525m000",
+                "name": "Outbound Advice"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Outbound/Inspections ➔ Outbound Advice"
+              },
+              {
+                "t": "text",
+                "v": ", enter a package definition, save, and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Handling Units ➔ Generate Handling Unit"
+              },
+              {
+                "t": "text",
+                "v": ". LN makes only the boxes it needs. Then release the advice and go on"
+              }
+            ],
+            "text": "The advice must not release by itself. After step 2, open Outbound Advice (whinh4525m000), Warehousing ➔ Outbound/Inspections ➔ Outbound Advice, enter a package definition, save, and choose Actions ➔ Handling Units ➔ Generate Handling Unit. LN makes only the boxes it needs. Then release the advice and go on"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You want to choose the box or pallet"
+              }
+            ],
+            "text": "You want to choose the box or pallet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Type the advice in yourself: "
+              },
+              {
+                "t": "link",
+                "v": "Ship a chosen handling unit",
+                "href": "ship-a-chosen-handling-unit.md"
+              }
+            ],
+            "text": "Type the advice in yourself: Ship a chosen handling unit"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You ship part of a pallet"
+              }
+            ],
+            "text": "You ship part of a pallet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN makes new handling units for the shipment from the line's package definition. To ship a whole pallet or box as it is, order exactly what it holds"
+              }
+            ],
+            "text": "LN makes new handling units for the shipment from the line's package definition. To ship a whole pallet or box as it is, order exactly what it holds"
+          }
+        ]
+      }
+    ]
+  }
+}

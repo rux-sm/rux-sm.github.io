@@ -1,0 +1,246 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "pass-an-order-line-note-to-the-receipt",
+  "title": "Pass an order line note to the receipt",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Common",
+  "modules": [
+    "Common"
+  ],
+  "codes": [
+    "S2P-07"
+  ],
+  "role": "Buyer",
+  "roles": [
+    "Buyer"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Master Data ➔ Master Data Parameters ➔ Additional Information Definitions",
+  "session": "Additional Information Definitions",
+  "sessionCode": "tcstl2100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A note the buyer types on a purchase order line shows on the warehouse receipt line."
+      }
+    ],
+    "text": "A note the buyer types on a purchase order line shows on the warehouse receipt line."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You can add fields of your own to LN's tables. When the same field name is active on the order line, the inbound order line and the receipt line, LN carries its value from one to the next."
+      }
+    ],
+    "text": "You can add fields of your own to LN's tables. When the same field name is active on the order line, the inbound order line and the receipt line, LN carries its value from one to the next."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the definition of table "
+                },
+                {
+                  "t": "literal",
+                  "v": "tdpur401"
+                },
+                {
+                  "t": "text",
+                  "v": ", Purchase Order Lines, and add a text field: a name, a description, and Active ticked"
+                }
+              ],
+              "text": "Open the definition of table tdpur401, Purchase Order Lines, and add a text field: a name, a description, and Active ticked"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The field is in the list"
+                }
+              ],
+              "text": "The field is in the list"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a field with the same name to "
+                },
+                {
+                  "t": "literal",
+                  "v": "whinh210"
+                },
+                {
+                  "t": "text",
+                  "v": ", Inbound Order Lines, and to "
+                },
+                {
+                  "t": "literal",
+                  "v": "whinh312"
+                },
+                {
+                  "t": "text",
+                  "v": ", Receipt Lines"
+                }
+              ],
+              "text": "Add a field with the same name to whinh210, Inbound Order Lines, and to whinh312, Receipt Lines"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same name, active, on all three"
+                }
+              ],
+              "text": "The same name, active, on all three"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On a purchase order line, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Extended Additional Information"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the note"
+                }
+              ],
+              "text": "On a purchase order line, choose References ➔ Extended Additional Information and enter the note"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The note under your field"
+                }
+              ],
+              "text": "The note under your field"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When the receipt exists, select its line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Extended Additional Information"
+                }
+              ],
+              "text": "When the receipt exists, select its line and choose References ➔ Extended Additional Information"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same note"
+                }
+              ],
+              "text": "The same note"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

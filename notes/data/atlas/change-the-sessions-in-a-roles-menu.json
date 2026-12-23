@@ -1,0 +1,776 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "change-the-sessions-in-a-roles-menu",
+  "title": "Change the sessions in a role's menu",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Business Processes",
+  "session": "Business Processes",
+  "sessionCode": "tgbrg5500m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A session is added to the menu everyone with the role sees, in the place you want it."
+      }
+    ],
+    "text": "A session is added to the menu everyone with the role sees, in the place you want it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Your company has its own version of the business process, not only the delivered one. You know the code of the session to add."
+        }
+      ],
+      "text": "Your company has its own version of the business process, not only the delivered one. You know the code of the session to add."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The menu under a role is made from the diagram of each of its business processes. A box in the diagram is a session, a circle is the state between two boxes, and the arrows join them. Each box needs one arrow out of it, or LN reports an error. The number on a box, its external code, sets its place in the menu."
+      }
+    ],
+    "text": "The menu under a role is made from the diagram of each of its business processes. A box in the diagram is a session, a circle is the state between two boxes, and the arrows join them. Each box needs one arrow out of it, or LN reports an error. The number on a box, its external code, sets its place in the menu."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In the menu, open "
+                },
+                {
+                  "t": "literal",
+                  "v": "Processes / Roles"
+                },
+                {
+                  "t": "text",
+                  "v": ", then the role, and point at the process to change"
+                }
+              ],
+              "text": "In the menu, open Processes / Roles, then the role, and point at the process to change"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The process's code at the bottom of the menu — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "process code"
+                }
+              ],
+              "text": "The process's code at the bottom of the menu — process code"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Business Processes"
+                },
+                {
+                  "t": "text",
+                  "v": ", filter Business Process on that code, tick the row whose Version equals the Current Version above the list, and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Process Modeler"
+                }
+              ],
+              "text": "In Business Processes, filter Business Process on that code, tick the row whose Version equals the Current Version above the list, and choose Actions ➔ Process Modeler"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The process as a diagram"
+                }
+              ],
+              "text": "The process as a diagram"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click the box the new session should follow, and delete the arrow that leaves it"
+                }
+              ],
+              "text": "Click the box the new session should follow, and delete the arrow that leaves it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The box has no arrow out"
+                }
+              ],
+              "text": "The box has no arrow out"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Insert ➔ State"
+                },
+                {
+                  "t": "text",
+                  "v": " and click beside the box"
+                }
+              ],
+              "text": "Choose Insert ➔ State and click beside the box"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A new circle with a number"
+                }
+              ],
+              "text": "A new circle with a number"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Insert ➔ Activity"
+                },
+                {
+                  "t": "text",
+                  "v": " and click after the circle"
+                }
+              ],
+              "text": "Choose Insert ➔ Activity and click after the circle"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An empty box with the next free number"
+                }
+              ],
+              "text": "An empty box with the next free number"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Double-click the empty box"
+                }
+              ],
+              "text": "Double-click the empty box"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Business Process Activities"
+                },
+                {
+                  "t": "text",
+                  "v": " opens on its "
+                },
+                {
+                  "t": "chip",
+                  "v": "General"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Business Process Activities opens on its General tab"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Put the session's code in Application and tick Link Description"
+                }
+              ],
+              "text": "Put the session's code in Application and tick Link Description"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The session's name fills in"
+                }
+              ],
+              "text": "The session's name fills in"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set External Code to a number between those of the boxes before and after it, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Set External Code to a number between those of the boxes before and after it, and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The box with its name and number"
+                }
+              ],
+              "text": "The box with its name and number"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Insert ➔ Relationship"
+                },
+                {
+                  "t": "text",
+                  "v": " and draw three arrows: from the first box to the circle, from the circle to the new box, and from the new box to where the deleted arrow went"
+                }
+              ],
+              "text": "Choose Insert ➔ Relationship and draw three arrows: from the first box to the circle, from the circle to the new box, and from the new box to where the deleted arrow went"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One arrow out of every box"
+                }
+              ],
+              "text": "One arrow out of every box"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "No "
+                },
+                {
+                  "t": "chip",
+                  "v": "Syntax Check"
+                },
+                {
+                  "t": "text",
+                  "v": " window"
+                }
+              ],
+              "text": "No Syntax Check window"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Options ➔ Restart"
+                },
+                {
+                  "t": "text",
+                  "v": " in the menu and answer Yes"
+                }
+              ],
+              "text": "Choose Options ➔ Restart in the menu and answer Yes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN opens again"
+                }
+              ],
+              "text": "LN opens again"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the role and the process in the menu"
+                }
+              ],
+              "text": "Open the role and the process in the menu"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The session, in its place"
+                }
+              ],
+              "text": "The session, in its place"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Too many outgoing arrows"
+              }
+            ],
+            "text": "Too many outgoing arrows"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The box named has two arrows out. Delete the one that went on before you added the new box"
+              }
+            ],
+            "text": "The box named has two arrows out. Delete the one that went on before you added the new box"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Missing outgoing arrow"
+              }
+            ],
+            "text": "Missing outgoing arrow"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The box named has none. Draw one to the next circle"
+              }
+            ],
+            "text": "The box named has none. Draw one to the next circle"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The session is last in the menu"
+              }
+            ],
+            "text": "The session is last in the menu"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Its External Code is higher than the others. See step 8"
+              }
+            ],
+            "text": "Its External Code is higher than the others. See step 8"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The menu has not changed"
+              }
+            ],
+            "text": "The menu has not changed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Restart LN, step 11"
+              }
+            ],
+            "text": "Restart LN, step 11"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The session is in the menu but does not open"
+              }
+            ],
+            "text": "The session is in the menu but does not open"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Its function may not be turned on in your company"
+              }
+            ],
+            "text": "Its function may not be turned on in your company"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Take a session out"
+              }
+            ],
+            "text": "Take a session out"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Delete its box and the circle before it instead of steps 3 to 9, then join the box before it to the next circle and go on at step 10"
+              }
+            ],
+            "text": "Delete its box and the circle before it instead of steps 3 to 9, then join the box before it to the next circle and go on at step 10"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only change the order"
+              }
+            ],
+            "text": "Only change the order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Double-click the box, change External Code, click "
+              },
+              {
+                "t": "button",
+                "label": "OK"
+              },
+              {
+                "t": "text",
+                "v": " and go on at step 10"
+              }
+            ],
+            "text": "Double-click the box, change External Code, click OK and go on at step 10"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The session should be display only"
+              }
+            ],
+            "text": "The session should be display only"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Go on with "
+              },
+              {
+                "t": "link",
+                "v": "Make a session display only for a role",
+                "href": "make-a-session-display-only-for-a-role.md"
+              }
+            ],
+            "text": "Go on with Make a session display only for a role"
+          }
+        ]
+      }
+    ]
+  }
+}

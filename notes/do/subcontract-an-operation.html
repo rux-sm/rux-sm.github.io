@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Subcontract an operation · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Subcontract an operation · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Subcontract an operation</h1>
 <p class="rux--type-body-long-01">A production order's subcontracted operation gets a purchase order, its material is shipped to the subcontractor, and what comes back is received and used.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Manufacturing, Procurement, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-06</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Manufacturing, Procurement, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-06</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -165,12 +165,26 @@
 
 </section>
 <section>
+<h2 class="rux--type-productive-heading-04 notes-proc__h2" id="wrong">If something goes wrong</h2>
+<div class="rux--data-table-container notes-proc__table notes-proc__wrong">
+<table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
+<thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
+<tbody>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Operation 10: Subcontracting with material flow in use. Manually reporting this operation complete is not advised.</span></td><td data-k="What to do">Undo it. The purchase receipt reports the operation</td></tr>
+<tr><td data-k="Symptom">The operation reads Required with no document in Subcontracted Operations</td><td data-k="What to do">The purchase order has not been generated. Do <a class="rux--link" href="#step-1">step 1</a></td></tr>
+<tr><td data-k="Symptom">Subcontracted Operations opens on another order</td><td data-k="What to do">Open it from <a class="rux--link" href="../screens/tisfc0501m000.html"><span class="notes-t-named">Production Orders</span></a> (<span class="notes-t-exact notes-t-word">tisfc0501m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Manufacturing</span><span class="sep">➔</span><span class="notes-t-whole">Job Shop</span><span class="sep">➔</span><span class="dest notes-t-whole">Production Orders</span></span>, with the order ticked: <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="notes-t-whole">Subcontracting</span><span class="sep">➔</span><span class="dest notes-t-whole">Subcontracted Operations</span></span></td></tr>
+</tbody>
+</table></div>
+</section>
+<section>
 <h2 class="rux--type-productive-heading-04 notes-proc__h2 notes-proc__h2--sect" id="cases">Variations</h2>
 <div class="rux--data-table-container notes-proc__table notes-proc__sect">
 <table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
 <thead><tr class="notes-proc__table-title"><th scope="colgroup" colspan="2">Variations</th></tr><tr><th scope="col" style="width:30%"><span class="rux--table-header-label">Case</span></th><th scope="col"><span class="rux--table-header-label">What changes</span></th></tr></thead>
 <tbody>
 <tr><td data-k="Case">Work in progress goes to the subcontractor</td><td data-k="What changes"><p>Material is issued to internal operations first, and the part they make goes out as a subassembly with any extra material. Both are on the purchase line's material supply lines and are transferred together, on separate picking lists and shipments for each warehouse but one load</p></td></tr>
+<tr><td data-k="Case">Release makes an issue order to the subcontractor's work center</td><td data-k="What changes"><p>Send the material with <span class="notes-t-press">Initiate…</span> in <a class="rux--link" href="../screens/ticst0101m100.html"><span class="notes-t-named">Material to Issue for Production Orders</span></a> (<span class="notes-t-exact notes-t-word">ticst0101m100</span>), <span class="notes-t-route"><span class="notes-t-whole">Manufacturing</span><span class="sep">➔</span><span class="notes-t-whole">Job Shop</span><span class="sep">➔</span><span class="notes-t-whole">Production Materials</span><span class="sep">➔</span><span class="dest">Material to Issue for Production Orders</span></span>, then advise and release it as an ordinary issue. No transfer order is made. Generate the purchase order as in step 1</p></td></tr>
+<tr><td data-k="Case">There is no production order: you buy an assembly and send its parts</td><td data-k="What changes"><p>List the parts to send in Product Subcontracting Model (<span class="notes-t-exact notes-t-word">tisub1600m000</span>), opened from <span class="notes-t-named">Product Subcontractors List</span> (<span class="notes-t-exact notes-t-word">tisub1100m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Manufacturing</span><span class="sep">➔</span><span class="notes-t-whole">Subcontracting</span><span class="sep">➔</span><span class="dest notes-t-whole">Product Subcontractors List</span></span>, and approve its revision. A purchase order of a subcontracting type for the assembly then brings one material supply line for each part. Leave out what the subcontractor makes</p></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -226,9 +240,9 @@
   <li data-k="1" data-ref="1" hidden>
     <div class="notes-step__main"><p class="notes-step__route">This task starts at <span class="notes-t-route"><span class="notes-t-whole">Manufacturing</span><span class="sep">➔</span><span class="notes-t-whole">Job Shop</span><span class="sep">➔</span><span class="notes-t-whole">Production Subcontracting</span><span class="sep">➔</span><span class="dest">Generate Subcontracting Purchase Documents</span></span> (<span class="notes-t-exact notes-t-word">tisfc2250m000</span>)</p><h1 class="notes-step__do">Choose Purchase Order, the site and the production order, and the subcontracting order series and type, then click <span class="notes-t-press">GENERATE</span></h1></div>
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>A report naming the purchase order</p><span class="notes-quiet notes-step__write">Write down</span><div class="notes-step__writes"><div class="rux--form-item rux--text-input-wrapper rux--layer-two">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-127">Purchase order</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-130">Purchase order</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="write-127" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="1/0" data-at="1.1" data-label="Purchase order">
+        <input id="write-130" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="1/0" data-at="1.1" data-label="Purchase order">
       </div></div>
     </div></div></div>
   </li>
@@ -263,9 +277,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-68">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-103">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-68" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-103" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -279,6 +293,17 @@
       <div class="rux--accordion__title">Your values</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><p class="notes-quiet">Kept in this browser until you start a new run.</p><div class="ln-values" data-values></div><div><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" data-values-clear>Start a new run</button></div></div></div>
+  </li>
+  <li class="rux--accordion__item" id="stuck">
+    <button type="button" class="rux--accordion__heading" aria-expanded="false">
+      <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
+      <div class="rux--accordion__title">Stuck? · 3</div>
+    </button>
+    <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
+  <li><b><span class="notes-t-exact">Operation 10: Subcontracting with material flow in use. Manually reporting this operation complete is not advised.</span></b><p>Undo it. The purchase receipt reports the operation</p></li>
+  <li><b>The operation reads Required with no document in Subcontracted Operations</b><p>The purchase order has not been generated. Do step 1</p></li>
+  <li><b>Subcontracted Operations opens on another order</b><p>Open it from <a class="rux--link" href="../screens/tisfc0501m000.html"><span class="notes-t-named">Production Orders</span></a> (<span class="notes-t-exact notes-t-word">tisfc0501m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Manufacturing</span><span class="sep">➔</span><span class="notes-t-whole">Job Shop</span><span class="sep">➔</span><span class="dest notes-t-whole">Production Orders</span></span>, with the order ticked: <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="notes-t-whole">Subcontracting</span><span class="sep">➔</span><span class="dest notes-t-whole">Subcontracted Operations</span></span></p></li>
+</ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">

@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Count stock in a cycle count · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Count stock in a cycle count · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Count stock in a cycle count</h1>
 <p class="rux--type-body-long-01">The stock at each location is counted against what LN holds, and any difference is booked with a reason.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Code</dt><dd>P2D-16</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Code</dt><dd>P2D-16</dd></div><div><dt>Length</dt><dd>7 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -154,7 +154,7 @@
 <tr id="step-3"><td data-k="Step"><b>3</b></td><td data-k="Action">Open <span class="notes-t-named">Cycle Counting Orders</span> (<span class="notes-t-exact notes-t-word">whinh5100m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Warehousing</span><span class="sep">➔</span><span class="notes-t-whole">Cycle Counting/Adjustment Orders</span><span class="sep">➔</span><span class="dest notes-t-whole">Cycle Counting Orders</span></span>, and open the order</td><td data-k="You should see">Status <span class="notes-t-exact notes-t-word">Open</span>, one line per item and location, with the stock point inventory</td></tr>
 <tr id="step-4"><td data-k="Step"><b>4</b></td><td data-k="Action">On each line, enter the quantity counted</td><td data-k="You should see">Variance shows the difference</td></tr>
 <tr id="step-5"><td data-k="Step"><b>5</b></td><td data-k="Action">Where there is a variance, open the line and enter a Reason for Variance and the counting date</td><td data-k="You should see"></td></tr>
-<tr id="step-6"><td data-k="Step"><b>6</b></td><td data-k="Action">Tick Counted on every line</td><td data-k="You should see"></td></tr>
+<tr id="step-6"><td data-k="Step"><b>6</b></td><td data-k="Action">Check Counted on every line, and tick it where the count matched</td><td data-k="You should see">Counted is ticked by itself on a line whose quantity you changed</td></tr>
 <tr id="step-7"><td data-k="Step"><b>7</b></td><td data-k="Action">Choose <span class="notes-t-named">Process</span></td><td data-k="You should see"><span class="notes-t-exact">End of process.</span> (<span class="notes-t-exact notes-t-word">whinhs5500</span>), and the order reads <span class="notes-t-exact notes-t-word">Processed</span></td></tr>
 </tbody>
 </table></div>
@@ -166,7 +166,7 @@
 <table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
 <thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
 <tbody>
-<tr><td data-k="Symptom">The order cannot be processed</td><td data-k="What to do">Every line must be ticked Counted, and any line needing approval must be approved</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-named">Process</span> is grey</td><td data-k="What to do">Every line must be ticked Counted. If they are, open the Approvals tab and approve each line that needs it</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -238,7 +238,8 @@
     <div class="notes-step__main"><h1 class="notes-step__do">Where there is a variance, open the line and enter a Reason for Variance and the counting date</h1></div>
   </li>
   <li data-k="6" data-ref="6" hidden>
-    <div class="notes-step__main"><h1 class="notes-step__do">Tick Counted on every line</h1></div>
+    <div class="notes-step__main"><h1 class="notes-step__do">Check Counted on every line, and tick it where the count matched</h1></div>
+    <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>Counted is ticked by itself on a line whose quantity you changed</p></div>
   </li>
   <li data-k="7" data-ref="7" hidden>
     <div class="notes-step__main"><h1 class="notes-step__do">Choose <span class="notes-t-named">Process</span></h1></div>
@@ -253,9 +254,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-26">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-36">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-26" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-36" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -276,7 +277,7 @@
       <div class="rux--accordion__title">Stuck? · 1</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
-  <li><b>The order cannot be processed</b><p>Every line must be ticked Counted, and any line needing approval must be approved</p></li>
+  <li><b><span class="notes-t-named">Process</span> is grey</b><p>Every line must be ticked Counted. If they are, open the Approvals tab and approve each line that needs it</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

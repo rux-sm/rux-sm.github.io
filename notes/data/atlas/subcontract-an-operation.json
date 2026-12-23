@@ -19,7 +19,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Manufacturing ➔ Job Shop ➔ Production Subcontracting ➔ Generate Subcontracting Purchase Documents",
   "session": "Generate Subcontracting Purchase Documents",
   "sessionCode": "tisfc2250m000",
@@ -351,8 +351,99 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Operation 10: Subcontracting with material flow in use. Manually reporting this operation complete is not advised."
+              }
+            ],
+            "text": "Operation 10: Subcontracting with material flow in use. Manually reporting this operation complete is not advised."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Undo it. The purchase receipt reports the operation"
+              }
+            ],
+            "text": "Undo it. The purchase receipt reports the operation"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The operation reads Required with no document in Subcontracted Operations"
+              }
+            ],
+            "text": "The operation reads Required with no document in Subcontracted Operations"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The purchase order has not been generated. Do step 1"
+              }
+            ],
+            "text": "The purchase order has not been generated. Do step 1"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Subcontracted Operations opens on another order"
+              }
+            ],
+            "text": "Subcontracted Operations opens on another order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open it from "
+              },
+              {
+                "t": "session",
+                "code": "tisfc0501m000",
+                "name": "Production Orders"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Manufacturing ➔ Job Shop ➔ Production Orders"
+              },
+              {
+                "t": "text",
+                "v": ", with the order ticked: "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Subcontracting ➔ Subcontracted Operations"
+              }
+            ],
+            "text": "Open it from Production Orders (tisfc0501m000), Manufacturing ➔ Job Shop ➔ Production Orders, with the order ticked: Actions ➔ Subcontracting ➔ Subcontracted Operations"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",
@@ -380,6 +471,100 @@
               }
             ],
             "text": "Material is issued to internal operations first, and the part they make goes out as a subassembly with any extra material. Both are on the purchase line's material supply lines and are transferred together, on separate picking lists and shipments for each warehouse but one load"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Release makes an issue order to the subcontractor's work center"
+              }
+            ],
+            "text": "Release makes an issue order to the subcontractor's work center"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Send the material with "
+              },
+              {
+                "t": "button",
+                "label": "Initiate…"
+              },
+              {
+                "t": "text",
+                "v": " in "
+              },
+              {
+                "t": "session",
+                "code": "ticst0101m100",
+                "name": "Material to Issue for Production Orders"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Manufacturing ➔ Job Shop ➔ Production Materials ➔ Material to Issue for Production Orders"
+              },
+              {
+                "t": "text",
+                "v": ", then advise and release it as an ordinary issue. No transfer order is made. Generate the purchase order as in step 1"
+              }
+            ],
+            "text": "Send the material with Initiate… in Material to Issue for Production Orders (ticst0101m100), Manufacturing ➔ Job Shop ➔ Production Materials ➔ Material to Issue for Production Orders, then advise and release it as an ordinary issue. No transfer order is made. Generate the purchase order as in step 1"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "There is no production order: you buy an assembly and send its parts"
+              }
+            ],
+            "text": "There is no production order: you buy an assembly and send its parts"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "List the parts to send in Product Subcontracting Model ("
+              },
+              {
+                "t": "session",
+                "code": "tisub1600m000"
+              },
+              {
+                "t": "text",
+                "v": "), opened from "
+              },
+              {
+                "t": "session",
+                "code": "tisub1100m000",
+                "name": "Product Subcontractors List"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Manufacturing ➔ Subcontracting ➔ Product Subcontractors List"
+              },
+              {
+                "t": "text",
+                "v": ", and approve its revision. A purchase order of a subcontracting type for the assembly then brings one material supply line for each part. Leave out what the subcontractor makes"
+              }
+            ],
+            "text": "List the parts to send in Product Subcontracting Model (tisub1600m000), opened from Product Subcontractors List (tisub1100m000), Manufacturing ➔ Subcontracting ➔ Product Subcontractors List, and approve its revision. A purchase order of a subcontracting type for the assembly then brings one material supply line for each part. Leave out what the subcontractor makes"
           }
         ]
       }

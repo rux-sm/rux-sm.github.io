@@ -8,7 +8,9 @@
   "modules": [
     "Enterprise Planning"
   ],
-  "codes": [],
+  "codes": [
+    "P2D-02"
+  ],
   "updated": "2026-11-19",
   "status": "approved",
   "summary": "stop planning from changing the planned orders closest to today, so what you are about to act on stays put.",

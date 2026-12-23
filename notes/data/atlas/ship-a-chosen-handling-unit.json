@@ -1,0 +1,412 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "ship-a-chosen-handling-unit",
+  "title": "Ship a chosen handling unit",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "O2C-08-011"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Outbound/Inspections ➔ Outbound Advice",
+  "session": "Outbound Advice",
+  "sessionCode": "whinh4525m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The box or pallet you chose is "
+      },
+      {
+        "t": "status",
+        "v": "Shipped"
+      },
+      {
+        "t": "text",
+        "v": ", not one LN picked for you."
+      }
+    ],
+    "text": "The box or pallet you chose is Shipped, not one LN picked for you."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The sales order is released to warehousing, for exactly the quantity in the handling unit. You know the handling unit's number from its label."
+        }
+      ],
+      "text": "The sales order is released to warehousing, for exactly the quantity in the handling unit. You know the handling unit's number from its label."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "When LN generates the advice, it picks the handling unit itself, and you can't change it afterwards. So you don't generate it. You type the advice line in, with the handling unit on it, and release it."
+      }
+    ],
+    "text": "When LN generates the advice, it picks the handling unit itself, and you can't change it afterwards. So you don't generate it. You type the advice line in, with the handling unit on it, and release it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Outbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": " for your outbound line, without generating advice"
+                }
+              ],
+              "text": "Open Outbound Advice for your outbound line, without generating advice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "No advice for the line"
+                }
+              ],
+              "text": "No advice for the line"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Show the Handling Unit column if it's hidden, by personalizing the list"
+                }
+              ],
+              "text": "Show the Handling Unit column if it's hidden, by personalizing the list"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The column is there, empty"
+                }
+              ],
+              "text": "The column is there, empty"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a line, and enter the warehouse, the quantity, the lot if the item has one, and the run"
+                }
+              ],
+              "text": "Add a line, and enter the warehouse, the quantity, the lot if the item has one, and the run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the handling unit's number and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Enter the handling unit's number and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line is saved, not released"
+                }
+              ],
+              "text": "The line is saved, not released"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Release"
+                }
+              ],
+              "text": "Click Release"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The picking list prints and names your handling unit"
+                }
+              ],
+              "text": "The picking list prints and names your handling unit"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the picking list and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Pick Run"
+                }
+              ],
+              "text": "Open the picking list and choose Actions ➔ Pick Run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line is picked"
+                }
+              ],
+              "text": "The line is picked"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Confirm the shipment, as in "
+                },
+                {
+                  "t": "link",
+                  "v": "Ship",
+                  "href": "ship_ship-from-stock.md"
+                }
+              ],
+              "text": "Confirm the shipment, as in Ship"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Your handling unit is Shipped. The others on its pallet stay In Stock"
+                }
+              ],
+              "text": "Your handling unit is Shipped. The others on its pallet stay In Stock"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Not enough anonymous inventory present to create outbound advice without handling unit."
+              }
+            ],
+            "text": "Not enough anonymous inventory present to create outbound advice without handling unit."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line has no handling unit, and all the stock is in handling units. Enter one "
+              }
+            ],
+            "text": "The line has no handling unit, and all the stock is in handling units. Enter one"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN already chose another handling unit"
+              }
+            ],
+            "text": "LN already chose another handling unit"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It can't be changed on the picking list or in released advice. If it's on a shipment, "
+              },
+              {
+                "t": "link",
+                "v": "cancel the shipment",
+                "href": "cancel-shipment.md"
+              },
+              {
+                "t": "text",
+                "v": " with the goods returned and the line left open, then start from step 1"
+              }
+            ],
+            "text": "It can't be changed on the picking list or in released advice. If it's on a shipment, cancel the shipment with the goods returned and the line left open, then start from step 1"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

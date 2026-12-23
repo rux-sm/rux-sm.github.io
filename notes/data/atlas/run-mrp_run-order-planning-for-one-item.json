@@ -29,7 +29,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Planning ➔ Order Planning ➔ Item Order Plan",
   "session": "Item Order Plan",
   "sessionCode": "cprrp0520m000",
@@ -451,6 +451,36 @@
               }
             ],
             "text": "The component has no plan, or its order horizon ends too early. Step 5 of Check each item has a plan"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The run starts at once and shows no dialog"
+              }
+            ],
+            "text": "The run starts at once and shows no dialog"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Someone saved its settings with the gear's Save Defaults, which turns on quick flow, the lightning bolt. Turn it off in the "
+              },
+              {
+                "t": "chip",
+                "v": "Actions"
+              },
+              {
+                "t": "text",
+                "v": " menu"
+              }
+            ],
+            "text": "Someone saved its settings with the gear's Save Defaults, which turns on quick flow, the lightning bolt. Turn it off in the Actions menu"
           }
         ]
       },

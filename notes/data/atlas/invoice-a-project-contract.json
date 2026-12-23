@@ -12,11 +12,18 @@
     "Project",
     "Invoicing"
   ],
-  "codes": [],
-  "role": null,
-  "roles": [],
+  "codes": [
+    "C2C-03-020",
+    "C2C-03-030",
+    "R2R-10-060"
+  ],
+  "role": "Project Accountant · Receivables Administrator",
+  "roles": [
+    "Project Accountant",
+    "Receivables Administrator"
+  ],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Project ➔ Contract 360",
   "session": "Contract 360",
   "sessionCode": "tpctm1300m000",
@@ -254,10 +261,10 @@
                 },
                 {
                   "t": "text",
-                  "v": ", then confirm the device twice"
+                  "v": ", then confirm each device window"
                 }
               ],
-              "text": "Select the lines and click Create Invoice, then confirm the device twice"
+              "text": "Select the lines and click Create Invoice, then confirm each device window"
             },
             {
               "tokens": [
@@ -448,6 +455,45 @@
               }
             ],
             "text": "Book the hours or costs, process them in Process Transactions (tpppc4802m000), Project ➔ Project Accounting ➔ Processing ➔ Process Transactions, then approve them in Cost-Plus Transactions to be Invoiced (tppin4810m000), Project ➔ Invoicing ➔ Cost-Plus ➔ Cost-Plus Transactions to be Invoiced"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A fee or a penalty"
+              }
+            ],
+            "text": "A fee or a penalty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add it in "
+              },
+              {
+                "t": "session",
+                "code": "tppin0180m000",
+                "name": "Fees and Penalties"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Project ➔ Invoicing ➔ Fees and Penalties"
+              },
+              {
+                "t": "text",
+                "v": ", for the contract line: choose the Fee Type, Fixed Fee, Award Fee, Incentive Fee or Penalty, and enter the amount as a positive number. Approve and transfer it, then go on at step 4. A penalty's billable line is negative and prints as a credit note"
+              }
+            ],
+            "text": "Add it in Fees and Penalties (tppin0180m000), Project ➔ Invoicing ➔ Fees and Penalties, for the contract line: choose the Fee Type, Fixed Fee, Award Fee, Incentive Fee or Penalty, and enter the amount as a positive number. Approve and transfer it, then go on at step 4. A penalty's billable line is negative and prints as a credit note"
           }
         ]
       }

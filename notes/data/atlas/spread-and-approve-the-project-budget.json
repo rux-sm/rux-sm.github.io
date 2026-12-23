@@ -1,0 +1,519 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "spread-and-approve-the-project-budget",
+  "title": "Spread and approve the project budget",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project · Budgeting",
+  "modules": [
+    "Project",
+    "Budgeting"
+  ],
+  "codes": [
+    "P2P-04-060",
+    "P2P-04-070",
+    "P2P-04-080",
+    "P2P-04-090"
+  ],
+  "role": "Project Engineer",
+  "roles": [
+    "Project Engineer"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Project ➔ Budgeting ➔ Top Down Budget ➔ Budget Versions",
+  "session": "Top Down Budget Versions",
+  "sessionCode": "tpptc5500m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The budget is spread by month over the project's dates and has status "
+      },
+      {
+        "t": "literal",
+        "v": "Actual"
+      },
+      {
+        "t": "text",
+        "v": ", so costs and progress can be compared with it."
+      }
+    ],
+    "text": "The budget is spread by month over the project's dates and has status Actual, so costs and progress can be compared with it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The activity budget is filled, from "
+        },
+        {
+          "t": "link",
+          "v": "Estimate a project and launch it to the budget",
+          "href": "estimate-a-project.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The activity budget is filled, from Estimate a project and launch it to the budget."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The activity budget says what each work package may spend. The top-down budget splits the contract value into the fee and that spending. The time-phased budget says when it is spent, using a baseline: a frozen copy of the dates, so the plan doesn't move when the schedule does."
+      }
+    ],
+    "text": "The activity budget says what each work package may spend. The top-down budget splits the contract value into the fee and that spending. The time-phased budget says when it is spent, using a baseline: a frozen copy of the dates, so the plan doesn't move when the schedule does."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tpptc2600m000",
+                  "name": "Activity Budget"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Project ➔ Budgeting ➔ Bottom Up Budget ➔ Activity Budget"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Aggregate Totals..."
+                },
+                {
+                  "t": "text",
+                  "v": ", check the project and plan, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                }
+              ],
+              "text": "In Activity Budget (tpptc2600m000), Project ➔ Budgeting ➔ Bottom Up Budget ➔ Activity Budget, choose Actions ➔ Aggregate Totals..., check the project and plan, and click Generate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "After a refresh, the totals at the top are filled in"
+                }
+              ],
+              "text": "After a refresh, the totals at the top are filled in"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Top Down Budget Versions"
+                },
+                {
+                  "t": "text",
+                  "v": ", select the project, click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter the contract amount and the profit fee, set Create Time Phased Budget to Generate, and save"
+                }
+              ],
+              "text": "In Top Down Budget Versions, select the project, click New, enter the contract amount and the profit fee, set Create Time Phased Budget to Generate, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The undistributed budget equals the activity budget"
+                }
+              ],
+              "text": "The undistributed budget equals the activity budget"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate Structure and Top-Down Budget"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Copy Activity Budget Lines and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                }
+              ],
+              "text": "Click Generate Structure and Top-Down Budget, tick Copy Activity Budget Lines and click Generate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "After a refresh, the whole budget is distributed"
+                }
+              ],
+              "text": "After a refresh, the whole budget is distributed"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the project, and on the Activities tab choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Create/Update Baseline..."
+                },
+                {
+                  "t": "text",
+                  "v": ", enter a description and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save Baseline"
+                }
+              ],
+              "text": "Open the project, and on the Activities tab choose Actions ➔ Create/Update Baseline..., enter a description and click Save Baseline"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the budget version, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Top Down Budget Data"
+                },
+                {
+                  "t": "text",
+                  "v": " and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate Time-Phased Budget..."
+                }
+              ],
+              "text": "On the budget version, choose References ➔ Top Down Budget Data and click Generate Time-Phased Budget..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tpptc5200m000",
+                  "name": "Generate Time-Phased Budget"
+                }
+              ],
+              "text": "Generate Time-Phased Budget (tpptc5200m000)"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose an analysis code, tick both boxes that include status Free, set the analysis time later than the baseline, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                }
+              ],
+              "text": "Choose an analysis code, tick both boxes that include status Free, set the analysis time later than the baseline, and click Generate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The report says no errors were found"
+                }
+              ],
+              "text": "The report says no errors were found"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the project, and on the Activities tab choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Update Budget Status..."
+                },
+                {
+                  "t": "text",
+                  "v": ", set the new status to Actual and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Update"
+                }
+              ],
+              "text": "Open the project, and on the Activities tab choose Actions ➔ Update Budget Status..., set the new status to Actual and click Update"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Budget status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Actual"
+                },
+                {
+                  "t": "text",
+                  "v": " on every activity"
+                }
+              ],
+              "text": "Budget status Actual on every activity"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The activity budget's totals stay at 0.00"
+              }
+            ],
+            "text": "The activity budget's totals stay at 0.00"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Run step 1. If they still do, the budget cost analysis version has to exist for budget type Activity"
+              }
+            ],
+            "text": "Run step 1. If they still do, the budget cost analysis version has to exist for budget type Activity"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The report says there is no baseline"
+              }
+            ],
+            "text": "The report says there is no baseline"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The analysis time is earlier than the baseline. Set a later one"
+              }
+            ],
+            "text": "The analysis time is earlier than the baseline. Set a later one"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The report says an activity's date is not in a cost control period"
+              }
+            ],
+            "text": "The report says an activity's date is not in a cost control period"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Make periods for every month the project runs"
+              }
+            ],
+            "text": "Make periods for every month the project runs"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

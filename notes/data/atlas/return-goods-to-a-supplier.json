@@ -19,7 +19,7 @@
     "Buyer"
   ],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -472,6 +472,32 @@
               }
             ],
             "text": "The line needs a lot or serial for a tracked item; set it on the Receiving tab, or warehousing sets it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The return reason is greyed on "
+              },
+              {
+                "t": "chip",
+                "v": "Copy Purchase Order"
+              }
+            ],
+            "text": "The return reason is greyed on Copy Purchase Order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose the return order type first"
+              }
+            ],
+            "text": "Choose the return order type first"
           }
         ]
       }

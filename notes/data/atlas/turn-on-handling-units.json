@@ -1,0 +1,698 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "turn-on-handling-units",
+  "title": "Turn on handling units",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Common",
+  "modules": [
+    "Warehousing",
+    "Common"
+  ],
+  "codes": [
+    "P2D-22-010"
+  ],
+  "role": "Warehouse Supervisor",
+  "roles": [
+    "Warehouse Supervisor"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouses",
+  "session": "Warehouses",
+  "sessionCode": "whwmd2500m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Receiving an item into a warehouse makes a handling unit for it, with its own number."
+      }
+    ],
+    "text": "Receiving an item into a warehouse makes a handling unit for it, with its own number."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The warehouse and the item exist."
+        }
+      ],
+      "text": "The warehouse and the item exist."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Handling units are switched on in four places: the company, the warehouse, the item, and the item in that warehouse. All four must be on. The company's mask makes the numbers. The warehouse and the item in it also say at which moments LN makes a handling unit by itself."
+      }
+    ],
+    "text": "Handling units are switched on in four places: the company, the warehouse, the item, and the item in that warehouse. All four must be on. The company's mask makes the numbers. The warehouse and the item in it also say at which moments LN makes a handling unit by itself."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tcibd4102m000",
+                  "name": "Masks"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Master Data ➔ Items ➔ Miscellaneous ➔ Masks ➔ Masks"
+                }
+              ],
+              "text": "Open Masks (tcibd4102m000), Master Data ➔ Items ➔ Miscellaneous ➔ Masks ➔ Masks"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A mask for handling units"
+                }
+              ],
+              "text": "A mask for handling units"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd0100s000",
+                  "name": "Warehouse Master Data Parameters"
+                },
+                {
+                  "t": "text",
+                  "v": " on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "In/Outbound"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open Warehouse Master Data Parameters (whwmd0100s000) on the In/Outbound tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Handling Units in Use is ticked, with a mask, a number group and a series. If not, ask whoever manages the company's parameters"
+                }
+              ],
+              "text": "Handling Units in Use is ticked, with a mask, a number group and a series. If not, ask whoever manages the company's parameters"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehouses"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the warehouse and go to "
+                },
+                {
+                  "t": "chip",
+                  "v": "Handling Units"
+                }
+              ],
+              "text": "In Warehouses, open the warehouse and go to Handling Units"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Use Handling Units in, then Receipts, Inventory and Shipments"
+                }
+              ],
+              "text": "Tick Use Handling Units in, then Receipts, Inventory and Shipments"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Confirm Receipts to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Always"
+                }
+              ],
+              "text": "Set Confirm Receipts to Always"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN will make a handling unit when a receipt is confirmed, if the line has none"
+                }
+              ],
+              "text": "LN will make a handling unit when a receipt is confirmed, if the line has none"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Leave the mask fields empty and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Leave the mask fields empty and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The warehouse uses the company's mask"
+                }
+              ],
+              "text": "The warehouse uses the company's mask"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item in "
+                },
+                {
+                  "t": "session",
+                  "code": "tcibd0501m000",
+                  "name": "Items"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Master Data ➔ Items ➔ Items"
+                },
+                {
+                  "t": "text",
+                  "v": ", and click "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": " under "
+                },
+                {
+                  "t": "chip",
+                  "v": "Subentities"
+                }
+              ],
+              "text": "Open the item in Items (tcibd0501m000), Master Data ➔ Items ➔ Items, and click Warehousing under Subentities"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "whwmd4600m000",
+                  "name": "Item - Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Item - Warehousing (whwmd4600m000) opens"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, tick Handling Units in Use"
+                }
+              ],
+              "text": "On its Handling Units tab, tick Handling Units in Use"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Track Handling Unit Status if you want a history of each status, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Tick Track Handling Unit Status if you want a history of each status, and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehouses"
+                },
+                {
+                  "t": "text",
+                  "v": " tab below, check the warehouse's row"
+                }
+              ],
+              "text": "On the Warehouses tab below, check the warehouse's row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Handling Units in Use is on"
+                }
+              ],
+              "text": "Handling Units in Use is on"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2110s000",
+                  "name": "Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": " for this item and warehouse and go to "
+                },
+                {
+                  "t": "chip",
+                  "v": "Handling Units"
+                }
+              ],
+              "text": "Open Item Data by Warehouse (whwmd2110s000) for this item and warehouse and go to Handling Units"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same settings as the warehouse. Set them as in steps 4 and 5 if they differ"
+                }
+              ],
+              "text": "The same settings as the warehouse. Set them as in steps 4 and 5 if they differ"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A confirmed receipt makes no handling unit"
+              }
+            ],
+            "text": "A confirmed receipt makes no handling unit"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "One of the four places is off. Check steps 2, 4, 8 and 11"
+              }
+            ],
+            "text": "One of the four places is off. Check steps 2, 4, 8 and 11"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Every item in the warehouse now ships in handling units"
+              }
+            ],
+            "text": "Every item in the warehouse now ships in handling units"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The warehouse's settings apply to everyone who uses it. Try them in a warehouse of your own first"
+              }
+            ],
+            "text": "The warehouse's settings apply to everyone who uses it. Try them in a warehouse of your own first"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Goods are inspected in handling units"
+              }
+            ],
+            "text": "Goods are inspected in handling units"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Tick Inbound Inspections too, before the item's first handling unit exists in the warehouse"
+              }
+            ],
+            "text": "Tick Inbound Inspections too, before the item's first handling unit exists in the warehouse"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You'd rather make each handling unit yourself"
+              }
+            ],
+            "text": "You'd rather make each handling unit yourself"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set Confirm Receipts to "
+              },
+              {
+                "t": "literal",
+                "v": "Never"
+              }
+            ],
+            "text": "Set Confirm Receipts to Never"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The warehouse has locations"
+              }
+            ],
+            "text": "The warehouse has locations"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A received handling unit waits to be put away instead of going straight to stock"
+              }
+            ],
+            "text": "A received handling unit waits to be put away instead of going straight to stock"
+          }
+        ]
+      }
+    ]
+  }
+}

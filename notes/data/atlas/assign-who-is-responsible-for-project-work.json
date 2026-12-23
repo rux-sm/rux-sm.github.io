@@ -1,0 +1,368 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "assign-who-is-responsible-for-project-work",
+  "title": "Assign who is responsible for project work",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project",
+  "modules": [
+    "Project"
+  ],
+  "codes": [
+    "P2P-03-040"
+  ],
+  "role": "Project Administrator",
+  "roles": [
+    "Project Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Project ➔ Master Data ➔ Standard Structures ➔ User Defined Structures",
+  "session": "User Defined Structures",
+  "sessionCode": "tppdm0595m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Each control account of a project belongs to one department, with a named person responsible."
+      }
+    ],
+    "text": "Each control account of a project belongs to one department, with a named person responsible."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The project has its control accounts, from "
+        },
+        {
+          "t": "link",
+          "v": "Break a project into work packages",
+          "href": "break-a-project-into-work-packages.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The project has its control accounts, from Break a project into work packages."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The work structure says what is done. An organization breakdown structure, or OBS, says who does it. Linking the two at the control account lets performance be measured by department; the work packages below inherit it."
+      }
+    ],
+    "text": "The work structure says what is done. An organization breakdown structure, or OBS, says who does it. Linking the two at the control account lets performance be measured by department; the work packages below inherit it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter a code and a description, choose the type Organization Breakdown Structure, and save"
+                }
+              ],
+              "text": "Click New, enter a code and a description, choose the type Organization Breakdown Structure, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The top element is empty"
+                }
+              ],
+              "text": "The top element is empty"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the structure and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ User Defined Structure Elements"
+                }
+              ],
+              "text": "Select the structure and choose References ➔ User Defined Structure Elements"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An empty list"
+                }
+              ],
+              "text": "An empty list"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                },
+                {
+                  "t": "text",
+                  "v": " on LN's message, and enter the top element and its responsible person"
+                }
+              ],
+              "text": "Click New, click OK on LN's message, and enter the top element and its responsible person"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Its parent is greyed"
+                }
+              ],
+              "text": "Its parent is greyed"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add an element for each department, with the top element as its parent"
+                }
+              ],
+              "text": "Add an element for each department, with the top element as its parent"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line for each"
+                }
+              ],
+              "text": "One line for each"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the project from "
+                },
+                {
+                  "t": "session",
+                  "code": "tppdm6500m100",
+                  "name": "Project 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Project ➔ Project 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Use OBS on the General tab, choose the structure and save"
+                }
+              ],
+              "text": "Open the project from Project 360 (tppdm6500m100), Project ➔ Project 360, tick Use OBS on the General tab, choose the structure and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Activities tab, open a control account, enter its OBS Element and save"
+                }
+              ],
+              "text": "On the Activities tab, open a control account, enter its OBS Element and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The department's name"
+                }
+              ],
+              "text": "The department's name"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "OBS Element is greyed"
+              }
+            ],
+            "text": "OBS Element is greyed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use OBS is off on the project, or the activity isn't a control account"
+              }
+            ],
+            "text": "Use OBS is off on the project, or the activity isn't a control account"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

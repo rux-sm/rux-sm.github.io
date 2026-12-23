@@ -16,7 +16,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Manufacturing ➔ Project ➔ Project Engineering ➔ Generate (Project) Structure for Product Variant",
   "session": "Generate (Project) Structure for Product Variant",
   "sessionCode": "tipcs2220m000",
@@ -369,8 +369,68 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item made from a sales order has no bill of material"
+              }
+            ],
+            "text": "The item made from a sales order has no bill of material"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In Generate (Project) Structure for Product Variant, tick Regenerate Existing Product Variant, enter the item and click "
+              },
+              {
+                "t": "chip",
+                "v": "Generate"
+              },
+              {
+                "t": "text",
+                "v": ". Then check and approve the bill of material"
+              }
+            ],
+            "text": "In Generate (Project) Structure for Product Variant, tick Regenerate Existing Product Variant, enter the item and click Generate. Then check and approve the bill of material"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN asks "
+              },
+              {
+                "t": "literal",
+                "v": "Option set not valid, exit from session?"
+              }
+            ],
+            "text": "LN asks Option set not valid, exit from session?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A choice is missing or refused. Go back and correct it"
+              }
+            ],
+            "text": "A choice is missing or refused. Go back and correct it"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",

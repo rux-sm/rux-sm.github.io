@@ -11,11 +11,16 @@
   "modules": [
     "Planning"
   ],
-  "codes": [],
-  "role": null,
-  "roles": [],
+  "codes": [
+    "P2D-01-070",
+    "P2D-01-080"
+  ],
+  "role": "Supply (Chain) Planner",
+  "roles": [
+    "Supply (Chain) Planner"
+  ],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Planning ➔ Master Planning ➔ Item Master Plan",
   "session": "Item Master Plan",
   "sessionCode": "cprmp2101m000",

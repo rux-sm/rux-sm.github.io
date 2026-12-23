@@ -1,0 +1,491 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "receive-an-item-loose",
+  "title": "Receive an item loose",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "S2P-24-076"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Master Data ➔ Items ➔ Items",
+  "session": "Items",
+  "sessionCode": "tcibd0501m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An item that uses handling units is received without any, and can still be packed later."
+      }
+    ],
+    "text": "An item that uses handling units is received without any, and can still be packed later."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Two settings decide whether a receipt is packed: the item's package definition, and Confirm Receipts for the item in the warehouse. With the first empty and the second Never, the goods go into stock loose. Handling units stay on, so you can pack them when you ship."
+      }
+    ],
+    "text": "Two settings decide whether a receipt is packed: the item's package definition, and Confirm Receipts for the item in the warehouse. With the first empty and the second Never, the goods go into stock loose. Handling units stay on, so you can pack them when you ship."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item, click "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": " under "
+                },
+                {
+                  "t": "chip",
+                  "v": "Subentities"
+                },
+                {
+                  "t": "text",
+                  "v": " and clear "
+                },
+                {
+                  "t": "field",
+                  "v": "Package Definition"
+                },
+                {
+                  "t": "text",
+                  "v": " on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "General"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the item, click Warehousing under Subentities and clear Package Definition on the General tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It applies to every warehouse, so check nobody else needs it"
+                }
+              ],
+              "text": "It applies to every warehouse, so check nobody else needs it"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the item's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehouses"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, open the row for your warehouse. This is "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2110s000",
+                  "name": "Item Data by Warehouse"
+                }
+              ],
+              "text": "On the item's Warehouses tab, open the row for your warehouse. This is Item Data by Warehouse (whwmd2110s000)"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Clear its package definition on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "General"
+                },
+                {
+                  "t": "text",
+                  "v": " tab too"
+                }
+              ],
+              "text": "Clear its package definition on the General tab too"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": ", set Confirm Receipts to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Never"
+                },
+                {
+                  "t": "text",
+                  "v": ", leave Use Handling Units in ticked, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "On Handling Units, set Confirm Receipts to Never, leave Use Handling Units in ticked, and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Make the receipt in "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh3110m000",
+                  "name": "Receipts Overview"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Receipts/Inspections ➔ Receipts Overview"
+                },
+                {
+                  "t": "text",
+                  "v": ", and check its line"
+                }
+              ],
+              "text": "Make the receipt in Receipts Overview (whinh3110m000), Warehousing ➔ Receipts/Inspections ➔ Receipts Overview, and check its line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line's package definition is empty"
+                }
+              ],
+              "text": "The line's package definition is empty"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm Receipt"
+                }
+              ],
+              "text": "Click Confirm Receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt is Confirmed, and its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Handling Units"
+                },
+                {
+                  "t": "text",
+                  "v": " tab is empty"
+                }
+              ],
+              "text": "The receipt is Confirmed, and its Handling Units tab is empty"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the item in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4300m000",
+                  "name": "Inventory 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory 360"
+                }
+              ],
+              "text": "Find the item in Inventory 360 (whwmd4300m000), Warehousing ➔ Inventory 360"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The quantity is on hand, and Handling Units isn't lit"
+                }
+              ],
+              "text": "The quantity is on hand, and Handling Units isn't lit"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says a Variable package definition isn't allowed for the receipt line"
+              }
+            ],
+            "text": "LN says a Variable package definition isn't allowed for the receipt line"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A package definition still reaches the line. Clear it in both places, steps 1 and 4"
+              }
+            ],
+            "text": "A package definition still reaches the line. Clear it in both places, steps 1 and 4"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

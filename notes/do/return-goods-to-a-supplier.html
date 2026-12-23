@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Return goods to a supplier · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Return goods to a supplier · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Return goods to a supplier</h1>
 <p class="rux--type-body-long-01">Goods you bought leave your warehouse for the supplier, and the order is ready for the supplier's credit.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Procurement</dd></div><div><dt>Code</dt><dd>S2P-10</dd></div><div><dt>Role</dt><dd>Buyer</dd></div><div><dt>Length</dt><dd>8 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Procurement</dd></div><div><dt>Code</dt><dd>S2P-10</dd></div><div><dt>Role</dt><dd>Buyer</dd></div><div><dt>Length</dt><dd>8 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -173,6 +173,7 @@
 <tbody>
 <tr><td data-k="Symptom">The order cannot be saved</td><td data-k="What to do">A Return Reason must be entered under Returns</td></tr>
 <tr><td data-k="Symptom">The goods cannot leave the warehouse</td><td data-k="What to do">The line needs a lot or serial for a tracked item; set it on the Receiving tab, or warehousing sets it</td></tr>
+<tr><td data-k="Symptom">The return reason is greyed on <span class="notes-t-named">Copy Purchase Order</span></td><td data-k="What to do">Choose the return order type first</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -234,9 +235,9 @@
   <li data-k="2" data-ref="2" hidden>
     <div class="notes-step__main"><h1 class="notes-step__do">In Target choose the number series, the return order type and the return reason, keep Use Received Quantities ticked, and copy</h1></div>
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>A report lists each source line and the return line made from it</p><span class="notes-quiet notes-step__write">Write down</span><div class="notes-step__writes"><div class="rux--form-item rux--text-input-wrapper rux--layer-two">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-125">Return order</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-128">Return order</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="write-125" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="2/0" data-at="1.2" data-label="Return order">
+        <input id="write-128" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="2/0" data-at="1.2" data-label="Return order">
       </div></div>
     </div></div></div>
   </li>
@@ -272,9 +273,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-55">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-84">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-55" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-84" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -292,11 +293,12 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 2</div>
+      <div class="rux--accordion__title">Stuck? · 3</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>The order cannot be saved</b><p>A Return Reason must be entered under Returns</p></li>
   <li><b>The goods cannot leave the warehouse</b><p>The line needs a lot or serial for a tracked item; set it on the Receiving tab, or warehousing sets it</p></li>
+  <li><b>The return reason is greyed on <span class="notes-t-named">Copy Purchase Order</span></b><p>Choose the return order type first</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

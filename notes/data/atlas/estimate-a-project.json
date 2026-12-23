@@ -1,0 +1,653 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "estimate-a-project",
+  "title": "Estimate a project and launch it to the budget",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project · Estimating",
+  "modules": [
+    "Project",
+    "Estimating"
+  ],
+  "codes": [
+    "P2P-04-010",
+    "P2P-04-020",
+    "P2P-04-030",
+    "P2P-04-050"
+  ],
+  "role": "Project Engineer",
+  "roles": [
+    "Project Engineer"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Project ➔ Estimating and Bidding ➔ Estimate Versions",
+  "session": "Estimate Versions",
+  "sessionCode": "tpest1100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The project's work is priced line by line, and each line is a budget line on its own work package."
+      }
+    ],
+    "text": "The project's work is priced line by line, and each line is a budget line on its own work package."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The work packages exist with their dates, from "
+        },
+        {
+          "t": "link",
+          "v": "Break a project into work packages",
+          "href": "break-a-project-into-work-packages.md"
+        },
+        {
+          "t": "text",
+          "v": ". The labor tasks have a cost rate."
+        }
+      ],
+      "text": "The work packages exist with their dates, from Break a project into work packages. The labor tasks have a cost rate."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An estimate is a worksheet you can change freely; the budget is the plan every cost is compared with. Copying the activities into the estimate first is what lets each line land on its own work package at launch."
+      }
+    ],
+    "text": "An estimate is a worksheet you can change freely; the budget is the plan every cost is compared with. Copying the activities into the estimate first is what lets each line land on its own work package at launch."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the project, click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter a version, a description and the customer, and save"
+                }
+              ],
+              "text": "Select the project, click New, enter a version, a description and the customer, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Free"
+                }
+              ],
+              "text": "Status Free"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Structures by Version"
+                },
+                {
+                  "t": "text",
+                  "v": ", click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter a code and description, choose the type Activity, and save"
+                }
+              ],
+              "text": "Choose References ➔ Structures by Version, click New, enter a code and description, choose the type Activity, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The plan is filled in"
+                }
+              ],
+              "text": "The plan is filled in"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the version, enter that structure as the primary structure and save"
+                }
+              ],
+              "text": "On the version, enter that structure as the primary structure and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Generate Structural Elements..."
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Update Free Versions and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                }
+              ],
+              "text": "Choose Actions ➔ Generate Structural Elements..., tick Update Free Versions and click Generate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The report says the structure was created"
+                }
+              ],
+              "text": "The report says the structure was created"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Estimate Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " and add a line for each piece of work: its work package, cost type, cost object and quantity"
+                }
+              ],
+              "text": "Choose References ➔ Estimate Lines and add a line for each piece of work: its work package, cost type, cost object and quantity"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Quantity times unit cost on each line"
+                }
+              ],
+              "text": "Quantity times unit cost on each line"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Cost tab, check the currency of every line and the totals"
+                }
+              ],
+              "text": "On the Cost tab, check the currency of every line and the totals"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One currency"
+                }
+              ],
+              "text": "One currency"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the version, enter the contract value as the version amount, then the profit fee, and save"
+                }
+              ],
+              "text": "On the version, enter the contract value as the version amount, then the profit fee, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The undistributed amount equals the cost of the lines"
+                }
+              ],
+              "text": "The undistributed amount equals the cost of the lines"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Launch Estimate to Budget..."
+                },
+                {
+                  "t": "text",
+                  "v": " and clear Top-Down Budget"
+                }
+              ],
+              "text": "Choose Actions ➔ Launch Estimate to Budget... and clear Top-Down Budget"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Activity Budget is ticked"
+                }
+              ],
+              "text": "Activity Budget is ticked"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Defaults tab, enter an activity and a cost component, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Launch"
+                }
+              ],
+              "text": "On the Defaults tab, enter an activity and a cost component, and click Launch"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with a line for each cost object it made"
+                }
+              ],
+              "text": "A report with a line for each cost object it made"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tpptc2600m000",
+                  "name": "Activity Budget"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Project ➔ Budgeting ➔ Bottom Up Budget ➔ Activity Budget"
+                },
+                {
+                  "t": "text",
+                  "v": ", and check the cost component of each line"
+                }
+              ],
+              "text": "Open Activity Budget (tpptc2600m000), Project ➔ Budgeting ➔ Bottom Up Budget ➔ Activity Budget, and check the cost component of each line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Every line on its own work package"
+                }
+              ],
+              "text": "Every line on its own work package"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "No structural elements are made"
+              }
+            ],
+            "text": "No structural elements are made"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Update Free Versions was clear, and the version is Free"
+              }
+            ],
+            "text": "Update Free Versions was clear, and the version is Free"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A line has the wrong currency"
+              }
+            ],
+            "text": "A line has the wrong currency"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It keeps the one it was made with. Change it on the line; changing the task's rate doesn't"
+              }
+            ],
+            "text": "It keeps the one it was made with. Change it on the line; changing the task's rate doesn't"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN rejects the profit fee"
+              }
+            ],
+            "text": "LN rejects the profit fee"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Enter the version amount first. The fee can't be higher than it"
+              }
+            ],
+            "text": "Enter the version amount first. The fee can't be higher than it"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Part of the work is an outside service"
+              }
+            ],
+            "text": "Part of the work is an outside service"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "First add it in "
+              },
+              {
+                "t": "session",
+                "code": "tppdm6514m000",
+                "name": "Project Sundry Costs"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Project ➔ Project Definition ➔ Project Cost Objects ➔ Project Sundry Costs"
+              },
+              {
+                "t": "text",
+                "v": ", with its unit, cost, sales price and cost component. LN warns that no standard one is active; click "
+              },
+              {
+                "t": "button",
+                "label": "Yes"
+              }
+            ],
+            "text": "First add it in Project Sundry Costs (tppdm6514m000), Project ➔ Project Definition ➔ Project Cost Objects ➔ Project Sundry Costs, with its unit, cost, sales price and cost component. LN warns that no standard one is active; click Yes"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The contract is fixed price"
+              }
+            ],
+            "text": "The contract is fixed price"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The version amount is the price you quoted and the profit fee is the margin you expect. Add a materials line for each item you buy"
+              }
+            ],
+            "text": "The version amount is the price you quoted and the profit fee is the margin you expect. Add a materials line for each item you buy"
+          }
+        ]
+      }
+    ]
+  }
+}

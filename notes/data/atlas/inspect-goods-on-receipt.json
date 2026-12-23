@@ -1,0 +1,601 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "inspect-goods-on-receipt",
+  "title": "Inspect goods on receipt",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Procurement",
+  "modules": [
+    "Warehousing",
+    "Procurement"
+  ],
+  "codes": [
+    "I2R-04-040",
+    "I2R-04-041"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Receipts/Inspections ➔ Inspections Overview",
+  "session": "Inspections Overview",
+  "sessionCode": "whinh3122m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Received goods are inspected: the good ones are in stock, and the rejected ones are in quarantine."
+      }
+    ],
+    "text": "Received goods are inspected: the good ones are in stock, and the rejected ones are in quarantine."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The purchase order line has Inspection ticked and its receipt is confirmed. Ticking Inspection on the "
+        },
+        {
+          "t": "strong",
+          "v": "Receiving"
+        },
+        {
+          "t": "text",
+          "v": " tab of the item's "
+        },
+        {
+          "t": "session",
+          "code": "tdipu0601m000",
+          "name": "Item - Purchase"
+        },
+        {
+          "t": "text",
+          "v": " makes new order lines start with it."
+        }
+      ],
+      "text": "The purchase order line has Inspection ticked and its receipt is confirmed. Ticking Inspection on the Receiving tab of the item's Item - Purchase (tdipu0601m000) makes new order lines start with it."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Confirming the receipt makes an inspection, and the goods can't be used until it's processed. You first say what is approved and what is rejected. Nothing moves and you can still start over, until you process it. Rejected goods stay on hand, but blocked, until someone decides what to do with them."
+      }
+    ],
+    "text": "Confirming the receipt makes an inspection, and the goods can't be used until it's processed. You first say what is approved and what is rejected. Nothing moves and you can still start over, until you process it. Rejected goods stay on hand, but blocked, until someone decides what to do with them."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the confirmed receipt, check Inspection Required"
+                }
+              ],
+              "text": "On the confirmed receipt, check Inspection Required"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It's ticked"
+                }
+              ],
+              "text": "It's ticked"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the inspection by item and open it"
+                }
+              ],
+              "text": "Find the inspection by item and open it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It's Open, with the quantity to be inspected"
+                }
+              ],
+              "text": "It's Open, with the quantity to be inspected"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the line. For what passes, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Approve Remaining"
+                },
+                {
+                  "t": "text",
+                  "v": ". For what fails, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Reject Remaining"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter a reason"
+                }
+              ],
+              "text": "Tick the line. For what passes, click Approve Remaining. For what fails, click Reject Remaining and enter a reason"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The inspection is In Process, with the approved and rejected quantities"
+                }
+              ],
+              "text": "The inspection is In Process, with the approved and rejected quantities"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check both quantities. To start over, use "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Reset"
+                }
+              ],
+              "text": "Check both quantities. To start over, use Actions ➔ Reset"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "They add up to the quantity to be inspected"
+                }
+              ],
+              "text": "They add up to the quantity to be inspected"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Process"
+                }
+              ],
+              "text": "Choose Actions ➔ Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The inspection is Put Away, with nothing left to inspect"
+                }
+              ],
+              "text": "The inspection is Put Away, with nothing left to inspect"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look at the item in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4300m000",
+                  "name": "Inventory 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", under Stock Point Inventory"
+                }
+              ],
+              "text": "Look at the item in Inventory 360 (whwmd4300m000), Warehousing ➔ Inventory 360, under Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "All of it is on hand, and the rejected quantity is blocked"
+                }
+              ],
+              "text": "All of it is on hand, and the rejected quantity is blocked"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The handling units closed when the goods went to inspection"
+              }
+            ],
+            "text": "The handling units closed when the goods went to inspection"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Handling units aren't on for inbound inspections, so LN inspects without them"
+              }
+            ],
+            "text": "Handling units aren't on for inbound inspections, so LN inspects without them"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A box still says To Be Inspected after you approved it"
+              }
+            ],
+            "text": "A box still says To Be Inspected after you approved it"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It's not processed yet. See step 5"
+              }
+            ],
+            "text": "It's not processed yet. See step 5"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line says Advised after the inspection is processed"
+              }
+            ],
+            "text": "The line says Advised after the inspection is processed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods still have to be put away. In "
+              },
+              {
+                "t": "session",
+                "code": "whinh2119m000",
+                "name": "Inbound Line Status Overview"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Orders ➔ Inbound Line Status Overview"
+              },
+              {
+                "t": "text",
+                "v": ", choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Put Away Advice for Inspections"
+              },
+              {
+                "t": "text",
+                "v": ", then "
+              },
+              {
+                "t": "button",
+                "label": "PUT AWAY ADVICE"
+              }
+            ],
+            "text": "The goods still have to be put away. In Inbound Line Status Overview (whinh2119m000), Warehousing ➔ Orders ➔ Inbound Line Status Overview, choose Actions ➔ Put Away Advice for Inspections, then PUT AWAY ADVICE"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods are in handling units"
+              }
+            ],
+            "text": "The goods are in handling units"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "At step 3 choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Handling Units ➔ Handling Unit Tree"
+              },
+              {
+                "t": "text",
+                "v": ", tick a box and approve or reject it there. On the pallet, the same buttons act on every box. The status changes only at step 5. This works only if handling units are on for inbound inspections, set before the item's first receipt: see "
+              },
+              {
+                "t": "link",
+                "v": "Turn on handling units",
+                "href": "turn-on-handling-units.md"
+              }
+            ],
+            "text": "At step 3 choose Actions ➔ Handling Units ➔ Handling Unit Tree, tick a box and approve or reject it there. On the pallet, the same buttons act on every box. The status changes only at step 5. This works only if handling units are on for inbound inspections, set before the item's first receipt: see Turn on handling units"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Everything passes"
+              }
+            ],
+            "text": "Everything passes"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Approve and Process"
+              },
+              {
+                "t": "text",
+                "v": " at step 3 and skip to step 6"
+              }
+            ],
+            "text": "Choose Actions ➔ Approve and Process at step 3 and skip to step 6"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Rejected goods go back to the supplier"
+              }
+            ],
+            "text": "Rejected goods go back to the supplier"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open "
+              },
+              {
+                "t": "session",
+                "code": "whwmd2672m100",
+                "name": "Quarantine Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Receipts/Inspections ➔ Quarantine Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", click "
+              },
+              {
+                "t": "button",
+                "label": "Disposition..."
+              },
+              {
+                "t": "text",
+                "v": ", choose "
+              },
+              {
+                "t": "literal",
+                "v": "Return to Vendor"
+              },
+              {
+                "t": "text",
+                "v": " with a reason, an order series and a return order type, and click "
+              },
+              {
+                "t": "button",
+                "label": "Process"
+              },
+              {
+                "t": "text",
+                "v": ". LN makes a purchase return order"
+              }
+            ],
+            "text": "Open Quarantine Inventory (whwmd2672m100), Warehousing ➔ Receipts/Inspections ➔ Quarantine Inventory, click Disposition..., choose Return to Vendor with a reason, an order series and a return order type, and click Process. LN makes a purchase return order"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods don't need inspecting after all"
+              }
+            ],
+            "text": "The goods don't need inspecting after all"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Clear Inspection on the receipt line and save before you confirm the receipt. They count as inspected and approved when it is confirmed"
+              }
+            ],
+            "text": "Clear Inspection on the receipt line and save before you confirm the receipt. They count as inspected and approved when it is confirmed"
+          }
+        ]
+      }
+    ]
+  }
+}

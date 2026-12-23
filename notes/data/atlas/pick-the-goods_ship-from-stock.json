@@ -29,7 +29,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Outbound/Inspections ➔ Picking List",
   "session": "Picking List",
   "sessionCode": "whinh4525m100",
@@ -751,6 +751,56 @@
               }
             ],
             "text": "The advice may not have been generated, so nothing was released. Go back to step 6 of Generate outbound advice"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Picking List"
+              },
+              {
+                "t": "text",
+                "v": " opens on another order's run"
+              }
+            ],
+            "text": "Picking List opens on another order's run"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the "
+              },
+              {
+                "t": "chip",
+                "v": "Outbound Lines"
+              },
+              {
+                "t": "text",
+                "v": " tab, tick the line and open it with "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Picking List"
+              },
+              {
+                "t": "text",
+                "v": ", and it's on your line's run. Or use "
+              },
+              {
+                "t": "button",
+                "label": "Find"
+              },
+              {
+                "t": "text",
+                "v": ", as in step 3"
+              }
+            ],
+            "text": "On the Outbound Lines tab, tick the line and open it with References ➔ Picking List, and it's on your line's run. Or use Find, as in step 3"
           }
         ]
       }

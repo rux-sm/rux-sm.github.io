@@ -31,7 +31,7 @@
     "Buyer"
   ],
   "status": "review",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -362,6 +362,74 @@
             "tokens": [
               {
                 "t": "text",
+                "v": "The order went back to "
+              },
+              {
+                "t": "status",
+                "v": "Modified"
+              }
+            ],
+            "text": "The order went back to Modified"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Something changed after approval, even a text or a new line. Click "
+              },
+              {
+                "t": "button",
+                "label": "Approve"
+              },
+              {
+                "t": "text",
+                "v": " again"
+              }
+            ],
+            "text": "Something changed after approval, even a text or a new line. Click Approve again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Printing again finds nothing"
+              }
+            ],
+            "text": "Printing again finds nothing"
+          },
+          {
+            "tokens": [
+              {
+                "t": "field",
+                "v": "Order Line Types to Print"
+              },
+              {
+                "t": "text",
+                "v": " is on Excl. Printed Lines. Choose Incl. Printed Lines. If the order is "
+              },
+              {
+                "t": "status",
+                "v": "Modified"
+              },
+              {
+                "t": "text",
+                "v": ", approve it first"
+              }
+            ],
+            "text": "Order Line Types to Print is on Excl. Printed Lines. Choose Incl. Printed Lines. If the order is Modified, approve it first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
                 "v": "No warehousing order after approving"
               }
             ],
@@ -398,7 +466,133 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "The order type doesn't print or release by itself"
+              }
+            ],
+            "text": "The order type doesn't print or release by itself"
+          },
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Approve"
+              },
+              {
+                "t": "text",
+                "v": " stops at "
+              },
+              {
+                "t": "status",
+                "v": "Approved"
+              },
+              {
+                "t": "text",
+                "v": ". Choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Print ➔ Orders…"
+              },
+              {
+                "t": "text",
+                "v": ", and the order reads "
+              },
+              {
+                "t": "status",
+                "v": "Sent"
+              },
+              {
+                "t": "text",
+                "v": ". Then choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Release to Warehousing…"
+              },
+              {
+                "t": "text",
+                "v": ", and it reads "
+              },
+              {
+                "t": "status",
+                "v": "In Process"
+              }
+            ],
+            "text": "Approve stops at Approved. Choose Actions ➔ Print ➔ Orders…, and the order reads Sent. Then choose Actions ➔ Release to Warehousing…, and it reads In Process"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "You want to know what this order type does alone"
+              }
+            ],
+            "text": "You want to know what this order type does alone"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the "
+              },
+              {
+                "t": "chip",
+                "v": "Order Lines"
+              },
+              {
+                "t": "text",
+                "v": " tab, choose "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Status"
+              },
+              {
+                "t": "text",
+                "v": " and read the Automatic column"
+              }
+            ],
+            "text": "On the Order Lines tab, choose References ➔ Status and read the Automatic column"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "The supplier needs a note"
+              }
+            ],
+            "text": "The supplier needs a note"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add a header, line or footer text to the order. Header text prints above the lines, line text under its line, and footer text before the total"
+              }
+            ],
+            "text": "Add a header, line or footer text to the order. Header text prints above the lines, line text under its line, and footer text before the total"
+          }
+        ]
+      }
+    ]
   }
 }

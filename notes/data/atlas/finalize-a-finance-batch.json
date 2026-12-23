@@ -1,0 +1,208 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "finalize-a-finance-batch",
+  "title": "Finalize a finance batch",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Financials · General Ledger",
+  "modules": [
+    "Financials",
+    "General Ledger"
+  ],
+  "codes": [
+    "R2R-03-040"
+  ],
+  "role": "Payables Administrator",
+  "roles": [
+    "Payables Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Financials ➔ General Ledger ➔ Journal Voucher Entry ➔ Transactions",
+  "session": "Transactions",
+  "sessionCode": "tfgld1101m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A batch of invoices is in the general ledger's balances."
+      }
+    ],
+    "text": "A batch of invoices is in the general ledger's balances."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "An invoice is approved, from "
+        },
+        {
+          "t": "link",
+          "v": "Match and approve a purchase invoice",
+          "href": "match-and-approve-a-purchase-invoice.md"
+        },
+        {
+          "t": "text",
+          "v": ". Its Details tab gives the batch number."
+        }
+      ],
+      "text": "An invoice is approved, from Match and approve a purchase invoice. Its Details tab gives the batch number."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Entering and approving an invoice puts it in a batch. Until the batch is finalized, the invoice can be paid but the ledger balances don't include it."
+      }
+    ],
+    "text": "Entering and approving an invoice puts it in a batch. Until the batch is finalized, the invoice can be paid but the ledger balances don't include it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In the financial company, find the batch by its year and number"
+                }
+              ],
+              "text": "In the financial company, find the batch by its year and number"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Batch status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Ready"
+                }
+              ],
+              "text": "Batch status Ready"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Finalize..."
+                },
+                {
+                  "t": "text",
+                  "v": " and run it"
+                }
+              ],
+              "text": "Click Finalize... and run it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report that says the batch was finalized successfully"
+                }
+              ],
+              "text": "A report that says the batch was finalized successfully"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the journal report, compare the debit and credit totals"
+                }
+              ],
+              "text": "On the journal report, compare the debit and credit totals"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "They are equal"
+                }
+              ],
+              "text": "They are equal"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "register-a-lot-on-receipt",
+  "title": "Register a lot on receipt",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "S2P-24-050",
+    "S2P-24-051"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Receipts/Inspections ➔ Receipts Overview",
+  "session": "Receipts Overview",
+  "sessionCode": "whinh3110m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Received goods are in stock under their lot, and the lot is registered for the item."
+      }
+    ],
+    "text": "Received goods are in stock under their lot, and the lot is registered for the item."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item is lot controlled, and the receipt for it is open, not confirmed."
+        }
+      ],
+      "text": "The item is lot controlled, and the receipt for it is open, not confirmed."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A lot-controlled item can't be received without a lot. If the item has a lot mask, LN can make the next number. If not, you type one. A lot you type is registered when you confirm the receipt. The supplier's own lot code has a field of its own."
+      }
+    ],
+    "text": "A lot-controlled item can't be received without a lot. If the item has a lot mask, LN can make the next number. If not, you type one. A lot you type is registered when you confirm the receipt. The supplier's own lot code has a field of its own."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the receipt and look at its line"
+                }
+              ],
+              "text": "Open the receipt and look at its line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The lot is empty, and the receipt says Data Needed"
+                }
+              ],
+              "text": "The lot is empty, and the receipt says Data Needed"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type the lot on the line and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Type the lot on the line and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN says the lot doesn't exist and will be registered when the receipt is confirmed"
+                }
+              ],
+              "text": "LN says the lot doesn't exist and will be registered when the receipt is confirmed"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm Receipt"
+                }
+              ],
+              "text": "Click OK, then Confirm Receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt is Confirmed, with the lot on its line"
+                }
+              ],
+              "text": "The receipt is Confirmed, with the lot on its line"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the lot in "
+                },
+                {
+                  "t": "session",
+                  "code": "whltc1100m000",
+                  "name": "Item - Lot"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Lot Control ➔ Item - Lot"
+                }
+              ],
+              "text": "Find the lot in Item - Lot (whltc1100m000), Warehousing ➔ Inventory Reporting ➔ Lot Control ➔ Item - Lot"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The lot, with lot type Purchase and the supplier"
+                }
+              ],
+              "text": "The lot, with lot type Purchase and the supplier"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4300m000",
+                  "name": "Inventory 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", and click "
+                },
+                {
+                  "t": "chip",
+                  "v": "Stock Point Inventory"
+                }
+              ],
+              "text": "Open the item in Inventory 360 (whwmd4300m000), Warehousing ➔ Inventory 360, and click Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The quantity received, under the lot"
+                }
+              ],
+              "text": "The quantity received, under the lot"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item has a lot mask"
+              }
+            ],
+            "text": "The item has a lot mask"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "At step 2, tick the line and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Receipt Line ➔ Generate Lot"
+              },
+              {
+                "t": "text",
+                "v": " instead of typing"
+              }
+            ],
+            "text": "At step 2, tick the line and choose Actions ➔ Receipt Line ➔ Generate Lot instead of typing"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The supplier gives a lot code"
+              }
+            ],
+            "text": "The supplier gives a lot code"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open the receipt line and enter it in Business Partner Lot on the "
+              },
+              {
+                "t": "chip",
+                "v": "Item, Location"
+              },
+              {
+                "t": "text",
+                "v": " tab. Don't use it as your own lot"
+              }
+            ],
+            "text": "Open the receipt line and enter it in Business Partner Lot on the Item, Location tab. Don't use it as your own lot"
+          }
+        ]
+      }
+    ]
+  }
+}

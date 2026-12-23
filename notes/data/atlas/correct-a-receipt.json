@@ -1,0 +1,459 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "correct-a-receipt",
+  "title": "Correct a receipt",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Procurement",
+  "modules": [
+    "Warehousing",
+    "Procurement"
+  ],
+  "codes": [
+    "S2P-24"
+  ],
+  "role": "Material Handler",
+  "roles": [
+    "Material Handler"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Receipts/Inspections ➔ Receipts Overview",
+  "session": "Warehouse Receipts Overview",
+  "sessionCode": "whinh3110m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A confirmed receipt line has the right quantity or Final setting, and anything still owed is a confirmed backorder you can receive."
+      }
+    ],
+    "text": "A confirmed receipt line has the right quantity or Final setting, and anything still owed is a confirmed backorder you can receive."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A confirmed line is grey, so you change it through a correction. Final says nothing more is coming on that line. If you received less than ordered and tick Final, LN proposes a backorder for the rest. The buyer confirms it, and only then can the rest be received."
+      }
+    ],
+    "text": "A confirmed line is grey, so you change it through a correction. Final says nothing more is coming on that line. If you received less than ordered and tick Final, LN proposes a backorder for the rest. The buyer confirms it, and only then can the rest be received."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the receipt and tick the confirmed line"
+                }
+              ],
+              "text": "Open the receipt and tick the confirmed line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Correction ➔ Correct Receipt Line..."
+                }
+              ],
+              "text": "Choose Actions ➔ Correction ➔ Correct Receipt Line..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Receipt Correction"
+                },
+                {
+                  "t": "text",
+                  "v": " opens, with the original values and the new ones"
+                }
+              ],
+              "text": "Receipt Correction opens, with the original values and the new ones"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Change the received quantity or the packing slip, or tick Final Receipt"
+                }
+              ],
+              "text": "Change the received quantity or the packing slip, or tick Final Receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If the total is under the order's tolerance, LN warns you"
+                }
+              ],
+              "text": "If the total is under the order's tolerance, LN warns you"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                }
+              ],
+              "text": "Click Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If less arrived than the packing slip says, a Claim Notes report prints"
+                }
+              ],
+              "text": "If less arrived than the packing slip says, a Claim Notes report prints"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the purchase order and go to the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Potential Backorder Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the purchase order and go to the Potential Backorder Lines tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line, with the quantity still to come"
+                }
+              ],
+              "text": "The line, with the quantity still to come"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick it and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm"
+                }
+              ],
+              "text": "Tick it and click Confirm"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order line has a second sequence, a backorder for the rest"
+                }
+              ],
+              "text": "The order line has a second sequence, a backorder for the rest"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Receive the backorder from the warehousing order, as in "
+                },
+                {
+                  "t": "link",
+                  "v": "Receive against the order",
+                  "href": "receive-against-the-order.md"
+                }
+              ],
+              "text": "Receive the backorder from the warehousing order, as in Receive against the order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A new receipt opens for the rest, under sequence 2"
+                }
+              ],
+              "text": "A new receipt opens for the rest, under sequence 2"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Correct Receipt Line..."
+              },
+              {
+                "t": "text",
+                "v": " is grey"
+              }
+            ],
+            "text": "Correct Receipt Line... is grey"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line isn't confirmed yet. Change it on the receipt itself"
+              }
+            ],
+            "text": "The line isn't confirmed yet. Change it on the receipt itself"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Potential Backorder Lines"
+              },
+              {
+                "t": "text",
+                "v": " is empty"
+              }
+            ],
+            "text": "Potential Backorder Lines is empty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Final is clear on the receipt line. Correct the line and tick Final Receipt"
+              }
+            ],
+            "text": "Final is clear on the receipt line. Correct the line and tick Final Receipt"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line shouldn't be on the receipt at all"
+              }
+            ],
+            "text": "The line shouldn't be on the receipt at all"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Before confirming, tick it and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Correction ➔ Unlink Order Line"
+              }
+            ],
+            "text": "Before confirming, tick it and choose Actions ➔ Correction ➔ Unlink Order Line"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You made a second receipt for the same line by mistake"
+              }
+            ],
+            "text": "You made a second receipt for the same line by mistake"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Tick its line and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Correction ➔ Unlink Order Line"
+              },
+              {
+                "t": "text",
+                "v": ", then delete the empty receipt in "
+              },
+              {
+                "t": "session",
+                "code": "whinh3110m000",
+                "name": "Warehouse Receipts Overview"
+              }
+            ],
+            "text": "Tick its line and choose Actions ➔ Correction ➔ Unlink Order Line, then delete the empty receipt in Warehouse Receipts Overview (whinh3110m000)"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

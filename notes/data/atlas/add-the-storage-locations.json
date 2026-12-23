@@ -26,7 +26,7 @@
   "role": null,
   "roles": [],
   "status": "draft",
-  "updated": "2026-11-02",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouse - Locations",
   "session": "Warehouse - Locations",
   "sessionCode": "whwmd3500m000",
@@ -888,6 +888,32 @@
               }
             ],
             "text": "A movement may be clear, or blocked, on its Transactions tab. See step 12"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Goods won't leave a location"
+              }
+            ],
+            "text": "Goods won't leave a location"
+          },
+          {
+            "tokens": [
+              {
+                "t": "field",
+                "v": "Outbound"
+              },
+              {
+                "t": "text",
+                "v": " may be clear on its Transactions tab. The list of locations doesn't show that as a block. See step 12"
+              }
+            ],
+            "text": "Outbound may be clear on its Transactions tab. The list of locations doesn't show that as a block. See step 12"
           }
         ]
       }

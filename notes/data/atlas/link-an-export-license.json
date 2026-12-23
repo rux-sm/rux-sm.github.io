@@ -1,0 +1,549 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "link-an-export-license",
+  "title": "Link an export license to an order line",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Sales · Common",
+  "modules": [
+    "Sales",
+    "Common"
+  ],
+  "codes": [
+    "O2C-04"
+  ],
+  "role": "Sales Operations Specialist",
+  "roles": [
+    "Sales Operations Specialist"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Common ➔ Trade Management ➔ Trade Compliance ➔ Licenses ➔ Export ➔ Licenses",
+  "session": "Licenses",
+  "sessionCode": "tcgtc0620m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A sales order that LN stopped for a missing export license is approved."
+      }
+    ],
+    "text": "A sales order that LN stopped for a missing export license is approved."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Your company holds an authorization for this item, customer and date. Whoever looks after trade compliance decides that, not this task."
+        }
+      ],
+      "text": "Your company holds an authorization for this item, customer and date. Whoever looks after trade compliance decides that, not this task."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "When you approve an order for a controlled item going abroad, LN looks for a license linked to the line. If there's none, it stops. The license is a record of its own, and may be kept in another company than the order, so the link names the order's company."
+      }
+    ],
+    "text": "When you approve an order for a controlled item going abroad, LN looks for a license linked to the line. If there's none, it stops. The license is a record of its own, and may be kept in another company than the order, so the link names the order's company."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the sales order, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Approve"
+                }
+              ],
+              "text": "On the sales order, click Approve"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN says no license is linked to the document, with the order and line"
+                }
+              ],
+              "text": "LN says no license is linked to the document, with the order and line"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Write down the order, line and sequence, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Write down the order, line and sequence, and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "order and line"
+                }
+              ],
+              "text": "order and line"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Change to the company that keeps the licenses, with "
+                },
+                {
+                  "t": "command",
+                  "route": "Options ➔ Change Company"
+                },
+                {
+                  "t": "text",
+                  "v": ", and open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Licenses"
+                }
+              ],
+              "text": "Change to the company that keeps the licenses, with Options ➔ Change Company, and open Licenses"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The licenses"
+                }
+              ],
+              "text": "The licenses"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the license that covers the item. If there's none, click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter it from the authorization"
+                }
+              ],
+              "text": "Open the license that covers the item. If there's none, click New and enter it from the authorization"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check its type, its item, and that its effective date is before the delivery date, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Check its type, its item, and that its effective date is before the delivery date, and click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The license has its number"
+                }
+              ],
+              "text": "The license has its number"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Link Document..."
+                }
+              ],
+              "text": "Choose Actions ➔ Link Document..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tcgtc1225s000",
+                  "name": "Link Document"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Link Document (tcgtc1225s000) opens"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the order's company, choose "
+                },
+                {
+                  "t": "literal",
+                  "v": "Sales Order Line"
+                },
+                {
+                  "t": "text",
+                  "v": " and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Continue"
+                }
+              ],
+              "text": "Enter the order's company, choose Sales Order Line and click Continue"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order lines of that company"
+                }
+              ],
+              "text": "The order lines of that company"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the line and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Tick the line and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line is on the license's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Linked Documents"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "The line is on the license's Linked Documents tab"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back to the order in its own company and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Approve"
+                }
+              ],
+              "text": "Go back to the order in its own company and click Approve"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "No message, and the order is approved"
+                }
+              ],
+              "text": "No message, and the order is approved"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN still says no license is linked"
+              }
+            ],
+            "text": "LN still says no license is linked"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The link names another line, or another company. Check the "
+              },
+              {
+                "t": "chip",
+                "v": "Linked Documents"
+              },
+              {
+                "t": "text",
+                "v": " tab against step 2"
+              }
+            ],
+            "text": "The link names another line, or another company. Check the Linked Documents tab against step 2"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A contract deliverable stays Free, with "
+              },
+              {
+                "t": "literal",
+                "v": "License not defined in EL"
+              }
+            ],
+            "text": "A contract deliverable stays Free, with License not defined in EL"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The same check stopped it. It can be overridden with a reason, by whoever looks after trade compliance. Planning and picking then go on, but the shipment still can't be confirmed until the check is met"
+              }
+            ],
+            "text": "The same check stopped it. It can be overridden with a reason, by whoever looks after trade compliance. Planning and picking then go on, but the shipment still can't be confirmed until the check is met"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line isn't in the list at step 8"
+              }
+            ],
+            "text": "The line isn't in the list at step 8"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The document company is wrong. Enter the order's, not the license's"
+              }
+            ],
+            "text": "The document company is wrong. Enter the order's, not the license's"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

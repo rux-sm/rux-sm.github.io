@@ -13,11 +13,15 @@
     "Manufacturing",
     "Warehousing"
   ],
-  "codes": [],
-  "role": null,
-  "roles": [],
+  "codes": [
+    "I2R-04"
+  ],
+  "role": "Quality Inspector",
+  "roles": [
+    "Quality Inspector"
+  ],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-22",
   "route": "Quality ➔ Inspection ➔ First Article",
   "session": "First Article",
   "sessionCode": "qmptc2150m900",

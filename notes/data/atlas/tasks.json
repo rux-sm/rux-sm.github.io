@@ -4,7 +4,7 @@
   "kind": "reference",
   "id": "tasks",
   "title": "Tasks",
-  "updated": "2026-10-06",
+  "updated": "2026-12-22",
   "status": "draft",
   "sources": [
     "cpdsp1210m000",
@@ -649,11 +649,12 @@
                   "v": " - "
                 },
                 {
-                  "t": "strong",
-                  "v": "Not documented for this release."
+                  "t": "link",
+                  "v": "Calculate a made item's standard cost",
+                  "href": "calculate-a-made-items-standard-cost.md"
                 }
               ],
-              "text": "Do - Not documented for this release."
+              "text": "Do - Calculate a made item's standard cost"
             },
             {
               "tokens": [
@@ -676,6 +677,79 @@
                 }
               ],
               "text": "Under — Demand to shipment bom"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "price-and-lead-time · Set price and lead time"
+            },
+            {
+              "t": "text",
+              "v": " · stage 1 · step"
+            }
+          ],
+          "text": "price-and-lead-time · Set price and lead time · stage 1 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — give a bought item its supplier, price and lead time"
+                }
+              ],
+              "text": "Does — give a bought item its supplier, price and lead time"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Set a bought item's price and lead time",
+                  "href": "set-a-bought-items-price-and-lead-time.md"
+                }
+              ],
+              "text": "Do - Set a bought item's price and lead time"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Under"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "link",
+                  "v": "Demand to shipment",
+                  "href": "order-to-shipment-overview.md"
+                },
+                {
+                  "t": "text",
+                  "v": " items"
+                }
+              ],
+              "text": "Under — Demand to shipment items"
             }
           ]
         },
@@ -1316,6 +1390,166 @@
                 }
               ],
               "text": "Under — Demand to shipment 1"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "tcgtc0620m000",
+              "name": "export-license · Licenses"
+            },
+            {
+              "t": "text",
+              "v": " · stage 2 · step"
+            }
+          ],
+          "text": "export-license · Licenses (tcgtc0620m000) · stage 2 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Trade Management ➔ Trade Compliance ➔ Licenses ➔ Export ➔ Licenses"
+                }
+              ],
+              "text": "Route — Common ➔ Trade Management ➔ Trade Compliance ➔ Licenses ➔ Export ➔ Licenses"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — link an export license to an order line LN stopped"
+                }
+              ],
+              "text": "Does — link an export license to an order line LN stopped"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Link an export license to an order line",
+                  "href": "link-an-export-license.md"
+                }
+              ],
+              "text": "Do - Link an export license to an order line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Under"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "link",
+                  "v": "Demand to shipment",
+                  "href": "order-to-shipment-overview.md"
+                },
+                {
+                  "t": "text",
+                  "v": " 1"
+                }
+              ],
+              "text": "Under — Demand to shipment 1"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "cisli3600m000",
+              "name": "invoice-order · Invoicing 360"
+            },
+            {
+              "t": "text",
+              "v": " · stage 6 · step"
+            }
+          ],
+          "text": "invoice-order · Invoicing 360 (cisli3600m000) · stage 6 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Invoicing ➔ Invoicing 360"
+                }
+              ],
+              "text": "Route — Invoicing ➔ Invoicing 360"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — invoice a sales order once it has shipped"
+                }
+              ],
+              "text": "Does — invoice a sales order once it has shipped"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Invoice a shipped order",
+                  "href": "invoice-a-shipped-order.md"
+                }
+              ],
+              "text": "Do - Invoice a shipped order"
             }
           ]
         },
@@ -2364,6 +2598,102 @@
                 }
               ],
               "text": "Do - Not documented for this release."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "tfacp2560m000",
+              "name": "match-invoice · Accounts Payable 360"
+            },
+            {
+              "t": "text",
+              "v": " · stage 6 · step"
+            }
+          ],
+          "text": "match-invoice · Accounts Payable 360 (tfacp2560m000) · stage 6 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Financials ➔ Accounts Payable ➔ Accounts Payable 360"
+                }
+              ],
+              "text": "Route — Financials ➔ Accounts Payable ➔ Accounts Payable 360"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — match a supplier's invoice to its receipt and close the order"
+                }
+              ],
+              "text": "Does — match a supplier's invoice to its receipt and close the order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Match and approve a purchase invoice",
+                  "href": "match-and-approve-a-purchase-invoice.md"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Finalize a finance batch",
+                  "href": "finalize-a-finance-batch.md"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Close a purchase order",
+                  "href": "close-a-purchase-order.md"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Buy a cost item",
+                  "href": "buy-a-cost-item.md"
+                }
+              ],
+              "text": "Do - Match and approve a purchase invoice - Finalize a finance batch - Close a purchase order - Buy a cost item"
             }
           ]
         },
@@ -3539,11 +3869,12 @@
                   "v": " - "
                 },
                 {
-                  "t": "strong",
-                  "v": "Not documented for this release."
+                  "t": "link",
+                  "v": "Close a production order",
+                  "href": "close-a-production-order.md"
                 }
               ],
-              "text": "Do - Not documented for this release."
+              "text": "Do - Close a production order"
             },
             {
               "tokens": [
@@ -3885,11 +4216,12 @@
                   "v": " - "
                 },
                 {
-                  "t": "strong",
-                  "v": "Not documented for this release."
+                  "t": "link",
+                  "v": "Inspect goods on receipt",
+                  "href": "inspect-goods-on-receipt.md"
                 }
               ],
-              "text": "Do - Not documented for this release."
+              "text": "Do - Inspect goods on receipt"
             },
             {
               "tokens": [
@@ -4670,6 +5002,537 @@
           "kind": "prose",
           "tokens": [
             {
+              "t": "strong",
+              "v": "turn-on-handling-units · Turn on handling units"
+            },
+            {
+              "t": "text",
+              "v": " · stage 1 · step"
+            }
+          ],
+          "text": "turn-on-handling-units · Turn on handling units · stage 1 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — switch handling units on for the company, a warehouse and an item"
+                }
+              ],
+              "text": "Does — switch handling units on for the company, a warehouse and an item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Turn on handling units",
+                  "href": "turn-on-handling-units.md"
+                }
+              ],
+              "text": "Do - Turn on handling units"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "whwmd4505m000",
+              "name": "packaging-items · Packaging Items"
+            },
+            {
+              "t": "text",
+              "v": " · stage 1 · step"
+            }
+          ],
+          "text": "packaging-items · Packaging Items (whwmd4505m000) · stage 1 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Packaging ➔ Packaging Items"
+                }
+              ],
+              "text": "Route — Warehousing ➔ Master Data ➔ Packaging ➔ Packaging Items"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — define the pallets and boxes goods are packed in"
+                }
+              ],
+              "text": "Does — define the pallets and boxes goods are packed in"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Define packaging items",
+                  "href": "define-packaging-items.md"
+                }
+              ],
+              "text": "Do - Define packaging items"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "whwmd4110m000",
+              "name": "package-definitions · Package Definitions"
+            },
+            {
+              "t": "text",
+              "v": " · stage 1 · step"
+            }
+          ],
+          "text": "package-definitions · Package Definitions (whwmd4110m000) · stage 1 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Packaging ➔ Package Definitions"
+                }
+              ],
+              "text": "Route — Warehousing ➔ Master Data ➔ Packaging ➔ Package Definitions"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — set how an item is packed, so LN builds its pallet and boxes"
+                }
+              ],
+              "text": "Does — set how an item is packed, so LN builds its pallet and boxes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Define how an item is packed",
+                  "href": "define-how-an-item-is-packed.md"
+                }
+              ],
+              "text": "Do - Define how an item is packed"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "receive-handling-units · Receive in handling units"
+            },
+            {
+              "t": "text",
+              "v": " · stage 5 · step"
+            }
+          ],
+          "text": "receive-handling-units · Receive in handling units · stage 5 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — receive goods as pallets and boxes LN tracks"
+                }
+              ],
+              "text": "Does — receive goods as pallets and boxes LN tracks"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Receive goods into handling units",
+                  "href": "receive-goods-into-handling-units.md"
+                }
+              ],
+              "text": "Do - Receive goods into handling units"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "receive-expected · Receive from the expected order lines"
+            },
+            {
+              "t": "text",
+              "v": " · stage 5 · step"
+            }
+          ],
+          "text": "receive-expected · Receive from the expected order lines · stage 5 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — pick what arrived from one list, and correct a receipt afterwards"
+                }
+              ],
+              "text": "Does — pick what arrived from one list, and correct a receipt afterwards"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Receive from the expected order lines",
+                  "href": "receive-from-the-expected-order-lines.md"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Correct a receipt",
+                  "href": "correct-a-receipt.md"
+                }
+              ],
+              "text": "Do - Receive from the expected order lines - Correct a receipt"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "receive-loose · Receive an item loose"
+            },
+            {
+              "t": "text",
+              "v": " · stage 5 · step"
+            }
+          ],
+          "text": "receive-loose · Receive an item loose · stage 5 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — receive an item that uses handling units without making any"
+                }
+              ],
+              "text": "Does — receive an item that uses handling units without making any"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Receive an item loose",
+                  "href": "receive-an-item-loose.md"
+                }
+              ],
+              "text": "Do - Receive an item loose"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "whwmd5130m100",
+              "name": "compose-handling-units · Compose Handling Units"
+            },
+            {
+              "t": "text",
+              "v": " · stage 7 · step"
+            }
+          ],
+          "text": "compose-handling-units · Compose Handling Units (whwmd5130m100) · stage 7 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Handling Units ➔ Compose Handling Units"
+                }
+              ],
+              "text": "Route — Warehousing ➔ Handling Units ➔ Compose Handling Units"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — take a box off a pallet, put it back or split it"
+                }
+              ],
+              "text": "Does — take a box off a pallet, put it back or split it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Repack a handling unit",
+                  "href": "repack-a-handling-unit.md"
+                }
+              ],
+              "text": "Do - Repack a handling unit"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "move-handling-unit · Move a handling unit"
+            },
+            {
+              "t": "text",
+              "v": " · stage 7 · step"
+            }
+          ],
+          "text": "move-handling-unit · Move a handling unit · stage 7 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — move a pallet to another location or warehouse"
+                }
+              ],
+              "text": "Does — move a pallet to another location or warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Move a handling unit",
+                  "href": "move-a-handling-unit.md"
+                }
+              ],
+              "text": "Do - Move a handling unit"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "ship-handling-units · Ship in handling units"
+            },
+            {
+              "t": "text",
+              "v": " · stage 6 · step"
+            }
+          ],
+          "text": "ship-handling-units · Ship in handling units · stage 6 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — ship a sales order in handling units"
+                }
+              ],
+              "text": "Does — ship a sales order in handling units"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Ship goods in handling units",
+                  "href": "ship-goods-in-handling-units.md"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Ship a chosen handling unit",
+                  "href": "ship-a-chosen-handling-unit.md"
+                }
+              ],
+              "text": "Do - Ship goods in handling units - Ship a chosen handling unit"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
               "t": "session",
               "code": "whltc1100m000",
               "name": "lot-tracing · Item - Lot"
@@ -4726,11 +5589,12 @@
                   "v": " - "
                 },
                 {
-                  "t": "strong",
-                  "v": "Not documented for this release."
+                  "t": "link",
+                  "v": "Register a lot on receipt",
+                  "href": "register-a-lot-on-receipt.md"
                 }
               ],
-              "text": "Do - Not documented for this release."
+              "text": "Do - Register a lot on receipt"
             }
           ]
         },
@@ -5272,11 +6136,12 @@
           {
             "tokens": [
               {
-                "t": "strong",
-                "v": "Not documented for this release."
+                "t": "link",
+                "v": "Calculate a made item's standard cost",
+                "href": "calculate-a-made-items-standard-cost.md"
               }
             ],
-            "text": "Not documented for this release."
+            "text": "Calculate a made item's standard cost"
           }
         ],
         "under": {
@@ -5286,11 +6151,54 @@
         "do": {
           "tokens": [
             {
-              "t": "strong",
-              "v": "Not documented for this release."
+              "t": "link",
+              "v": "Calculate a made item's standard cost",
+              "href": "calculate-a-made-items-standard-cost.md"
             }
           ],
-          "text": "Not documented for this release."
+          "text": "Calculate a made item's standard cost"
+        }
+      },
+      {
+        "id": "price-and-lead-time",
+        "session": "Set price and lead time",
+        "lane": "Master Data",
+        "stage": 1,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "give a bought item its supplier, price and lead time"
+            }
+          ],
+          "text": "give a bought item its supplier, price and lead time"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Set a bought item's price and lead time",
+                "href": "set-a-bought-items-price-and-lead-time.md"
+              }
+            ],
+            "text": "Set a bought item's price and lead time"
+          }
+        ],
+        "under": {
+          "map": "order-to-shipment-overview",
+          "node": "items"
+        },
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Set a bought item's price and lead time",
+              "href": "set-a-bought-items-price-and-lead-time.md"
+            }
+          ],
+          "text": "Set a bought item's price and lead time"
         }
       },
       {
@@ -5677,6 +6585,106 @@
             }
           ],
           "text": "Not documented for this release."
+        }
+      },
+      {
+        "id": "export-license",
+        "session": "Licenses",
+        "lane": "Sales",
+        "stage": 2,
+        "kind": "step",
+        "code": "tcgtc0620m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Common ➔ Trade Management ➔ Trade Compliance ➔ Licenses ➔ Export ➔ Licenses"
+            }
+          ],
+          "text": "Common ➔ Trade Management ➔ Trade Compliance ➔ Licenses ➔ Export ➔ Licenses"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "link an export license to an order line LN stopped"
+            }
+          ],
+          "text": "link an export license to an order line LN stopped"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Link an export license to an order line",
+                "href": "link-an-export-license.md"
+              }
+            ],
+            "text": "Link an export license to an order line"
+          }
+        ],
+        "under": {
+          "map": "order-to-shipment-overview",
+          "node": "1"
+        },
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Link an export license to an order line",
+              "href": "link-an-export-license.md"
+            }
+          ],
+          "text": "Link an export license to an order line"
+        }
+      },
+      {
+        "id": "invoice-order",
+        "session": "Invoicing 360",
+        "lane": "Sales",
+        "stage": 6,
+        "kind": "step",
+        "code": "cisli3600m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Invoicing ➔ Invoicing 360"
+            }
+          ],
+          "text": "Invoicing ➔ Invoicing 360"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "invoice a sales order once it has shipped"
+            }
+          ],
+          "text": "invoice a sales order once it has shipped"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Invoice a shipped order",
+                "href": "invoice-a-shipped-order.md"
+              }
+            ],
+            "text": "Invoice a shipped order"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Invoice a shipped order",
+              "href": "invoice-a-shipped-order.md"
+            }
+          ],
+          "text": "Invoice a shipped order"
         }
       },
       {
@@ -6323,6 +7331,111 @@
             }
           ],
           "text": "Not documented for this release."
+        }
+      },
+      {
+        "id": "match-invoice",
+        "session": "Accounts Payable 360",
+        "lane": "Procurement",
+        "stage": 6,
+        "kind": "step",
+        "code": "tfacp2560m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Financials ➔ Accounts Payable ➔ Accounts Payable 360"
+            }
+          ],
+          "text": "Financials ➔ Accounts Payable ➔ Accounts Payable 360"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "match a supplier's invoice to its receipt and close the order"
+            }
+          ],
+          "text": "match a supplier's invoice to its receipt and close the order"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Match and approve a purchase invoice",
+                "href": "match-and-approve-a-purchase-invoice.md"
+              }
+            ],
+            "text": "Match and approve a purchase invoice"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Finalize a finance batch",
+                "href": "finalize-a-finance-batch.md"
+              }
+            ],
+            "text": "Finalize a finance batch"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Close a purchase order",
+                "href": "close-a-purchase-order.md"
+              }
+            ],
+            "text": "Close a purchase order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Buy a cost item",
+                "href": "buy-a-cost-item.md"
+              }
+            ],
+            "text": "Buy a cost item"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Match and approve a purchase invoice",
+              "href": "match-and-approve-a-purchase-invoice.md"
+            },
+            {
+              "t": "text",
+              "v": ". "
+            },
+            {
+              "t": "link",
+              "v": "Finalize a finance batch",
+              "href": "finalize-a-finance-batch.md"
+            },
+            {
+              "t": "text",
+              "v": ". "
+            },
+            {
+              "t": "link",
+              "v": "Close a purchase order",
+              "href": "close-a-purchase-order.md"
+            },
+            {
+              "t": "text",
+              "v": ". "
+            },
+            {
+              "t": "link",
+              "v": "Buy a cost item",
+              "href": "buy-a-cost-item.md"
+            }
+          ],
+          "text": "Match and approve a purchase invoice. Finalize a finance batch. Close a purchase order. Buy a cost item"
         }
       },
       {
@@ -7002,11 +8115,12 @@
           {
             "tokens": [
               {
-                "t": "strong",
-                "v": "Not documented for this release."
+                "t": "link",
+                "v": "Close a production order",
+                "href": "close-a-production-order.md"
               }
             ],
-            "text": "Not documented for this release."
+            "text": "Close a production order"
           }
         ],
         "under": {
@@ -7016,11 +8130,12 @@
         "do": {
           "tokens": [
             {
-              "t": "strong",
-              "v": "Not documented for this release."
+              "t": "link",
+              "v": "Close a production order",
+              "href": "close-a-production-order.md"
             }
           ],
-          "text": "Not documented for this release."
+          "text": "Close a production order"
         }
       },
       {
@@ -7200,11 +8315,12 @@
           {
             "tokens": [
               {
-                "t": "strong",
-                "v": "Not documented for this release."
+                "t": "link",
+                "v": "Inspect goods on receipt",
+                "href": "inspect-goods-on-receipt.md"
               }
             ],
-            "text": "Not documented for this release."
+            "text": "Inspect goods on receipt"
           }
         ],
         "under": {
@@ -7214,11 +8330,12 @@
         "do": {
           "tokens": [
             {
-              "t": "strong",
-              "v": "Not documented for this release."
+              "t": "link",
+              "v": "Inspect goods on receipt",
+              "href": "inspect-goods-on-receipt.md"
             }
           ],
-          "text": "Not documented for this release."
+          "text": "Inspect goods on receipt"
         }
       },
       {
@@ -7726,6 +8843,416 @@
         }
       },
       {
+        "id": "turn-on-handling-units",
+        "session": "Turn on handling units",
+        "lane": "Warehousing",
+        "stage": 1,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "switch handling units on for the company, a warehouse and an item"
+            }
+          ],
+          "text": "switch handling units on for the company, a warehouse and an item"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Turn on handling units",
+                "href": "turn-on-handling-units.md"
+              }
+            ],
+            "text": "Turn on handling units"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Turn on handling units",
+              "href": "turn-on-handling-units.md"
+            }
+          ],
+          "text": "Turn on handling units"
+        }
+      },
+      {
+        "id": "packaging-items",
+        "session": "Packaging Items",
+        "lane": "Warehousing",
+        "stage": 1,
+        "kind": "step",
+        "code": "whwmd4505m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Warehousing ➔ Master Data ➔ Packaging ➔ Packaging Items"
+            }
+          ],
+          "text": "Warehousing ➔ Master Data ➔ Packaging ➔ Packaging Items"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "define the pallets and boxes goods are packed in"
+            }
+          ],
+          "text": "define the pallets and boxes goods are packed in"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Define packaging items",
+                "href": "define-packaging-items.md"
+              }
+            ],
+            "text": "Define packaging items"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Define packaging items",
+              "href": "define-packaging-items.md"
+            }
+          ],
+          "text": "Define packaging items"
+        }
+      },
+      {
+        "id": "package-definitions",
+        "session": "Package Definitions",
+        "lane": "Warehousing",
+        "stage": 1,
+        "kind": "step",
+        "code": "whwmd4110m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Warehousing ➔ Master Data ➔ Packaging ➔ Package Definitions"
+            }
+          ],
+          "text": "Warehousing ➔ Master Data ➔ Packaging ➔ Package Definitions"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "set how an item is packed, so LN builds its pallet and boxes"
+            }
+          ],
+          "text": "set how an item is packed, so LN builds its pallet and boxes"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Define how an item is packed",
+                "href": "define-how-an-item-is-packed.md"
+              }
+            ],
+            "text": "Define how an item is packed"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Define how an item is packed",
+              "href": "define-how-an-item-is-packed.md"
+            }
+          ],
+          "text": "Define how an item is packed"
+        }
+      },
+      {
+        "id": "receive-handling-units",
+        "session": "Receive in handling units",
+        "lane": "Warehousing",
+        "stage": 5,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "receive goods as pallets and boxes LN tracks"
+            }
+          ],
+          "text": "receive goods as pallets and boxes LN tracks"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Receive goods into handling units",
+                "href": "receive-goods-into-handling-units.md"
+              }
+            ],
+            "text": "Receive goods into handling units"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Receive goods into handling units",
+              "href": "receive-goods-into-handling-units.md"
+            }
+          ],
+          "text": "Receive goods into handling units"
+        }
+      },
+      {
+        "id": "receive-expected",
+        "session": "Receive from the expected order lines",
+        "lane": "Warehousing",
+        "stage": 5,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "pick what arrived from one list, and correct a receipt afterwards"
+            }
+          ],
+          "text": "pick what arrived from one list, and correct a receipt afterwards"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Receive from the expected order lines",
+                "href": "receive-from-the-expected-order-lines.md"
+              }
+            ],
+            "text": "Receive from the expected order lines"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Correct a receipt",
+                "href": "correct-a-receipt.md"
+              }
+            ],
+            "text": "Correct a receipt"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Receive from the expected order lines",
+              "href": "receive-from-the-expected-order-lines.md"
+            },
+            {
+              "t": "text",
+              "v": ". "
+            },
+            {
+              "t": "link",
+              "v": "Correct a receipt",
+              "href": "correct-a-receipt.md"
+            }
+          ],
+          "text": "Receive from the expected order lines. Correct a receipt"
+        }
+      },
+      {
+        "id": "receive-loose",
+        "session": "Receive an item loose",
+        "lane": "Warehousing",
+        "stage": 5,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "receive an item that uses handling units without making any"
+            }
+          ],
+          "text": "receive an item that uses handling units without making any"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Receive an item loose",
+                "href": "receive-an-item-loose.md"
+              }
+            ],
+            "text": "Receive an item loose"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Receive an item loose",
+              "href": "receive-an-item-loose.md"
+            }
+          ],
+          "text": "Receive an item loose"
+        }
+      },
+      {
+        "id": "compose-handling-units",
+        "session": "Compose Handling Units",
+        "lane": "Warehousing",
+        "stage": 7,
+        "kind": "step",
+        "code": "whwmd5130m100",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Warehousing ➔ Handling Units ➔ Compose Handling Units"
+            }
+          ],
+          "text": "Warehousing ➔ Handling Units ➔ Compose Handling Units"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "take a box off a pallet, put it back or split it"
+            }
+          ],
+          "text": "take a box off a pallet, put it back or split it"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Repack a handling unit",
+                "href": "repack-a-handling-unit.md"
+              }
+            ],
+            "text": "Repack a handling unit"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Repack a handling unit",
+              "href": "repack-a-handling-unit.md"
+            }
+          ],
+          "text": "Repack a handling unit"
+        }
+      },
+      {
+        "id": "move-handling-unit",
+        "session": "Move a handling unit",
+        "lane": "Warehousing",
+        "stage": 7,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "move a pallet to another location or warehouse"
+            }
+          ],
+          "text": "move a pallet to another location or warehouse"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Move a handling unit",
+                "href": "move-a-handling-unit.md"
+              }
+            ],
+            "text": "Move a handling unit"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Move a handling unit",
+              "href": "move-a-handling-unit.md"
+            }
+          ],
+          "text": "Move a handling unit"
+        }
+      },
+      {
+        "id": "ship-handling-units",
+        "session": "Ship in handling units",
+        "lane": "Warehousing",
+        "stage": 6,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "ship a sales order in handling units"
+            }
+          ],
+          "text": "ship a sales order in handling units"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Ship goods in handling units",
+                "href": "ship-goods-in-handling-units.md"
+              }
+            ],
+            "text": "Ship goods in handling units"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Ship a chosen handling unit",
+                "href": "ship-a-chosen-handling-unit.md"
+              }
+            ],
+            "text": "Ship a chosen handling unit"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Ship goods in handling units",
+              "href": "ship-goods-in-handling-units.md"
+            },
+            {
+              "t": "text",
+              "v": ". "
+            },
+            {
+              "t": "link",
+              "v": "Ship a chosen handling unit",
+              "href": "ship-a-chosen-handling-unit.md"
+            }
+          ],
+          "text": "Ship goods in handling units. Ship a chosen handling unit"
+        }
+      },
+      {
         "id": "lot-tracing",
         "session": "Item - Lot",
         "lane": "Warehousing",
@@ -7754,21 +9281,23 @@
           {
             "tokens": [
               {
-                "t": "strong",
-                "v": "Not documented for this release."
+                "t": "link",
+                "v": "Register a lot on receipt",
+                "href": "register-a-lot-on-receipt.md"
               }
             ],
-            "text": "Not documented for this release."
+            "text": "Register a lot on receipt"
           }
         ],
         "do": {
           "tokens": [
             {
-              "t": "strong",
-              "v": "Not documented for this release."
+              "t": "link",
+              "v": "Register a lot on receipt",
+              "href": "register-a-lot-on-receipt.md"
             }
           ],
-          "text": "Not documented for this release."
+          "text": "Register a lot on receipt"
         }
       },
       {
@@ -8059,5 +9588,5 @@
       "session": 44
     }
   },
-  "openIssues": 32
+  "openIssues": 28
 }

@@ -29,7 +29,7 @@
   "role": null,
   "roles": [],
   "status": "review",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Orders ➔ Orders",
   "session": "Warehousing Orders",
   "sessionCode": "whinh2100m000",
@@ -562,6 +562,110 @@
               }
             ],
             "text": "The receipt may have no lines. Go back to step 3 of Receive against the order and tick the inbound lines"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Name or number field must be filled for receiving order lines."
+              }
+            ],
+            "text": "Name or number field must be filled for receiving order lines."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You clicked "
+              },
+              {
+                "t": "button",
+                "label": "Receive"
+              },
+              {
+                "t": "text",
+                "v": ", which works on the Receive (Easy Entry) boxes. Click "
+              },
+              {
+                "t": "button",
+                "label": "Confirm Receipt"
+              }
+            ],
+            "text": "You clicked Receive, which works on the Receive (Easy Entry) boxes. Click Confirm Receipt"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Costing Type Logistics is required"
+              }
+            ],
+            "text": "Costing Type Logistics is required"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item is costed as a bought item. In "
+              },
+              {
+                "t": "session",
+                "code": "ticpr0107m000",
+                "name": "Item - Costing"
+              },
+              {
+                "t": "text",
+                "v": ", set Costing Type to "
+              },
+              {
+                "t": "literal",
+                "v": "Logistics"
+              },
+              {
+                "t": "text",
+                "v": " for the enterprise unit named, with its warehouse and source, as in "
+              },
+              {
+                "t": "link",
+                "v": "Add the costing rows",
+                "href": "add-the-costing-rows.md"
+              },
+              {
+                "t": "text",
+                "v": ", and confirm again"
+              }
+            ],
+            "text": "The item is costed as a bought item. In Item - Costing (ticpr0107m000), set Costing Type to Logistics for the enterprise unit named, with its warehouse and source, as in Add the costing rows, and confirm again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "The Additional Information field must be empty in Warehousing Orders."
+              }
+            ],
+            "text": "The Additional Information field must be empty in Warehousing Orders."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An additional information field on the warehousing order is filled in and LN won't take it. Ask whoever set up those fields "
+              }
+            ],
+            "text": "An additional information field on the warehousing order is filled in and LN won't take it. Ask whoever set up those fields"
           }
         ]
       }

@@ -4,7 +4,7 @@
   "kind": "reference",
   "id": "demand-to-shipment-session-map",
   "title": "Demand to shipment — session map",
-  "updated": "2026-09-12",
+  "updated": "2026-12-22",
   "status": "draft",
   "sources": [
     "cppat1210m000",
@@ -5107,7 +5107,7 @@
                 },
                 {
                   "t": "text",
-                  "v": " — inventory relieved. Freezing is mandatory here, carried from the warehousing order type, so it cannot be skipped. "
+                  "v": " — inventory relieved. Freezing is mandatory only where the warehousing order type says so. "
                 },
                 {
                   "t": "strong",
@@ -5118,7 +5118,7 @@
                   "v": " — a correction from here needs a return shipment"
                 }
               ],
-              "text": "Leaves — inventory relieved. Freezing is mandatory here, carried from the warehousing order type, so it cannot be skipped. Confirming is a one-way door — a correction from here needs a return shipment"
+              "text": "Leaves — inventory relieved. Freezing is mandatory only where the warehousing order type says so. Confirming is a one-way door — a correction from here needs a return shipment"
             },
             {
               "tokens": [
@@ -10200,7 +10200,7 @@
           "tokens": [
             {
               "t": "text",
-              "v": "inventory relieved. Freezing is mandatory here, carried from the warehousing order type, so it cannot be skipped. "
+              "v": "inventory relieved. Freezing is mandatory only where the warehousing order type says so. "
             },
             {
               "t": "strong",
@@ -10211,7 +10211,7 @@
               "v": " — a correction from here needs a return shipment"
             }
           ],
-          "text": "inventory relieved. Freezing is mandatory here, carried from the warehousing order type, so it cannot be skipped. Confirming is a one-way door — a correction from here needs a return shipment"
+          "text": "inventory relieved. Freezing is mandatory only where the warehousing order type says so. Confirming is a one-way door — a correction from here needs a return shipment"
         },
         "walkthrough": {
           "tokens": [

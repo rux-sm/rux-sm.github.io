@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Cycle Counting/Adjustment Orders ➔ Adjustment Orders",
   "session": "Adjustment Orders",
   "sessionCode": "whinh5120m000",
@@ -388,6 +388,87 @@
               }
             ],
             "text": "The fiscal period table named in the project accounting parameters has no periods for this year. Open Periods for that table and year, choose Actions ➔ Generate Periods..., generate the whole year, then process the order again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Processing stops on "
+              },
+              {
+                "t": "literal",
+                "v": "Insufficient inventory. Total available inventory: 0 ea."
+              },
+              {
+                "t": "text",
+                "v": " though the item has stock"
+              }
+            ],
+            "text": "Processing stops on Insufficient inventory. Total available inventory: 0 ea. though the item has stock"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The stock is blocked. Look at Blocked in "
+              },
+              {
+                "t": "chip",
+                "v": "Inventory 360"
+              },
+              {
+                "t": "text",
+                "v": ". If goods are waiting for inspection, approve them in "
+              },
+              {
+                "t": "session",
+                "code": "whinh3122m000",
+                "name": "Warehouse Inspections Overview"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Receipts/Inspections ➔ Inspections Overview"
+              },
+              {
+                "t": "text",
+                "v": ", then process the order again"
+              }
+            ],
+            "text": "The stock is blocked. Look at Blocked in Inventory 360. If goods are waiting for inspection, approve them in Warehouse Inspections Overview (whinh3122m000), Warehousing ➔ Receipts/Inspections ➔ Inspections Overview, then process the order again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "End of process."
+              },
+              {
+                "t": "text",
+                "v": " shows but the stock has not changed"
+              }
+            ],
+            "text": "End of process. shows but the stock has not changed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The message also comes after a failed run. The order still reads Open: look for the message before it"
+              }
+            ],
+            "text": "The message also comes after a failed run. The order still reads Open: look for the message before it"
           }
         ]
       }

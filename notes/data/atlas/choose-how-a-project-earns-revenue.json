@@ -1,0 +1,271 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "choose-how-a-project-earns-revenue",
+  "title": "Choose how a project earns revenue",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project",
+  "modules": [
+    "Project"
+  ],
+  "codes": [
+    "P2P-01-050"
+  ],
+  "role": "Project Administrator",
+  "roles": [
+    "Project Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Project ➔ Project 360",
+  "session": "Project 360",
+  "sessionCode": "tppdm6500m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The project recognizes revenue and cost of sales in the way its contract type calls for."
+      }
+    ],
+    "text": "The project recognizes revenue and cost of sales in the way its contract type calls for."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The project exists, from "
+        },
+        {
+          "t": "link",
+          "v": "Create a project",
+          "href": "create-a-project.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The project exists, from Create a project."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A new project counts revenue only when it is invoiced, which can be long after the work. On a fixed price contract, revenue is earned as the work gets done. On a cost-plus contract, it follows the costs the customer pays back."
+      }
+    ],
+    "text": "A new project counts revenue only when it is invoiced, which can be long after the work. On a fixed price contract, revenue is earned as the work gets done. On a cost-plus contract, it follows the costs the customer pays back."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the project and go to the Interim Results tab"
+                }
+              ],
+              "text": "Open the project and go to the Interim Results tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Actual Revenues, with Reimbursement for cost of sales"
+                }
+              ],
+              "text": "Actual Revenues, with Reimbursement for cost of sales"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For a fixed price contract, choose Percentage of Completion, then Cost to Cost as the calculation method"
+                }
+              ],
+              "text": "For a fixed price contract, choose Percentage of Completion, then Cost to Cost as the calculation method"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For the same project, set the cost of sales method to Profit Percentage and its base to Estimate at Completion"
+                }
+              ],
+              "text": "For the same project, set the cost of sales method to Profit Percentage and its base to Estimate at Completion"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For a cost-plus contract, choose Reimbursement instead of steps 2 and 3"
+                }
+              ],
+              "text": "For a cost-plus contract, choose Reimbursement instead of steps 2 and 3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The cost of sales method is Reimbursement too, and greyed"
+                }
+              ],
+              "text": "The cost of sales method is Reimbursement too, and greyed"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save. Don't click "
+                },
+                {
+                  "t": "button",
+                  "label": "Calculate"
+                },
+                {
+                  "t": "text",
+                  "v": " yet"
+                }
+              ],
+              "text": "Save. Don't click Calculate yet"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The percentages stay at 0"
+                }
+              ],
+              "text": "The percentages stay at 0"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

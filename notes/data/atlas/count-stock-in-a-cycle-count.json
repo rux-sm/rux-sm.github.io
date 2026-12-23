@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Warehousing ➔ Cycle Counting/Adjustment Orders ➔ Generate Cycle Counting Orders",
   "session": "Generate Cycle Counting Orders",
   "sessionCode": "whinh5200m000",
@@ -264,19 +264,19 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Tick Counted on every line"
+                  "v": "Check Counted on every line, and tick it where the count matched"
                 }
               ],
-              "text": "Tick Counted on every line"
+              "text": "Check Counted on every line, and tick it where the count matched"
             },
             {
               "tokens": [
                 {
                   "t": "text",
-                  "v": "—"
+                  "v": "Counted is ticked by itself on a line whose quantity you changed"
                 }
               ],
-              "text": "—"
+              "text": "Counted is ticked by itself on a line whose quantity you changed"
             }
           ],
           "id": "6",
@@ -358,20 +358,24 @@
           {
             "tokens": [
               {
+                "t": "chip",
+                "v": "Process"
+              },
+              {
                 "t": "text",
-                "v": "The order cannot be processed"
+                "v": " is grey"
               }
             ],
-            "text": "The order cannot be processed"
+            "text": "Process is grey"
           },
           {
             "tokens": [
               {
                 "t": "text",
-                "v": "Every line must be ticked Counted, and any line needing approval must be approved"
+                "v": "Every line must be ticked Counted. If they are, open the Approvals tab and approve each line that needs it"
               }
             ],
-            "text": "Every line must be ticked Counted, and any line needing approval must be approved"
+            "text": "Every line must be ticked Counted. If they are, open the Approvals tab and approve each line that needs it"
           }
         ]
       }

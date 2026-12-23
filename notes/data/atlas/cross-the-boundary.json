@@ -32,7 +32,7 @@
   "role": null,
   "roles": [],
   "status": "draft",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Planning ➔ Order Planning ➔ Confirm Order Planning",
   "session": "Confirm Order Planning",
   "sessionCode": "cprrp1200m000",
@@ -78,18 +78,10 @@
         },
         {
           "t": "text",
-          "v": " Step 8, the production half, is the one step nobody has performed — "
-        },
-        {
-          "t": "strong",
-          "v": "you are testing it, not using it."
-        },
-        {
-          "t": "text",
-          "v": " "
+          "v": " Step 8, the production half, has been done by the team but not yet walked here. "
         }
       ],
-      "text": "> Warning > Only the purchase half of this task has been walked. Step 8, the production half, is the one step nobody has performed — you are testing it, not using it."
+      "text": "> Warning > Only the purchase half of this task has been walked. Step 8, the production half, has been done by the team but not yet walked here."
     },
     {
       "kind": "steps",
@@ -588,23 +580,83 @@
             "tokens": [
               {
                 "t": "text",
-                "v": "Purchase Order Type is blank"
+                "v": "LN has no supplier for the planned purchase order, and you need it now"
               }
             ],
-            "text": "Purchase Order Type is blank"
+            "text": "LN has no supplier for the planned purchase order, and you need it now"
           },
           {
             "tokens": [
               {
                 "t": "text",
-                "v": "LN gives an error. The walked run defaulted "
+                "v": "Type the buy-from partner on the planned order itself, then transfer it. Fix the item too, or the next run has the same problem"
+              }
+            ],
+            "text": "Type the buy-from partner on the planned order itself, then transfer it. Fix the item too, or the next run has the same problem"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The new purchase order isn't on the workbench"
+              }
+            ],
+            "text": "The new purchase order isn't on the workbench"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The workbench is filtered on you as "
+              },
+              {
+                "t": "field",
+                "v": "Buyer"
+              },
+              {
+                "t": "text",
+                "v": ". Clear "
+              },
+              {
+                "t": "field",
+                "v": "Buyer"
+              }
+            ],
+            "text": "The workbench is filtered on you as Buyer. Clear Buyer"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Purchase Order cannot be generated. The Purchase Order Type field is required in Purchase Orders."
+              }
+            ],
+            "text": "Purchase Order cannot be generated. The Purchase Order Type field is required in Purchase Orders."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Purchase Order Type is blank on the External tab. Choose it, "
               },
               {
                 "t": "literal",
                 "v": "IPO"
+              },
+              {
+                "t": "text",
+                "v": " in the example, and a series, then transfer again. The planned orders are still there"
               }
             ],
-            "text": "LN gives an error. The walked run defaulted IPO"
+            "text": "Purchase Order Type is blank on the External tab. Choose it, IPO in the example, and a series, then transfer again. The planned orders are still there"
           }
         ]
       }

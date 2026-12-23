@@ -1,0 +1,565 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "calculate-a-made-items-standard-cost",
+  "title": "Calculate a made item's standard cost",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Common · Manufacturing",
+  "modules": [
+    "Common",
+    "Manufacturing"
+  ],
+  "codes": [
+    "D2R-09-060"
+  ],
+  "role": "Controller",
+  "roles": [
+    "Controller"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Common ➔ Standard Costs ➔ Calculation ➔ Calculate Standard Cost",
+  "session": "Calculate Standard Cost",
+  "sessionCode": "ticpr2210m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A made item's standard cost adds up its materials and its operations, and is in force."
+      }
+    ],
+    "text": "A made item's standard cost adds up its materials and its operations, and is in force."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item has a costing row, from step 12 of "
+        },
+        {
+          "t": "link",
+          "v": "Add the costing rows",
+          "href": "add-the-costing-rows.md"
+        },
+        {
+          "t": "text",
+          "v": ". Its BOM and routing are "
+        },
+        {
+          "t": "status",
+          "v": "Approved"
+        },
+        {
+          "t": "text",
+          "v": " and used for costing, and its materials have a cost."
+        }
+      ],
+      "text": "The item has a costing row, from step 12 of Add the costing rows. Its BOM and routing are Approved and used for costing, and its materials have a cost."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A made item's cost is built from its structure: the cost of each material on the BOM, plus the cost of each operation on the routing. Top-Down works through that whole structure. Actualizing puts the result in force as the item's standard cost and revalues any stock you hold."
+      }
+    ],
+    "text": "A made item's cost is built from its structure: the cost of each material on the BOM, plus the cost of each operation on the routing. Top-Down works through that whole structure. Actualizing puts the result in force as the item's standard cost and revalues any stock you hold."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Selection"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, leave the method at "
+                },
+                {
+                  "t": "literal",
+                  "v": "Top-Down"
+                }
+              ],
+              "text": "On the Selection tab, leave the method at Top-Down"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the cost calculation code"
+                }
+              ],
+              "text": "Check the cost calculation code"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "ACT"
+                },
+                {
+                  "t": "text",
+                  "v": ", the actual cost prices"
+                }
+              ],
+              "text": "ACT, the actual cost prices"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the item in both From Item and To Item"
+                }
+              ],
+              "text": "Enter the item in both From Item and To Item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Only that item is in the range. Left open, the run covers every item"
+                }
+              ],
+              "text": "Only that item is in the range. Left open, the run covers every item"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Actualize Standard Cost and Revalue Inventory"
+                }
+              ],
+              "text": "Tick Actualize Standard Cost and Revalue Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Print Warnings"
+                }
+              ],
+              "text": "Tick Print Warnings"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Calculate"
+                }
+              ],
+              "text": "Click Calculate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Select Device"
+                },
+                {
+                  "t": "text",
+                  "v": " opens for the error and warning report"
+                }
+              ],
+              "text": "Select Device opens for the error and warning report"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the display device and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Continue"
+                }
+              ],
+              "text": "Choose the display device and click Continue"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Process ready."
+                }
+              ],
+              "text": "Process ready."
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Read the error and warning report"
+                }
+              ],
+              "text": "Read the error and warning report"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "No errors. The message in step 7 doesn't say whether there were any"
+                }
+              ],
+              "text": "No errors. The message in step 7 doesn't say whether there were any"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "ticpr0107m000",
+                  "name": "Item - Costing"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Standard Costs ➔ Master Data ➔ Item - Costing"
+                },
+                {
+                  "t": "text",
+                  "v": ", and open the item's row"
+                }
+              ],
+              "text": "Open Item - Costing (ticpr0107m000), Common ➔ Standard Costs ➔ Master Data ➔ Item - Costing, and open the item's row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Today is the last actualization date"
+                }
+              ],
+              "text": "Today is the last actualization date"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Standard Cost"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, read the costs"
+                }
+              ],
+              "text": "On the Standard Cost tab, read the costs"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Material costs from the BOM, operation costs from the routing, and their total"
+                }
+              ],
+              "text": "Material costs from the BOM, operation costs from the routing, and their total"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The operation costs are 0"
+              }
+            ],
+            "text": "The operation costs are 0"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The routing isn't used for costing, or its work centers have no cost rates"
+              }
+            ],
+            "text": "The routing isn't used for costing, or its work centers have no cost rates"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The material costs are 0"
+              }
+            ],
+            "text": "The material costs are 0"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A material has no standard cost yet. Cost it first, then run this again"
+              }
+            ],
+            "text": "A material has no standard cost yet. Cost it first, then run this again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The cost is out of date"
+              }
+            ],
+            "text": "The cost is out of date"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Run this again after a change to the BOM, the routing, a material's cost or a work center's rate"
+              }
+            ],
+            "text": "Run this again after a change to the BOM, the routing, a material's cost or a work center's rate"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

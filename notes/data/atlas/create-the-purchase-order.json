@@ -31,7 +31,7 @@
     "Buyer"
   ],
   "status": "review",
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -445,6 +445,32 @@
               }
             ],
             "text": "The partner may not exist as a buy-from business partner. Check the code, or ask whoever maintains business partners"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN refuses the item on a line: "
+              },
+              {
+                "t": "literal",
+                "v": "... does not have a standard cost on date ..."
+              }
+            ],
+            "text": "LN refuses the item on a line: ... does not have a standard cost on date ..."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item has no standard cost in the enterprise unit of the order's purchase office. Check the purchase office on the header first, then have the item's standard cost calculated for that enterprise unit "
+              }
+            ],
+            "text": "The item has no standard cost in the enterprise unit of the order's purchase office. Check the purchase office on the header first, then have the item's standard cost calculated for that enterprise unit"
           }
         ]
       }

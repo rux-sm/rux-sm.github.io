@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Ship from stock · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Ship from stock · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -113,7 +113,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -126,7 +126,7 @@
 <h1 class="rux--type-productive-heading-05">Ship from stock</h1>
 <p class="rux--type-body-long-01">Ship a sales order for an item you already have in stock, then check that inventory went down by what you shipped.</p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Sales, Warehousing</dd></div><div><dt>Code</dt><dd>O2C-04, O2C-08</dd></div><div><dt>Length</dt><dd>7 tasks, 60 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Sales, Warehousing</dd></div><div><dt>Code</dt><dd>O2C-04, O2C-08</dd></div><div><dt>Length</dt><dd>7 tasks, 60 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="../do/confirm-there-is-stock.html?walk=1">Start</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
 <h2 class="rux--type-productive-heading-04 notes-proc__h2" id="summary">Summary</h2>
@@ -200,6 +200,10 @@
 <tr><td data-k="Symptom"><span class="notes-t-named">Status</span> stuck on <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Free</span></span></td><td data-k="What to do">The order isn't approved yet. Go to <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Approve</span></span></td></tr>
 <tr><td data-k="Symptom">The order can't be approved yet</td><td data-k="What to do">If <span class="notes-t-named">Use Confirmation</span> is ticked on the order's terms and conditions or on the sold-to business partner, the customer has to confirm the goods first</td></tr>
 <tr><td data-k="Symptom">On-hand looks like enough, but the order won't fill</td><td data-k="What to do">Check <span class="notes-t-named">Allocated</span>. Other orders may have already taken most of it. See <a class="rux--link" href="#step-1-4">step 1.4</a></td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-named">Inventory Shortage Menu</span> opens when you enter or save the line</td><td data-k="What to do">There isn't enough stock for it. Choose <span class="notes-t-exact">No Action</span> and click <span class="notes-t-press">OK</span> to keep the line as it is; planning can then suggest the supply</td></tr>
+<tr><td data-k="Symptom">Printing the acknowledgement again finds nothing</td><td data-k="What to do">The print form is set to leave out lines already printed. Choose <span class="notes-t-exact">All Lines</span> under Order Line Types to Print</td></tr>
+<tr><td data-k="Symptom">LN refuses the item: <span class="notes-t-exact">Specified &quot;Item&quot; not found in &quot;Item - Sales&quot;. Enter another &quot;Item&quot;.</span></td><td data-k="What to do">The item has no Sales data. Add it on the item, or use another item</td></tr>
+<tr><td data-k="Symptom">The line's warehouse or date isn't the header's</td><td data-k="What to do">Set it on the line. Changing the header's <span class="notes-t-named">Planned Delivery Date</span> doesn't move a line that is already there</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -270,6 +274,7 @@
 <tr><td data-k="Symptom"><span class="notes-t-named">Generate Advice</span> greyed out, or <span class="notes-t-named">Advised Quantity</span> already filled before <a class="rux--link" href="#step-4-6">step 4.6</a></td><td data-k="What to do">The advice already exists. Some setups make it when you release. To start over, use <span class="notes-t-named">Undo Advice</span></td></tr>
 <tr><td data-k="Symptom">The outbound line's status says <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Planned</span></span></td><td data-k="What to do">You can't advise a planned line. Choose <span class="notes-t-named">Activate</span> on the warehousing order and the line turns <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Open</span></span></td></tr>
 <tr><td data-k="Symptom">The order won't advise</td><td data-k="What to do">Check that the <span class="notes-t-named">Warehouse</span> at the top has the stock. Compare it with <a class="rux--link" href="#step-1-4">step 1.4</a></td></tr>
+<tr><td data-k="Symptom">A shortage prints, but the stock is there and nothing is blocked</td><td data-k="What to do">The goods may lie in a location that doesn't allow outbound. Open the location in <span class="notes-t-named">Warehouse - Locations</span> and look at Outbound on its Transactions tab. Tick it, or move the goods to a location that has it</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -303,6 +308,7 @@
 <tr><td data-k="Symptom">No <span class="notes-t-named">Picking</span> menu under Warehousing</td><td data-k="What to do">There isn't one. Picking is under <span class="notes-t-named">Outbound/Inspections</span></td></tr>
 <tr><td data-k="Symptom"><span class="notes-t-named">Released Quantity</span> is filled but <span class="notes-t-named">Picked Quantity</span> is empty</td><td data-k="What to do">That's normal. They're separate columns, and this task fills <span class="notes-t-named">Picked</span></td></tr>
 <tr><td data-k="Symptom"><span class="notes-t-named">Run</span> is empty on the Picking List</td><td data-k="What to do">The advice may not have been generated, so nothing was released. Go back to <a class="rux--link" href="#step-4-6">step 4.6</a></td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-named">Picking List</span> opens on another order's run</td><td data-k="What to do">On the <span class="notes-t-named">Outbound Lines</span> tab, tick the line and open it with <span class="notes-t-route"><span class="notes-t-whole">References</span><span class="sep">➔</span><span class="dest notes-t-whole">Picking List</span></span>, and it's on your line's run. Or use <span class="notes-t-press">Find</span>, as in <a class="rux--link" href="#step-5-3">step 5.3</a></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -367,7 +373,8 @@
 <tr><td data-k="Case"><span class="notes-t-named">Undoing</span></td><td data-k="What changes">Before picking, you can start an outbound line over. <span class="notes-t-named">Undo Advice</span> removes the advice so you can generate it again. <span class="notes-t-named">Undo Advice/Release</span> (Shift+Z) also takes back the release and removes the picking list. They're all under <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Advice</span></span> on the <span class="notes-t-named">Outbound Lines</span> toolbar</td></tr>
 <tr><td data-k="Case"><span class="notes-t-named">Release is manual</span><br><span class="notes-quiet">Task 4</span></td><td data-k="What changes">The order type's outbound procedure has <span class="notes-t-named">Release Outbound Advice</span> as a manual step, so <a class="rux--link" href="#step-4-6">step 4.6</a> only advises. <a class="rux--link" href="#step-4-8">Steps 4.8 and 4.9</a> release it</td></tr>
 <tr><td data-k="Case"><span class="notes-t-named">Pick Mission / Pick Advice</span><br><span class="notes-quiet">Task 5</span></td><td data-k="What changes">Use these to pick one mission or one advice line instead of the whole run. See <a class="rux--link" href="#step-5-8">step 5.8</a></td></tr>
-<tr><td data-k="Case"><span class="notes-t-named">Shipping less than ordered</span><br><span class="notes-quiet">Task 6</span></td><td data-k="What changes">Lower <span class="notes-t-named">Shipped Quantity</span> on <a class="rux--link" href="../screens/whinh4131m000.html"><span class="notes-t-named">Shipment Lines</span></a> (<span class="notes-t-exact notes-t-word">whinh4131m000</span>), see <a class="rux--link" href="#step-6-4">step 6.4</a>. When you confirm the shipment, LN makes a backorder for the rest. Once Sales confirms the backorder, it becomes a new order line</td></tr>
+<tr><td data-k="Case"><span class="notes-t-named">Shipping less than ordered</span><br><span class="notes-quiet">Task 6</span></td><td data-k="What changes">Lower <span class="notes-t-named">Shipped Quantity</span> on <a class="rux--link" href="../screens/whinh4131m000.html"><span class="notes-t-named">Shipment Lines</span></a> (<span class="notes-t-exact notes-t-word">whinh4131m000</span>), see <a class="rux--link" href="#step-6-4">step 6.4</a>. When you confirm the shipment, LN makes a backorder for the rest. Once Sales confirms the backorder, it becomes a new order line. In a warehouse with locations, move what didn't ship out of staging: <a class="rux--link" href="../do/move-stock-out-of-staging.html">Move stock out of staging</a>.</td></tr>
+<tr><td data-k="Case"><span class="notes-t-named">The stock is in handling units</span><br><span class="notes-quiet">Task 6</span></td><td data-k="What changes">Don't type the quantity. Open the line's handling unit tree, right-click each unit that stays behind and choose <span class="notes-t-named">Set to 'Not Shipped'</span>. LN lowers the shipped quantity</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -401,7 +408,7 @@
 <section class="notes-proc__gaps">
 <h2 class="rux--type-productive-heading-04 notes-proc__h2" id="gaps">Known gaps</h2>
 <p>The library has no source yet for part of each of these, so this Document leaves that part out rather than guess.</p>
-<ul class="notes-proc__list"><li>Task 2, if something goes wrong: The order can't be approved yet</li><li>Task 4, if something goes wrong: The outbound line's status says Planned</li><li>Task 6, if something goes wrong: The shipment won't confirm, and a validation message shows</li><li>Variation: Direct Release</li><li>Variation: Shipping less than ordered</li></ul>
+<ul class="notes-proc__list"><li>Task 2, if something goes wrong: The order can't be approved yet</li><li>Task 4, if something goes wrong: The outbound line's status says Planned</li><li>Task 6, if something goes wrong: The shipment won't confirm, and a validation message shows</li><li>Variation: Direct Release</li></ul>
 </section>
 <section class="notes-proc__screens">
 <h2 class="rux--type-productive-heading-04 notes-proc__h2 notes-proc__h2--sect" id="screens">Sessions used</h2>

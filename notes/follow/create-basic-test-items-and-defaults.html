@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Create test items · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Create test items · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -113,7 +113,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7087b74235a865b0f0b804e1b2bc7a8355caadba">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -126,7 +126,7 @@
 <h1 class="rux--type-productive-heading-05">Create test items</h1>
 <p class="rux--type-body-long-01">Create two bought items and one made item, with the defaults, bill of material and routing a production order needs.</p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-incomplete"/></svg>Walked 3 of 10</span></dd></div><div><dt>Module</dt><dd>Common, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>D2R-02, D2R-07, D2R-05, D2R-09</dd></div><div><dt>Length</dt><dd>10 tasks, 124 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-incomplete"/></svg>Walked 3 of 10</span></dd></div><div><dt>Module</dt><dd>Common, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>D2R-02, D2R-07, D2R-05, D2R-09</dd></div><div><dt>Length</dt><dd>10 tasks, 124 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="../do/confirm-the-test-design.html?walk=1">Start</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
 <h2 class="rux--type-productive-heading-04 notes-proc__h2" id="summary">Summary</h2>
@@ -354,6 +354,7 @@
 <tr><td data-k="Symptom"><span class="notes-t-named">Create Items by Site</span> makes no row</td><td data-k="What to do">Click <span class="notes-t-press">New</span> on the <span class="notes-t-named">Sites</span> toolbar, choose your site, and save</td></tr>
 <tr><td data-k="Symptom">A kind of item data is missing after you save</td><td data-k="What to do">Check the defaults: <a class="rux--link" href="../do/configure-the-purchased-group.html">Set the defaults for bought items</a> for a bought item, <a class="rux--link" href="../do/configure-the-made-group.html">Set the defaults for made items</a> for the made one, and <a class="rux--link" href="../do/verify-site-creation-control.html">Check the site follows the defaults</a> for both</td></tr>
 <tr><td data-k="Symptom">The supply source isn't the one the group gives</td><td data-k="What to do">The item or the site may have its own value, or one that starts on a later date. Check those before you change the defaults</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Enter a value for the Unit Set field. Reason: Unit Set must be filled.</span></td><td data-k="What to do">The item group has no item default behind it, so nothing filled in. Use a group from <a class="rux--link" href="../do/create-two-item-groups.html">Create two item groups</a> once its defaults are set</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -432,6 +433,9 @@
 <tr><td data-k="Symptom">LN refuses the <span class="notes-t-named">Work Center</span> or <span class="notes-t-named">Reference Operation</span></td><td data-k="What to do">Use one that already exists at your site. Don't make a work center, task or machine here</td></tr>
 <tr><td data-k="Symptom">The operation line won't save</td><td data-k="What to do">Fill in every column the screen marks as needed: at least <span class="notes-t-named">Operation</span>, <span class="notes-t-named">Reference Operation</span> and <span class="notes-t-named">Work Center</span></td></tr>
 <tr><td data-k="Symptom">The production order has no operations</td><td data-k="What to do">Its date is before the routing's <span class="notes-t-named">Effective Date</span>. See <a class="rux--link" href="#step-8-5">step 8.5</a></td></tr>
+<tr><td data-k="Symptom">A planned order names no routing, or an old revision</td><td data-k="What to do">Check the new revision is Approved and used for planning. Then compare its <span class="notes-t-named">Effective Date</span>, <span class="notes-t-named">with its time of day</span>, with the date the order is required</td></tr>
+<tr><td data-k="Symptom">LN says the <span class="notes-t-named">Effective Date</span> <span class="notes-t-exact">cannot be before the Effective Date</span> of another revision</td><td data-k="What to do">An earlier revision starts later than the date you typed. Expire that revision with <span class="notes-t-press">Expire Revisions</span>, then enter the date again</td></tr>
+<tr><td data-k="Symptom">The production order's <span class="notes-t-named">Routing</span> stays empty</td><td data-k="What to do">The routing is still <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">New</span></span>,</span> or the order starts before its <span class="notes-t-named">Effective Date</span>. Approve it, or move the order's start: the routing fills in by itself</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -465,6 +469,7 @@
 <tbody>
 <tr><td data-k="Symptom">The item isn't in <span class="notes-t-named">Item - Costing</span></td><td data-k="What to do">It has no costing row, see <a class="rux--link" href="#step-9-3">step 9.3</a>. Or the list was opened before the row was made: close it and open it again</td></tr>
 <tr><td data-k="Symptom">The made item's cost leaves out its materials</td><td data-k="What to do">Its materials need their rows first, see <a class="rux--link" href="#step-9-11">step 9.11</a>. A bought item reads 0 until it has a purchase price</td></tr>
+<tr><td data-k="Symptom">A finished item's receipt won't confirm: <span class="notes-t-exact">Costing Type Logistics is required</span></td><td data-k="What to do">The item's row has Costing Type <span class="notes-t-exact notes-t-word">Purchase</span>. Set it to <span class="notes-t-exact notes-t-word">Logistics</span>, and Costing Source to <span class="notes-t-exact">Job Shop</span></td></tr>
 </tbody>
 </table></div>
 </section>

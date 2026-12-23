@@ -1,0 +1,750 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "make-a-session-display-only-for-a-role",
+  "title": "Make a session display only for a role",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Business Processes",
+  "session": "Business Processes",
+  "sessionCode": "tgbrg5500m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Everyone with the role can open the session from the role's menu and look, but cannot add or change anything there."
+      }
+    ],
+    "text": "Everyone with the role can open the session from the role's menu and look, but cannot add or change anything there."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Your company has its own version of the business process, not only the delivered one. You know the role and the session."
+        }
+      ],
+      "text": "Your company has its own version of the business process, not only the delivered one. You know the role and the session."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A role's menu is made from business processes, and each session in it is a box in the process's diagram. Two places decide what the role may do there: the box, and the link between the role and the process. If the link gives the role one authorization for the whole process, LN uses that and ignores the box. So the box is set first, and then the link is told to use it."
+      }
+    ],
+    "text": "A role's menu is made from business processes, and each session in it is a box in the process's diagram. Two places decide what the role may do there: the box, and the link between the role and the process. If the link gives the role one authorization for the whole process, LN uses that and ignores the box. So the box is set first, and then the link is told to use it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In the menu, open "
+                },
+                {
+                  "t": "literal",
+                  "v": "Processes / Roles"
+                },
+                {
+                  "t": "text",
+                  "v": ", then the role, and point at the process that holds the session"
+                }
+              ],
+              "text": "In the menu, open Processes / Roles, then the role, and point at the process that holds the session"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The process's code at the bottom of the menu — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "process code"
+                }
+              ],
+              "text": "The process's code at the bottom of the menu — process code"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Business Processes"
+                },
+                {
+                  "t": "text",
+                  "v": ", filter Business Process on that code, in capitals as shown"
+                }
+              ],
+              "text": "In Business Processes, filter Business Process on that code, in capitals as shown"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One row for each version"
+                }
+              ],
+              "text": "One row for each version"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the row whose Version equals the Current Version above the list, and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Process Modeler"
+                }
+              ],
+              "text": "Tick the row whose Version equals the Current Version above the list, and choose Actions ➔ Process Modeler"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The process as a diagram"
+                }
+              ],
+              "text": "The process as a diagram"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Double-click the session's box and open its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Startup Options"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Double-click the session's box and open its Startup Options tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Application Authorization, usually "
+                },
+                {
+                  "t": "literal",
+                  "v": "Full Authorization"
+                }
+              ],
+              "text": "Application Authorization, usually Full Authorization"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Application Authorization to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Display"
+                },
+                {
+                  "t": "text",
+                  "v": " and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Set Application Authorization to Display and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The diagram again"
+                }
+              ],
+              "text": "The diagram again"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                },
+                {
+                  "t": "text",
+                  "v": " and close the diagram"
+                }
+              ],
+              "text": "Click Save and close the diagram"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tgbrg4500m000",
+                  "name": "Project Models"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Enterprise Modeler ➔ Model Definition ➔ Business Models ➔ Project Models"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick your project model and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Business Process Model"
+                }
+              ],
+              "text": "Open Project Models (tgbrg4500m000), Enterprise Modeler ➔ Model Definition ➔ Business Models ➔ Project Models, tick your project model and choose References ➔ Business Process Model"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Business Processes by Project Model"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Business Processes by Project Model opens"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Filter Process on the code from step 1, tick its row and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Link Roles to Business Process..."
+                }
+              ],
+              "text": "Filter Process on the code from step 1, tick its row and choose Actions ➔ Link Roles to Business Process..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The roles that have the process, each with its Authorization"
+                }
+              ],
+              "text": "The roles that have the process, each with its Authorization"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the role's row"
+                }
+              ],
+              "text": "Open the role's row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Use activity authorizations defined in Repository"
+                },
+                {
+                  "t": "text",
+                  "v": ", ticked or clear"
+                }
+              ],
+              "text": "Use activity authorizations defined in Repository, ticked or clear"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick it if it is clear, then click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Tick it if it is clear, then click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Max. Authorization is grey"
+                }
+              ],
+              "text": "Max. Authorization is grey"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Options ➔ Restart"
+                },
+                {
+                  "t": "text",
+                  "v": " in the menu and answer Yes"
+                }
+              ],
+              "text": "Choose Options ➔ Restart in the menu and answer Yes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN asks "
+                },
+                {
+                  "t": "literal",
+                  "v": "If you leave or refresh this page, Infor LN UI will be closed (any changes you made will NOT be saved). Continue?"
+                },
+                {
+                  "t": "text",
+                  "v": ", then opens again"
+                }
+              ],
+              "text": "LN asks If you leave or refresh this page, Infor LN UI will be closed (any changes you made will NOT be saved). Continue?, then opens again"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the session from the role's menu"
+                }
+              ],
+              "text": "Open the session from the role's menu"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " is grey"
+                }
+              ],
+              "text": "New is grey"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The session still opens with "
+              },
+              {
+                "t": "button",
+                "label": "New"
+              },
+              {
+                "t": "text",
+                "v": " available"
+              }
+            ],
+            "text": "The session still opens with New available"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check step 10 for this role and this process, then restart again"
+              }
+            ],
+            "text": "Check step 10 for this role and this process, then restart again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You can't tell which of the two settings is wrong"
+              }
+            ],
+            "text": "You can't tell which of the two settings is wrong"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Double-click the box and click "
+              },
+              {
+                "t": "button",
+                "label": "RUN PROGRAM"
+              },
+              {
+                "t": "text",
+                "v": ". If the session opens display only from there, the box is right and the role's link is not"
+              }
+            ],
+            "text": "Double-click the box and click RUN PROGRAM. If the session opens display only from there, the box is right and the role's link is not"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Nothing changed at all"
+              }
+            ],
+            "text": "Nothing changed at all"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN must be restarted after every change. Check too that you changed the row of the current version, step 3"
+              }
+            ],
+            "text": "LN must be restarted after every change. Check too that you changed the row of the current version, step 3"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The filter finds no process"
+              }
+            ],
+            "text": "The filter finds no process"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It needs the code, not the name, and capitals count"
+              }
+            ],
+            "text": "It needs the code, not the name, and capitals count"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The role should have the same rights in the whole process"
+              }
+            ],
+            "text": "The role should have the same rights in the whole process"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Leave "
+              },
+              {
+                "t": "chip",
+                "v": "Use activity authorizations defined in Repository"
+              },
+              {
+                "t": "text",
+                "v": " clear and choose one Max. Authorization at step 10. Steps 2 to 6 are not needed"
+              }
+            ],
+            "text": "Leave Use activity authorizations defined in Repository clear and choose one Max. Authorization at step 10. Steps 2 to 6 are not needed"
+          }
+        ]
+      }
+    ]
+  }
+}

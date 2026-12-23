@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-22",
   "route": "Planning ➔ Master Planning ➔ Item Master Plan",
   "session": "Item Master Plan",
   "sessionCode": "cprmp2101m000",
@@ -332,6 +332,57 @@
           "id": "6",
           "optional": false,
           "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the sub-family's or member's master plan, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Convert Master Plan to Planned Orders..."
+                },
+                {
+                  "t": "text",
+                  "v": " and click "
+                },
+                {
+                  "t": "chip",
+                  "v": "Convert"
+                }
+              ],
+              "text": "On the sub-family's or member's master plan, choose Actions ➔ Convert Master Plan to Planned Orders... and click Convert"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "cprmp2240m000",
+                  "name": "Convert Master Plan to Planned Orders"
+                },
+                {
+                  "t": "text",
+                  "v": " turns the production plan into a planned production order, which reads Firm Planned when Order Status to Firm-Planned is ticked"
+                }
+              ],
+              "text": "Convert Master Plan to Planned Orders (cprmp2240m000) turns the production plan into a planned production order, which reads Firm Planned when Order Status to Firm-Planned is ticked"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
         }
       ]
     }
@@ -399,6 +450,28 @@
               }
             ],
             "text": "Relationships can roll categories up to a category summary and summaries up to a plant summary at 100%, and disaggregate a category down to its component parts at a lower plan level"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A made item always yields some of a lower grade"
+              }
+            ],
+            "text": "A made item always yields some of a lower grade"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Give the family a disaggregation percentage to the lower grade, convert the lower grade's share to planned orders, then plan the lower grade: LN plans only what is still missing"
+              }
+            ],
+            "text": "Give the family a disaggregation percentage to the lower grade, convert the lower grade's share to planned orders, then plan the lower grade: LN plans only what is still missing"
           }
         ]
       }

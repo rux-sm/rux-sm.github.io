@@ -1,0 +1,362 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "define-packaging-items",
+  "title": "Define packaging items",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "P2D-22-020"
+  ],
+  "role": "Warehouse Supervisor",
+  "roles": [
+    "Warehouse Supervisor"
+  ],
+  "status": null,
+  "updated": "2026-12-22",
+  "route": "Warehousing ➔ Master Data ➔ Packaging ➔ Packaging Items",
+  "session": "Packaging Items",
+  "sessionCode": "whwmd4505m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The pallets, boxes and cases you pack in exist in LN, with their size and empty weight."
+      }
+    ],
+    "text": "The pallets, boxes and cases you pack in exist in LN, with their size and empty weight."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A packaging item is one kind of container. External means the outer container that is stored and moved, such as a pallet. Internal means one that goes inside another, such as a box. LN adds the container's own weight to the weight of what's in it."
+      }
+    ],
+    "text": "A packaging item is one kind of container. External means the outer container that is stored and moved, such as a pallet. Internal means one that goes inside another, such as a box. LN adds the container's own weight to the weight of what's in it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the outer container"
+                }
+              ],
+              "text": "Click New and enter the outer container"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Package Type to "
+                },
+                {
+                  "t": "literal",
+                  "v": "External"
+                }
+              ],
+              "text": "Set Package Type to External"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Reusable if it comes back, and Shippable if it can go to a customer"
+                }
+              ],
+              "text": "Tick Reusable if it comes back, and Shippable if it can go to a customer"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter its length, width, height and empty weight"
+                }
+              ],
+              "text": "Enter its length, width, height and empty weight"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN works out the floor space and volume"
+                }
+              ],
+              "text": "LN works out the floor space and volume"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Do steps 1 to 5 for each inner container, with Package Type "
+                },
+                {
+                  "t": "literal",
+                  "v": "Internal"
+                }
+              ],
+              "text": "Do steps 1 to 5 for each inner container, with Package Type Internal"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One row per container"
+                }
+              ],
+              "text": "One row per container"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [
+      "What",
+      "Value"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Outer container"
+              }
+            ],
+            "text": "Outer container"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A pallet, "
+              },
+              {
+                "t": "literal",
+                "v": "External"
+              },
+              {
+                "t": "text",
+                "v": ", 1.219 by 1.016 by 0.15 m, 20 kg"
+              }
+            ],
+            "text": "A pallet, External, 1.219 by 1.016 by 0.15 m, 20 kg"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Inner container"
+              }
+            ],
+            "text": "Inner container"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A box, "
+              },
+              {
+                "t": "literal",
+                "v": "Internal"
+              },
+              {
+                "t": "text",
+                "v": ", 0.4 by 0.27 by 0.24 m, 0.4 kg"
+              }
+            ],
+            "text": "A box, Internal, 0.4 by 0.27 by 0.24 m, 0.4 kg"
+          }
+        ]
+      }
+    ]
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

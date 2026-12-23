@@ -1,0 +1,450 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "make-a-simple-report",
+  "title": "Make a simple report",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Tools ➔ Application Extensibility ➔ Generated Reports",
+  "session": "Generated Reports",
+  "sessionCode": "ttadv3548m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A new report of your own, with the fields you chose, that people can print from LN."
+      }
+    ],
+    "text": "A new report of your own, with the fields you chose, that people can print from LN."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You have access to the extension tools, and you know which table holds the records, such as sales order lines."
+        }
+      ],
+      "text": "You have access to the extension tools, and you know which table holds the records, such as sales order lines."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You choose a main table and tick its fields. LN knows how tables are linked, so you can add fields of a linked table, such as the address of the customer. It then makes both the report and a session to print it, without any code."
+      }
+    ],
+    "text": "You choose a main table and tick its fields. LN knows how tables are linked, so you can add fields of a linked table, such as the address of the customer. It then makes both the report and a session to print it, without any code."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a report with a code and a description"
+                }
+              ],
+              "text": "Add a report with a code and a description"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "txgre"
+                },
+                {
+                  "t": "text",
+                  "v": " and your number"
+                }
+              ],
+              "text": "txgre and your number"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Report Designer"
+                },
+                {
+                  "t": "text",
+                  "v": " and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Report Configuration"
+                },
+                {
+                  "t": "text",
+                  "v": ". Enter the page size, the session's description and the main table"
+                }
+              ],
+              "text": "Open Report Designer and click Report Configuration. Enter the page size, the session's description and the main table"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The main table in the Tables pane"
+                }
+              ],
+              "text": "The main table in the Tables pane"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the fields you want"
+                }
+              ],
+              "text": "Tick the fields you want"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "They're in Selected Fields, in order"
+                }
+              ],
+              "text": "They're in Selected Fields, in order"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For a field from another table, open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Refers to"
+                },
+                {
+                  "t": "text",
+                  "v": " under the main table, choose the link and tick the field"
+                }
+              ],
+              "text": "For a field from another table, open Refers to under the main table, choose the link and tick the field"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The field says which table it comes from"
+                }
+              ],
+              "text": "The field says which table it comes from"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For lines under each record, open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Referred by"
+                },
+                {
+                  "t": "text",
+                  "v": " and choose the table, such as deliveries of an order line"
+                }
+              ],
+              "text": "For lines under each record, open Referred by and choose the table, such as deliveries of an order line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A second group"
+                }
+              ],
+              "text": "A second group"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a filter to a group if you need one, such as one site"
+                }
+              ],
+              "text": "Add a filter to a group if you need one, such as one site"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Filter Present"
+                }
+              ],
+              "text": "Filter Present"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Run"
+                }
+              ],
+              "text": "Click Run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A print session with a From and To for the main table's key"
+                }
+              ],
+              "text": "A print session with a From and To for the main table's key"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Preview"
+                },
+                {
+                  "t": "text",
+                  "v": " and compare a few lines with the screens they come from"
+                }
+              ],
+              "text": "Click Preview and compare a few lines with the screens they come from"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "They match"
+                }
+              ],
+              "text": "They match"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A standard report only lacks one field"
+              }
+            ],
+            "text": "A standard report only lacks one field"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Add a field to a report",
+                "href": "add-a-field-to-a-report.md"
+              }
+            ],
+            "text": "Add a field to a report"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You only need the list once"
+              }
+            ],
+            "text": "You only need the list once"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Export records to Excel",
+                "href": "export-records-to-excel.md"
+              }
+            ],
+            "text": "Export records to Excel"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,370 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "ship-part-of-an-order",
+  "title": "Ship part of what was picked",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Project",
+  "modules": [
+    "Warehousing",
+    "Project"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Shipments ➔ Shipments",
+  "session": "Shipments",
+  "sessionCode": "whinh4130m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Less than the full quantity leaves now, and LN keeps the rest open to ship later."
+      }
+    ],
+    "text": "Less than the full quantity leaves now, and LN keeps the rest open to ship later."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The goods are picked and staged, and the shipment is Open. Once it's confirmed the quantity can't be changed."
+        }
+      ],
+      "text": "The goods are picked and staged, and the shipment is Open. Once it's confirmed the quantity can't be changed."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The shipment starts with everything that was staged. You lower the shipped quantity for the lot, not on the shipment line itself. When you confirm, LN opens a new order line for the rest."
+      }
+    ],
+    "text": "The shipment starts with everything that was staged. You lower the shipped quantity for the lot, not on the shipment line itself. When you confirm, LN opens a new order line for the rest."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find your shipment and open it"
+                }
+              ],
+              "text": "Find your shipment and open it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Open, with the full quantity in Shipped Quantity"
+                }
+              ],
+              "text": "Status Open, with the full quantity in Shipped Quantity"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Shipment Line ➔ Stock Point Details"
+                }
+              ],
+              "text": "Select the line and choose References ➔ Shipment Line ➔ Stock Point Details"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "whinh4133m000",
+                  "name": "Shipment Line Stock Point Details"
+                },
+                {
+                  "t": "text",
+                  "v": ", one row for each lot"
+                }
+              ],
+              "text": "Shipment Line Stock Point Details (whinh4133m000), one row for each lot"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Change Shipped Quantity to what is leaving, save and close"
+                }
+              ],
+              "text": "Change Shipped Quantity to what is leaving, save and close"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Staged Quantity stays as it was"
+                }
+              ],
+              "text": "Staged Quantity stays as it was"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh the shipment"
+                }
+              ],
+              "text": "Refresh the shipment"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new Shipped Quantity"
+                }
+              ],
+              "text": "The new Shipped Quantity"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm"
+                }
+              ],
+              "text": "Click Confirm"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Confirmed"
+                }
+              ],
+              "text": "Status Confirmed"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the warehousing order's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Outbound Lines"
+                }
+              ],
+              "text": "Open the warehousing order's Outbound Lines"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The first line reads Shipped. A second line is Open for the rest"
+                }
+              ],
+              "text": "The first line reads Shipped. A second line is Open for the rest"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Shipped Quantity can't be changed"
+              }
+            ],
+            "text": "Shipped Quantity can't be changed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The shipment is confirmed, or Allow Changes to Shipment is clear on it"
+              }
+            ],
+            "text": "The shipment is confirmed, or Allow Changes to Shipment is clear on it"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order comes from a contract"
+              }
+            ],
+            "text": "The order comes from a contract"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The rest is on the contract's "
+              },
+              {
+                "t": "chip",
+                "v": "Backorders"
+              },
+              {
+                "t": "text",
+                "v": " tab, and on the deliverable under "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Schedule"
+              },
+              {
+                "t": "text",
+                "v": ", where you can change its date"
+              }
+            ],
+            "text": "The rest is on the contract's Backorders tab, and on the deliverable under References ➔ Schedule, where you can change its date"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,461 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "put-a-quoted-price-in-the-price-book",
+  "title": "Put a quoted price in the price book",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Common",
+  "modules": [
+    "Procurement",
+    "Common"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Procurement ➔ Request for Quotations",
+  "session": "Request for Quotations",
+  "sessionCode": "tdpur8310m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The price a supplier offered on a request for quotation is in a price book, so later purchase orders can take it."
+      }
+    ],
+    "text": "The price a supplier offered on a request for quotation is in a price book, so later purchase orders can take it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The request for quotation has a response with a price."
+        }
+      ],
+      "text": "The request for quotation has a response with a price."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Converting a response copies its price. You choose where it goes: to one general price book for all suppliers, or to a book for this supplier only. A supplier's own book needs a price matrix to point at it, and LN can make both for you."
+      }
+    ],
+    "text": "Converting a response copies its price. You choose where it goes: to one general price book for all suppliers, or to a book for this supplier only. A supplier's own book needs a price matrix to point at it, and LN can make both for you."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the request, and tick the response you want on "
+                },
+                {
+                  "t": "chip",
+                  "v": "Responses"
+                }
+              ],
+              "text": "Open the request, and tick the response you want on Responses"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Accept"
+                }
+              ],
+              "text": "Choose Actions ➔ Accept"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check that Conversion Action is "
+                },
+                {
+                  "t": "literal",
+                  "v": "Convert"
+                },
+                {
+                  "t": "text",
+                  "v": ", and set Conversion Type to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Price Book"
+                },
+                {
+                  "t": "text",
+                  "v": ". Save"
+                }
+              ],
+              "text": "Check that Conversion Action is Convert, and set Conversion Type to Price Book. Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Convert…"
+                },
+                {
+                  "t": "text",
+                  "v": " and tick Convert to Price Book"
+                }
+              ],
+              "text": "Click Convert… and tick Convert to Price Book"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For the general book, leave Create or Update Business Partner Specific Price Structure clear"
+                }
+              ],
+              "text": "For the general book, leave Create or Update Business Partner Specific Price Structure clear"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Price Book fills in with the general supplier price book"
+                }
+              ],
+              "text": "Price Book fills in with the general supplier price book"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose a Discount Schedule, even if you give no discount, and set the effective date"
+                }
+              ],
+              "text": "Choose a Discount Schedule, even if you give no discount, and set the effective date"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Run the conversion"
+                }
+              ],
+              "text": "Run the conversion"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report, Converted RFQs, with the price book — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "price book"
+                }
+              ],
+              "text": "A report, Converted RFQs, with the price book — price book"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open that book in "
+                },
+                {
+                  "t": "session",
+                  "code": "tdpcg0111m000",
+                  "name": "Price Books"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Pricing ➔ Prices ➔ Price Books"
+                },
+                {
+                  "t": "text",
+                  "v": ", and find the item"
+                }
+              ],
+              "text": "Open that book in Price Books (tdpcg0111m000), Common ➔ Pricing ➔ Prices ➔ Price Books, and find the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A new line with the quoted price"
+                }
+              ],
+              "text": "A new line with the quoted price"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Make a price book for this supplier"
+              }
+            ],
+            "text": "Make a price book for this supplier"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "At step 5 tick Create or Update Business Partner Specific Price Structure and Create New Matrix Definition, and choose the number group for the definition. LN makes the book, the definition and the price matrix"
+              }
+            ],
+            "text": "At step 5 tick Create or Update Business Partner Specific Price Structure and Create New Matrix Definition, and choose the number group for the definition. LN makes the book, the definition and the price matrix"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add to the supplier's own book"
+              }
+            ],
+            "text": "Add to the supplier's own book"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "At step 5 tick the first box, leave Create New Matrix Definition clear, and choose the supplier's matrix definition. LN finds the book from it, and Price Book is ignored"
+              }
+            ],
+            "text": "At step 5 tick the first box, leave Create New Matrix Definition clear, and choose the supplier's matrix definition. LN finds the book from it, and Price Book is ignored"
+          }
+        ]
+      }
+    ]
+  }
+}

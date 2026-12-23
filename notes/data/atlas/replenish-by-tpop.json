@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Generate Orders (TPOP)",
   "session": "Generate Orders (TPOP)",
   "sessionCode": "whinh2201m000",
@@ -361,7 +361,55 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The transfer should finish by itself"
+              }
+            ],
+            "text": "The transfer should finish by itself"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use an order type whose outbound and inbound activities are all automatic, and tick both the activate and the process option at step 3"
+              }
+            ],
+            "text": "Use an order type whose outbound and inbound activities are all automatic, and tick both the activate and the process option at step 3"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Supply from Warehouse is clear"
+              }
+            ],
+            "text": "Supply from Warehouse is clear"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN takes the supply warehouse from the item's ordering data"
+              }
+            ],
+            "text": "LN takes the supply warehouse from the item's ordering data"
+          }
+        ]
+      }
+    ]
   }
 }

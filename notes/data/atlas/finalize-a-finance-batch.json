@@ -20,7 +20,7 @@
     "Payables Administrator"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Financials ➔ General Ledger ➔ Journal Voucher Entry ➔ Transactions",
   "session": "Transactions",
   "sessionCode": "tfgld1101m000",
@@ -197,8 +197,67 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The batch stays "
+              },
+              {
+                "t": "literal",
+                "v": "In Use"
+              },
+              {
+                "t": "text",
+                "v": " and its line won't open"
+              }
+            ],
+            "text": "The batch stays In Use and its line won't open"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Someone has it open, or LN closed while they were in it. Ask the user shown first. If nobody has it open, find the batch in "
+              },
+              {
+                "t": "session",
+                "code": "tfgld1116s000",
+                "name": "Change Interrupted Batch Status"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Financials ➔ Utilities ➔ General Ledger ➔ Restart Processes ➔ Change Interrupted Batch Status"
+              },
+              {
+                "t": "text",
+                "v": ", set its status to "
+              },
+              {
+                "t": "literal",
+                "v": "Free"
+              },
+              {
+                "t": "text",
+                "v": " and save"
+              }
+            ],
+            "text": "Someone has it open, or LN closed while they were in it. Ask the user shown first. If nobody has it open, find the batch in Change Interrupted Batch Status (tfgld1116s000), Financials ➔ Utilities ➔ General Ledger ➔ Restart Processes ➔ Change Interrupted Batch Status, set its status to Free and save"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",

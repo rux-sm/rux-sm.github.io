@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Build the routing · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
+<style>@page { @bottom-left { content: "Build the routing · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Build the routing</h1>
 <p class="rux--type-body-long-01">The made item has an <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Approved</span></span> routing with one operation at a work center, used for planning and for costing.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Common, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>D2R-05</dd></div><div><dt>Role</dt><dd>Manufacturing Engineer</dd></div><div><dt>Length</dt><dd>15 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Common, Procurement, Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>D2R-05</dd></div><div><dt>Role</dt><dd>Manufacturing Engineer</dd></div><div><dt>Length</dt><dd>15 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 8 of 10 in <a class="rux--link" href="../follow/create-basic-test-items-and-defaults.html">Create test items</a> · next: <a class="rux--link" href="../do/add-the-costing-rows.html">Add the costing rows</a></p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -184,6 +184,16 @@
 <tr><td data-k="Symptom">A planned order names no routing, or an old revision</td><td data-k="What to do">Check the new revision is Approved and used for planning. Then compare its <span class="notes-t-named">Effective Date</span>, <span class="notes-t-named">with its time of day</span>, with the date the order is required</td></tr>
 <tr><td data-k="Symptom">LN says the <span class="notes-t-named">Effective Date</span> <span class="notes-t-exact">cannot be before the Effective Date</span> of another revision</td><td data-k="What to do">An earlier revision starts later than the date you typed. Expire that revision with <span class="notes-t-press">Expire Revisions</span>, then enter the date again</td></tr>
 <tr><td data-k="Symptom">The production order's <span class="notes-t-named">Routing</span> stays empty</td><td data-k="What to do">The routing is still <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">New</span></span>,</span> or the order starts before its <span class="notes-t-named">Effective Date</span>. Approve it, or move the order's start: the routing fills in by itself</td></tr>
+</tbody>
+</table></div>
+</section>
+<section>
+<h2 class="rux--type-productive-heading-04 notes-proc__h2 notes-proc__h2--sect" id="cases">Variations</h2>
+<div class="rux--data-table-container notes-proc__table notes-proc__sect">
+<table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
+<thead><tr class="notes-proc__table-title"><th scope="colgroup" colspan="2">Variations</th></tr><tr><th scope="col" style="width:30%"><span class="rux--table-header-label">Case</span></th><th scope="col"><span class="rux--table-header-label">What changes</span></th></tr></thead>
+<tbody>
+<tr><td data-k="Case">Several items share one routing</td><td data-k="What changes"><p>Make it once in <span class="notes-t-named">Standard Routings</span> (<span class="notes-t-exact notes-t-word">tirou4100m100</span>), <span class="notes-t-route"><span class="notes-t-whole">Manufacturing</span><span class="sep">➔</span><span class="notes-t-whole">Job Shop</span><span class="sep">➔</span><span class="notes-t-whole">Engineering</span><span class="sep">➔</span><span class="dest notes-t-whole">Standard Routings</span></span>, add its operations and approve it. Then, on the item's own routing, tick <span class="notes-t-named">Standard Routing</span> and choose it in place of steps 7 to 10. The item's <span class="notes-t-named">Operations</span> list stays empty, and the order takes the operations from the standard. If you can't see <span class="notes-t-named">Standard Routing</span>, unhide the field</p></td></tr>
 </tbody>
 </table></div>
 </section>

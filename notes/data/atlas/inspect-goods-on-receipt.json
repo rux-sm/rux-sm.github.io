@@ -21,7 +21,7 @@
     "Material Handler"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Warehousing ➔ Receipts/Inspections ➔ Inspections Overview",
   "session": "Inspections Overview",
   "sessionCode": "whinh3122m000",
@@ -434,6 +434,33 @@
               }
             ],
             "text": "The goods still have to be put away. In Inbound Line Status Overview (whinh2119m000), Warehousing ➔ Orders ➔ Inbound Line Status Overview, choose Actions ➔ Put Away Advice for Inspections, then PUT AWAY ADVICE"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "must be inspected by Quality Management"
+              }
+            ],
+            "text": "must be inspected by Quality Management"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "This item is tested in Quality. Follow "
+              },
+              {
+                "t": "link",
+                "v": "Test goods in Quality",
+                "href": "test-goods-in-quality.md"
+              }
+            ],
+            "text": "This item is tested in Quality. Follow Test goods in Quality"
           }
         ]
       }

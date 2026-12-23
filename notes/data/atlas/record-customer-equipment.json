@@ -1,0 +1,494 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "record-customer-equipment",
+  "title": "Record a customer's equipment",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Service",
+  "modules": [
+    "Service"
+  ],
+  "codes": [
+    "ASM-02"
+  ],
+  "role": "Service Technician",
+  "roles": [
+    "Service Technician"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Service ➔ Configuration Management ➔ Serialized Item 360",
+  "session": "Serialized Item 360",
+  "sessionCode": "tscfg2100m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Service knows the unit a customer has, what it is built from and where it stands, so calls, contracts and orders can name it."
+      }
+    ],
+    "text": "Service knows the unit a customer has, what it is built from and where it stands, so calls, contracts and orders can name it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item and every part you want in its breakdown have service data, from "
+        },
+        {
+          "t": "link",
+          "v": "Set up service master data",
+          "href": "set-up-service-master-data.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The item and every part you want in its breakdown have service data, from Set up service master data."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Each unit gets a serial number for life. Its physical breakdown lists the parts inside it, copied from a bill of material, an item breakdown or what production built. An installation group then holds the units one customer has in one place. The "
+      },
+      {
+        "t": "text",
+        "v": "installed base"
+      },
+      {
+        "t": "text",
+        "v": " explains the terms."
+      }
+    ],
+    "text": "Each unit gets a serial number for life. Its physical breakdown lists the parts inside it, copied from a bill of material, an item breakdown or what production built. An installation group then holds the units one customer has in one place. The installed base explains the terms."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose the item, and enter its serial number, description and owner"
+                }
+              ],
+              "text": "Click New, choose the item, and enter its serial number, description and owner"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The unit — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "serial number"
+                }
+              ],
+              "text": "The unit — serial number"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Create Physical Breakdown"
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "chip",
+                  "v": "From Bill of Material"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "chip",
+                  "v": "From Item Breakdown"
+                },
+                {
+                  "t": "text",
+                  "v": " or "
+                },
+                {
+                  "t": "chip",
+                  "v": "From As-built Structure"
+                }
+              ],
+              "text": "Choose Actions ➔ Create Physical Breakdown, then From Bill of Material, From Item Breakdown or From As-built Structure"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tscfg2210m000",
+                  "name": "Create Physical Breakdown Structure"
+                }
+              ],
+              "text": "Create Physical Breakdown Structure (tscfg2210m000)"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the item, the serialized item group, the service department and the date, tick Process Report and Error Report, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                }
+              ],
+              "text": "Check the item, the serialized item group, the service department and the date, tick Process Report and Error Report, and click Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report of what was made"
+                }
+              ],
+              "text": "A report of what was made"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the unit and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ View Tree"
+                }
+              ],
+              "text": "Open the unit and choose References ➔ View Tree"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The parts under the unit"
+                }
+              ],
+              "text": "The parts under the unit"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tsbsc1100m000",
+                  "name": "Installation Groups"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Configuration Management ➔ Installation Groups"
+                },
+                {
+                  "t": "text",
+                  "v": ", and add a group with its description, owner, address and service department"
+                }
+              ],
+              "text": "Open Installation Groups (tsbsc1100m000), Service ➔ Configuration Management ➔ Installation Groups, and add a group with its description, owner, address and service department"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "installation group"
+                }
+              ],
+              "text": "installation group"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a line for each unit at that place, with its item and serial number"
+                }
+              ],
+              "text": "Add a line for each unit at that place, with its item and serial number"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The unit on the group, and the group on the unit"
+                }
+              ],
+              "text": "The unit on the group, and the group on the unit"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A part is missing from the breakdown"
+              }
+            ],
+            "text": "A part is missing from the breakdown"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It has no service data, or it's set to Consumable. Neither goes into a breakdown"
+              }
+            ],
+            "text": "It has no service data, or it's set to Consumable. Neither goes into a breakdown"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A part with a serial number won't go under its parent"
+              }
+            ],
+            "text": "A part with a serial number won't go under its parent"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A parent without a serial number can't hold serialized parts"
+              }
+            ],
+            "text": "A parent without a serial number can't hold serialized parts"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You don't know the real serial number yet"
+              }
+            ],
+            "text": "You don't know the real serial number yet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Make the breakdown with dummy serial numbers. When you know it, choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Replace Dummy Serial Number"
+              },
+              {
+                "t": "text",
+                "v": ", which also corrects the breakdown and its log"
+              }
+            ],
+            "text": "Make the breakdown with dummy serial numbers. When you know it, choose Actions ➔ Replace Dummy Serial Number, which also corrects the breakdown and its log"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The unit is reported on a call first"
+              }
+            ],
+            "text": "The unit is reported on a call first"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The call can make the serial number, as in "
+              },
+              {
+                "t": "link",
+                "v": "Handle a service call",
+                "href": "handle-a-service-call.md"
+              }
+            ],
+            "text": "The call can make the serial number, as in Handle a service call"
+          }
+        ]
+      }
+    ]
+  }
+}

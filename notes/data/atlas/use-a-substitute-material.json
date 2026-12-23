@@ -1,0 +1,561 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "use-a-substitute-material",
+  "title": "Use a substitute material",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Manufacturing · Enterprise Planning",
+  "modules": [
+    "Manufacturing",
+    "Enterprise Planning"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Manufacturing ➔ Job Shop ➔ Engineering ➔ Bills of Material",
+  "session": "Job Shop Bills of Material",
+  "sessionCode": "tibom3100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A production order takes another material in place of the one on its bill of material: old stock first, or a stand-in when the usual one is short."
+      }
+    ],
+    "text": "A production order takes another material in place of the one on its bill of material: old stock first, or a stand-in when the usual one is short."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The substitute exists as an item, and the same quantity of it does the same job."
+        }
+      ],
+      "text": "The substitute exists as an item, and the same quantity of it does the same job."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN knows two kinds of substitute. A use-up material is the old one: LN takes it first, even when there is plenty of the new one, until it is gone. An alternative is a stand-in: LN takes it only when the usual material is short. You set both on the line of the bill of material, and LN chooses for each production order."
+      }
+    ],
+    "text": "LN knows two kinds of substitute. A use-up material is the old one: LN takes it first, even when there is plenty of the new one, until it is gone. An alternative is a stand-in: LN takes it only when the usual material is short. You set both on the line of the bill of material, and LN chooses for each production order."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the bill of material's revision. If it is approved, make a new revision, because an approved one can't be changed"
+                }
+              ],
+              "text": "Open the bill of material's revision. If it is approved, make a new revision, because an approved one can't be changed"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A revision with status New"
+                }
+              ],
+              "text": "A revision with status New"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the material's line in detail"
+                }
+              ],
+              "text": "Open the material's line in detail"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For old stock to use first, enter the old item in Replaces Item. For a stand-in, add it on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Alternative Materials"
+                },
+                {
+                  "t": "text",
+                  "v": " tab with priority 1"
+                }
+              ],
+              "text": "For old stock to use first, enter the old item in Replaces Item. For a stand-in, add it on the Alternative Materials tab with priority 1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If LN may mix the two when neither covers the whole quantity, tick Allow Multiple Alternatives"
+                }
+              ],
+              "text": "If LN may mix the two when neither covers the whole quantity, tick Allow Multiple Alternatives"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save, go back, and approve the revision"
+                }
+              ],
+              "text": "Save, go back, and approve the revision"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Approved"
+                }
+              ],
+              "text": "Status Approved"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Create a production order for the product, and open its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Materials"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Create a production order for the product, and open its Materials tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The usual material, or already the substitute"
+                }
+              ],
+              "text": "The usual material, or already the substitute"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it still shows the usual one, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Generate Alternatives…"
+                },
+                {
+                  "t": "text",
+                  "v": " on that tab, then "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                },
+                {
+                  "t": "text",
+                  "v": ", while the order is Created"
+                }
+              ],
+              "text": "If it still shows the usual one, choose Actions ➔ Generate Alternatives… on that tab, then Generate, while the order is Created"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The substitute replaces it on the line"
+                }
+              ],
+              "text": "The substitute replaces it on the line"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To see what LN could choose from, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Alternative Estimated Materials"
+                }
+              ],
+              "text": "To see what LN could choose from, choose References ➔ Alternative Estimated Materials"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each candidate with its priority. The usual material reads Original"
+                }
+              ],
+              "text": "Each candidate with its priority. The usual material reads Original"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order keeps the usual material though the substitute is in stock"
+              }
+            ],
+            "text": "The order keeps the usual material though the substitute is in stock"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The need may be more than the substitute's stock. Tick Allow Multiple Alternatives on the line, in a new revision"
+              }
+            ],
+            "text": "The need may be more than the substitute's stock. Tick Allow Multiple Alternatives on the line, in a new revision"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Generate Alternatives…"
+              },
+              {
+                "t": "text",
+                "v": " is grey"
+              }
+            ],
+            "text": "Generate Alternatives… is grey"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order is past Created. Change the material on the order by hand"
+              }
+            ],
+            "text": "The order is past Created. Change the material on the order by hand"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning buys the usual material although some of the substitute is left"
+              }
+            ],
+            "text": "Planning buys the usual material although some of the substitute is left"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The same: without Allow Multiple Alternatives, it's all or nothing"
+              }
+            ],
+            "text": "The same: without Allow Multiple Alternatives, it's all or nothing"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning uses more of the substitute than there is"
+              }
+            ],
+            "text": "Planning uses more of the substitute than there is"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Its CTP horizon is shorter than the scenario's horizon. See Variants"
+              }
+            ],
+            "text": "Its CTP horizon is shorter than the scenario's horizon. See Variants"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning should use the substitute too"
+              }
+            ],
+            "text": "Planning should use the substitute too"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set the substitute's "
+              },
+              {
+                "t": "field",
+                "v": "CTP Horizon"
+              },
+              {
+                "t": "text",
+                "v": " in "
+              },
+              {
+                "t": "session",
+                "code": "cprpd1100m000",
+                "name": "Items - Planning"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Planning ➔ Master Data ➔ Items ➔ Items - Planning"
+              },
+              {
+                "t": "text",
+                "v": ", at least as long as the "
+              },
+              {
+                "t": "field",
+                "v": "Alternative Materials Horizon"
+              },
+              {
+                "t": "text",
+                "v": " of the scenario, in "
+              },
+              {
+                "t": "session",
+                "code": "cprpd4100m000",
+                "name": "Scenarios"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Planning ➔ Master Data ➔ Scenarios ➔ Scenarios"
+              },
+              {
+                "t": "text",
+                "v": ". Shorter, planning treats the substitute as always in stock"
+              }
+            ],
+            "text": "Set the substitute's CTP Horizon in Items - Planning (cprpd1100m000), Planning ➔ Master Data ➔ Items ➔ Items - Planning, at least as long as the Alternative Materials Horizon of the scenario, in Scenarios (cprpd4100m000), Planning ➔ Master Data ➔ Scenarios ➔ Scenarios. Shorter, planning treats the substitute as always in stock"
+          }
+        ]
+      }
+    ]
+  }
+}

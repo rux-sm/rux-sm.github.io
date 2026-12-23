@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Block stock at one location · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Block stock at one location · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Block stock at one location</h1>
 <p class="rux--type-body-long-01">Some or all of an item's stock at one location is on hold, so it cannot be issued or shipped, and the hold is lifted when it is no longer needed.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Code</dt><dd>P2D-15</dd></div><div><dt>Role</dt><dd>Warehouse Supervisor</dd></div><div><dt>Length</dt><dd>5 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Code</dt><dd>P2D-15</dd></div><div><dt>Role</dt><dd>Warehouse Supervisor</dd></div><div><dt>Length</dt><dd>5 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -157,6 +157,29 @@
 </tbody>
 </table></div>
 
+</section>
+<section>
+<h2 class="rux--type-productive-heading-04 notes-proc__h2" id="wrong">If something goes wrong</h2>
+<div class="rux--data-table-container notes-proc__table notes-proc__wrong">
+<table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
+<thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
+<tbody>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Stock point not found.</span></td><td data-k="What to do">The item is location controlled and you left the location out. Enter it</td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Total blocked quantity … can not be more than the on hand quantity</span></td><td data-k="What to do">The records together hold more than there is. Block only what is left</td></tr>
+<tr><td data-k="Symptom">The record isn't in the list</td><td data-k="What to do">Records that don't block everything are on the <span class="notes-t-named">Partial Blocking</span> tab</td></tr>
+</tbody>
+</table></div>
+</section>
+<section>
+<h2 class="rux--type-productive-heading-04 notes-proc__h2 notes-proc__h2--sect" id="cases">Variations</h2>
+<div class="rux--data-table-container notes-proc__table notes-proc__sect">
+<table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
+<thead><tr class="notes-proc__table-title"><th scope="colgroup" colspan="2">Variations</th></tr><tr><th scope="col" style="width:30%"><span class="rux--table-header-label">Case</span></th><th scope="col"><span class="rux--table-header-label">What changes</span></th></tr></thead>
+<tbody>
+<tr><td data-k="Case">Several people hold the same stock for different reasons</td><td data-k="What changes"><p>Leave Fully Blocked clear and tick Overlapping on each record. LN blocks the largest of the quantities, not their sum</p></td></tr>
+<tr><td data-k="Case">Each record holds different pieces</td><td data-k="What changes"><p>Leave Fully Blocked and Overlapping both clear. LN adds the quantities up</p></td></tr>
+</tbody>
+</table></div>
 </section>
 
 <section class="notes-proc__screens">
@@ -239,9 +262,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-19">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-25">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-19" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-25" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -255,6 +278,17 @@
       <div class="rux--accordion__title">Your values</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><p class="notes-quiet">Kept in this browser until you start a new run.</p><div class="ln-values" data-values></div><div><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" data-values-clear>Start a new run</button></div></div></div>
+  </li>
+  <li class="rux--accordion__item" id="stuck">
+    <button type="button" class="rux--accordion__heading" aria-expanded="false">
+      <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
+      <div class="rux--accordion__title">Stuck? · 3</div>
+    </button>
+    <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
+  <li><b><span class="notes-t-exact">Stock point not found.</span></b><p>The item is location controlled and you left the location out. Enter it</p></li>
+  <li><b><span class="notes-t-exact">Total blocked quantity … can not be more than the on hand quantity</span></b><p>The records together hold more than there is. Block only what is left</p></li>
+  <li><b>The record isn't in the list</b><p>Records that don't block everything are on the <span class="notes-t-named">Partial Blocking</span> tab</p></li>
+</ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">

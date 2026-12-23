@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Warehousing ➔ Cycle Counting/Adjustment Orders ➔ Generate Cycle Counting Orders",
   "session": "Generate Cycle Counting Orders",
   "sessionCode": "whinh5200m000",
@@ -378,12 +378,174 @@
             "text": "Every line must be ticked Counted. If they are, open the Approvals tab and approve each line that needs it"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An item you expected isn't on the counting list"
+              }
+            ],
+            "text": "An item you expected isn't on the counting list"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It may not be due yet. Read its last count in "
+              },
+              {
+                "t": "session",
+                "code": "whinh5140m000",
+                "name": "Cycle Counting Data"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Cycle Counting/Adjustment Orders ➔ Cycle Counting Data"
+              },
+              {
+                "t": "text",
+                "v": ", or tick Force Cycle Count at step 1"
+              }
+            ],
+            "text": "It may not be due yet. Read its last count in Cycle Counting Data (whinh5140m000), Warehousing ➔ Cycle Counting/Adjustment Orders ➔ Cycle Counting Data, or tick Force Cycle Count at step 1"
+          }
+        ]
       }
     ]
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The count looks wrong"
+              }
+            ],
+            "text": "The count looks wrong"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the Approvals tab set the line to "
+              },
+              {
+                "t": "literal",
+                "v": "Recount"
+              },
+              {
+                "t": "text",
+                "v": ", then choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Recount..."
+              },
+              {
+                "t": "text",
+                "v": ". The first count is closed and stock stays as it was. The same order number opens again with Count Number 2, to count and process"
+              }
+            ],
+            "text": "On the Approvals tab set the line to Recount, then choose Actions ➔ Recount.... The first count is closed and stock stays as it was. The same order number opens again with Count Number 2, to count and process"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Many lines need approval"
+              }
+            ],
+            "text": "Many lines need approval"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On "
+              },
+              {
+                "t": "chip",
+                "v": "Cycle Counting Orders"
+              },
+              {
+                "t": "text",
+                "v": ", select the order and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Approve Variances..."
+              },
+              {
+                "t": "text",
+                "v": ". Select the lines and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Approve Order lines"
+              }
+            ],
+            "text": "On Cycle Counting Orders, select the order and choose Actions ➔ Approve Variances.... Select the lines and choose Actions ➔ Approve Order lines"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Items should come up for counting by themselves"
+              }
+            ],
+            "text": "Items should come up for counting by themselves"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Give the items a class, as in "
+              },
+              {
+                "t": "link",
+                "v": "Sort items into A, B and C",
+                "href": "sort-items-into-abc-classes.md"
+              },
+              {
+                "t": "text",
+                "v": ". Set how many weeks lie between counts for each class in "
+              },
+              {
+                "t": "chip",
+                "v": "Inventory Handling Parameters"
+              },
+              {
+                "t": "text",
+                "v": ". LN then takes only the items that are due"
+              }
+            ],
+            "text": "Give the items a class, as in Sort items into A, B and C. Set how many weeks lie between counts for each class in Inventory Handling Parameters. LN then takes only the items that are due"
+          }
+        ]
+      }
+    ]
   }
 }

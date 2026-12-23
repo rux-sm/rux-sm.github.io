@@ -1,0 +1,531 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "pay-for-a-purchase-in-stages",
+  "title": "Pay for a purchase in stages",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Financials",
+  "modules": [
+    "Procurement",
+    "Financials"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
+  "session": "Purchase Order Intake Workbench",
+  "sessionCode": "tdpur4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The supplier invoices a purchase order line in parts, such as 10 percent at the order and 90 percent at delivery, and each invoice matches its own part."
+      }
+    ],
+    "text": "The supplier invoices a purchase order line in parts, such as 10 percent at the order and 90 percent at delivery, and each invoice matches its own part."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item and supplier have a purchase record together, and the item has one for your purchase office."
+        }
+      ],
+      "text": "The item and supplier have a purchase record together, and the item has one for your purchase office."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A schedule set splits the amount of a line by percentage. Each part is a stage payment and starts as Planned. The supplier can invoice a part only after you release it. LN does not watch the delivery for you: a line called \"90% on delivery\" is only a name, and you release it yourself when the goods are there."
+      }
+    ],
+    "text": "A schedule set splits the amount of a line by percentage. Each part is a stage payment and starts as Planned. The supplier can invoice a part only after you release it. LN does not watch the delivery for you: a line called \"90% on delivery\" is only a name, and you release it yourself when the goods are there."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tcmcs2140m000",
+                  "name": "Installment Schedules"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Master Data ➔ Code Definitions ➔ Financial Codes ➔ Installment Schedules"
+                },
+                {
+                  "t": "text",
+                  "v": ", make a schedule with a line for each part: a description, the day and the percentage"
+                }
+              ],
+              "text": "In Installment Schedules (tcmcs2140m000), Master Data ➔ Code Definitions ➔ Financial Codes ➔ Installment Schedules, make a schedule with a line for each part: a description, the day and the percentage"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The percentages add up to 100"
+                }
+              ],
+              "text": "The percentages add up to 100"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the item's purchase data, tick Invoice by Stage Payments for the purchase office"
+                }
+              ],
+              "text": "On the item's purchase data, tick Invoice by Stage Payments for the purchase office"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the item's record for the supplier, on "
+                },
+                {
+                  "t": "chip",
+                  "v": "Invoicing"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Invoice by Stage Payments and choose the schedule in Stage Payment Schedule Set"
+                }
+              ],
+              "text": "On the item's record for the supplier, on Invoicing, tick Invoice by Stage Payments and choose the schedule in Stage Payment Schedule Set"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Create the purchase order for the item and supplier, and approve it"
+                }
+              ],
+              "text": "Create the purchase order for the item and supplier, and approve it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the line's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Invoicing"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, Invoice by Stage Payments is ticked"
+                }
+              ],
+              "text": "On the line's Invoicing tab, Invoice by Stage Payments is ticked"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the line choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Supplier Stage Payments"
+                }
+              ],
+              "text": "On the line choose References ➔ Supplier Stage Payments"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line for each part with its amount, all Planned and Free"
+                }
+              ],
+              "text": "One line for each part with its amount, all Planned and Free"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Lines to be Released"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick the part that is due and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Release"
+                }
+              ],
+              "text": "Choose Actions ➔ Lines to be Released, tick the part that is due and choose Actions ➔ Release"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It leaves the list"
+                }
+              ],
+              "text": "It leaves the list"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Register the supplier's invoice with the order number, and save"
+                }
+              ],
+              "text": "Register the supplier's invoice with the order number, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN matches it, with Matching Type Stage Payment and the amount of that part"
+                }
+              ],
+              "text": "LN matches it, with Matching Type Stage Payment and the amount of that part"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When the next part is due, do steps 6 and 7 again"
+                }
+              ],
+              "text": "When the next part is due, do steps 6 and 7 again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tdpur5520m000",
+                  "name": "Supplier Stage Payments Overview"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Procurement ➔ Overview Sessions ➔ Supplier Stage Payments Overview"
+                }
+              ],
+              "text": "Open Supplier Stage Payments Overview (tdpur5520m000), Procurement ➔ Overview Sessions ➔ Supplier Stage Payments Overview"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each part you did reads Released and Matched"
+                }
+              ],
+              "text": "Each part you did reads Released and Matched"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Lines to be Released is empty"
+              }
+            ],
+            "text": "Lines to be Released is empty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The purchase order isn't approved yet"
+              }
+            ],
+            "text": "The purchase order isn't approved yet"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A part you released is no longer in the list"
+              }
+            ],
+            "text": "A part you released is no longer in the list"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The list hides released parts. Clear Lines to be Released in "
+              },
+              {
+                "t": "chip",
+                "v": "Views"
+              },
+              {
+                "t": "text",
+                "v": ", or use the overview"
+              }
+            ],
+            "text": "The list hides released parts. Clear Lines to be Released in Views, or use the overview"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Approving the invoice says "
+              },
+              {
+                "t": "literal",
+                "v": "No setup found for Document Type"
+              }
+            ],
+            "text": "Approving the invoice says No setup found for Document Type"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Finance has to add interim costs to the mapping scheme"
+              }
+            ],
+            "text": "Finance has to add interim costs to the mapping scheme"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

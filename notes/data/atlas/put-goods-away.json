@@ -1,0 +1,407 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "put-goods-away",
+  "title": "Put received goods away",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Inbound ➔ Inbound Advice",
+  "session": "Inbound Advice",
+  "sessionCode": "whinh3525m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Goods you have received move from the receiving location to the place they are stored."
+      }
+    ],
+    "text": "Goods you have received move from the receiving location to the place they are stored."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The receipt is confirmed, and inbound advice exists for it. "
+        },
+        {
+          "t": "session",
+          "code": "whinh3201m000",
+          "name": "Generate Inbound Advice"
+        },
+        {
+          "t": "text",
+          "v": ", "
+        },
+        {
+          "t": "path",
+          "route": "Warehousing ➔ Inbound ➔ Generate Inbound Advice"
+        },
+        {
+          "t": "text",
+          "v": ", makes it when the order type doesn't."
+        }
+      ],
+      "text": "The receipt is confirmed, and inbound advice exists for it. Generate Inbound Advice (whinh3201m000), Warehousing ➔ Inbound ➔ Generate Inbound Advice, makes it when the order type doesn't."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "For each receipt LN advises a place. It first looks for a location fixed to that item. If there is none, it takes the free location with the best inbound priority. The type it looks for, usually Bulk, is set on the warehouse and can be changed for one item."
+      }
+    ],
+    "text": "For each receipt LN advises a place. It first looks for a location fixed to that item. If there is none, it takes the free location with the best inbound priority. The type it looks for, usually Bulk, is set on the warehouse and can be changed for one item."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Inbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": " and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Views ➔ Sort by ➔ Advice"
+                }
+              ],
+              "text": "Open Inbound Advice and choose Views ➔ Sort by ➔ Advice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One list of all orders, not one order at a time"
+                }
+              ],
+              "text": "One list of all orders, not one order at a time"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Views ➔ Advice To Be Put Away"
+                }
+              ],
+              "text": "Choose Views ➔ Advice To Be Put Away"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Only lines still waiting"
+                }
+              ],
+              "text": "Only lines still waiting"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find your order's line and read From Location and To Location"
+                }
+              ],
+              "text": "Find your order's line and read From Location and To Location"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "— "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "to location"
+                }
+              ],
+              "text": "— to location"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To store the goods somewhere else, change To Location on the line"
+                }
+              ],
+              "text": "To store the goods somewhere else, change To Location on the line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the line and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Put Away"
+                }
+              ],
+              "text": "Tick the line and click Put Away"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Put Away on the line turns green"
+                }
+              ],
+              "text": "Put Away on the line turns green"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The list is empty"
+              }
+            ],
+            "text": "The list is empty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You may be looking at one order. Do steps 1 and 2"
+              }
+            ],
+            "text": "You may be looking at one order. Do steps 1 and 2"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Put Away"
+              },
+              {
+                "t": "text",
+                "v": " is grey"
+              }
+            ],
+            "text": "Put Away is grey"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Tick the line first"
+              }
+            ],
+            "text": "Tick the line first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods go to an inspection or staging location"
+              }
+            ],
+            "text": "The goods go to an inspection or staging location"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Goods to inspect go to inspection first. Goods linked to a cross-dock order go to staging"
+              }
+            ],
+            "text": "Goods to inspect go to inspection first. Goods linked to a cross-dock order go to staging"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN always chooses the same location"
+              }
+            ],
+            "text": "LN always chooses the same location"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It may be fixed for the item. Look in "
+              },
+              {
+                "t": "session",
+                "code": "whwmd3502m000",
+                "name": "Fixed Locations"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Master Data ➔ Items ➔ Fixed Locations"
+              }
+            ],
+            "text": "It may be fixed for the item. Look in Fixed Locations (whwmd3502m000), Warehousing ➔ Master Data ➔ Items ➔ Fixed Locations"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

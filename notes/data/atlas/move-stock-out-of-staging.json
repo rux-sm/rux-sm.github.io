@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory",
   "session": "Stock Point Inventory",
   "sessionCode": "whinr1540m000",
@@ -111,10 +111,14 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Tick your item and choose the action that moves it to a location"
+                  "v": "Tick your item and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Move to Location"
                 }
               ],
-              "text": "Tick your item and choose the action that moves it to a location"
+              "text": "Tick your item and choose Actions ➔ Move to Location"
             },
             {
               "tokens": [

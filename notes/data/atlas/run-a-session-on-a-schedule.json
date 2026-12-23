@@ -1,0 +1,606 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "run-a-session-on-a-schedule",
+  "title": "Run a session on a schedule",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Tools ➔ Job Management ➔ Job Data ➔ Job Data",
+  "session": "Job Data",
+  "sessionCode": "ttaad5500m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN runs a session by itself every day, week or month, such as a report or a planning run."
+      }
+    ],
+    "text": "LN runs a session by itself every day, week or month, such as a report or a planning run."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "An administrator has set up a device that saves reports to a file. You've run the session by hand and know its settings are right."
+        }
+      ],
+      "text": "An administrator has set up a device that saves reports to a file. You've run the session by hand and know its settings are right."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A job is a list of sessions with a schedule. Each session is stored with the settings you had on screen when you added it. LN runs the job without asking anything, so a wrong range is repeated every time."
+      }
+    ],
+    "text": "A job is a list of sessions with a schedule. Each session is stored with the settings you had on screen when you added it. LN runs the job without asking anything, so a wrong range is repeated every time."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ". Enter a name and a description, tick Periodical, and enter the period, such as 7 days"
+                }
+              ],
+              "text": "Click New. Enter a name and a description, tick Periodical, and enter the period, such as 7 days"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "job"
+                }
+              ],
+              "text": "job"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the time zone and the planned execution date, and save"
+                }
+              ],
+              "text": "Check the time zone and the planned execution date, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Free"
+                }
+              ],
+              "text": "Status Free"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the session to run and fill it in the way the job should run it"
+                }
+              ],
+              "text": "Open the session to run and fill it in the way the job should run it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click the gear at the top right and choose "
+                },
+                {
+                  "t": "chip",
+                  "v": "Add to Job..."
+                }
+              ],
+              "text": "Click the gear at the top right and choose Add to Job..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A question for each date field"
+                }
+              ],
+              "text": "A question for each date field"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "literal",
+                  "v": "Relative Date/Relative Time"
+                },
+                {
+                  "t": "text",
+                  "v": ", so the date moves with each run, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Choose Relative Date/Relative Time, so the date moves with each run, and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Add Session to Job"
+                }
+              ],
+              "text": "Add Session to Job"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose your job, enter the device and the output file, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Choose your job, enter the device and the output file, and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Session added to job"
+                }
+              ],
+              "text": "Session added to job"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the job and look at "
+                },
+                {
+                  "t": "chip",
+                  "v": "Sessions by Job"
+                }
+              ],
+              "text": "Open the job and look at Sessions by Job"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The session, active"
+                }
+              ],
+              "text": "The session, active"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Job Data"
+                },
+                {
+                  "t": "text",
+                  "v": ", select the job, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate Job..."
+                },
+                {
+                  "t": "text",
+                  "v": " and then "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                }
+              ],
+              "text": "In Job Data, select the job, click Activate Job... and then Activate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If the planned time has passed, it runs at once"
+                }
+              ],
+              "text": "If the planned time has passed, it runs at once"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look at the job again after it ran"
+                }
+              ],
+              "text": "Look at the job again after it ran"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Last Execution Date is filled, and the next date is one period later"
+                }
+              ],
+              "text": "Last Execution Date is filled, and the next date is one period later"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the status, and look again after the next date"
+                }
+              ],
+              "text": "Check the status, and look again after the next date"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It ran by itself"
+                }
+              ],
+              "text": "It ran by itself"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The job didn't run on its date"
+              }
+            ],
+            "text": "The job didn't run on its date"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check its status. A job that waits for its next run says In queue. Activate it again"
+              }
+            ],
+            "text": "Check its status. A job that waits for its next run says In queue. Activate it again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It ran at the wrong hour"
+              }
+            ],
+            "text": "It ran at the wrong hour"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check the time zone on the job"
+              }
+            ],
+            "text": "Check the time zone on the job"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It uses the same dates every time"
+              }
+            ],
+            "text": "It uses the same dates every time"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The date was stored as absolute. Take the session out of the job and add it again, with step 5"
+              }
+            ],
+            "text": "The date was stored as absolute. Take the session out of the job and add it again, with step 5"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "All jobs stopped"
+              }
+            ],
+            "text": "All jobs stopped"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN may have been closed for maintenance. Jobs must be activated again afterwards"
+              }
+            ],
+            "text": "LN may have been closed for maintenance. Jobs must be activated again afterwards"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You need to know why it failed"
+              }
+            ],
+            "text": "You need to know why it failed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open "
+              },
+              {
+                "t": "session",
+                "code": "ttaad5510m000",
+                "name": "Job History"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Tools ➔ Job Management ➔ Job History ➔ Job History"
+              }
+            ],
+            "text": "Open Job History (ttaad5510m000), Tools ➔ Job Management ➔ Job History ➔ Job History"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

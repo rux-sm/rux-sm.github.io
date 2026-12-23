@@ -1,0 +1,337 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "find-what-keeps-a-project-open",
+  "title": "Find what keeps a project open",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project",
+  "modules": [
+    "Project"
+  ],
+  "codes": [
+    "P2P-09"
+  ],
+  "role": "Project Accountant",
+  "roles": [
+    "Project Accountant"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Project ➔ Project 360",
+  "session": "Project 360",
+  "sessionCode": "tppdm6500m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You have a list of the orders, shipments, invoices and transfers that must be finished before a project can close."
+      }
+    ],
+    "text": "You have a list of the orders, shipments, invoices and transfers that must be finished before a project can close."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A project can't be reported completed while something against it is unfinished. LN can print what it finds without changing the project."
+      }
+    ],
+    "text": "A project can't be reported completed while something against it is unfinished. LN can print what it finds without changing the project."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the project and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Status"
+                }
+              ],
+              "text": "Select the project and choose References ➔ Status"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The project's status screen"
+                }
+              ],
+              "text": "The project's status screen"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Show Open Transactions"
+                },
+                {
+                  "t": "text",
+                  "v": ". Don't change Project Status, which can be edited here"
+                }
+              ],
+              "text": "Click Show Open Transactions. Don't change Project Status, which can be edited here"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report, Open Transactions"
+                }
+              ],
+              "text": "A report, Open Transactions"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Read each line. It names the kind of document and its number"
+                }
+              ],
+              "text": "Read each line. It names the kind of document and its number"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "— "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "open documents"
+                }
+              ],
+              "text": "— open documents"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Finish or cancel each one, and print the report again"
+                }
+              ],
+              "text": "Finish or cancel each one, and print the report again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Fewer lines each time"
+                }
+              ],
+              "text": "Fewer lines each time"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Project not reported completed, unprocessed Cost Peg Transfer orders still present."
+              }
+            ],
+            "text": "Project not reported completed, unprocessed Cost Peg Transfer orders still present."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Transfers were made and never processed. Process or delete them, as in "
+              },
+              {
+                "t": "link",
+                "v": "Move stock from one project to another",
+                "href": "move-stock-between-projects.md"
+              }
+            ],
+            "text": "Transfers were made and never processed. Process or delete them, as in Move stock from one project to another"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Activity … has status Released which cannot be set to closed."
+              }
+            ],
+            "text": "Activity … has status Released which cannot be set to closed."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The project's activities must be finished before the project"
+              }
+            ],
+            "text": "The project's activities must be finished before the project"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Many projects at once"
+              }
+            ],
+            "text": "Many projects at once"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open "
+              },
+              {
+                "t": "session",
+                "code": "tppdm6202m000",
+                "name": "Update of Project Status"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Project ➔ Project Definition ➔ Project Data ➔ Update of Project Status"
+              },
+              {
+                "t": "text",
+                "v": ". Enter the project range, set Project Status to Active on both sides, tick Warnings and Check Open Transactions, and choose Simulate. Then click "
+              },
+              {
+                "t": "button",
+                "label": "Update"
+              },
+              {
+                "t": "text",
+                "v": ". With Update chosen instead of Simulate, the same button changes every project in the range"
+              }
+            ],
+            "text": "Open Update of Project Status (tppdm6202m000), Project ➔ Project Definition ➔ Project Data ➔ Update of Project Status. Enter the project range, set Project Status to Active on both sides, tick Warnings and Check Open Transactions, and choose Simulate. Then click Update. With Update chosen instead of Simulate, the same button changes every project in the range"
+          }
+        ]
+      }
+    ]
+  }
+}

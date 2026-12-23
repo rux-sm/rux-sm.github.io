@@ -1,0 +1,542 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "add-a-field-to-a-report",
+  "title": "Add a field to a report",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Tools ➔ Application Extensibility ➔ Extensions",
+  "session": "Extensions",
+  "sessionCode": "ttext1500m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A standard LN report shows one more field, such as the start date of a production order."
+      }
+    ],
+    "text": "A standard LN report shows one more field, such as the start date of a production order."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You have access to the extension tools and a current activity, which groups your changes. Somebody who knows LN's tables tells you where the field is. Do it in a test environment first."
+        }
+      ],
+      "text": "You have access to the extension tools and a current activity, which groups your changes. Somebody who knows LN's tables tells you where the field is. Do it in a test environment first."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You don't change the standard report. You add an extension that LN runs with it, so an update from Infor doesn't remove your work. Only you see the extension until you commit it. After that it works for everyone."
+      }
+    ],
+    "text": "You don't change the standard report. You add an extension that LN runs with it, so an update from Infor doesn't remove your work. Only you see the extension until you commit it. After that it works for everyone."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the current activity at the bottom. Change it under "
+                },
+                {
+                  "t": "chip",
+                  "v": "Actions"
+                },
+                {
+                  "t": "text",
+                  "v": " if it isn't yours"
+                }
+              ],
+              "text": "Check the current activity at the bottom. Change it under Actions if it isn't yours"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose Report as the extension point, enter the report's code, and save"
+                }
+              ],
+              "text": "Click New, choose Report as the extension point, enter the report's code, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "report"
+                }
+              ],
+              "text": "report"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Extension Modeler..."
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "button",
+                  "label": "Check-Out"
+                }
+              ],
+              "text": "Click Extension Modeler..., then Check-Out"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The other buttons become available"
+                }
+              ],
+              "text": "The other buttons become available"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Right-click Declarations, choose "
+                },
+                {
+                  "t": "chip",
+                  "v": "Add Implementation"
+                },
+                {
+                  "t": "text",
+                  "v": ", and name the table that holds the field"
+                }
+              ],
+              "text": "Right-click Declarations, choose Add Implementation, and name the table that holds the field"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A green tick"
+                }
+              ],
+              "text": "A green tick"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a "
+                },
+                {
+                  "t": "chip",
+                  "v": "Calculated Field"
+                },
+                {
+                  "t": "text",
+                  "v": ", and enter its name, label, description and domain"
+                }
+              ],
+              "text": "Add a Calculated Field, and enter its name, label, description and domain"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It starts with "
+                },
+                {
+                  "t": "literal",
+                  "v": "ext."
+                }
+              ],
+              "text": "It starts with ext."
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Right-click Calculate Value, choose "
+                },
+                {
+                  "t": "chip",
+                  "v": "Add Implementation"
+                },
+                {
+                  "t": "text",
+                  "v": ", and write the code that reads the field"
+                }
+              ],
+              "text": "Right-click Calculate Value, choose Add Implementation, and write the code that reads the field"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Check-In"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter a comment"
+                }
+              ],
+              "text": "Click Check-In and enter a comment"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Extensions"
+                },
+                {
+                  "t": "text",
+                  "v": ", select it and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Commit"
+                }
+              ],
+              "text": "In Extensions, select it and choose Actions ➔ Commit"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Active has a green tick, for all users"
+                }
+              ],
+              "text": "Active has a green tick, for all users"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Restart LN and open the report in "
+                },
+                {
+                  "t": "chip",
+                  "v": "Report Designer"
+                }
+              ],
+              "text": "Restart LN and open the report in Report Designer"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The field under "
+                },
+                {
+                  "t": "chip",
+                  "v": "Input Fields"
+                }
+              ],
+              "text": "The field under Input Fields"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Put the field on the layout, print, and compare one record with its screen"
+                }
+              ],
+              "text": "Put the field on the layout, print, and compare one record with its screen"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same value"
+                }
+              ],
+              "text": "The same value"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You need a whole new list"
+              }
+            ],
+            "text": "You need a whole new list"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Make a simple report",
+                "href": "make-a-simple-report.md"
+              },
+              {
+                "t": "text",
+                "v": ", which needs no code"
+              }
+            ],
+            "text": "Make a simple report, which needs no code"
+          }
+        ]
+      }
+    ]
+  }
+}

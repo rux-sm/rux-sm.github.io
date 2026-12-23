@@ -1,0 +1,964 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "make-a-role-and-give-it-to-someone",
+  "title": "Make a role and give it to someone",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Business Processes",
+  "session": "Business Processes",
+  "sessionCode": "tgbrg5500m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A person sees a new role in the LN menu, with the sessions you chose under it."
+      }
+    ],
+    "text": "A person sees a new role in the LN menu, with the sessions you chose under it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Your company has its own version of the model, not only the delivered one. The person already has an LN user and is in "
+        },
+        {
+          "t": "session",
+          "code": "tgbrg8135m000",
+          "name": "Employees"
+        },
+        {
+          "t": "text",
+          "v": ". To give someone a role that already exists, do only steps 11 to 14."
+        }
+      ],
+      "text": "Your company has its own version of the model, not only the delivered one. The person already has an LN user and is in Employees (tgbrg8135m000). To give someone a role that already exists, do only steps 11 to 14."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A person has roles, a role has business processes, and a process has sessions. A process also has to be in the project model, which is the list LN uses to build the menu. If one of these links is missing, the role or its sessions don't show."
+      }
+    ],
+    "text": "A person has roles, a role has business processes, and a process has sessions. A process also has to be in the project model, which is the list LN uses to build the menu. If one of these links is missing, the role or its sessions don't show."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check that Current Version above the list is your company's version"
+                }
+              ],
+              "text": "Check that Current Version above the list is your company's version"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter a code and a description, and save"
+                }
+              ],
+              "text": "Click New, enter a code and a description, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "process"
+                }
+              ],
+              "text": "process"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Process Modeler"
+                },
+                {
+                  "t": "text",
+                  "v": ". Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Insert ➔ State"
+                },
+                {
+                  "t": "text",
+                  "v": " and click on the grid"
+                }
+              ],
+              "text": "Choose Actions ➔ Process Modeler. Choose Insert ➔ State and click on the grid"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A green start circle"
+                }
+              ],
+              "text": "A green start circle"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Insert ➔ Activity"
+                },
+                {
+                  "t": "text",
+                  "v": " and click beside it. Double-click the box, enter the session in Application, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Choose Insert ➔ Activity and click beside it. Double-click the box, enter the session in Application, and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The box has the session's name"
+                }
+              ],
+              "text": "The box has the session's name"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add another state after the box, right-click it and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Type ➔ End"
+                }
+              ],
+              "text": "Add another state after the box, right-click it and choose Type ➔ End"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A red end circle"
+                }
+              ],
+              "text": "A red end circle"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Insert ➔ Relationship"
+                },
+                {
+                  "t": "text",
+                  "v": " and draw an arrow from start to box and from box to end. Save and close"
+                }
+              ],
+              "text": "Choose Insert ➔ Relationship and draw an arrow from start to box and from box to end. Save and close"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The process in the list"
+                }
+              ],
+              "text": "The process in the list"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tgbrg8110m000",
+                  "name": "Roles"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Organization Modeling ➔ Roles"
+                },
+                {
+                  "t": "text",
+                  "v": ", and add a role with a description"
+                }
+              ],
+              "text": "Open Roles (tgbrg8110m000), Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Organization Modeling ➔ Roles, and add a role with a description"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "role"
+                }
+              ],
+              "text": "role"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Back in "
+                },
+                {
+                  "t": "chip",
+                  "v": "Business Processes"
+                },
+                {
+                  "t": "text",
+                  "v": ", select the process, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Link Roles"
+                },
+                {
+                  "t": "text",
+                  "v": ", and add the role"
+                }
+              ],
+              "text": "Back in Business Processes, select the process, click Link Roles, and add the role"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Use Activity Authorizations is ticked"
+                }
+              ],
+              "text": "Use Activity Authorizations is ticked"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tgbrg4500m000",
+                  "name": "Project Models"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Enterprise Modeler ➔ Model Definition ➔ Business Models ➔ Project Models"
+                },
+                {
+                  "t": "text",
+                  "v": ", select your model in your version, and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Business Process Model"
+                }
+              ],
+              "text": "Open Project Models (tgbrg4500m000), Enterprise Modeler ➔ Model Definition ➔ Business Models ➔ Project Models, select your model in your version, and choose References ➔ Business Process Model"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The processes in the model"
+                }
+              ],
+              "text": "The processes in the model"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add your process and save"
+                }
+              ],
+              "text": "Add your process and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It's in the list"
+                }
+              ],
+              "text": "It's in the list"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tgbrg8135m000",
+                  "name": "Employees"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Organization Modeling ➔ Employees"
+                },
+                {
+                  "t": "text",
+                  "v": ", and select the person"
+                }
+              ],
+              "text": "Open Employees (tgbrg8135m000), Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Organization Modeling ➔ Employees, and select the person"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Roles by Employee"
+                },
+                {
+                  "t": "text",
+                  "v": " and add the role"
+                }
+              ],
+              "text": "Choose References ➔ Roles by Employee and add the role"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It's listed with your version"
+                }
+              ],
+              "text": "It's listed with your version"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "13"
+                }
+              ],
+              "text": "13"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Ask the person to log out of LN and log in again"
+                }
+              ],
+              "text": "Ask the person to log out of LN and log in again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "13",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "14"
+                }
+              ],
+              "text": "14"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Ask them to open "
+                },
+                {
+                  "t": "literal",
+                  "v": "Processes / Roles"
+                },
+                {
+                  "t": "text",
+                  "v": " in the menu"
+                }
+              ],
+              "text": "Ask them to open Processes / Roles in the menu"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The role, its process and the session"
+                }
+              ],
+              "text": "The role, its process and the session"
+            }
+          ],
+          "id": "14",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The role doesn't show after logging in again"
+              }
+            ],
+            "text": "The role doesn't show after logging in again"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The version must be yours everywhere: on the process, the role and the project model, and for the person in "
+              },
+              {
+                "t": "session",
+                "code": "tgbrg8136m000",
+                "name": "User Enterprise Modeler Settings"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Organization Modeling ➔ User Enterprise Modeler Settings"
+              }
+            ],
+            "text": "The version must be yours everywhere: on the process, the role and the project model, and for the person in User Enterprise Modeler Settings (tgbrg8136m000), Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Organization Modeling ➔ User Enterprise Modeler Settings"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It still doesn't show"
+              }
+            ],
+            "text": "It still doesn't show"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "See if the person is on the model: in "
+              },
+              {
+                "t": "chip",
+                "v": "Project Models"
+              },
+              {
+                "t": "text",
+                "v": " choose "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Employees by Project Model"
+              }
+            ],
+            "text": "See if the person is on the model: in Project Models choose References ➔ Employees by Project Model"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The role shows but the process doesn't"
+              }
+            ],
+            "text": "The role shows but the process doesn't"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The process isn't in the project model. See steps 9 and 10"
+              }
+            ],
+            "text": "The process isn't in the project model. See steps 9 and 10"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Your own session can't be chosen in step 4"
+              }
+            ],
+            "text": "Your own session can't be chosen in step 4"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A session made for your company must first be added in "
+              },
+              {
+                "t": "session",
+                "code": "tgbrg5155m000",
+                "name": "Applications by Component"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Enterprise Modeler ➔ Master Data ➔ Application Components ➔ Component Definition ➔ Applications by Component"
+              },
+              {
+                "t": "text",
+                "v": ", with Main Application ticked"
+              }
+            ],
+            "text": "A session made for your company must first be added in Applications by Component (tgbrg5155m000), Enterprise Modeler ➔ Master Data ➔ Application Components ➔ Component Definition ➔ Applications by Component, with Main Application ticked"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Several people need the role"
+              }
+            ],
+            "text": "Several people need the role"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "chip",
+                "v": "Roles"
+              },
+              {
+                "t": "text",
+                "v": ", select the role, choose "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Employees by Role"
+              },
+              {
+                "t": "text",
+                "v": " and add them all"
+              }
+            ],
+            "text": "In Roles, select the role, choose References ➔ Employees by Role and add them all"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The role should only look, not change"
+              }
+            ],
+            "text": "The role should only look, not change"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set the level on the box, with "
+              },
+              {
+                "t": "link",
+                "v": "Make a session display only for a role",
+                "href": "make-a-session-display-only-for-a-role.md"
+              }
+            ],
+            "text": "Set the level on the box, with Make a session display only for a role"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add a session to a menu line that ends in Support"
+              }
+            ],
+            "text": "Add a session to a menu line that ends in Support"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It's in a support application, not in the diagram. Find its code on the process, open it in "
+              },
+              {
+                "t": "session",
+                "code": "tgbrg5170m000",
+                "name": "Support Applications"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Support Applications"
+              },
+              {
+                "t": "text",
+                "v": ", and choose "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Applications by Support Application"
+              },
+              {
+                "t": "text",
+                "v": ". Add the session with a sequence and an authorization, and restart LN. Everyone whose process uses that support application gets it"
+              }
+            ],
+            "text": "It's in a support application, not in the diagram. Find its code on the process, open it in Support Applications (tgbrg5170m000), Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Support Applications, and choose References ➔ Applications by Support Application. Add the session with a sequence and an authorization, and restart LN. Everyone whose process uses that support application gets it"
+          }
+        ]
+      }
+    ]
+  }
+}

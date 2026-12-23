@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Planning ➔ Master Planning ➔ Generate Master Planning",
   "session": "Generate Master Planning",
   "sessionCode": "cprmp1202m000",
@@ -422,8 +422,42 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Order planning makes nothing for a sales order far ahead"
+              }
+            ],
+            "text": "Order planning makes nothing for a sales order far ahead"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order is needed after the item's order horizon. Run this instead, or move the order horizon out on the item's "
+              },
+              {
+                "t": "chip",
+                "v": "Horizons"
+              },
+              {
+                "t": "text",
+                "v": " tab"
+              }
+            ],
+            "text": "The order is needed after the item's order horizon. Run this instead, or move the order horizon out on the item's Horizons tab"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",
@@ -476,6 +510,36 @@
               }
             ],
             "text": "Click DELETE MASTER PLAN... in Item Master Plan and tick only Delete Item Master Plan in Delete Master Plan (cprmp2210m000). Its other boxes also delete planned orders, messages and the resource master plan"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Turn the plan into something you can order"
+              }
+            ],
+            "text": "Turn the plan into something you can order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A production plan has no order number. Convert it with "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Convert Master Plan to Planned Orders..."
+              },
+              {
+                "t": "text",
+                "v": " on the item's master plan, then transfer the planned order as usual"
+              }
+            ],
+            "text": "A production plan has no order number. Convert it with Actions ➔ Convert Master Plan to Planned Orders... on the item's master plan, then transfer the planned order as usual"
           }
         ]
       }

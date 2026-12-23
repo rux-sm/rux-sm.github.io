@@ -1,0 +1,274 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "print-a-text-with-an-item-you-buy",
+  "title": "Print a text with an item you buy",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement",
+  "modules": [
+    "Procurement"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Procurement ➔ Master Data ➔ Items ➔ Items - Purchase",
+  "session": "Items - Purchase",
+  "sessionCode": "tdipu0101m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A standing text for an item, such as a quality requirement, prints under its line on every purchase order."
+      }
+    ],
+    "text": "A standing text for an item, such as a quality requirement, prints under its line on every purchase order."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item has purchase data for the site you buy it for."
+        }
+      ],
+      "text": "The item has purchase data for the site you buy it for."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An item has purchase data for the whole company and for each site. When a site has its own, the text has to be on the site's row."
+      }
+    ],
+    "text": "An item has purchase data for the whole company and for each site. When a site has its own, the text has to be on the site's row."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item's purchase data and its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Sites"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, and tick the site"
+                }
+              ],
+              "text": "Open the item's purchase data and its Sites tab, and tick the site"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click the text icon, a notepad, in the toolbar of the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Sites"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, not the one at the top of the screen"
+                }
+              ],
+              "text": "Click the text icon, a notepad, in the toolbar of the Sites tab, not the one at the top of the screen"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An empty Text Editor"
+                }
+              ],
+              "text": "An empty Text Editor"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type the text, or choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Fast Copy Text"
+                },
+                {
+                  "t": "text",
+                  "v": ", find a standard text by its keyword and choose OK"
+                }
+              ],
+              "text": "Type the text, or choose Actions ➔ Fast Copy Text, find a standard text by its keyword and choose OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The text"
+                }
+              ],
+              "text": "The text"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save and close"
+                }
+              ],
+              "text": "Save and close"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Create a purchase order for the item at that site, and print it as a draft"
+                }
+              ],
+              "text": "Create a purchase order for the item at that site, and print it as a draft"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The text under the item's line, below the delivery address"
+                }
+              ],
+              "text": "The text under the item's line, below the delivery address"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

@@ -1,0 +1,721 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "rate-your-suppliers",
+  "title": "Rate your suppliers",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement",
+  "modules": [
+    "Procurement"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Procurement ➔ Parameters ➔ Vendor Rating",
+  "session": "Vendor Rating Parameters",
+  "sessionCode": "tdpur0100m800",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Each receipt gives the supplier a score for time, quantity and quality, and each period the supplier gets an overall rating and a class."
+      }
+    ],
+    "text": "Each receipt gives the supplier a score for time, quantity and quality, and each period the supplier gets an overall rating and a class."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Vendor Rating is ticked in the procurement parameters."
+        }
+      ],
+      "text": "Vendor Rating is ticked in the procurement parameters."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN measures a value for each purchase order line, for example the quantity received as a percentage of the order. A scoring scheme turns that value into a score from 0 to 100. The scores are multiplied by their weights and added up to the line's overall rating. Only suppliers and items that you marked for rating count."
+      }
+    ],
+    "text": "LN measures a value for each purchase order line, for example the quantity received as a percentage of the order. A scoring scheme turns that value into a score from 0 to 100. The scores are multiplied by their weights and added up to the line's overall rating. Only suppliers and items that you marked for rating count."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "General"
+                },
+                {
+                  "t": "text",
+                  "v": ", give each criterion its weight, and tick Maintain Scoring Schemes for each one you want to score yourself"
+                }
+              ],
+              "text": "On General, give each criterion its weight, and tick Maintain Scoring Schemes for each one you want to score yourself"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The weights add up to 100"
+                }
+              ],
+              "text": "The weights add up to 100"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Methods/Factors"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose how periods are averaged and the period table"
+                }
+              ],
+              "text": "On Methods/Factors, choose how periods are averaged and the period table"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Business Partners"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick the supplier, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Buy-from Business Partner"
+                },
+                {
+                  "t": "text",
+                  "v": " and tick Vendor Rating on "
+                },
+                {
+                  "t": "chip",
+                  "v": "Detailed"
+                },
+                {
+                  "t": "text",
+                  "v": ". Do the same for the other supplier roles"
+                }
+              ],
+              "text": "In Business Partners, tick the supplier, choose References ➔ Buy-from Business Partner and tick Vendor Rating on Detailed. Do the same for the other supplier roles"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tdipu0101m000",
+                  "name": "Items - Purchase"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Procurement ➔ Master Data ➔ Items ➔ Items - Purchase"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Vendor Rating for the item"
+                }
+              ],
+              "text": "In Items - Purchase (tdipu0101m000), Procurement ➔ Master Data ➔ Items ➔ Items - Purchase, tick Vendor Rating for the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "New purchase order lines for it have Vendor Rating ticked"
+                }
+              ],
+              "text": "New purchase order lines for it have Vendor Rating ticked"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tdpur8195m000",
+                  "name": "Objective Scoring Scheme"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Procurement ➔ Master Data ➔ Vendor Ratings ➔ Objective Scoring Scheme"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter the values and their scores for each criterion"
+                }
+              ],
+              "text": "In Objective Scoring Scheme (tdpur8195m000), Procurement ➔ Master Data ➔ Vendor Ratings ➔ Objective Scoring Scheme, enter the values and their scores for each criterion"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tdpur8194m000",
+                  "name": "Vendor Classification Scheme"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Procurement ➔ Master Data ➔ Vendor Ratings ➔ Vendor Classification Scheme"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter the classes and their ratings"
+                }
+              ],
+              "text": "In Vendor Classification Scheme (tdpur8194m000), Procurement ➔ Master Data ➔ Vendor Ratings ➔ Vendor Classification Scheme, enter the classes and their ratings"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "After some receipts, run "
+                },
+                {
+                  "t": "session",
+                  "code": "tdpur8850m000",
+                  "name": "Update Vendor Rating"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Procurement ➔ Vendor Ratings ➔ Update Vendor Rating"
+                }
+              ],
+              "text": "After some receipts, run Update Vendor Rating (tdpur8850m000), Procurement ➔ Vendor Ratings ➔ Update Vendor Rating"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tdpur8106m000",
+                  "name": "Objective Ratings"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Procurement ➔ Vendor Ratings ➔ Objective Ratings"
+                },
+                {
+                  "t": "text",
+                  "v": ", for a purchase order line"
+                }
+              ],
+              "text": "Open Objective Ratings (tdpur8106m000), Procurement ➔ Vendor Ratings ➔ Objective Ratings, for a purchase order line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The score for each criterion and the overall rating — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "overall rating"
+                }
+              ],
+              "text": "The score for each criterion and the overall rating — overall rating"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Work one out by hand: each score times its weight, added up and divided by 100"
+                }
+              ],
+              "text": "Work one out by hand: each score times its weight, added up and divided by 100"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same rating, without decimals"
+                }
+              ],
+              "text": "The same rating, without decimals"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tdpur8102m000",
+                  "name": "Vendor Ratings by Period"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Procurement ➔ Vendor Ratings ➔ Vendor Ratings by Period"
+                },
+                {
+                  "t": "text",
+                  "v": ", for the supplier"
+                }
+              ],
+              "text": "Open Vendor Ratings by Period (tdpur8102m000), Procurement ➔ Vendor Ratings ➔ Vendor Ratings by Period, for the supplier"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The rating and class for each period"
+                }
+              ],
+              "text": "The rating and class for each period"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A receipt has no rating"
+              }
+            ],
+            "text": "A receipt has no rating"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check Vendor Rating on the purchase order line. It comes from the item when the line is made, so it isn't on older lines. Then run the update again"
+              }
+            ],
+            "text": "Check Vendor Rating on the purchase order line. It comes from the item when the line is made, so it isn't on older lines. Then run the update again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A good receipt scores 0"
+              }
+            ],
+            "text": "A good receipt scores 0"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Read the scheme's values and unit. A scheme with no tolerance gives 0 for the smallest difference"
+              }
+            ],
+            "text": "Read the scheme's values and unit. A scheme with no tolerance gives 0 for the smallest difference"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Also rate what LN can't measure"
+              }
+            ],
+            "text": "Also rate what LN can't measure"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add criteria in "
+              },
+              {
+                "t": "session",
+                "code": "tdpur8190m000",
+                "name": "Subjective Criteria"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Procurement ➔ Master Data ➔ Vendor Ratings ➔ Subjective Criteria"
+              },
+              {
+                "t": "text",
+                "v": ", and give each supplier a value in "
+              },
+              {
+                "t": "session",
+                "code": "tdpur8192m000",
+                "name": "Subjective Values"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Procurement ➔ Master Data ➔ Vendor Ratings ➔ Subjective Values"
+              }
+            ],
+            "text": "Add criteria in Subjective Criteria (tdpur8190m000), Procurement ➔ Master Data ➔ Vendor Ratings ➔ Subjective Criteria, and give each supplier a value in Subjective Values (tdpur8192m000), Procurement ➔ Master Data ➔ Vendor Ratings ➔ Subjective Values"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "One item needs its own tolerance"
+              }
+            ],
+            "text": "One item needs its own tolerance"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Make a scoring scheme with that item filled in. LN uses it before the general one"
+              }
+            ],
+            "text": "Make a scoring scheme with that item filled in. LN uses it before the general one"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Print the rating"
+              }
+            ],
+            "text": "Print the rating"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In Vendor Ratings by Period choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Print ➔ Overall Rating…"
+              }
+            ],
+            "text": "In Vendor Ratings by Period choose Actions ➔ Print ➔ Overall Rating…"
+          }
+        ]
+      }
+    ]
+  }
+}

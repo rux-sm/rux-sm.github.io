@@ -1,0 +1,470 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "return-material-from-a-production-order",
+  "title": "Return material from a production order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Manufacturing · Warehousing",
+  "modules": [
+    "Manufacturing",
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
+  "session": "Production Orders",
+  "sessionCode": "tisfc0501m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Material that was issued to a production order is back in stock, and no longer counts in the order's cost."
+      }
+    ],
+    "text": "Material that was issued to a production order is back in stock, and no longer counts in the order's cost."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The material was issued, by hand or by backflushing. The order isn't closed."
+        }
+      ],
+      "text": "The material was issued, by hand or by backflushing. The order isn't closed."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You add a second line for the same material with a minus quantity. LN turns it into a receipt in the warehouse. The first line keeps what was issued, and the two together show what the order really used."
+      }
+    ],
+    "text": "You add a second line for the same material with a minus quantity. LN turns it into a receipt in the warehouse. The first line keeps what was issued, and the two together show what the order really used."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the order and look at its status. If it is Active, go to step 4"
+                }
+              ],
+              "text": "Find the order and look at its status. If it is Active, go to step 4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it is Completed, tick it and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Exception Handling ➔ Reset Production Order Status…"
+                }
+              ],
+              "text": "If it is Completed, tick it and choose Actions ➔ Exception Handling ➔ Reset Production Order Status…"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "ticst0203m000",
+                  "name": "Reset Production Order Status"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Reset Production Order Status (ticst0203m000) opens"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Reset Completed Orders to Active Orders and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Reset Status"
+                }
+              ],
+              "text": "Tick Reset Completed Orders to Active Orders and click Reset Status"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The report says "
+                },
+                {
+                  "t": "literal",
+                  "v": "Order has been reset."
+                },
+                {
+                  "t": "text",
+                  "v": ", and the order is Active"
+                }
+              ],
+              "text": "The report says Order has been reset., and the order is Active"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Materials ➔ Material to Issue for Production Orders"
+                }
+              ],
+              "text": "Choose Actions ➔ Materials ➔ Material to Issue for Production Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The materials. Note the line's operation, revision and lot — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "quantity and lot"
+                }
+              ],
+              "text": "The materials. Note the line's operation, revision and lot — quantity and lot"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the same item, operation, revision and lot, with the quantity to return in To Issue as a minus figure, then save"
+                }
+              ],
+              "text": "Click New and enter the same item, operation, revision and lot, with the quantity to return in To Issue as a minus figure, then save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A new line, with nothing issued yet"
+                }
+              ],
+              "text": "A new line, with nothing issued yet"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the new line and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Initiate…"
+                }
+              ],
+              "text": "Tick the new line and click Initiate…"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Refresh"
+                }
+              ],
+              "text": "Click Refresh"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new line's Actual Quantity is the minus figure"
+                }
+              ],
+              "text": "The new line's Actual Quantity is the minus figure"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Production Warehouse Orders"
+                }
+              ],
+              "text": "Choose References ➔ Production Warehouse Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A Receipt line with status Put Away"
+                }
+              ],
+              "text": "A Receipt line with status Put Away"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If you reset the order, issue the right quantity if any is still needed, then report it completed again"
+                }
+              ],
+              "text": "If you reset the order, issue the right quantity if any is still needed, then report it completed again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Completed"
+                }
+              ],
+              "text": "Status Completed"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The material hasn't left the warehouse yet"
+              }
+            ],
+            "text": "The material hasn't left the warehouse yet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Cancel the issue",
+                "href": "cancel-a-material-issue.md"
+              }
+            ],
+            "text": "Cancel the issue"
+          }
+        ]
+      }
+    ]
+  }
+}

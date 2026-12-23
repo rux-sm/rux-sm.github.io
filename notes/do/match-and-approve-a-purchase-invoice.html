@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Match and approve a purchase invoice · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
+<style>@page { @bottom-left { content: "Match and approve a purchase invoice · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Match and approve a purchase invoice</h1>
 <p class="rux--type-body-long-01">The supplier's invoice is recorded, matched to what was received, and approved so it can be paid.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Financials, Accounts Payable</dd></div><div><dt>Code</dt><dd>R2R-03-040</dd></div><div><dt>Role</dt><dd>Payables Administrator</dd></div><div><dt>Length</dt><dd>8 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Financials, Accounts Payable</dd></div><div><dt>Code</dt><dd>R2R-03-040</dd></div><div><dt>Role</dt><dd>Payables Administrator</dd></div><div><dt>Length</dt><dd>8 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -176,6 +176,7 @@
 <tr><td data-k="Symptom">The invoice saves but isn't matched</td><td data-k="What to do">Click <span class="notes-t-press">Match Goods Receipt...</span> and select the receipt lines yourself</td></tr>
 <tr><td data-k="Symptom">LN says to post the integration transactions of the purchase order first</td><td data-k="What to do">The receipt hasn't reached Finance. In <span class="notes-t-named">Integration Transactions</span> (<span class="notes-t-exact notes-t-word">tfgld4582m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Financials</span><span class="sep">➔</span><span class="notes-t-whole">General Ledger</span><span class="sep">➔</span><span class="notes-t-whole">Integration Transactions</span><span class="sep">➔</span><span class="dest notes-t-whole">Integration Transactions</span></span>, select the order's lines and use <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Map Specific Transactions</span></span>, then <span class="notes-t-named">Post Specific Transactions</span></td></tr>
 <tr><td data-k="Symptom">There is a price difference</td><td data-k="What to do">A small one is posted by itself. A larger one must be authorized in <span class="notes-t-named">Authorize Purchase Invoices</span> (<span class="notes-t-exact notes-t-word">tfacp1142m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Financials</span><span class="sep">➔</span><span class="notes-t-whole">Accounts Payable</span><span class="sep">➔</span><span class="notes-t-whole">Purchase Invoices</span><span class="sep">➔</span><span class="dest notes-t-whole">Authorize Purchase Invoices</span></span></td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">No default transaction type entered in session Transaction Entry Defaults</span></td><td data-k="What to do">Check first that you're in the financial company. If you are, add your user's purchase invoice type in <span class="notes-t-named">Transaction Entry Defaults</span> (<span class="notes-t-exact notes-t-word">tfgld0131m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Financials</span><span class="sep">➔</span><span class="notes-t-whole">Master Data</span><span class="sep">➔</span><span class="notes-t-whole">General Ledger</span><span class="sep">➔</span><span class="notes-t-whole">Processing</span><span class="sep">➔</span><span class="dest notes-t-whole">Transaction Entry Defaults</span></span></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -278,9 +279,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-65">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-89">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-65" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-89" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -298,7 +299,7 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 5</div>
+      <div class="rux--accordion__title">Stuck? · 6</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>LN says the invoice is not found</b><p>You're in another financial company, or the business partner, supplier invoice or amount is still empty</p></li>
@@ -306,6 +307,7 @@
   <li><b>The invoice saves but isn't matched</b><p>Click <span class="notes-t-press">Match Goods Receipt...</span> and select the receipt lines yourself</p></li>
   <li><b>LN says to post the integration transactions of the purchase order first</b><p>The receipt hasn't reached Finance. In <span class="notes-t-named">Integration Transactions</span> (<span class="notes-t-exact notes-t-word">tfgld4582m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Financials</span><span class="sep">➔</span><span class="notes-t-whole">General Ledger</span><span class="sep">➔</span><span class="notes-t-whole">Integration Transactions</span><span class="sep">➔</span><span class="dest notes-t-whole">Integration Transactions</span></span>, select the order's lines and use <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Map Specific Transactions</span></span>, then <span class="notes-t-named">Post Specific Transactions</span></p></li>
   <li><b>There is a price difference</b><p>A small one is posted by itself. A larger one must be authorized in <span class="notes-t-named">Authorize Purchase Invoices</span> (<span class="notes-t-exact notes-t-word">tfacp1142m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Financials</span><span class="sep">➔</span><span class="notes-t-whole">Accounts Payable</span><span class="sep">➔</span><span class="notes-t-whole">Purchase Invoices</span><span class="sep">➔</span><span class="dest notes-t-whole">Authorize Purchase Invoices</span></span></p></li>
+  <li><b><span class="notes-t-exact">No default transaction type entered in session Transaction Entry Defaults</span></b><p>Check first that you're in the financial company. If you are, add your user's purchase invoice type in <span class="notes-t-named">Transaction Entry Defaults</span> (<span class="notes-t-exact notes-t-word">tfgld0131m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Financials</span><span class="sep">➔</span><span class="notes-t-whole">Master Data</span><span class="sep">➔</span><span class="notes-t-whole">General Ledger</span><span class="sep">➔</span><span class="notes-t-whole">Processing</span><span class="sep">➔</span><span class="dest notes-t-whole">Transaction Entry Defaults</span></span></p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

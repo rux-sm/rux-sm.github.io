@@ -1,0 +1,472 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "inspect-stock-on-a-schedule",
+  "title": "Inspect stock on a schedule",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Quality",
+  "modules": [
+    "Warehousing",
+    "Quality"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Inventory Inspection/Quarantine ➔ Generate Inventory Inspections",
+  "session": "Generate Inventory Inspections",
+  "sessionCode": "whinh2211m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Stock that must be checked every so many days comes up for inspection, and is on hold until somebody approves it."
+      }
+    ],
+    "text": "Stock that must be checked every so many days comes up for inspection, and is on hold until somebody approves it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "In "
+        },
+        {
+          "t": "session",
+          "code": "whwmd4600m000",
+          "name": "Item - Warehousing"
+        },
+        {
+          "t": "text",
+          "v": ", on "
+        },
+        {
+          "t": "strong",
+          "v": "Inventory"
+        },
+        {
+          "t": "text",
+          "v": ", the item has Inventory Inspection ticked and a Frequency for Inventory Inspection in days."
+        }
+      ],
+      "text": "In Item - Warehousing (whwmd4600m000), on Inventory, the item has Inventory Inspection ticked and a Frequency for Inventory Inspection in days."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The frequency alone does nothing. When you run this session, LN adds the days to each lot's last inspection, or to its inventory date if it has never been inspected. If that day has come, it makes an inspection and blocks the stock."
+      }
+    ],
+    "text": "The frequency alone does nothing. When you run this session, LN adds the days to each lot's last inspection, or to its inventory date if it has never been inspected. If that day has come, it makes an inspection and blocks the stock."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the items, and the site or warehouse if you want fewer"
+                }
+              ],
+              "text": "Enter the items, and the site or warehouse if you want fewer"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the series, tick Report and Inspection Lines, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                }
+              ],
+              "text": "Choose the series, tick Report and Inspection Lines, and click Generate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with each inspection, its lot and the quantity to inspect — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "inspection"
+                }
+              ],
+              "text": "A report with each inspection, its lot and the quantity to inspect — inspection"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look the item up in "
+                },
+                {
+                  "t": "session",
+                  "code": "whinr1540m000",
+                  "name": "Stock Point Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+                }
+              ],
+              "text": "Look the item up in Stock Point Inventory (whinr1540m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Blocked equals the quantity to inspect"
+                }
+              ],
+              "text": "Blocked equals the quantity to inspect"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Inspect the goods. Then open "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh3122m200",
+                  "name": "Inventory Inspections Overview"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Inspection/Quarantine ➔ Inventory Inspections Overview"
+                }
+              ],
+              "text": "Inspect the goods. Then open Inventory Inspections Overview (whinh3122m200), Warehousing ➔ Inventory Inspection/Quarantine ➔ Inventory Inspections Overview"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Your inspection, status Open"
+                }
+              ],
+              "text": "Your inspection, status Open"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If they are good, select it and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Approve and Process"
+                }
+              ],
+              "text": "If they are good, select it and click Approve and Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It leaves the list"
+                }
+              ],
+              "text": "It leaves the list"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Views ➔ Inspected"
+                }
+              ],
+              "text": "Choose Views ➔ Inspected"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The inspection, with today's date"
+                }
+              ],
+              "text": "The inspection, with today's date"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh "
+                },
+                {
+                  "t": "chip",
+                  "v": "Stock Point Inventory"
+                }
+              ],
+              "text": "Refresh Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Blocked is 0, and Last Inventory Inspection Date is today"
+                }
+              ],
+              "text": "Blocked is 0, and Last Inventory Inspection Date is today"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "No inspection is made"
+              }
+            ],
+            "text": "No inspection is made"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It may not be due yet. Tick Force Inventory Inspection to make one now. Stock already allocated at its location is left out while Exclude Location Allocated Items is ticked"
+              }
+            ],
+            "text": "It may not be due yet. Tick Force Inventory Inspection to make one now. Stock already allocated at its location is left out while Exclude Location Allocated Items is ticked"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The stock is blocked and nobody knows why"
+              }
+            ],
+            "text": "The stock is blocked and nobody knows why"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Look for an open inspection in "
+              },
+              {
+                "t": "chip",
+                "v": "Inventory Inspections Overview"
+              }
+            ],
+            "text": "Look for an open inspection in Inventory Inspections Overview"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN should run it by itself"
+              }
+            ],
+            "text": "LN should run it by itself"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Run a session on a schedule",
+                "href": "run-a-session-on-a-schedule.md"
+              },
+              {
+                "t": "text",
+                "v": ", with this session"
+              }
+            ],
+            "text": "Run a session on a schedule, with this session"
+          }
+        ]
+      }
+    ]
+  }
+}

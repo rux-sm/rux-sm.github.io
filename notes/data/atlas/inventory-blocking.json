@@ -3,7 +3,7 @@
   "tier": "export",
   "kind": "task",
   "id": "inventory-blocking",
-  "title": "Inventory Blocking by Zone/Location",
+  "title": "Block a location or zone",
   "process": null,
   "previous": null,
   "next": null,
@@ -19,7 +19,7 @@
     "Warehouse Supervisor"
   ],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-23",
   "route": "Warehousing ➔ Blocking ➔ Inventory Blocking ➔ by Zone/Location",
   "session": "Inventory Blocking by Zone/Location",
   "sessionCode": "whwmd6110m000",
@@ -28,13 +28,31 @@
     "tokens": [
       {
         "t": "text",
-        "v": "Put stock on hold, for a whole zone or location, or for one lot or stock point."
+        "v": "Everything in one location, or in a whole storage zone, is on hold, and the hold is lifted when it's no longer needed."
       }
     ],
-    "text": "Put stock on hold, for a whole zone or location, or for one lot or stock point."
+    "text": "Everything in one location, or in a whole storage zone, is on hold, and the hold is lifted when it's no longer needed."
   },
-  "before": [],
-  "why": null,
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The warehouse uses locations. For a zone, its locations belong to storage zones."
+        }
+      ],
+      "text": "The warehouse uses locations. For a zone, its locations belong to storage zones."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "One record blocks the full quantity of every item and lot in that place. The reason decides whether planning still counts the stock: one kind of reason keeps counting it, for a short check, and the other treats it as gone."
+      }
+    ],
+    "text": "One record blocks the full quantity of every item and lot in that place. The reason decides whether planning still counts the stock: one kind of reason keeps counting it, for a short check, and the other treats it as gone."
+  },
   "blocks": [
     {
       "kind": "steps",
@@ -59,10 +77,10 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "block a zone or a location here; a lot and a single stock point each have their own session beside it on the menu"
+                  "v": "Enter the warehouse, then add a record with the zone or the location, not both"
                 }
               ],
-              "text": "block a zone or a location here; a lot and a single stock point each have their own session beside it on the menu"
+              "text": "Enter the warehouse, then add a record with the zone or the location, not both"
             },
             {
               "tokens": [
@@ -93,19 +111,19 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "choose the reason. One kind tells planning to go on counting the stock, for a short check; the other tells planning the stock is gone"
+                  "v": "Choose the Reason for Blocking and save"
                 }
               ],
-              "text": "choose the reason. One kind tells planning to go on counting the stock, for a short check; the other tells planning the stock is gone"
+              "text": "Choose the Reason for Blocking and save"
             },
             {
               "tokens": [
                 {
                   "t": "text",
-                  "v": "—"
+                  "v": "The record, with your user name and the time"
                 }
               ],
-              "text": "—"
+              "text": "The record, with your user name and the time"
             }
           ],
           "id": "2",
@@ -127,36 +145,144 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "a block on stock raises the item's inventory on hold; blocking only a kind of transaction does not"
+                  "v": "Select it and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Blocked Stock Points"
                 }
               ],
-              "text": "a block on stock raises the item's inventory on hold; blocking only a kind of transaction does not"
+              "text": "Select it and choose References ➔ Blocked Stock Points"
             },
             {
               "tokens": [
                 {
                   "t": "text",
-                  "v": "—"
+                  "v": "Every item and lot in the place, each blocked for its full quantity"
                 }
               ],
-              "text": "—"
+              "text": "Every item and lot in the place, each blocked for its full quantity"
             }
           ],
           "id": "3",
           "optional": false,
           "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To lift the block, select the record and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Global Zone/Location Blocking..."
+                }
+              ],
+              "text": "To lift the block, select the record and choose Actions ➔ Global Zone/Location Blocking..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A box that already has the record's details"
+                }
+              ],
+              "text": "A box that already has the record's details"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose Unblock and click "
+                },
+                {
+                  "t": "button",
+                  "label": "(UN)BLOCK"
+                }
+              ],
+              "text": "Choose Unblock and click (UN)BLOCK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report that says Unblock, and the record is gone"
+                }
+              ],
+              "text": "A report that says Unblock, and the record is gone"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Zone/Location Blocking History"
+                }
+              ],
+              "text": "Choose References ➔ Zone/Location Blocking History"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One row Created and one row Removed"
+                }
+              ],
+              "text": "One row Created and one row Removed"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
         }
       ]
-    },
-    {
-      "kind": "prose",
-      "tokens": [
-        {
-          "t": "strong",
-          "v": "Not documented for this release."
-        }
-      ],
-      "text": "Not documented for this release."
     }
   ],
   "example": {
@@ -167,12 +293,111 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A location is missing from the list when you make a transfer"
+              }
+            ],
+            "text": "A location is missing from the list when you make a transfer"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It may be blocked. Look for it here, and for its zone"
+              }
+            ],
+            "text": "It may be blocked. Look for it here, and for its zone"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only one lot is suspect, wherever it lies"
+              }
+            ],
+            "text": "Only one lot is suspect, wherever it lies"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Block a lot",
+                "href": "block-a-lot.md"
+              }
+            ],
+            "text": "Block a lot"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only some of the stock at a location"
+              }
+            ],
+            "text": "Only some of the stock at a location"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Block stock at one location",
+                "href": "block-a-stock-point.md"
+              }
+            ],
+            "text": "Block stock at one location"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only stock past its date"
+              }
+            ],
+            "text": "Only stock past its date"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Block stock that has expired",
+                "href": "block-expired-stock.md"
+              }
+            ],
+            "text": "Block stock that has expired"
+          }
+        ]
+      }
+    ]
   }
 }

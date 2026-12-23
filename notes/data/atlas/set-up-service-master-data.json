@@ -1,0 +1,934 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-up-service-master-data",
+  "title": "Set up service master data",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Service",
+  "modules": [
+    "Service"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Service ➔ Master Data ➔ Organization ➔ Offices",
+  "session": "Offices",
+  "sessionCode": "tsmdm1100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Service has an office, people, items, service types and standard activities, so that calls, service orders and contracts can be entered."
+      }
+    ],
+    "text": "Service has an office, people, items, service types and standard activities, so that calls, service orders and contracts can be entered."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The employees exist in Common, the items and the customer exist, and each kind of service order has a number series in "
+        },
+        {
+          "t": "session",
+          "code": "tcmcs0151m000",
+          "name": "Number Groups"
+        },
+        {
+          "t": "text",
+          "v": ", "
+        },
+        {
+          "t": "path",
+          "route": "Master Data ➔ Code Definitions ➔ Logistic Codes ➔ Number Groups"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The employees exist in Common, the items and the customer exist, and each kind of service order has a number series in Number Groups (tcmcs0151m000), Master Data ➔ Code Definitions ➔ Logistic Codes ➔ Number Groups."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A service order fills most of itself in from these records. The office gives the warehouse, the service type gives the order procedure and what is charged, and a reference activity brings its material and labor. Each record needs the ones before it, so build them in this order."
+      }
+    ],
+    "text": "A service order fills most of itself in from these records. The office gives the warehouse, the service type gives the order procedure and what is charged, and a reference activity brings its material and labor. Each record needs the ones before it, so build them in this order."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Offices"
+                },
+                {
+                  "t": "text",
+                  "v": ", click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the service department, its type, address, enterprise unit, warehouse and sales representative"
+                }
+              ],
+              "text": "In Offices, click New and enter the service department, its type, address, enterprise unit, warehouse and sales representative"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The office"
+                }
+              ],
+              "text": "The office"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsmdm1140m000",
+                  "name": "Employees"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ Organization ➔ Employees"
+                },
+                {
+                  "t": "text",
+                  "v": ", add each person who takes calls or does service work, with their department"
+                }
+              ],
+              "text": "In Employees (tsmdm1140m000), Service ➔ Master Data ➔ Organization ➔ Employees, add each person who takes calls or does service work, with their department"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The employee can be chosen on calls and orders"
+                }
+              ],
+              "text": "The employee can be chosen on calls and orders"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsmdm1150m000",
+                  "name": "User Profiles"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ Organization ➔ User Profiles"
+                },
+                {
+                  "t": "text",
+                  "v": ", link each login to its employee, department and series"
+                }
+              ],
+              "text": "In User Profiles (tsmdm1150m000), Service ➔ Master Data ➔ Organization ➔ User Profiles, link each login to its employee, department and series"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsmdm2110m000",
+                  "name": "Service Item Groups"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ Items ➔ Service Item Groups"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a group"
+                }
+              ],
+              "text": "In Service Item Groups (tsmdm2110m000), Service ➔ Master Data ➔ Items ➔ Service Item Groups, add a group"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsmdm2100m000",
+                  "name": "Items - Service"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ Items ➔ Items - Service"
+                },
+                {
+                  "t": "text",
+                  "v": ", add service data for every item you maintain and every part you use. Choose the group, and set Configuration Controlled to Serialized, Anonymous or Consumable"
+                }
+              ],
+              "text": "In Items - Service (tsmdm2100m000), Service ➔ Master Data ➔ Items ➔ Items - Service, add service data for every item you maintain and every part you use. Choose the group, and set Configuration Controlled to Serialized, Anonymous or Consumable"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The item can be used in Service"
+                }
+              ],
+              "text": "The item can be used in Service"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsmdm0135m000",
+                  "name": "Coverage Types"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ General ➔ Coverage Types"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a coverage type"
+                }
+              ],
+              "text": "In Coverage Types (tsmdm0135m000), Service ➔ Master Data ➔ General ➔ Coverage Types, add a coverage type"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsmdm0130m000",
+                  "name": "Service Types"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ General ➔ Service Types"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a service type with order procedure Normal or Emergency, the coverage type, and the warehouse order types for issue and receipt"
+                }
+              ],
+              "text": "In Service Types (tsmdm0130m000), Service ➔ Master Data ➔ General ➔ Service Types, add a service type with order procedure Normal or Emergency, the coverage type, and the warehouse order types for issue and receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tcppl0190m000",
+                  "name": "Labor Rate Codes"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ People ➔ Master Data ➔ Labor Rate Codes"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a code, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Labor Rates"
+                },
+                {
+                  "t": "text",
+                  "v": ", and enter the cost, overhead and sales rates with an effective date"
+                }
+              ],
+              "text": "In Labor Rate Codes (tcppl0190m000), Common ➔ People ➔ Master Data ➔ Labor Rate Codes, add a code, choose References ➔ Labor Rates, and enter the cost, overhead and sales rates with an effective date"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A rate in effect"
+                }
+              ],
+              "text": "A rate in effect"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsmdm0115m000",
+                  "name": "Tasks"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ General ➔ Tasks"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a task with the labor rate, the cost component and its duration"
+                }
+              ],
+              "text": "In Tasks (tsmdm0115m000), Service ➔ Master Data ➔ General ➔ Tasks, add a task with the labor rate, the cost component and its duration"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsacm0110m000",
+                  "name": "Activity Groups"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ Activities ➔ Activity Groups"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a group"
+                }
+              ],
+              "text": "In Activity Groups (tsacm0110m000), Service ➔ Master Data ➔ Activities ➔ Activity Groups, add a group"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "tsacm1101m000",
+                  "name": "Reference Activities"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Service ➔ Master Data ➔ Activities ➔ Reference Activities"
+                },
+                {
+                  "t": "text",
+                  "v": ", add the activity with its service type, coverage type, duration, and effective and expiry times"
+                }
+              ],
+              "text": "In Reference Activities (tsacm1101m000), Service ➔ Master Data ➔ Activities ➔ Reference Activities, add the activity with its service type, coverage type, duration, and effective and expiry times"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Resource Requirements"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, add a line for each material and each labor task, with the quantity and cost component"
+                }
+              ],
+              "text": "On its Resource Requirements tab, add a line for each material and each labor task, with the quantity and cost component"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The activity brings these to every order that uses it"
+                }
+              ],
+              "text": "The activity brings these to every order that uses it"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An item can't be chosen on a call, an order or a breakdown"
+              }
+            ],
+            "text": "An item can't be chosen on a call, an order or a breakdown"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It has no service data. Add it in "
+              },
+              {
+                "t": "chip",
+                "v": "Items - Service"
+              }
+            ],
+            "text": "It has no service data. Add it in Items - Service"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A person can't register a call or be assigned"
+              }
+            ],
+            "text": "A person can't register a call or be assigned"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "They need a record in Service's own "
+              },
+              {
+                "t": "chip",
+                "v": "Employees"
+              },
+              {
+                "t": "text",
+                "v": ", not only in Common"
+              }
+            ],
+            "text": "They need a record in Service's own Employees, not only in Common"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A task has no rate"
+              }
+            ],
+            "text": "A task has no rate"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The labor rate code needs a rate with an effective date that has passed"
+              }
+            ],
+            "text": "The labor rate code needs a rate with an effective date that has passed"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The equipment itself, tracked by serial number"
+              }
+            ],
+            "text": "The equipment itself, tracked by serial number"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set Configuration Controlled to Serialized. Then "
+              },
+              {
+                "t": "link",
+                "v": "record it in Service",
+                "href": "record-customer-equipment.md"
+              }
+            ],
+            "text": "Set Configuration Controlled to Serialized. Then record it in Service"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Oil, tape and other supplies"
+              }
+            ],
+            "text": "Oil, tape and other supplies"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set it to Consumable. They're used on orders but never appear in a breakdown"
+              }
+            ],
+            "text": "Set it to Consumable. They're used on orders but never appear in a breakdown"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You will sell service contracts"
+              }
+            ],
+            "text": "You will sell service contracts"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Also add a contract type in "
+              },
+              {
+                "t": "session",
+                "code": "tsctm0105m000",
+                "name": "Contract Types"
+              },
+              {
+                "t": "text",
+                "v": ", an installment pattern in "
+              },
+              {
+                "t": "session",
+                "code": "tsctm4110m000",
+                "name": "Installment Templates"
+              },
+              {
+                "t": "text",
+                "v": " and the usual terms in "
+              },
+              {
+                "t": "session",
+                "code": "tsctm0150m000",
+                "name": "Contract Templates"
+              },
+              {
+                "t": "text",
+                "v": ", all under "
+              },
+              {
+                "t": "path",
+                "route": "Service ➔ Master Data ➔ Contract Management"
+              }
+            ],
+            "text": "Also add a contract type in Contract Types (tsctm0105m000), an installment pattern in Installment Templates (tsctm4110m000) and the usual terms in Contract Templates (tsctm0150m000), all under Service ➔ Master Data ➔ Contract Management"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The engineer follows a checklist"
+              }
+            ],
+            "text": "The engineer follows a checklist"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Make it in "
+              },
+              {
+                "t": "session",
+                "code": "tsmdm0140m000",
+                "name": "Checklists"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Service ➔ Master Data ➔ General ➔ Checklists"
+              },
+              {
+                "t": "text",
+                "v": ", with one line per check"
+              }
+            ],
+            "text": "Make it in Checklists (tsmdm0140m000), Service ➔ Master Data ➔ General ➔ Checklists, with one line per check"
+          }
+        ]
+      }
+    ]
+  }
+}

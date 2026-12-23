@@ -1,0 +1,467 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "give-an-item-its-tax-code",
+  "title": "Give an item its own tax code",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Financials · Common",
+  "modules": [
+    "Procurement",
+    "Financials",
+    "Common"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Common ➔ Taxation ➔ Master Data ➔ Tax Codes ➔ Tax Codes",
+  "session": "Tax Codes",
+  "sessionCode": "tcmcs0137m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A purchase order line takes the right tax rate from its item, so one order can hold lines with different rates."
+      }
+    ],
+    "text": "A purchase order line takes the right tax rate from its item, so one order can hold lines with different rates."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Finance has told you the rate and the ledger account."
+        }
+      ],
+      "text": "Finance has told you the rate and the ledger account."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A tax code is only a name until it has a rate for a country and an account to post to. The item then carries the code, once for each purchase office, and every order line for the item starts with it."
+      }
+    ],
+    "text": "A tax code is only a name until it has a rate for a country and an account to post to. The item then carries the code, once for each purchase office, and every order line for the item starts with it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add the tax code and its description, and save"
+                }
+              ],
+              "text": "Add the tax code and its description, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tcmcs0536m000",
+                  "name": "Tax Codes by Country"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Taxation ➔ Master Data ➔ Tax Codes ➔ Tax Codes by Country"
+                },
+                {
+                  "t": "text",
+                  "v": ", and add the code for your country"
+                }
+              ],
+              "text": "Open Tax Codes by Country (tcmcs0536m000), Common ➔ Taxation ➔ Master Data ➔ Tax Codes ➔ Tax Codes by Country, and add the code for your country"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open its detail. On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Single Tax Rates"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter the effective date and the rate as a percentage: "
+                },
+                {
+                  "t": "literal",
+                  "v": "10"
+                },
+                {
+                  "t": "text",
+                  "v": " for ten percent"
+                }
+              ],
+              "text": "Open its detail. On Single Tax Rates, enter the effective date and the rate as a percentage: 10 for ten percent"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Approve the code"
+                }
+              ],
+              "text": "Approve the code"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Approved is green"
+                }
+              ],
+              "text": "Approved is green"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Financial Tax Data"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the ledger accounts finance gave you"
+                }
+              ],
+              "text": "Choose References ➔ Financial Tax Data and enter the ledger accounts finance gave you"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item, and on "
+                },
+                {
+                  "t": "chip",
+                  "v": "Purchase Offices"
+                },
+                {
+                  "t": "text",
+                  "v": " set Tax Code for your office"
+                }
+              ],
+              "text": "Open the item, and on Purchase Offices set Tax Code for your office"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter a purchase order with a line for the item"
+                }
+              ],
+              "text": "Enter a purchase order with a line for the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line has the tax code. The order's Tax Amount still reads 0.00"
+                }
+              ],
+              "text": "The line has the tax code. The order's Tax Amount still reads 0.00"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Calculate"
+                },
+                {
+                  "t": "text",
+                  "v": " next to Tax Amount"
+                }
+              ],
+              "text": "Click Calculate next to Tax Amount"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The tax for all lines, and the amount including tax"
+                }
+              ],
+              "text": "The tax for all lines, and the amount including tax"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order's Tax Amount is 0.00"
+              }
+            ],
+            "text": "The order's Tax Amount is 0.00"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Click "
+              },
+              {
+                "t": "button",
+                "label": "Calculate"
+              },
+              {
+                "t": "text",
+                "v": ". LN doesn't work it out while you type"
+              }
+            ],
+            "text": "Click Calculate. LN doesn't work it out while you type"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line has another tax code"
+              }
+            ],
+            "text": "The line has another tax code"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The code on the item is for one purchase office. Check the row for the office on the order"
+              }
+            ],
+            "text": "The code on the item is for one purchase office. Check the row for the office on the order"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

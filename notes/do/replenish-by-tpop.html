@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Replenish by TPOP · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
+<style>@page { @bottom-left { content: "Replenish by TPOP · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Replenish by TPOP</h1>
 <p class="rux--type-body-long-01">A warehouse that has fallen below an item's reorder point is filled from another warehouse by a transfer order.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Length</dt><dd>4 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Warehousing</dd></div><div><dt>Length</dt><dd>4 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -170,6 +170,17 @@
 <tr><td data-k="Symptom">No transfer is made</td><td data-k="What to do">The receiving warehouse's supply system must be Time-Phased Order Point, and its stock below the reorder point within the horizon</td></tr>
 <tr><td data-k="Symptom">The transfer ran with no picking list</td><td data-k="What to do">The order type leaves out the pick. Clearing Generate Picking List among its activities also removes Picking List</td></tr>
 <tr><td data-k="Symptom">The order type is wrong</td><td data-k="What to do">Add a row for the two warehouses in Default Order Types by Origin</td></tr>
+</tbody>
+</table></div>
+</section>
+<section>
+<h2 class="rux--type-productive-heading-04 notes-proc__h2 notes-proc__h2--sect" id="cases">Variations</h2>
+<div class="rux--data-table-container notes-proc__table notes-proc__sect">
+<table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
+<thead><tr class="notes-proc__table-title"><th scope="colgroup" colspan="2">Variations</th></tr><tr><th scope="col" style="width:30%"><span class="rux--table-header-label">Case</span></th><th scope="col"><span class="rux--table-header-label">What changes</span></th></tr></thead>
+<tbody>
+<tr><td data-k="Case">The transfer should finish by itself</td><td data-k="What changes"><p>Use an order type whose outbound and inbound activities are all automatic, and tick both the activate and the process option at step 3</p></td></tr>
+<tr><td data-k="Case">Supply from Warehouse is clear</td><td data-k="What changes"><p>LN takes the supply warehouse from the item's ordering data</p></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -233,9 +244,9 @@
   <li data-k="3" data-ref="3" hidden>
     <div class="notes-step__main"><h1 class="notes-step__do">Tick the options to combine, activate and process the transfer orders, and click <span class="notes-t-press">GENERATE</span></h1></div>
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>A report of each transfer order, from which warehouse to which, and the quantity</p><span class="notes-quiet notes-step__write">Write down</span><div class="notes-step__writes"><div class="rux--form-item rux--text-input-wrapper rux--layer-two">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-127">Transfer order</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-158">Transfer order</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="write-127" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="3/0" data-at="1.3" data-label="Transfer order">
+        <input id="write-158" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="3/0" data-at="1.3" data-label="Transfer order">
       </div></div>
     </div></div></div>
   </li>
@@ -252,9 +263,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-82">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-121">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-82" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-121" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>

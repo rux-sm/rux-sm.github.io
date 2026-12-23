@@ -33,7 +33,7 @@
     "Manufacturing Engineer"
   ],
   "status": "draft",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Manufacturing ➔ Job Shop ➔ Engineering ➔ Job Shop Routings",
   "session": "Job Shop Routings",
   "sessionCode": "tirou4100m000",
@@ -1150,7 +1150,74 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Several items share one routing"
+              }
+            ],
+            "text": "Several items share one routing"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Make it once in "
+              },
+              {
+                "t": "session",
+                "code": "tirou4100m100",
+                "name": "Standard Routings"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Manufacturing ➔ Job Shop ➔ Engineering ➔ Standard Routings"
+              },
+              {
+                "t": "text",
+                "v": ", add its operations and approve it. Then, on the item's own routing, tick "
+              },
+              {
+                "t": "field",
+                "v": "Standard Routing"
+              },
+              {
+                "t": "text",
+                "v": " and choose it in place of steps 7 to 10. The item's "
+              },
+              {
+                "t": "chip",
+                "v": "Operations"
+              },
+              {
+                "t": "text",
+                "v": " list stays empty, and the order takes the operations from the standard. If you can't see "
+              },
+              {
+                "t": "field",
+                "v": "Standard Routing"
+              },
+              {
+                "t": "text",
+                "v": ", unhide the field"
+              }
+            ],
+            "text": "Make it once in Standard Routings (tirou4100m100), Manufacturing ➔ Job Shop ➔ Engineering ➔ Standard Routings, add its operations and approve it. Then, on the item's own routing, tick Standard Routing and choose it in place of steps 7 to 10. The item's Operations list stays empty, and the order takes the operations from the standard. If you can't see Standard Routing, unhide the field"
+          }
+        ]
+      }
+    ]
   }
 }

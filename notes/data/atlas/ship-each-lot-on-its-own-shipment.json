@@ -1,0 +1,509 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "ship-each-lot-on-its-own-shipment",
+  "title": "Ship each lot on its own shipment",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Shipments ➔ Planned Loads/Shipments",
+  "session": "Planned Loads/Shipments",
+  "sessionCode": "whinh4180m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "One order line leaves as several shipments, with one lot on each."
+      }
+    ],
+    "text": "One order line leaves as several shipments, with one lot on each."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The order is released to warehousing, its outbound line is open and has no advice yet, and the lots are in stock."
+        }
+      ],
+      "text": "The order is released to warehousing, its outbound line is open and has no advice yet, and the lots are in stock."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You plan the shipments first, one row for each lot with its quantity. LN then makes one advice for each row and ties it to that shipment. It chooses the lots itself, so you change them before you release."
+      }
+    ],
+    "text": "You plan the shipments first, one row for each lot with its quantity. LN then makes one advice for each row and ties it to that shipment. It chooses the lots itself, so you change them before you release."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the warehousing order, select the outbound line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Planned Loads/Shipments"
+                }
+              ],
+              "text": "Open the warehousing order, select the outbound line and choose References ➔ Planned Loads/Shipments"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The session for that line"
+                }
+              ],
+              "text": "The session for that line"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a row for each lot, with the quantity to ship"
+                }
+              ],
+              "text": "Add a row for each lot, with the quantity to ship"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A shipment number on each row"
+                }
+              ],
+              "text": "A shipment number on each row"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the rows and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Outbound Advice ➔ Generate Outbound Advice..."
+                }
+              ],
+              "text": "Select the rows and choose Actions ➔ Outbound Advice ➔ Generate Outbound Advice..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A selection box"
+                }
+              ],
+              "text": "A selection box"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Order Selection Range"
+                },
+                {
+                  "t": "text",
+                  "v": " tick Load Plan, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Advise"
+                }
+              ],
+              "text": "On Order Selection Range tick Load Plan, and click Advise"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh4525m000",
+                  "name": "Outbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Outbound/Inspections ➔ Outbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": ", for the line"
+                }
+              ],
+              "text": "Open Outbound Advice (whinh4525m000), Warehousing ➔ Outbound/Inspections ➔ Outbound Advice, for the line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One advice for each shipment"
+                }
+              ],
+              "text": "One advice for each shipment"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On each advice change From Location and Lot to the lot for that shipment. Save"
+                }
+              ],
+              "text": "On each advice change From Location and Lot to the lot for that shipment. Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Three different lots, if you planned three"
+                }
+              ],
+              "text": "Three different lots, if you planned three"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the lines and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Release"
+                }
+              ],
+              "text": "Select the lines and click Release"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Pick them in "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh4525m100",
+                  "name": "Picking List"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Outbound/Inspections ➔ Picking List"
+                }
+              ],
+              "text": "Pick them in Picking List (whinh4525m100), Warehousing ➔ Outbound/Inspections ➔ Picking List"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Picked on each line"
+                }
+              ],
+              "text": "Picked on each line"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the warehousing order open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Shipment Lines"
+                }
+              ],
+              "text": "On the warehousing order open Shipment Lines"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One shipment for each lot, status Open. Confirm them as usual"
+                }
+              ],
+              "text": "One shipment for each lot, status Open. Confirm them as usual"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Insufficient project pegged inventory"
+              },
+              {
+                "t": "text",
+                "v": " on the shortage report"
+              }
+            ],
+            "text": "Insufficient project pegged inventory on the shortage report"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The stock may be there but not set aside for that project. Look at "
+              },
+              {
+                "t": "session",
+                "code": "whwmd2560m000",
+                "name": "Project Pegged Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory"
+              }
+            ],
+            "text": "The stock may be there but not set aside for that project. Look at Project Pegged Inventory (whwmd2560m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "All the advice is for one lot"
+              }
+            ],
+            "text": "All the advice is for one lot"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "That is normal when the line takes any lot. Change it at step 6"
+              }
+            ],
+            "text": "That is normal when the line takes any lot. Change it at step 6"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

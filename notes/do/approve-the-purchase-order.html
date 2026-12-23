@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Approve the purchase order · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
+<style>@page { @bottom-left { content: "Approve the purchase order · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -114,7 +114,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -127,7 +127,7 @@
 <h1 class="rux--type-productive-heading-05">Approve the purchase order</h1>
 <p class="rux--type-body-long-01">The purchase order is <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">In Process</span></span>,</span> and there's a warehousing order with the same number.</p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--outline"/></svg>Walked Nov 2026</span></dd></div><div><dt>Module</dt><dd>Procurement, Warehousing</dd></div><div><dt>Code</dt><dd>S2P-07</dd></div><div><dt>Role</dt><dd>Buyer</dd></div><div><dt>Length</dt><dd>4 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--outline"/></svg>Walked Nov 2026</span></dd></div><div><dt>Module</dt><dd>Procurement, Warehousing</dd></div><div><dt>Code</dt><dd>S2P-07</dd></div><div><dt>Role</dt><dd>Buyer</dd></div><div><dt>Length</dt><dd>4 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 4 of 7 in <a class="rux--link" href="../follow/purchase-order-to-warehouse-receipt.html">Purchase to receipt</a> · next: <a class="rux--link" href="../do/receive-against-the-order.html">Receive against the order</a></p>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="?walk=1">Walk it</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
@@ -162,6 +162,7 @@
 <tr><td data-k="Symptom">The order went back to <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Modified</span></span></td><td data-k="What to do">Something changed after approval, even a text or a new line. Click <span class="notes-t-press">Approve</span> again</td></tr>
 <tr><td data-k="Symptom">Printing again finds nothing</td><td data-k="What to do"><span class="notes-t-named">Order Line Types to Print</span> is on Excl. Printed Lines. Choose Incl. Printed Lines. If the order is <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Modified</span></span>,</span> approve it first</td></tr>
 <tr><td data-k="Symptom">No warehousing order after approving</td><td data-k="What to do">The lines may not be released yet. Open the purchase order's <span class="notes-t-named">Release to Warehousing</span> tab. A line still listed there is waiting. Click <span class="notes-t-press">Release to Warehousing</span> on the workbench to release it</td></tr>
+<tr><td data-k="Symptom">The order is approved in the workflow but stays as it was</td><td data-k="What to do">It may be stuck as checked out, for example because the period was closed when it was approved. Ask an administrator to find it in <span class="notes-t-named">Checked-out Objects</span> (<span class="notes-t-exact notes-t-word">ttocm9599m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Tools</span><span class="sep">➔</span><span class="notes-t-whole">Integration Tools</span><span class="sep">➔</span><span class="notes-t-whole">Object Configuration Management</span><span class="sep">➔</span><span class="dest notes-t-whole">Checked-out Objects</span></span>, and choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Check In</span></span>. The commands beside it act on more than your order</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -258,13 +259,14 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 4</div>
+      <div class="rux--accordion__title">Stuck? · 5</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b><span class="notes-t-press">Approve</span> is greyed out</b><p>The order may have no lines yet, or they aren't saved. Go back to step 1 of <a class="rux--link" href="../do/book-the-lines.html">Book the lines</a></p></li>
   <li><b>The order went back to <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Modified</span></span></b><p>Something changed after approval, even a text or a new line. Click <span class="notes-t-press">Approve</span> again</p></li>
   <li><b>Printing again finds nothing</b><p><span class="notes-t-named">Order Line Types to Print</span> is on Excl. Printed Lines. Choose Incl. Printed Lines. If the order is <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Modified</span></span>,</span> approve it first</p></li>
   <li><b>No warehousing order after approving</b><p>The lines may not be released yet. Open the purchase order's <span class="notes-t-named">Release to Warehousing</span> tab. A line still listed there is waiting. Click <span class="notes-t-press">Release to Warehousing</span> on the workbench to release it</p></li>
+  <li><b>The order is approved in the workflow but stays as it was</b><p>It may be stuck as checked out, for example because the period was closed when it was approved. Ask an administrator to find it in <span class="notes-t-named">Checked-out Objects</span> (<span class="notes-t-exact notes-t-word">ttocm9599m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Tools</span><span class="sep">➔</span><span class="notes-t-whole">Integration Tools</span><span class="sep">➔</span><span class="notes-t-whole">Object Configuration Management</span><span class="sep">➔</span><span class="dest notes-t-whole">Checked-out Objects</span></span>, and choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Check In</span></span>. The commands beside it act on more than your order</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

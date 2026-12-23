@@ -1,0 +1,596 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "send-an-alert-when-something-happens",
+  "title": "Send an alert when something happens",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": null,
+  "session": null,
+  "sessionCode": null,
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The right people get a message and an email when something changes in LN, such as a production order being released."
+      }
+    ],
+    "text": "The right people get a message and an email when something changes in LN, such as a production order being released."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You can open ION in the app menu, and LN sends the document you need to it, such as ProductionOrder."
+        }
+      ],
+      "text": "You can open ION in the app menu, and LN sends the document you need to it, such as ProductionOrder."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "When a record changes, LN sends a copy of it to ION, another Infor program. A monitor reads each copy and checks a rule. If the rule is met, it sends the alert. The monitor covers every company and site that sends that document, unless you add a condition."
+      }
+    ],
+    "text": "When a record changes, LN sends a copy of it to ION, another Infor program. A monitor reads each copy and checks a rule. If the rule is met, it sends the alert. The monitor covers every company and site that sends that document, unless you add a condition."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Add"
+                },
+                {
+                  "t": "text",
+                  "v": ", and enter a name and a description"
+                }
+              ],
+              "text": "Click Add, and enter a name and a description"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Documents"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, add the document"
+                }
+              ],
+              "text": "On the Documents tab, add the document"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It's in the list"
+                }
+              ],
+              "text": "It's in the list"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Attributes"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, add the fields you want in the alert or the rule. Tick Hide in Alert for those people don't need"
+                }
+              ],
+              "text": "On the Attributes tab, add the fields you want in the alert or the rule. Tick Hide in Alert for those people don't need"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Conditions"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, add a condition if only some records count, such as one site"
+                }
+              ],
+              "text": "On the Conditions tab, add a condition if only some records count, such as one site"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Rule"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, choose Value Change, the attribute Status, "
+                },
+                {
+                  "t": "literal",
+                  "v": "Changes from any value to new value"
+                },
+                {
+                  "t": "text",
+                  "v": ", and the new value"
+                }
+              ],
+              "text": "On the Rule tab, choose Value Change, the attribute Status, Changes from any value to new value, and the new value"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Alert"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, write the message. Press Ctrl and Space to put a field in it"
+                }
+              ],
+              "text": "On the Alert tab, write the message. Press Ctrl and Space to put a field in it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The field's name in square brackets"
+                }
+              ],
+              "text": "The field's name in square brackets"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Distribution"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, add the people or a group, and tick Send E-mail if you want"
+                }
+              ],
+              "text": "On the Distribution tab, add the people or a group, and tick Send E-mail if you want"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save, then click "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                }
+              ],
+              "text": "Save, then click Activate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The monitor says Active and is locked"
+                }
+              ],
+              "text": "The monitor says Active and is locked"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Make the change in LN on a test record"
+                }
+              ],
+              "text": "Make the change in LN on a test record"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An alert in "
+                },
+                {
+                  "t": "chip",
+                  "v": "My Alerts"
+                },
+                {
+                  "t": "text",
+                  "v": ", and an email"
+                }
+              ],
+              "text": "An alert in My Alerts, and an email"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You can't change the monitor"
+              }
+            ],
+            "text": "You can't change the monitor"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It's Active. Deactivate it, change it and activate it again"
+              }
+            ],
+            "text": "It's Active. Deactivate it, change it and activate it again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "No alert comes"
+              }
+            ],
+            "text": "No alert comes"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check that the monitor is Active, that the new value matches LN's word exactly, and that LN sends the document"
+              }
+            ],
+            "text": "Check that the monitor is Active, that the new value matches LN's word exactly, and that LN sends the document"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Too many alerts come"
+              }
+            ],
+            "text": "Too many alerts come"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add a condition for the site or the type"
+              }
+            ],
+            "text": "Add a condition for the site or the type"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add a person to an alert that goes to a group"
+              }
+            ],
+            "text": "Add a person to an alert that goes to a group"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Leave the monitor alone. As an administrator, open "
+              },
+              {
+                "t": "command",
+                "route": "User Management ➔ Manage ➔ Groups"
+              },
+              {
+                "t": "text",
+                "v": ", open the group, add the person, click "
+              },
+              {
+                "t": "button",
+                "label": "Add & Close"
+              },
+              {
+                "t": "text",
+                "v": " and save. Leave Assign to all existing users and Assign to New Users clear"
+              }
+            ],
+            "text": "Leave the monitor alone. As an administrator, open User Management ➔ Manage ➔ Groups, open the group, add the person, click Add & Close and save. Leave Assign to all existing users and Assign to New Users clear"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN has no document for the event"
+              }
+            ],
+            "text": "LN has no document for the event"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A developer adds an extension that sends a message, LnMessage. The monitor then uses that document and the rule type Condition Only"
+              }
+            ],
+            "text": "A developer adds an extension that sends a message, LnMessage. The monitor then uses that document and the rule type Condition Only"
+          }
+        ]
+      }
+    ]
+  }
+}

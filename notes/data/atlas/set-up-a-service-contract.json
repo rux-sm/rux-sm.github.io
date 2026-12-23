@@ -20,7 +20,7 @@
     "Service Technician"
   ],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-23",
   "route": "Service ➔ Contract Management ➔ Service Contracts",
   "session": "Service Contracts",
   "sessionCode": "tsctm3100m000",
@@ -34,7 +34,35 @@
     ],
     "text": "A customer's equipment is under a service contract, its first installment is with invoicing, and its revenue can be recognized period by period."
   },
-  "before": [],
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The contract type, the installment template and the coverage types exist, from "
+        },
+        {
+          "t": "link",
+          "v": "Set up service master data",
+          "href": "set-up-service-master-data.md"
+        },
+        {
+          "t": "text",
+          "v": ", and so does the equipment, from "
+        },
+        {
+          "t": "link",
+          "v": "Record a customer's equipment",
+          "href": "record-customer-equipment.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The contract type, the installment template and the coverage types exist, from Set up service master data, and so does the equipment, from Record a customer's equipment."
+    }
+  ],
   "why": {
     "tokens": [
       {

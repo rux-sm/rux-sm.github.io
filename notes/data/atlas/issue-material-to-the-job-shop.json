@@ -29,7 +29,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
   "session": "Production Orders",
   "sessionCode": "tisfc0501m000",
@@ -995,6 +995,44 @@
               }
             ],
             "text": "In Warehouse Manager Dashboard (whinh2300m000), tick the issue order and click Generate Outbound Advice; a shortage shows as Shortage of 74 ea for Outbound Order Line … (tcstl0001). Open the Picking List link, check the advised locations and quantities in Picking List (whinh4525m100), and click Pick Run. The order stays on the dashboard with its short lines open until the stock arrives"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The material is planned for several projects, and you issue for one"
+              }
+            ],
+            "text": "The material is planned for several projects, and you issue for one"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the material's line choose "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Material to Issue Distribution"
+              },
+              {
+                "t": "text",
+                "v": ". Type the quantity in "
+              },
+              {
+                "t": "field",
+                "v": "To Issue"
+              },
+              {
+                "t": "text",
+                "v": " on that project's line only and save, then start the issue. Each project gets a warehouse line of its own"
+              }
+            ],
+            "text": "On the material's line choose References ➔ Material to Issue Distribution. Type the quantity in To Issue on that project's line only and save, then start the issue. Each project gets a warehouse line of its own"
           }
         ]
       }

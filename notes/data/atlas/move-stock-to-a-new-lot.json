@@ -1,0 +1,566 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "move-stock-to-a-new-lot",
+  "title": "Move stock to a new lot",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "P2D-18"
+  ],
+  "role": "Warehouse Supervisor",
+  "roles": [
+    "Warehouse Supervisor"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Orders ➔ Orders",
+  "session": "Warehousing Orders",
+  "sessionCode": "whinh2100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Part of a lot, or all of it, carries another lot number, and the total stock is unchanged."
+      }
+    ],
+    "text": "Part of a lot, or all of it, carries another lot number, and the total stock is unchanged."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You make a transfer from a warehouse to itself. The old lot goes out and the new lot comes in. The new lot keeps the old one's inventory date, so its age and shelf life stay right."
+      }
+    ],
+    "text": "You make a transfer from a warehouse to itself. The old lot goes out and the new lot comes in. The new lot keeps the old one's inventory date, so its age and shelf life stay right."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the lot in "
+                },
+                {
+                  "t": "session",
+                  "code": "whinr1540m000",
+                  "name": "Stock Point Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+                }
+              ],
+              "text": "Find the lot in Stock Point Inventory (whinr1540m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "— "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "location"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "quantity"
+                }
+              ],
+              "text": "— location, quantity"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehousing Orders"
+                },
+                {
+                  "t": "text",
+                  "v": " make a new manual transfer. Enter the same warehouse on both sides and an internal transfer order type"
+                }
+              ],
+              "text": "In Warehousing Orders make a new manual transfer. Enter the same warehouse on both sides and an internal transfer order type"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Transaction type Transfer"
+                }
+              ],
+              "text": "Transaction type Transfer"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Leave the ship-from location blank and enter the ship-to location"
+                }
+              ],
+              "text": "Leave the ship-from location blank and enter the ship-to location"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Reclassification"
+                },
+                {
+                  "t": "text",
+                  "v": " tab. Under From enter the item and the old lot. Under Into enter the same item"
+                }
+              ],
+              "text": "Open the Reclassification tab. Under From enter the item and the old lot. Under Into enter the same item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the lookup on the Into lot and click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ". Enter the new lot number, save and choose it"
+                }
+              ],
+              "text": "Open the lookup on the Into lot and click New. Enter the new lot number, save and choose it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new lot under Into"
+                }
+              ],
+              "text": "The new lot under Into"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save the order before you add a line"
+                }
+              ],
+              "text": "Save the order before you add a line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Outbound Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " add a line and enter only the quantity"
+                }
+              ],
+              "text": "On Outbound Lines add a line and enter only the quantity"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The item and the old lot fill in by themselves"
+                }
+              ],
+              "text": "The item and the old lot fill in by themselves"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Run the outbound steps for the line"
+                }
+              ],
+              "text": "Run the outbound steps for the line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line reads Shipped"
+                }
+              ],
+              "text": "The line reads Shipped"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Inbound Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " choose "
+                },
+                {
+                  "t": "button",
+                  "label": "Receive..."
+                },
+                {
+                  "t": "text",
+                  "v": ", then confirm the receipt. Put away or inspect if the order type asks for it"
+                }
+              ],
+              "text": "On Inbound Lines choose Receive..., then confirm the receipt. Put away or inspect if the order type asks for it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt reads Confirmed, with the new lot"
+                }
+              ],
+              "text": "The receipt reads Confirmed, with the new lot"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh "
+                },
+                {
+                  "t": "chip",
+                  "v": "Stock Point Inventory"
+                }
+              ],
+              "text": "Refresh Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The old lot is down and the new lot is up by the same quantity, with the same inventory date"
+                }
+              ],
+              "text": "The old lot is down and the new lot is up by the same quantity, with the same inventory date"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line doesn't fill in the item and lot"
+              }
+            ],
+            "text": "The line doesn't fill in the item and lot"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order wasn't saved after the Reclassification tab. Delete the line, save the header and add it again"
+              }
+            ],
+            "text": "The order wasn't saved after the Reclassification tab. Delete the line, save the header and add it again"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use an adjustment order instead"
+              }
+            ],
+            "text": "Use an adjustment order instead"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only for stock that isn't pegged to a project, because it may conflict with the pegging. In "
+              },
+              {
+                "t": "link",
+                "v": "Adjustment Orders",
+                "href": "adjustment.md"
+              },
+              {
+                "t": "text",
+                "v": " add two lines at the same location: the old lot with less, and the new lot with that much more. Set the new line's inventory date to the old lot's, or LN uses today. Process both together"
+              }
+            ],
+            "text": "Only for stock that isn't pegged to a project, because it may conflict with the pegging. In Adjustment Orders add two lines at the same location: the old lot with less, and the new lot with that much more. Set the new line's inventory date to the old lot's, or LN uses today. Process both together"
+          }
+        ]
+      }
+    ]
+  }
+}

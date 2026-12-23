@@ -1,0 +1,449 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "open-a-closed-period",
+  "title": "Open a closed period",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Financials · General Ledger",
+  "modules": [
+    "Financials",
+    "General Ledger"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Financials ➔ General Ledger ➔ Periodic Processing ➔ Period Status",
+  "session": "Period Status",
+  "sessionCode": "tfgld0107m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A receipt, shipment or invoice that LN refused because its period was closed can be processed."
+      }
+    ],
+    "text": "A receipt, shipment or invoice that LN refused because its period was closed can be processed."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Finance has agreed to open the period. A period is usually closed on purpose, and opening it lets anyone post into it."
+        }
+      ],
+      "text": "Finance has agreed to open the period. A period is usually closed on purpose, and opening it lets anyone post into it."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Every posting belongs to a fiscal period and a tax period. Each period has a status for payables, receivables, cash, integrations and the general ledger. A warehouse receipt posts to the ledger too, so a closed period stops it, even though the receipt itself is correct."
+      }
+    ],
+    "text": "Every posting belongs to a fiscal period and a tax period. Each period has a status for payables, receivables, cash, integrations and the general ledger. A warehouse receipt posts to the ledger too, so a closed period stops it, even though the receipt itself is correct."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Read the message and write down its period type, date and company"
+                }
+              ],
+              "text": "Read the message and write down its period type, date and company"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "date"
+                },
+                {
+                  "t": "text",
+                  "v": " · "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "company"
+                }
+              ],
+              "text": "date · company"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go to that company, open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Period Status"
+                },
+                {
+                  "t": "text",
+                  "v": ", and find the period type and the year"
+                }
+              ],
+              "text": "Go to that company, open Period Status, and find the period type and the year"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A row per period, Open or Closed for each part"
+                }
+              ],
+              "text": "A row per period, Open or Closed for each part"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the period that holds the date"
+                }
+              ],
+              "text": "Open the period that holds the date"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Only General Ledger can be changed while it is closed"
+                }
+              ],
+              "text": "Only General Ledger can be changed while it is closed"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set General Ledger to Open first, then the other four"
+                }
+              ],
+              "text": "Set General Ledger to Open first, then the other four"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "All five say Open"
+                }
+              ],
+              "text": "All five say Open"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save, then check the period of the other type, Fiscal or Tax, for the same date"
+                }
+              ],
+              "text": "Save, then check the period of the other type, Fiscal or Tax, for the same date"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It's open too"
+                }
+              ],
+              "text": "It's open too"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back and process the receipt, shipment or invoice again"
+                }
+              ],
+              "text": "Go back and process the receipt, shipment or invoice again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It goes through"
+                }
+              ],
+              "text": "It goes through"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tell Finance it's done, so they can close the period again"
+                }
+              ],
+              "text": "Tell Finance it's done, so they can close the period again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Unable to determine open year and period of period type Fiscal"
+              }
+            ],
+            "text": "Unable to determine open year and period of period type Fiscal"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The fiscal period of that date is closed or doesn't exist. Start at step 2"
+              }
+            ],
+            "text": "The fiscal period of that date is closed or doesn't exist. Start at step 2"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Periods cannot be defined for integration document type"
+              }
+            ],
+            "text": "Periods cannot be defined for integration document type"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It comes with the message above, for the same reason"
+              }
+            ],
+            "text": "It comes with the message above, for the same reason"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The same message comes back"
+              }
+            ],
+            "text": "The same message comes back"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check the date again. "
+              },
+              {
+                "t": "literal",
+                "v": "08-06"
+              },
+              {
+                "t": "text",
+                "v": " can be 8 June or August 6. Check the company too"
+              }
+            ],
+            "text": "Check the date again. 08-06 can be 8 June or August 6. Check the company too"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The year isn't there"
+              }
+            ],
+            "text": "The year isn't there"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Its periods aren't made yet. Ask Finance to add them"
+              }
+            ],
+            "text": "Its periods aren't made yet. Ask Finance to add them"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

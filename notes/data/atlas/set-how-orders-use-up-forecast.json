@@ -1,0 +1,547 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-how-orders-use-up-forecast",
+  "title": "Set how orders use up forecast",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Enterprise Planning",
+  "modules": [
+    "Enterprise Planning"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Planning ➔ Master Data ➔ Scenarios ➔ Scenarios",
+  "session": "Scenarios",
+  "sessionCode": "cprpd4100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Planning counts a sales order against the forecast around its date, so the same demand isn't planned twice."
+      }
+    ],
+    "text": "Planning counts a sales order against the forecast around its date, so the same demand isn't planned twice."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item has a forecast. You may change the scenario, because its settings count for every item planned in it."
+        }
+      ],
+      "text": "The item has a forecast. You may change the scenario, because its settings count for every item planned in it."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A forecast is a guess at orders to come. When an order arrives, it uses up part of that guess, and planning makes supply for the order plus what is left of the forecast. The scenario says how many days before and after the order's date LN looks for forecast to use. It looks before the order first, then after it."
+      }
+    ],
+    "text": "A forecast is a guess at orders to come. When an order arrives, it uses up part of that guess, and planning makes supply for the order plus what is left of the forecast. The scenario says how many days before and after the order's date LN looks for forecast to use. It looks before the order first, then after it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open your scenario and its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Forecast"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open your scenario and its Forecast tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Backward Forecast Consumption and Forward Forecast Consumption, in days — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "old values"
+                }
+              ],
+              "text": "Backward Forecast Consumption and Forward Forecast Consumption, in days — old values"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Backward to how many days before an order its forecast may lie"
+                }
+              ],
+              "text": "Set Backward to how many days before an order its forecast may lie"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Forward to how many days after an order its forecast may lie, and save"
+                }
+              ],
+              "text": "Set Forward to how many days after an order its forecast may lie, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "cprpd4200m000",
+                  "name": "Initialize, Roll, and Update Scenario"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Planning ➔ Master Data ➔ Scenarios ➔ Initialize, Roll, and Update Scenario"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose the scenario and the item, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Initialize"
+                }
+              ],
+              "text": "In Initialize, Roll, and Update Scenario (cprpd4200m000), Planning ➔ Master Data ➔ Scenarios ➔ Initialize, Roll, and Update Scenario, choose the scenario and the item, and click Initialize"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Plan the item",
+                  "href": "run-mrp_run-order-planning-for-one-item.md"
+                }
+              ],
+              "text": "Plan the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item in "
+                },
+                {
+                  "t": "session",
+                  "code": "cpdsp2100m000",
+                  "name": "Special Demand by Item"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Planning ➔ Order Planning ➔ Special Demand by Item"
+                }
+              ],
+              "text": "Open the item in Special Demand by Item (cpdsp2100m000), Planning ➔ Order Planning ➔ Special Demand by Item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Nonconsumed Forecast Quantity is what the orders left of each forecast"
+                }
+              ],
+              "text": "Nonconsumed Forecast Quantity is what the orders left of each forecast"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "cprrp0520m000",
+                  "name": "Item Order Plan"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Planning ➔ Order Planning ➔ Item Order Plan"
+                }
+              ],
+              "text": "Open Item Order Plan (cprrp0520m000), Planning ➔ Order Planning ➔ Item Order Plan"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The forecast rows hold only what is left, and planned supply covers them and the orders"
+                }
+              ],
+              "text": "The forecast rows hold only what is left, and planned supply covers them and the orders"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [
+      "What",
+      "Value"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Forecast"
+              }
+            ],
+            "text": "Forecast"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "180, on 17 September"
+              }
+            ],
+            "text": "180, on 17 September"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Sales order"
+              }
+            ],
+            "text": "Sales order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "130, on 16 September"
+              }
+            ],
+            "text": "130, on 16 September"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Forward days"
+              }
+            ],
+            "text": "Forward days"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "7"
+              }
+            ],
+            "text": "7"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Forecast left"
+              }
+            ],
+            "text": "Forecast left"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "50"
+              }
+            ],
+            "text": "50"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planned supply"
+              }
+            ],
+            "text": "Planned supply"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "180"
+              }
+            ],
+            "text": "180"
+          }
+        ]
+      }
+    ]
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You changed the days and the plan is the same"
+              }
+            ],
+            "text": "You changed the days and the plan is the same"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The scenario has to be initialized and the item planned again, steps 4 and 5"
+              }
+            ],
+            "text": "The scenario has to be initialized and the item planned again, steps 4 and 5"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning makes supply for the order and the whole forecast"
+              }
+            ],
+            "text": "Planning makes supply for the order and the whole forecast"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The forecast lies further from the order's date than the days you set"
+              }
+            ],
+            "text": "The forecast lies further from the order's date than the days you set"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

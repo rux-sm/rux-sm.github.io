@@ -310,10 +310,15 @@
             "tokens": [
               {
                 "t": "text",
-                "v": "The item has a lot mask"
+                "v": "The item has a lot mask, from "
+              },
+              {
+                "t": "link",
+                "v": "Number lots with a mask",
+                "href": "number-lots-with-a-mask.md"
               }
             ],
-            "text": "The item has a lot mask"
+            "text": "The item has a lot mask, from Number lots with a mask"
           },
           {
             "tokens": [

@@ -1,0 +1,399 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "move-project-stock-between-warehouses",
+  "title": "Move a project's stock to another warehouse",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Project",
+  "modules": [
+    "Warehousing",
+    "Project"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Orders ➔ Orders",
+  "session": "Warehousing Orders",
+  "sessionCode": "whinh2100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Stock set aside for a project is in another warehouse and still belongs to that project."
+      }
+    ],
+    "text": "Stock set aside for a project is in another warehouse and still belongs to that project."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A transfer order moves the goods. You tell its line which project the stock belongs to, and LN keeps that on both sides. The older way took three cost peg transfers, out to common stock and back."
+      }
+    ],
+    "text": "A transfer order moves the goods. You tell its line which project the stock belongs to, and LN keeps that on both sides. The older way took three cost peg transfers, out to common stock and back."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look the item up in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2560m000",
+                  "name": "Project Pegged Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory"
+                }
+              ],
+              "text": "Look the item up in Project Pegged Inventory (whwmd2560m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The project's quantity in the first warehouse — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "project"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "activity"
+                }
+              ],
+              "text": "The project's quantity in the first warehouse — project, activity"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehousing Orders"
+                },
+                {
+                  "t": "text",
+                  "v": " make a new manual transfer between the two warehouses, and add a line for the item and quantity"
+                }
+              ],
+              "text": "In Warehousing Orders make a new manual transfer between the two warehouses, and add a line for the item and quantity"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Line status Open"
+                }
+              ],
+              "text": "Line status Open"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Peg Distribution"
+                }
+              ],
+              "text": "Select the line and choose References ➔ Peg Distribution"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "whinh2190m000",
+                  "name": "Outbound Order Line Peg Distribution"
+                }
+              ],
+              "text": "Outbound Order Line Peg Distribution (whinh2190m000)"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the Peg Change Reason first. LN won't add a line without it"
+                }
+              ],
+              "text": "Choose the Peg Change Reason first. LN won't add a line without it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the project, the activity and the quantity. Save"
+                }
+              ],
+              "text": "Click New and enter the project, the activity and the quantity. Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line with origin Manual"
+                }
+              ],
+              "text": "One line with origin Manual"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh "
+                },
+                {
+                  "t": "chip",
+                  "v": "Project Pegged Inventory"
+                }
+              ],
+              "text": "Refresh Project Pegged Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On order in the second warehouse and allocated in the first, both for the project"
+                }
+              ],
+              "text": "On order in the second warehouse and allocated in the first, both for the project"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Complete the transfer: outbound, then receipt"
+                }
+              ],
+              "text": "Complete the transfer: outbound, then receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The project's quantity is in the second warehouse. Stock with no project hasn't moved"
+                }
+              ],
+              "text": "The project's quantity is in the second warehouse. Stock with no project hasn't moved"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You can't add a peg line"
+              }
+            ],
+            "text": "You can't add a peg line"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Peg Change Reason is empty"
+              }
+            ],
+            "text": "Peg Change Reason is empty"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

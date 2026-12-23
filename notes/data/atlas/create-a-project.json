@@ -21,7 +21,7 @@
     "Project Administrator"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Project ➔ Project 360",
   "session": "Project 360",
   "sessionCode": "tppdm6500m100",
@@ -328,6 +328,45 @@
               }
             ],
             "text": "Changing it on the main project doesn't change it on the subprojects. Set it on each one"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN says the financial period must be equal to the fiscal period"
+              }
+            ],
+            "text": "LN says the financial period must be equal to the fiscal period"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The periods in Financials and in "
+              },
+              {
+                "t": "session",
+                "code": "tcccp0170m000",
+                "name": "Periods"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Common ➔ Calendars ➔ Periods ➔ Periods"
+              },
+              {
+                "t": "text",
+                "v": ", differ for the table the project accounting parameters name. Give them the same numbers and start dates"
+              }
+            ],
+            "text": "The periods in Financials and in Periods (tcccp0170m000), Common ➔ Calendars ➔ Periods ➔ Periods, differ for the table the project accounting parameters name. Give them the same numbers and start dates"
           }
         ]
       }

@@ -1,0 +1,440 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "plan-stock-from-a-forecast",
+  "title": "Plan stock from a forecast",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Enterprise Planning",
+  "modules": [
+    "Enterprise Planning"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Planning ➔ Master Data ➔ Items ➔ Items - Planning",
+  "session": "Items - Planning",
+  "sessionCode": "cprpd1100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN works out how much stock to hold for a forecast, and planning makes orders to build it."
+      }
+    ],
+    "text": "LN works out how much stock to hold for a forecast, and planning makes orders to build it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item has a forecast."
+        }
+      ],
+      "text": "The item has a forecast."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An inventory plan is the stock you want to hold in each period. LN can work it out from the forecast. Planning then treats that stock as something to supply, and the forecast draws it down."
+      }
+    ],
+    "text": "An inventory plan is the stock you want to hold in each period. LN can work it out from the forecast. Planning then treats that stock as something to supply, and the forecast draws it down."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item, and on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Horizons"
+                },
+                {
+                  "t": "text",
+                  "v": " tab tick Master Plan"
+                }
+              ],
+              "text": "Open the item, and on the Horizons tab tick Master Plan"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Details"
+                },
+                {
+                  "t": "text",
+                  "v": " tab tick Forecast and Forecast-Based Generation Method"
+                }
+              ],
+              "text": "On the Details tab tick Forecast and Forecast-Based Generation Method"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Inventory Plan to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Always Update"
+                },
+                {
+                  "t": "text",
+                  "v": ", and Production Plan and Purchase Plan to "
+                },
+                {
+                  "t": "literal",
+                  "v": "No Update"
+                },
+                {
+                  "t": "text",
+                  "v": ", and save"
+                }
+              ],
+              "text": "Set Inventory Plan to Always Update, and Production Plan and Purchase Plan to No Update, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "cpdsp1210m000",
+                  "name": "Generate Demand and Inventory Plan"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Planning ➔ Master Planning ➔ Generate Demand and Inventory Plan"
+                },
+                {
+                  "t": "text",
+                  "v": ", and enter the scenario and the item as both From and To"
+                }
+              ],
+              "text": "Open Generate Demand and Inventory Plan (cpdsp1210m000), Planning ➔ Master Planning ➔ Generate Demand and Inventory Plan, and enter the scenario and the item as both From and To"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Options"
+                },
+                {
+                  "t": "text",
+                  "v": " tab tick only Generate Inventory Plan, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                }
+              ],
+              "text": "On the Options tab tick only Generate Inventory Plan, and click Generate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "cprrp0520m000",
+                  "name": "Item Order Plan"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Planning ➔ Order Planning ➔ Item Order Plan"
+                }
+              ],
+              "text": "Open Item Order Plan (cprrp0520m000), Planning ➔ Order Planning ➔ Item Order Plan"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A Safety Stock row for each amount of stock LN wants"
+                }
+              ],
+              "text": "A Safety Stock row for each amount of stock LN wants"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Plan the item",
+                  "href": "run-mrp_run-order-planning-for-one-item.md"
+                }
+              ],
+              "text": "Plan the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A planned order for each Safety Stock row, and no second one for the forecast"
+                }
+              ],
+              "text": "A planned order for each Safety Stock row, and no second one for the forecast"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You know the stock you want"
+              }
+            ],
+            "text": "You know the stock you want"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Skip steps 2 to 5. Type the quantity in Inventory Plan for its period, on the "
+              },
+              {
+                "t": "chip",
+                "v": "Edit"
+              },
+              {
+                "t": "text",
+                "v": " tab of "
+              },
+              {
+                "t": "session",
+                "code": "cprmp2101m000",
+                "name": "Item Master Plan"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Planning ➔ Master Planning ➔ Item Master Plan"
+              }
+            ],
+            "text": "Skip steps 2 to 5. Type the quantity in Inventory Plan for its period, on the Edit tab of Item Master Plan (cprmp2101m000), Planning ➔ Master Planning ➔ Item Master Plan"
+          }
+        ]
+      }
+    ]
+  }
+}

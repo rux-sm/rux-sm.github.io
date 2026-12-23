@@ -1,0 +1,376 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "take-ownership-of-consigned-stock",
+  "title": "Take ownership of consigned stock",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Warehousing",
+  "modules": [
+    "Procurement",
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Inventory Change Orders ➔ Inventory Ownership ➔ Inventory Ownership Change Orders",
+  "session": "Inventory Ownership Change Orders",
+  "sessionCode": "whinh1100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Stock that sits in your warehouse but still belongs to the supplier becomes your company's own."
+      }
+    ],
+    "text": "Stock that sits in your warehouse but still belongs to the supplier becomes your company's own."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The stock came in on a purchase order of a consignment replenishment type."
+        }
+      ],
+      "text": "The stock came in on a purchase order of a consignment replenishment type."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "With consignment, the supplier's goods are in your building and still theirs. The type of the purchase order decides that, not the warehouse: goods from such an order stay the supplier's even in a normal warehouse. An ownership change order makes a quantity yours without moving it."
+      }
+    ],
+    "text": "With consignment, the supplier's goods are in your building and still theirs. The type of the purchase order decides that, not the warehouse: goods from such an order stay the supplier's even in a normal warehouse. An ownership change order makes a quantity yours without moving it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2615m000",
+                  "name": "Warehouse - Item Inventory Ownership"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Warehouse - Item Inventory Ownership"
+                },
+                {
+                  "t": "text",
+                  "v": ", for the warehouse and item"
+                }
+              ],
+              "text": "Open Warehouse - Item Inventory Ownership (whwmd2615m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Warehouse - Item Inventory Ownership, for the warehouse and item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The quantity on hand under Company Owned and under Consigned — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "consigned"
+                }
+              ],
+              "text": "The quantity on hand under Company Owned and under Consigned — consigned"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In Inventory Ownership Change Orders click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", and enter the warehouse and a reason"
+                }
+              ],
+              "text": "In Inventory Ownership Change Orders click New, and enter the warehouse and a reason"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An order number"
+                }
+              ],
+              "text": "An order number"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a line: the item, the quantity, From Ownership "
+                },
+                {
+                  "t": "literal",
+                  "v": "Consigned"
+                },
+                {
+                  "t": "text",
+                  "v": ", From Owner the supplier, and To Ownership "
+                },
+                {
+                  "t": "literal",
+                  "v": "Company Owned"
+                }
+              ],
+              "text": "Add a line: the item, the quantity, From Ownership Consigned, From Owner the supplier, and To Ownership Company Owned"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the line choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Generate Inventory Movement"
+                }
+              ],
+              "text": "On the line choose Actions ➔ Generate Inventory Movement"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A movement for the quantity"
+                }
+              ],
+              "text": "A movement for the quantity"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Process the order in "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh1200m000",
+                  "name": "Process Inventory Ownership Change Orders"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Change Orders ➔ Inventory Ownership ➔ Process Inventory Ownership Change Orders"
+                }
+              ],
+              "text": "Process the order in Process Inventory Ownership Change Orders (whinh1200m000), Warehousing ➔ Inventory Change Orders ➔ Inventory Ownership ➔ Process Inventory Ownership Change Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look at the ownership again"
+                }
+              ],
+              "text": "Look at the ownership again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Consigned is lower by your quantity"
+                }
+              ],
+              "text": "Consigned is lower by your quantity"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The stock is in a warehouse of type Consignment (Not Owned)"
+              }
+            ],
+            "text": "The stock is in a warehouse of type Consignment (Not Owned)"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "No ownership order is needed. Make a warehouse transfer to a normal warehouse, and the stock is yours once it is received there"
+              }
+            ],
+            "text": "No ownership order is needed. Make a warehouse transfer to a normal warehouse, and the stock is yours once it is received there"
+          }
+        ]
+      }
+    ]
+  }
+}

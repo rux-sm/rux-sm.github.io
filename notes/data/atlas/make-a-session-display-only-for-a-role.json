@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Business Processes",
   "session": "Business Processes",
   "sessionCode": "tgbrg5500m000",
@@ -742,6 +742,29 @@
               }
             ],
             "text": "Leave Use activity authorizations defined in Repository clear and choose one Max. Authorization at step 10. Steps 2 to 6 are not needed"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The session is opened from another session, not from the menu"
+              }
+            ],
+            "text": "The session is opened from another session, not from the menu"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Limit a session opened from another",
+                "href": "limit-a-session-opened-from-another.md"
+              }
+            ],
+            "text": "Limit a session opened from another"
           }
         ]
       }

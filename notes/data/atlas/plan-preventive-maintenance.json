@@ -19,7 +19,7 @@
     "Maintenance Planner"
   ],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-23",
   "route": "Service ➔ Master Data ➔ Preventive Maintenance ➔ Preventive Maintenance Scenarios",
   "session": "Preventive Maintenance Scenarios",
   "sessionCode": "tsspc1130m000",
@@ -590,7 +590,33 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Maintenance follows wear or use, not the calendar"
+              }
+            ],
+            "text": "Maintenance follows wear or use, not the calendar"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Measure at each inspection. When the reading passes its norm value, the reference activity is due"
+              }
+            ],
+            "text": "Measure at each inspection. When the reading passes its norm value, the reference activity is due"
+          }
+        ]
+      }
+    ]
   }
 }

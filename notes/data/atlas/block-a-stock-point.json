@@ -19,7 +19,7 @@
     "Warehouse Supervisor"
   ],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-23",
   "route": "Warehousing ➔ Blocking ➔ Inventory Blocking ➔ by Stock Point",
   "session": "Stock Point Blocking",
   "sessionCode": "whwmd6130m000",
@@ -271,12 +271,138 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Stock point not found."
+              }
+            ],
+            "text": "Stock point not found."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item is location controlled and you left the location out. Enter it"
+              }
+            ],
+            "text": "The item is location controlled and you left the location out. Enter it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Total blocked quantity … can not be more than the on hand quantity"
+              }
+            ],
+            "text": "Total blocked quantity … can not be more than the on hand quantity"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The records together hold more than there is. Block only what is left"
+              }
+            ],
+            "text": "The records together hold more than there is. Block only what is left"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The record isn't in the list"
+              }
+            ],
+            "text": "The record isn't in the list"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Records that don't block everything are on the "
+              },
+              {
+                "t": "chip",
+                "v": "Partial Blocking"
+              },
+              {
+                "t": "text",
+                "v": " tab"
+              }
+            ],
+            "text": "Records that don't block everything are on the Partial Blocking tab"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Several people hold the same stock for different reasons"
+              }
+            ],
+            "text": "Several people hold the same stock for different reasons"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Leave Fully Blocked clear and tick Overlapping on each record. LN blocks the largest of the quantities, not their sum"
+              }
+            ],
+            "text": "Leave Fully Blocked clear and tick Overlapping on each record. LN blocks the largest of the quantities, not their sum"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Each record holds different pieces"
+              }
+            ],
+            "text": "Each record holds different pieces"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Leave Fully Blocked and Overlapping both clear. LN adds the quantities up"
+              }
+            ],
+            "text": "Leave Fully Blocked and Overlapping both clear. LN adds the quantities up"
+          }
+        ]
+      }
+    ]
   }
 }

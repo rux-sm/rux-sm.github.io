@@ -16,7 +16,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-23",
   "route": "Planning ➔ Order Planning ➔ Planned Orders",
   "session": "Planned Orders",
   "sessionCode": "cprrp1100m000",
@@ -322,7 +322,63 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Two conditions, two colours"
+              }
+            ],
+            "text": "Two conditions, two colours"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add a line for each, and give each its own colour. On receipt lines, for example, a blank inventory date can be red and one equal to the receipt date orange. Blank is entered as "
+              },
+              {
+                "t": "literal",
+                "v": "0"
+              },
+              {
+                "t": "text",
+                "v": " for a date"
+              }
+            ],
+            "text": "Add a line for each, and give each its own colour. On receipt lines, for example, a blank inventory date can be red and one equal to the receipt date orange. Blank is entered as 0 for a date"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You want to colour the lines, not the header"
+              }
+            ],
+            "text": "You want to colour the lines, not the header"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use the gear on the lines' own toolbar, not the one at the top"
+              }
+            ],
+            "text": "Use the gear on the lines' own toolbar, not the one at the top"
+          }
+        ]
+      }
+    ]
   }
 }

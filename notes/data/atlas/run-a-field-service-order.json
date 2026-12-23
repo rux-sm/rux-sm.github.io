@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-23",
   "route": "Service ➔ Field Service ➔ Orders",
   "session": "Service Orders",
   "sessionCode": "tssoc2100m000",
@@ -602,6 +602,50 @@
             "text": "Each activity needs a planned start time and a duration, on a valid serialized item"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A call's order won't complete"
+              }
+            ],
+            "text": "A call's order won't complete"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open the activity line and fill in the call's problem and solution, both reported and actual"
+              }
+            ],
+            "text": "Open the activity line and fill in the call's problem and solution, both reported and actual"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An activity can't be invoiced though it is Costed"
+              }
+            ],
+            "text": "An activity can't be invoiced though it is Costed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Total Invoice is ticked on the order, so the whole order must be Costed first"
+              }
+            ],
+            "text": "Total Invoice is ticked on the order, so the whole order must be Costed first"
+          }
+        ]
       }
     ]
   },
@@ -631,6 +675,77 @@
               }
             ],
             "text": "Add the material line with Delivery Type Supplier Direct Delivery, the ship-to address and an estimated price; planning makes the purchase order"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer wants a price first"
+              }
+            ],
+            "text": "The customer wants a price first"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Quote a service job",
+                "href": "quote-a-service-job.md"
+              },
+              {
+                "t": "text",
+                "v": ". Processing the quote makes the order"
+              }
+            ],
+            "text": "Quote a service job. Processing the quote makes the order"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You add an activity after planning"
+              }
+            ],
+            "text": "You add an activity after planning"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Plan the order again, or the new activity stays Free"
+              }
+            ],
+            "text": "Plan the order again, or the new activity stays Free"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The work is called off"
+              }
+            ],
+            "text": "The work is called off"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Cancel the order while it and all its activities are Planned or Released and no actual cost is booked"
+              }
+            ],
+            "text": "Cancel the order while it and all its activities are Planned or Released and no actual cost is booked"
           }
         ]
       }

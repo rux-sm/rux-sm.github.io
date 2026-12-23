@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Release the order · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
+<style>@page { @bottom-left { content: "Release the order · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -114,7 +114,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -127,7 +127,7 @@
 <h1 class="rux--type-productive-heading-05">Release the order</h1>
 <p class="rux--type-body-long-01">The order is <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Released</span></span>,</span> and it has two warehousing orders: one to issue the materials, one to receive the finished item.</p>
 </div>
-<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-04</dd></div><div><dt>Role</dt><dd>Production Planner</dd></div><div><dt>Length</dt><dd>4 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--filled"/></svg>Verified</span></dd></div><div><dt>Module</dt><dd>Manufacturing, Warehousing</dd></div><div><dt>Code</dt><dd>P2D-04</dd></div><div><dt>Role</dt><dd>Production Planner</dd></div><div><dt>Length</dt><dd>4 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">Task 4 of 6 in <a class="rux--link" href="../follow/manual-production-order-existing-master-data.html">Production order from stock</a> · next: <a class="rux--link" href="../do/issue-material-to-the-job-shop.html">Issue the materials</a></p>
 <p class="notes-go"><a class="rux--btn rux--btn--primary" href="?walk=1">Walk it</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
 <section>
@@ -164,6 +164,7 @@
 <tr><td data-k="Symptom">The shortage check finds nothing, but the shop floor warehouse is empty</td><td data-k="What to do">The check looked at the warehouse the bill of material names, before release moved the material line to the shop floor warehouse. Check that warehouse's stock yourself</td></tr>
 <tr><td data-k="Symptom"><span class="notes-t-exact">No data within selection</span> after releasing</td><td data-k="What to do">Look at the order's status. This can follow a release that worked</td></tr>
 <tr><td data-k="Symptom">No warehousing orders are listed</td><td data-k="What to do">Check the number in the filter, and that the order reads <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Released</span></span></td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-exact">Version 0 is not effective for standard test procedure</span>, on the error report</td><td data-k="What to do">A quality test procedure starts later than the order. Move the start dates, or ask Quality about the procedure's effective date</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -249,7 +250,7 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 6</div>
+      <div class="rux--accordion__title">Stuck? · 7</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>The order doesn't reach <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Released</span></span></b><p>Read LN's message. Release can wait until the order's documents are printed</p></li>
@@ -258,6 +259,7 @@
   <li><b>The shortage check finds nothing, but the shop floor warehouse is empty</b><p>The check looked at the warehouse the bill of material names, before release moved the material line to the shop floor warehouse. Check that warehouse's stock yourself</p></li>
   <li><b><span class="notes-t-exact">No data within selection</span> after releasing</b><p>Look at the order's status. This can follow a release that worked</p></li>
   <li><b>No warehousing orders are listed</b><p>Check the number in the filter, and that the order reads <span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Released</span></span></p></li>
+  <li><b><span class="notes-t-exact">Version 0 is not effective for standard test procedure</span>, on the error report</b><p>A quality test procedure starts later than the order. Move the start dates, or ask Quality about the procedure's effective date</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-23",
   "route": "Service ➔ Call Management ➔ Customer Call 360",
   "session": "Customer Call 360",
   "sessionCode": "tsclm1509m100",
@@ -366,12 +366,87 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A job under full coverage is billed to the customer"
+              }
+            ],
+            "text": "A job under full coverage is billed to the customer"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The call had no required activity. It carries the coverage type to the service order. Enter it on the call before you transfer"
+              }
+            ],
+            "text": "The call had no required activity. It carries the coverage type to the service order. Enter it on the call before you transfer"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The service order asks for a support engineer, an actual problem or an actual solution"
+              }
+            ],
+            "text": "The service order asks for a support engineer, an actual problem or an actual solution"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "They are required there. Enter them on the call, and the transfer brings them"
+              }
+            ],
+            "text": "They are required there. Enter them on the call, and the transfer brings them"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer wants a price first"
+              }
+            ],
+            "text": "The customer wants a price first"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Quote a service job",
+                "href": "quote-a-service-job.md"
+              }
+            ],
+            "text": "Quote a service job"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -1,9 +1,9 @@
-commit   29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97
-date     2026-12-23T06:32:50Z
-subject  fix(tasks): Keep the run's values off the site
-contract 25 
+commit   2ad06be5d84a8efb038a889dd414b5c1f56bfeab
+date     2026-12-23T16:41:33Z
+subject  docs(plans): Narrow what the inbox still holds
+contract 25 contract 
 tier     export
-sha256   45f52d23b724e50d8607a4a6dbd39d76f1277afc3aaab23a44c204048088a400
+sha256   353044c43a3712686e6e3d4422ae67902f52a1133e582ce7cc9383c7bbefd350
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

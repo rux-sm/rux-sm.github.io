@@ -19,7 +19,7 @@
     "Payables Administrator"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -255,12 +255,134 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "After the receipt you need another price, and the order isn't in Change Price and Discounts after Receipt"
+              }
+            ],
+            "text": "After the receipt you need another price, and the order isn't in Change Price and Discounts after Receipt"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "That session leaves out orders that are already processed, without a message. Change the price before you process the order"
+              }
+            ],
+            "text": "That session leaves out orders that are already processed, without a message. Change the price before you process the order"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Close many orders at once"
+              }
+            ],
+            "text": "Close many orders at once"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In the workbench, the Ready for column on "
+              },
+              {
+                "t": "chip",
+                "v": "Order Lines"
+              },
+              {
+                "t": "text",
+                "v": " says what each line needs next. If it reads Print Purchase Invoices, go to "
+              },
+              {
+                "t": "chip",
+                "v": "Purchase Orders"
+              },
+              {
+                "t": "text",
+                "v": ", choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Print ➔ Invoices…"
+              },
+              {
+                "t": "text",
+                "v": ", enter your buyer or range, tick Final Invoices and click "
+              },
+              {
+                "t": "button",
+                "label": "Print"
+              },
+              {
+                "t": "text",
+                "v": ". Then choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Process…"
+              },
+              {
+                "t": "text",
+                "v": " with the range of orders. An open range closes every order that is ready, for every buyer"
+              }
+            ],
+            "text": "In the workbench, the Ready for column on Order Lines says what each line needs next. If it reads Print Purchase Invoices, go to Purchase Orders, choose Actions ➔ Print ➔ Invoices…, enter your buyer or range, tick Final Invoices and click Print. Then choose Actions ➔ Process… with the range of orders. An open range closes every order that is ready, for every buyer"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open a closed order again"
+              }
+            ],
+            "text": "Open a closed order again"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Reopen Closed Purchase Order"
+              },
+              {
+                "t": "text",
+                "v": ". The status goes back to In Process"
+              }
+            ],
+            "text": "Choose Actions ➔ Reopen Closed Purchase Order. The status goes back to In Process"
+          }
+        ]
+      }
+    ]
   }
 }

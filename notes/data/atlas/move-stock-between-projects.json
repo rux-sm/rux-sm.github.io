@@ -1,0 +1,507 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "move-stock-between-projects",
+  "title": "Move stock from one project to another",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project · Warehousing",
+  "modules": [
+    "Project",
+    "Warehousing"
+  ],
+  "codes": [
+    "P2P-06"
+  ],
+  "role": "Project Administrator",
+  "roles": [
+    "Project Administrator"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory",
+  "session": "Project Pegged Inventory",
+  "sessionCode": "whwmd2560m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Stock that belonged to one project belongs to another, or to none, without leaving the warehouse."
+      }
+    ],
+    "text": "Stock that belonged to one project belongs to another, or to none, without leaving the warehouse."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You may move cost between these projects. The contract may forbid it."
+        }
+      ],
+      "text": "You may move cost between these projects. The contract may forbid it."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A cost peg transfer changes the project and activity on the stock. The goods stay where they are and their cost goes with them. The transfer rules of a planning group limit what planning proposes, not what you move by hand."
+      }
+    ],
+    "text": "A cost peg transfer changes the project and activity on the stock. The goods stay where they are and their cost goes with them. The transfer rules of a planning group limit what planning proposes, not what you move by hand."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the item and find the project that gives the stock"
+                }
+              ],
+              "text": "Enter the item and find the project that gives the stock"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "— "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "on hand"
+                }
+              ],
+              "text": "— on hand"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select its row and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Peg Transfer Out..."
+                }
+              ],
+              "text": "Select its row and click Peg Transfer Out..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A box with the item, warehouse, project and activity filled in"
+                }
+              ],
+              "text": "A box with the item, warehouse, project and activity filled in"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the project and activity that receive it"
+                }
+              ],
+              "text": "Enter the project and activity that receive it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the quantity and the reason"
+                }
+              ],
+              "text": "Enter the quantity and the reason"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The value that will move, under Amounts"
+                }
+              ],
+              "text": "The value that will move, under Amounts"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Process Project Cost Peg Transfer to move it at once, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                }
+              ],
+              "text": "Tick Process Project Cost Peg Transfer to move it at once, and click Generate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with the transfer. Processed reads Yes"
+                }
+              ],
+              "text": "A report with the transfer. Processed reads Yes"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh "
+                },
+                {
+                  "t": "chip",
+                  "v": "Project Pegged Inventory"
+                }
+              ],
+              "text": "Refresh Project Pegged Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The quantity has moved, and the item's total is the same"
+                }
+              ],
+              "text": "The quantity has moved, and the item's total is the same"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The stock didn't move"
+              }
+            ],
+            "text": "The stock didn't move"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The transfer is made but not processed. Open it and click "
+              },
+              {
+                "t": "button",
+                "label": "Process"
+              }
+            ],
+            "text": "The transfer is made but not processed. Open it and click Process"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Hours control period not found"
+              }
+            ],
+            "text": "Hours control period not found"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open "
+              },
+              {
+                "t": "session",
+                "code": "tpppc0500m000",
+                "name": "Accounting"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Project ➔ Parameters ➔ Accounting"
+              },
+              {
+                "t": "text",
+                "v": ", and on the Control Period tab enter this week under Actual Hours Control Period. If LN says the year isn't present, generate that year's periods first in "
+              },
+              {
+                "t": "session",
+                "code": "tcccp0170m000",
+                "name": "Periods"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Common ➔ Calendars ➔ Periods ➔ Periods"
+              },
+              {
+                "t": "text",
+                "v": ", for the table named there"
+              }
+            ],
+            "text": "Open Accounting (tpppc0500m000), Project ➔ Parameters ➔ Accounting, and on the Control Period tab enter this week under Actual Hours Control Period. If LN says the year isn't present, generate that year's periods first in Periods (tcccp0170m000), Common ➔ Calendars ➔ Periods ➔ Periods, for the table named there"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning proposed the transfer"
+              }
+            ],
+            "text": "Planning proposed the transfer"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It is in "
+              },
+              {
+                "t": "session",
+                "code": "cprrp0130m000",
+                "name": "Planned Cost Peg Transfers"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Planning ➔ Order Planning ➔ Planned Cost Peg Transfers"
+              },
+              {
+                "t": "text",
+                "v": ". Confirm it there and transfer it"
+              }
+            ],
+            "text": "It is in Planned Cost Peg Transfers (cprrp0130m000), Planning ➔ Order Planning ➔ Planned Cost Peg Transfers. Confirm it there and transfer it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods must go to another warehouse too"
+              }
+            ],
+            "text": "The goods must go to another warehouse too"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Same project: "
+              },
+              {
+                "t": "link",
+                "v": "Move a project's stock to another warehouse",
+                "href": "move-project-stock-between-warehouses.md"
+              },
+              {
+                "t": "text",
+                "v": ". Another project: do this transfer first"
+              }
+            ],
+            "text": "Same project: Move a project's stock to another warehouse. Another project: do this transfer first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Many transfers wait to be processed"
+              }
+            ],
+            "text": "Many transfers wait to be processed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use "
+              },
+              {
+                "t": "session",
+                "code": "whinh1240m100",
+                "name": "Process Project Cost Peg Transfers"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Inventory Change Orders ➔ Project Cost Peg Transfers ➔ Process Project Cost Peg Transfers"
+              }
+            ],
+            "text": "Use Process Project Cost Peg Transfers (whinh1240m100), Warehousing ➔ Inventory Change Orders ➔ Project Cost Peg Transfers ➔ Process Project Cost Peg Transfers"
+          }
+        ]
+      }
+    ]
+  }
+}

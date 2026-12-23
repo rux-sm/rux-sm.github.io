@@ -1,0 +1,538 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "buy-an-item-by-the-box",
+  "title": "Buy an item by the box and store it by the piece",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Common · Procurement",
+  "modules": [
+    "Common",
+    "Procurement"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Master Data ➔ Code Definitions ➔ Logistic Codes ➔ Conversion Factors",
+  "session": "Conversion Factors",
+  "sessionCode": "tcibd0103m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A purchase order prices the item by its pack, such as a box or a can, and your stock counts it in single pieces or ounces."
+      }
+    ],
+    "text": "A purchase order prices the item by its pack, such as a box or a can, and your stock counts it in single pieces or ounces."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item exists, and its Unit is the one you store it in. You know how many of those units one pack holds."
+        }
+      ],
+      "text": "The item exists, and its Unit is the one you store it in. You know how many of those units one pack holds."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An item has one unit for its stock, and may have others for buying and for the price. A conversion factor tells LN how many stock units one pack holds. The item's order quantities then keep a purchase order from asking for part of a pack."
+      }
+    ],
+    "text": "An item has one unit for its stock, and may have others for buying and for the price. A conversion factor tells LN how many stock units one pack holds. The item's order quantities then keep a purchase order from asking for part of a pack."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the pack in "
+                },
+                {
+                  "t": "session",
+                  "code": "tcmcs0101m000",
+                  "name": "Units"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Master Data ➔ Code Definitions ➔ Logistic Codes ➔ Units"
+                }
+              ],
+              "text": "Find the pack in Units (tcmcs0101m000), Master Data ➔ Code Definitions ➔ Logistic Codes ➔ Units"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The pack, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "box"
+                },
+                {
+                  "t": "text",
+                  "v": ", with its Physical Quantity and Rounding Factor. If it isn't there, add it"
+                }
+              ],
+              "text": "The pack, such as box, with its Physical Quantity and Rounding Factor. If it isn't there, add it"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find it under the item's unit set in "
+                },
+                {
+                  "t": "session",
+                  "code": "tcmcs0112m000",
+                  "name": "Units by Unit Set"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Master Data ➔ Code Definitions ➔ Logistic Codes ➔ Units by Unit Set"
+                }
+              ],
+              "text": "Find it under the item's unit set in Units by Unit Set (tcmcs0112m000), Master Data ➔ Code Definitions ➔ Logistic Codes ➔ Units by Unit Set"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": " for each use the pack needs, among Inventory, Order Management, Manufacturing, Price and Storage"
+                }
+              ],
+              "text": "Yes for each use the pack needs, among Inventory, Order Management, Manufacturing, Price and Storage"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Conversion Factors"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose the item and add a row: the pack as Unit, and how many stock units it holds as Conversion Factor"
+                }
+              ],
+              "text": "In Conversion Factors, choose the item and add a row: the pack as Unit, and how many stock units it holds as Conversion Factor"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The bottom of the screen reads the rule back, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "1 box = 10080.000000 ea"
+                }
+              ],
+              "text": "The bottom of the screen reads the rule back, such as 1 box = 10080.000000 ea"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Approve"
+                }
+              ],
+              "text": "Click Approve"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Approved is ticked"
+                }
+              ],
+              "text": "Approved is ticked"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item, open its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Purchase"
+                },
+                {
+                  "t": "text",
+                  "v": " data and set Purchase Price Unit to the pack"
+                }
+              ],
+              "text": "Open the item, open its Purchase data and set Purchase Price Unit to the pack"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Purchase Unit: the stock unit to order in pieces, or the pack to order in packs"
+                }
+              ],
+              "text": "Set Purchase Unit: the stock unit to order in pieces, or the pack to order in packs"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Ordering"
+                },
+                {
+                  "t": "text",
+                  "v": " data, and on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Lot Sizes"
+                },
+                {
+                  "t": "text",
+                  "v": " tab set Order Increment and Minimum to what one pack holds"
+                }
+              ],
+              "text": "Open the item's Ordering data, and on the Lot Sizes tab set Order Increment and Minimum to what one pack holds"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Both are in the stock unit, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "10080.0000 ea"
+                }
+              ],
+              "text": "Both are in the stock unit, such as 10080.0000 ea"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add the item to a purchase order"
+                }
+              ],
+              "text": "Add the item to a purchase order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The quantity is one pack, and the price is per pack"
+                }
+              ],
+              "text": "The quantity is one pack, and the price is per pack"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The purchase order line has the wrong quantity"
+              }
+            ],
+            "text": "The purchase order line has the wrong quantity"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Order Increment or Minimum isn't one pack. Correct it in the item's "
+              },
+              {
+                "t": "chip",
+                "v": "Ordering"
+              },
+              {
+                "t": "text",
+                "v": " data, step 7"
+              }
+            ],
+            "text": "Order Increment or Minimum isn't one pack. Correct it in the item's Ordering data, step 7"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Approved stays empty on the factor"
+              }
+            ],
+            "text": "Approved stays empty on the factor"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A new factor isn't approved by itself. Tick its row and click "
+              },
+              {
+                "t": "button",
+                "label": "Approve"
+              }
+            ],
+            "text": "A new factor isn't approved by itself. Tick its row and click Approve"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Each supplier sells a different pack size"
+              }
+            ],
+            "text": "Each supplier sells a different pack size"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set the order quantities for each supplier, on the "
+              },
+              {
+                "t": "chip",
+                "v": "Order Quantities"
+              },
+              {
+                "t": "text",
+                "v": " tab of "
+              },
+              {
+                "t": "session",
+                "code": "tdipu0610m000",
+                "name": "Item - Purchase Business Partner"
+              },
+              {
+                "t": "text",
+                "v": ", opened from the item's Purchase data"
+              }
+            ],
+            "text": "Set the order quantities for each supplier, on the Order Quantities tab of Item - Purchase Business Partner (tdipu0610m000), opened from the item's Purchase data"
+          }
+        ]
+      }
+    ]
+  }
+}

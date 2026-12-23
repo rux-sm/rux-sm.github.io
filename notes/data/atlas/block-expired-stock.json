@@ -1,0 +1,547 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "block-expired-stock",
+  "title": "Block stock that has expired",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Quality",
+  "modules": [
+    "Warehousing",
+    "Quality"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": null,
+  "session": null,
+  "sessionCode": null,
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Lots past their date are found and put on hold, so nobody uses them."
+      }
+    ],
+    "text": "Lots past their date are found and put on hold, so nobody uses them."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item is lot controlled. In "
+        },
+        {
+          "t": "session",
+          "code": "whwmd4600m000",
+          "name": "Item - Warehousing"
+        },
+        {
+          "t": "text",
+          "v": " it has a Period for Shelf Life and a Shelf Life, and its Outbound Method is FIFO or LIFO."
+        }
+      ],
+      "text": "The item is lot controlled. In Item - Warehousing (whwmd4600m000) it has a Period for Shelf Life and a Shelf Life, and its Outbound Method is FIFO or LIFO."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Every lot carries an inventory date, and LN uses it to decide what has expired. Nothing is blocked by itself: somebody runs this, for example each morning."
+      }
+    ],
+    "text": "Every lot carries an inventory date, and LN uses it to decide what has expired. Nothing is blocked by itself: somebody runs this, for example each morning."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "From "
+                },
+                {
+                  "t": "session",
+                  "code": "whinr1540m000",
+                  "name": "Stock Point Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose Print Stock Point by Inventory Date and Item ("
+                },
+                {
+                  "t": "session",
+                  "code": "whinr1445m000"
+                },
+                {
+                  "t": "text",
+                  "v": ")"
+                }
+              ],
+              "text": "From Stock Point Inventory (whinr1540m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory, choose Print Stock Point by Inventory Date and Item (whinr1445m000)"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Its selection box"
+                }
+              ],
+              "text": "Its selection box"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the date, the warehouse and the items. Tick Only Items with Limited Shelf Life and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Print"
+                }
+              ],
+              "text": "Enter the date, the warehouse and the items. Tick Only Items with Limited Shelf Life and click Print"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each lot with an inventory date up to that date, and its quantity"
+                }
+              ],
+              "text": "Each lot with an inventory date up to that date, and its quantity"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Decide which of them have really expired. The report has no expiration column"
+                }
+              ],
+              "text": "Decide which of them have really expired. The report has no expiration column"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Global Lot Blocking"
+                },
+                {
+                  "t": "text",
+                  "v": ". Choose Block and a reason"
+                }
+              ],
+              "text": "Open Global Lot Blocking. Choose Block and a reason"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the item range. Left open, it covers every item in the company"
+                }
+              ],
+              "text": "Enter the item range. Left open, it covers every item in the company"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Only your items"
+                }
+              ],
+              "text": "Only your items"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick By Product Expiration Date and enter the date. Tick Only Items with Limited Shelf Life and Print Changes"
+                }
+              ],
+              "text": "Tick By Product Expiration Date and enter the date. Tick Only Items with Limited Shelf Life and Print Changes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "(UN)BLOCK"
+                }
+              ],
+              "text": "Click (UN)BLOCK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with each lot blocked"
+                }
+              ],
+              "text": "A report with each lot blocked"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look an item up in "
+                },
+                {
+                  "t": "chip",
+                  "v": "Stock Point Inventory"
+                }
+              ],
+              "text": "Look an item up in Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Blocked equals the quantity on hand for each expired lot"
+                }
+              ],
+              "text": "Blocked equals the quantity on hand for each expired lot"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An expired lot isn't blocked"
+              }
+            ],
+            "text": "An expired lot isn't blocked"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check that the item has a shelf life and is lot controlled, and that its Outbound Method is FIFO or LIFO"
+              }
+            ],
+            "text": "Check that the item has a shelf life and is lot controlled, and that its Outbound Method is FIFO or LIFO"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Lots of other items were blocked too"
+              }
+            ],
+            "text": "Lots of other items were blocked too"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item range was open. Run it again with Unblock for those items"
+              }
+            ],
+            "text": "The item range was open. Run it again with Unblock for those items"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Block it at each location, not the whole lot"
+              }
+            ],
+            "text": "Block it at each location, not the whole lot"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use "
+              },
+              {
+                "t": "session",
+                "code": "whwmd6230m000",
+                "name": "Global Stock Point Blocking"
+              },
+              {
+                "t": "text",
+                "v": " with the same boxes"
+              }
+            ],
+            "text": "Use Global Stock Point Blocking (whwmd6230m000) with the same boxes"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The supplier prints a date code, and shelf life runs from when the goods were made"
+              }
+            ],
+            "text": "The supplier prints a date code, and shelf life runs from when the goods were made"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the open receipt line, before you confirm, replace Inventory Date with the date made plus the shelf life. LN shows the supplier's code and doesn't calculate from it. Ask the supplier how to read the code"
+              }
+            ],
+            "text": "On the open receipt line, before you confirm, replace Inventory Date with the date made plus the shelf life. LN shows the supplier's code and doesn't calculate from it. Ask the supplier how to read the code"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A lot has the wrong date after receiving"
+              }
+            ],
+            "text": "A lot has the wrong date after receiving"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Change Lot Date in "
+              },
+              {
+                "t": "session",
+                "code": "whltc1100m000",
+                "name": "Item - Lot"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Inventory Reporting ➔ Lot Control ➔ Item - Lot"
+              }
+            ],
+            "text": "Change Lot Date in Item - Lot (whltc1100m000), Warehousing ➔ Inventory Reporting ➔ Lot Control ➔ Item - Lot"
+          }
+        ]
+      }
+    ]
+  }
+}

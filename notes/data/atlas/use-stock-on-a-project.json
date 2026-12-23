@@ -1,0 +1,578 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "use-stock-on-a-project",
+  "title": "Use stock on a project",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project · Warehousing",
+  "modules": [
+    "Project",
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Orders ➔ Orders",
+  "session": "Warehousing Orders",
+  "sessionCode": "whinh2100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Material leaves the warehouse and its cost is on a project activity, with no production order."
+      }
+    ],
+    "text": "Material leaves the warehouse and its cost is on a project activity, with no production order."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The project is Active, and you know which activity uses the material. The stock belongs to no project."
+        }
+      ],
+      "text": "The project is Active, and you know which activity uses the material. The stock belongs to no project."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An issue to a project uses the material up. Stock goes down and the project gets a cost for it. Nothing is kept in stock for the project afterwards."
+      }
+    ],
+    "text": "An issue to a project uses the material up. Stock goes down and the project gets a cost for it. Nothing is kept in stock for the project afterwards."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ". Set Order to Project (Manual) and the transaction type to Issue"
+                }
+              ],
+              "text": "Click New. Set Order to Project (Manual) and the transaction type to Issue"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Under Ship-from choose the warehouse. Under Ship-to choose the project"
+                }
+              ],
+              "text": "Under Ship-from choose the warehouse. Under Ship-to choose the project"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The project's name"
+                }
+              ],
+              "text": "The project's name"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the series and the order type for issues to projects, and save"
+                }
+              ],
+              "text": "Choose the series and the order type for issues to projects, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order number"
+                }
+              ],
+              "text": "The order number"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Outbound Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " add a line with the item and quantity. To Project fills in by itself"
+                }
+              ],
+              "text": "On Outbound Lines add a line with the item and quantity. To Project fills in by itself"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For one certain lot, set Lot to Specific and choose it from "
+                },
+                {
+                  "t": "chip",
+                  "v": "Stock Point Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": " in the lookup"
+                }
+              ],
+              "text": "For one certain lot, set Lot to Specific and choose it from Stock Point Inventory in the lookup"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter To Activity. If you don't see the column, unhide it"
+                }
+              ],
+              "text": "Enter To Activity. If you don't see the column, unhide it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The activity that gets the cost"
+                }
+              ],
+              "text": "The activity that gets the cost"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                },
+                {
+                  "t": "text",
+                  "v": " on the line"
+                }
+              ],
+              "text": "Click Process on the line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line and the order read Shipped"
+                }
+              ],
+              "text": "The line and the order read Shipped"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look the item up in "
+                },
+                {
+                  "t": "session",
+                  "code": "whinr1540m000",
+                  "name": "Stock Point Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+                }
+              ],
+              "text": "Look the item up in Stock Point Inventory (whinr1540m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On hand is down by your quantity"
+                }
+              ],
+              "text": "On hand is down by your quantity"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the project in "
+                },
+                {
+                  "t": "session",
+                  "code": "tppdm6500m100",
+                  "name": "Project 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Project ➔ Project 360"
+                },
+                {
+                  "t": "text",
+                  "v": ", and choose "
+                },
+                {
+                  "t": "chip",
+                  "v": "Cost Transactions"
+                }
+              ],
+              "text": "Open the project in Project 360 (tppdm6500m100), Project ➔ Project 360, and choose Cost Transactions"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A line for the item with cost type Materials, the activity and the amount"
+                }
+              ],
+              "text": "A line for the item with cost type Materials, the activity and the amount"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN won't take the project"
+              }
+            ],
+            "text": "LN won't take the project"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It must be Active"
+              }
+            ],
+            "text": "It must be Active"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Project 360 shows no cost"
+              }
+            ],
+            "text": "Project 360 shows no cost"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Look in "
+              },
+              {
+                "t": "chip",
+                "v": "Cost Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", not at the totals"
+              }
+            ],
+            "text": "Look in Cost Transactions, not at the totals"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order type doesn't run the steps by itself"
+              }
+            ],
+            "text": "The order type doesn't run the steps by itself"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "At step 7 choose "
+              },
+              {
+                "t": "command",
+                "route": "Advice ➔ Direct Release"
+              },
+              {
+                "t": "text",
+                "v": " on the line, pick it in the picking list, then confirm it on "
+              },
+              {
+                "t": "chip",
+                "v": "Shipment Lines"
+              }
+            ],
+            "text": "At step 7 choose Advice ➔ Direct Release on the line, pick it in the picking list, then confirm it on Shipment Lines"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The project should keep the material in stock"
+              }
+            ],
+            "text": "The project should keep the material in stock"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Don't issue it. "
+              },
+              {
+                "t": "link",
+                "v": "Move the stock to the project",
+                "href": "move-stock-between-projects.md"
+              },
+              {
+                "t": "text",
+                "v": ", with no project on the giving side"
+              }
+            ],
+            "text": "Don't issue it. Move the stock to the project, with no project on the giving side"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,460 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "add-a-document-type",
+  "title": "Add a document type",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": null,
+  "session": null,
+  "sessionCode": null,
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Files of a new kind, such as purchase invoices, have their own type, and show beside the right record in LN."
+      }
+    ],
+    "text": "Files of a new kind, such as purchase invoices, have their own type, and show beside the right record in LN."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You're an administrator of Document Management. The type will appear for every user, so agree its name first."
+        }
+      ],
+      "text": "You're an administrator of Document Management. The type will appear for every user, so agree its name first."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A document type has attributes, which say what the file belongs to. A context model is the search that LN's side panel runs: it looks for files whose attributes match the open record. Without the model, files can be stored but don't show beside the record."
+      }
+    ],
+    "text": "A document type has attributes, which say what the file belongs to. A context model is the search that LN's side panel runs: it looks for files whose attributes match the open record. Without the model, files can be stored but don't show beside the record."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click the gear, open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Document Type"
+                },
+                {
+                  "t": "text",
+                  "v": ", and copy the type Document"
+                }
+              ],
+              "text": "Click the gear, open Document Type, and copy the type Document"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It keeps the attributes LN needs"
+                }
+              ],
+              "text": "It keeps the attributes LN needs"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter a display name that comes after \"Document\" in the alphabet, and a name with underscores"
+                }
+              ],
+              "text": "Enter a display name that comes after \"Document\" in the alphabet, and a name with underscores"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "name"
+                }
+              ],
+              "text": "name"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go through the attributes. Then choose who can read and edit, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Done"
+                }
+              ],
+              "text": "Go through the attributes. Then choose who can read and edit, and click Done"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new type in the list"
+                }
+              ],
+              "text": "The new type in the list"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In LN, open the list the files belong to, select a record and look at "
+                },
+                {
+                  "t": "chip",
+                  "v": "Context Viewer"
+                }
+              ],
+              "text": "In LN, open the list the files belong to, select a record and look at Context Viewer"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Its entityType, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "InforItemMaster"
+                }
+              ],
+              "text": "Its entityType, such as InforItemMaster"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "command",
+                  "route": "Configuration ➔ Business Context Model"
+                },
+                {
+                  "t": "text",
+                  "v": ", click "
+                },
+                {
+                  "t": "button",
+                  "label": "Add"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose the new type, and enter that entity"
+                }
+              ],
+              "text": "In Configuration ➔ Business Context Model, click Add, choose the new type, and enter that entity"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Copy the XQuery of the model for Document, replace the type's name in both places with yours, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Copy the XQuery of the model for Document, replace the type's name in both places with yours, and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "command",
+                  "route": "Configuration ➔ ION Configuration"
+                },
+                {
+                  "t": "text",
+                  "v": ", turn on Publish to ION for the type if a workflow or alert will use it"
+                }
+              ],
+              "text": "In Configuration ➔ ION Configuration, turn on Publish to ION for the type if a workflow or alert will use it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Attach a file",
+                  "href": "attach-a-file-to-a-record.md"
+                },
+                {
+                  "t": "text",
+                  "v": " of the new type to a test record"
+                }
+              ],
+              "text": "Attach a file of the new type to a test record"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It shows beside the record"
+                }
+              ],
+              "text": "It shows beside the record"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Files are stored but don't show in LN"
+              }
+            ],
+            "text": "Files are stored but don't show in LN"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The XQuery has the display name, or another type's name. It needs the name with underscores, in both places"
+              }
+            ],
+            "text": "The XQuery has the display name, or another type's name. It needs the name with underscores, in both places"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "New files get the wrong type"
+              }
+            ],
+            "text": "New files get the wrong type"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Your type comes first in the alphabet, so it's chosen by default. Change its display name"
+              }
+            ],
+            "text": "Your type comes first in the alphabet, so it's chosen by default. Change its display name"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

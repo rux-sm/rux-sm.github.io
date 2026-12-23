@@ -1,0 +1,403 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "attach-a-file-to-a-record",
+  "title": "Attach a file to a record",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": null,
+  "session": null,
+  "sessionCode": null,
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A drawing, certificate or invoice is stored with its LN record, and anyone who opens the record can find it."
+      }
+    ],
+    "text": "A drawing, certificate or invoice is stored with its LN record, and anyone who opens the record can find it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You know which document type your company uses for this kind of file."
+        }
+      ],
+      "text": "You know which document type your company uses for this kind of file."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Files aren't kept in LN. They're kept in Infor Document Management, which also stores which record each file belongs to. When you open the record in LN, the panel beside it looks for files with the same record number."
+      }
+    ],
+    "text": "Files aren't kept in LN. They're kept in Infor Document Management, which also stores which record each file belongs to. When you open the record in LN, the panel beside it looks for files with the same record number."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the list in LN, such as items, and select one record"
+                }
+              ],
+              "text": "Open the list in LN, such as items, and select one record"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Related Information"
+                },
+                {
+                  "t": "text",
+                  "v": " beside it, click the paper clip or drop the file there"
+                }
+              ],
+              "text": "In Related Information beside it, click the paper clip or drop the file there"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Add File"
+                }
+              ],
+              "text": "Add File"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check that the document id is your record's"
+                }
+              ],
+              "text": "Check that the document id is your record's"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it's another one, select the record again"
+                }
+              ],
+              "text": "If it's another one, select the record again"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose who can see it: Public is everyone, Private is only the last person who changed it"
+                }
+              ],
+              "text": "Choose who can see it: Public is everyone, Private is only the last person who changed it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Upload"
+                }
+              ],
+              "text": "Click Upload"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select another record, then yours again"
+                }
+              ],
+              "text": "Select another record, then yours again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Your file is listed"
+                }
+              ],
+              "text": "Your file is listed"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Change a file that's already there"
+              }
+            ],
+            "text": "Change a file that's already there"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open it in "
+              },
+              {
+                "t": "chip",
+                "v": "Document Management"
+              },
+              {
+                "t": "text",
+                "v": ", click "
+              },
+              {
+                "t": "button",
+                "label": "Check Out"
+              },
+              {
+                "t": "text",
+                "v": ", change it and check it in. "
+              },
+              {
+                "t": "chip",
+                "v": "History"
+              },
+              {
+                "t": "text",
+                "v": " keeps the old versions"
+              }
+            ],
+            "text": "Open it in Document Management, click Check Out, change it and check it in. History keeps the old versions"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Find a file without its record"
+              }
+            ],
+            "text": "Find a file without its record"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "chip",
+                "v": "Document Management"
+              },
+              {
+                "t": "text",
+                "v": ", choose the document type and an attribute, or type a word, and search"
+              }
+            ],
+            "text": "In Document Management, choose the document type and an attribute, or type a word, and search"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Your kind of file has no type"
+              }
+            ],
+            "text": "Your kind of file has no type"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An administrator can "
+              },
+              {
+                "t": "link",
+                "v": "add a document type",
+                "href": "add-a-document-type.md"
+              }
+            ],
+            "text": "An administrator can add a document type"
+          }
+        ]
+      }
+    ]
+  }
+}

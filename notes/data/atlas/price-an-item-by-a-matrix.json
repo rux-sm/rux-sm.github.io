@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-08",
+  "updated": "2026-12-23",
   "route": "Common ➔ Pricing ➔ Prices ➔ Price Books",
   "session": "Price Books",
   "sessionCode": "tdpcg0111m000",
@@ -415,6 +415,66 @@
               }
             ],
             "text": "The customer and item need a price book that applies to them"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Change the value of the Matrix Definition field. Reason: No matrix sequence active for this matrix definition"
+              }
+            ],
+            "text": "Change the value of the Matrix Definition field. Reason: No matrix sequence active for this matrix definition"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The definition has no priority yet. Open it, and on "
+              },
+              {
+                "t": "chip",
+                "v": "Matrix Priorities"
+              },
+              {
+                "t": "text",
+                "v": " add a line with a priority and an effective date that has passed"
+              }
+            ],
+            "text": "The definition has no priority yet. Open it, and on Matrix Priorities add a line with a priority and an effective date that has passed"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You can't tell where the price came from"
+              }
+            ],
+            "text": "You can't tell where the price came from"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open the purchase order line's "
+              },
+              {
+                "t": "chip",
+                "v": "Buying"
+              },
+              {
+                "t": "text",
+                "v": " tab. Price Origin reads Supplier Price Book for the general book, or Price Structure with the matrix's name"
+              }
+            ],
+            "text": "Open the purchase order line's Buying tab. Price Origin reads Supplier Price Book for the general book, or Price Structure with the matrix's name"
           }
         ]
       }

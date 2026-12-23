@@ -19,7 +19,7 @@
     "Production Supervisor"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ Close Production Orders",
   "session": "Close Production Orders",
   "sessionCode": "ticst0201m000",
@@ -367,6 +367,68 @@
               }
             ],
             "text": "The order isn't Completed. Report it completed and confirm its receipt first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Material position … is not issued or received"
+              },
+              {
+                "t": "text",
+                "v": ", or "
+              },
+              {
+                "t": "literal",
+                "v": "Production Warehouse Order … has status Open"
+              }
+            ],
+            "text": "Material position … is not issued or received, or Production Warehouse Order … has status Open"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open the material's "
+              },
+              {
+                "t": "chip",
+                "v": "Production Warehouse Orders"
+              },
+              {
+                "t": "text",
+                "v": " and look for a small quantity that is still planned and blocked. If its lot is Specific and that lot is out of stock, open the material's detail, set Lot Selection to "
+              },
+              {
+                "t": "literal",
+                "v": "Any"
+              },
+              {
+                "t": "text",
+                "v": " on the "
+              },
+              {
+                "t": "chip",
+                "v": "Miscellaneous"
+              },
+              {
+                "t": "text",
+                "v": " tab, save, and click "
+              },
+              {
+                "t": "button",
+                "label": "Initiate"
+              },
+              {
+                "t": "text",
+                "v": " on the line. Then close again"
+              }
+            ],
+            "text": "Open the material's Production Warehouse Orders and look for a small quantity that is still planned and blocked. If its lot is Specific and that lot is out of stock, open the material's detail, set Lot Selection to Any on the Miscellaneous tab, save, and click Initiate on the line. Then close again"
           }
         ]
       }

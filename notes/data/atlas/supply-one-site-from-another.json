@@ -19,7 +19,7 @@
     "Production Planner"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Planning ➔ Master Data ➔ Sourcing ➔ Supplying Relationships (old)",
   "session": "Supplying Relationships (old)",
   "sessionCode": "cprpd7130m000",
@@ -368,8 +368,56 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning makes no distribution order for the safety stock"
+              }
+            ],
+            "text": "Planning makes no distribution order for the safety stock"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check that Master Plan is clear for the item. It must stay clear when safety stock is the only demand"
+              }
+            ],
+            "text": "Check that Master Plan is clear for the item. It must stay clear when safety stock is the only demand"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning ignores the supplying relationship"
+              }
+            ],
+            "text": "Planning ignores the supplying relationship"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check its effective date. Set it earlier than today"
+              }
+            ],
+            "text": "Check its effective date. Set it earlier than today"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",

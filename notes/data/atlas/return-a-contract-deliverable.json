@@ -1,0 +1,772 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "return-a-contract-deliverable",
+  "title": "Return a contract deliverable",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project · Warehousing",
+  "modules": [
+    "Project",
+    "Warehousing"
+  ],
+  "codes": [
+    "C2C-05"
+  ],
+  "role": "Contract Manager",
+  "roles": [
+    "Contract Manager"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Project ➔ Contract Management ➔ Contracts",
+  "session": "Contracts",
+  "sessionCode": "tpctm1100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Goods a customer sends back on a project contract are received and checked, and belong to the same project again."
+      }
+    ],
+    "text": "Goods a customer sends back on a project contract are received and checked, and belong to the same project again."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The deliverable reads Delivered. In "
+        },
+        {
+          "t": "session",
+          "code": "whinh0120m000",
+          "name": "Default Order Types by Origin"
+        },
+        {
+          "t": "text",
+          "v": ", "
+        },
+        {
+          "t": "path",
+          "route": "Warehousing ➔ Master Data ➔ Order Procedures ➔ Default Order Types by Origin"
+        },
+        {
+          "t": "text",
+          "v": ", the origin Project Contract has a row for a receipt from a business partner to a warehouse."
+        }
+      ],
+      "text": "The deliverable reads Delivered. In Default Order Types by Origin (whinh0120m000), Warehousing ➔ Master Data ➔ Order Procedures ➔ Default Order Types by Origin, the origin Project Contract has a row for a receipt from a business partner to a warehouse."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The delivered line stays as it is. LN puts a second line beside it with a negative quantity, and releasing that line makes a warehousing order that receives. The project and activity are copied, so the stock comes back to the same project."
+      }
+    ],
+    "text": "The delivered line stays as it is. LN puts a second line beside it with a negative quantity, and releasing that line makes a warehousing order that receives. The project and activity are copied, so the stock comes back to the same project."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the contract's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Deliverables"
+                },
+                {
+                  "t": "text",
+                  "v": " tab and select the delivered line"
+                }
+              ],
+              "text": "Open the contract's Deliverables tab and select the delivered line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Delivered"
+                }
+              ],
+              "text": "Status Delivered"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Create Return Deliverables..."
+                }
+              ],
+              "text": "Choose Actions ➔ Create Return Deliverables..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tppdm7200m100",
+                  "name": "Create Return Deliverables"
+                }
+              ],
+              "text": "Create Return Deliverables (tppdm7200m100)"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the return reason and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Create"
+                }
+              ],
+              "text": "Enter the return reason and click Create"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with the deliverable and its return deliverable — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "return deliverable"
+                }
+              ],
+              "text": "A report with the deliverable and its return deliverable — return deliverable"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the new line. Its quantity is negative. Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "button",
+                  "label": "Release"
+                }
+              ],
+              "text": "Select the new line. Its quantity is negative. Click Activate, then Release"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Released to Warehousing"
+                }
+              ],
+              "text": "Status Released to Warehousing"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh2300m000",
+                  "name": "Warehouse Manager Dashboard"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Manager Dashboard"
+                },
+                {
+                  "t": "text",
+                  "v": ", and filter on the contract number"
+                }
+              ],
+              "text": "Open Warehouse Manager Dashboard (whinh2300m000), Warehousing ➔ Manager Dashboard, and filter on the contract number"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A Receipt order with origin Project Contract"
+                }
+              ],
+              "text": "A Receipt order with origin Project Contract"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the order, select its line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Status Overview"
+                }
+              ],
+              "text": "Open the order, select its line and choose References ➔ Status Overview"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The steps for the line, and which are automatic"
+                }
+              ],
+              "text": "The steps for the line, and which are automatic"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Receive the line. On the receipt, check the lot. If it's empty, enter the lot that was shipped"
+                }
+              ],
+              "text": "Receive the line. On the receipt, check the lot. If it's empty, enter the lot that was shipped"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm Receipt"
+                }
+              ],
+              "text": "Click Confirm Receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Confirmed"
+                }
+              ],
+              "text": "Status Confirmed"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Back on the overview, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Put Away Advice"
+                }
+              ],
+              "text": "Back on the overview, choose Actions ➔ Put Away Advice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "1 advice line(s) put away."
+                }
+              ],
+              "text": "1 advice line(s) put away."
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Warehouse Inspections"
+                },
+                {
+                  "t": "text",
+                  "v": ". If the goods are good, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Approve and Process"
+                }
+              ],
+              "text": "Choose Actions ➔ Warehouse Inspections. If the goods are good, click Approve and Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line leaves the list"
+                }
+              ],
+              "text": "The line leaves the list"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the second "
+                },
+                {
+                  "t": "chip",
+                  "v": "Put Away Advice"
+                }
+              ],
+              "text": "Choose the second Put Away Advice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Line status Put Away"
+                }
+              ],
+              "text": "Line status Put Away"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look the item up in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2560m000",
+                  "name": "Project Pegged Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory"
+                }
+              ],
+              "text": "Look the item up in Project Pegged Inventory (whwmd2560m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On hand is up for the same project and activity. On the contract the return line reads Delivered"
+                }
+              ],
+              "text": "On hand is up for the same project and activity. On the contract the return line reads Delivered"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "The Warehousing Order Type field is required in Warehousing Orders."
+              }
+            ],
+            "text": "The Warehousing Order Type field is required in Warehousing Orders."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The row in the prerequisite is missing. Two of the three runs had to add it: Receipt, business partner to warehouse, with the sales return order type"
+              }
+            ],
+            "text": "The row in the prerequisite is missing. Two of the three runs had to add it: Receipt, business partner to warehouse, with the sales return order type"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Receipt line stock point details are incomplete for receipt line …"
+              }
+            ],
+            "text": "Receipt line stock point details are incomplete for receipt line …"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The lot is missing. Open the receipt line, and on "
+              },
+              {
+                "t": "chip",
+                "v": "Item, Location"
+              },
+              {
+                "t": "text",
+                "v": " choose "
+              },
+              {
+                "t": "button",
+                "label": "Stock Point Details..."
+              },
+              {
+                "t": "text",
+                "v": " and enter the lot that was shipped"
+              }
+            ],
+            "text": "The lot is missing. Open the receipt line, and on Item, Location choose Stock Point Details... and enter the lot that was shipped"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You don't know which lot was shipped"
+              }
+            ],
+            "text": "You don't know which lot was shipped"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Start from the shipment. On the deliverable choose "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Shipments"
+              },
+              {
+                "t": "text",
+                "v": ", note the lot, and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Create Return Deliverables"
+              },
+              {
+                "t": "text",
+                "v": " there"
+              }
+            ],
+            "text": "Start from the shipment. On the deliverable choose References ➔ Shipments, note the lot, and choose Actions ➔ Create Return Deliverables there"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods aren't good, or need rework"
+              }
+            ],
+            "text": "The goods aren't good, or need rework"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "At step 10 click "
+              },
+              {
+                "t": "button",
+                "label": "Reject and Process"
+              },
+              {
+                "t": "text",
+                "v": " and give a reason. The goods go to quarantine, blocked, and step 11 no longer applies. Go on with "
+              },
+              {
+                "t": "link",
+                "v": "Send quarantined stock to rework",
+                "href": "rework-quarantined-stock.md"
+              }
+            ],
+            "text": "At step 10 click Reject and Process and give a reason. The goods go to quarantine, blocked, and step 11 no longer applies. Go on with Send quarantined stock to rework"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods were sold on a sales order"
+              }
+            ],
+            "text": "The goods were sold on a sales order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Sales returns",
+                "href": "returns.md"
+              }
+            ],
+            "text": "Sales returns"
+          }
+        ]
+      }
+    ]
+  }
+}

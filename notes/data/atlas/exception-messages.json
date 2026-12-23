@@ -22,7 +22,7 @@
   "role": null,
   "roles": [],
   "status": "approved",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Planning ➔ Plan Analysis ➔ Exception Messages by Planner",
   "session": "Exception Messages by Planner",
   "sessionCode": "cprao1120m000",
@@ -465,8 +465,117 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Item buy-from business partner information not found."
+              }
+            ],
+            "text": "Item buy-from business partner information not found."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item and supplier have no record together. Add one in "
+              },
+              {
+                "t": "session",
+                "code": "tdipu0110m000",
+                "name": "Items - Purchase Business Partner"
+              },
+              {
+                "t": "text",
+                "v": ", then plan again"
+              }
+            ],
+            "text": "The item and supplier have no record together. Add one in Items - Purchase Business Partner (tdipu0110m000), then plan again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "No routing/operation found for item."
+              }
+            ],
+            "text": "No routing/operation found for item."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The made item has no routing planning can use. Check its routing is approved and used for planning"
+              }
+            ],
+            "text": "The made item has no routing planning can use. Check its routing is approved and used for planning"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Order or part of order must be canceled."
+              }
+            ],
+            "text": "Order or part of order must be canceled."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Item Order Plan"
+              },
+              {
+                "t": "text",
+                "v": " and see whether anything still needs the order. If nothing does, cancel it"
+              }
+            ],
+            "text": "Open References ➔ Item Order Plan and see whether anything still needs the order. If nothing does, cancel it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Finish date after requirement date."
+              }
+            ],
+            "text": "Finish date after requirement date."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order will finish late. Start it sooner, find a faster source, or agree a later date"
+              }
+            ],
+            "text": "The order will finish late. Start it sooner, find a faster source, or agree a later date"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",

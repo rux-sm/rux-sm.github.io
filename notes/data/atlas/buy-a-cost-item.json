@@ -21,7 +21,7 @@
     "Buyer"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -533,12 +533,128 @@
             "text": "Type the price before you approve. LN recalculates prices on a copy when Calculate New Prices and Discounts is ticked, and a cost item may have none"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line is received before anything has arrived"
+              }
+            ],
+            "text": "The line is received before anything has arrived"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order type has Purchase Receipts set to automatic. Printing the order then receives the full quantity, confirmed and final. Use a type where that activity isn't automatic"
+              }
+            ],
+            "text": "The order type has Purchase Receipts set to automatic. Printing the order then receives the full quantity, confirmed and final. Use a type where that activity isn't automatic"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order line asks for a warehouse, or won't take one"
+              }
+            ],
+            "text": "The order line asks for a warehouse, or won't take one"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Release to Warehousing on the item's purchase data decides it. Ticked, the line needs a warehouse and the warehouse receives it. Clear, the warehouse is closed and you receive it on the purchase order. Set it before you make the order"
+              }
+            ],
+            "text": "Release to Warehousing on the item's purchase data decides it. Ticked, the line needs a warehouse and the warehouse receives it. Clear, the warehouse is closed and you receive it on the purchase order. Set it before you make the order"
+          }
+        ]
       }
     ]
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item isn't released to warehousing"
+              }
+            ],
+            "text": "The item isn't released to warehousing"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Receive it on the purchase order in place of step 8. On the order's "
+              },
+              {
+                "t": "chip",
+                "v": "Receipts"
+              },
+              {
+                "t": "text",
+                "v": " tab click "
+              },
+              {
+                "t": "button",
+                "label": "New"
+              },
+              {
+                "t": "text",
+                "v": ", choose the order line, enter the packing slip and quantity, check Final Receipt and save. Open the receipt line and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Confirm Receipt"
+              },
+              {
+                "t": "text",
+                "v": ". The line has no warehouse"
+              }
+            ],
+            "text": "Receive it on the purchase order in place of step 8. On the order's Receipts tab click New, choose the order line, enter the packing slip and quantity, check Final Receipt and save. Open the receipt line and choose Actions ➔ Confirm Receipt. The line has no warehouse"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only cost items may go on the order"
+              }
+            ],
+            "text": "Only cost items may go on the order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use an order type with Cost Order ticked. The item lookup then lists cost items only"
+              }
+            ],
+            "text": "Use an order type with Cost Order ticked. The item lookup then lists cost items only"
+          }
+        ]
+      }
+    ]
   }
 }

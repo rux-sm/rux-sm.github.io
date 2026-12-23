@@ -1,0 +1,586 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "limit-a-session-opened-from-another",
+  "title": "Limit a session opened from another",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Enterprise Modeler ➔ Master Data ➔ Application Components ➔ Subapplication Modeling ➔ Global change of Subapplication Modeling",
+  "session": "Global change of Subapplication Modeling",
+  "sessionCode": "tgbrg5223m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "When people open a second session from inside the first one, they can only look at it, or can do exactly what you allow."
+      }
+    ],
+    "text": "When people open a second session from inside the first one, they can only look at it, or can do exactly what you allow."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You know the code of the session to limit and of the business process people start from. You have the password for changing authorizations."
+        }
+      ],
+      "text": "You know the code of the session to limit and of the business process people start from. You have the password for changing authorizations."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A role decides what people may do in the sessions of their menu. From those they can open others, such as the item from a planning screen, and there they may still be able to change things. LN calls the second session a subapplication. Its level is set for the process, so everyone who uses that process gets it."
+      }
+    ],
+    "text": "A role decides what people may do in the sessions of their menu. From those they can open others, such as the item from a planning screen, and there they may still be able to change things. LN calls the second session a subapplication. Its level is set for the process, so everyone who uses that process gets it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In the menu, point at the process"
+                }
+              ],
+              "text": "In the menu, point at the process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Its code at the bottom of the menu — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "process"
+                }
+              ],
+              "text": "Its code at the bottom of the menu — process"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Global change of Subapplication Modeling"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the password"
+                }
+              ],
+              "text": "Open Global change of Subapplication Modeling and enter the password"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It opens with every process selected"
+                }
+              ],
+              "text": "It opens with every process selected"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter your process in both From and To of Business Process"
+                }
+              ],
+              "text": "Enter your process in both From and To of Business Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Only that process will change"
+                }
+              ],
+              "text": "Only that process will change"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Subapplication List, enter the session to limit, and choose its authorization, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "Print/Display"
+                }
+              ],
+              "text": "Tick Subapplication List, enter the session to limit, and choose its authorization, such as Print/Display"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Change Action"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, tick Insert/Update Subapplication Authorizations and enter a search depth"
+                }
+              ],
+              "text": "On the Change Action tab, tick Insert/Update Subapplication Authorizations and enter a search depth"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the process range once more, then click "
+                },
+                {
+                  "t": "button",
+                  "label": "Change"
+                }
+              ],
+              "text": "Check the process range once more, then click Change"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with the old and the new authorization of each line"
+                }
+              ],
+              "text": "A report with the old and the new authorization of each line"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Close and open the session from the process again"
+                }
+              ],
+              "text": "Close and open the session from the process again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The fields are grey"
+                }
+              ],
+              "text": "The fields are grey"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The report is empty or nothing changed"
+              }
+            ],
+            "text": "The report is empty or nothing changed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN doesn't know the second session belongs to the first. Add it in "
+              },
+              {
+                "t": "session",
+                "code": "tgbrg5154m000",
+                "name": "Subapplications by Application"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Enterprise Modeler ➔ Master Data ➔ Application Components ➔ Subapplication Modeling ➔ Subapplications by Application"
+              }
+            ],
+            "text": "LN doesn't know the second session belongs to the first. Add it in Subapplications by Application (tgbrg5154m000), Enterprise Modeler ➔ Master Data ➔ Application Components ➔ Subapplication Modeling ➔ Subapplications by Application"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It's a session made for your company"
+              }
+            ],
+            "text": "It's a session made for your company"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add it first in "
+              },
+              {
+                "t": "session",
+                "code": "tgbrg5155m000",
+                "name": "Applications by Component"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Enterprise Modeler ➔ Master Data ➔ Application Components ➔ Component Definition ➔ Applications by Component"
+              },
+              {
+                "t": "text",
+                "v": ", then as above"
+              }
+            ],
+            "text": "Add it first in Applications by Component (tgbrg5155m000), Enterprise Modeler ➔ Master Data ➔ Application Components ➔ Component Definition ➔ Applications by Component, then as above"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The list opens grey but a record can still be changed"
+              }
+            ],
+            "text": "The list opens grey but a record can still be changed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A session's list and its details have different codes. Limit both"
+              }
+            ],
+            "text": "A session's list and its details have different codes. Limit both"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Other people lost access too"
+              }
+            ],
+            "text": "Other people lost access too"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The change is for the whole process. Run it again with the old level from the report, or limit one role only"
+              }
+            ],
+            "text": "The change is for the whole process. Run it again with the old level from the report, or limit one role only"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Limit it for one role, not everyone on the process"
+              }
+            ],
+            "text": "Limit it for one role, not everyone on the process"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "session",
+                "code": "tgbrg5500m000",
+                "name": "Business Processes"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Business Processes"
+              },
+              {
+                "t": "text",
+                "v": ", open the Process Modeler, right-click the first session and choose "
+              },
+              {
+                "t": "chip",
+                "v": "Sub Applications"
+              },
+              {
+                "t": "text",
+                "v": ". Add the second session as a modeled subapplication, link the role to it, and change the authorization on the role's line"
+              }
+            ],
+            "text": "In Business Processes (tgbrg5500m000), Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Business Processes, open the Process Modeler, right-click the first session and choose Sub Applications. Add the second session as a modeled subapplication, link the role to it, and change the authorization on the role's line"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Allow import from Excel for a process"
+              }
+            ],
+            "text": "Allow import from Excel for a process"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use the session "
+              },
+              {
+                "t": "literal",
+                "v": "ttstpssiimp"
+              },
+              {
+                "t": "text",
+                "v": " with "
+              },
+              {
+                "t": "literal",
+                "v": "Full Authorization"
+              },
+              {
+                "t": "text",
+                "v": " at step 4"
+              }
+            ],
+            "text": "Use the session ttstpssiimp with Full Authorization at step 4"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The process is inside another process"
+              }
+            ],
+            "text": "The process is inside another process"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The menu shows only its number. Open the main process in the Process Modeler, double-click the box and read its code"
+              }
+            ],
+            "text": "The menu shows only its number. Open the main process in the Process Modeler, double-click the box and read its code"
+          }
+        ]
+      }
+    ]
+  }
+}

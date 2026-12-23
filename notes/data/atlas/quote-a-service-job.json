@@ -1,0 +1,671 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "quote-a-service-job",
+  "title": "Quote a service job",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Service",
+  "modules": [
+    "Service"
+  ],
+  "codes": [
+    "ASM-09"
+  ],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Service ➔ Call Management ➔ Customer Call 360",
+  "session": "Customer Call 360",
+  "sessionCode": "tsclm1509m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The customer has a price for a repair or a visit, and once they agree, the order carries that price."
+      }
+    ],
+    "text": "The customer has a price for a repair or a visit, and once they agree, the order carries that price."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The call is registered with the customer, the item and its serial number, as in "
+        },
+        {
+          "t": "link",
+          "v": "Handle a service call",
+          "href": "handle-a-service-call.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The call is registered with the customer, the item and its serial number, as in Handle a service call."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "For a part sent in, the maintenance sales order is made first and the quote hangs from it. The quote's cost lines add up to the price, and processing the accepted quote writes that price back to the order. For work at the site there is no order yet: processing the quote makes it."
+      }
+    ],
+    "text": "For a part sent in, the maintenance sales order is made first and the quote hangs from it. The quote's cost lines add up to the price, and processing the accepted quote writes that price back to the order. For work at the site there is no order yet: processing the quote makes it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the call and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Transfer to Maintenance Sales Order ➔ Part Receipt and Delivery"
+                }
+              ],
+              "text": "Open the call and choose Actions ➔ Transfer to Maintenance Sales Order ➔ Part Receipt and Delivery"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order number under Related Orders — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "order"
+                }
+              ],
+              "text": "The order number under Related Orders — order"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click the arrow beside it. On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Part Maintenance"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, add a line for the part to repair or replace"
+                }
+              ],
+              "text": "Click the arrow beside it. On the Part Maintenance tab, add a line for the part to repair or replace"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A receipt line, a delivery line and your line"
+                }
+              ],
+              "text": "A receipt line, a delivery line and your line"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the maintenance line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Create Quote"
+                }
+              ],
+              "text": "Select the maintenance line and choose Actions ➔ Create Quote"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Order status In Process"
+                }
+              ],
+              "text": "Order status In Process"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the line's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Origin"
+                },
+                {
+                  "t": "text",
+                  "v": " tab and click the arrow beside the quote number"
+                }
+              ],
+              "text": "Open the line's Origin tab and click the arrow beside the quote number"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The quote, status Free — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "quote"
+                }
+              ],
+              "text": "The quote, status Free — quote"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Quote Cost Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, add the material, labor and other costs, each with its quantity and sales price"
+                }
+              ],
+              "text": "On the Quote Cost Lines tab, add the material, labor and other costs, each with its quantity and sales price"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Sales Total adds up"
+                }
+              ],
+              "text": "Sales Total adds up"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Approve"
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Print ➔ Quote Documents"
+                },
+                {
+                  "t": "text",
+                  "v": ", with Print What set to External Document"
+                }
+              ],
+              "text": "Choose Actions ➔ Approve, then Actions ➔ Print ➔ Quote Documents, with Print What set to External Document"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The quote to send"
+                }
+              ],
+              "text": "The quote to send"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When the customer agrees, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Accept"
+                }
+              ],
+              "text": "When the customer agrees, click Accept"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Quote and cost lines Accepted"
+                }
+              ],
+              "text": "Quote and cost lines Accepted"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                }
+              ],
+              "text": "Click Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order's coverage lines carry the quoted prices"
+                }
+              ],
+              "text": "The order's coverage lines carry the quoted prices"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go on with "
+                },
+                {
+                  "t": "link",
+                  "v": "Repair a customer's part",
+                  "href": "repair-a-customer-part.md"
+                }
+              ],
+              "text": "Go on with Repair a customer's part"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You can't change the quote"
+              }
+            ],
+            "text": "You can't change the quote"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It's Negotiating or Accepted. While it's Negotiating, choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Reopen"
+              }
+            ],
+            "text": "It's Negotiating or Accepted. While it's Negotiating, choose Actions ➔ Reopen"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Process"
+              },
+              {
+                "t": "text",
+                "v": " is greyed out"
+              }
+            ],
+            "text": "Process is greyed out"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The quote isn't Accepted yet"
+              }
+            ],
+            "text": "The quote isn't Accepted yet"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The work is at the customer's site"
+              }
+            ],
+            "text": "The work is at the customer's site"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "At step 1 choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Transfer to Other ➔ Service Order Quote"
+              },
+              {
+                "t": "text",
+                "v": ". Open the quote's configuration line, click "
+              },
+              {
+                "t": "button",
+                "label": "Coverage Terms"
+              },
+              {
+                "t": "text",
+                "v": ", and enter an amount, or click "
+              },
+              {
+                "t": "button",
+                "label": "Cost Terms"
+              },
+              {
+                "t": "text",
+                "v": " to price each part. Print, accept, then "
+              },
+              {
+                "t": "button",
+                "label": "Process"
+              },
+              {
+                "t": "text",
+                "v": " makes the service order. Go on with "
+              },
+              {
+                "t": "link",
+                "v": "Run a field service order",
+                "href": "run-a-field-service-order.md"
+              }
+            ],
+            "text": "At step 1 choose Actions ➔ Transfer to Other ➔ Service Order Quote. Open the quote's configuration line, click Coverage Terms, and enter an amount, or click Cost Terms to price each part. Print, accept, then Process makes the service order. Go on with Run a field service order"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer wants to discuss the price"
+              }
+            ],
+            "text": "The customer wants to discuss the price"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Negotiating"
+              },
+              {
+                "t": "text",
+                "v": ". To change it, choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Reopen"
+              },
+              {
+                "t": "text",
+                "v": ", correct the lines and print again"
+              }
+            ],
+            "text": "Choose Actions ➔ Negotiating. To change it, choose Actions ➔ Reopen, correct the lines and print again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer says no"
+              }
+            ],
+            "text": "The customer says no"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Reject"
+              },
+              {
+                "t": "text",
+                "v": " or "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Lost"
+              }
+            ],
+            "text": "Choose Actions ➔ Reject or Actions ➔ Lost"
+          }
+        ]
+      }
+    ]
+  }
+}

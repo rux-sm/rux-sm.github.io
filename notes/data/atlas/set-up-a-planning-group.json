@@ -21,7 +21,7 @@
     "Project Administrator"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Common ➔ Project Pegging ➔ Planning Groups",
   "session": "Planning Groups",
   "sessionCode": "tcpeg0101m000",
@@ -351,6 +351,50 @@
             "text": "Use Available to Transfer must be on in the planning parameters as well as in the rule"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning takes stock from another project"
+              }
+            ],
+            "text": "Planning takes stock from another project"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Transfer Out is Within Group or wider for the group. Within Project makes planning use stock with no project instead"
+              }
+            ],
+            "text": "Transfer Out is Within Group or wider for the group. Within Project makes planning use stock with no project instead"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Somebody still moved stock between projects"
+              }
+            ],
+            "text": "Somebody still moved stock between projects"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The rule limits planning only. A transfer made by hand still works"
+              }
+            ],
+            "text": "The rule limits planning only. A transfer made by hand still works"
+          }
+        ]
       }
     ]
   },
@@ -402,6 +446,28 @@
               }
             ],
             "text": "Add a line for the group with that project. It can inherit from the group or replace its rule"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You change the rule of a group that is already in use"
+              }
+            ],
+            "text": "You change the rule of a group that is already in use"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Delete the planned cost peg transfers made under the old rule, then run order planning again for the items"
+              }
+            ],
+            "text": "Delete the planned cost peg transfers made under the old rule, then run order planning again for the items"
           }
         ]
       }

@@ -19,7 +19,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-23",
   "route": "Service ➔ Depot Repair ➔ Maintenance Sales Orders",
   "session": "Maintenance Sales Orders",
   "sessionCode": "tsmsc1100m000",
@@ -841,6 +841,36 @@
             "text": "The work order's activity must be Released"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A part the repair needs has to be bought"
+              }
+            ],
+            "text": "A part the repair needs has to be bought"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning the work order makes the purchase order. On the work order choose "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Related Orders"
+              },
+              {
+                "t": "text",
+                "v": " and approve it"
+              }
+            ],
+            "text": "Planning the work order makes the purchase order. On the work order choose References ➔ Related Orders and approve it"
+          }
+        ]
       }
     ]
   },
@@ -930,6 +960,59 @@
               }
             ],
             "text": "Create it in Work Orders with its sold-to business partner, then plan, release, process and sign it off the same way"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer wants a price first"
+              }
+            ],
+            "text": "The customer wants a price first"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Quote a service job",
+                "href": "quote-a-service-job.md"
+              }
+            ],
+            "text": "Quote a service job"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The repair starts from a call"
+              }
+            ],
+            "text": "The repair starts from a call"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the call choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Transfer to Maintenance Sales Order ➔ Part Receipt and Delivery"
+              },
+              {
+                "t": "text",
+                "v": ". The receipt and delivery lines are filled in; add the part maintenance line yourself"
+              }
+            ],
+            "text": "On the call choose Actions ➔ Transfer to Maintenance Sales Order ➔ Part Receipt and Delivery. The receipt and delivery lines are filled in; add the part maintenance line yourself"
           }
         ]
       }

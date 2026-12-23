@@ -22,7 +22,7 @@
     "Production Supervisor"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
   "session": "Production Orders",
   "sessionCode": "tisfc0501m000",
@@ -366,6 +366,36 @@
               }
             ],
             "text": "The year and period don't name a period with dates. Look the period up in its zoom instead of typing it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The actual labor cost differs from the estimate, with the same hours"
+              }
+            ],
+            "text": "The actual labor cost differs from the estimate, with the same hours"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The hours may be costed at the employee's own rate and not the operation's. Check Process Hours using on the "
+              },
+              {
+                "t": "chip",
+                "v": "Costing"
+              },
+              {
+                "t": "text",
+                "v": " tab of the production order parameters"
+              }
+            ],
+            "text": "The hours may be costed at the employee's own rate and not the operation's. Check Process Hours using on the Costing tab of the production order parameters"
           }
         ]
       }

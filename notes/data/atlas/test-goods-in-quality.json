@@ -1,0 +1,698 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "test-goods-in-quality",
+  "title": "Test goods in Quality",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Quality · Warehousing",
+  "modules": [
+    "Quality",
+    "Warehousing"
+  ],
+  "codes": [
+    "I2R-04-050",
+    "I2R-04-060",
+    "I2R-04-090",
+    "I2R-04-110"
+  ],
+  "role": "Quality Inspector",
+  "roles": [
+    "Quality Inspector"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Quality ➔ Inspection ➔ Order Inspections",
+  "session": "Order Inspections",
+  "sessionCode": "qmptc1620m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Goods held on receipt are tested, the result is recorded, and they can be put away."
+      }
+    ],
+    "text": "Goods held on receipt are tested, the result is recorded, and they can be put away."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The goods are received and wait as To be Inspected, because of the setup in "
+        },
+        {
+          "t": "link",
+          "v": "Set up a quality inspection",
+          "href": "set-up-a-quality-inspection.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The goods are received and wait as To be Inspected, because of the setup in Set up a quality inspection."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The receipt makes two records. The warehouse inspection holds the goods, and the order inspection in Quality holds the tests. When Quality is in charge, you can't approve the goods in Warehousing. You finish the tests, and processing them passes the result to the warehouse."
+      }
+    ],
+    "text": "The receipt makes two records. The warehouse inspection holds the goods, and the order inspection in Quality holds the tests. When Quality is in charge, you can't approve the goods in Warehousing. You finish the tests, and processing them passes the result to the warehouse."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the order inspection by its order number and open it"
+                }
+              ],
+              "text": "Find the order inspection by its order number and open it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Free, with one or more inspection orders — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "inspection order"
+                }
+              ],
+              "text": "Status Free, with one or more inspection orders — inspection order"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the inspection order and its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Test Data"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the inspection order and its Test Data tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line per test, Not Inspected"
+                }
+              ],
+              "text": "One line per test, Not Inspected"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On each line enter the measurement, or choose the option, and check Time of Test. Save"
+                }
+              ],
+              "text": "On each line enter the measurement, or choose the option, and check Time of Test. Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Result Pass or Fail, and status Active"
+                }
+              ],
+              "text": "Result Pass or Fail, and status Active"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back to the order inspection and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Complete"
+                }
+              ],
+              "text": "Go back to the order inspection and click Complete"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Completed, result Accepted or Rejected"
+                }
+              ],
+              "text": "Status Completed, result Accepted or Rejected"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                }
+              ],
+              "text": "Click Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Closed or Processed"
+                }
+              ],
+              "text": "Status Closed or Processed"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it says Processed, open the warehouse inspection and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Process"
+                }
+              ],
+              "text": "If it says Processed, open the warehouse inspection and choose Actions ➔ Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The warehouse inspection is Processed"
+                }
+              ],
+              "text": "The warehouse inspection is Processed"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Back on the order inspection, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Set Status To ➔ Close"
+                },
+                {
+                  "t": "text",
+                  "v": " if it isn't closed yet"
+                }
+              ],
+              "text": "Back on the order inspection, choose Actions ➔ Set Status To ➔ Close if it isn't closed yet"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Closed"
+                }
+              ],
+              "text": "Status Closed"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh2119m000",
+                  "name": "Inbound Line Status Overview"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Orders ➔ Inbound Line Status Overview"
+                },
+                {
+                  "t": "text",
+                  "v": ", look at the line. If Generate Inbound Advice after the inspection says No, run it, then choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Put Away Advice"
+                }
+              ],
+              "text": "In Inbound Line Status Overview (whinh2119m000), Warehousing ➔ Orders ➔ Inbound Line Status Overview, look at the line. If Generate Inbound Advice after the inspection says No, run it, then choose Actions ➔ Put Away Advice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Put Away"
+                }
+              ],
+              "text": "Status Put Away"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "must be inspected by Quality Management"
+              }
+            ],
+            "text": "must be inspected by Quality Management"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You're in the warehouse inspection. Enter the result in Quality instead, from step 1"
+              }
+            ],
+            "text": "You're in the warehouse inspection. Enter the result in Quality instead, from step 1"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "cannot be closed"
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "literal",
+                "v": "is not finished in Warehousing Inspections"
+              }
+            ],
+            "text": "cannot be closed and is not finished in Warehousing Inspections"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Process the warehouse inspection first. See step 6"
+              }
+            ],
+            "text": "Process the warehouse inspection first. See step 6"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Item Quality Statistics cannot be maintained; Year and Period cannot be determined"
+              }
+            ],
+            "text": "Item Quality Statistics cannot be maintained; Year and Period cannot be determined"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The quality period table has no period for today. See which table "
+              },
+              {
+                "t": "session",
+                "code": "qmptc0100m000",
+                "name": "Parameters"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Quality ➔ Parameters"
+              },
+              {
+                "t": "text",
+                "v": ", names on its Inspection - General tab, make its periods in "
+              },
+              {
+                "t": "session",
+                "code": "tcccp0170m000",
+                "name": "Periods"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Common ➔ Calendars ➔ Periods ➔ Periods"
+              },
+              {
+                "t": "text",
+                "v": ", and process again"
+              }
+            ],
+            "text": "The quality period table has no period for today. See which table Parameters (qmptc0100m000), Quality ➔ Parameters, names on its Inspection - General tab, make its periods in Periods (tcccp0170m000), Common ➔ Calendars ➔ Periods ➔ Periods, and process again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A line stays Not Inspected"
+              }
+            ],
+            "text": "A line stays Not Inspected"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Fill in Time of Test"
+              }
+            ],
+            "text": "Fill in Time of Test"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The periods can't be changed"
+              }
+            ],
+            "text": "The periods can't be changed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "session",
+                "code": "tcccp0160m000",
+                "name": "Period Tables"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Common ➔ Calendars ➔ Periods ➔ Period Tables"
+              },
+              {
+                "t": "text",
+                "v": ", set Modification Allowed to Yes for that table"
+              }
+            ],
+            "text": "In Period Tables (tcccp0160m000), Common ➔ Calendars ➔ Periods ➔ Period Tables, set Modification Allowed to Yes for that table"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You start from the warehouse"
+              }
+            ],
+            "text": "You start from the warehouse"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "session",
+                "code": "whinh2300m000",
+                "name": "Warehouse Manager Dashboard"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Manager Dashboard"
+              },
+              {
+                "t": "text",
+                "v": ", click To be Inspected, open the inspection and choose "
+              },
+              {
+                "t": "command",
+                "route": "References ➔ Order Inspections"
+              }
+            ],
+            "text": "In Warehouse Manager Dashboard (whinh2300m000), Warehousing ➔ Manager Dashboard, click To be Inspected, open the inspection and choose References ➔ Order Inspections"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Skip Lot is on"
+              }
+            ],
+            "text": "Skip Lot is on"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "No results are needed. The inspection order already says Accepted, so go to step 4"
+              }
+            ],
+            "text": "No results are needed. The inspection order already says Accepted, so go to step 4"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A test fails"
+              }
+            ],
+            "text": "A test fails"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Record it, then "
+              },
+              {
+                "t": "link",
+                "v": "handle the non-conformance",
+                "href": "handle-a-non-conformance.md"
+              }
+            ],
+            "text": "Record it, then handle the non-conformance"
+          }
+        ]
+      }
+    ]
+  }
+}

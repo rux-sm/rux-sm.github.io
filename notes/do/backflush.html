@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Backflush Materials and Hours · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
+<style>@page { @bottom-left { content: "Backflush Materials and Hours · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Backflush Materials and Hours</h1>
 <p class="rux--type-body-long-01">Let LN issue the material by itself, as the work is reported.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Manufacturing</dd></div><div><dt>Code</dt><dd>P2D-06</dd></div><div><dt>Length</dt><dd>2 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Manufacturing</dd></div><div><dt>Code</dt><dd>P2D-06</dd></div><div><dt>Length</dt><dd>2 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -153,6 +153,17 @@
 </tbody>
 </table></div>
 
+</section>
+<section>
+<h2 class="rux--type-productive-heading-04 notes-proc__h2" id="wrong">If something goes wrong</h2>
+<div class="rux--data-table-container notes-proc__table notes-proc__wrong">
+<table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
+<thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
+<tbody>
+<tr><td data-k="Symptom">A backflushed material stays in process, and processing it changes nothing</td><td data-k="What to do">The order was made while Backflushing without Warehouse Orders was ticked, and the material is planned for a project. <a class="rux--link" href="../do/cancel-a-material-issue.html">Cancel the line and make it again</a>. Then clear that box in <span class="notes-t-named">Settings by Site</span> (<span class="notes-t-exact notes-t-word">timfc0180m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Manufacturing</span><span class="sep">➔</span><span class="notes-t-whole">Parameters</span><span class="sep">➔</span><span class="dest notes-t-whole">Settings by Site</span></span>, before the next order</td></tr>
+<tr><td data-k="Symptom">Too much was backflushed</td><td data-k="What to do"><a class="rux--link" href="../do/return-material-from-a-production-order.html">Return the material</a></td></tr>
+</tbody>
+</table></div>
 </section>
 <section class="notes-proc__gaps">
 <h2 class="rux--type-productive-heading-04 notes-proc__h2" id="gaps">Known gaps</h2>
@@ -223,9 +234,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-18">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-22">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-18" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-22" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -239,6 +250,16 @@
       <div class="rux--accordion__title">Your values</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><p class="notes-quiet">Kept in this browser until you start a new run.</p><div class="ln-values" data-values></div><div><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" data-values-clear>Start a new run</button></div></div></div>
+  </li>
+  <li class="rux--accordion__item" id="stuck">
+    <button type="button" class="rux--accordion__heading" aria-expanded="false">
+      <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
+      <div class="rux--accordion__title">Stuck? · 2</div>
+    </button>
+    <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
+  <li><b>A backflushed material stays in process, and processing it changes nothing</b><p>The order was made while Backflushing without Warehouse Orders was ticked, and the material is planned for a project. <a class="rux--link" href="../do/cancel-a-material-issue.html">Cancel the line and make it again</a>. Then clear that box in <span class="notes-t-named">Settings by Site</span> (<span class="notes-t-exact notes-t-word">timfc0180m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Manufacturing</span><span class="sep">➔</span><span class="notes-t-whole">Parameters</span><span class="sep">➔</span><span class="dest notes-t-whole">Settings by Site</span></span>, before the next order</p></li>
+  <li><b>Too much was backflushed</b><p><a class="rux--link" href="../do/return-material-from-a-production-order.html">Return the material</a></p></li>
+</ul></div></div>
   </li>
 </ul>
 <div class="notes-step__more"><a class="rux--link" href="?full">Document</a><a class="rux--link" href="#main-content" data-listen>Read it to me</a></div>

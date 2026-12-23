@@ -1,0 +1,365 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "see-what-a-customer-owes",
+  "title": "See what a customer owes",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Financials",
+  "modules": [
+    "Financials"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Financials ➔ Accounts Receivable ➔ Accounts Receivable 360",
+  "session": "Accounts Receivable 360",
+  "sessionCode": "tfacr2560m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You know which invoices a customer hasn't paid and how late they are, and you can send a statement."
+      }
+    ],
+    "text": "You know which invoices a customer hasn't paid and how late they are, and you can send a statement."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The customer's invoices are posted, and you're allowed to use Financials."
+        }
+      ],
+      "text": "The customer's invoices are posted, and you're allowed to use Financials."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Each invoice stays an open entry until it's paid or settled with a credit note. Accounts Receivable 360 brings a customer's open entries together, so most work on them starts there."
+      }
+    ],
+    "text": "Each invoice stays an open entry until it's paid or settled with a credit note. Accounts Receivable 360 brings a customer's open entries together, so most work on them starts there."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the customer"
+                }
+              ],
+              "text": "Open the customer"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Its balance and invoices"
+                }
+              ],
+              "text": "Its balance and invoices"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look at the open entries"
+                }
+              ],
+              "text": "Look at the open entries"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line for each unpaid invoice or credit note"
+                }
+              ],
+              "text": "One line for each unpaid invoice or credit note"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Compare one line with its invoice"
+                }
+              ],
+              "text": "Compare one line with its invoice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same amount and due date"
+                }
+              ],
+              "text": "The same amount and due date"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To send a statement, start "
+                },
+                {
+                  "t": "session",
+                  "code": "tfacr3440m000",
+                  "name": "Print Statements"
+                },
+                {
+                  "t": "text",
+                  "v": " from here, or from "
+                },
+                {
+                  "t": "path",
+                  "route": "Financials ➔ Accounts Receivable ➔ Credit Control - Dunning ➔ Print Statements"
+                }
+              ],
+              "text": "To send a statement, start Print Statements (tfacr3440m000) from here, or from Financials ➔ Accounts Receivable ➔ Credit Control - Dunning ➔ Print Statements"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The customer's open invoices on one page"
+                }
+              ],
+              "text": "The customer's open invoices on one page"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Settle an invoice with a credit note"
+              }
+            ],
+            "text": "Settle an invoice with a credit note"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use "
+              },
+              {
+                "t": "session",
+                "code": "tfacr2520m000",
+                "name": "Invoice-to Business Partner Open Entries"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Financials ➔ Accounts Receivable ➔ Credit Control - Maintain Open Entries ➔ Invoice-to Business Partner Open Entries"
+              },
+              {
+                "t": "text",
+                "v": ", and change the view"
+              }
+            ],
+            "text": "Use Invoice-to Business Partner Open Entries (tfacr2520m000), Financials ➔ Accounts Receivable ➔ Credit Control - Maintain Open Entries ➔ Invoice-to Business Partner Open Entries, and change the view"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Write off a few cents"
+              }
+            ],
+            "text": "Write off a few cents"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "tfacr2240m000",
+                "name": "Write Off Payment Differences"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Financials ➔ Accounts Receivable ➔ Credit Control - Maintain Open Entries ➔ Write Off Payment Differences"
+              }
+            ],
+            "text": "Write Off Payment Differences (tfacr2240m000), Financials ➔ Accounts Receivable ➔ Credit Control - Maintain Open Entries ➔ Write Off Payment Differences"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "See how late all customers are"
+              }
+            ],
+            "text": "See how late all customers are"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "tfacr2620m000",
+                "name": "Receivables Aging Analysis"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Financials ➔ Accounts Receivable ➔ Open Entries - Inquiry ➔ Receivables Aging Analysis"
+              }
+            ],
+            "text": "Receivables Aging Analysis (tfacr2620m000), Financials ➔ Accounts Receivable ➔ Open Entries - Inquiry ➔ Receivables Aging Analysis"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check receivables against the ledger"
+              }
+            ],
+            "text": "Check receivables against the ledger"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "tfacr2415m000",
+                "name": "Print Control Account Checklist"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Financials ➔ Accounts Receivable ➔ Open Entries - Reporting ➔ Print Control Account Checklist"
+              }
+            ],
+            "text": "Print Control Account Checklist (tfacr2415m000), Financials ➔ Accounts Receivable ➔ Open Entries - Reporting ➔ Print Control Account Checklist"
+          }
+        ]
+      }
+    ]
+  }
+}

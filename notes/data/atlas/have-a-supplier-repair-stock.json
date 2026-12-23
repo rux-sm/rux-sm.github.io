@@ -1,0 +1,573 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "have-a-supplier-repair-stock",
+  "title": "Have a supplier repair stock",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Warehousing",
+  "modules": [
+    "Procurement",
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
+  "session": "Purchase Order Intake Workbench",
+  "sessionCode": "tdpur4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Faulty parts go to a supplier for repair and come back into stock, on one purchase order that also carries the price of the repair."
+      }
+    ],
+    "text": "Faulty parts go to a supplier for repair and come back into stock, on one purchase order that also carries the price of the repair."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The faulty parts are in a warehouse of their own and free to ship. You have the supplier's return number, and a subcontracting order type."
+        }
+      ],
+      "text": "The faulty parts are in a warehouse of their own and free to ship. You have the supplier's return number, and a subcontracting order type."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The order has two halves. The order line is the repaired part coming back, at the price of the repair. The material supply line is the same part going out, faulty. LN sends the faulty part by a warehouse transfer to a warehouse that stands for the supplier, so you still see your stock while it is away."
+      }
+    ],
+    "text": "The order has two halves. The order line is the repaired part coming back, at the price of the repair. The material supply line is the same part going out, faulty. LN sends the faulty part by a warehouse transfer to a warehouse that stands for the supplier, so you still see your stock while it is away."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Once for each supplier: in "
+                },
+                {
+                  "t": "session",
+                  "code": "tccom4500m000",
+                  "name": "Business Partners"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Master Data ➔ Business Partners ➔ Business Partners"
+                },
+                {
+                  "t": "text",
+                  "v": ", give the supplier the Sold-to and Ship-to roles as well"
+                }
+              ],
+              "text": "Once for each supplier: in Business Partners (tccom4500m000), Master Data ➔ Business Partners ➔ Business Partners, give the supplier the Sold-to and Ship-to roles as well"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Once for each supplier: in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2500m000",
+                  "name": "Warehouses"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouses"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a warehouse for it. On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Relationships"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter the supplier in Sold-to and Ship-to"
+                }
+              ],
+              "text": "Once for each supplier: in Warehouses (whwmd2500m000), Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouses, add a warehouse for it. On Relationships, enter the supplier in Sold-to and Ship-to"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Once for each item: in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2510m000",
+                  "name": "Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": ", add the item to that warehouse. On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Supply"
+                },
+                {
+                  "t": "text",
+                  "v": ", set Supply System to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Order Controlled/Single"
+                },
+                {
+                  "t": "text",
+                  "v": " and Supply Warehouse to the one with the faulty parts"
+                }
+              ],
+              "text": "Once for each item: in Item Data by Warehouse (whwmd2510m000), Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse, add the item to that warehouse. On Supply, set Supply System to Order Controlled/Single and Supply Warehouse to the one with the faulty parts"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Once for each item: on its purchase data for the site, enter the price of a repair in Item Subcontracting Purchase Price"
+                }
+              ],
+              "text": "Once for each item: on its purchase data for the site, enter the price of a repair in Item Subcontracting Purchase Price"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In the workbench make a new purchase order: the supplier, the return number in Buy-from BP Order, and the subcontracting order type"
+                }
+              ],
+              "text": "In the workbench make a new purchase order: the supplier, the return number in Buy-from BP Order, and the subcontracting order type"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a line with the item, the quantity to repair, the date you expect it back and the subcontractor site"
+                }
+              ],
+              "text": "Add a line with the item, the quantity to repair, the date you expect it back and the subcontractor site"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The repair price, and Subcontracted is ticked"
+                }
+              ],
+              "text": "The repair price, and Subcontracted is ticked"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Material Supply Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and choose the order line. Enter the same item and quantity, the date it goes out, and the supplier's warehouse"
+                }
+              ],
+              "text": "On Material Supply Lines click New and choose the order line. Enter the same item and quantity, the date it goes out, and the supplier's warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Approve the order. Print it with Material Supply Information ticked, so the supplier sees what is coming"
+                }
+              ],
+              "text": "Approve the order. Print it with Material Supply Information ticked, so the supplier sees what is coming"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status In Process"
+                }
+              ],
+              "text": "Status In Process"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Ship the warehouse transfer LN made, as for any transfer"
+                }
+              ],
+              "text": "Ship the warehouse transfer LN made, as for any transfer"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The transfer reads Put Away. The parts are in the supplier's warehouse"
+                }
+              ],
+              "text": "The transfer reads Put Away. The parts are in the supplier's warehouse"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When the repaired parts come, receive them against the purchase order"
+                }
+              ],
+              "text": "When the repaired parts come, receive them against the purchase order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A confirmed receipt. A lot-controlled item gets a new lot — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "lot"
+                }
+              ],
+              "text": "A confirmed receipt. A lot-controlled item gets a new lot — lot"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": true
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The part belongs to a customer"
+              }
+            ],
+            "text": "The part belongs to a customer"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Repair a customer's part",
+                "href": "repair-a-customer-part.md"
+              }
+            ],
+            "text": "Repair a customer's part"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The supplier does one step of your production"
+              }
+            ],
+            "text": "The supplier does one step of your production"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Subcontract an operation",
+                "href": "subcontract-an-operation.md"
+              }
+            ],
+            "text": "Subcontract an operation"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -20,7 +20,7 @@
     "Payables Administrator"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Financials ➔ Accounts Payable ➔ Accounts Payable 360",
   "session": "Accounts Payable 360",
   "sessionCode": "tfacp2560m000",
@@ -586,6 +586,41 @@
               }
             ],
             "text": "A small one is posted by itself. A larger one must be authorized in Authorize Purchase Invoices (tfacp1142m000), Financials ➔ Accounts Payable ➔ Purchase Invoices ➔ Authorize Purchase Invoices"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "No default transaction type entered in session Transaction Entry Defaults"
+              }
+            ],
+            "text": "No default transaction type entered in session Transaction Entry Defaults"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check first that you're in the financial company. If you are, add your user's purchase invoice type in "
+              },
+              {
+                "t": "session",
+                "code": "tfgld0131m000",
+                "name": "Transaction Entry Defaults"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Financials ➔ Master Data ➔ General Ledger ➔ Processing ➔ Transaction Entry Defaults"
+              }
+            ],
+            "text": "Check first that you're in the financial company. If you are, add your user's purchase invoice type in Transaction Entry Defaults (tfgld0131m000), Financials ➔ Master Data ➔ General Ledger ➔ Processing ➔ Transaction Entry Defaults"
           }
         ]
       }

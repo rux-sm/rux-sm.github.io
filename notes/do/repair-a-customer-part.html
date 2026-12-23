@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Repair a customer's part · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Repair a customer's part · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Repair a customer's part</h1>
 <p class="rux--type-body-long-01">A part the customer sends in is received, repaired on a work order, shipped back and costed for invoicing.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Service, Warehousing, People</dd></div><div><dt>Code</dt><dd>ASM-08</dd></div><div><dt>Length</dt><dd>15 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Service, Warehousing, People</dd></div><div><dt>Code</dt><dd>ASM-08</dd></div><div><dt>Length</dt><dd>15 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -177,6 +177,7 @@
 <tr><td data-k="Symptom">No work order appears</td><td data-k="What to do">The order must be released before the item receipt on the part maintenance line</td></tr>
 <tr><td data-k="Symptom">Warehousing shows nothing for the order</td><td data-k="What to do">Release the maintenance sales order</td></tr>
 <tr><td data-k="Symptom">Hours cannot be booked</td><td data-k="What to do">The work order's activity must be <span class="notes-t-exact notes-t-word">Released</span></td></tr>
+<tr><td data-k="Symptom">A part the repair needs has to be bought</td><td data-k="What to do">Planning the work order makes the purchase order. On the work order choose <span class="notes-t-route"><span class="notes-t-whole">References</span><span class="sep">➔</span><span class="dest notes-t-whole">Related Orders</span></span> and approve it</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -189,6 +190,8 @@
 <tr><td data-k="Case">The customer sends a core for an exchange</td><td data-k="What changes"><p>Receive it on a Part Receipt line with Use Residual Value ticked at <span class="notes-t-exact notes-t-word">0</span>, make the work order yourself, receive the core on it, and deliver the finished assembly on a Part Delivery line</p></td></tr>
 <tr><td data-k="Case">The repair is done by a subcontractor</td><td data-k="What changes"><p>On the work order add the part as an outgoing subassembly and release it, which makes a subcontracting purchase order with the part on its material supply lines. With the subcontractor's price, choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span class="dest notes-t-whole">Create Quote</span></span> on the maintenance sales order, approve, print and accept the quote when the customer orders. Receive the repaired part on the purchase order, confirm it as an incoming subassembly, complete the work order and ship as usual</p></td></tr>
 <tr><td data-k="Case">A work order with no sales order</td><td data-k="What changes"><p>Create it in Work Orders with its sold-to business partner, then plan, release, process and sign it off the same way</p></td></tr>
+<tr><td data-k="Case">The customer wants a price first</td><td data-k="What changes"><p><a class="rux--link" href="../do/quote-a-service-job.html">Quote a service job</a></p></td></tr>
+<tr><td data-k="Case">The repair starts from a call</td><td data-k="What changes"><p>On the call choose <span class="notes-t-route"><span class="notes-t-whole">Actions</span><span class="sep">➔</span><span>Transfer to Maintenance Sales Order</span><span class="sep">➔</span><span class="dest notes-t-whole">Part Receipt and Delivery</span></span>. The receipt and delivery lines are filled in; add the part maintenance line yourself</p></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -258,9 +261,9 @@
   <li data-k="4" data-ref="4" hidden>
     <div class="notes-step__main"><h1 class="notes-step__do">Open the line, and on its Logistics tab click <span class="notes-t-named">Item Receipt</span></h1></div>
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>Quantity <span class="notes-t-exact notes-t-word">1</span>, order <span class="notes-t-exact">In Process</span>, and on the line a work order, status <span class="notes-t-exact notes-t-word">Free</span></p><span class="notes-quiet notes-step__write">Write down</span><div class="notes-step__writes"><div class="rux--form-item rux--text-input-wrapper rux--layer-two">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-124">Work order</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-155">Work order</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="write-124" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="4/0" data-at="1.4" data-label="Work order">
+        <input id="write-155" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="4/0" data-at="1.4" data-label="Work order">
       </div></div>
     </div></div></div>
   </li>
@@ -314,9 +317,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-80">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-119">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-80" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-119" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -334,12 +337,13 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 3</div>
+      <div class="rux--accordion__title">Stuck? · 4</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>No work order appears</b><p>The order must be released before the item receipt on the part maintenance line</p></li>
   <li><b>Warehousing shows nothing for the order</b><p>Release the maintenance sales order</p></li>
   <li><b>Hours cannot be booked</b><p>The work order's activity must be <span class="notes-t-exact notes-t-word">Released</span></p></li>
+  <li><b>A part the repair needs has to be bought</b><p>Planning the work order makes the purchase order. On the work order choose <span class="notes-t-route"><span class="notes-t-whole">References</span><span class="sep">➔</span><span class="dest notes-t-whole">Related Orders</span></span> and approve it</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

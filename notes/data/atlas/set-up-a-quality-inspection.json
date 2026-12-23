@@ -1,0 +1,900 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-up-a-quality-inspection",
+  "title": "Set up a quality inspection",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Quality · Warehousing",
+  "modules": [
+    "Quality",
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Quality ➔ Master Data ➔ Inspection ➔ Tests",
+  "session": "Tests",
+  "sessionCode": "qmptc0106m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "When an item arrives from production or a supplier, LN holds it and tells Quality which tests to do."
+      }
+    ],
+    "text": "When an item arrives from production or a supplier, LN holds it and tells Quality which tests to do."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item, its site and its warehouse exist. In "
+        },
+        {
+          "t": "session",
+          "code": "qmptc0100m000",
+          "name": "Parameters"
+        },
+        {
+          "t": "text",
+          "v": ", "
+        },
+        {
+          "t": "path",
+          "route": "Quality ➔ Parameters"
+        },
+        {
+          "t": "text",
+          "v": ", the Inspection - Origin tab has the origin ticked, such as Production (JSC), and the Inspection - Series tab has a series for it."
+        }
+      ],
+      "text": "The item, its site and its warehouse exist. In Parameters (qmptc0100m000), Quality ➔ Parameters, the Inspection - Origin tab has the origin ticked, such as Production (JSC), and the Inspection - Series tab has a series for it."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A characteristic is what you check, such as color or weight. A test is how you check it. A test group says how many pieces to take. The standard test procedure joins them, and a testing combination says which item and origin use it. The warehouse settings then make the goods stop."
+      }
+    ],
+    "text": "A characteristic is what you check, such as color or weight. A test is how you check it. A test group says how many pieces to take. The standard test procedure joins them, and a testing combination says which item and origin use it. The warehouse settings then make the goods stop."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Tests"
+                },
+                {
+                  "t": "text",
+                  "v": ", add the test, such as Visual or Caliper"
+                }
+              ],
+              "text": "In Tests, add the test, such as Visual or Caliper"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For a pass or fail check, open "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0113m000",
+                  "name": "Options"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Inspection ➔ Options"
+                },
+                {
+                  "t": "text",
+                  "v": ", and add an option set with its answers"
+                }
+              ],
+              "text": "For a pass or fail check, open Options (qmptc0113m000), Quality ➔ Master Data ➔ Inspection ➔ Options, and add an option set with its answers"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An option set"
+                }
+              ],
+              "text": "An option set"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0101m000",
+                  "name": "Characteristics"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Inspection ➔ Characteristics"
+                },
+                {
+                  "t": "text",
+                  "v": ", add what you check. Choose type Option with the option set, or a number type with its limits, and the default test"
+                }
+              ],
+              "text": "In Characteristics (qmptc0101m000), Quality ➔ Master Data ➔ Inspection ➔ Characteristics, add what you check. Choose type Option with the option set, or a number type with its limits, and the default test"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0102m000",
+                  "name": "Aspects"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Inspection ➔ Aspects"
+                },
+                {
+                  "t": "text",
+                  "v": ", add an aspect to group characteristics, if you use them. Link the characteristic to it, and the test to the characteristic"
+                }
+              ],
+              "text": "In Aspects (qmptc0102m000), Quality ➔ Master Data ➔ Inspection ➔ Aspects, add an aspect to group characteristics, if you use them. Link the characteristic to it, and the test to the characteristic"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0125m000",
+                  "name": "Test Groups"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Inspection ➔ Test Groups"
+                },
+                {
+                  "t": "text",
+                  "v": ", say how samples are taken: all of them, a percentage or a sampling plan"
+                }
+              ],
+              "text": "In Test Groups (qmptc0125m000), Quality ➔ Master Data ➔ Inspection ➔ Test Groups, say how samples are taken: all of them, a percentage or a sampling plan"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0110m000",
+                  "name": "Standard"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Test Procedures ➔ Standard"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a procedure with the test group and the characteristic. Set an effective date before your first order starts"
+                }
+              ],
+              "text": "In Standard (qmptc0110m000), Quality ➔ Master Data ➔ Test Procedures ➔ Standard, add a procedure with the test group and the characteristic. Set an effective date before your first order starts"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "procedure"
+                }
+              ],
+              "text": "procedure"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Submit"
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "button",
+                  "label": "Release"
+                }
+              ],
+              "text": "Click Submit, then Release"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Released"
+                }
+              ],
+              "text": "Status Released"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0119m000",
+                  "name": "Testing Combinations"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Test Procedures ➔ Testing Combinations"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose the origin and add a line with the item, the site, the blocking method and the procedure"
+                }
+              ],
+              "text": "In Testing Combinations (qmptc0119m000), Quality ➔ Master Data ➔ Test Procedures ➔ Testing Combinations, choose the origin and add a line with the item, the site, the blocking method and the procedure"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Validate Standard Test Procedure"
+                }
+              ],
+              "text": "Select the line and choose Actions ➔ Validate Standard Test Procedure"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4600m000",
+                  "name": "Item - Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Inventory Inspection on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "In Item - Warehousing (whwmd4600m000), tick Inventory Inspection on the Inventory tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2510m000",
+                  "name": "Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the item in the receiving warehouse, and tick Inventory Inspection and QM Overrules Warehouse Inbound Order Type"
+                }
+              ],
+              "text": "In Item Data by Warehouse (whwmd2510m000), Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse, open the item in the receiving warehouse, and tick Inventory Inspection and QM Overrules Warehouse Inbound Order Type"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd3500m000",
+                  "name": "Warehouse - Locations"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouse - Locations"
+                },
+                {
+                  "t": "text",
+                  "v": ", check that the warehouse has a location of type Inspection"
+                }
+              ],
+              "text": "In Warehouse - Locations (whwmd3500m000), Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouse - Locations, check that the warehouse has a location of type Inspection"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The goods have a place to wait"
+                }
+              ],
+              "text": "The goods have a place to wait"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "13"
+                }
+              ],
+              "text": "13"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Receive the item and "
+                },
+                {
+                  "t": "link",
+                  "v": "test it in Quality",
+                  "href": "test-goods-in-quality.md"
+                }
+              ],
+              "text": "Receive the item and test it in Quality"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "13",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The origin isn't offered in "
+              },
+              {
+                "t": "chip",
+                "v": "Testing Combinations"
+              }
+            ],
+            "text": "The origin isn't offered in Testing Combinations"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It isn't ticked in "
+              },
+              {
+                "t": "chip",
+                "v": "Parameters"
+              },
+              {
+                "t": "text",
+                "v": ", or has no series"
+              }
+            ],
+            "text": "It isn't ticked in Parameters, or has no series"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Goods arrive and nobody has to inspect them"
+              }
+            ],
+            "text": "Goods arrive and nobody has to inspect them"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check steps 8, 10 and 11 for that item and that warehouse"
+              }
+            ],
+            "text": "Check steps 8, 10 and 11 for that item and that warehouse"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Version 0 is not effective for standard test procedure"
+              },
+              {
+                "t": "text",
+                "v": " when an order is released"
+              }
+            ],
+            "text": "Version 0 is not effective for standard test procedure when an order is released"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order starts before the procedure's effective date. Move the order's start and its operations to a later date, and check the new delivery date"
+              }
+            ],
+            "text": "The order starts before the procedure's effective date. Move the order's start and its operations to a later date, and check the new delivery date"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Test at an operation, not on receipt"
+              }
+            ],
+            "text": "Test at an operation, not on receipt"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "chip",
+                "v": "Testing Combinations"
+              },
+              {
+                "t": "text",
+                "v": " choose origin Routing (TI), and enter the item, routing, revision and operation, or a reference operation. LN sets Block on Operation. Go on with "
+              },
+              {
+                "t": "link",
+                "v": "Inspect at a production operation",
+                "href": "inspect-at-a-production-operation.md"
+              }
+            ],
+            "text": "In Testing Combinations choose origin Routing (TI), and enter the item, routing, revision and operation, or a reference operation. LN sets Block on Operation. Go on with Inspect at a production operation"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Test before a contract shipment leaves"
+              }
+            ],
+            "text": "Test before a contract shipment leaves"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Inspect a contract shipment",
+                "href": "inspect-a-contract-shipment.md"
+              }
+            ],
+            "text": "Inspect a contract shipment"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Test stock you already have"
+              }
+            ],
+            "text": "Test stock you already have"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Inspect stock in inventory",
+                "href": "inspect-stock-in-inventory.md"
+              }
+            ],
+            "text": "Inspect stock in inventory"
+          }
+        ]
+      }
+    ]
+  }
+}

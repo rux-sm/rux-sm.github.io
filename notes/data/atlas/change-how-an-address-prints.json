@@ -1,0 +1,448 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "change-how-an-address-prints",
+  "title": "Change how an address prints",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Common",
+  "modules": [
+    "Common"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Master Data ➔ Addresses ➔ Address Formats",
+  "session": "Address Formats",
+  "sessionCode": "tccom4535m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Addresses print with their lines and parts in the order you want."
+      }
+    ],
+    "text": "Addresses print with their lines and parts in the order you want."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You know one address that uses the format, to test it with. A format is shared, so the change shows on every address that uses it."
+        }
+      ],
+      "text": "You know one address that uses the format, to test it with. A format is shared, so the change shows on every address that uses it."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An address holds its parts, such as street, city and ZIP code. The address format is a grid that says where each part goes. Line is the row it prints on, and the other columns put the parts on that row in order."
+      }
+    ],
+    "text": "An address holds its parts, such as street, city and ZIP code. The address format is a grid that says where each part goes. Line is the row it prints on, and the other columns put the parts on that row in order."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the address in "
+                },
+                {
+                  "t": "session",
+                  "code": "tccom4530m000",
+                  "name": "Addresses"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Master Data ➔ Addresses ➔ Addresses"
+                },
+                {
+                  "t": "text",
+                  "v": ", and its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Formatted Address"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the address in Addresses (tccom4530m000), Master Data ➔ Addresses ➔ Addresses, and its Formatted Address tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The format's code and a preview of the address"
+                }
+              ],
+              "text": "The format's code and a preview of the address"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Address Formats"
+                },
+                {
+                  "t": "text",
+                  "v": ", open that format"
+                }
+              ],
+              "text": "In Address Formats, open that format"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The "
+                },
+                {
+                  "t": "chip",
+                  "v": "General"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, one row per part, with Line, Sequence, Priority and Space"
+                }
+              ],
+              "text": "The General tab, one row per part, with Line, Sequence, Priority and Space"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set a part's Line to its row. "
+                },
+                {
+                  "t": "literal",
+                  "v": "0"
+                },
+                {
+                  "t": "text",
+                  "v": " leaves the part out"
+                }
+              ],
+              "text": "Set a part's Line to its row. 0 leaves the part out"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "For parts on one row, number them in order with Sequence and Priority"
+                }
+              ],
+              "text": "For parts on one row, number them in order with Sequence and Priority"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Communication"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, enter any fixed text, such as a comma, with a line and order of its own"
+                }
+              ],
+              "text": "On the Communication tab, enter any fixed text, such as a comma, with a line and order of its own"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save, open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Simulation"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, choose your address and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Simulate"
+                }
+              ],
+              "text": "Save, open the Simulation tab, choose your address and click Simulate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The address as it will print"
+                }
+              ],
+              "text": "The address as it will print"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The same contact name prints on every address"
+              }
+            ],
+            "text": "The same contact name prints on every address"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The name was typed into the format. Take it out: a format is for every address, and a name belongs to one"
+              }
+            ],
+            "text": "The name was typed into the format. Take it out: a format is for every address, and a name belongs to one"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A part of the address doesn't print"
+              }
+            ],
+            "text": "A part of the address doesn't print"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Its Line is "
+              },
+              {
+                "t": "literal",
+                "v": "0"
+              },
+              {
+                "t": "text",
+                "v": ", or the address itself has nothing in it"
+              }
+            ],
+            "text": "Its Line is 0, or the address itself has nothing in it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Printing an acknowledgement stops because the longitude or latitude of an address isn't entered"
+              }
+            ],
+            "text": "Printing an acknowledgement stops because the longitude or latitude of an address isn't entered"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open the address in "
+              },
+              {
+                "t": "session",
+                "code": "tccom4530m000",
+                "name": "Addresses"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Master Data ➔ Addresses ➔ Addresses"
+              },
+              {
+                "t": "text",
+                "v": ", fill it in completely, and run its jurisdiction verification"
+              }
+            ],
+            "text": "Open the address in Addresses (tccom4530m000), Master Data ➔ Addresses ➔ Addresses, fill it in completely, and run its jurisdiction verification"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

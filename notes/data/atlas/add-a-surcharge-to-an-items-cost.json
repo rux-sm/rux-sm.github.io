@@ -1,0 +1,659 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "add-a-surcharge-to-an-items-cost",
+  "title": "Add a surcharge to an item's cost",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Common",
+  "modules": [
+    "Common"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Common ➔ Standard Costs ➔ Master Data ➔ Item Surcharges",
+  "session": "Item Surcharges",
+  "sessionCode": "ticpr1110m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An extra cost, such as freight, is part of the item's standard cost as a percentage or a fixed amount."
+      }
+    ],
+    "text": "An extra cost, such as freight, is part of the item's standard cost as a percentage or a fixed amount."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item has a costing row, from "
+        },
+        {
+          "t": "link",
+          "v": "Add the costing rows",
+          "href": "add-the-costing-rows.md"
+        },
+        {
+          "t": "text",
+          "v": ", and a cost component of type Surcharge exists for the extra cost."
+        }
+      ],
+      "text": "The item has a costing row, from Add the costing rows, and a cost component of type Surcharge exists for the extra cost."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A surcharge is an extra cost that no purchase price or operation holds. LN adds it last, after the item's other costs, and keeps it under its own cost component. The new cost counts only once the standard cost is calculated and actualized again."
+      }
+    ],
+    "text": "A surcharge is an extra cost that no purchase price or operation holds. LN adds it last, after the item's other costs, and keeps it under its own cost component. The new cost counts only once the standard cost is calculated and actualized again."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "ticpr0107m000",
+                  "name": "Item - Costing"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Standard Costs ➔ Master Data ➔ Item - Costing"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the item's row and its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Options"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "In Item - Costing (ticpr0107m000), Common ➔ Standard Costs ➔ Master Data ➔ Item - Costing, open the item's row and its Options tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Surcharges, with By Item and By Warehouse"
+                }
+              ],
+              "text": "Surcharges, with By Item and By Warehouse"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick By Item, and By Warehouse if a surcharge belongs to a warehouse, then save"
+                }
+              ],
+              "text": "Tick By Item, and By Warehouse if a surcharge belongs to a warehouse, then save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Item Surcharges"
+                },
+                {
+                  "t": "text",
+                  "v": ", start a new view and choose the cost calculation code and the item, or an item group"
+                }
+              ],
+              "text": "In Item Surcharges, start a new view and choose the cost calculation code and the item, or an item group"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An empty list for that item"
+                }
+              ],
+              "text": "An empty list for that item"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " and set Booking Triggered By to the moment it counts, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "Receipt"
+                }
+              ],
+              "text": "Click New and set Booking Triggered By to the moment it counts, such as Receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A row with sequence "
+                },
+                {
+                  "t": "literal",
+                  "v": "10"
+                }
+              ],
+              "text": "A row with sequence 10"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter a description, and leave Calculation Line Type at "
+                },
+                {
+                  "t": "literal",
+                  "v": "Surcharge"
+                }
+              ],
+              "text": "Enter a description, and leave Calculation Line Type at Surcharge"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the Surcharge Method, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "% of Total Costs"
+                }
+              ],
+              "text": "Choose the Surcharge Method, such as % of Total Costs"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the Surcharge Component"
+                }
+              ],
+              "text": "Choose the Surcharge Component"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Only a component of type Surcharge fits"
+                }
+              ],
+              "text": "Only a component of type Surcharge fits"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the percentage, or the amount and its currency for "
+                },
+                {
+                  "t": "literal",
+                  "v": "Fixed Amount"
+                },
+                {
+                  "t": "text",
+                  "v": ", and save"
+                }
+              ],
+              "text": "Enter the percentage, or the amount and its currency for Fixed Amount, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The finished row"
+                }
+              ],
+              "text": "The finished row"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Calculate the item's standard cost",
+                  "href": "calculate-a-made-items-standard-cost.md"
+                },
+                {
+                  "t": "text",
+                  "v": " again, with Actualize Standard Cost ticked"
+                }
+              ],
+              "text": "Calculate the item's standard cost again, with Actualize Standard Cost ticked"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Item - Costing"
+                },
+                {
+                  "t": "text",
+                  "v": ", Surcharge Costs is filled and the standard cost is higher by it"
+                }
+              ],
+              "text": "In Item - Costing, Surcharge Costs is filled and the standard cost is higher by it"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The standard cost hasn't changed"
+              }
+            ],
+            "text": "The standard cost hasn't changed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It has to be calculated and actualized after the surcharge is added, step 9"
+              }
+            ],
+            "text": "It has to be calculated and actualized after the surcharge is added, step 9"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The surcharge's financial lines read Mapping Error"
+              }
+            ],
+            "text": "The surcharge's financial lines read Mapping Error"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Finance has to map the item surcharge's document type. The receipt itself still posts"
+              }
+            ],
+            "text": "Finance has to map the item surcharge's document type. The receipt itself still posts"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Two surcharges are set up and only one counts"
+              }
+            ],
+            "text": "Two surcharges are set up and only one counts"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "One is for the item group and one for the item. The item's is used and the group's is ignored"
+              }
+            ],
+            "text": "One is for the item group and one for the item. The item's is used and the group's is ignored"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Don't charge a surcharge on a surcharge"
+              }
+            ],
+            "text": "Don't charge a surcharge on a surcharge"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose "
+              },
+              {
+                "t": "literal",
+                "v": "% of Added Costs"
+              },
+              {
+                "t": "text",
+                "v": ". Only the costs added at this level count, which matters for a made item with several levels"
+              }
+            ],
+            "text": "Choose % of Added Costs. Only the costs added at this level count, which matters for a made item with several levels"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only some cost components count"
+              }
+            ],
+            "text": "Only some cost components count"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose a "
+              },
+              {
+                "t": "literal",
+                "v": "% Selective"
+              },
+              {
+                "t": "text",
+                "v": " method, and name the components in Item Surcharge Base ("
+              },
+              {
+                "t": "session",
+                "code": "ticpr1120m000"
+              },
+              {
+                "t": "text",
+                "v": ")"
+              }
+            ],
+            "text": "Choose a % Selective method, and name the components in Item Surcharge Base (ticpr1120m000)"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Every item in a warehouse has the extra cost"
+              }
+            ],
+            "text": "Every item in a warehouse has the extra cost"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Enter the warehouse and leave the item empty. It is added on top of the item's own"
+              }
+            ],
+            "text": "Enter the warehouse and leave the item empty. It is added on top of the item's own"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It is a discount"
+              }
+            ],
+            "text": "It is a discount"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Enter a negative amount or percentage"
+              }
+            ],
+            "text": "Enter a negative amount or percentage"
+          }
+        ]
+      }
+    ]
+  }
+}

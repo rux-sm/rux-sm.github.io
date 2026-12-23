@@ -20,7 +20,7 @@
     "Sales Operations Specialist"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Common ➔ Trade Management ➔ Trade Compliance ➔ Licenses ➔ Export ➔ Licenses",
   "session": "Licenses",
   "sessionCode": "tcgtc0620m000",
@@ -536,6 +536,49 @@
               }
             ],
             "text": "The document company is wrong. Enter the order's, not the license's"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Document compliance check failure"
+              },
+              {
+                "t": "text",
+                "v": " when you confirm a shipment line"
+              }
+            ],
+            "text": "Document compliance check failure when you confirm a shipment line"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open "
+              },
+              {
+                "t": "session",
+                "code": "tcgtc1610m000",
+                "name": "Document Check Results"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Common ➔ Trade Management ➔ Compliance Check Results ➔ Document Check Results"
+              },
+              {
+                "t": "text",
+                "v": ", and read the failure reason. Missing Master Data means the item's compliance data isn't filled in: complete it and check again"
+              }
+            ],
+            "text": "Open Document Check Results (tcgtc1610m000), Common ➔ Trade Management ➔ Compliance Check Results ➔ Document Check Results, and read the failure reason. Missing Master Data means the item's compliance data isn't filled in: complete it and check again"
           }
         ]
       }

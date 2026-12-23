@@ -1,0 +1,409 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "give-a-discount-for-one-supplier",
+  "title": "Give a discount for one supplier",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Common",
+  "modules": [
+    "Procurement",
+    "Common"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Common ➔ Pricing ➔ Matrix Definitions",
+  "session": "Matrix Definitions",
+  "sessionCode": "tdpcg0110m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Every purchase order line for the supplier takes an agreed discount by itself, as an amount or a percentage."
+      }
+    ],
+    "text": "Every purchase order line for the supplier takes an agreed discount by itself, as an amount or a percentage."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The items have a purchase price."
+        }
+      ],
+      "text": "The items have a purchase price."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A discount works like a "
+      },
+      {
+        "t": "link",
+        "v": "price by a matrix",
+        "href": "price-an-item-by-a-matrix.md"
+      },
+      {
+        "t": "text",
+        "v": ". A definition says what the discount depends on, here the supplier. A matrix then holds the supplier and the discount. LN looks for a match when you enter an order line."
+      }
+    ],
+    "text": "A discount works like a price by a matrix. A definition says what the discount depends on, here the supplier. A matrix then holds the supplier and the discount. LN looks for a match when you enter an order line."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ". Set Matrix Type to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Purchase Line Discount"
+                },
+                {
+                  "t": "text",
+                  "v": ", Matrix Level to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Level 1"
+                },
+                {
+                  "t": "text",
+                  "v": ", and the attribute to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Buy-from BP"
+                },
+                {
+                  "t": "text",
+                  "v": ". Save"
+                }
+              ],
+              "text": "Click New. Set Matrix Type to Purchase Line Discount, Matrix Level to Level 1, and the attribute to Buy-from BP. Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tdpcg0130m130",
+                  "name": "Purchase Line Discount Matrices"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Pricing ➔ Discounts ➔ Purchase Line Discount Matrices"
+                },
+                {
+                  "t": "text",
+                  "v": ", and click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": " for your definition"
+                }
+              ],
+              "text": "Open Purchase Line Discount Matrices (tdpcg0130m130), Common ➔ Pricing ➔ Discounts ➔ Purchase Line Discount Matrices, and click New for your definition"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the supplier and the effective date"
+                }
+              ],
+              "text": "Enter the supplier and the effective date"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set Discount Type to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Percentage"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the percentage, or set it to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Amount"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter an amount for one unit"
+                }
+              ],
+              "text": "Set Discount Type to Percentage and enter the percentage, or set it to Amount and enter an amount for one unit"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check that Determining and Eligible are ticked, and save"
+                }
+              ],
+              "text": "Check that Determining and Eligible are ticked, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter a purchase order line for the supplier"
+                }
+              ],
+              "text": "Enter a purchase order line for the supplier"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The discount, and a net amount that is lower by it"
+                }
+              ],
+              "text": "The discount, and a net amount that is lower by it"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the line's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Buying"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the line's Buying tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Discount Origin Discount Structure, with your matrix"
+                }
+              ],
+              "text": "Discount Origin Discount Structure, with your matrix"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

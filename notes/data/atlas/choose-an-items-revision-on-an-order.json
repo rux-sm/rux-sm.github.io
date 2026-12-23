@@ -1,0 +1,353 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "choose-an-items-revision-on-an-order",
+  "title": "Choose an item's revision on an order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Manufacturing · Procurement",
+  "modules": [
+    "Manufacturing",
+    "Procurement"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
+  "session": "Purchase Order Intake Workbench",
+  "sessionCode": "tdpur4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A purchase line or a production order's material asks for the design revision you want."
+      }
+    ],
+    "text": "A purchase line or a production order's material asks for the design revision you want."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item is revision controlled. The revision is approved by production and copied to the item, steps 1 to 6 of "
+        },
+        {
+          "t": "link",
+          "v": "Release an engineering revision to production",
+          "href": "release-an-engineering-revision-to-production.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The item is revision controlled. The revision is approved by production and copied to the item, steps 1 to 6 of Release an engineering revision to production."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A revision-controlled item can have several approved revisions. On a purchase line and on a production order's material you can pick which one. For the item a production order makes, you don't pick: LN takes the bill of material that is effective on the order's date, and the revision comes with it."
+      }
+    ],
+    "text": "A revision-controlled item can have several approved revisions. On a purchase line and on a production order's material you can pick which one. For the item a production order makes, you don't pick: LN takes the bill of material that is effective on the order's date, and the revision comes with it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the order line and find E-Item Revision on its "
+                },
+                {
+                  "t": "chip",
+                  "v": "General"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the order line and find E-Item Revision on its General tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The revision it holds now — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "revision"
+                }
+              ],
+              "text": "The revision it holds now — revision"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open its lookup"
+                }
+              ],
+              "text": "Open its lookup"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each revision with its status, effective date and expiry date"
+                }
+              ],
+              "text": "Each revision with its status, effective date and expiry date"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Pick the one you want, and save"
+                }
+              ],
+              "text": "Pick the one you want, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line shows that revision"
+                }
+              ],
+              "text": "The line shows that revision"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Related Engineering Item is not copied to Item."
+              }
+            ],
+            "text": "Related Engineering Item is not copied to Item."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The revision is approved but not copied. Open it, choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Copy E-Item to Item..."
+              },
+              {
+                "t": "text",
+                "v": ", answer "
+              },
+              {
+                "t": "literal",
+                "v": "Yes"
+              },
+              {
+                "t": "text",
+                "v": " to overwriting the item's data, then pick it again"
+              }
+            ],
+            "text": "The revision is approved but not copied. Open it, choose Actions ➔ Copy E-Item to Item..., answer Yes to overwriting the item's data, then pick it again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The revision isn't in the lookup"
+              }
+            ],
+            "text": "The revision isn't in the lookup"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check that it is Approved by Production"
+              }
+            ],
+            "text": "Check that it is Approved by Production"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The warehouse issued an older revision than the order asks for"
+              }
+            ],
+            "text": "The warehouse issued an older revision than the order asks for"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Stock goes out by lot age, not by revision. Set the lot on the material's line before you start the issue, or change the order's revision to match what was used"
+              }
+            ],
+            "text": "Stock goes out by lot age, not by revision. Set the lot on the material's line before you start the issue, or change the order's revision to match what was used"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A material on a production order"
+              }
+            ],
+            "text": "A material on a production order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "While the order is Created, open its "
+              },
+              {
+                "t": "chip",
+                "v": "Materials"
+              },
+              {
+                "t": "text",
+                "v": " tab and change Revision on the material's line, with the same lookup"
+              }
+            ],
+            "text": "While the order is Created, open its Materials tab and change Revision on the material's line, with the same lookup"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item the production order makes"
+              }
+            ],
+            "text": "The item the production order makes"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Change the order's production start. LN takes the bill of material revision that is effective then, with its engineering revision and its materials"
+              }
+            ],
+            "text": "Change the order's production start. LN takes the bill of material revision that is effective then, with its engineering revision and its materials"
+          }
+        ]
+      }
+    ]
+  }
+}

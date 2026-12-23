@@ -1,0 +1,666 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-up-stock-your-supplier-plans",
+  "title": "Set up stock your supplier plans",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Enterprise Planning",
+  "modules": [
+    "Procurement",
+    "Enterprise Planning"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Common ➔ Terms and Conditions ➔ Terms and Conditions ➔ Terms and Conditions",
+  "session": "Terms and Conditions",
+  "sessionCode": "tctrm1100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "For one item from one supplier, LN sends the supplier a forecast instead of planning purchase orders, and the supplier decides what to deliver."
+      }
+    ],
+    "text": "For one item from one supplier, LN sends the supplier a forecast instead of planning purchase orders, and the supplier decides what to deliver."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item is purchased and planned, its warehouse takes part in planning, and the supplier has an active purchase contract line for it. The contract is linked to terms and conditions of type Purchase for that supplier."
+        }
+      ],
+      "text": "The item is purchased and planned, its warehouse takes part in planning, and the supplier has an active purchase contract line for it. The contract is linked to terms and conditions of type Purchase for that supplier."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "This is one kind of vendor managed inventory. The supplier plans, and you own the stock from the moment you receive it. The agreement is held in three sets of terms: order terms say when you pay and what LN creates, planning terms say who plans, and logistics terms say how goods are received. You do this once for each supplier and item."
+      }
+    ],
+    "text": "This is one kind of vendor managed inventory. The supplier plans, and you own the stock from the moment you receive it. The agreement is held in three sets of terms: order terms say when you pay and what LN creates, planning terms say who plans, and logistics terms say how goods are received. You do this once for each supplier and item."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the purchase contract and deactivate it from "
+                },
+                {
+                  "t": "chip",
+                  "v": "Actions"
+                },
+                {
+                  "t": "text",
+                  "v": ". LN locks the terms while their contract is active"
+                }
+              ],
+              "text": "Open the purchase contract and deactivate it from Actions. LN locks the terms while their contract is active"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Free"
+                }
+              ],
+              "text": "Status Free"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the agreement. On its search level for item and warehouse, tick Order, Planning and Logistics"
+                }
+              ],
+              "text": "Open the agreement. On its search level for item and warehouse, tick Order, Planning and Logistics"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the order terms. Set Payment to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Pay on Receipt"
+                },
+                {
+                  "t": "text",
+                  "v": " and Receipt Triggered Order to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Purchase Order"
+                },
+                {
+                  "t": "text",
+                  "v": ", and save"
+                }
+              ],
+              "text": "Open the order terms. Set Payment to Pay on Receipt and Receipt Triggered Order to Purchase Order, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the planning terms. On "
+                },
+                {
+                  "t": "chip",
+                  "v": "General"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Supply Planning by Supplier and Send Forecast to Supplier, and set Aggregation Level to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Week"
+                }
+              ],
+              "text": "Open the planning terms. On General, tick Supply Planning by Supplier and Send Forecast to Supplier, and set Aggregation Level to Week"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Confirmed Supply"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Use Confirmed Supply. On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Planning"
+                },
+                {
+                  "t": "text",
+                  "v": ", set Replenishment Based On to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Confirmed Supply"
+                },
+                {
+                  "t": "text",
+                  "v": ", and save"
+                }
+              ],
+              "text": "On Confirmed Supply, tick Use Confirmed Supply. On Planning, set Replenishment Based On to Confirmed Supply, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the logistics terms. Set Method of Inventory Update to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Receipts and Consumptions"
+                },
+                {
+                  "t": "text",
+                  "v": ", Receiving Process to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Automatic (Delivery Moments)"
+                },
+                {
+                  "t": "text",
+                  "v": " and Delivery Moments to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Forecast or Inventory Levels"
+                },
+                {
+                  "t": "text",
+                  "v": ", and save"
+                }
+              ],
+              "text": "Open the logistics terms. Set Method of Inventory Update to Receipts and Consumptions, Receiving Process to Automatic (Delivery Moments) and Delivery Moments to Forecast or Inventory Levels, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tdipu0110m000",
+                  "name": "Items - Purchase Business Partner"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Unit Effectivity ➔ Design ➔ Items - Purchase Business Partner"
+                },
+                {
+                  "t": "text",
+                  "v": ", for the item and supplier. On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Receiving"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Generate Order for Unexpected Warehouse Receipt, and save"
+                }
+              ],
+              "text": "Open Items - Purchase Business Partner (tdipu0110m000), Common ➔ Unit Effectivity ➔ Design ➔ Items - Purchase Business Partner, for the item and supplier. On Receiving, tick Generate Order for Unexpected Warehouse Receipt, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "VMI Parameters"
+                },
+                {
+                  "t": "text",
+                  "v": " tab of the planning parameters ("
+                },
+                {
+                  "t": "session",
+                  "code": "cprpd0100m000"
+                },
+                {
+                  "t": "text",
+                  "v": "), "
+                },
+                {
+                  "t": "path",
+                  "route": "Planning ➔ Parameters ➔ Planning"
+                },
+                {
+                  "t": "text",
+                  "v": ", read whether LN accepts the supplier's answers by itself"
+                }
+              ],
+              "text": "On the VMI Parameters tab of the planning parameters (cprpd0100m000), Planning ➔ Parameters ➔ Planning, read whether LN accepts the supplier's answers by itself"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Automatic Accept Confirmed Supply ticked or clear — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "automatic accept"
+                }
+              ],
+              "text": "Automatic Accept Confirmed Supply ticked or clear — automatic accept"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back to the purchase contract and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                }
+              ],
+              "text": "Go back to the purchase contract and click Activate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The contract and its line are Active"
+                }
+              ],
+              "text": "The contract and its line are Active"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The terms are greyed"
+              }
+            ],
+            "text": "The terms are greyed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Their purchase contract is active. Deactivate it first, and activate it again after"
+              }
+            ],
+            "text": "Their purchase contract is active. Deactivate it first, and activate it again after"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Logistic Terms and Conditions are not defined"
+              }
+            ],
+            "text": "Logistic Terms and Conditions are not defined"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Logistics isn't ticked on the search level, or its terms aren't filled in: steps 2 and 6"
+              }
+            ],
+            "text": "Logistics isn't ticked on the search level, or its terms aren't filled in: steps 2 and 6"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A receipt stops because "
+              },
+              {
+                "t": "literal",
+                "v": "Create Purchase Order is not allowed"
+              },
+              {
+                "t": "text",
+                "v": " for the supplier"
+              }
+            ],
+            "text": "A receipt stops because Create Purchase Order is not allowed for the supplier"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Step 7 is missing"
+              }
+            ],
+            "text": "Step 7 is missing"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A receipt stops with a message about Receipt Triggered Order"
+              }
+            ],
+            "text": "A receipt stops with a message about Receipt Triggered Order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Step 3 is missing"
+              }
+            ],
+            "text": "Step 3 is missing"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The supplier owns the stock until you use it"
+              }
+            ],
+            "text": "The supplier owns the stock until you use it"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "That is consignment, another arrangement: "
+              },
+              {
+                "t": "link",
+                "v": "Take ownership of consigned stock",
+                "href": "take-ownership-of-consigned-stock.md"
+              }
+            ],
+            "text": "That is consignment, another arrangement: Take ownership of consigned stock"
+          }
+        ]
+      }
+    ]
+  }
+}

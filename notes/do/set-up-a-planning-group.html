@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Set up a planning group · Ruxio Notes · Updated 22 Dec 2026"; } }</style>
+<style>@page { @bottom-left { content: "Set up a planning group · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Set up a planning group</h1>
 <p class="rux--type-body-long-01">A group of projects can share supply and excess stock with each other, on rules you chose.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Project, Planning</dd></div><div><dt>Code</dt><dd>P2P-01-070, P2P-01-080</dd></div><div><dt>Role</dt><dd>Project Administrator</dd></div><div><dt>Length</dt><dd>6 steps</dd></div><div><dt>Updated</dt><dd>22 Dec 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Project, Planning</dd></div><div><dt>Code</dt><dd>P2P-01-070, P2P-01-080</dd></div><div><dt>Role</dt><dd>Project Administrator</dd></div><div><dt>Length</dt><dd>6 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -167,6 +167,8 @@
 <tbody>
 <tr><td data-k="Symptom">Commingle within Group Only isn't there</td><td data-k="What to do">Commingling Across Groups Allowed is off in <span class="notes-t-named">Project Pegging Parameters</span> (<span class="notes-t-exact notes-t-word">tcpeg0100m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Common</span><span class="sep">➔</span><span class="notes-t-whole">Project Pegging</span><span class="sep">➔</span><span class="dest notes-t-whole">Project Pegging Parameters</span></span></td></tr>
 <tr><td data-k="Symptom">Planning ignores stock another project could give</td><td data-k="What to do">Use Available to Transfer must be on in the planning parameters as well as in the rule</td></tr>
+<tr><td data-k="Symptom">Planning takes stock from another project</td><td data-k="What to do">Transfer Out is Within Group or wider for the group. Within Project makes planning use stock with no project instead</td></tr>
+<tr><td data-k="Symptom">Somebody still moved stock between projects</td><td data-k="What to do">The rule limits planning only. A transfer made by hand still works</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -178,6 +180,7 @@
 <tbody>
 <tr><td data-k="Case">Fixed price and cost-plus projects are in one group</td><td data-k="What changes"><p>Moving stock moves cost between contract types. If the customer or the auditors don't allow it, choose Within Project</p></td></tr>
 <tr><td data-k="Case">One project needs its own rule</td><td data-k="What changes"><p>Add a line for the group with that project. It can inherit from the group or replace its rule</p></td></tr>
+<tr><td data-k="Case">You change the rule of a group that is already in use</td><td data-k="What changes"><p>Delete the planned cost peg transfers made under the old rule, then run order planning again for the items</p></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -262,9 +265,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-94">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-140">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-94" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-140" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -282,11 +285,13 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 2</div>
+      <div class="rux--accordion__title">Stuck? · 4</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>Commingle within Group Only isn't there</b><p>Commingling Across Groups Allowed is off in <span class="notes-t-named">Project Pegging Parameters</span> (<span class="notes-t-exact notes-t-word">tcpeg0100m000</span>), <span class="notes-t-route"><span class="notes-t-whole">Common</span><span class="sep">➔</span><span class="notes-t-whole">Project Pegging</span><span class="sep">➔</span><span class="dest notes-t-whole">Project Pegging Parameters</span></span></p></li>
   <li><b>Planning ignores stock another project could give</b><p>Use Available to Transfer must be on in the planning parameters as well as in the rule</p></li>
+  <li><b>Planning takes stock from another project</b><p>Transfer Out is Within Group or wider for the group. Within Project makes planning use stock with no project instead</p></li>
+  <li><b>Somebody still moved stock between projects</b><p>The rule limits planning only. A transfer made by hand still works</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

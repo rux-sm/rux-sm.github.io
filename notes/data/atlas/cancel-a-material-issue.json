@@ -1,0 +1,403 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "cancel-a-material-issue",
+  "title": "Cancel a material issue",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Manufacturing · Warehousing",
+  "modules": [
+    "Manufacturing",
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Manufacturing ➔ Job Shop ➔ Production Materials ➔ Material to Issue for Production Orders",
+  "session": "Material to Issue for Production Orders",
+  "sessionCode": "ticst0101m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A material you asked the warehouse to issue stays in the warehouse, and you can ask for it again."
+      }
+    ],
+    "text": "A material you asked the warehouse to issue stays in the warehouse, and you can ask for it again."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The issue has started, and the material hasn't been shipped."
+        }
+      ],
+      "text": "The issue has started, and the material hasn't been shipped."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Starting an issue makes a production warehouse order, one line for each request. The quantity on it counts as in process until the warehouse ships it. Cancelling takes the quantity back out of that request, and nothing has moved."
+      }
+    ],
+    "text": "Starting an issue makes a production warehouse order, one line for each request. The quantity on it counts as in process until the warehouse ships it. Cancelling takes the quantity back out of that request, and nothing has moved."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the production order's materials and tick the material's line"
+                }
+              ],
+              "text": "Open the production order's materials and tick the material's line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Production Warehouse Orders"
+                }
+              ],
+              "text": "Choose References ➔ Production Warehouse Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line, and its quantity in In Process — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "quantity"
+                }
+              ],
+              "text": "The line, and its quantity in In Process — quantity"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type that quantity in To Cancel, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                }
+              ],
+              "text": "Type that quantity in To Cancel, and click Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In Process is 0. The line is gone, or it reads Shipped with your quantity under Quantity Canceled"
+                }
+              ],
+              "text": "In Process is 0. The line is gone, or it reads Shipped with your quantity under Quantity Canceled"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If you need the material after all, type the quantity in To Issue and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                }
+              ],
+              "text": "If you need the material after all, type the quantity in To Issue and click Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A new line for it"
+                }
+              ],
+              "text": "A new line for it"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Initiate"
+                }
+              ],
+              "text": "Click Initiate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new line goes to the warehouse"
+                }
+              ],
+              "text": "The new line goes to the warehouse"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Process"
+              },
+              {
+                "t": "text",
+                "v": " says "
+              },
+              {
+                "t": "literal",
+                "v": "Process Finished"
+              },
+              {
+                "t": "text",
+                "v": ", but the quantity stays in In Process"
+              }
+            ],
+            "text": "Process says Process Finished, but the quantity stays in In Process"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Look at Released to Warehouse on the line. If it is off, the line is stuck: do steps 3 to 5 to make it again"
+              }
+            ],
+            "text": "Look at Released to Warehouse on the line. If it is off, the line is stuck: do steps 3 to 5 to make it again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Maximum cancel quantity is …"
+              }
+            ],
+            "text": "Maximum cancel quantity is …"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You can cancel no more than what is in process. Type that quantity or less"
+              }
+            ],
+            "text": "You can cancel no more than what is in process. Type that quantity or less"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Delete the line in place of cancelling it"
+              }
+            ],
+            "text": "Delete the line in place of cancelling it"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "While it is Open, tick it and click "
+              },
+              {
+                "t": "button",
+                "label": "Delete"
+              },
+              {
+                "t": "text",
+                "v": ". LN says "
+              },
+              {
+                "t": "literal",
+                "v": "1 records deleted"
+              },
+              {
+                "t": "text",
+                "v": ", without asking first, and the warehouse's line goes too. No trace is left, so cancelling is safer"
+              }
+            ],
+            "text": "While it is Open, tick it and click Delete. LN says 1 records deleted, without asking first, and the warehouse's line goes too. No trace is left, so cancelling is safer"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The material was already shipped"
+              }
+            ],
+            "text": "The material was already shipped"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Return material to stock",
+                "href": "return-material-from-a-production-order.md"
+              }
+            ],
+            "text": "Return material to stock"
+          }
+        ]
+      }
+    ]
+  }
+}

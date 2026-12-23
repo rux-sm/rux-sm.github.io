@@ -1,0 +1,766 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "ship-a-contract-deliverable",
+  "title": "Ship a contract deliverable",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Project · Warehousing",
+  "modules": [
+    "Project",
+    "Warehousing"
+  ],
+  "codes": [
+    "C2C-00-010",
+    "C2C-00-020"
+  ],
+  "role": "Contract Manager",
+  "roles": [
+    "Contract Manager"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Project ➔ Contract Management ➔ Contracts",
+  "session": "Contracts",
+  "sessionCode": "tpctm1100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An item promised on a project contract has left the warehouse, and the contract shows it as Delivered."
+      }
+    ],
+    "text": "An item promised on a project contract has left the warehouse, and the contract shows it as Delivered."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The contract and its line are Active, from "
+        },
+        {
+          "t": "link",
+          "v": "Create a project contract",
+          "href": "create-a-project-contract.md"
+        },
+        {
+          "t": "text",
+          "v": ". The deliverable is on the contract with its project and activity, and its item is in stock for that project."
+        }
+      ],
+      "text": "The contract and its line are Active, from Create a project contract. The deliverable is on the contract with its project and activity, and its item is in stock for that project."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Releasing a deliverable makes a warehousing order that carries the contract's number, with the deliverable's number as its line. From there it ships like any order, except that LN only uses stock that belongs to the deliverable's own project and activity."
+      }
+    ],
+    "text": "Releasing a deliverable makes a warehousing order that carries the contract's number, with the deliverable's number as its line. From there it ships like any order, except that LN only uses stock that belongs to the deliverable's own project and activity."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the contract and its "
+                },
+                {
+                  "t": "chip",
+                  "v": "Deliverables"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the contract and its Deliverables tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "— "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "contract"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "deliverable"
+                }
+              ],
+              "text": "— contract, deliverable"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the deliverable. If it's Free, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Activate"
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "button",
+                  "label": "Release"
+                }
+              ],
+              "text": "Select the deliverable. If it's Free, click Activate, then Release"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Released to Warehousing"
+                }
+              ],
+              "text": "Status Released to Warehousing"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look the item up in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2560m000",
+                  "name": "Project Pegged Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory"
+                }
+              ],
+              "text": "Look the item up in Project Pegged Inventory (whwmd2560m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Project Pegged Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enough on hand for that project and activity"
+                }
+              ],
+              "text": "Enough on hand for that project and activity"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh2300m000",
+                  "name": "Warehouse Manager Dashboard"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Manager Dashboard"
+                },
+                {
+                  "t": "text",
+                  "v": ", and filter on the contract number"
+                }
+              ],
+              "text": "Open Warehouse Manager Dashboard (whinh2300m000), Warehousing ➔ Manager Dashboard, and filter on the contract number"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An order with origin Project Contract"
+                }
+              ],
+              "text": "An order with origin Project Contract"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select it, choose "
+                },
+                {
+                  "t": "chip",
+                  "v": "Outbound Status Overview"
+                },
+                {
+                  "t": "text",
+                  "v": " and open the deliverable's line"
+                }
+              ],
+              "text": "Select it, choose Outbound Status Overview and open the deliverable's line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The steps for the line, and which are automatic"
+                }
+              ],
+              "text": "The steps for the line, and which are automatic"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Generate Outbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": ". Leave Run blank, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Advise"
+                },
+                {
+                  "t": "text",
+                  "v": ", and answer Yes to make the run"
+                }
+              ],
+              "text": "Choose Actions ➔ Generate Outbound Advice. Leave Run blank, click Advise, and answer Yes to make the run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Advised Quantity equals the ordered quantity"
+                }
+              ],
+              "text": "Advised Quantity equals the ordered quantity"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Release Outbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": ", and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Release Advice"
+                }
+              ],
+              "text": "Choose Actions ➔ Release Outbound Advice, and click Release Advice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Released Quantity equals the ordered quantity"
+                }
+              ],
+              "text": "Released Quantity equals the ordered quantity"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Picking List"
+                },
+                {
+                  "t": "text",
+                  "v": " and pick each mission"
+                }
+              ],
+              "text": "Choose Actions ➔ Picking List and pick each mission"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Line status Staged"
+                }
+              ],
+              "text": "Line status Staged"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the dashboard choose "
+                },
+                {
+                  "t": "chip",
+                  "v": "Shipments"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the shipment and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm"
+                }
+              ],
+              "text": "On the dashboard choose Shipments, open the shipment and click Confirm"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Confirmed, and the shipping documents print"
+                }
+              ],
+              "text": "Status Confirmed, and the shipping documents print"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back to the contract's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Deliverables"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Go back to the contract's Deliverables tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Delivered"
+                }
+              ],
+              "text": "Status Delivered"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Insufficient project pegged inventory"
+              },
+              {
+                "t": "text",
+                "v": " on the shortage report"
+              }
+            ],
+            "text": "Insufficient project pegged inventory on the shortage report"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Stock of other projects, and stock with no project, doesn't count. Look at the project's own row in "
+              },
+              {
+                "t": "chip",
+                "v": "Project Pegged Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", then "
+              },
+              {
+                "t": "link",
+                "v": "move stock between projects",
+                "href": "move-stock-between-projects.md"
+              },
+              {
+                "t": "text",
+                "v": " or plan more"
+              }
+            ],
+            "text": "Stock of other projects, and stock with no project, doesn't count. Look at the project's own row in Project Pegged Inventory, then move stock between projects or plan more"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line reads Advised but only part of it can ship"
+              }
+            ],
+            "text": "The line reads Advised but only part of it can ship"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Generate Outbound Advice reads Partially. When there is more stock, run it again. That makes a second run, and you release and pick each run"
+              }
+            ],
+            "text": "Generate Outbound Advice reads Partially. When there is more stock, run it again. That makes a second run, and you release and pick each run"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "New stock is there but can't be advised"
+              }
+            ],
+            "text": "New stock is there but can't be advised"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It may be waiting for inspection. Until it's approved, all of it is blocked"
+              }
+            ],
+            "text": "It may be waiting for inspection. Until it's approved, all of it is blocked"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Less than the full quantity leaves"
+              }
+            ],
+            "text": "Less than the full quantity leaves"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Ship part of what was picked",
+                "href": "ship-part-of-an-order.md"
+              }
+            ],
+            "text": "Ship part of what was picked"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The contract is invoiced by delivery"
+              }
+            ],
+            "text": "The contract is invoiced by delivery"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Confirming the shipment makes the billable line. Go on with "
+              },
+              {
+                "t": "link",
+                "v": "Invoice a project contract",
+                "href": "invoice-a-project-contract.md"
+              }
+            ],
+            "text": "Confirming the shipment makes the billable line. Go on with Invoice a project contract"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer sends it back"
+              }
+            ],
+            "text": "The customer sends it back"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Return a contract deliverable",
+                "href": "return-a-contract-deliverable.md"
+              }
+            ],
+            "text": "Return a contract deliverable"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods must be inspected before they leave"
+              }
+            ],
+            "text": "The goods must be inspected before they leave"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Inspect a contract shipment",
+                "href": "inspect-a-contract-shipment.md"
+              }
+            ],
+            "text": "Inspect a contract shipment"
+          }
+        ]
+      }
+    ]
+  }
+}

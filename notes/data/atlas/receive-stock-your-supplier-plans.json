@@ -1,0 +1,694 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "receive-stock-your-supplier-plans",
+  "title": "Receive stock your supplier plans",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement · Enterprise Planning · Warehousing",
+  "modules": [
+    "Procurement",
+    "Enterprise Planning",
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Planning ➔ Order Planning ➔ Generate Order Planning",
+  "session": "Generate Order Planning",
+  "sessionCode": "cprrp1210m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The supplier has your forecast, you have their answer, the goods are in stock, and LN has made the purchase order from the receipt."
+      }
+    ],
+    "text": "The supplier has your forecast, you have their answer, the goods are in stock, and LN has made the purchase order from the receipt."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item and supplier are "
+        },
+        {
+          "t": "link",
+          "v": "set up for it",
+          "href": "set-up-stock-your-supplier-plans.md"
+        },
+        {
+          "t": "text",
+          "v": ", and there is demand for the item."
+        }
+      ],
+      "text": "The item and supplier are set up for it, and there is demand for the item."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Planning turns your demand into a forecast for the supplier and makes no planned purchase orders. Each time you send it, the forecast gets a new revision number. The supplier's answer is called confirmed supply, and it belongs to one revision. The purchase order comes last: LN makes it from the receipt."
+      }
+    ],
+    "text": "Planning turns your demand into a forecast for the supplier and makes no planned purchase orders. Each time you send it, the forecast gets a new revision number. The supplier's answer is called confirmed supply, and it belongs to one revision. The purchase order comes last: LN makes it from the receipt."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Run planning for the item"
+                }
+              ],
+              "text": "Run planning for the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "cpvmi0102m000",
+                  "name": "Forecast to Supplier"
+                },
+                {
+                  "t": "text",
+                  "v": " for the item and supplier. Delete the lines with quantity 0, so that the supplier sees only real demand"
+                }
+              ],
+              "text": "Open Forecast to Supplier (cpvmi0102m000) for the item and supplier. Delete the lines with quantity 0, so that the supplier sees only real demand"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line for each week with demand"
+                }
+              ],
+              "text": "One line for each week with demand"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Set Approved for Sending"
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Send Forecast to Supplier…"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose how to send it, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Send"
+                }
+              ],
+              "text": "Choose Actions ➔ Set Approved for Sending, then Actions ➔ Send Forecast to Supplier…, choose how to send it, and click Send"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with the revision number — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "revision"
+                }
+              ],
+              "text": "A report with the revision number — revision"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When the supplier answers, open "
+                },
+                {
+                  "t": "session",
+                  "code": "cpvmi0503m000",
+                  "name": "Forecast Revisions to Supplier"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick that revision and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Confirmed Supply from Supplier"
+                }
+              ],
+              "text": "When the supplier answers, open Forecast Revisions to Supplier (cpvmi0503m000), tick that revision and choose References ➔ Confirmed Supply from Supplier"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter every date and quantity the supplier confirmed, all at once, and save"
+                }
+              ],
+              "text": "Enter every date and quantity the supplier confirmed, all at once, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Accepted turns green, if LN accepts by itself"
+                }
+              ],
+              "text": "Accepted turns green, if LN accepts by itself"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it doesn't, run "
+                },
+                {
+                  "t": "session",
+                  "code": "cpvmi0205m000",
+                  "name": "Accept Confirmed Supply from Supplier"
+                },
+                {
+                  "t": "text",
+                  "v": " for the supplier and item"
+                }
+              ],
+              "text": "If it doesn't, run Accept Confirmed Supply from Supplier (cpvmi0205m000) for the supplier and item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Accepted is green"
+                }
+              ],
+              "text": "Accepted is green"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Run "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh3223m000",
+                  "name": "Initiate Automatic Receipts"
+                },
+                {
+                  "t": "text",
+                  "v": " for the supplier, warehouse and item. Set the forward time fence far enough to include the confirmed date, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Initiate"
+                },
+                {
+                  "t": "text",
+                  "v": " and answer "
+                },
+                {
+                  "t": "literal",
+                  "v": "Yes"
+                }
+              ],
+              "text": "Run Initiate Automatic Receipts (whinh3223m000) for the supplier, warehouse and item. Set the forward time fence far enough to include the confirmed date, click Initiate and answer Yes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with the planned receipt. On its date LN receives the goods"
+                }
+              ],
+              "text": "A report with the planned receipt. On its date LN receives the goods"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the receipt"
+                }
+              ],
+              "text": "Open the receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Confirmed, with a purchase order LN made"
+                }
+              ],
+              "text": "Status Confirmed, with a purchase order LN made"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "cpvmi0530m000",
+                  "name": "Item Supplier Plan"
+                },
+                {
+                  "t": "text",
+                  "v": " and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Determine Consumed Confirmed Supply"
+                }
+              ],
+              "text": "Open Item Supplier Plan (cpvmi0530m000) and choose Actions ➔ Determine Consumed Confirmed Supply"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The confirmed supply you received is gone from the plan"
+                }
+              ],
+              "text": "The confirmed supply you received is gone from the plan"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Automatic receipts find nothing, with no error"
+              }
+            ],
+            "text": "Automatic receipts find nothing, with no error"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The confirmed supply isn't accepted, or its date is outside the time fence"
+              }
+            ],
+            "text": "The confirmed supply isn't accepted, or its date is outside the time fence"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning shows more coming than the supplier promised"
+              }
+            ],
+            "text": "Planning shows more coming than the supplier promised"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Received supply is still counted: do step 9"
+              }
+            ],
+            "text": "Received supply is still counted: do step 9"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Accept Confirmed Supply skips a revision"
+              }
+            ],
+            "text": "Accept Confirmed Supply skips a revision"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "No confirmed supply was entered for it. Enter it on the revision you sent last"
+              }
+            ],
+            "text": "No confirmed supply was entered for it. Enter it on the revision you sent last"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The goods arrive without an automatic receipt"
+              }
+            ],
+            "text": "The goods arrive without an automatic receipt"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In place of step 7, make a warehouse receipt with the warehouse, supplier and packing slip. On its lines choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Unexpected ➔ Add Unexpected Receipt Line"
+              },
+              {
+                "t": "text",
+                "v": ", enter the item and quantity, then click "
+              },
+              {
+                "t": "button",
+                "label": "Receive"
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "button",
+                "label": "Confirm Receipt"
+              }
+            ],
+            "text": "In place of step 7, make a warehouse receipt with the warehouse, supplier and packing slip. On its lines choose Actions ➔ Unexpected ➔ Add Unexpected Receipt Line, enter the item and quantity, then click Receive and Confirm Receipt"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The supplier sends a shipment notice"
+              }
+            ],
+            "text": "The supplier sends a shipment notice"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In place of step 7, open it in "
+              },
+              {
+                "t": "session",
+                "code": "whinh3100m000",
+                "name": "Shipment Notices"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Receipts/Inspections ➔ Shipment Notices"
+              },
+              {
+                "t": "text",
+                "v": ", click "
+              },
+              {
+                "t": "button",
+                "label": "Schedule"
+              },
+              {
+                "t": "text",
+                "v": ", then "
+              },
+              {
+                "t": "button",
+                "label": "Receive…"
+              },
+              {
+                "t": "text",
+                "v": ", and confirm the receipt. The notice says order data is missing, which is right: LN makes the order at the receipt"
+              }
+            ],
+            "text": "In place of step 7, open it in Shipment Notices (whinh3100m000), Warehousing ➔ Receipts/Inspections ➔ Shipment Notices, click Schedule, then Receive…, and confirm the receipt. The notice says order data is missing, which is right: LN makes the order at the receipt"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The forecast is no longer true"
+              }
+            ],
+            "text": "The forecast is no longer true"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The next one you send replaces it. To clear it without sending, choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Determine Consumed BP Forecast"
+              },
+              {
+                "t": "text",
+                "v": " in Item Supplier Plan"
+              }
+            ],
+            "text": "The next one you send replaces it. To clear it without sending, choose Actions ➔ Determine Consumed BP Forecast in Item Supplier Plan"
+          }
+        ]
+      }
+    ]
+  }
+}

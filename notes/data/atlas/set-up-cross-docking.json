@@ -1,0 +1,531 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-up-cross-docking",
+  "title": "Set up cross-docking",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "P2D-19"
+  ],
+  "role": "Warehouse Supervisor",
+  "roles": [
+    "Warehouse Supervisor"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Parameters ➔ Inventory Handling Parameters",
+  "session": "Inventory Handling Parameters",
+  "sessionCode": "whinh0100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "For one item in one warehouse, goods can go from receiving straight to staging for an order that is waiting for them."
+      }
+    ],
+    "text": "For one item in one warehouse, goods can go from receiving straight to staging for an order that is waiting for them."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The warehouse uses locations and has a receiving and a staging location. Its order types put received goods away by inbound advice and ship by shipment."
+        }
+      ],
+      "text": "The warehouse uses locations and has a receiving and a staging location. Its order types put received goods away by inbound advice and ship by shipment."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The switch is called Dynamic Cross-docking and sits at four levels: the company, the warehouse, the item, and the item in that warehouse. LN looks only at the last one, and you can tick it only when the company and the warehouse are on. These steps set up the manual kind, where a person makes and approves each cross-dock."
+      }
+    ],
+    "text": "The switch is called Dynamic Cross-docking and sits at four levels: the company, the warehouse, the item, and the item in that warehouse. LN looks only at the last one, and you can tick it only when the company and the warehouse are on. These steps set up the manual kind, where a person makes and approves each cross-dock."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh6120m000",
+                  "name": "Priority Definitions"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a definition, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "PRD"
+                }
+              ],
+              "text": "In Priority Definitions (whinh6120m000), add a definition, such as PRD"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh6121m000",
+                  "name": "Cross-dock Order Priorities"
+                },
+                {
+                  "t": "text",
+                  "v": " for it. Add priority 1 with Field "
+                },
+                {
+                  "t": "literal",
+                  "v": "Order Origin"
+                },
+                {
+                  "t": "text",
+                  "v": " and Field Value "
+                },
+                {
+                  "t": "literal",
+                  "v": "Sales"
+                }
+              ],
+              "text": "Open Cross-dock Order Priorities (whinh6121m000) for it. Add priority 1 with Field Order Origin and Field Value Sales"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One line"
+                }
+              ],
+              "text": "One line"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Inventory Handling Parameters"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Cross-docking"
+                },
+                {
+                  "t": "text",
+                  "v": " tab. Tick Dynamic Cross-docking and enter your priority definition"
+                }
+              ],
+              "text": "In Inventory Handling Parameters, open the Cross-docking tab. Tick Dynamic Cross-docking and enter your priority definition"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Leave the three automatic options clear, and set Generate Cross-dock Order when Releasing Order to Warehousing to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Never"
+                }
+              ],
+              "text": "Leave the three automatic options clear, and set Generate Cross-dock Order when Releasing Order to Warehousing to Never"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check that a number group and series are filled in for cross-dock orders, and save"
+                }
+              ],
+              "text": "Check that a number group and series are filled in for cross-dock orders, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2500m000",
+                  "name": "Warehouses"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouses"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the warehouse. Tick Dynamic Cross-docking on its own tab and save"
+                }
+              ],
+              "text": "In Warehouses (whwmd2500m000), Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouses, open the warehouse. Tick Dynamic Cross-docking on its own tab and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A message that cross-docking is active for items that have it ticked"
+                }
+              ],
+              "text": "A message that cross-docking is active for items that have it ticked"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4600m000",
+                  "name": "Item - Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": ", tick Dynamic Cross-docking on its own tab. Leave the minimum and maximum quantity at 0"
+                }
+              ],
+              "text": "In Item - Warehousing (whwmd4600m000), tick Dynamic Cross-docking on its own tab. Leave the minimum and maximum quantity at 0"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2510m000",
+                  "name": "Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the item in that warehouse. Tick Dynamic Cross-docking and save"
+                }
+              ],
+              "text": "In Item Data by Warehouse (whwmd2510m000), Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse, open the item in that warehouse. Tick Dynamic Cross-docking and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It stays ticked"
+                }
+              ],
+              "text": "It stays ticked"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Dynamic Cross-docking can't be ticked for the item in the warehouse"
+              }
+            ],
+            "text": "Dynamic Cross-docking can't be ticked for the item in the warehouse"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The company or the warehouse is still off: steps 3 and 6"
+              }
+            ],
+            "text": "The company or the warehouse is still off: steps 3 and 6"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Priority Definition not found in Inventory Handling Parameters"
+              },
+              {
+                "t": "text",
+                "v": " when you make a cross-dock order"
+              }
+            ],
+            "text": "Priority Definition not found in Inventory Handling Parameters when you make a cross-dock order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Steps 1 to 3 aren't complete. The definition needs at least one priority line"
+              }
+            ],
+            "text": "Steps 1 to 3 aren't complete. The definition needs at least one priority line"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The warehouse has no locations"
+              }
+            ],
+            "text": "The warehouse has no locations"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Cross-docking is only a link on paper. You receive and ship, with no move to staging"
+              }
+            ],
+            "text": "Cross-docking is only a link on paper. You receive and ship, with no move to staging"
+          }
+        ]
+      }
+    ]
+  }
+}

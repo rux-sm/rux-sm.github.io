@@ -18,7 +18,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-23",
   "route": "Quality ➔ Master Data ➔ Test Procedures ➔ Testing Combinations",
   "session": "Testing Combinations",
   "sessionCode": "qmptc0119m000",
@@ -403,7 +403,33 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only one item is tested at that operation"
+              }
+            ],
+            "text": "Only one item is tested at that operation"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "On the combination enter the item, its routing, the revision and the operation instead of a reference operation"
+              }
+            ],
+            "text": "On the combination enter the item, its routing, the revision and the operation instead of a reference operation"
+          }
+        ]
+      }
+    ]
   }
 }

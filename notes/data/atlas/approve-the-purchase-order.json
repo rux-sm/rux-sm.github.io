@@ -31,7 +31,7 @@
     "Buyer"
   ],
   "status": "review",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -459,6 +459,53 @@
               }
             ],
             "text": "The lines may not be released yet. Open the purchase order's Release to Warehousing tab. A line still listed there is waiting. Click Release to Warehousing on the workbench to release it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order is approved in the workflow but stays as it was"
+              }
+            ],
+            "text": "The order is approved in the workflow but stays as it was"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It may be stuck as checked out, for example because the period was closed when it was approved. Ask an administrator to find it in "
+              },
+              {
+                "t": "session",
+                "code": "ttocm9599m000",
+                "name": "Checked-out Objects"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Tools ➔ Integration Tools ➔ Object Configuration Management ➔ Checked-out Objects"
+              },
+              {
+                "t": "text",
+                "v": ", and choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Check In"
+              },
+              {
+                "t": "text",
+                "v": ". The commands beside it act on more than your order"
+              }
+            ],
+            "text": "It may be stuck as checked out, for example because the period was closed when it was approved. Ask an administrator to find it in Checked-out Objects (ttocm9599m000), Tools ➔ Integration Tools ➔ Object Configuration Management ➔ Checked-out Objects, and choose Actions ➔ Check In. The commands beside it act on more than your order"
           }
         ]
       }

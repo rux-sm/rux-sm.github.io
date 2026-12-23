@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": null,
   "session": null,
   "sessionCode": null,
@@ -177,7 +177,34 @@
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The link is made in the warehouse, from an order that already waits"
+              }
+            ],
+            "text": "The link is made in the warehouse, from an order that already waits"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Cross-dock a purchase to a sale",
+                "href": "cross-dock-a-purchase-to-a-sale.md"
+              }
+            ],
+            "text": "Cross-dock a purchase to a sale"
+          }
+        ]
+      }
+    ]
   }
 }

@@ -1,0 +1,487 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "make-a-projected-shipment",
+  "title": "Make a shipment before you pick",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Orders ➔ Orders",
+  "session": "Warehousing Orders",
+  "sessionCode": "whinh2100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A shipment number exists early, so papers and texts can be added before any goods move."
+      }
+    ],
+    "text": "A shipment number exists early, so papers and texts can be added before any goods move."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Projected Shipments in use is ticked on the "
+        },
+        {
+          "t": "strong",
+          "v": "Outbound"
+        },
+        {
+          "t": "text",
+          "v": " tab of "
+        },
+        {
+          "t": "session",
+          "code": "whinh0100m000",
+          "name": "Inventory Handling Parameters"
+        },
+        {
+          "t": "text",
+          "v": ", "
+        },
+        {
+          "t": "path",
+          "route": "Warehousing ➔ Parameters ➔ Inventory Handling Parameters"
+        },
+        {
+          "t": "text",
+          "v": ". Projected Shipments is ticked on the "
+        },
+        {
+          "t": "strong",
+          "v": "Shipping"
+        },
+        {
+          "t": "text",
+          "v": " tab of the order type, in "
+        },
+        {
+          "t": "session",
+          "code": "whinh0110m000",
+          "name": "Warehousing Order Types"
+        },
+        {
+          "t": "text",
+          "v": ", "
+        },
+        {
+          "t": "path",
+          "route": "Warehousing ➔ Master Data ➔ Order Procedures ➔ Order Types"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "Projected Shipments in use is ticked on the Outbound tab of Inventory Handling Parameters (whinh0100m000), Warehousing ➔ Parameters ➔ Inventory Handling Parameters. Projected Shipments is ticked on the Shipping tab of the order type, in Warehousing Order Types (whinh0110m000), Warehousing ➔ Master Data ➔ Order Procedures ➔ Order Types."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A projected shipment is a preliminary one. It holds the planned quantity and nothing shipped. It turns Open by itself once every line on it is staged, and only then can you freeze or confirm it."
+      }
+    ],
+    "text": "A projected shipment is a preliminary one. It holds the planned quantity and nothing shipped. It turns Open by itself once every line on it is staged, and only then can you freeze or confirm it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the warehousing order and select its outbound line, before any advice"
+                }
+              ],
+              "text": "Open the warehousing order and select its outbound line, before any advice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Line status Open"
+                }
+              ],
+              "text": "Line status Open"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "From the line's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Actions"
+                },
+                {
+                  "t": "text",
+                  "v": " choose "
+                },
+                {
+                  "t": "chip",
+                  "v": "Generate Projected Shipments..."
+                }
+              ],
+              "text": "From the line's Actions choose Generate Projected Shipments..."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A box with Delete, Generate and Re-Generate"
+                }
+              ],
+              "text": "A box with Delete, Generate and Re-Generate"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose Generate and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process"
+                }
+              ],
+              "text": "Choose Generate and click Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report that says "
+                },
+                {
+                  "t": "literal",
+                  "v": "Created"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "shipment"
+                }
+              ],
+              "text": "A report that says Created — shipment"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Shipment Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " on the order"
+                }
+              ],
+              "text": "Open Shipment Lines on the order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Projected, Shipped Quantity 0 and your quantity in Projected Quantity"
+                }
+              ],
+              "text": "Status Projected, Shipped Quantity 0 and your quantity in Projected Quantity"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the shipment and add the text or papers it needs"
+                }
+              ],
+              "text": "Open the shipment and add the text or papers it needs"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Advise, release and pick the line as usual"
+                }
+              ],
+              "text": "Advise, release and pick the line as usual"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Line status Advised, then Released, then Staged"
+                }
+              ],
+              "text": "Line status Advised, then Released, then Staged"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh the shipment"
+                }
+              ],
+              "text": "Refresh the shipment"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When all its lines are staged it reads Open, and "
+                },
+                {
+                  "t": "button",
+                  "label": "Freeze"
+                },
+                {
+                  "t": "text",
+                  "v": " and "
+                },
+                {
+                  "t": "button",
+                  "label": "Confirm"
+                },
+                {
+                  "t": "text",
+                  "v": " can be clicked"
+                }
+              ],
+              "text": "When all its lines are staged it reads Open, and Freeze and Confirm can be clicked"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Freeze"
+              },
+              {
+                "t": "text",
+                "v": " and "
+              },
+              {
+                "t": "button",
+                "label": "Confirm"
+              },
+              {
+                "t": "text",
+                "v": " are grey"
+              }
+            ],
+            "text": "Freeze and Confirm are grey"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A line on the shipment isn't staged yet. Finish picking it, then refresh"
+              }
+            ],
+            "text": "A line on the shipment isn't staged yet. Finish picking it, then refresh"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The shipment is already there when you open the order"
+              }
+            ],
+            "text": "The shipment is already there when you open the order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Generate Automatically is ticked on the order type, so LN made it with the line"
+              }
+            ],
+            "text": "Generate Automatically is ticked on the order type, so LN made it with the line"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

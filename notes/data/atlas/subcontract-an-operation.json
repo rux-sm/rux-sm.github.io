@@ -19,7 +19,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Manufacturing ➔ Job Shop ➔ Production Subcontracting ➔ Generate Subcontracting Purchase Documents",
   "session": "Generate Subcontracting Purchase Documents",
   "sessionCode": "tisfc2250m000",
@@ -442,6 +442,75 @@
             "text": "Open it from Production Orders (tisfc0501m000), Manufacturing ➔ Job Shop ➔ Production Orders, with the order ticked: Actions ➔ Subcontracting ➔ Subcontracted Operations"
           }
         ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The transfer order is missing after you approve the purchase order"
+              }
+            ],
+            "text": "The transfer order is missing after you approve the purchase order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Generate Supply Orders..."
+              },
+              {
+                "t": "text",
+                "v": " on the purchase order. For next time, make Generate Supply Orders for Subcontracting automatic on the order type"
+              }
+            ],
+            "text": "Choose Actions ➔ Generate Supply Orders... on the purchase order. For next time, make Generate Supply Orders for Subcontracting automatic on the order type"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The production order reads Production Completed and won't close"
+              }
+            ],
+            "text": "The production order reads Production Completed and won't close"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A warehouse step is still open, such as the finished item's inspection. Find the order in "
+              },
+              {
+                "t": "session",
+                "code": "whinh2300m000",
+                "name": "Warehouse Manager Dashboard"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Manager Dashboard"
+              },
+              {
+                "t": "text",
+                "v": ", and finish its open line"
+              }
+            ],
+            "text": "A warehouse step is still open, such as the finished item's inspection. Find the order in Warehouse Manager Dashboard (whinh2300m000), Warehousing ➔ Manager Dashboard, and finish its open line"
+          }
+        ]
       }
     ]
   },
@@ -565,6 +634,44 @@
               }
             ],
             "text": "List the parts to send in Product Subcontracting Model (tisub1600m000), opened from Product Subcontractors List (tisub1100m000), Manufacturing ➔ Subcontracting ➔ Product Subcontractors List, and approve its revision. A purchase order of a subcontracting type for the assembly then brings one material supply line for each part. Leave out what the subcontractor makes"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Your shop makes the part that goes out"
+              }
+            ],
+            "text": "Your shop makes the part that goes out"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "After step 3, report the operation before the subcontracted one and answer "
+              },
+              {
+                "t": "literal",
+                "v": "Yes"
+              },
+              {
+                "t": "text",
+                "v": " to "
+              },
+              {
+                "t": "literal",
+                "v": "Immediately post subassembly to inventory?"
+              },
+              {
+                "t": "text",
+                "v": ", so the part is in stock to ship. Ship the transfer, then receive it into the subcontractor's warehouse too. Print the purchase order before step 5 if its line can't be received yet. After step 5, issue the part that came back to the next operation"
+              }
+            ],
+            "text": "After step 3, report the operation before the subcontracted one and answer Yes to Immediately post subassembly to inventory?, so the part is in stock to ship. Ship the transfer, then receive it into the subcontractor's warehouse too. Print the purchase order before step 5 if its line can't be received yet. After step 5, issue the part that came back to the next operation"
           }
         ]
       }

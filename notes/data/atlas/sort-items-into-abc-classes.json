@@ -1,0 +1,477 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "sort-items-into-abc-classes",
+  "title": "Sort items into A, B and C",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Analysis ➔ Perform ABC Analysis",
+  "session": "Perform ABC Analysis",
+  "sessionCode": "whina6210m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Each item gets a class by how much of it is used, so the ones that matter most can be counted most often."
+      }
+    ],
+    "text": "Each item gets a class by how much of it is used, so the ones that matter most can be counted most often."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN adds up what each item issued over the last year and ranks the items by their share of the total. The few that make up most of it become A, the next group B, and the long tail C. The shares are set as three percentages that must add up to 100."
+      }
+    ],
+    "text": "LN adds up what each item issued over the last year and ranks the items by their share of the total. The few that make up most of it become A, the next group B, and the long tail C. The shares are set as three percentages that must add up to 100."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whina0100m000",
+                  "name": "Inventory Analysis Parameters"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Parameters ➔ Inventory Analysis Parameters"
+                },
+                {
+                  "t": "text",
+                  "v": ", read Boundary Class A/B/C on "
+                },
+                {
+                  "t": "chip",
+                  "v": "General"
+                }
+              ],
+              "text": "In Inventory Analysis Parameters (whina0100m000), Warehousing ➔ Parameters ➔ Inventory Analysis Parameters, read Boundary Class A/B/C on General"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Three percentages that add up to 100"
+                }
+              ],
+              "text": "Three percentages that add up to 100"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Perform ABC Analysis"
+                },
+                {
+                  "t": "text",
+                  "v": ". Tick Site for one class per item, or Warehouse for one per item in each warehouse"
+                }
+              ],
+              "text": "Open Perform ABC Analysis. Tick Site for one class per item, or Warehouse for one per item in each warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The other range is greyed"
+                }
+              ],
+              "text": "The other range is greyed"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the site or warehouse and the items. Leave Consider Demand From at a year ago"
+                }
+              ],
+              "text": "Enter the site or warehouse and the items. Leave Consider Demand From at a year ago"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the ABC Base: Quantity, Standard Cost or Sales Price"
+                }
+              ],
+              "text": "Choose the ABC Base: Quantity, Standard Cost or Sales Price"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Print ABC Analysis and set Update ABC Code to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Simulate"
+                },
+                {
+                  "t": "text",
+                  "v": ". Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Perform"
+                }
+              ],
+              "text": "Tick Print ABC Analysis and set Update ABC Code to Simulate. Click Perform"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report with each item's share, its old class and its new one"
+                }
+              ],
+              "text": "A report with each item's share, its old class and its new one"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When the classes look right, choose "
+                },
+                {
+                  "t": "literal",
+                  "v": "Update"
+                },
+                {
+                  "t": "text",
+                  "v": " and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Perform"
+                },
+                {
+                  "t": "text",
+                  "v": " again"
+                }
+              ],
+              "text": "When the classes look right, choose Update and click Perform again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same report, headed Update"
+                }
+              ],
+              "text": "The same report, headed Update"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check ABC Code: on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": " tab of "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4600m000",
+                  "name": "Item - Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": " for a run by site, or on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Forecast"
+                },
+                {
+                  "t": "text",
+                  "v": " tab of the item in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2510m000",
+                  "name": "Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": ", for a run by warehouse"
+                }
+              ],
+              "text": "Check ABC Code: on the Inventory tab of Item - Warehousing (whwmd4600m000) for a run by site, or on the Forecast tab of the item in Item Data by Warehouse (whwmd2510m000), Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse, for a run by warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new class"
+                }
+              ],
+              "text": "The new class"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The report shows new classes but the item keeps its old one"
+              }
+            ],
+            "text": "The report shows new classes but the item keeps its old one"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You ran it with Simulate. Run it again with Update"
+              }
+            ],
+            "text": "You ran it with Simulate. Run it again with Update"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A class you typed by hand was replaced"
+              }
+            ],
+            "text": "A class you typed by hand was replaced"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Clear Update Manually Changed ABC Codes before you run it. LN then leaves those items out"
+              }
+            ],
+            "text": "Clear Update Manually Changed ABC Codes before you run it. LN then leaves those items out"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An item you use comes out as C"
+              }
+            ],
+            "text": "An item you use comes out as C"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It has no issues in the period. Check Consider Demand From, and that you chose the right site or warehouse"
+              }
+            ],
+            "text": "It has no issues in the period. Check Consider Demand From, and that you chose the right site or warehouse"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

@@ -1,0 +1,878 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "release-an-engineering-revision-to-production",
+  "title": "Release an engineering revision to production",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Manufacturing",
+  "modules": [
+    "Manufacturing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": null,
+  "session": null,
+  "sessionCode": null,
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A design revision becomes the bill of material a production order uses."
+      }
+    ],
+    "text": "A design revision becomes the bill of material a production order uses."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The parts of the design exist, as items or as engineering items. Your company uses engineering items."
+        }
+      ],
+      "text": "The parts of the design exist, as items or as engineering items. Your company uses engineering items."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The design is kept apart from what the shop builds. A revision is designed and approved twice, once by engineering and once by production. Then it moves across in three hops: to the item, to the production bill of material, and to the job shop bill of material for one site. Each hop is a separate step, and each bill of material needs its own approval."
+      }
+    ],
+    "text": "The design is kept apart from what the shop builds. A revision is designed and approved twice, once by engineering and once by production. Then it moves across in three hops: to the item, to the production bill of material, and to the job shop bill of material for one site. Each hop is a separate step, and each bill of material needs its own approval."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the engineering item, or make it with "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ": code, description, item type and item group"
+                }
+              ],
+              "text": "Find the engineering item, or make it with New: code, description, item type and item group"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Engineering Item Revisions"
+                },
+                {
+                  "t": "text",
+                  "v": ", click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", and enter the effective date and BOM quantity, then save"
+                }
+              ],
+              "text": "Choose References ➔ Engineering Item Revisions, click New, and enter the effective date and BOM quantity, then save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A revision with status In-design — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "revision"
+                }
+              ],
+              "text": "A revision with status In-design — revision"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Engineering Bill of Material"
+                },
+                {
+                  "t": "text",
+                  "v": " tab add each part with its quantity. Choose E-Item as the type for a part that is itself an engineering item"
+                }
+              ],
+              "text": "On the Engineering Bill of Material tab add each part with its quantity. Choose E-Item as the type for a part that is itself an engineering item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Approve by Engineering"
+                }
+              ],
+              "text": "Choose Actions ➔ Approve by Engineering"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Approved by Engineering. The parts can't be changed now"
+                }
+              ],
+              "text": "Status Approved by Engineering. The parts can't be changed now"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Approve by Production"
+                },
+                {
+                  "t": "text",
+                  "v": ", and answer the questions LN asks"
+                }
+              ],
+              "text": "Choose Actions ➔ Approve by Production, and answer the questions LN asks"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Approved by Production"
+                }
+              ],
+              "text": "Status Approved by Production"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Copy E-Item to Item..."
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "button",
+                  "label": "Copy"
+                }
+              ],
+              "text": "Choose Actions ➔ Copy E-Item to Item..., then Copy"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Engineering item successfully copied to item."
+                }
+              ],
+              "text": "Engineering item successfully copied to item."
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Generate EBOM Copy Data..."
+                },
+                {
+                  "t": "text",
+                  "v": ", then "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                },
+                {
+                  "t": "text",
+                  "v": ". For a second or later revision, tick Overwrite Existing EBOM Copy Data first"
+                }
+              ],
+              "text": "Choose Actions ➔ Generate EBOM Copy Data..., then Generate. For a second or later revision, tick Overwrite Existing EBOM Copy Data first"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Finalize..."
+                },
+                {
+                  "t": "text",
+                  "v": ", enter the item as both From and To, choose the update method, then "
+                },
+                {
+                  "t": "button",
+                  "label": "Finalize"
+                }
+              ],
+              "text": "Choose Actions ➔ Finalize..., enter the item as both From and To, choose the update method, then Finalize"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report says the revision was finalized successfully"
+                }
+              ],
+              "text": "A report says the revision was finalized successfully"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item's production bill of material, check its new revision, and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Approve Revision"
+                }
+              ],
+              "text": "Open the item's production bill of material, check its new revision, and choose Actions ➔ Approve Revision"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Approved"
+                }
+              ],
+              "text": "Status Approved"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Generate ➔ Job Shop BOM"
+                },
+                {
+                  "t": "text",
+                  "v": ", set the site, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate"
+                }
+              ],
+              "text": "Choose Actions ➔ Generate ➔ Job Shop BOM, set the site, and click Generate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A message names the bill of material — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "job shop BOM"
+                }
+              ],
+              "text": "A message names the bill of material — job shop BOM"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open that job shop bill of material and check its parts, warehouses and routing"
+                }
+              ],
+              "text": "Open that job shop bill of material and check its parts, warehouses and routing"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "12"
+                }
+              ],
+              "text": "12"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Approve Revision"
+                }
+              ],
+              "text": "Choose Actions ➔ Approve Revision"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Approved"
+                }
+              ],
+              "text": "Status Approved"
+            }
+          ],
+          "id": "12",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "13"
+                }
+              ],
+              "text": "13"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If planning and costing should use it, choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Use for Planning"
+                },
+                {
+                  "t": "text",
+                  "v": " and "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Use for Costing"
+                }
+              ],
+              "text": "If planning and costing should use it, choose Actions ➔ Use for Planning and Actions ➔ Use for Costing"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Both are on"
+                }
+              ],
+              "text": "Both are on"
+            }
+          ],
+          "id": "13",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The finalize report says "
+              },
+              {
+                "t": "literal",
+                "v": "Valid E-BOM copy data not present for relationship"
+              }
+            ],
+            "text": "The finalize report says Valid E-BOM copy data not present for relationship"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Run step 7 again with Overwrite Existing EBOM Copy Data ticked, then finalize"
+              }
+            ],
+            "text": "Run step 7 again with Overwrite Existing EBOM Copy Data ticked, then finalize"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The new bill of material has fewer parts than the old one"
+              }
+            ],
+            "text": "The new bill of material has fewer parts than the old one"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It holds only what the design holds. Add shop materials such as glue or packaging to the design, or to the job shop bill of material before step 12"
+              }
+            ],
+            "text": "It holds only what the design holds. Add shop materials such as glue or packaging to the design, or to the job shop bill of material before step 12"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Planning still uses the old bill of material"
+              }
+            ],
+            "text": "Planning still uses the old bill of material"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use for Planning is still on the old one. Do step 13"
+              }
+            ],
+            "text": "Use for Planning is still on the old one. Do step 13"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The parts can't be edited"
+              }
+            ],
+            "text": "The parts can't be edited"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The revision is past In-design. Choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Reset Revision Status"
+              },
+              {
+                "t": "text",
+                "v": " while it is Approved by Engineering"
+              }
+            ],
+            "text": "The revision is past In-design. Choose Actions ➔ Reset Revision Status while it is Approved by Engineering"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item is bought, not made"
+              }
+            ],
+            "text": "The item is bought, not made"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Stop after step 6"
+              }
+            ],
+            "text": "Stop after step 6"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Update method All Available Lines"
+              }
+            ],
+            "text": "Update method All Available Lines"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Every line of the production bill of material is replaced by the design's"
+              }
+            ],
+            "text": "Every line of the production bill of material is replaced by the design's"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Update method Only Corresponding Pos."
+              }
+            ],
+            "text": "Update method Only Corresponding Pos."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Only lines with the same position number as the design are replaced"
+              }
+            ],
+            "text": "Only lines with the same position number as the design are replaced"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Update method Corresp. and Linked Pos."
+              }
+            ],
+            "text": "Update method Corresp. and Linked Pos."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "As above, and also lines that came from an earlier finalize. Lines added by hand, such as packaging, stay"
+              }
+            ],
+            "text": "As above, and also lines that came from an earlier finalize. Lines added by hand, such as packaging, stay"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item already has a job shop bill of material"
+              }
+            ],
+            "text": "The item already has a job shop bill of material"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Clear Create New Bill of Material at step 10 to add a revision to it. Ticked, LN makes a second bill of material beside the old one"
+              }
+            ],
+            "text": "Clear Create New Bill of Material at step 10 to add a revision to it. Ticked, LN makes a second bill of material beside the old one"
+          }
+        ]
+      }
+    ]
+  }
+}

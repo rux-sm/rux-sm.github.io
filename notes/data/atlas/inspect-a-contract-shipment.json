@@ -1,0 +1,590 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "inspect-a-contract-shipment",
+  "title": "Inspect a contract shipment",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Quality · Project · Warehousing",
+  "modules": [
+    "Quality",
+    "Project",
+    "Warehousing"
+  ],
+  "codes": [
+    "I2R-04"
+  ],
+  "role": "Quality Inspector",
+  "roles": [
+    "Quality Inspector"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Quality ➔ Parameters",
+  "session": "Parameters",
+  "sessionCode": "qmptc0100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Goods picked for a project contract are inspected, by you or by the customer's inspector, before they can be shipped."
+      }
+    ],
+    "text": "Goods picked for a project contract are inspected, by you or by the customer's inspector, before they can be shipped."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The contract and its deliverable exist, from "
+        },
+        {
+          "t": "link",
+          "v": "Ship a contract deliverable",
+          "href": "ship-a-contract-deliverable.md"
+        },
+        {
+          "t": "text",
+          "v": ", and you know which warehousing order type ships it."
+        }
+      ],
+      "text": "The contract and its deliverable exist, from Ship a contract deliverable, and you know which warehousing order type ships it."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Three things together make the shipment stop: Quality accepts project contracts as an origin, a testing combination names the item, and the order type has an inspection step. The step comes after picking, while the goods wait in staging. Until Quality is done, the shipment can't be confirmed."
+      }
+    ],
+    "text": "Three things together make the shipment stop: Quality accepts project contracts as an origin, a testing combination names the item, and the order type has an inspection step. The step comes after picking, while the goods wait in staging. Until Quality is done, the shipment can't be confirmed."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the Inspection - Origin tab, tick Project Contract. On the Inspection - Series tab, enter a series for it"
+                }
+              ],
+              "text": "On the Inspection - Origin tab, tick Project Contract. On the Inspection - Series tab, enter a series for it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0191m000",
+                  "name": "Documents"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Conformance Documentation ➔ Documents"
+                },
+                {
+                  "t": "text",
+                  "v": ", add the inspection record, with an option set for pass or fail"
+                }
+              ],
+              "text": "In Documents (qmptc0191m000), Quality ➔ Master Data ➔ Conformance Documentation ➔ Documents, add the inspection record, with an option set for pass or fail"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0194m000",
+                  "name": "Reporting"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Conformance Documentation ➔ Reporting"
+                },
+                {
+                  "t": "text",
+                  "v": ", add a line that names that document"
+                }
+              ],
+              "text": "In Reporting (qmptc0194m000), Quality ➔ Master Data ➔ Conformance Documentation ➔ Reporting, add a line that names that document"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "qmptc0119m000",
+                  "name": "Testing Combinations"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Quality ➔ Master Data ➔ Test Procedures ➔ Testing Combinations"
+                },
+                {
+                  "t": "text",
+                  "v": ", choose origin Project Contract, add the item and tick Conformance Reporting"
+                }
+              ],
+              "text": "In Testing Combinations (qmptc0119m000), Quality ➔ Master Data ➔ Test Procedures ➔ Testing Combinations, choose origin Project Contract, add the item and tick Conformance Reporting"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh0610m000",
+                  "name": "Warehousing Order Type"
+                },
+                {
+                  "t": "text",
+                  "v": ", open the type that ships the contract. On its Outbound Advice Activities tab, tick Applicable for Warehouse Inspections"
+                }
+              ],
+              "text": "In Warehousing Order Type (whinh0610m000), open the type that ships the contract. On its Outbound Advice Activities tab, tick Applicable for Warehouse Inspections"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It affects every order of that type"
+                }
+              ],
+              "text": "It affects every order of that type"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the contract's deliverable, choose the conformance reporting on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Shipping"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "On the contract's deliverable, choose the conformance reporting on the Shipping tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Inspection is on"
+                }
+              ],
+              "text": "Inspection is on"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Activate and release the deliverable, then advise, release and pick it"
+                }
+              ],
+              "text": "Activate and release the deliverable, then advise, release and pick it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order line has a Warehouse Inspections step"
+                }
+              ],
+              "text": "The order line has a Warehouse Inspections step"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Warehouse Inspections"
+                },
+                {
+                  "t": "text",
+                  "v": ", select the line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Order Inspections"
+                }
+              ],
+              "text": "Choose Actions ➔ Warehouse Inspections, select the line and choose References ➔ Order Inspections"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order inspection, status Free"
+                }
+              ],
+              "text": "The order inspection, status Free"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Test the goods in Quality",
+                  "href": "test-goods-in-quality.md"
+                },
+                {
+                  "t": "text",
+                  "v": ", steps 2 to 5"
+                }
+              ],
+              "text": "Test the goods in Quality, steps 2 to 5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Closed"
+                }
+              ],
+              "text": "Status Closed"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look at the order line again"
+                }
+              ],
+              "text": "Look at the order line again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Warehouse Inspections says Yes, and the line is Staged and ready to ship"
+                }
+              ],
+              "text": "Warehouse Inspections says Yes, and the line is Staged and ready to ship"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Project Contract isn't offered as an origin"
+              }
+            ],
+            "text": "Project Contract isn't offered as an origin"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Do step 1 first"
+              }
+            ],
+            "text": "Do step 1 first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order line has no Warehouse Inspections step"
+              }
+            ],
+            "text": "The order line has no Warehouse Inspections step"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order was made before step 5, or it uses another order type"
+              }
+            ],
+            "text": "The order was made before step 5, or it uses another order type"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The deliverable says Validation Error"
+              }
+            ],
+            "text": "The deliverable says Validation Error"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Its document compliance check failed. Open the check results, read the reason and fix the data it names"
+              }
+            ],
+            "text": "Its document compliance check failed. Open the check results, read the reason and fix the data it names"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

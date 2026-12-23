@@ -31,7 +31,7 @@
     "Production Planner"
   ],
   "status": "approved",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
   "session": "Production Orders",
   "sessionCode": "tisfc0501m000",
@@ -490,6 +490,32 @@
               }
             ],
             "text": "Check the number in the filter, and that the order reads Released"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Version 0 is not effective for standard test procedure"
+              },
+              {
+                "t": "text",
+                "v": ", on the error report"
+              }
+            ],
+            "text": "Version 0 is not effective for standard test procedure, on the error report"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A quality test procedure starts later than the order. Move the start dates, or ask Quality about the procedure's effective date"
+              }
+            ],
+            "text": "A quality test procedure starts later than the order. Move the start dates, or ask Quality about the procedure's effective date"
           }
         ]
       }

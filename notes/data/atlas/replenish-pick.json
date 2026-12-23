@@ -3,7 +3,7 @@
   "tier": "export",
   "kind": "task",
   "id": "replenish-pick",
-  "title": "Print Replenishment List",
+  "title": "Refill a picking location",
   "process": null,
   "previous": null,
   "next": null,
@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-10-22",
+  "updated": "2026-12-23",
   "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Print Replenishment List",
   "session": "Print Replenishment List",
   "sessionCode": "whwmd3405m000",
@@ -24,13 +24,57 @@
     "tokens": [
       {
         "t": "text",
-        "v": "Refill pick locations from bulk locations."
+        "v": "A location you pick from, or feed production from, is filled again from bulk stock in the same warehouse."
       }
     ],
-    "text": "Refill pick locations from bulk locations."
+    "text": "A location you pick from, or feed production from, is filled again from bulk stock in the same warehouse."
   },
-  "before": [],
-  "why": null,
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The warehouse uses locations, and the item is location controlled in "
+        },
+        {
+          "t": "session",
+          "code": "whwmd4600m000",
+          "name": "Item - Warehousing"
+        },
+        {
+          "t": "text",
+          "v": ". In "
+        },
+        {
+          "t": "session",
+          "code": "whwmd3500m000",
+          "name": "Warehouse - Locations"
+        },
+        {
+          "t": "text",
+          "v": ", "
+        },
+        {
+          "t": "path",
+          "route": "Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouse - Locations"
+        },
+        {
+          "t": "text",
+          "v": ", the location to refill has type Pick and the one it's filled from has type Bulk."
+        }
+      ],
+      "text": "The warehouse uses locations, and the item is location controlled in Item - Warehousing (whwmd4600m000). In Warehouse - Locations (whwmd3500m000), Warehousing ➔ Master Data ➔ Warehouses ➔ Warehouse - Locations, the location to refill has type Pick and the one it's filled from has type Bulk."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You give a picking location a minimum. When you run this session, LN compares the stock there with the minimum and moves stock from bulk with a transfer order inside the warehouse. Nothing starts it by itself: somebody has to run it. Despite its name, it can create and process the orders as well as print the list."
+      }
+    ],
+    "text": "You give a picking location a minimum. When you run this session, LN compares the stock there with the minimum and moves stock from bulk with a transfer order inside the warehouse. Nothing starts it by itself: somebody has to run it. Despite its name, it can create and process the orders as well as print the list."
+  },
   "blocks": [
     {
       "kind": "steps",
@@ -55,10 +99,27 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "give the item a fixed pick location; only fixed pick locations are refilled"
+                  "v": "Once for each item: in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd3502m000",
+                  "name": "Fixed Locations"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Items ➔ Fixed Locations"
+                },
+                {
+                  "t": "text",
+                  "v": ", add the picking location. Enter Minimum Inventory and Minimum Replenishment Quantity"
                 }
               ],
-              "text": "give the item a fixed pick location; only fixed pick locations are refilled"
+              "text": "Once for each item: in Fixed Locations (whwmd3502m000), Warehousing ➔ Master Data ➔ Items ➔ Fixed Locations, add the picking location. Enter Minimum Inventory and Minimum Replenishment Quantity"
             },
             {
               "tokens": [
@@ -89,10 +150,27 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "give that location a minimum inventory and a minimum replenishment quantity"
+                  "v": "Once for each item: in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd3504m000",
+                  "name": "Replenishment Location Matrix"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Items ➔ Replenishment Location Matrix"
+                },
+                {
+                  "t": "text",
+                  "v": ", add the bulk zone or location to fill from and the picking location to fill. Tick Active"
                 }
               ],
-              "text": "give that location a minimum inventory and a minimum replenishment quantity"
+              "text": "Once for each item: in Replenishment Location Matrix (whwmd3504m000), Warehousing ➔ Master Data ➔ Items ➔ Replenishment Location Matrix, add the bulk zone or location to fill from and the picking location to fill. Tick Active"
             },
             {
               "tokens": [
@@ -123,10 +201,18 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "link bulk locations to pick locations in the replenishment matrix"
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Print Replenishment List"
+                },
+                {
+                  "t": "text",
+                  "v": " and enter the warehouse and the item"
                 }
               ],
-              "text": "link bulk locations to pick locations in the replenishment matrix"
+              "text": "Open Print Replenishment List and enter the warehouse and the item"
             },
             {
               "tokens": [
@@ -157,10 +243,18 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "run this session to start the refill; it can create the transfer orders and process them"
+                  "v": "Set Replenishment Relation Type to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Specific"
+                },
+                {
+                  "t": "text",
+                  "v": ", and tick Use Economic Stock for Replenishment Advice"
                 }
               ],
-              "text": "run this session to start the refill; it can create the transfer orders and process them"
+              "text": "Set Replenishment Relation Type to Specific, and tick Use Economic Stock for Replenishment Advice"
             },
             {
               "tokens": [
@@ -175,18 +269,172 @@
           "id": "4",
           "optional": false,
           "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Directly Create Warehousing Orders. Choose an internal transfer order type and its series"
+                }
+              ],
+              "text": "Tick Directly Create Warehousing Orders. Choose an internal transfer order type and its series"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick Directly Process Created Orders to have the stock moved at once, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Print"
+                }
+              ],
+              "text": "Tick Directly Process Created Orders to have the stock moved at once, and click Print"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A choice of two report layouts"
+                }
+              ],
+              "text": "A choice of two report layouts"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose a layout"
+                }
+              ],
+              "text": "Choose a layout"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The report shows the quantity advised, the location it comes from and the transfer order — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "transfer order"
+                }
+              ],
+              "text": "The report shows the quantity advised, the location it comes from and the transfer order — transfer order"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look the item up in "
+                },
+                {
+                  "t": "session",
+                  "code": "whinr1540m000",
+                  "name": "Stock Point Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+                }
+              ],
+              "text": "Look the item up in Stock Point Inventory (whinr1540m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "More at the picking location and as much less in bulk"
+                }
+              ],
+              "text": "More at the picking location and as much less in bulk"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
         }
       ]
-    },
-    {
-      "kind": "prose",
-      "tokens": [
-        {
-          "t": "strong",
-          "v": "Not documented for this release."
-        }
-      ],
-      "text": "Not documented for this release."
     }
   ],
   "example": {
@@ -197,12 +445,225 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Cannot advise enough to meet the minimum replenishment quantity (based on the replenishment matrix)."
+              }
+            ],
+            "text": "Cannot advise enough to meet the minimum replenishment quantity (based on the replenishment matrix)."
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Bulk doesn't hold enough for that location, so LN makes no order for it at all. Put more in bulk, or lower Minimum Replenishment Quantity"
+              }
+            ],
+            "text": "Bulk doesn't hold enough for that location, so LN makes no order for it at all. Put more in bulk, or lower Minimum Replenishment Quantity"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Only locations of type Pick, Bulk and Inspection are allowed."
+              },
+              {
+                "t": "text",
+                "v": " in Fixed Locations"
+              }
+            ],
+            "text": "Only locations of type Pick, Bulk and Inspection are allowed. in Fixed Locations"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You chose a receiving or staging location. Choose the picking location"
+              }
+            ],
+            "text": "You chose a receiving or staging location. Choose the picking location"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Allowed location type: Bulk"
+              },
+              {
+                "t": "text",
+                "v": " or "
+              },
+              {
+                "t": "literal",
+                "v": "Allowed location type: Pick"
+              },
+              {
+                "t": "text",
+                "v": " in the matrix"
+              }
+            ],
+            "text": "Allowed location type: Bulk or Allowed location type: Pick in the matrix"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The source must be Bulk and the destination Pick. The two may be swapped"
+              }
+            ],
+            "text": "The source must be Bulk and the destination Pick. The two may be swapped"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The transfer order exists but the stock hasn't moved"
+              }
+            ],
+            "text": "The transfer order exists but the stock hasn't moved"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Directly Process Created Orders was clear, or the order type has manual steps. Process the transfer as usual"
+              }
+            ],
+            "text": "Directly Process Created Orders was clear, or the order type has manual steps. Process the transfer as usual"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Nothing is advised"
+              }
+            ],
+            "text": "Nothing is advised"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The location may still hold its minimum. Check that the matrix row is Active and names this item and warehouse"
+              }
+            ],
+            "text": "The location may still hold its minimum. Check that the matrix row is Active and names this item and warehouse"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Production should draw from the refilled location first"
+              }
+            ],
+            "text": "Production should draw from the refilled location first"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "chip",
+                "v": "Warehouse - Locations"
+              },
+              {
+                "t": "text",
+                "v": " give it an Outbound Priority of 0. Leave the bulk locations at 999999"
+              }
+            ],
+            "text": "In Warehouse - Locations give it an Outbound Priority of 0. Leave the bulk locations at 999999"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The stock is in another warehouse"
+              }
+            ],
+            "text": "The stock is in another warehouse"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "That is a different job: "
+              },
+              {
+                "t": "link",
+                "v": "Replenish by TPOP",
+                "href": "replenish-by-tpop.md"
+              }
+            ],
+            "text": "That is a different job: Replenish by TPOP"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You only want to see what is short"
+              }
+            ],
+            "text": "You only want to see what is short"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Leave Directly Create Warehousing Orders clear. The report prints and no order is made"
+              }
+            ],
+            "text": "Leave Directly Create Warehousing Orders clear. The report prints and no order is made"
+          }
+        ]
+      }
+    ]
   }
 }

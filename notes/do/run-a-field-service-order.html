@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../print.css" media="print">
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<style>@page { @bottom-left { content: "Run a field service order · Ruxio Notes · Updated 12 Nov 2026"; } }</style>
+<style>@page { @bottom-left { content: "Run a field service order · Ruxio Notes · Updated 23 Dec 2026"; } }</style>
 </head>
 <body>
 <!-- SPRITE:BEGIN -->
@@ -115,7 +115,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="29ef2e083a8fa1bdd9e2f49e6c7d92b265f07c97">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="2ad06be5d84a8efb038a889dd414b5c1f56bfeab">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -128,7 +128,7 @@
 <h1 class="rux--type-productive-heading-05">Run a field service order</h1>
 <p class="rux--type-body-long-01">Service work at a customer's site is planned, done, reported and costed, ready to invoice, and the order is closed.</p>
 </div>
-<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Service</dd></div><div><dt>Code</dt><dd>ASM-04</dd></div><div><dt>Length</dt><dd>10 steps</dd></div><div><dt>Updated</dt><dd>12 Nov 2026</dd></div></dl>
+<dl class="notes-proc__facts"><div class="notes-unwalked"><dt>Status</dt><dd><span class="notes-status"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-circle-dash"/></svg>Not walked yet</span></dd></div><div><dt>Module</dt><dd>Service</dd></div><div><dt>Code</dt><dd>ASM-04</dd></div><div><dt>Length</dt><dd>10 steps</dd></div><div><dt>Updated</dt><dd>23 Dec 2026</dd></div></dl>
 <p class="notes-strip">A task on its own, done beside the processes.</p>
 <div class="notes-unwalked"><div class="rux--inline-notification rux--inline-notification--info rux--inline-notification--low-contrast rux--inline-notification--hide-close-button" role="status">
   <div class="rux--inline-notification__details">
@@ -172,6 +172,8 @@
 <tr><td data-k="Symptom"><span class="notes-t-exact">Not all cost lines are posted to finance</span> when closing</td><td data-k="What to do">Print and process the order's invoice first</td></tr>
 <tr><td data-k="Symptom">No Hours Accounting tab on the order</td><td data-k="What to do">Tick Hours Accounting for the field service screen in the user's service profile</td></tr>
 <tr><td data-k="Symptom">Planning skips an activity</td><td data-k="What to do">Each activity needs a planned start time and a duration, on a valid serialized item</td></tr>
+<tr><td data-k="Symptom">A call's order won't complete</td><td data-k="What to do">Open the activity line and fill in the call's problem and solution, both reported and actual</td></tr>
+<tr><td data-k="Symptom">An activity can't be invoiced though it is Costed</td><td data-k="What to do">Total Invoice is ticked on the order, so the whole order must be Costed first</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -182,6 +184,9 @@
 <thead><tr class="notes-proc__table-title"><th scope="colgroup" colspan="2">Variations</th></tr><tr><th scope="col" style="width:30%"><span class="rux--table-header-label">Case</span></th><th scope="col"><span class="rux--table-header-label">What changes</span></th></tr></thead>
 <tbody>
 <tr><td data-k="Case">The supplier delivers the material to the site</td><td data-k="What changes"><p>Add the material line with Delivery Type Supplier Direct Delivery, the ship-to address and an estimated price; planning makes the purchase order</p></td></tr>
+<tr><td data-k="Case">The customer wants a price first</td><td data-k="What changes"><p><a class="rux--link" href="../do/quote-a-service-job.html">Quote a service job</a>. Processing the quote makes the order</p></td></tr>
+<tr><td data-k="Case">You add an activity after planning</td><td data-k="What changes"><p>Plan the order again, or the new activity stays Free</p></td></tr>
+<tr><td data-k="Case">The work is called off</td><td data-k="What changes"><p>Cancel the order while it and all its activities are Planned or Released and no actual cost is booked</p></td></tr>
 </tbody>
 </table></div>
 </section>
@@ -280,9 +285,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-85">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-126">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-85" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-126" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>
@@ -300,12 +305,14 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 3</div>
+      <div class="rux--accordion__title">Stuck? · 5</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b><span class="notes-t-exact">Not all cost lines are posted to finance</span> when closing</b><p>Print and process the order's invoice first</p></li>
   <li><b>No Hours Accounting tab on the order</b><p>Tick Hours Accounting for the field service screen in the user's service profile</p></li>
   <li><b>Planning skips an activity</b><p>Each activity needs a planned start time and a duration, on a valid serialized item</p></li>
+  <li><b>A call's order won't complete</b><p>Open the activity line and fill in the call's problem and solution, both reported and actual</p></li>
+  <li><b>An activity can't be invoiced though it is Costed</b><p>Total Invoice is ticked on the order, so the whole order must be Costed first</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

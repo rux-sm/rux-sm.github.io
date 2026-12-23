@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Enterprise Modeler ➔ Model Definition ➔ Repository ➔ Business Processes ➔ Business Processes",
   "session": "Business Processes",
   "sessionCode": "tgbrg5500m000",
@@ -768,6 +768,29 @@
               }
             ],
             "text": "Go on with Make a session display only for a role"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You need a new role or a new process"
+              }
+            ],
+            "text": "You need a new role or a new process"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Make a role and give it to someone",
+                "href": "make-a-role-and-give-it-to-someone.md"
+              }
+            ],
+            "text": "Make a role and give it to someone"
           }
         ]
       }

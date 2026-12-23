@@ -19,7 +19,7 @@
     "Buyer"
   ],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -498,6 +498,36 @@
               }
             ],
             "text": "Choose the return order type first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The copy is for another supplier"
+              }
+            ],
+            "text": "The copy is for another supplier"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check Buy-from Business Partner under Target on "
+              },
+              {
+                "t": "chip",
+                "v": "Copy Purchase Order"
+              },
+              {
+                "t": "text",
+                "v": " before you copy. It doesn't always start with the supplier of the order you copy from"
+              }
+            ],
+            "text": "Check Buy-from Business Partner under Target on Copy Purchase Order before you copy. It doesn't always start with the supplier of the order you copy from"
           }
         ]
       }

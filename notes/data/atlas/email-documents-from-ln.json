@@ -1,0 +1,600 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "email-documents-from-ln",
+  "title": "Email documents from LN",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools · Common",
+  "modules": [
+    "Tools",
+    "Common"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Tools ➔ Device Management ➔ Document Output Management ➔ Setup ➔ Document Types",
+  "session": "Document Types",
+  "sessionCode": "ttrpi2510m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Printing a purchase order makes a PDF, emails it to the supplier with your terms, and keeps a copy."
+      }
+    ],
+    "text": "Printing a purchase order makes a PDF, emails it to the supplier with your terms, and keeps a copy."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "Document Output Management and its document types are installed, a document type exists in Document Management for the copies, and you have a test supplier. Do this in a test environment, because it sends real email."
+        }
+      ],
+      "text": "Document Output Management and its document types are installed, a document type exists in Document Management for the copies, and you have a test supplier. Do this in a test environment, because it sends real email."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "When someone prints to a special device, LN doesn't print. It makes a document, finds who should get it, and gives it to a program in the background that makes the PDF, sends it and stores it. Rules decide the layout, the text and the people."
+      }
+    ],
+    "text": "When someone prints to a special device, LN doesn't print. It makes a document, finds who should get it, and gives it to a program in the background that makes the PDF, sends it and stores it. Rules decide the layout, the text and the people."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the type "
+                },
+                {
+                  "t": "literal",
+                  "v": "PO"
+                },
+                {
+                  "t": "text",
+                  "v": ". On "
+                },
+                {
+                  "t": "chip",
+                  "v": "Parts"
+                },
+                {
+                  "t": "text",
+                  "v": ", check the email's subject, its text, the file name and the terms to attach"
+                }
+              ],
+              "text": "Open the type PO. On Parts, check the email's subject, its text, the file name and the terms to attach"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each part has content"
+                }
+              ],
+              "text": "Each part has content"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the other tabs, set the sender's address and the archive"
+                }
+              ],
+              "text": "On the other tabs, set the sender's address and the archive"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Validate"
+                }
+              ],
+              "text": "Click Validate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Ok"
+                }
+              ],
+              "text": "Ok"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "ttrpi2520m000",
+                  "name": "Report Rules"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Tools ➔ Device Management ➔ Document Output Management ➔ Setup ➔ Report Rules"
+                },
+                {
+                  "t": "text",
+                  "v": ", and link the purchase order report to the type"
+                }
+              ],
+              "text": "Open Report Rules (ttrpi2520m000), Tools ➔ Device Management ➔ Document Output Management ➔ Setup ➔ Report Rules, and link the purchase order report to the type"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Valid"
+                }
+              ],
+              "text": "Valid"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tccom6140m000",
+                  "name": "Recipients Sets"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Document Output Management ➔ Recipients Sets"
+                },
+                {
+                  "t": "text",
+                  "v": ", make a set and add the suppliers. For the test, use your own email address on each"
+                }
+              ],
+              "text": "Open Recipients Sets (tccom6140m000), Common ➔ Document Output Management ➔ Recipients Sets, make a set and add the suppliers. For the test, use your own email address on each"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "No supplier's address is used"
+                }
+              ],
+              "text": "No supplier's address is used"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "tccom6170m000",
+                  "name": "Document Output Management Rules"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Common ➔ Document Output Management ➔ Document Output Management Rules"
+                },
+                {
+                  "t": "text",
+                  "v": ", and link the set to the type"
+                }
+              ],
+              "text": "Open Document Output Management Rules (tccom6170m000), Common ➔ Document Output Management ➔ Document Output Management Rules, and link the set to the type"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Start "
+                },
+                {
+                  "t": "session",
+                  "code": "ttrpi3210m000",
+                  "name": "Document Rendering and Distribution"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Tools ➔ Device Management ➔ Document Output Management ➔ Operational ➔ Document Rendering and Distribution"
+                },
+                {
+                  "t": "text",
+                  "v": ", as a daemon for the type"
+                }
+              ],
+              "text": "Start Document Rendering and Distribution (ttrpi3210m000), Tools ➔ Device Management ➔ Document Output Management ➔ Operational ➔ Document Rendering and Distribution, as a daemon for the type"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It keeps running"
+                }
+              ],
+              "text": "It keeps running"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Print one purchase order to the device Document Output Management"
+                }
+              ],
+              "text": "Print one purchase order to the device Document Output Management"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "1 document(s) have been created"
+                }
+              ],
+              "text": "1 document(s) have been created"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "ttrpi3510m000",
+                  "name": "Documents"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Tools ➔ Device Management ➔ Document Output Management ➔ Operational ➔ Documents"
+                }
+              ],
+              "text": "Open Documents (ttrpi3510m000), Tools ➔ Device Management ➔ Document Output Management ➔ Operational ➔ Documents"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Prepared, then Distributing, then Completed"
+                }
+              ],
+              "text": "Prepared, then Distributing, then Completed"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check the email and its attachments. When they're right, change the recipients to the suppliers' real addresses"
+                }
+              ],
+              "text": "Check the email and its attachments. When they're right, change the recipients to the suppliers' real addresses"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The document stays Prepared"
+              }
+            ],
+            "text": "The document stays Prepared"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The background program of step 7 isn't running. Start it again, also after LN was closed for maintenance"
+              }
+            ],
+            "text": "The background program of step 7 isn't running. Start it again, also after LN was closed for maintenance"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It says a failure is present"
+              }
+            ],
+            "text": "It says a failure is present"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open the document's "
+              },
+              {
+                "t": "chip",
+                "v": "Destinations"
+              },
+              {
+                "t": "text",
+                "v": " tab and read Failure Reason"
+              }
+            ],
+            "text": "Open the document's Destinations tab and read Failure Reason"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The email went to the wrong person"
+              }
+            ],
+            "text": "The email went to the wrong person"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check the recipient's line in the set. A rule for one business partner can exist beside the set"
+              }
+            ],
+            "text": "Check the recipient's line in the set. A rule for one business partner can exist beside the set"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

@@ -1,0 +1,614 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "find-the-right-list",
+  "title": "Find the right list",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Procurement",
+  "modules": [
+    "Warehousing",
+    "Procurement"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Transactions ➔ Item - Warehouse - Inventory Transactions",
+  "session": "Item - Warehouse - Inventory Transactions",
+  "sessionCode": "whinr1510m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You open the LN list that answers your question, instead of asking for a new report."
+      }
+    ],
+    "text": "You open the LN list that answers your question, instead of asking for a new report."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Most questions about stock and purchases are already a list in LN. The view decides how it's sorted and which columns come first, and some columns are hidden until you show them."
+      }
+    ],
+    "text": "Most questions about stock and purchases are already a list in LN. The view decides how it's sorted and which columns come first, and some columns are hidden until you show them."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find your question in Variants and open its list"
+                }
+              ],
+              "text": "Find your question in Variants and open its list"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose the view it names, under "
+                },
+                {
+                  "t": "chip",
+                  "v": "Views"
+                }
+              ],
+              "text": "Choose the view it names, under Views"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The list is sorted by it"
+                }
+              ],
+              "text": "The list is sorted by it"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Filter on your item, order or date"
+                }
+              ],
+              "text": "Filter on your item, order or date"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Only your records"
+                }
+              ],
+              "text": "Only your records"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check one line against its order or receipt"
+                }
+              ],
+              "text": "Check one line against its order or receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same quantity and date"
+                }
+              ],
+              "text": "The same quantity and date"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Save the filter",
+                  "href": "save-a-filter-and-sort-order.md"
+                },
+                {
+                  "t": "text",
+                  "v": ", or "
+                },
+                {
+                  "t": "link",
+                  "v": "send the list to Excel",
+                  "href": "export-records-to-excel.md"
+                }
+              ],
+              "text": "Save the filter, or send the list to Excel"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "What was received between two dates?"
+              }
+            ],
+            "text": "What was received between two dates?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Item - Warehouse - Inventory Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", by order type. The receipt number is on the "
+              },
+              {
+                "t": "chip",
+                "v": "Order"
+              },
+              {
+                "t": "text",
+                "v": " tab"
+              }
+            ],
+            "text": "Item - Warehouse - Inventory Transactions, by order type. The receipt number is on the Order tab"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Who moved this stock?"
+              }
+            ],
+            "text": "Who moved this stock?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The same list. Show the hidden column User, with "
+              },
+              {
+                "t": "link",
+                "v": "Show a hidden field",
+                "href": "show-a-hidden-field-or-button.md"
+              }
+            ],
+            "text": "The same list. Show the hidden column User, with Show a hidden field"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Where is this item, and how much is there?"
+              }
+            ],
+            "text": "Where is this item, and how much is there?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "whinr1540m000",
+                "name": "Stock Point Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", view by warehouse"
+              }
+            ],
+            "text": "Stock Point Inventory (whinr1540m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Stock Point Inventory, view by warehouse"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "How much finished stock is in each warehouse?"
+              }
+            ],
+            "text": "How much finished stock is in each warehouse?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "whwmd2515m000",
+                "name": "Warehouse - Item Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Warehouse - Item Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", view by warehouse and item"
+              }
+            ],
+            "text": "Warehouse - Item Inventory (whwmd2515m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Warehouse - Item Inventory, view by warehouse and item"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "What happened to this lot?"
+              }
+            ],
+            "text": "What happened to this lot?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "whinr1500m000",
+                "name": "Warehouse - Item - Stock Point Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Transactions ➔ Warehouse - Item - Stock Point Transactions"
+              }
+            ],
+            "text": "Warehouse - Item - Stock Point Transactions (whinr1500m000), Warehousing ➔ Inventory Reporting ➔ Inventory Transactions ➔ Warehouse - Item - Stock Point Transactions"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Which purchase orders are open, and when are they due?"
+              }
+            ],
+            "text": "Which purchase orders are open, and when are they due?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "tdpur4601m300",
+                "name": "Purchase Order Fulfillment Workbench"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Procurement ➔ Orders ➔ Purchase Order Fulfillment Workbench"
+              }
+            ],
+            "text": "Purchase Order Fulfillment Workbench (tdpur4601m300), Procurement ➔ Orders ➔ Purchase Order Fulfillment Workbench"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "What is waiting to be inspected?"
+              }
+            ],
+            "text": "What is waiting to be inspected?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "whinh2631m100",
+                "name": "Inspections"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Receipts/Inspections ➔ Inspections"
+              }
+            ],
+            "text": "Inspections (whinh2631m100), Warehousing ➔ Receipts/Inspections ➔ Inspections"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "What is this item's standard cost?"
+              }
+            ],
+            "text": "What is this item's standard cost?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "ticpr0107m000",
+                "name": "Item - Costing"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Common ➔ Standard Costs ➔ Master Data ➔ Item - Costing"
+              }
+            ],
+            "text": "Item - Costing (ticpr0107m000), Common ➔ Standard Costs ➔ Master Data ➔ Item - Costing"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "What expires soon?"
+              }
+            ],
+            "text": "What expires soon?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "chip",
+                "v": "Stock Point Inventory"
+              },
+              {
+                "t": "text",
+                "v": ", choose "
+              },
+              {
+                "t": "command",
+                "route": "Actions ➔ Print ➔ by Inventory Date and Item..."
+              },
+              {
+                "t": "text",
+                "v": ", tick Only Items with Limited Shelf Life, and enter a later date in To"
+              }
+            ],
+            "text": "In Stock Point Inventory, choose Actions ➔ Print ➔ by Inventory Date and Item..., tick Only Items with Limited Shelf Life, and enter a later date in To"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "How long has stock been here?"
+              }
+            ],
+            "text": "How long has stock been here?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "whina1440m000",
+                "name": "Perform Inventory Aging Analysis"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Analysis ➔ Perform Inventory Aging Analysis"
+              }
+            ],
+            "text": "Perform Inventory Aging Analysis (whina1440m000), Warehousing ➔ Inventory Planning & Analysis ➔ Analysis ➔ Perform Inventory Aging Analysis"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Which items hardly move?"
+              }
+            ],
+            "text": "Which items hardly move?"
+          },
+          {
+            "tokens": [
+              {
+                "t": "session",
+                "code": "whina6220m000",
+                "name": "Perform Slow-Moving Analysis"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Analysis ➔ Perform Slow-Moving Analysis"
+              }
+            ],
+            "text": "Perform Slow-Moving Analysis (whina6220m000), Warehousing ➔ Inventory Planning & Analysis ➔ Analysis ➔ Perform Slow-Moving Analysis"
+          }
+        ]
+      }
+    ]
+  }
+}

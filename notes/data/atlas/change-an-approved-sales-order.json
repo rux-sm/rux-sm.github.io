@@ -1,0 +1,457 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "change-an-approved-sales-order",
+  "title": "Change an approved sales order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Sales",
+  "modules": [
+    "Sales"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Sales ➔ Orders ➔ Order Intake Workbench",
+  "session": "Sales Order Intake Workbench",
+  "sessionCode": "tdsls4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A line on an approved sales order is changed, and the order's revision goes up by one."
+      }
+    ],
+    "text": "A line on an approved sales order is changed, and the order's revision goes up by one."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The order is approved. Change requests are switched on in "
+        },
+        {
+          "t": "session",
+          "code": "tdsls0500m400",
+          "name": "Sales Order Parameters"
+        },
+        {
+          "t": "text",
+          "v": ", "
+        },
+        {
+          "t": "path",
+          "route": "Sales ➔ Parameters ➔ Orders"
+        },
+        {
+          "t": "text",
+          "v": ", on the "
+        },
+        {
+          "t": "strong",
+          "v": "Changes"
+        },
+        {
+          "t": "text",
+          "v": " tab, with a number series."
+        }
+      ],
+      "text": "The order is approved. Change requests are switched on in Sales Order Parameters (tdsls0500m400), Sales ➔ Parameters ➔ Orders, on the Changes tab, with a number series."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Once an order is approved, LN keeps it as it was agreed. A change request is a copy you change instead. Nothing on the order moves until the request is processed, and then the order gets the new values and the next revision number."
+      }
+    ],
+    "text": "Once an order is approved, LN keeps it as it was agreed. A change request is a copy you change instead. Nothing on the order moves until the request is processed, and then the order gets the new values and the next revision number."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the order"
+                }
+              ],
+              "text": "Open the order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status In Process, and its Revision — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "revision"
+                }
+              ],
+              "text": "Status In Process, and its Revision — revision"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Initiate Change Request"
+                }
+              ],
+              "text": "Click Initiate Change Request"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tdsls4600m000",
+                  "name": "Sales Order Change Request"
+                },
+                {
+                  "t": "text",
+                  "v": " opens with the order's lines and a number of its own"
+                }
+              ],
+              "text": "Sales Order Change Request (tdsls4600m000) opens with the order's lines and a number of its own"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Change the line, such as its ordered quantity, and save"
+                }
+              ],
+              "text": "Change the line, such as its ordered quantity, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The request's status is Modified"
+                }
+              ],
+              "text": "The request's status is Modified"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Approve"
+                },
+                {
+                  "t": "text",
+                  "v": ", or have the person who approves changes do it"
+                }
+              ],
+              "text": "Click Approve, or have the person who approves changes do it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If stock is short, LN asks whether to go on"
+                }
+              ],
+              "text": "If stock is short, LN asks whether to go on"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Answer "
+                },
+                {
+                  "t": "button",
+                  "label": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": " if the change should go on without the stock"
+                }
+              ],
+              "text": "Answer Yes if the change should go on without the stock"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If the request isn't Processed yet, click "
+                },
+                {
+                  "t": "button",
+                  "label": "Process Change Request"
+                }
+              ],
+              "text": "If the request isn't Processed yet, click Process Change Request"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The request reads Processed, and its revision is one higher"
+                }
+              ],
+              "text": "The request reads Processed, and its revision is one higher"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back to the order"
+                }
+              ],
+              "text": "Go back to the order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new quantity, and the revision from step 1 plus one"
+                }
+              ],
+              "text": "The new quantity, and the revision from step 1 plus one"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Initiate Change Request"
+              },
+              {
+                "t": "text",
+                "v": " is grey"
+              }
+            ],
+            "text": "Initiate Change Request is grey"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order isn't approved yet. Change the line on the order itself"
+              }
+            ],
+            "text": "The order isn't approved yet. Change the line on the order itself"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order still shows the old quantity"
+              }
+            ],
+            "text": "The order still shows the old quantity"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The request is only approved, or only saved. The order changes when the request is Processed"
+              }
+            ],
+            "text": "The request is only approved, or only saved. The order changes when the request is Processed"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Change type/change code are required for modified line(s)"
+              }
+            ],
+            "text": "Change type/change code are required for modified line(s)"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Enter a change type and a change code on the line you changed"
+              }
+            ],
+            "text": "Enter a change type and a change code on the line you changed"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

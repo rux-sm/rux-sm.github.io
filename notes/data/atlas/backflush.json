@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "route": "Manufacturing ➔ Job Shop ➔ Production Materials ➔ Backflush Materials and Hours",
   "session": "Backflush Materials and Hours",
   "sessionCode": "tisfc0220m000",
@@ -131,8 +131,83 @@
   "screenshot": null,
   "problems": {
     "kind": "troubleshooting",
-    "columns": [],
-    "rows": []
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A backflushed material stays in process, and processing it changes nothing"
+              }
+            ],
+            "text": "A backflushed material stays in process, and processing it changes nothing"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order was made while Backflushing without Warehouse Orders was ticked, and the material is planned for a project. "
+              },
+              {
+                "t": "link",
+                "v": "Cancel the line and make it again",
+                "href": "cancel-a-material-issue.md"
+              },
+              {
+                "t": "text",
+                "v": ". Then clear that box in "
+              },
+              {
+                "t": "session",
+                "code": "timfc0180m000",
+                "name": "Settings by Site"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Manufacturing ➔ Parameters ➔ Settings by Site"
+              },
+              {
+                "t": "text",
+                "v": ", before the next order"
+              }
+            ],
+            "text": "The order was made while Backflushing without Warehouse Orders was ticked, and the material is planned for a project. Cancel the line and make it again. Then clear that box in Settings by Site (timfc0180m000), Manufacturing ➔ Parameters ➔ Settings by Site, before the next order"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Too much was backflushed"
+              }
+            ],
+            "text": "Too much was backflushed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Return the material",
+                "href": "return-material-from-a-production-order.md"
+              }
+            ],
+            "text": "Return the material"
+          }
+        ]
+      }
+    ]
   },
   "variants": {
     "kind": "variants",

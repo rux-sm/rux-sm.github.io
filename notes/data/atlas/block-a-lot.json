@@ -1,0 +1,320 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "block-a-lot",
+  "title": "Block a lot",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [
+    "P2D-15"
+  ],
+  "role": "Warehouse Supervisor",
+  "roles": [
+    "Warehouse Supervisor"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Blocking ➔ Inventory Blocking ➔ by Lot",
+  "session": "Lot Blocking",
+  "sessionCode": "whwmd6120m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "One lot can't be used in any warehouse until somebody unblocks it."
+      }
+    ],
+    "text": "One lot can't be used in any warehouse until somebody unblocks it."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The block is on the item and the lot, with no warehouse and no quantity. All of the lot is held wherever it lies."
+      }
+    ],
+    "text": "The block is on the item and the lot, with no warehouse and no quantity. All of the lot is held wherever it lies."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look the lot up in "
+                },
+                {
+                  "t": "session",
+                  "code": "whltc1505m000",
+                  "name": "Warehouse - Item - Lots Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Warehouse - Item - Lots Inventory"
+                }
+              ],
+              "text": "Look the lot up in Warehouse - Item - Lots Inventory (whltc1505m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Warehouse - Item - Lots Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each warehouse that holds it, with Blocked at 0"
+                }
+              ],
+              "text": "Each warehouse that holds it, with Blocked at 0"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Lot Blocking"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter the item and add a record with the lot and the Reason for Blocking. Save"
+                }
+              ],
+              "text": "In Lot Blocking, enter the item and add a record with the lot and the Reason for Blocking. Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The record, with your user name and the time"
+                }
+              ],
+              "text": "The record, with your user name and the time"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refresh the inventory from step 1"
+                }
+              ],
+              "text": "Refresh the inventory from step 1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Blocked equals the quantity on hand"
+                }
+              ],
+              "text": "Blocked equals the quantity on hand"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To lift the block, select the record in "
+                },
+                {
+                  "t": "chip",
+                  "v": "Lot Blocking"
+                },
+                {
+                  "t": "text",
+                  "v": " and open "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd6220m000",
+                  "name": "Global Lot Blocking"
+                },
+                {
+                  "t": "text",
+                  "v": " from "
+                },
+                {
+                  "t": "chip",
+                  "v": "Actions"
+                }
+              ],
+              "text": "To lift the block, select the record in Lot Blocking and open Global Lot Blocking (whwmd6220m000) from Actions"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A box with the item and lot filled in"
+                }
+              ],
+              "text": "A box with the item and lot filled in"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose Unblock and the reason, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "(UN)BLOCK"
+                }
+              ],
+              "text": "Choose Unblock and the reason, and click (UN)BLOCK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report that says Unblock, and the record is gone"
+                }
+              ],
+              "text": "A report that says Unblock, and the record is gone"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Lot … is blocked."
+              },
+              {
+                "t": "text",
+                "v": " when you choose a lot on an order"
+              }
+            ],
+            "text": "Lot … is blocked. when you choose a lot on an order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The lot is on hold. Choose another lot, or find out why it was blocked before you lift it"
+              }
+            ],
+            "text": "The lot is on hold. Choose another lot, or find out why it was blocked before you lift it"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

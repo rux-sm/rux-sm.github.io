@@ -1,0 +1,693 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "cross-dock-a-purchase-to-a-sale",
+  "title": "Cross-dock a purchase to a sale",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Sales · Procurement",
+  "modules": [
+    "Warehousing",
+    "Sales",
+    "Procurement"
+  ],
+  "codes": [
+    "P2D-19"
+  ],
+  "role": "Warehouse Supervisor",
+  "roles": [
+    "Warehouse Supervisor"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Cross-docking ➔ Cross-dock Orders ➔ Cross-dock Orders",
+  "session": "Cross-dock Orders",
+  "sessionCode": "whinh6100m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Goods bought for a waiting sales order go from receiving to staging and out to the customer, with no storing and no picking."
+      }
+    ],
+    "text": "Goods bought for a waiting sales order go from receiving to staging and out to the customer, with no storing and no picking."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You need "
+        },
+        {
+          "t": "link",
+          "v": "Set up cross-docking",
+          "href": "set-up-cross-docking.md"
+        },
+        {
+          "t": "text",
+          "v": " for the item and warehouse. The sales order is approved and released to warehousing. The purchase order is approved for the same item and warehouse, covers the quantity, and isn't received yet. Don't generate outbound advice for the sales order."
+        }
+      ],
+      "text": "You need Set up cross-docking for the item and warehouse. The sales order is approved and released to warehousing. The purchase order is approved for the same item and warehouse, covers the quantity, and isn't received yet. Don't generate outbound advice for the sales order."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The cross-dock order says which sales line is waiting. Its line says which purchase line will fill it. Once the line is approved, LN sends the received goods to staging instead of to bulk, and the sales line skips advice and picking."
+      }
+    ],
+    "text": "The cross-dock order says which sales line is waiting. Its line says which purchase line will fill it. Once the line is approved, LN sends the received goods to staging instead of to bulk, and the sales line skips advice and picking."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ". Set the origin to Sales and choose the sales order and its line"
+                }
+              ],
+              "text": "Click New. Set the origin to Sales and choose the sales order and its line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The warehouse, item and delivery date fill in"
+                }
+              ],
+              "text": "The warehouse, item and delivery date fill in"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter Requested Quantity and save"
+                }
+              ],
+              "text": "Enter Requested Quantity and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Open, with the staging location filled in — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "cross-dock order"
+                }
+              ],
+              "text": "Status Open, with the staging location filled in — cross-dock order"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the order and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Cross-dock Order Lines"
+                }
+              ],
+              "text": "Select the order and choose References ➔ Cross-dock Order Lines"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "whinh6110m000",
+                  "name": "Cross-dock Order Lines"
+                },
+                {
+                  "t": "text",
+                  "v": ", empty"
+                }
+              ],
+              "text": "Cross-dock Order Lines (whinh6110m000), empty"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ". Set the origin to Purchase and choose the purchase order and its line"
+                }
+              ],
+              "text": "Click New. Set the origin to Purchase and choose the purchase order and its line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter Planned Quantity to Cross-dock and save"
+                }
+              ],
+              "text": "Enter Planned Quantity to Cross-dock and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Line status Open"
+                }
+              ],
+              "text": "Line status Open"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Select the line and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Change Status to ➔ Approved"
+                }
+              ],
+              "text": "Select the line and choose Actions ➔ Change Status to ➔ Approved"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line reads Approved and the cross-dock order reads Planned"
+                }
+              ],
+              "text": "The line reads Approved and the cross-dock order reads Planned"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When the goods arrive, receive the purchase order and confirm the receipt, as in "
+                },
+                {
+                  "t": "link",
+                  "v": "Receive from the expected order lines",
+                  "href": "receive-from-the-expected-order-lines.md"
+                }
+              ],
+              "text": "When the goods arrive, receive the purchase order and confirm the receipt, as in Receive from the expected order lines"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt reads Confirmed"
+                }
+              ],
+              "text": "The receipt reads Confirmed"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh3525m000",
+                  "name": "Inbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inbound ➔ Inbound Advice"
+                },
+                {
+                  "t": "text",
+                  "v": ", find the advice and check To Location"
+                }
+              ],
+              "text": "In Inbound Advice (whinh3525m000), Warehousing ➔ Inbound ➔ Inbound Advice, find the advice and check To Location"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The staging location, not bulk"
+                }
+              ],
+              "text": "The staging location, not bulk"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick the line and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Put Away"
+                }
+              ],
+              "text": "Tick the line and click Put Away"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Put Away turns green. The cross-dock order and its line read Staged"
+                }
+              ],
+              "text": "Put Away turns green. The cross-dock order and its line read Staged"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the sales order's warehousing order and look at "
+                },
+                {
+                  "t": "chip",
+                  "v": "Outbound Lines"
+                }
+              ],
+              "text": "Open the sales order's warehousing order and look at Outbound Lines"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Line status Staged, with nothing advised or picked"
+                }
+              ],
+              "text": "Line status Staged, with nothing advised or picked"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Confirm the shipment as for any sale, as in "
+                },
+                {
+                  "t": "link",
+                  "v": "Confirm the shipment",
+                  "href": "ship_ship-from-stock.md"
+                }
+              ],
+              "text": "Confirm the shipment as for any sale, as in Confirm the shipment"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The shipment line reads Confirmed. The cross-dock order and its line read Closed"
+                }
+              ],
+              "text": "The shipment line reads Confirmed. The cross-dock order and its line read Closed"
+            }
+          ],
+          "id": "11",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Priority Definition not found in Inventory Handling Parameters"
+              }
+            ],
+            "text": "Priority Definition not found in Inventory Handling Parameters"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Finish "
+              },
+              {
+                "t": "link",
+                "v": "Set up cross-docking",
+                "href": "set-up-cross-docking.md"
+              },
+              {
+                "t": "text",
+                "v": ", steps 1 to 3"
+              }
+            ],
+            "text": "Finish Set up cross-docking, steps 1 to 3"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Planned quantity exceeds the Maximum Quantity Tolerance of the inbound order line"
+              }
+            ],
+            "text": "Planned quantity exceeds the Maximum Quantity Tolerance of the inbound order line"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You planned more than the purchase line holds. Correct the purchase order first, then the cross-dock line"
+              }
+            ],
+            "text": "You planned more than the purchase line holds. Correct the purchase order first, then the cross-dock line"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The advice sends the goods to bulk"
+              }
+            ],
+            "text": "The advice sends the goods to bulk"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The cross-dock line wasn't approved before the advice was made. Approve it first the next time"
+              }
+            ],
+            "text": "The cross-dock line wasn't approved before the advice was made. Approve it first the next time"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The cross-dock line was canceled by itself"
+              }
+            ],
+            "text": "The cross-dock line was canceled by itself"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Somebody changed the purchase line after you linked it. LN doesn't make a new one: add it again"
+              }
+            ],
+            "text": "Somebody changed the purchase line after you linked it. LN doesn't make a new one: add it again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The open cross-dock order was canceled"
+              }
+            ],
+            "text": "The open cross-dock order was canceled"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Stock became available, for example after a count. LN can be set to cancel open orders then"
+              }
+            ],
+            "text": "Stock became available, for example after a count. LN can be set to cancel open orders then"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Part of the order is still owed to the customer"
+              }
+            ],
+            "text": "Part of the order is still owed to the customer"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The rest isn't cross-docked by itself. Make a new cross-dock order for it"
+              }
+            ],
+            "text": "The rest isn't cross-docked by itself. Make a new cross-dock order for it"
+          }
+        ]
+      }
+    ]
+  }
+}

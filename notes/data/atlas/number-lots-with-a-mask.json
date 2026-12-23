@@ -1,0 +1,486 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "number-lots-with-a-mask",
+  "title": "Number lots with a mask",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Common",
+  "modules": [
+    "Common"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Master Data ➔ Items ➔ Miscellaneous ➔ Masks ➔ Masks",
+  "session": "Masks",
+  "sessionCode": "tcibd4102m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN gives each new lot of an item its own code, with your prefix and a running number."
+      }
+    ],
+    "text": "LN gives each new lot of an item its own code, with your prefix and a running number."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item is lot controlled."
+        }
+      ],
+      "text": "The item is lot controlled."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A mask is a pattern for a code. It is built from segments, each one part of the code, such as a fixed prefix or a running number. The mask does nothing until you say which items, item groups or sites use it."
+      }
+    ],
+    "text": "A mask is a pattern for a code. It is built from segments, each one part of the code, such as a fixed prefix or a running number. The mask does nothing until you say which items, item groups or sites use it."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter a code and a description for the mask, and save"
+                }
+              ],
+              "text": "Click New, enter a code and a description for the mask, and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The mask, in the list"
+                }
+              ],
+              "text": "The mask, in the list"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick it and choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Mask Segments"
+                }
+              ],
+              "text": "Tick it and choose References ➔ Mask Segments"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tcibd4503m000",
+                  "name": "Mask Segments"
+                },
+                {
+                  "t": "text",
+                  "v": " opens for the mask, with no rows"
+                }
+              ],
+              "text": "Mask Segments (tcibd4503m000) opens for the mask, with no rows"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", set Segment Type to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Alphanumeric"
+                },
+                {
+                  "t": "text",
+                  "v": ", type the prefix in Alphanumeric and save"
+                }
+              ],
+              "text": "Click New, set Segment Type to Alphanumeric, type the prefix in Alphanumeric and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Segment 10, with the length of your prefix"
+                }
+              ],
+              "text": "Segment 10, with the length of your prefix"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                },
+                {
+                  "t": "text",
+                  "v": ", set Segment Type to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Sequence"
+                },
+                {
+                  "t": "text",
+                  "v": ", enter how many digits in Segment Length and save"
+                }
+              ],
+              "text": "Click New, set Segment Type to Sequence, enter how many digits in Segment Length and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Segment 20, with that length"
+                }
+              ],
+              "text": "Segment 20, with that length"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back to "
+                },
+                {
+                  "t": "chip",
+                  "v": "Masks"
+                }
+              ],
+              "text": "Go back to Masks"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Length is the whole code's, such as "
+                },
+                {
+                  "t": "literal",
+                  "v": "8"
+                },
+                {
+                  "t": "text",
+                  "v": " for three letters and five digits"
+                }
+              ],
+              "text": "Length is the whole code's, such as 8 for three letters and five digits"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Mask by Item/Item Group/Site"
+                }
+              ],
+              "text": "Choose References ➔ Mask by Item/Item Group/Site"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tcibd4505m100",
+                  "name": "Mask by Item/Item Group/Site"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Mask by Item/Item Group/Site (tcibd4505m100) opens"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add a row: the item group or the item, the site, Traceability "
+                },
+                {
+                  "t": "literal",
+                  "v": "Lot Controlled"
+                },
+                {
+                  "t": "text",
+                  "v": ", and the mask"
+                }
+              ],
+              "text": "Add a row: the item group or the item, the site, Traceability Lot Controlled, and the mask"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The row is saved"
+                }
+              ],
+              "text": "The row is saved"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Receive one of the items"
+                }
+              ],
+              "text": "Receive one of the items"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The lot on the receipt line's "
+                },
+                {
+                  "t": "chip",
+                  "v": "Item, Location"
+                },
+                {
+                  "t": "text",
+                  "v": " tab is the prefix and the first number"
+                }
+              ],
+              "text": "The lot on the receipt line's Item, Location tab is the prefix and the first number"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The code needs a character between its parts"
+              }
+            ],
+            "text": "The code needs a character between its parts"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Enter it as Separator on the mask. It adds one to the length for each join"
+              }
+            ],
+            "text": "Enter it as Separator on the mask. It adds one to the length for each join"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Every item of a group shares the mask"
+              }
+            ],
+            "text": "Every item of a group shares the mask"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Enter the item group at step 7 and leave the item empty"
+              }
+            ],
+            "text": "Enter the item group at step 7 and leave the item empty"
+          }
+        ]
+      }
+    ]
+  }
+}

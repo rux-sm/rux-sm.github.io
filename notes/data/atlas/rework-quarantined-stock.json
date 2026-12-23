@@ -1,0 +1,542 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "rework-quarantined-stock",
+  "title": "Send quarantined stock to rework",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing · Manufacturing · Quality",
+  "modules": [
+    "Warehousing",
+    "Manufacturing",
+    "Quality"
+  ],
+  "codes": [
+    "I2R-03"
+  ],
+  "role": "Quality Inspector",
+  "roles": [
+    "Quality Inspector"
+  ],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Warehousing ➔ Inventory Inspection/Quarantine ➔ Quarantine Inventory",
+  "session": "Quarantine Inventory",
+  "sessionCode": "whwmd2672m100",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Rejected goods leave quarantine on a production order that reworks them."
+      }
+    ],
+    "text": "Rejected goods leave quarantine on a production order that reworks them."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "An inspection rejected the goods, so they are in quarantine and blocked."
+        }
+      ],
+      "text": "An inspection rejected the goods, so they are in quarantine and blocked."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Rejecting only parks the goods. Somebody then decides what happens to them, which LN calls the disposition. For rework, LN makes a production order whose material is the rejected item itself. The goods leave quarantine when that order's material is picked."
+      }
+    ],
+    "text": "Rejecting only parks the goods. Somebody then decides what happens to them, which LN calls the disposition. For rework, LN makes a production order whose material is the rejected item itself. The goods leave quarantine when that order's material is picked."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Show All"
+                },
+                {
+                  "t": "text",
+                  "v": " if the list is empty"
+                }
+              ],
+              "text": "Click Show All if the list is empty"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Your goods, Awaiting Disposition"
+                }
+              ],
+              "text": "Your goods, Awaiting Disposition"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the line and look at the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Origin"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the line and look at the Origin tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order, receipt and inspection they came from"
+                }
+              ],
+              "text": "The order, receipt and inspection they came from"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Disposition"
+                },
+                {
+                  "t": "text",
+                  "v": " tab set Disposition to Rework (to Existing Specification)"
+                }
+              ],
+              "text": "On the Disposition tab set Disposition to Rework (to Existing Specification)"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "More fields open"
+                }
+              ],
+              "text": "More fields open"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Enter the reason, who is responsible, and the order series for production orders"
+                }
+              ],
+              "text": "Enter the reason, who is responsible, and the order series for production orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Process"
+                }
+              ],
+              "text": "Choose Actions ➔ Process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Order JSC Production … was created for quarantine inventory disposition"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "rework order"
+                }
+              ],
+              "text": "Order JSC Production … was created for quarantine inventory disposition — rework order"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the order in "
+                },
+                {
+                  "t": "session",
+                  "code": "tisfc0501m000",
+                  "name": "Production Orders"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Manufacturing ➔ Job Shop ➔ Production Orders"
+                }
+              ],
+              "text": "Open the order in Production Orders (tisfc0501m000), Manufacturing ➔ Job Shop ➔ Production Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Rework Order is ticked. The Materials tab has the same item and lot. There are no operations"
+                }
+              ],
+              "text": "Rework Order is ticked. The Materials tab has the same item and lot. There are no operations"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Add the operations if the rework needs them"
+                }
+              ],
+              "text": "Add the operations if the rework needs them"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Release Order..."
+                },
+                {
+                  "t": "text",
+                  "v": " and release it"
+                }
+              ],
+              "text": "Click Release Order... and release it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The picking list prints, from the quarantine location"
+                }
+              ],
+              "text": "The picking list prints, from the quarantine location"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Pick it in "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh4525m100",
+                  "name": "Picking List"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Outbound/Inspections ➔ Picking List"
+                }
+              ],
+              "text": "Pick it in Picking List (whinh4525m100), Warehousing ➔ Outbound/Inspections ➔ Picking List"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order is Active, and the material's actual quantity is filled in"
+                }
+              ],
+              "text": "The order is Active, and the material's actual quantity is filled in"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go on from step 7 of "
+                },
+                {
+                  "t": "link",
+                  "v": "Make a rework order",
+                  "href": "make-a-rework-order.md"
+                }
+              ],
+              "text": "Go on from step 7 of Make a rework order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Quarantine Inventory"
+              },
+              {
+                "t": "text",
+                "v": " is empty"
+              }
+            ],
+            "text": "Quarantine Inventory is empty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It shows one group at a time. Click "
+              },
+              {
+                "t": "button",
+                "label": "Show All"
+              }
+            ],
+            "text": "It shows one group at a time. Click Show All"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

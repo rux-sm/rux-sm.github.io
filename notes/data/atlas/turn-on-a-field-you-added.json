@@ -1,0 +1,548 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "turn-on-a-field-you-added",
+  "title": "Turn on a field you added",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Tools",
+  "modules": [
+    "Tools"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-23",
+  "route": "Tools ➔ Application Configuration ➔ Customer Defined Fields ➔ Customer Defined Fields",
+  "session": "Customer Defined Fields",
+  "sessionCode": "ttadv4591m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A field your company added to an LN table can be used. Until this is done, it exists but nobody can see it."
+      }
+    ],
+    "text": "A field your company added to an LN table can be used. Until this is done, it exists but nobody can see it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You're an administrator and have agreed a time with everybody. All users are logged out, no job is running, and you have a list of the jobs that are active now."
+        }
+      ],
+      "text": "You're an administrator and have agreed a time with everybody. All users are logged out, no job is running, and you have a list of the jobs that are active now."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A new field changes the table itself. LN can't change a table while people use it, so it first has to close itself to everyone but you. This stops every user, job and link with other programs, in all companies."
+      }
+    ],
+    "text": "A new field changes the table itself. LN can't change a table while people use it, so it first has to close itself to everyone but you. This stops every user, job and link with other programs, in all companies."
+  },
+  "blocks": [
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "text",
+          "v": "> "
+        },
+        {
+          "t": "strong",
+          "v": "Warning"
+        },
+        {
+          "t": "text",
+          "v": " > Step 4 ends everyone's work without saving it, and stops all jobs."
+        }
+      ],
+      "text": "> Warning > Step 4 ends everyone's work without saving it, and stops all jobs."
+    },
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find your field"
+                }
+              ],
+              "text": "Find your field"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Active is ticked and Available isn't"
+                }
+              ],
+              "text": "Active is ticked and Available isn't"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "ttaad2560m000",
+                  "name": "Active Users"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Tools ➔ User Management ➔ Active Users"
+                }
+              ],
+              "text": "Open Active Users (ttaad2560m000), Tools ➔ User Management ➔ Active Users"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Nobody else is working"
+                }
+              ],
+              "text": "Nobody else is working"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "ttmtm3501m000",
+                  "name": "Manage Operation Status"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Tools ➔ Application Configuration ➔ Miscellaneous ➔ Manage Operation Status"
+                }
+              ],
+              "text": "Open Manage Operation Status (ttmtm3501m000), Tools ➔ Application Configuration ➔ Miscellaneous ➔ Manage Operation Status"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tenant Status Online"
+                }
+              ],
+              "text": "Tenant Status Online"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Admin Only"
+                },
+                {
+                  "t": "text",
+                  "v": ", read both warnings and answer Yes to each"
+                }
+              ],
+              "text": "Click Admin Only, read both warnings and answer Yes to each"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Set to status Admin Only succeeded"
+                }
+              ],
+              "text": "Set to status Admin Only succeeded"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Back in "
+                },
+                {
+                  "t": "chip",
+                  "v": "Customer Defined Fields"
+                },
+                {
+                  "t": "text",
+                  "v": ", click "
+                },
+                {
+                  "t": "button",
+                  "label": "Convert..."
+                },
+                {
+                  "t": "text",
+                  "v": ". Enter only your table's package and code, From and To"
+                }
+              ],
+              "text": "Back in Customer Defined Fields, click Convert.... Enter only your table's package and code, From and To"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Convert"
+                },
+                {
+                  "t": "text",
+                  "v": " and wait"
+                }
+              ],
+              "text": "Click Convert and wait"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Process completed successfully"
+                }
+              ],
+              "text": "Process completed successfully"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "In "
+                },
+                {
+                  "t": "chip",
+                  "v": "Manage Operation Status"
+                },
+                {
+                  "t": "text",
+                  "v": ", click "
+                },
+                {
+                  "t": "button",
+                  "label": "Bring Online"
+                },
+                {
+                  "t": "text",
+                  "v": " and answer Yes"
+                }
+              ],
+              "text": "In Manage Operation Status, click Bring Online and answer Yes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "Set to status Online succeeded"
+                }
+              ],
+              "text": "Set to status Online succeeded"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look at the field again"
+                }
+              ],
+              "text": "Look at the field again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Available is ticked"
+                }
+              ],
+              "text": "Available is ticked"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Activate the jobs on your list again, and check that ION is running"
+                }
+              ],
+              "text": "Activate the jobs on your list again, and check that ION is running"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "They're waiting for their next run"
+                }
+              ],
+              "text": "They're waiting for their next run"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "This action can only be executed in Admin Only mode"
+              }
+            ],
+            "text": "This action can only be executed in Admin Only mode"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN is still online. Do steps 2 to 4 first"
+              }
+            ],
+            "text": "LN is still online. Do steps 2 to 4 first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Users can't get back in"
+              }
+            ],
+            "text": "Users can't get back in"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The status is still Admin Only. Do step 7"
+              }
+            ],
+            "text": "The status is still Admin Only. Do step 7"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Reports stopped arriving the next day"
+              }
+            ],
+            "text": "Reports stopped arriving the next day"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The jobs weren't activated again. See step 9"
+              }
+            ],
+            "text": "The jobs weren't activated again. See step 9"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

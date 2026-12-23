@@ -128,8 +128,11 @@ const ICONS = [
   'collaborate',
   // A BUS'S FUEL in the scheduler's bus column, at Carbon's 16px.
   'gas-station',
-  // A BUS'S ENGINE in the same column, its speed, idle or off, at 16px.
-  'meter',
+  // A BUS'S ENGINE in the same column, at 16px, a drawing for each state at
+  // its fuel line's end: the dial moving, pause--filled's bars idling, the
+  // power mark with the engine off and the crossed-out antenna while the bus
+  // is not heard from.
+  'meter', 'power', 'connection-signal--off',
   // THE UPDATES BUTTON on a scheduler trip bar, leading the row that opens
   // them, in the family of the crew's marks under it.
   'chat',

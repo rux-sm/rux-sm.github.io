@@ -21397,8 +21397,11 @@
       ]),
       group('Each bus', [
         row(term('Yard'), 'Under the number, where the bus is: Yard within a quarter mile of it, else its town.'),
-        row(term('Off 12h'), `How long the engine has been off, or idling, amber past ${BusHead.IDLE_MS / 60e3} minutes; moving, its speed, amber over ${BusHead.SPEEDING} mph.`),
-        row(line('#r-gas-station--tint', 'low'), `The fuel: the pump turns orange at ${BusHead.FUEL.low}% and red at ${BusHead.FUEL.critical}%.`),
+        row(icon(BusHead.ENGINE_SIGN.moving), `Moving, after its speed: green, amber over ${BusHead.SPEEDING} mph.`),
+        row(icon(BusHead.ENGINE_SIGN.idle), `Idling, after how long: amber past ${BusHead.IDLE_MS / 60e3} minutes.`),
+        row(icon(BusHead.ENGINE_SIGN.off), 'The engine is off, after how long.'),
+        row(icon(BusHead.ENGINE_SIGN.none), 'No signal, after how long since the bus was heard from.'),
+        row(line('#r-gas-station--tint', 'low'), `The fuel: the pump fills as far as the tank, and turns orange at ${BusHead.FUEL.low}% and red at ${BusHead.FUEL.critical}%.`),
         row(line('#r-engine--tint', 'warning'), 'Something is wrong with the bus itself, in its tip. Red is an engine stop lamp, an unsafe inspection, a critical DEF or out of service.'),
         row(line('#r-document--tint', 'warning'), 'A paper expires within 45 days, red once one has expired. On a green bus each of these is filled with its colour.'),
         row(swatch('out'), 'Green while the bus is out on a trip, as its bar is.'),

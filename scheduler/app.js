@@ -26,6 +26,26 @@
     if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (e.target.getAttribute('aria-current') !== 'true') e.target.click(); }
   });
 
+  /* THE ROOM A SCROLLBAR TAKES, on the root for app.css to add to the driver
+     rail: 0 where the bars float over the page, and about 15px where the Mac
+     always shows them, as it does with a plain mouse. No CSS unit says it, so
+     a hidden box that always scrolls is measured. Its content box changes when
+     the Mac swaps one kind of bar for the other, so the rail follows a mouse
+     connected with the page open. */
+  if ('ResizeObserver' in window) {
+    const probe = document.createElement('div');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position: fixed; inset: 0 auto auto 0; inline-size: 6rem; block-size: 6rem; overflow: scroll; visibility: hidden; pointer-events: none;';
+    document.body.append(probe);
+    const measure = () => {
+      const next = `${probe.offsetWidth - probe.clientWidth}px`;
+      const root = document.documentElement.style;
+      if (root.getPropertyValue('--scheduler-scrollbar-w') !== next) root.setProperty('--scheduler-scrollbar-w', next);
+    };
+    measure();
+    new ResizeObserver(measure).observe(probe);
+  }
+
   /* The day columns are the strip's, `fitStrip`, whose days app.css fixes.
      This script is an enhancement: without it the stylesheet's own sizes
      render. */

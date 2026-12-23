@@ -5,20 +5,24 @@
    than a trip, in the bus's tile, app.css's: the number at its top and the
    readings under it at the start, each in its own row. What it draws:
    - For a bus Samsara answers for, in whatever week is shown, its state:
-     the speed and mph, green while moving, or Idle, Off or a dash and how
-     long, amber past SPEEDING or IDLE_MS. Fuel is grey until low, orange,
+     the speed, green while moving, or how long it has idled, stood off
+     or gone unheard, amber past SPEEDING or IDLE_MS. Fuel is grey until low, orange,
      or critical, red.
      The second line is the bus's sleeper and wheelchair
      lift, what the office picks a bus by. On its third line, after Carbon's
      location pin, where the bus is: `Yard` within a quarter mile of the
      yard, road.js's awayFrom, and otherwise its town, its state only
      outside Texas, for a bus parked or moving alike, on a trip or off it,
-     since yard or away is what the column answers. At its foot the pump
-     and the fuel's percent, and at that line's end the state, `62 mph`,
-     `Idle 12m`, `Off 5h` or `No signal`; off a trip it shows only while
-     the engine runs, the state warns or the signal is lost, so a bus at
-     rest says nothing of an engine off. Its whole place, when it was last
-     seen and its inspection are the number's toggletip's.
+     since yard or away is what the column answers. On its last line the
+     pump, its body filled as far as the tank in tenths, and the fuel's
+     percent, and at that line's end the state on
+     every bus, its figure then its sign, a drawing for each state where
+     every tile has it: the speed before Carbon's dial, and how long the
+     bus has idled before the pause bars, stood with its engine off before
+     the power mark or gone unheard before the crossed-out antenna, `62`,
+     `12m`, `5h`. A bus at rest off a trip quiets them, app.css's. Its whole
+     place, the state's words and its inspection are the number's
+     toggletip's.
    - For a bus Samsara does not answer for: its number and what it has. Its
      inspection expiry is the papers' mark's and the tip's, and its seats
      are the number's toggletip's.
@@ -40,8 +44,8 @@
      tone, as the pump is while the fuel is low; a bar not out is the trip's to say and a speed or a
      long idle the driver's, so neither draws a sign, and the state itself
      turns amber past its limit.
-   Until samsara-now first answers, every bus is drawn at rest, Off with
-   a dash for its percent, so the column has its shape
+   Until samsara-now first answers, every bus is drawn at rest, the power
+   mark with a dash for its percent, so the column has its shape
    while it loads.
 
    `draw(head, bus, live, opts)` draws it inside a head data.js made: `bus`
@@ -110,9 +114,11 @@
   // The engine running, moving or not: what writes the state in the primary ink.
   const running = live => moving(live) || live?.engine === 'idle' || live?.engine === 'on';
 
-  // What the bus is doing, as the dial says it; the place is the tip's next line.
+  /* What the bus is doing, as the dial says it: `engine`, which names its
+     sign, and `dial`, its figure, the speed or how long it has been so, null
+     where Samsara gives no time; the place is the tip's next line. */
   function stateOf(live) {
-    if (noSignal(live)) return { engine: 'none', dial: '–', under: live.seen ? ago(live.seen) : null, tone: 'quiet', words: live.seen ? `No signal, last seen ${ago(live.seen)} ago` : 'No signal' };
+    if (noSignal(live)) return { engine: 'none', dial: live.seen ? ago(live.seen) : null, tone: 'quiet', words: live.seen ? `No signal, last seen ${ago(live.seen)} ago` : 'No signal' };
     if (moving(live)) {
       const fast = live.mph > SPEEDING;
       return { engine: 'moving', dial: String(live.mph), tone: fast ? 'warning' : 'moving', words: `Moving, ${live.mph} mph${fast ? `, over ${SPEEDING}` : ''}` };
@@ -120,12 +126,16 @@
     if (live.engine === 'idle' || live.engine === 'on') {
       const long = idleFor(live) > IDLE_MS;
       const span = live.engine_at ? ago(live.engine_at) : null;
-      return { engine: 'idle', dial: 'Idle', under: span, tone: long ? 'warning' : 'quiet',
+      return { engine: 'idle', dial: span, tone: long ? 'warning' : 'quiet',
         words: `Idling${span ? ` ${span}` : ''}${long ? `, past ${IDLE_MS / 60e3} minutes` : ''}` };
     }
     const off = live.engine_at ? ago(live.engine_at) : null;
-    return { engine: 'off', dial: 'Off', under: off, tone: 'quiet', words: `Engine off${off ? ` ${off}` : ''}` };
+    return { engine: 'off', dial: off, tone: 'quiet', words: `Engine off${off ? ` ${off}` : ''}` };
   }
+  /* The engine's sign, a drawing for each state: Carbon's dial moving, its
+     pause bars idling, its power mark with the engine off and its
+     crossed-out antenna while the bus is not heard from. */
+  const ENGINE_SIGN = { moving: '#i-meter', idle: '#i-pause--filled', off: '#i-power', none: '#i-connection-signal--off' };
 
   // The engine's lamp, which leads its line in the number's toggletip.
   /* The newest inspection in Samsara that marked the bus unsafe and is not
@@ -147,30 +157,28 @@
   const lampOf = live => (live?.fault === 'stop' ? { tone: 'error', icon: ALERT_ICON.error, word: 'Engine stop lamp on' }
     : live?.fault === 'check' ? { tone: 'warning', icon: ALERT_ICON.warning, word: 'Engine warning lamp on' } : null);
 
-  // The state: its reading over its unit, mph or how long, or beside it on
-  // one row, in the primary ink while the engine runs, green moving, amber
-  // in the warning tone, quiet with the engine off or no signal.
+  // The state: its figure, where it has one, then its sign, in the primary
+  // ink while the engine runs, green moving, amber in the warning tone,
+  // quiet with the engine off or no signal. Its words are its label's.
   function dial(live, state) {
     const box = el('span', `scheduler-row-head__dial scheduler-row-head__dial--${state.tone}${running(live) ? ' scheduler-row-head__dial--running' : ''}`);
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', state.words);
-    const figure = /^\d+$/.test(state.dial);
-    const speed = el('span', figure ? 'scheduler-row-head__speed' : 'scheduler-row-head__speed scheduler-row-head__speed--word');
-    speed.append(el('span', null, state.dial));
-    const under = figure ? 'mph' : state.under;
-    if (under) speed.appendChild(el('span', 'scheduler-row-head__under', under));
-    box.appendChild(speed);
-    if (state.engine === 'none') {
-      box.appendChild(el('span', 'scheduler-row-head__no-signal', 'No signal'));
-    }
+    if (state.dial) box.appendChild(el('span', 'scheduler-row-head__speed', state.dial));
+    const sign = svgUse(ENGINE_SIGN[state.engine], '16', '0 0 32 32');
+    sign.classList.add('scheduler-row-head__engine');
+    box.appendChild(sign);
     return box;
   }
 
-  // The fuel: its pump and percent, grey until low or critical.
+  /* The fuel: its pump and percent, grey until low or critical. The pump's
+     body fills as far as the tank, app.css's, in tenths, the nearest to the
+     percent, and a tank Samsara has read keeps one, so its colour shows. */
   function fuelReadout(pct) {
     const box = el('span', 'scheduler-row-head__fuel');
     const lv = levelOf(pct, FUEL);
     if (lv) box.dataset.level = lv;
+    box.style.setProperty('--scheduler-fuel-tenths', String(pct == null ? 0 : Math.max(1, Math.round(pct / 10))));
     const pump = svgUse('#r-gas-station--tint', '16', '0 0 32 32');
     pump.classList.add('scheduler-row-head__fuel-icon');
     const percent = el('span', 'scheduler-row-head__fuel-pct', pct == null ? '–' : String(pct));
@@ -290,19 +298,12 @@
       shown.seen && ago(shown.seen), shown.engine_at && ago(shown.engine_at)] : [bus.inspection_exp])]);
     if (head.dataset.live === key) return;
     head.dataset.live = key;
-    head.toggleAttribute('data-signal-lost', !!noSignal(shown));
     const lamp = lampOf(shown);
     const state = shown ? stateOf(shown) : null;
     drawMarks(head, papers, lamp, shown, unsafeOf(shown), opts.late ?? null, state);
 
-    // What the engine is doing, for a theme that quiets a bus at rest.
+    // What the engine is doing: app.css quiets the readings of a bus whose engine is off, off a trip.
     if (state) head.dataset.engine = state.engine; else delete head.dataset.engine;
-    /* Whether the state says something off a trip: the engine running,
-       idling or speeding too long, or the signal lost. Off a trip and
-       without it, app.css leaves the state's place empty, so an engine off
-       says nothing; the fuel shows on every tile, since it is what the
-       office tops off before a trip. */
-    head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning' || !!noSignal(shown));
 
     head.querySelector(':scope > .scheduler-row-head__place')?.remove();
     // The place, on the tile's third line, after its pin, as the pump leads the fuel.
@@ -438,5 +439,5 @@
   // The same lines as words alone, a fact's label before it.
   const tipOf = (bus, live) => tipLines(bus, live).map(line => (line.label ? `${line.label}: ${line.words}` : line.words));
 
-  window.SchedulerBusHead = { draw, markHead, tipOf, tipLines, stateOf, placeOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
+  window.SchedulerBusHead = { draw, markHead, tipOf, tipLines, stateOf, placeOf, papersOf, unsafeOf, overdueOf, ENGINE_SIGN, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
 })();

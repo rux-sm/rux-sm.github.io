@@ -926,8 +926,8 @@
    theme writes them near-white on its footer, so who drives reads first
    down the bars. */
 [data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) .scheduler-crew > .scheduler-crew__name { color: var(--r100-words); }
-/* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names and the days on the
-   pane's sheet, every row parted by the board's one line. A mark is small
+/* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names on their cards and
+   the days on the pane's sheet, with no line between two rows. A mark is small
    and carries no words but a rest's hours, so it is Geist's solid badge,
    its 700 and 800 fills, the steps Geist keeps for a high-contrast mark: a
    booked day is blue 800 and a day off red 800, each with white words, as
@@ -1500,57 +1500,33 @@
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not([data-progress], .scheduler-bar--back, .scheduler-bar--cancelled)):hover { --scheduler-fg: var(--scheduler-strong); }
 /* The destination in the trip's 1000; a grey trip keeps its own ink. */
 [data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
-/* RUX 100'S BUSES AND DRIVERS LIE ON THE PANEL ITSELF, no card under them,
-   each row parted from the next by the theme's one line. The words stand
-   16px in from the panel's edge and a bus's number level with its trips'
-   destinations. The pointer brings the card up, a trip's height and 8px from
-   the lines round it. The green of a bus or
-   driver on the road and the grey of a driver on the job are that same card,
-   shown at rest. */
+/* RUX 100'S BUSES AND DRIVERS ARE CARDS ON THE PANEL, the raised surface a
+   panel's tiles have, 8px apart as two trips are and with no line between
+   two rows, so a quiet week is a quiet board. The words stand 16px in from
+   the panel's edge and a bus's number level with its trips' destinations.
+   The green of a bus or driver on the road and the grey of a driver on the
+   job are the same card in another colour. */
 /* Both columns are 160px between their lines, which holds a driver's whole
    status line, such as time off with its date; the drivers' is that and the
    panel's own line at each side, which its width counts. */
 :root[data-theme="rux-100"] {
   --scheduler-tile-w: 9rem;
-  --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 2px);
+  --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 2px + var(--scheduler-scrollbar-w));
 }
 /* A bus or driver whose card is open, or a driver picked out, keeps the
    pointer's grey with no ring, since the card points at it. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name) {
-  --scheduler-tile-fill: transparent;
-  --scheduler-tile-hover: var(--scheduler-region-hover);
-  --scheduler-tile-selected: var(--scheduler-region-hover);
+  --scheduler-tile-fill: var(--scheduler-raised);
+  --scheduler-tile-hover: var(--scheduler-raised-hover);
+  --scheduler-tile-selected: var(--scheduler-raised-hover);
   --scheduler-tile-ring: transparent;
 }
-[data-theme="rux-100"] :is(.scheduler-week--scroll .scheduler-row:not([data-shut]) > :is(.scheduler-row-head, .scheduler-track), .scheduler-avail__name, .scheduler-avail__cell) { box-shadow: inset 0 -1px var(--rux-border-subtle-01); }
-/* A row's line runs across the whole board, buses and days, so a bus can be
-   followed to its trips, and the kinds of row meet at one with no gap. The
-   cancelled trips' heading stands between two such lines, as the day band
-   does. */
-/* EVERY ROW IS THE SAME: 8px, the trip, 8px and the row's 1px line, so a
-   trip stands as far from the lines over and under it as from the buses' at
-   its side, and a list at rest starts on a line. The drivers' rows have the
-   same space, half of it with their week open, whose marks are close. */
-[data-theme="rux-100"] :is(.scheduler-week--scroll, .scheduler-week--avail) {
-  --scheduler-row-clear: var(--scheduler-surface-inset);
-  --scheduler-lane-gap: var(--rux-spacing-03);
-  --scheduler-rows-clear: 0px;
-  --scheduler-row-line: 1px;
-}
-[data-theme="rux-100"] .scheduler-aside[data-week] .scheduler-week--avail { --scheduler-row-clear: var(--rux-spacing-02); }
-/* The last row of all adds no line: it draws it just past its foot, where
-   the board's own edge covers it once the rows reach that far. */
-[data-theme="rux-100"] .scheduler-week--scroll .scheduler-section:not(:has(~ .scheduler-section > .scheduler-row:not([data-shut], [hidden]))) > .scheduler-row:not([data-shut], [hidden]):not(:has(~ .scheduler-row:not([data-shut], [hidden]))) { --scheduler-row-line: 0px; }
-[data-theme="rux-100"] .scheduler-avail__row:last-child > :is(.scheduler-avail__name, .scheduler-avail__cell) {
-  --scheduler-row-line: 0px;
-  block-size: calc(var(--scheduler-avail-h) - 1px);
-}
-[data-theme="rux-100"] :is(.scheduler-week--scroll .scheduler-section:not(:has(~ .scheduler-section > .scheduler-row:not([data-shut], [hidden]))) > .scheduler-row:not([data-shut], [hidden]):not(:has(~ .scheduler-row:not([data-shut], [hidden]))) > :is(.scheduler-row-head, .scheduler-track), .scheduler-avail__row:last-child > :is(.scheduler-avail__name, .scheduler-avail__cell)) { box-shadow: 0 1px var(--rux-border-subtle-01); }
+/* The kinds of row meet on the theme's one line with no page between them,
+   as its regions do, since the page here is the sheet's own colour and a
+   gap would only break the line beside the buses. A card stands 8px from
+   that line, as from the day band's. */
 [data-theme="rux-100"] .scheduler-section + .scheduler-section { margin-block-start: 0; }
-[data-theme="rux-100"] .scheduler-cancelled-band {
-  padding-block: var(--rux-spacing-02) calc(var(--rux-spacing-02) + 1px);
-  box-shadow: inset 0 -1px var(--rux-border-subtle-01);
-}
+[data-theme="rux-100"] .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) ~ .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) { border-block-start: 1px solid var(--rux-border-subtle-01); }
 /* The line beside the buses runs through the day band too, so it is one line
    from the toolbar's divider to the board's foot. */
 [data-theme="rux-100"] .scheduler-band > .scheduler-corner::after {
@@ -1687,7 +1663,7 @@
    would not part today from the other days: the date on the board's header
    and in a phone's week is set in the inverse ink on a capsule of the
    primary text, as a calendar marks today, and the roster's letter on a
-   disc of it. */
+   disc of it, both 20px tall. */
 [data-theme="rux-100"] .scheduler-day--today { color: var(--rux-text-primary); }
 [data-theme="rux-100"] .scheduler-weekstrip__day[data-today] .scheduler-weekstrip__num,
 [data-theme="rux-100"] .scheduler-day--today .scheduler-day__num {
@@ -1696,6 +1672,7 @@
   background: var(--scheduler-today-fill);
   color: var(--scheduler-today-ink);
 }
+[data-theme="rux-100"] .scheduler-day--today .scheduler-day__num { line-height: 1.25rem; }
 [data-theme="rux-100"] .scheduler-avail__day--today .scheduler-avail__letter {
   inline-size: 1.25rem;
   block-size: 1.25rem;

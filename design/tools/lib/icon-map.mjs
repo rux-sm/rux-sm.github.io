@@ -120,6 +120,7 @@ export const ICONS = {
   'coach--side--filled--dot': { material: null, rux: 'coach--side--filled--dot' },  // A coach with something wrong, its corner cut round the alert's dot.
   'collaborate': { material: 'partner_exchange', rux: null },  // A company that covers a bus with its own coach and driver: two people, and the exchange between them.
   'color-palette': { material: 'palette', rux: null },
+  'connection-signal--off': { material: 'signal_cellular_alt_off', rux: null },  // A bus not heard from: an antenna and its waves, crossed out.
   'copy': { material: 'content_copy', rux: null },
   'critical': { material: 'dangerous', rux: null },  // `error` is taken by error--filled.
   'critical-severity': { material: 'change_history', rux: null },
@@ -191,7 +192,7 @@ export const ICONS = {
   'pin': { material: 'keep', rux: null },
   'play--filled': { material: 'play_circle-fill', rux: null },  // A solid disc with the triangle cut out.
   'play--filled--alt': { material: 'play_arrow-fill', rux: null },  // The bare triangle.
-  'power': { material: 'power_settings_new', rux: null },  // A driver off duty.
+  'power': { material: 'power_settings_new', rux: null },  // An engine off.
   'printer': { material: 'print', rux: null },
   'purchase': { material: 'credit_card', rux: null },  // Carbon's purchase is a credit card.
   'radio-button': { material: 'radio_button_unchecked', rux: null },

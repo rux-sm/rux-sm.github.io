@@ -874,7 +874,7 @@ expect('each kind of the bus\'s own alerts has its sign, the document for its pa
   expect('a bar not out past its yard-out is the trip\'s to say: a mark in the kit and a line of the tip, and no sign on the tile',
     [has(head, '.scheduler-row-head__late'), has(head, '.scheduler-row-head__signs')], [true, false]);
 }
-/* The tile's place line: its icon, its words and whether it is the yard. */
+/* The tile's place line: its icon and its words, or null while it is empty. */
 const tilePlace = (live, yard = null) => {
   const head = document.createElement('div');
   head.className = 'scheduler-row-head';
@@ -884,11 +884,16 @@ const tilePlace = (live, yard = null) => {
   BusHead.draw(head, { id: 'b1', capacity: 52 }, { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), engine: 'off', mph: 0, ...live }, { yard });
   const icon = n => n.querySelector('use').getAttribute('href');
   const place = head.querySelector('.scheduler-row-head__place');
-  return place ? [icon(place), text(place, '.scheduler-row-head__place-name'), place.hasAttribute('data-yard')] : null;
+  return place ? [icon(place), text(place, '.scheduler-row-head__place-name')] : null;
 };
-expect('the tile\'s place follows its pin, Yard in the yard and its town away; no point, no place',
-  [tilePlace({ lat: 26.2, lng: -98.2, place: 'McAllen, TX, 78501' }, [26.2, -98.2]), tilePlace({ lat: 27.5, lng: -99.5, place: '100 Main St, Laredo, TX, 78040', fault: 'check' }, [26.2, -98.2]), tilePlace({})],
-  [['#i-location', 'Yard', true], ['#i-location', 'Laredo', false], null]);
+expect('the tile\'s place is empty in the yard and its town away, after its pin',
+  [tilePlace({ lat: 26.2, lng: -98.2, place: 'McAllen, TX, 78501' }, [26.2, -98.2]), tilePlace({ lat: 27.5, lng: -99.5, place: '100 Main St, Laredo, TX, 78040', fault: 'check' }, [26.2, -98.2])],
+  [null, ['#i-location', 'Laredo']]);
+expect('a place Samsara cannot say is Unknown, never the empty line of the yard: no point, no signal or an old position though last seen in the yard, but an engine off in the yard stands there',
+  [tilePlace({}, [26.2, -98.2]), tilePlace({ engine: null, mph: null, lat: 26.2, lng: -98.2, place: null }, [26.2, -98.2]),
+    tilePlace({ engine: 'on', mph: null, lat: 26.2, lng: -98.2, place: null }, [26.2, -98.2]), tilePlace({ engine: null, mph: null, lat: 27.5, lng: -99.5, place: null }, [26.2, -98.2]),
+    tilePlace({ engine: 'off', lat: 26.2, lng: -98.2, place: null }, [26.2, -98.2])],
+  [['#i-location', 'Unknown'], ['#i-location', 'Unknown'], ['#i-location', 'Unknown'], ['#i-location', 'Unknown'], null]);
 const kitAt = bus => { const k = busHead({ engine: 'off', mph: 0, fuel: 50 }, { id: 'b1', capacity: 52, ...bus }).querySelector('.scheduler-row-head__equipment');
   return k ? [k.getAttribute('aria-label'), k.querySelectorAll('use').map(u => u.getAttribute('href'))] : null; };
 expect('the tile names a sleeper and a wheelchair lift on its second line, each its drawing, and nothing else the bus holds',
@@ -921,7 +926,7 @@ expect('fuel is low at 25% and critical at 10%; DEF is a mark on the vehicle onl
   [[25, 15], [10, 5], [26, 16]].map(([fuel, def]) => (h => [levels(h), (m => m && [m.dataset.tone, m.getAttribute('aria-label')])(h.querySelector('.scheduler-row-head__def'))])(busHead({ engine: 'off', mph: 0, fuel, def, place: 'McAllen, TX, 78504' }))),
   [[['low'], ['warning', 'DEF 15%, low']], [['critical'], ['error', 'DEF 5%, critical']], [['normal'], null]]);
 expect('a county is Co. on the tile, its state kept off home, and whole in the tip',
-  ['San Patricio County, TX', 'Caddo Parish County, LA', 'Countyline, TX'].map(place => BusHead.placeOf({ place, lat: 1, lng: 1 }, null)?.words)
+  ['San Patricio County, TX', 'Caddo Parish County, LA', 'Countyline, TX'].map(place => BusHead.placeOf({ place, lat: 1, lng: 1 }, null))
     .concat(BusHead.tipOf({}, { engine: 'off', mph: 0, place: 'San Patricio County, TX' }).some(l => l.includes('San Patricio County'))),
   ['San Patricio Co.', 'Caddo Parish Co., LA', 'Countyline', true]);
 expect('a vehicle that reports no DEF draws the fuel alone', levels(busHead({ engine: 'off', mph: 0, fuel: 50, def: null })), ['normal']);

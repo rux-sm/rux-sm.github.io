@@ -380,7 +380,8 @@
   const Paint = window.SchedulerBusPaint;
   const VIEWS = ['bus-1-up', 'bus-2-up-right', 'bus-3-right', 'bus-4-down-right', 'bus-5-down'];
   // A reading for the tile, so it shows its state as on the board.
-  const RESTING = () => ({ engine: 'off', mph: 0, fuel: 75, engine_at: new Date(Date.now() - 2 * 3600e3).toISOString() });
+  const YARD = [26.2, -98.2];
+  const RESTING = () => ({ lat: YARD[0], lng: YARD[1], engine: 'off', mph: 0, fuel: 75, engine_at: new Date(Date.now() - 2 * 3600e3).toISOString() });
   const lookFrom = inputs => {
     const look = { ...Paint.LOOK };
     for (const input of inputs) {
@@ -412,7 +413,7 @@
       const caption = el('figcaption', 'scheduler-components__caption');
       caption.append(el('span', 'scheduler-components__name rux--type-heading-compact-01', bus.number),
         el('span', 'scheduler-components__note rux--type-body-compact-01', bus.color ?? 'No paint'));
-      const board = boardOf({ tiles: true, days: 1, rows: [{ bus: bus.id, live: RESTING(), bars: [] }] }, data);
+      const board = boardOf({ tiles: true, days: 1, rows: [{ bus: bus.id, live: RESTING(), yard: YARD, bars: [] }] }, data);
       const foot = el('span', 'scheduler-components__foot');
       foot.setAttribute('aria-hidden', 'true');
       board.querySelector('.scheduler-row-head').appendChild(foot);

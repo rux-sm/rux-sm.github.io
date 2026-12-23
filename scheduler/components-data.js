@@ -601,13 +601,13 @@
        for. A bus is in the yard unless its sample puts it away, and `out`
        is a bus seen out on its trip. */
     const tile = (bus, live, ...bars) => ({ head: busesById.get(bus).number, bus, live, yard, bars });
-    const tileLive = o => ({ engine: 'off', engine_at: new Date(now - 6 * HOUR).toISOString(), fuel: 80, def: 60, fault: null, faults: [], lat: yard[0], lng: yard[1], ...o });
+    const tileLive = o => ({ engine: 'off', engine_at: new Date(now - 6 * HOUR).toISOString(), fuel: 80, def: 60, fault: null, faults: [], place: 'McAllen, TX, 78501', lat: yard[0], lng: yard[1], ...o });
     const tileAway = place => ({ place, lat: away[0], lng: away[1] });
     const busTile = {
       id: 'bus-tile', title: 'The vehicle tile',
-      intro: 'A vehicle\'s tile level with its bar: its drawing and number, with a sign at the line\'s end for its papers and one for the vehicle itself while either has an alert; its sleeper and lift; its pin and where it is; and its fuel, with its state at the line\'s end. An alert\'s words are the tip\'s.',
+      intro: 'A vehicle\'s tile level with its bar: its drawing and number, with a sign at the line\'s end for its papers and one for the vehicle itself while either has an alert; its sleeper and lift; its pin and where it is while it is out of the yard; and its fuel, with its state at the line\'s end. An alert\'s words are the tip\'s.',
       samples: [
-        { name: 'At rest in the yard', note: 'The number, the sleeper and lift under it, then Yard after its pin, the pump filled as far as the tank before its percent, and how long the engine has been off before the power mark, all three quieted, since a bus at rest asks nothing.', days: 3, tiles: true,
+        { name: 'At rest in the yard', note: 'The number, the sleeper and lift under it, an empty third line since it is in the yard, the pump filled as far as the tank before its percent, and how long the engine has been off before the power mark, both quieted, since a bus at rest asks nothing.', days: 3, tiles: true,
           rows: [tile('b101', tileLive({ fuel: 78 }),
             bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [crewed('b101')] })))] },
         { name: 'Moving', note: 'An empty second line for a vehicle with no sleeper or lift, its town after the pin, and the speed before the dial, in green, at the fuel\'s line end.', days: 3, tiles: true,
@@ -629,7 +629,7 @@
           rows: [{ ...tile('b105', tileLive({ engine: 'idle', engine_at: new Date(now - 14 * MIN).toISOString(), fuel: 100, ...tileAway('Brownsville, TX, 78520') })), out: true }] },
         { name: 'Out on a trip, with an alert', note: 'On green a sign is black and filled with its colour, as a low tank\'s pump is, and a speed over 75 is the dark ink in semibold, since yellow does not read there.', days: 3, tiles: true,
           rows: [{ ...tile('b106', tileLive({ engine: 'on', mph: 79, fuel: 21, fault: 'check', ...tileAway('Abbott, TX, 76621') })), out: true }] },
-        { name: 'No signal', note: 'How long since it was heard from before the crossed-out antenna at the fuel\'s line end, no place, the last fuel, and an unsafe inspection the engine in red.', days: 3, tiles: true,
+        { name: 'No signal', note: 'How long since it was heard from before the crossed-out antenna at the fuel\'s line end, Unknown after its pin, the last fuel, and an unsafe inspection the engine in red.', days: 3, tiles: true,
           rows: [tile('b103', { engine: null, seen: new Date(now - 25 * MIN).toISOString(), fuel: 64,
             inspections: [{ status: 'unsafe', kind: 'post', at: new Date(now - HOUR).toISOString() }] },
             bar(trip({ customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b103')] })))] },

@@ -963,16 +963,16 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 }
 /* A BUS AT REST OFF A TRIP, its engine off, keeps every reading in its
    place and quiets what asks nothing of the office. The percent of a tank
-   that is not low and the engine's figure take the head's dim ink, `Yard`'s,
+   that is not low and the engine's figure take the head's dim ink,
    the quietest step that still reads at 4.5 to 1, and the drawings beside
-   them, the pin, the pump with the fuel in it and the engine's sign, stand at 70%
+   them, the pump with the fuel in it and the engine's sign, stand at 70%
    of theirs. A low tank and a place away from the yard keep their ink
    there, as every reading does on a bus that runs, is not heard from or is
    out on a trip, so those are what the column shows. The fuel is what the
    office tops off before a trip, so it shows once Samsara has read it, and
    its place stays empty until then. */
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) :is(.scheduler-row-head__dial, .scheduler-row-head__level[data-level="normal"] > .scheduler-row-head__fuel) { color: var(--scheduler-head-dim-ink); }
-.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) :is(.scheduler-row-head__engine, .scheduler-row-head__level[data-level="normal"] .scheduler-row-head__fuel-icon, .scheduler-row-head__place[data-yard] > svg),
+.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) :is(.scheduler-row-head__engine, .scheduler-row-head__level[data-level="normal"] .scheduler-row-head__fuel-icon),
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) .scheduler-row-head__level[data-level="normal"] > .scheduler-row-head__fuel::before { opacity: .7; }
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:not([data-on-trip]) .scheduler-row-head__level:not([data-level]) { visibility: hidden; }
 /* Cancelled's empty card runs the row's whole height, its last lane's foot
@@ -1087,9 +1087,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 /* WHERE THE BUS IS, the third line, over the fuel: Carbon's location pin at 16px, as
-   the drawing leads the number and the pump the fuel, then 4px on `Yard`,
-   the pin and it in the head's dim ink, or its town in the primary ink, cut
-   short where it is too long, in the customer line's type on the bar beside it. */
+   the drawing leads the number and the pump the fuel, in the head's dim
+   ink, then 4px on its town, or `Unknown`, in the primary ink, cut short
+   where it is too long, in the customer line's type on the bar beside it. */
 .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place {
   display: flex;
   align-items: center;
@@ -1105,7 +1105,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place > svg { display: block; flex: none; color: var(--scheduler-head-dim-ink); }
-.scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place[data-yard] { color: var(--scheduler-head-dim-ink); }
 .scheduler-row-head__place-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 /* THE FUEL: Carbon's gas station at 16px, then its percent, at the start of
    the card's foot, level with the bar's last line. Grey, the pump in the

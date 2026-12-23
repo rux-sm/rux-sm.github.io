@@ -10,10 +10,10 @@
      or critical, red.
      The second line is the bus's sleeper and wheelchair
      lift, what the office picks a bus by. On its third line, after Carbon's
-     location pin, where the bus is: `Yard` within a quarter mile of the
-     yard, road.js's awayFrom, and otherwise its town, its state only
+     location pin, where the bus is while it is away: its town, its state only
      outside Texas, for a bus parked or moving alike, on a trip or off it,
-     since yard or away is what the column answers. On its last line the
+     or `Unknown` where Samsara cannot say. The line is empty in the yard,
+     so the places the column shows are the buses out. On its last line the
      pump, its body filled as far as the tank in tenths, and the fuel's
      percent, and at that line's end the state on
      every bus, its figure then its sign, a drawing for each state where
@@ -276,18 +276,21 @@
     markHead(head);
   }
 
-  /* Where the bus is, as the tile's third line says it: `{ words, yard }`,
-     `Yard` within a quarter mile of the yard and otherwise its town as a
+  /* Where the bus is, as the tile's third line says it: its town as a
      bar names a destination, bar.js's placeName, the home state dropped and
      any other kept, "Dallas" or "Marksville, LA", and a county, which
      Samsara names on the open road, as "Co.", "Atascosa Co.", so it fits
-     the tile, the tip keeping its whole name; null where Samsara gives
-     neither. */
+     the tile, the tip keeping its whole name. Null in the yard, within
+     road.js's quarter mile of it, and before Samsara answers for the bus.
+     `Unknown` where it has no place: samsara-now gives none once the
+     position of a bus last seen running is old, so that bus is not taken to be in the
+     yard still, while one with its engine off stands where it was read. */
   function placeOf(live, yard) {
     if (!live || live.waiting) return null;
-    if (window.SchedulerRoad.awayFrom(yard, live) === false) return { words: 'Yard', yard: true };
+    const current = live.place || live.engine === 'off';
+    if (current && window.SchedulerRoad.awayFrom(yard, live) === false) return null;
     const town = live.place ? window.SchedulerBar.placeName(townOf(live.place)).replace(/ County\b/, ' Co.') : '';
-    return town ? { words: town, yard: false } : null;
+    return town || 'Unknown';
   }
 
   function draw(head, bus, live, opts = {}) {
@@ -309,8 +312,7 @@
     // The place, on the tile's third line, after its pin, as the pump leads the fuel.
     if (where) {
       const line = el('span', 'scheduler-row-head__place');
-      line.append(svgUse('#i-location', '16', '0 0 32 32'), el('span', 'scheduler-row-head__place-name', where.words));
-      if (where.yard) line.dataset.yard = '';
+      line.append(svgUse('#i-location', '16', '0 0 32 32'), el('span', 'scheduler-row-head__place-name', where));
       head.appendChild(line);
     }
     head.querySelector(':scope > .scheduler-row-head__equipment')?.remove();

@@ -10,7 +10,7 @@ The Mac's board says more in words on the bus column. The trip bar is
 already four lines on a 240px day, as `scheduler/docs/board-layout.md`
 says; the bus column becomes a wide tile that says what a bus is doing in
 words, on the same four lines as the bars beside it. A bus parked at the
-yard is its number and `Yard`.
+yard is its number alone.
 
 ## Decisions
 
@@ -24,13 +24,13 @@ yard is its number and `Yard`.
      while the bus moves, and its state in grey, such as "Off 6h", while it
      is out on a trip or its engine runs. Idling too long is the tag in
      amber.
-  2. Where the bus is, after its 16px location pin: `Yard` or the town,
-     its state only outside Texas, for every bus Samsara reports, as
+  2. Where the bus is, after its 16px location pin: the town, its state
+     only outside Texas, or `Unknown`, and empty in the yard, as
      `scheduler-live-or-planned.md` decides it.
   3. The drivers, after their 16px icon, while it is out.
   4. The bus's alert in the rule's full form, the icon then a few words,
      such as "Engine lamp".
-- **A parked bus at the yard is its number and `Yard`,** with its alert
+- **A parked bus at the yard is its number alone,** with its alert
   under it when it has one.
 - **Low or critical fuel is an alert** with its percent, such as
   "Fuel 25%", in place of the gauge; low DEF already is one. The readings

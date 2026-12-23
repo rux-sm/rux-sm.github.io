@@ -103,8 +103,8 @@ What each mark measures today, for the legend:
   2. the place, 12px regular as the customer line, behind Design's
      `i-location` pin in grey, in the 16px icon column the bus's drawing
      and the fuel pump stand in, so the town starts where the number does
-     and never reads as a driver's name: `Yard` in the helper grey within
-     a quarter mile of the yard, and otherwise the town named as a bar
+     and never reads as a driver's name: empty within a quarter mile of
+     the yard, `Unknown` where Samsara cannot say, and otherwise the town named as a bar
      names its destination, bar.js's `placeName`, the home state dropped
      and any other kept (`Dallas`, `Marksville, LA`), cut short where it
      is too long, whole in its title and the number's tip;

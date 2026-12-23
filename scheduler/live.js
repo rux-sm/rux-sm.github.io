@@ -95,7 +95,7 @@
     + 'departure_time,return_time,'
     + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
     + 'trip_stops(id,position,leg,route_id,type,name,address,lat,lng,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,drive,dwell_status,relief_swaps),'
-    + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,trip_drivers(id,driver_id,role,relief_number,also_on)),ends:trip_legs!inner()';
+    + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,actual_yard_depart_at,actual_yard_return_at,trip_drivers(id,driver_id,role,relief_number,also_on)),ends:trip_legs!inner()';
 
   /* Each bus's legs from yesterday to tomorrow, with when it counts as out
      on each, so a bus is matched to the leg it is out on now: a trip that
@@ -162,7 +162,11 @@
      next stop and what live-trip.js warns of, as the board reads them. */
   function stateOf(bus) {
     const leg = legNow(bus.bus_id);
-    const out = !!leg && Live.outOn(bus, leg.span);
+    const stops = leg ? Road.stopsOf(leg.trip, leg.leg, leg.assign?.route_id ?? null) : [];
+    const nextFrom = leg ? Math.min(...legsByBus.get(bus.bus_id).map(l => l.span[0]).filter(at => at > leg.span[0])) : Infinity;
+    // Out on its leg until it is home from it, by the board's rule.
+    const out = !!leg && Live.outOn(bus, leg.span)
+      && !Road.homeOf({ stops, bus, span: leg.span, yard, assign: leg.assign, drivers: answer?.drivers, nextFrom });
     const here = bus.lat != null ? [bus.lat, bus.lng] : null;
     const wheel = bus.drivers?.find(d => d.wheel) ?? null;
     // Samsara has heard nothing fresh from a bus last seen running, as the board's No signal.
@@ -170,7 +174,7 @@
     const s = { bus, number: busesById.get(bus.bus_id)?.number ?? '?', out, leg: out ? leg : null, here, wheel, stale, warnings: [] };
     if (!out) return s;
     s.hue = W.hueFor(leg.trip);
-    s.stops = Road.stopsOf(leg.trip, leg.leg, leg.assign?.route_id ?? null);
+    s.stops = stops;
     s.next = Road.nextOn(s.stops, bus, arrivals);
     s.said = Live.saidOf(Live.lookOf({
       trip: leg.trip, assign: leg.assign, span: leg.span, bus, next: s.next,

@@ -106,11 +106,16 @@ ink, so a trip out is told from one waiting at a glance, with `In progress` afte
 a bus still in the yard keeps the bar's own colour whatever the clock
 says, and a partner's or a vehicle with no tracker never turns green.
 It stays green while the bus is out, past its planned return too; it turns grey as
-soon as the bus reaches its yard return, and takes its own colour back if
-the bus comes back into the yard without reaching it. While it is green
+soon as the bus is home, road.js's `homeOf`: back in the yard with its last
+stop made, or with nobody logged in and its post-trip filed or its driver
+off duty, or after an hour there. A shorter visit to the yard with stops
+still to make leaves it its own colour, and a bus that goes more than two
+miles out again before its next trip is out again. While it is green
 its times are what happened: the yard-out it was seen leaving at, its
 day before it when that was not today, `Sun 6:46a`, and `Back not set` in
-semibold in place of a yard-back the trip lacks.
+semibold in place of a yard-back the trip lacks. Once home, a leg with no
+planned return says when its bus really left and was back, a pin before the
+return for Samsara, or keeps its `--:--` where that time is not known.
 The bar is always these four lines, read as where, for whom, when and who
 drives, so the times stand over the crew, its two marks in one column at
 the first day's end.

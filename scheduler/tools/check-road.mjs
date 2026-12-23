@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 
 const window = {};
 for (const f of ['../trip-shape.js', '../past-midnight.js', '../week.js', '../road.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
-const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, isHome, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
+const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, homeOf, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
 const { officeInstant } = window.SchedulerWeek;
 
 let failed = 0;
@@ -89,8 +89,6 @@ expect('home at the yard, each stop says when the bus got to it, the first point
   [true, true, , true, true]);
 const lateStart = path(T('2026-10-15', '18:00'), [[20, 20], [20, 12]]);
 expect('a stop due before the path begins is taken as reached', where(lateStart), [1, false, 3]);
-expect('a bus is home once it reaches its yard return, and not on the way, before its path is read or on a leg with no stops',
-  [isHome(stops, whereOn(stops, home)), isHome(stops, whereOn(stops, toArena)), isHome(stops, null), isHome([], whereOn(stops, home))], [true, false, false, false]);
 expect('and when it got there is not known', whereOn(stops, lateStart).arrived[1], undefined);
 
 // A bus that drives past the arena hours before it is due has not reached it.
@@ -257,6 +255,64 @@ expect('a bus with no point is out only once its leaving was seen',
 expect('a path leaves the yard at its last point in the yard before it goes two miles off, a run for fuel passed over',
   [leftAt([[...at(0), 1], [...at(1), 2], [...at(0.1), 3], [...at(0.2), 4], [...at(3), 5], [...at(9), 6]], YARD),
     leftAt([[...at(0), 1], [...at(1.5), 2], [...at(0), 3]], YARD), leftAt([[...at(9), 1], [...at(12), 2]], YARD)], [4, null, null]);
+
+// HOME FROM ITS LEG. Two days out with no return time: a pickup 30 miles off,
+// a town with no point, the group let off at the pickup, the yard. The bus
+// leaves at 19:00 and is a minute a mile.
+{
+const roam = { start_date: '2026-10-15', end_date: '2026-10-17', trip_type: 'round_trip', trip_stops: [
+  { id: 'p', leg: 'outbound', position: 0, type: 'pickup', name: 'Terminal', ...place(30), depart_prev: '19:00', spot: '20:00', spot_date: '2026-10-15' },
+  { id: 'm', leg: 'outbound', position: 1, type: 'stop', name: 'Far town', lat: null, lng: null },
+  { id: 'd', leg: 'outbound', position: 2, type: 'stop', name: 'Terminal', ...place(30) },
+  { id: 'y', leg: 'outbound', position: 3, type: 'return', name: 'Yard', ...place(0) },
+] };
+const roamStops = stopsOf(roam, 'outbound'), MIN = 60e3;
+const go = T('2026-10-15', '19:00'), roamSpan = [go - MARGIN, T('2026-10-18', '06:00')];
+const join = (...legs) => legs.reduce((all, [wait, a, b]) => [...all, ...path((all.at(-1)?.[2] ?? go - MIN) + wait * MIN, [[a, b]])], []);
+const homeAt = (p, more = {}, on = {}) => homeOf({ stops: roamStops, span: roamSpan, yard: YARD, assign: { trip_drivers: [{ driver_id: 'd1' }], ...more.assign },
+  drivers: more.drivers, nextFrom: more.nextFrom, now: more.now ?? p.at(-1)[2],
+  bus: { path: p, path_from: more.begins ?? go - MARGIN, drivers: [{ driver_id: 'd1' }], ...on } });
+const min = h => h && (h.at == null ? 'unknown' : Math.round((h.at - go) / MIN));
+const whole = join([1, 0, 30], [5, 30, 90], [600, 90, 30], [30, 30, 0]);
+const cameBack = Math.round((whole.at(-1)[2] - go) / MIN);
+expect('home at once from the last stop, from when it came into the yard, and when it left; not on the way',
+  [min(homeAt(whole)), homeAt(whole).left === go, homeAt(whole.slice(0, -1)), homeAt(join([1, 0, 30]))], [cameBack, true, null, null]);
+const visit = join([1, 0, 30], [5, 30, 90], [600, 90, 0]);
+// Through the yard with the last stop still to make: the far town first, then the yard, never within reach of the terminal.
+const around = p => p.map(q => (Math.abs((q[1] - YARD_LNG) / MILE - 30) < 1.5 && q[2] > go + 60 * MIN ? [q[0] + 0.05, q[1], q[2]] : q));
+const yardVisit = around(visit), inAt = yardVisit.at(-1)[2];
+const stood = n => [...yardVisit, ...Array.from({ length: n }, (_, i) => [...at(0.02), inAt + (i + 1) * MIN])];
+const since = n => new Date(inAt + n * MIN).toISOString();
+expect('a yard visit with stops still to make is not a return, until the bus has sat an hour',
+  [homeAt(yardVisit), homeAt(stood(59)), min(homeAt(stood(60)))], [null, null, Math.round((inAt - go) / MIN)]);
+expect('nor once it has gone on, however long it sat, until it is back again',
+  homeAt([...stood(90), ...path(inAt + 91 * MIN, [[0, 12]])]), null);
+const off = { drivers: [{ driver_id: 'd1', duty: 'off', rest_since: since(9) }] };
+const post = k => [{ kind: k, at: since(8) }];
+expect('nobody logged in and the post-trip filed, or the driver off duty since, is home; a pre-trip, an old post-trip, another driver or one still logged in is not',
+  [homeAt(stood(10), {}, { drivers: [], inspections: post('post') }), homeAt(stood(10), off, { drivers: [] }), homeAt(stood(10), {}, { drivers: [], inspections: post('pre') }),
+    homeAt(stood(10), {}, { drivers: [], inspections: [{ kind: 'post', at: since(-300) }] }), homeAt(stood(10), { drivers: [{ ...off.drivers[0], driver_id: 'd9' }] }, { drivers: [] }), homeAt(stood(10), off)].map(h => !!h),
+  [true, true, false, false, false, false]);
+expect('a run for fuel after coming home does not undo it; going out again does, but for the next trip it does not',
+  [min(homeAt([...whole, ...join([1, 0, 1]).map(q => [q[0], q[1], q[2] + (cameBack + 5) * MIN])])),
+    homeAt([...whole, ...path(whole.at(-1)[2] + 5 * MIN, [[0, 9]])]), min(homeAt([...whole, ...path(whole.at(-1)[2] + 5 * MIN, [[0, 9]])], { nextFrom: whole.at(-1)[2] }))],
+  [cameBack, null, cameBack]);
+const parked = [[...at(0.02), whole.at(-1)[2] + 15 * 60 * MIN]];
+const begins = whole.at(-1)[2] + 3 * 60 * MIN;
+expect('a bus back before its path begins is home by its stored departure, since when not known, and one with none stored may never have left',
+  [min(homeAt(parked, { begins, assign: { actual_yard_depart_at: new Date(go).toISOString() } })), homeAt(parked, { begins })], ['unknown', null]);
+expect('a bus in from another trip before this one leaves is not home from this one',
+  [homeAt(path(go - 40 * MIN, [[30, 0], [0, 0]]), { now: go + 30 * MIN }, { drivers: [], inspections: [{ kind: 'post', at: new Date(go).toISOString() }] }),
+    homeAt([[...at(0), go - 60 * MIN]], { now: go + 90 * MIN })], [null, null]);
+const kept = { actual_yard_return_at: new Date(whole.at(-1)[2]).toISOString() };
+expect('a stored return stands with no tracker, no path and no yard known, and falls once the bus goes out again',
+  [homeOf({ assign: kept }), homeAt([...whole, ...path(whole.at(-1)[2] + 5 * MIN, [[0, 9]])], { assign: kept })].map(min), [cameBack, null]);
+expect('no tracker and nothing stored says nothing', homeOf({ stops: roamStops, span: roamSpan, yard: YARD, assign: {} }), null);
+expect('a trip across midnight home at 12:20 with its times set is home at once', (() => {
+  const h = homeOf({ stops, bus: { path: home, path_from: 0, drivers: [{}] }, span: [yardOut - MARGIN, T('2026-10-16', '02:20')], yard: YARD, now: home.at(-1)[2] });
+  return h?.at === firstNear(home.slice(back.length), stops[4]);
+})(), true);
+}
 
 console.log(failed ? `\n  ${failed} fault(s) in road` : '\n  road: every case passed');
 process.exit(failed ? 1 : 0);

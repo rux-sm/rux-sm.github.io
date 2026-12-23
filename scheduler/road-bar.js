@@ -26,7 +26,8 @@
    `next`, its reading of where the bus is on them, `day`, today counted
    from the bar's first day, `said`, live-trip.js's
    `{ warnings, phase, riding }` for it, `seen`, whether the bus is seen
-   out, and `departed`, when it was seen leaving the yard, or null. data.js draws the board's out bars with it, and components.html
+   out, `home`, whether it is home from the leg, by close-out.js's
+   `returnOf`, and `departed`, when it was seen leaving the yard, or null. data.js draws the board's out bars with it, and components.html
    its samples.
 
    `HOUR`, `DUTY`, `IDLE_MS`, `hours(ms)`, `mark(duty, left)`,
@@ -398,11 +399,9 @@
     if (bus && !live.next && live.stops?.length && bar.classList.contains('scheduler-bar--back') && bar.dataset.backHeld == null) bus = null;
     const next = bus ? live.next ?? null : null;
     const said = bus ? live.said ?? { warnings: [], phase: null } : null;
-    /* A bus that has reached its yard return is back, though Samsara may
-       count it out a while longer as it parks: its bar is drawn as one back. */
     // The stops `next` reads the bus on, whose indexes `where` counts.
     const stops = bus ? next?.stops ?? [] : [];
-    const home = Road.isHome(stops, next?.where);
+    const home = !!bus && !!live.home;
     const out = !!bus && !home;
     /* GREEN IS SEEN OUT, road.js's seenOut as data.js reads it: a bus
        watched on its leg but still at the yard keeps the bar's own colour. */

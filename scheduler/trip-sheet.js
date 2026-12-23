@@ -132,7 +132,7 @@
   const partnerOf = (assign, board) => (assign?.partner_id != null ? board.partnersById?.get(assign.partner_id) ?? { name: 'A partner' } : null);
   // The bar's leg's stage, which a seat's mark and name are drawn by.
   const stageOf = (trip, bar) => Bar.stageOf(trip,
-    legByKey(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) ?? { from: trip.start_date, to: trip.end_date });
+    legByKey(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) ?? { from: trip.start_date, to: trip.end_date }, assignOf(trip, bar));
   /* A seat: its role over the driver's name with the bar's own mark before
      it and state after it where it has them, as the bar's drivers row draws
      them. */

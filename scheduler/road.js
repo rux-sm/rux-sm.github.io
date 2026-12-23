@@ -32,6 +32,8 @@
    `nextOn(stops, bus, eta)` is that reading as the bar and the map use it:
    { stops, where, stop, at, arrival, late }, or null with no path.
 
+   `homeOf(...)` is whether a bus is home from its leg, and since when.
+
    `arrivals(drive)` works out when a bus gets to a stop from where it is,
    Geoapify's drive slowed by the office's percent, asked at most once every
    five minutes for each bus and stop, so two legs out on one bus never ask
@@ -198,6 +200,8 @@
       for (let j = reached + 1; j < stops.length; j++) {
         const s = stops[j];
         if (!s.point) continue;
+        // A yard return with no time is reached from the stop before it, never on a visit with stops still to make.
+        if (s.type === 'return' && s.due == null && (j < 2 || reached < j - 1)) continue;
         const d = miles(s.point, p);
         if (s.due != null && p[2] < s.due - EARLY_MS) {
           if (s.type !== 'return' && stood >= SKIP_MS && d <= NEAR_MILES) { reached = j; arrived[j] = rest[2]; inside = true; reach = NEAR_MILES; break; }
@@ -315,7 +319,8 @@
      function's error. A bus out whose path has never come, because
      Samsara would not give it, has none, which whereOn reads as not known;
      once one has come, an answer without it adds nothing, and the next ask
-     goes on from the newest point held, so no stretch is missed. */
+     goes on from the newest point held, so no stretch is missed. A path's
+     bus has `path_from`, the instant its path was first asked from. */
   function live(client, now = () => Date.now()) {
     const paths = new Map();   // busId -> { from, points }
     return {
@@ -323,9 +328,9 @@
         const want = {};
         for (const [busId, from] of Object.entries(since)) {
           const had = paths.get(busId);
-          if (!had || had.from !== from) paths.set(busId, { from, points: [], read: false });
+          if (!had || had.from !== from) paths.set(busId, { from, asked: Math.max(from, now() - PATH_BACK), points: [], read: false });
           const last = paths.get(busId).points.at(-1);
-          want[busId] = new Date(last ? last[2] + 1 : Math.max(from, now() - PATH_BACK)).toISOString();
+          want[busId] = new Date(last ? last[2] + 1 : paths.get(busId).asked).toISOString();
         }
         for (const busId of [...paths.keys()]) if (!(busId in since)) paths.delete(busId);
         const r = await client.functions.invoke('samsara-now', { body: Object.keys(want).length ? { paths: want } : {} });
@@ -336,6 +341,7 @@
           if (Array.isArray(bus.path)) held.read = true;
           held.points.push(...(bus.path ?? []).filter(p => !held.points.length || p[2] > held.points.at(-1)[2]));
           bus.path = held.read ? held.points : undefined;
+          bus.path_from = held.asked;
         }
         return r.data;
       },
@@ -355,10 +361,72 @@
     return { stops, where, stop, at: false, arrival, late: lateBy(stop, arrival) };
   }
 
-  /* WHETHER A BUS IS HOME FROM ITS LEG, the one rule its bar's outline and
-     its driver's tile follow: `where`, whereOn's answer, has it at the last
-     of its stops, the yard return, so it is back whatever the clock says. */
-  const isHome = (stops, where) => !!stops?.length && where?.reached === stops.length - 1;
+  /* WHETHER A BUS IS HOME FROM ITS LEG, the one rule the bar, the tiles, the
+     Live map and close-out.js follow: null while it is not, else `{ at, left }`,
+     when it came into the yard and when it left, each null where not known.
 
-  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, isHome, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
+     The return stored on `assign`, its row, is the answer until the bus goes
+     more than LEFT_MILES off again. Else the bus has left on this leg, by the
+     departure stored, by its path or by a stop it reached, has come back
+     within the yard's quarter mile since, and one of these holds: it has made
+     the last stop before the yard; nobody is logged into it, and its post-trip
+     inspection was filed or one of its crew went off duty since it came in;
+     it has been in for HOME_MS; or it has gone out on its next trip. So a
+     visit to the yard on the way is not a return, and a run for fuel after
+     one does not undo it. `nextFrom` is when the bus's next leg may begin:
+     leaving from then on is that leg's. `drivers` is samsara-now's list.
+     A bus whose whole path is in the yard left before the path begins, by
+     its stored departure, and when it came in is not known. */
+  const HOME_MS = 60 * 60e3;
+  function homeOf({ stops = [], bus = null, span = null, yard = null, assign = null, drivers = [], nextFrom = Infinity, now = Date.now() }) {
+    const time = v => (v && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null);
+    const stored = time(assign?.actual_yard_return_at), out = time(assign?.actual_yard_depart_at);
+    const path = [...(bus?.path ?? [])];
+    if (bus?.lat != null && bus?.lng != null) path.push([bus.lat, bus.lng, Math.max(time(bus.seen) ?? now, (path.at(-1)?.[2] ?? -Infinity) + 1)]);
+    const points = yard ? path.map(p => ({ t: p[2], d: miles(yard, p) })) : [];
+    // The stay in the yard the points from `from` end in, `came` where it is already in.
+    const stay = (from, came = null) => {
+      let far = false;
+      for (const { t, d } of points) {
+        if (t < from) continue;
+        if (d <= NEAR_MILES) came ??= t;
+        else if (d > LEFT_MILES) {
+          if (came != null && t >= nextFrom) return { came, far, gone: true };
+          came = null; far = true;
+        }
+      }
+      return { came, far, gone: false };
+    };
+    if (stored != null && stay(stored, stored).came === stored) return { at: stored, left: out };
+    if (!bus?.path || !yard || !span || now < span[0] + MARGIN) return null;
+
+    let left = out != null && out >= span[0] ? out : null;
+    for (let i = 0, lastIn = null; left == null && i < points.length; i++) {
+      const { t, d } = points[i];
+      if (t < span[0]) continue;
+      if (t >= nextFrom) break;
+      if (d <= NEAR_MILES) lastIn = t;
+      else if (d > LEFT_MILES && lastIn != null) left = lastIn;
+    }
+    const where = whereOn(stops, bus.path, bus, now);
+    // When it got to the last stop away from the yard it is known to have reached.
+    const reachedAt = stops.reduce((last, s, i) => (s.type !== 'return' && s.point && miles(yard, s.point) > NEAR_MILES
+      && where.arrived[i] != null ? Math.max(last ?? 0, where.arrived[i]) : last), null);
+    const begins = bus.path_from ?? path[0]?.[2] ?? now;
+    const from = Math.max(left ?? -Infinity, reachedAt ?? -Infinity, where.reached >= 0 ? begins : -Infinity);
+    if (from === -Infinity) return null;
+    const { came, far, gone } = stay(from);
+    const seen = far || reachedAt != null;
+    if (came == null || (!seen && !(left != null && left < begins))) return null;
+
+    const since = seen ? came : begins;
+    const last = stops.length - 1, before = stops[last]?.type === 'return' ? last - 1 : last;
+    const made = last >= 0 && (where.reached === last || (before >= 1 && where.reached >= before));
+    const crew = new Set((assign?.trip_drivers ?? []).map(d => String(d.driver_id)));
+    const finished = !bus.drivers?.length && ((bus.inspections ?? []).some(i => i.kind === 'post' && time(i.at) >= since)
+      || drivers.some(d => crew.has(String(d.driver_id)) && ['off', 'sleeper'].includes(d.duty) && time(d.rest_since) >= since));
+    return made || gone || finished || now - since >= HOME_MS ? { at: seen ? came : null, left } : null;
+  }
+
+  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, homeOf, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
 })();

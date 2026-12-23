@@ -996,44 +996,52 @@
     const inSpan = t => (t != null && Number.isFinite(t) && from <= t && t <= to ? t : null);
     return inSpan(Road.leftAt(bus?.path, yardPoint())) ?? inSpan(Date.parse(assign?.actual_yard_depart_at ?? ''));
   }
-  const roadDeparted = (bar, bus) => departedOn(roadSpan(bar), bus,
-    panelIndex.trips.get(bar.dataset.tripId)?.trip_assignments?.find(a => String(a.id) === bar.dataset.assignmentId));
+  const roadAssign = bar => panelIndex.trips.get(bar.dataset.tripId)?.trip_assignments?.find(a => String(a.id) === bar.dataset.assignmentId);
+  const roadDeparted = (bar, bus) => departedOn(roadSpan(bar), bus, roadAssign(bar));
   // Whether a bar's bus is seen out on its leg, road.js's seenOut: what its green and its tile's follow.
   const roadSeen = (bar, bus) => !!bar.dataset.roadFrom && !!bus
     && Road.seenOut(bus, roadSpan(bar), { yard: yardPoint(), departed: roadDeparted(bar, bus) });
 
   /* Every bus on a route whose span holds now, among the trips in hand,
-     whether or not its bar is drawn: `{ busId, leg, stops, span, assign }`,
-     `leg` its trip's id and leg's key, and `stops()` and the span road.js's,
-     as its bar's would be. */
+     whether or not its bar is drawn: `{ busId, leg, stops, span, assign,
+     nextFrom }`, `leg` its trip's id and leg's key, `stops()` and the span
+     road.js's, as its bar's would be, and `nextFrom` when the span of the
+     bus's next leg begins, Infinity with none in hand. */
   function routesNow(now = Date.now()) {
-    const found = [];
+    const found = [], starts = new Map();
     for (const trip of panelIndex.trips.values()) {
       if (trip.cancelled_at) continue;
       for (const range of rangesOf(trip)) {
         const span = range.vehicles.some(a => a.bus_id != null) ? Road.span(range) : null;
-        if (!span || now < span[0] || now > span[1]) continue;
-        for (const assign of range.vehicles) if (assign.bus_id != null) found.push({ busId: String(assign.bus_id), leg: `${trip.id} ${range.key}`, stops: () => Road.stopsOf(trip, range.key, range.routeId), span, assign });
+        if (!span) continue;
+        const holds = span[0] <= now && now <= span[1];
+        for (const assign of range.vehicles) {
+          if (assign.bus_id == null) continue;
+          const busId = String(assign.bus_id);
+          starts.set(busId, [...(starts.get(busId) ?? []), span[0]]);
+          if (holds) found.push({ busId, leg: `${trip.id} ${range.key}`, stops: () => Road.stopsOf(trip, range.key, range.routeId), span, assign });
+        }
       }
     }
+    for (const f of found) f.nextFrom = Math.min(...starts.get(f.busId).filter(at => at > f.span[0]));
     return found;
   }
   /* The buses seen out on a trip now, `out`, and those home from one,
      `home`, each a Map of a bus's id to its legs, `<trip id> <leg key>`, by
      the rules their bars' green and outline follow, from the trips in hand
      rather than the bars drawn, so a bus's tile and its driver's say the
-     same in whatever week the board shows. */
+     same in whatever week the board shows; and `homes` and `outs`, the same
+     by assignment, as close-out.js's `saw` takes them. */
   function busesNow() {
-    const out = new Map(), home = new Map();
+    const out = new Map(), home = new Map(), homes = new Map(), outs = new Set();
     const add = (map, id, leg) => map.set(id, (map.get(id) ?? new Set()).add(leg));
-    for (const { busId, leg, stops, span, assign } of routesNow()) {
+    for (const { busId, leg, stops, span, assign, nextFrom } of routesNow()) {
       const bus = roadAnswer?.buses?.find(b => String(b.bus_id) === busId) ?? null;
-      if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) add(out, busId, leg);
-      if (!bus?.path) continue;
-      const at = stops();
-      if (Road.isHome(at, Road.whereOn(at, bus.path, bus))) add(home, busId, leg);
+      const back = Road.homeOf({ stops: stops(), bus, span, yard: yardPoint(), assign, drivers: roadAnswer?.drivers, nextFrom });
+      if (back) { add(home, busId, leg); homes.set(String(assign.id), back); }
+      else if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) { add(out, busId, leg); outs.add(String(assign.id)); }
     }
-    return { out, home };
+    return { out, home, homes, outs };
   }
   /* WHAT THE BUSES SEEN OUT DRAW: each bus's tile, green while the bus is
      seen out on a trip, as its bar is, and the drivers' heads, green with
@@ -1042,8 +1050,15 @@
      Samsara's next answer. `outDrawn` is the maps the drivers' heads were
      last drawn with, so a draw that changes nothing redraws none of them. */
   let outDrawn = null;
+  /* The same maps, told to close-out.js, whose word on what is back every bar
+     and tip reads; the board is drawn again where that word changed. */
+  function tellSeen() {
+    const road = busesNow();
+    if (window.SchedulerCloseOut.saw(road.homes, road.outs)) drawAgain();
+    return road;
+  }
   function drawOut({ drivers = false } = {}) {
-    const road = busesNow(), { out } = road;
+    const road = tellSeen(), { out } = road;
     for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) head.toggleAttribute('data-on-trip', out.has(head.dataset.busId));
     const key = JSON.stringify([out, road.home].map(map => [...map].map(([id, legs]) => [id, ...[...legs].sort()].join(' ')).sort()));
     if (drivers || key !== outDrawn) drawDriverHeads(road);
@@ -1071,16 +1086,20 @@
     return changed;
   }
 
+  // The board drawn again from the held week once this draw is done, which draws the road again.
+  function drawAgain() {
+    if (roadRedraw) return;
+    roadRedraw = true;
+    requestAnimationFrame(() => { roadRedraw = false; drawHeld(); });
+  }
+
   function drawRoad() {
+    tellSeen();
     // The bars first, whose Not out the heads read.
     roadBars(gridEl.querySelectorAll('.scheduler-bar[data-bus-id]'));
     /* A relief stretch passed or a crew short on hours changes the trip's
-       alert, which bar.js draws, so the board is drawn again from the held
-       week once this draw is done, which draws the road again. */
-    if (takeRoadSaid() && !roadRedraw) {
-      roadRedraw = true;
-      requestAnimationFrame(() => { roadRedraw = false; drawHeld(); });
-    }
+       alert, which bar.js draws. */
+    if (takeRoadSaid()) drawAgain();
     for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) {
       const bus = panelIndex.buses.get(head.dataset.busId);
       if (!bus) continue;
@@ -1139,7 +1158,7 @@
     const stops = bus ? roadStops(bar) : [];
     const next = bus ? roadNext(bar, bus, stops) : null;
     RoadBar.draw(bar, bus, { stops, next, day: bus ? roadDay(bar) : 0, said: bus ? roadLook(bar, bus, next) : null, driverOf: liveDriverOf,
-      seen: roadSeen(bar, bus), departed: bus ? roadDeparted(bar, bus) : null });
+      home: !!window.SchedulerCloseOut.returnOf(roadAssign(bar)), seen: roadSeen(bar, bus), departed: bus ? roadDeparted(bar, bus) : null });
     if (bus) confirmFromSamsara(bar, bus);
   }
 
@@ -21217,6 +21236,7 @@
       group('A trip', [
         row(swatch('out'), 'Green: Samsara has seen the bus leave the yard, and it is not back. A bus still in the yard stays its own colour, whatever the clock says.'),
         row(swatch('back'), 'Grey: the bus is back at the yard.'),
+        row(icon('#i-location'), 'Before a grey bar\'s return: the time Samsara saw the bus back, on a trip with none planned.'),
         row(term('Sun 6:46a'), 'While it is out, the times are what happened: when it left the yard, its day first when that was not today.'),
         row(term('Back not set'), 'The trip has no yard-back time, so how late it is cannot be told.'),
         row(term('Not out 12m'), `Still in the yard past its yard-out by more than ${Road.LATE_MIN} minutes.`),

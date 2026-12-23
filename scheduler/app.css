@@ -1915,6 +1915,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar__client > .scheduler-bar__run { opacity: var(--scheduler-quiet, .85); }
 /* "No times" is as quiet as the client, at the times' own 12px. */
 .scheduler-bar__none { opacity: var(--scheduler-quiet, .85); }
+/* The pin before a real return, on the time's own line. */
+.scheduler-bar__real > svg { margin-inline-end: var(--rux-spacing-01); vertical-align: -2px; }
 /* A tag after the destination, the maintenance page's Return: plain weight,
    dim as the client is, and never cut short. */
 .scheduler-bar__ref { flex: none; font-weight: var(--rux-body-compact-01-font-weight); opacity: var(--scheduler-quiet, .85); }

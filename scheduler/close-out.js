@@ -2,8 +2,12 @@
    close-out.js — WHAT A TRIP THAT IS BACK STILL ASKS
    --------------------------------------------------------------------------
    The one copy of the close-out rules the board, the trip card and the Trips
-   page share. A trip is back once its last leg's yard-back has passed, as
-   week.js reads it on the office's clock. A trip that is back stops moving
+   page share. A trip is back once every bus on it is: a bus with its real
+   return, stored on its row or seen by the board, is back from then; one the
+   board sees out is not, whatever the clock says; and any other, a partner's
+   too, is once its leg's yard-back has passed, as week.js reads it on the
+   office's clock. `saw` takes what the board sees, road.js's `homeOf`, and
+   `returnOf` is one bus's real return. A trip that is back stops moving
    on the board and is closed out once it is billed: it has an invoice,
    where the billing workflow invoices, and it is paid in full or on a PO,
    so all its money is in hand or promised. It asks for whichever is missing, in the words
@@ -32,10 +36,34 @@
     const legs = legsOf(trip);
     return legs.length ? Math.max(...legs.map(window.SchedulerWeek.backAt)) : null;
   }
+  /* What the board sees of the buses on a trip now, by their rows' ids:
+     `home`, a Map to road.js's `homeOf`, and `out`, a Set of those out. Gives
+     whether that changed what `returnOf` or `isBack` say. */
+  let seen = { home: new Map(), out: new Set() }, seenKey = '[[],[]]';
+  function saw(home, out) {
+    const key = JSON.stringify([[...home].map(([id, h]) => [id, h.at]).sort(), [...out].sort()]);
+    const changed = key !== seenKey;
+    seen = { home, out }; seenKey = key;
+    return changed;
+  }
+  /* A bus's real return on its leg: `{ at, left }`, `at` null where the bus
+     is home and nobody knows since when, or null while it has none. */
+  function returnOf(assign) {
+    if (!assign?.bus_id) return null;
+    const id = String(assign.id), live = seen.home.get(id);
+    if (live) return live;
+    const time = key => { const t = Date.parse(assign[key] ?? ''); return Number.isFinite(t) ? t : null; };
+    const at = time('actual_yard_return_at');
+    return at == null || seen.out.has(id) ? null : { at, left: time('actual_yard_depart_at') };
+  }
   function isBack(trip, now = Date.now()) {
     if (trip.cancelled_at) return false;
-    const at = backAt(trip);
-    return at != null && now > at;
+    const Week = window.SchedulerWeek;
+    const ranges = Week.rangesOf(trip);
+    return !!ranges.length && ranges.every(leg => {
+      const clock = now > Week.backAt(leg);
+      return leg.vehicles.length ? leg.vehicles.every(a => !!returnOf(a) || (clock && !seen.out.has(String(a.id)))) : clock;
+    });
   }
 
   // The last day a trip's legs take, as the Trips page dates it.
@@ -74,7 +102,7 @@
     const buses = (trip.trip_assignments || []).filter(a => a.bus_id);
     const times = key => buses.map(a => Date.parse(a[key] ?? '')).filter(Number.isFinite);
     const outs = times('actual_yard_depart_at');
-    const backs = times('actual_yard_return_at');
+    const backs = buses.map(a => returnOf(a)?.at).filter(Number.isFinite);
     const { price, paid, remaining, poReceived, datePaid } = window.SchedulerBilling.of(trip);
     const paidInFull = price > 0 && paid > 0 && remaining <= 0;
     return {
@@ -93,5 +121,5 @@
     };
   }
 
-  window.SchedulerCloseOut = { FROM, WORDS, GO, backAt, isBack, asks, report };
+  window.SchedulerCloseOut = { FROM, WORDS, GO, backAt, saw, returnOf, isBack, asks, report };
 })();

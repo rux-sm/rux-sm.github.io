@@ -232,7 +232,7 @@
         leaves: st.leaves, actual, late: pickup && actual != null ? Road.pickupLate(st.due, actual) : null }, st, i));
     });
     const back = { key: 'yard-back', word: 'Yard back', place: null, planned: track ? Number(track.dataset.back) : stops[home]?.due ?? null,
-      actual: at(assign?.actual_yard_return_at) };
+      actual: window.SchedulerCloseOut.returnOf(assign)?.at ?? null };
     rows.push(home >= 0 ? said(back, stops[home], home) : back);
     return { rows, live: !!next };
   }

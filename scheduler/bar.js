@@ -109,6 +109,8 @@
     const d = parseDay(day);
     return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m).getTime();
   };
+  // An instant's day in the office, "2026-12-22".
+  const officeDayOf = at => formatOf('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
   const legSpan = leg => [clockAt(iso(addDays(parseDay(leg.from), -daysOut(leg))), leg.depart),
     clockAt(iso(addDays(parseDay(leg.to), daysBack(leg))), leg.back)];
   const tripDone = (leg, now = Date.now()) => {
@@ -342,10 +344,10 @@
   const ROLE_WORDS = { driver: 'Driver', 'co-driver': 'Co-driver', 'relief-start': 'Relief', 'relief-end': 'Relief', partner: 'Partner' };
   const roleWord = role => ROLE_WORDS[role] ?? 'Driver';
   const STAGES = { out: { words: 'On the trip' }, back: { words: 'Trip finished' } };
-  // Where a trip's leg has got to: `back` once the trip is, `out` once its bus has left, else null.
-  const stageOf = (trip, leg) => {
+  // Where a trip's leg has got to: `back` once the trip or this bus of it, `assign`, is, `out` once its bus has left, else null.
+  const stageOf = (trip, leg, assign = null) => {
     if (trip.cancelled_at || window.SchedulerBilling.placeholder(trip)) return null;
-    if (window.SchedulerCloseOut.isBack(trip)) return 'back';
+    if (window.SchedulerCloseOut.isBack(trip) || window.SchedulerCloseOut.returnOf(assign)) return 'back';
     return hasLeft(leg) ? 'out' : null;
   };
   /* A seat's glyph before its name, or null where it has none: every
@@ -681,8 +683,9 @@
     bar.tabIndex = 0;
     bar.setAttribute('aria-current', 'false');
     bar.dataset.tripId = trip.id;
-    // A trip that is back stays where it is on the board; close-out.js says when.
-    if (window.SchedulerCloseOut.isBack(trip)) bar.classList.add('scheduler-bar--back');
+    // A trip that is back stays where it is on the board, and a bus of it back before the rest; close-out.js says when.
+    const returned = trip.cancelled_at ? null : window.SchedulerCloseOut.returnOf(assign);
+    if (returned || window.SchedulerCloseOut.isBack(trip)) bar.classList.add('scheduler-bar--back');
     /* A CANCELLED TRIP, on the Cancelled row, is drawn as a trip that is
        back is, read and not worked: a red Cancelled tag before its Updates mark,
        its reason where its drivers would be, and no card, menu or drag. */
@@ -759,6 +762,23 @@
       mark.title = daysBack(leg) > 1 ? `Returns ${daysBack(leg)} days later` : 'Returns the next day';
       backAt.append(mark);
     }
+    /* A LEG WITH NO PLANNED RETURN SAYS WHEN ITS BUS WAS REALLY BACK, behind
+       the pin its bus's tile wears for where Samsara has it, beside when it
+       really left. A planned return stays, and the route tip has both. */
+    if (!back && returned?.at != null) {
+      const real = (when, at, day, word) => {
+        const on = officeDayOf(at), days = Math.round((parseDay(on) - parseDay(day)) / 864e5);
+        const wrap = [clockEl(hhmm(window.SchedulerRoad.clockOf(at), true))];
+        if (days) wrap.unshift(`${weekday(on)} `);
+        when.replaceChildren(...wrap);
+        when.title = `${word} the yard ${weekday(on)} ${hhmm(window.SchedulerRoad.clockOf(at), true)}, from Samsara`;
+      };
+      if (returned.left != null) real(outAt, returned.left, leg.from, 'Left');
+      real(backAt, returned.at, leg.to, 'Back at');
+      delete times.dataset.empty;
+      backAt.classList.add('scheduler-bar__real');
+      backAt.prepend(svgUse('#i-location', '12', '0 0 32 32'));
+    }
     times.append(outAt, el('span', 'scheduler-bar__dash', '\u00a0\u2013\u00a0'), backAt);
     times.title = dep || back ? `Out ${said(dep, departDay)}, back ${said(back, backDay)}` : 'Times not set';
     // The yard out and back, which the route tip reads its times from.
@@ -806,7 +826,7 @@
     const crewBox = el('span', 'scheduler-bar__crew');
     if (cancelled) crewBox.appendChild(noteEl('#i-error--outline', trip.cancellation_reason || 'No reason was written.', 'Reason'));
     else if (!assign && !placeholder) crewBox.appendChild(noteEl('#i-bus', `Needs a ${vehicleWord(1)}`, 'Crew'));
-    const stage = stageOf(trip, leg);
+    const stage = stageOf(trip, leg, assign);
     /* Every seat is a button on a board that asks for them, `seatButtons`,
        a trip out on the road too, and not on a cancelled trip or one back. */
     const press = !!board.seatButtons && !cancelled && !bar.classList.contains('scheduler-bar--back');

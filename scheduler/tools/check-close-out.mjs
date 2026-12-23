@@ -64,6 +64,23 @@ expect('a PO with nothing paid', asks({ ...done, po_ref: 'PO-1', trip_payments: 
 expect('a trip with no price asks for no PO or payment', asks({ ...done, quoted_price: null, trip_payments: [] }, after), []);
 expect('both at once, in the card\'s order', asks({ ...done, invoice_number: null, trip_payments: [] }, after), ['invoice', 'covered']);
 
+// ── the real return ─────────────────────────────────────────────────────────
+const { saw, returnOf } = window.SchedulerCloseOut;
+const openEnd = { ...done, return_time: null, trip_stops: done.trip_stops.filter(s => s.type !== 'return') };
+const noon = at('2026-10-20T17:00:00Z'), real = '2026-10-20T16:30:00Z';
+const two = (a, b) => ({ ...openEnd, trip_assignments: [{ ...seat, id: 'a1', bus_id: 'b1', ...a }, { ...seat, id: 'a2', bus_id: 'b2', ...b }] });
+expect('a stored return ends a trip with no return time, but only once every bus on it is back',
+  [isBack(two({}, {}), noon), isBack(two({ actual_yard_return_at: real }, {}), noon), isBack(two({ actual_yard_return_at: real }, { actual_yard_return_at: real }), noon)], [false, false, true]);
+expect('a partner\'s bus beside it still ends by the clock',
+  [isBack(two({ actual_yard_return_at: real }, { bus_id: null, partner_id: 'p1' }), noon), isBack(two({ actual_yard_return_at: real }, { bus_id: null, partner_id: 'p1' }), at('2026-10-21T10:00:00Z'))], [false, true]);
+const oneBus = two({ actual_yard_return_at: real }, { actual_yard_return_at: real });
+expect('what the board sees counts before it is stored, and the same again changes nothing',
+  [saw(new Map([['a1', { at: Date.parse(real), left: null }], ['a2', { at: null, left: null }]]), new Set()), isBack(two({}, {}), noon), returnOf({ id: 'a2', bus_id: 'b2' }).at,
+    saw(new Map([['a1', { at: Date.parse(real), left: null }], ['a2', { at: null, left: null }]]), new Set())], [true, true, null, false]);
+saw(new Map(), new Set(['a1']));
+expect('a bus seen out is not back, its return stored or its clock passed', [isBack(oneBus, noon), isBack(two({}, {}), at('2026-10-21T10:00:00Z'))], [false, false]);
+saw(new Map(), new Set());
+
 // ── what it came to ─────────────────────────────────────────────────────────
 const { report } = window.SchedulerCloseOut;
 const iso = n => (n == null ? null : new Date(n).toISOString());

@@ -24179,7 +24179,7 @@
           if (vehicle) entry.vehicles.push(vehicle); else if (kind === 'open') entry.noBus += 1;
           for (const name of crew) if (!entry.crew.includes(name)) entry.crew.push(name);
         }
-        return { key: item.key, start, span: end - start, lane, hue, out: outDay, label: place,
+        return { key: item.key, start, span: end - start, lane, hue, out: outDay, label: place, who,
           crew: crew.length ? `${crew[0]}${crew.length > 1 ? ` +${crew.length - 1}` : ''}` : '',
           words: [where, who, start === end - 1 ? dayWords(start) : `${dayWords(start)} to ${dayWords(end - 1)}`, vehicle].filter(Boolean).join(', '),
           marked: wkMarked === item.key };

@@ -580,12 +580,12 @@
    at their full ink and Carbon's own hover for that step. A trip that is
    back keeps the back trip's inks, as every other hue's does. Spotify's
    on-colour ink is black, 4.2 to 1 on a 60, so its words there are the
-   white the other three's on-colour ink is. */
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
+   white the other three's on-colour ink is. A phone's bar has the same words. */
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) :is(.scheduler-bar, .scheduler-wk__bar):is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
   --scheduler-fg: var(--rux-text-on-color);
   --scheduler-quiet: 1;
 }
-[data-theme="spotify-dark"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) { --scheduler-fg: var(--rux-white); }
+[data-theme="spotify-dark"] :is(.scheduler-bar, .scheduler-wk__bar):is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) { --scheduler-fg: var(--rux-white); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--blue      { --scheduler-bg: var(--rux-blue-60); --scheduler-hover: var(--rux-blue-60-hover); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--red       { --scheduler-bg: var(--rux-red-60); --scheduler-hover: var(--rux-red-60-hover); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--green     { --scheduler-bg: var(--rux-green-60); --scheduler-hover: var(--rux-green-60-hover); }
@@ -604,6 +604,10 @@
 :is([data-theme="white"], [data-theme="g10"], [data-theme="geist-dark"], [data-theme="apple-light"], [data-theme="apple-dark"], [data-theme="rux-100"]) .scheduler-wk__trip:not([data-out]) > .scheduler-wk__pip { background: var(--scheduler-fg); }
 /* Rux dark's words are near white in every colour, so its band is the bar's own fill, lighter. */
 [data-theme="rux-dark"] .scheduler-wk__trip:not([data-out]) > .scheduler-wk__pip { background: oklch(from var(--scheduler-bg) 0.65 c h); }
+/* The pixel type is drawn on a 16px grid and breaks up at any other size, so
+   a phone's bar keeps to two lines of it, where it goes and who drives it. */
+[data-theme="pixel-dark"] :is(.scheduler-wk__label, .scheduler-wk__crew) { font-size: 16px; line-height: 20px; }
+[data-theme="pixel-dark"] .scheduler-wk__for { display: none; }
 /* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
    its palette pairs with it, which keeps the words on it over 4.5 to 1:
    Carbon's Green 60 hover in the light themes and Green 40 hover in the

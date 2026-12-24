@@ -7,8 +7,7 @@
    a trip. Buses is a week on screen out of the board's whole run of days,
    which a finger scrolls sideways: a column a day under its weekday and
    date, a row a bus, and a trip a bar in its colour across
-   its days, saying where it goes, in initials on one day, over who drives
-   it. Only the days near the ones on screen are drawn, the model's.
+   its days, saying where it goes, whom it is for and who drives it. Only the days near the ones on screen are drawn, the model's.
 
    `trips(model)` and `buses(model)` each hand back the view's element, drawn
    from the model data.js builds out of the board's own layout, so the two
@@ -23,8 +22,8 @@
      rows   Buses' rows, each { kind, id, name, icon, words, lanes, bars, off,
             empty, open }: `kind` is 'bus', 'partner', 'open' or
             'cancelled'; `icon` is a bus's type's drawing; `bars` are { key, start, span, lane, hue, label,
-            crew, words, marked, out }, days counted from the model's first,
-            `label` where it goes, `crew` its
+            who, crew, words, marked, out }, days counted from the model's first,
+            `label` where it goes, `who` its customer, `crew` its
             driver, with a count of the rest, and `out` the day of its own it
             stands on while its bus is out, else null; `off` the days out, { start, span, words };
             `empty` the days a new trip can start on; and `open`, on the
@@ -102,13 +101,6 @@
   }
 
   // -- Buses ----------------------------------------------------------------
-  /* A place in the letters one day's bar has room for: a name of one word
-     its first three letters, `Dal`, and of more each word's first, three at
-     most, `SA`. */
-  const initials = name => {
-    const words = String(name || '').split(/[\s-]+/).filter(w => /^[\p{L}\p{N}]/u.test(w));
-    return words.length > 1 ? words.slice(0, 3).map(w => w[0].toUpperCase()).join('') : (words[0] || '').slice(0, 3);
-  };
   // A row's place across the run's days: the day's column, the head's being the first.
   const across = (node, start, span) => { node.style.gridColumn = `${start + 2} / span ${span}`; };
   function barEl(b, from) {
@@ -121,8 +113,8 @@
     const words = el('span', 'scheduler-wk__words');
     // Out, its words stand on today alone, as the Mac's do, so they are one day's.
     if (b.out != null) { bar.dataset.out = ''; bar.style.setProperty('--scheduler-wk-out', b.out); }
-    const label = b.span > 1 && b.out == null ? b.label : initials(b.label);
-    if (label) words.appendChild(el('span', 'scheduler-wk__label', label));
+    if (b.label) words.appendChild(el('span', 'scheduler-wk__label', b.label));
+    if (b.who) words.appendChild(el('span', 'scheduler-wk__for', b.who));
     if (b.crew) words.appendChild(el('span', 'scheduler-wk__crew', b.crew));
     bar.appendChild(words);
     bar.setAttribute('aria-label', b.words);

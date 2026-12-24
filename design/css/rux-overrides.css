@@ -1890,6 +1890,18 @@ a.rux--header__name,
 :is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--batch-actions .rux--btn--primary:hover {
   background-color: var(--rux-layer-selected-hover-01);
 }
+/* The brand is the inverse surface's own colour as well, so a primary
+   button on a toggletip had no fill to see. There it is Geist's light
+   primary, as a link on that surface takes Geist's light mode: the surface's
+   ink under the surface's colour, Geist's #383838 under the pointer and a
+   step lighter under a press. */
+:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--toggletip-content .rux--btn--primary {
+  --rux-button-primary: var(--rux-text-inverse);
+  --rux-button-primary-hover: #383838;
+  --rux-button-primary-active: #525252;
+  --rux-text-on-color: var(--rux-background-inverse);
+  --rux-icon-on-color: var(--rux-background-inverse);
+}
 /* Their icons follow the words. Carbon fills them with the on-colour icon,
    for a brand bar; here that is black, on a bar that is no longer the brand. */
 :is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--batch-actions .rux--action-list .rux--btn .rux--btn__icon {

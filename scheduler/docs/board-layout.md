@@ -126,7 +126,10 @@ bus's path, a minute after the page loads, what comes next stands in the
 yard-out's place, `To San Antonio ~2:40p · back 6:00p`, the stop it goes to
 and when it gets there, or `At San Antonio · back 6:00p` while it stands at
 one. The stop is said by the town its address names, its name where it
-names none, with its name in the title; the stop's words give way first, in an ellipsis, and where a day is
+names none, with its name in the title. A bus parked away from a stop, its
+engine off or idling with every driver resting, says no arrival:
+`Leaves 8:30a · to San Antonio` while it waits within 25 miles of its last
+stop for its planned departure, else `Stopped · to San Antonio`. The stop's words give way first, in an ellipsis, and where a day is
 too narrow even so the yard-back leaves, whole, so a time is never cut.
 Once home, a leg
 says when its bus really left and was back in place of its plan, a pin before the

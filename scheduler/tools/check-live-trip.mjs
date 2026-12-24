@@ -140,6 +140,16 @@ expect('on the way back', phaseOf(look({ next: ahead({ stop: stops[2], where: { 
 expect('a stop whose address names a town is said by it, its name kept beside',
   phaseOf(look({ next: ahead({ stop: { ...stops[0], town: 'Brownsville' }, arrival: at('14:55') }) })),
   { title: 'To Brownsville', place: 'To Lakeview High School', detail: '~9:55a' });
+const waiting = (over = {}, stop = {}) => phaseOf(look({ bus: bus({ engine: 'off', ...over }),
+  next: ahead({ stops: [{ ...stops[0], leaves: at('18:30'), ...stop }, stops[1], stops[2]], where: { reached: 0, at: false, next: 1 }, stop: stops[1], arrival: at('17:00') }) }));
+expect('parked near its last stop before its planned departure says when it leaves, and no arrival',
+  waiting(), { title: 'Leaves 1:30p · to Alamodome', place: 'Leaves 1:30p · to Alamodome', detail: '' });
+expect('a departure more than a day off names its day', waiting({}, { leaves: at('18:30') + 48 * HOUR }).title, 'Leaves Sun 1:30p · to Alamodome');
+expect('parked past its departure, or far down the road before it, says Stopped',
+  [waiting({}, { leaves: at('14:40') }).title, waiting({}, { leaves: null }).title, waiting({ lat: 28.5 }).title], Array(3).fill('Stopped · to Alamodome'));
+expect('idling is stopped with every driver resting, and on its way with one on duty or none logged in',
+  [[driver('d1', 'Marco Ruiz', { duty: 'off' })], [driver('d1', 'Marco Ruiz', { duty: 'off' }), driver('d2', 'Lena Garza', { duty: 'on' })], []]
+    .map(drivers => waiting({ engine: 'idle', drivers }, { leaves: null }).title), ['Stopped · to Alamodome', 'To Alamodome', 'To Alamodome']);
 expect('a town is the part of an address before its state, and none where there is no such part',
   ['1 Main Street, Brownsville, TX 78520', 'Edinburg, TX', '9 Oak Lane, Marksville, Louisiana 71351', '4 Elm Road, Baytown, TX, 77521, United States',
     'Lakeview High School', '1 Main Street, Brownsville', null].map(Road.townOf),

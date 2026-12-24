@@ -25,7 +25,10 @@
        leave 3:11p, since then the crew can take the bus on.
    `phaseOf(look)` says where the bus is when nothing is wrong: At a stop, To
    the next one with when it gets there, or To the yard, the stop by its
-   town in `title`, which a bar has room for, and by its name in `place`. `ridingOf(look)` is
+   town in `title`, which a bar has room for, and by its name in `place`. A
+   bus parked away from a stop says no arrival, since that is a drive from
+   now: Leaves 8:30a, to the next one, while it waits near the last stop for
+   its planned departure, else Stopped, to the next one. `ridingOf(look)` is
    each driver the bar names whom Samsara has in another bus they ride, as
    { driver, bus }, the bus's number, which the crew says quietly; `saidOf`
    is all three, as a bar is handed them.
@@ -182,12 +185,34 @@
   const RULES = [stopLamp, notRolling, wrongBus, lateToSpot, shortOnHours];
   const warningsOf = look => RULES.map(rule => rule(look)).filter(Boolean);
 
-  function phaseOf({ next }) {
+  /* PARKED IS THE ENGINE OFF, OR IDLING WITH EVERY DRIVER IN THE BUS RESTING,
+     so a bus in traffic or loading with its driver on duty is not. */
+  const parked = bus => bus?.engine === 'off'
+    || (bus?.engine === 'idle' && !!bus.drivers?.length && bus.drivers.every(resting));
+  /* How far from its last stop a bus still counts as waiting to leave it, as
+     at a hotel across town: further off it left early and is on its way. */
+  const WAIT_MILES = 25;
+  const OFFICE_WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' });
+  // The planned departure a parked bus waits for, or null.
+  function leavesAt({ bus, next, now }) {
+    const last = next.stops?.[next.where?.reached];
+    if (!last?.point || last.leaves == null || last.leaves <= now || bus.lat == null || bus.lng == null) return null;
+    return Road.miles(last.point, [bus.lat, bus.lng]) <= WAIT_MILES ? last.leaves : null;
+  }
+
+  function phaseOf({ bus, next, now }) {
     if (!next) return null;
     const name = s => (s.type === 'return' ? 'the yard' : s.name || 'the next stop');
     // A stop whose address names no town keeps its name.
     const town = s => (s.type === 'return' ? 'the yard' : s.town || name(s));
     if (next.at && next.stop) return { title: `At ${town(next.stop)}`, place: `At ${name(next.stop)}`, detail: '' };
+    if (parked(bus)) {
+      const leaves = leavesAt({ bus, next, now });
+      // A departure more than a day off names its day.
+      const what = leaves == null ? 'Stopped' : `Leaves ${leaves - now > 24 * HOUR ? `${OFFICE_WEEKDAY.format(leaves)} ` : ''}${clock(leaves)}`;
+      const to = say => `${what} · to ${next.stop ? say(next.stop) : 'the yard'}`;
+      return { title: to(town), place: to(name), detail: '' };
+    }
     if (!next.stop) return { title: 'To the yard', place: 'To the yard', detail: '' };
     return { title: `To ${town(next.stop)}`, place: `To ${name(next.stop)}`, detail: next.arrival != null ? `~${clock(next.arrival)}` : '' };
   }

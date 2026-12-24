@@ -356,7 +356,8 @@
      live-trip.js's words for where the bus is on its leg, in place of the
      yard-out, which is over: `To San Antonio ~2:40p · back 6:00p`, or
      `At San Antonio · back 6:00p` while it stands at a stop, the stop by
-     its town and its name in the title. The dot and
+     its town and its name in the title. A parked bus says `Leaves 8:30a ·
+     to San Antonio` or `Stopped · to San Antonio`, with no arrival. The dot and
      `back` are written inside the yard-back's own part, so the two leave
      together where a day is too narrow for both, after the stop's name has
      given way in an ellipsis, as app.css has it. When it left the yard is

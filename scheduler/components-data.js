@@ -417,6 +417,11 @@
           bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 40 * MIN).toISOString(), drivers: [driver('d1', { duty: 'sleeper', wheel: false, left_ms: 2 * HOUR }), driver('d2', { duty: 'on', wheel: false })] },
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], next: atStop() })),
         one('Off duty', 'The engine off and its driver off duty.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
+        one('Waiting to leave', 'Parked near its last stop until its planned departure, which stands in place of an arrival.', live('Harbor Tours', {
+          bus: { engine: 'off', mph: 0, engine_at: new Date(now - 3 * HOUR).toISOString(), lat: 26.27, lng: -98.21, drivers: [driver('d1', { duty: 'off', wheel: false })] },
+          next: (() => { const n = toStop(); n.stops[0].leaves = now + 2 * HOUR; return n; })() })),
+        one('Stopped on the way', 'Idling with its driver off duty, so no arrival until it moves.', live('Harbor Tours', {
+          bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 21 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] } })),
         one('Relief handed over', 'A relief at start is done at the stop they hand the vehicle over at, the outline check while the driver drives on.', live('Riverbend Seniors', {
           crew: [['d1', 'driver', 'confirmed'], ['d3', 'relief-start', 'confirmed']], next: atStop() })),
         one('Logged out at a stop', 'No driver in the vehicle, so the driver\'s own duty, an OFF while they rest.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 3 * HOUR).toISOString(), drivers: [] }, drivers: [driver('d1', { duty: 'off', wheel: false })], next: atStop() })),

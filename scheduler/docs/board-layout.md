@@ -319,9 +319,9 @@ buses and legs, for the trip's screen and its actions to read.
 | By bus and By day | two ghost icon toggles in the toolbar, 48px each, the one shown with Carbon's selected fill |
 | By day: the week row | seven days sharing the width, 44px tall, the weekday's letter in label-01 over the date in heading-compact-01 |
 | By day: a day's head | 14px semibold, its trips and free buses at its end, held at the top while its day scrolls |
-| By day: a trip | 56px at least: a 4px band in the trip's colour, where it goes in heading-compact-01 over who and which bus in body-compact-01, its time at its end |
+| By day: a trip | 56px at least: a 4px band in the trip's colour, green while its bus is out and the road green on today, where it goes in heading-compact-01 over who and which bus in body-compact-01, its time at its end |
 | By bus: a day's column | what seven share of the width less the bus's column, 44px at 375; the run of days scrolls under the bus's column and rests on a day |
 | By bus: the bus's column | what seven 44px days leave it, 35px at 375 and 48px at most, its number 8px in; a vehicle called by a word, over three characters, has the word on a line over its row and its type's drawing in the column |
 | By bus: a row | 44px a lane, a row of stacked trips a lane each |
-| By bus: a bar | its days wide and 44px tall to a press, its colour 2px in from the row's rules and 1px from the days beside it; where it goes in 14px semibold, in initials on one day, over its driver in label-01 |
+| By bus: a bar | its days wide and 44px tall to a press, its colour 2px in from the row's rules and 1px from the days beside it; where it goes in 14px semibold, in initials on one day, over its driver in label-01; while its bus is out, today's column alone in the road green with those words on it, and the theme's own green on its other days |
 | By bus: the days' head | 56px, held at the top: the weekday's letter in label-01 over the date in heading-compact-01 |

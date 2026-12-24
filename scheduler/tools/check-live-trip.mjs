@@ -11,7 +11,7 @@ const context = { window, Intl, Date, Math, Number, String, Map, Set, Array, JSO
 for (const file of ['past-midnight.js', 'road.js', 'live-trip.js']) {
   runInNewContext(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), context);
 }
-const { warningsOf, phaseOf, watching, clock: clockOf } = window.SchedulerLiveTrip;
+const { warningsOf, headingOf, phaseOf, watching, clock: clockOf } = window.SchedulerLiveTrip;
 const Road = window.SchedulerRoad;
 const { MARGIN } = Road;
 
@@ -150,6 +150,11 @@ expect('parked past its departure, or far down the road before it, says Stopped'
 expect('idling is stopped with every driver resting, and on its way with one on duty or none logged in',
   [[driver('d1', 'Marco Ruiz', { duty: 'off' })], [driver('d1', 'Marco Ruiz', { duty: 'off' }), driver('d2', 'Lena Garza', { duty: 'on' })], []]
     .map(drivers => waiting({ engine: 'idle', drivers }, { leaves: null }).title), ['Stopped · to Alamodome', 'To Alamodome', 'To Alamodome']);
+const heading = over => headingOf({ bus: bus(over), now: at('14:45'),
+  next: ahead({ stops: [{ ...stops[0], leaves: at('18:30') }, stops[1], stops[2]], where: { reached: 0, at: false, next: 1 }, stop: stops[1], arrival: at('17:00') }) });
+expect('a bus moving has an arrival, and one parked its planned departure alone',
+  [heading({}), heading({ engine: 'off' }), heading({ engine: 'off', lat: 28.5 })],
+  [{ arrival: at('17:00'), leaves: null }, { arrival: null, leaves: at('18:30') }, { arrival: null, leaves: null }]);
 expect('a town is the part of an address before its state, and none where there is no such part',
   ['1 Main Street, Brownsville, TX 78520', 'Edinburg, TX', '9 Oak Lane, Marksville, Louisiana 71351', '4 Elm Road, Baytown, TX, 77521, United States',
     'Lakeview High School', '1 Main Street, Brownsville', null].map(Road.townOf),

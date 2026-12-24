@@ -28,7 +28,8 @@
    town in `title`, which a bar has room for, and by its name in `place`. A
    bus parked away from a stop says no arrival, since that is a drive from
    now: Leaves 8:30a, to the next one, while it waits near the last stop for
-   its planned departure, else Stopped, to the next one. `ridingOf(look)` is
+   its planned departure, else Stopped, to the next one. `headingOf(look)` is
+   the same rule as times, for the live card, the route and the Live map. `ridingOf(look)` is
    each driver the bar names whom Samsara has in another bus they ride, as
    { driver, bus }, the bus's number, which the crew says quietly; `saidOf`
    is all three, as a bar is handed them.
@@ -200,6 +201,13 @@
     return Road.miles(last.point, [bus.lat, bus.lng]) <= WAIT_MILES ? last.leaves : null;
   }
 
+  /* What a bus on its way says of its next stop: `arrival`, null while it is
+     parked, and `leaves`, the planned departure it is parked until, or null. */
+  function headingOf({ bus, next, now = Date.now() }) {
+    if (!next || next.at) return { arrival: null, leaves: null };
+    return parked(bus) ? { arrival: null, leaves: leavesAt({ bus, next, now }) } : { arrival: next.arrival ?? null, leaves: null };
+  }
+
   function phaseOf({ bus, next, now }) {
     if (!next) return null;
     const name = s => (s.type === 'return' ? 'the yard' : s.name || 'the next stop');
@@ -254,5 +262,5 @@
     };
   }
 
-  window.SchedulerLiveTrip = { BEFORE_MS, READY_MS, resting, clock, hours, watching, outOn, warningsOf, phaseOf, ridingOf, saidOf, lookOf };
+  window.SchedulerLiveTrip = { BEFORE_MS, READY_MS, resting, clock, hours, watching, outOn, warningsOf, headingOf, phaseOf, ridingOf, saidOf, lookOf };
 })();

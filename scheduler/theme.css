@@ -598,6 +598,12 @@
    so a long trip is no brighter than a short one. */
 [data-theme="rux-100"] { --scheduler-road-fill: var(--geist-green-700); }
 [data-theme="rux-100"] .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--geist-green-200); }
+/* A phone's list has only a 4px band to say a trip's colour in, and where a
+   theme fills its bars with a tint that is too near the page to be seen
+   there, so the band is the ink the bar's words are in. */
+:is([data-theme="white"], [data-theme="g10"], [data-theme="geist-dark"], [data-theme="apple-light"], [data-theme="apple-dark"], [data-theme="rux-100"]) .scheduler-wk__trip:not([data-out]) > .scheduler-wk__pip { background: var(--scheduler-fg); }
+/* Rux dark's words are near white in every colour, so its band is the bar's own fill, lighter. */
+[data-theme="rux-dark"] .scheduler-wk__trip:not([data-out]) > .scheduler-wk__pip { background: oklch(from var(--scheduler-bg) 0.65 c h); }
 /* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
    its palette pairs with it, which keeps the words on it over 4.5 to 1:
    Carbon's Green 60 hover in the light themes and Green 40 hover in the
@@ -1686,6 +1692,7 @@
    disc of it, both 20px tall. */
 [data-theme="rux-100"] .scheduler-day--today { color: var(--rux-text-primary); }
 [data-theme="rux-100"] .scheduler-weekstrip__day[data-today] .scheduler-weekstrip__num,
+[data-theme="rux-100"] .scheduler-wk__col[data-today] .scheduler-wk__num,
 [data-theme="rux-100"] .scheduler-day--today .scheduler-day__num {
   padding-inline: var(--rux-spacing-03);
   border-radius: 999px;

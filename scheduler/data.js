@@ -1141,6 +1141,8 @@
     placeBusTip();
     // The tiles green while out, and the drivers' heads with what Samsara now says.
     drawOut({ drivers: true });
+    // A phone's week, whose trips are green while their bus is out.
+    askWeek();
     // The phone's screen follows its trip with each answer, saying what is happening now.
     const shown = selectedBar();
     if (shown && !floatingCard()) placeBarOpen(shown);
@@ -24130,6 +24132,9 @@
     const dayWords = d => addDays(first, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     const byDay = days.map(() => new Map());
     const rows = [];
+    // The assignments whose bus is out now, green as their bars are on the Mac's board.
+    const { outs } = busesNow();
+    const todayAt = daysBetween(first, parseISO(today));
     wkBars = new Map();
     for (const row of stripRows) {
       if (row.cancelled && !showCancelled) continue;
@@ -24148,7 +24153,10 @@
         if (lane < 0) lane = laneEnds.length;
         laneEnds[lane] = end;
         wkBars.set(item.key, { item, row });
-        const hue = window.SchedulerWeek.hueFor(trip);
+        const isOut = !row.cancelled && !!assign && outs.has(String(assign.id));
+        const hue = isOut ? 'green' : window.SchedulerWeek.hueFor(trip);
+        // The day of the bar the bus is out on, its last once it runs past its planned return.
+        const outDay = isOut && todayAt >= start ? Math.min(todayAt, end - 1) - start : null;
         const place = Bar.placeName(trip.destination) || '';
         const where = place || 'No destination';
         const who = shortOf(trip) || trip.customer || '';
@@ -24166,11 +24174,12 @@
               order: `${row.cancelled ? '2' : n === 1 ? '1' : '0'}${leg.depart || ''}`, marked: false });
           }
           const entry = byDay[d].get(legKey);
+          if (isOut) { entry.hue = hue; entry.out ||= d - start === outDay; }
           entry.marked ||= wkMarked === item.key;
           if (vehicle) entry.vehicles.push(vehicle); else if (kind === 'open') entry.noBus += 1;
           for (const name of crew) if (!entry.crew.includes(name)) entry.crew.push(name);
         }
-        return { key: item.key, start, span: end - start, lane, hue, label: place,
+        return { key: item.key, start, span: end - start, lane, hue, out: outDay, label: place,
           crew: crew.length ? `${crew[0]}${crew.length > 1 ? ` +${crew.length - 1}` : ''}` : '',
           words: [where, who, start === end - 1 ? dayWords(start) : `${dayWords(start)} to ${dayWords(end - 1)}`, vehicle].filter(Boolean).join(', '),
           marked: wkMarked === item.key };
@@ -24191,7 +24200,7 @@
     const list = byDay.map((byLeg, d) => [...byLeg.values()].sort((a, b) => a.order.localeCompare(b.order)).map(t => {
       const buses = [t.vehicles.join(', '), t.noBus ? `${t.noBus > 1 ? `${t.noBus} with no` : 'No'} ${vehicleNoun(1)}` : null].filter(Boolean).join(', ');
       if (!t.cancelled) days[d].trips += 1;
-      return { key: t.key, hue: t.hue, where: t.where, who: [t.who, buses, t.crew.join(', ')].filter(Boolean).join(' · '), when: t.when,
+      return { key: t.key, hue: t.hue, out: !!t.out, where: t.where, who: [t.who, buses, t.crew.join(', ')].filter(Boolean).join(' · '), when: t.when,
         tag: t.cancelled ? 'Cancelled' : null, marked: t.marked,
         words: [t.where, t.who, t.cancelled ? 'cancelled' : t.when, buses, t.crew.join(', ')].filter(Boolean).join(', ') };
     }));

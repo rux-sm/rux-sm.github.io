@@ -4931,6 +4931,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 .scheduler-wk__trip:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .scheduler-wk__pip { align-self: stretch; inline-size: 4px; border-radius: 2px; background: var(--scheduler-bg); }
+/* A trip out leads its day in the road green. */
+.scheduler-wk__trip[data-out] > .scheduler-wk__pip { background: var(--scheduler-road-fill, var(--rux-status-green)); }
 .scheduler-wk__trip-words { display: grid; gap: var(--rux-spacing-01); min-inline-size: 0; }
 .scheduler-wk__where,
 .scheduler-wk__who { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -5078,6 +5080,19 @@ button.scheduler-wk__head {
   /* Cut without becoming a scroll of its own, so its words can hold to the week's. */
   overflow: clip;
   white-space: nowrap;
+}
+/* A TRIP IN PROGRESS IS THE ROAD GREEN ON TODAY'S COLUMN ALONE, over the
+   theme's own green on its other days, and its words stand on today, as
+   the Mac's bar has its head and tail. */
+.scheduler-wk__bar[data-out] {
+  background:
+    linear-gradient(var(--scheduler-road-fill, var(--rux-status-green)) 0 0) calc(var(--scheduler-wk-out) * var(--scheduler-wk-day)) 0 / calc(var(--scheduler-wk-day) - 2px) 100% no-repeat padding-box,
+    var(--scheduler-bg) padding-box;
+  color: var(--scheduler-ink-on-green, var(--rux-text-inverse));
+}
+.scheduler-wk__bar[data-out] > .scheduler-wk__words {
+  margin-inline-start: calc(var(--scheduler-wk-out) * var(--scheduler-wk-day));
+  max-inline-size: calc(var(--scheduler-wk-day) - 2px - 2 * var(--rux-spacing-02));
 }
 /* Its words: where it goes at the names' size over who drives it at the
    label size, each cut at the bar's end, and held beside the bus column

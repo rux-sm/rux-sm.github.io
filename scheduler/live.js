@@ -287,7 +287,8 @@
 
   /* The next stop as two lines: where, and when. A pickup gives its spot and
      when the bus arrives, bold once that is late; any other stop only when
-     the bus arrives. */
+     the bus arrives. A parked bus says when it leaves, where that is planned,
+     in place of an arrival. */
   function nextLines(s) {
     const n = s.next;
     if (!n?.stop) return n ? [el('span', 'scheduler-live__line', '→ Yard')] : [];
@@ -296,9 +297,10 @@
     const lines = [el('span', 'scheduler-live__line', `→ ${name}`)];
     const when = el('span', 'scheduler-live__line scheduler-live__when');
     if (n.stop.type === 'pickup' && n.stop.due != null) when.append(`Spot ${clock(n.stop.due)}`);
-    if (n.arrival != null) {
+    const { arrival, leaves } = Live.headingOf({ bus: s.bus, next: n });
+    if (arrival != null || leaves != null) {
       if (when.childNodes.length) when.append(' · ');
-      when.appendChild(el('span', n.late ? 'scheduler-live__late' : '', `arrives ${clock(n.arrival)}`));
+      when.appendChild(el('span', n.late ? 'scheduler-live__late' : '', arrival != null ? `arrives ${clock(arrival)}` : `leaves ${clock(leaves)}`));
     }
     if (when.childNodes.length) lines.push(when);
     return lines;

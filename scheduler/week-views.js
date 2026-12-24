@@ -23,13 +23,14 @@
      rows   Buses' rows, each { kind, id, name, icon, words, lanes, bars, off,
             empty, open }: `kind` is 'bus', 'partner', 'open' or
             'cancelled'; `icon` is a bus's type's drawing; `bars` are { key, start, span, lane, hue, label,
-            crew, words, marked }, days counted from the model's first,
-            `label` where it goes and `crew` its
-            driver, with a count of the rest; `off` the days out, { start, span, words };
+            crew, words, marked, out }, days counted from the model's first,
+            `label` where it goes, `crew` its
+            driver, with a count of the rest, and `out` the day of its own it
+            stands on while its bus is out, else null; `off` the days out, { start, span, words };
             `empty` the days a new trip can start on; and `open`, on the
             row of trips with no bus, how many there are on each day;
      list   Trips' rows, a list a day of { key, hue, where, who, when,
-            tag, words, marked };
+            tag, words, marked, out }, `out` today's while a bus is out on it;
      busy   true while the trips of the days on screen are not read yet.
    `buses(model, box)` draws into the box it made before, where it is
    handed one, so the scroll it stands in keeps its place.
@@ -62,6 +63,7 @@
   // -- Trips ----------------------------------------------------------------
   function tripRow(t) {
     const row = el('button', `scheduler-wk__trip scheduler-bar--${t.hue}`);
+    row.toggleAttribute('data-out', !!t.out);
     row.type = 'button';
     row.dataset.wkKey = t.key;
     if (t.marked) row.dataset.marked = '';
@@ -117,7 +119,9 @@
     bar.style.gridRow = String(b.lane + 1);
     if (b.marked) bar.dataset.marked = '';
     const words = el('span', 'scheduler-wk__words');
-    const label = b.span > 1 ? b.label : initials(b.label);
+    // Out, its words stand on today alone, as the Mac's do, so they are one day's.
+    if (b.out != null) { bar.dataset.out = ''; bar.style.setProperty('--scheduler-wk-out', b.out); }
+    const label = b.span > 1 && b.out == null ? b.label : initials(b.label);
     if (label) words.appendChild(el('span', 'scheduler-wk__label', label));
     if (b.crew) words.appendChild(el('span', 'scheduler-wk__crew', b.crew));
     bar.appendChild(words);

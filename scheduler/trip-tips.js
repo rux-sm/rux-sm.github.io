@@ -214,7 +214,10 @@
     const stops = Road.stopsOf(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null);
     const track = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at[data-out]');
     const out = track ? Number(track.dataset.out) : null;
-    const next = bar.classList.contains('scheduler-bar--road') ? board.road(bar)?.next ?? null : null;
+    const onRoad = bar.classList.contains('scheduler-bar--road') ? board.road(bar) : null;
+    const next = onRoad?.next ?? null;
+    // None while the bus is parked, live-trip.js's rule.
+    const { arrival } = window.SchedulerLiveTrip.headingOf({ bus: onRoad?.bus, next });
     const reached = next?.where?.reached ?? -1;
     const assign = (trip.trip_assignments || []).find(a => String(a.id) === bar.dataset.assignmentId);
     const at = v => (v ? Date.parse(v) : null);
@@ -227,7 +230,7 @@
         row.actual = next.where.arrived?.[i] ?? null;
         if (st.type === 'pickup' && row.actual != null) row.late = Road.pickupLate(st.due, row.actual);
       }
-      else if (next.stop?.key === st.key && next.arrival != null) { row.estimate = next.arrival; if (next.late) row.late = next.late; }
+      else if (next.stop?.key === st.key && arrival != null) { row.estimate = arrival; if (next.late) row.late = next.late; }
       return row;
     };
     const rows = [{ key: 'yard-out', word: 'Yard out', place: null, planned: out, actual: at(assign?.actual_yard_depart_at) }];
@@ -457,7 +460,9 @@
     card.appendChild(mapRow);
     if (!extra) mapInto(holder, busId, bus, next, hueFor(trip), board);
     /* The stops still to come, each a dot, its name and the time it is due,
-       the next with a green dot and when the bus gets there and how late. */
+       the next with a green dot and when the bus gets there and how late, or,
+       parked, when it leaves for it. */
+    const heading = window.SchedulerLiveTrip.headingOf({ bus, next });
     const toCome = next ? next.stops.filter((st, i) => i > next.where.reached || (next.at && i === next.where.reached)) : [];
     if (toCome.length) {
       const part = tile('scheduler-card__road');
@@ -471,7 +476,8 @@
         if (isNext && next.at) when.textContent = 'Here now';
         else {
           const words = [st.due != null ? `Due ${hhmm(Road.clockOf(st.due), true)}` : null,
-            isNext && next.arrival != null ? `arrives ${hhmm(Road.clockOf(next.arrival), true)}` : null,
+            isNext && heading.arrival != null ? `arrives ${hhmm(Road.clockOf(heading.arrival), true)}`
+              : isNext && heading.leaves != null ? `leaves ${hhmm(Road.clockOf(heading.leaves), true)}` : null,
             isNext && next.late ? `${next.late} min late` : null].filter(Boolean).join(' · ');
           when.textContent = words || 'No time';
           if (isNext && next.late) when.classList.add('scheduler-card__road-words--late');

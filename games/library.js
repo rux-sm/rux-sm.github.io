@@ -56,16 +56,14 @@
   const loaded = shown => { const lib = $('games-library'); lib.classList.remove('games-library--loading'); lib.removeAttribute('aria-busy'); lib.hidden = !shown; };
   // The box shape of the console the page last opened on, kept in this
   // browser, which skeleton.js gives the skeleton covers at the first paint,
-  // and how many playlists the account has, a skeleton row each there.
-  // and how many facts About held for the game the page opened on and
-  // whether it had words, the skeleton lines About stands in; whether
-  // Recent stands over the consoles, a skeleton row there; and 1 where the
+  // and how many playlists the account has, a skeleton row each there;
+  // how many facts About held for the game the page opened on and
+  // whether it had words, the skeleton lines About stands in; and 1 where the
   // helper answers, so the two tiles under the wall stand in the skeleton,
   // or 0 where there is no helper and no tile.
   const OPENS = 'emu-box';
   const LISTS = 'emu-lists';
   const ABOUT = 'emu-about';
-  const HAS_RECENT = 'emu-recent';
   const FOOT = 'emu-foot';
   if (!R?.data) { loaded(false); R?.notice('Games needs a log-in to read the collection.'); return; }
 
@@ -160,14 +158,8 @@
   // Each playlist's own picture, uploaded, by the playlist's id: its bytes' SHA-1.
   let ownArt = new Map();
   const ownOf = id => own.find(p => p.id === id);
-  // RECENT is a list of Games' own, chosen as a playlist is: the last 12
-  // games played on any console, newest first, by the play times the notes
-  // hold. It has no menu and takes no game put in.
-  const RECENT = 'recent';
-  const recentList = () => ({ id: RECENT, name: 'Recent', games: games.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a))).slice(0, 12) });
-  const listNamed = id => (id === RECENT ? recentList() : ownOf(id));
   const gamesIn = p => p.games.map(r => games.find(g => g.system === r.system && g.title === r.title)).filter(Boolean);
-  const listOf = id => { const p = listNamed(id); return p ? gamesIn(p) : []; };
+  const listOf = id => { const p = ownOf(id); return p ? gamesIn(p) : []; };
   // The playlist chosen, by its id, or null while a console is; and the
   // games the wall stands on, the playlist's or the chosen console's.
   let playlist = null;
@@ -398,7 +390,7 @@
     for (const b of $('games-picker').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(!playlist && b.dataset.console === chosen));
     const label = $('games-console-logo');
     const badge = $('games-console-badge');
-    const list = listNamed(playlist);
+    const list = ownOf(playlist);
     if (list) {
       delete label.dataset.console;
       label.className = 'games-console__logo';
@@ -430,7 +422,7 @@
     }
     // The row's menu is a playlist's own, where it is the account's.
     const more = $('games-wall-more');
-    more.hidden = !list || !ownOf(playlist);
+    more.hidden = !list;
     more.title = `${list?.name ?? name}, options`;
     more.setAttribute('aria-label', more.title);
     more.setAttribute('aria-controls', 'games-list-menu');
@@ -880,29 +872,6 @@
     });
   }
   let listsSaid = '';
-  // The Recent row, its picture its newest game's fan art, there once a
-  // game has been played.
-  let recentSaid = null;
-  function renderRecent() {
-    const r = recentList();
-    const said = r.games.map(keyOf).join();
-    if (said === recentSaid) return;
-    recentSaid = said;
-    try { localStorage.setItem(HAS_RECENT, r.games.length ? 1 : 0); } catch { /* the next load shows no skeleton row for Recent */ }
-    const row = $('games-recent');
-    row.hidden = !r.games.length;
-    if (!r.games.length) { row.replaceChildren(); if (playlist === RECENT) choose(game.system, game); return; }
-    const li = el('li', 'games-lists__row');
-    const b = el('button', 'games-list');
-    b.type = 'button';
-    b.dataset.list = RECENT;
-    const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-list__name', r.name));
-    b.append(listPicture(r), main);
-    b.addEventListener('click', () => chooseList(RECENT));
-    li.append(b);
-    row.replaceChildren(li);
-  }
   // A playlist's picture: its own where it has one, else its chosen game's
   // fan art or its first game's, else the list's icon.
   function listPicture(p) {
@@ -942,7 +911,6 @@
         return li;
       }), ...(naming === 'new' ? [newField()] : []));
     }
-    renderRecent();
     for (const b of $('games-picker').querySelectorAll('[data-list]')) b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
     showChoice();
   }
@@ -996,7 +964,7 @@
   function renderGames() {
     renderConsole();
     renderLists();
-    $('games-games-h').textContent = playlist ? listNamed(playlist).name : R.systemName(chosen);
+    $('games-games-h').textContent = playlist ? ownOf(playlist).name : R.systemName(chosen);
     showChoice();
     // A playlist's line of words stands over its covers, and the field for
     // them in its place, left standing while it is typed in.
@@ -1026,7 +994,7 @@
     // A wall with no games says how one gets there, where its covers would
     // be: a playlist's how one is put in, a Show's how a game comes to it.
     const none = $('games-games-none');
-    none.textContent = !shown.length ? (showing === 'all' && playlist ? (ownOf(playlist) ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : 'No games played yet.') : empty) : '';
+    none.textContent = !shown.length ? (showing === 'all' && playlist ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : empty) : '';
     none.hidden = !none.textContent;
     redraw(ul, ...shown.map(coverItem));
     oneStop();

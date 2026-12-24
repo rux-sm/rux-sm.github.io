@@ -273,10 +273,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    itself, with no fill behind it as a playlist's picture has, and its
    shadow is not cut at the picture's edge. The row's picture is 48px wide
    and starts 16px in, under the pane's labels: a drawing as wide as the
-   canvas fills it, a narrower one stands in its middle, and one wider than
-   the canvas, as the Switch's, starts there too and runs 6px toward its
-   name. */
-.games-picker__console .games-list__icon { background: none; overflow: visible; }
+   canvas fills it, and a narrower one, or one wider than the canvas, as the
+   Switch's, stands in its middle, the wider past it by 3px each side. */
+.games-picker__console .games-list__icon { justify-content: center; background: none; overflow: visible; }
 .games-list__icon .games-picker__art { inline-size: auto; block-size: auto; }
 .games-picker__art { --games-art-zoom: 1.5; display: block; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
 .games-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
@@ -293,7 +292,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 }
 .games-choice__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); }
 .games-choice__open { flex: none; margin-inline-end: var(--rux-spacing-03); color: var(--rux-icon-primary); }
-.games-choice .games-list__icon:has(> .games-picker__art) { background: none; overflow: visible; }
+.games-choice .games-list__icon:has(> .games-picker__art) { justify-content: center; background: none; overflow: visible; }
 .games-shelf .games-picker { overflow: visible; background: none; border: 0; border-radius: 0; }
 .games-picker__console.games-kit--away > * { opacity: .45; }
 /* A console being set up or kept blinks, one step on and one off. A blink
@@ -312,10 +311,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    the chosen one stands on the selected layer. One holding no games is
    chosen as any other, and says over the wall how a game is put in. A playlist's menu is the wall's, at the end of the row over
    its covers while it is chosen, where there is the room. */
-.games-lists { list-style: none; padding-inline: var(--rux-spacing-03); }
-/* Recent stands alone at the picker's top, above the consoles' label. */
-.games-recent { padding-block-start: var(--rux-spacing-03); }
-.games-recent[hidden] { display: none; }
+.games-lists { list-style: none; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
 /* A row cuts its fill at its corners. A picture uploaded for a playlist
    shows whole in its square with no fill behind it, so what is clear in it
    shows the pane, as a console's drawing does; a game's fan art standing
@@ -623,7 +619,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* A player's row while it loads, and a console's row, a block where its
    drawing stands; a playlist's row the same, a block where its picture
    stands, as many rows as the account had playlists when the page last
-   read them, and Recent's where it had one, which skeleton.js puts there. */
+   read them, which skeleton.js puts there. */
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }

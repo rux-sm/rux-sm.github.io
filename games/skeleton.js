@@ -3,13 +3,12 @@
    in place before the first paint.
 
    library.js keeps, in this browser, the box shape of the console the page
-   last opened on, how many playlists the account had, whether Recent stood
-   over the consoles, how many facts About held for the game the page opened
-   on and whether it had words, and the shape of the console's drawing in
+   last opened on, how many playlists the account had, how many facts About
+   held for the game the page opened on and whether it had words, and the shape of the console's drawing in
    the emulator's card, where the helper answered. The page's script tag for
    this file stands right under the wall's two tiles, the last of what it
    shapes, so from the first paint the skeleton covers stand in that shape,
-   a skeleton row stands for Recent and for each playlist, About holds a
+   a skeleton row stands for each playlist, About holds a
    line for each of those facts and the words' lines only where there were
    words, and the two tiles stand under the wall with the drawing's block in
    its shape, and nothing changes shape or place as the rest of the scripts
@@ -35,11 +34,6 @@
   };
   const rows = document.getElementById('games-lists');
   for (let n = Math.min(kept('emu-lists'), 50); n > 0; n -= 1) rows.append(listRow());
-  if (kept('emu-recent')) {
-    const recent = document.getElementById('games-recent');
-    recent.append(listRow());
-    recent.hidden = false;
-  }
   // The emulator's and the controllers' tiles.
   if (kept('emu-foot') > 0) {
     document.getElementById('games-foot').hidden = false;

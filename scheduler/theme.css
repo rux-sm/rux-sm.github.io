@@ -592,10 +592,16 @@
 /* There a trip in progress, its head the status green, Green 40, has the
    next step it skips, Green 60, for its tail. */
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--rux-green-60); }
+/* RUX 100'S ROAD GREEN IS GEIST'S SOLID FILL, green 700, since its status
+   green is the 900 Geist keeps for words. A trip in progress wears it on
+   today's day alone, its tail the green 200 a tinted trip is filled with,
+   so a long trip is no brighter than a short one. */
+[data-theme="rux-100"] { --scheduler-road-fill: var(--geist-green-700); }
+[data-theme="rux-100"] .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--geist-green-200); }
 /* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
    its palette pairs with it, which keeps the words on it over 4.5 to 1:
    Carbon's Green 60 hover in the light themes and Green 40 hover in the
-   dark, Geist's green 800 for Rux 100's 900, and apple-light's, which has
+   dark, Geist's green 800 for Rux 100's 700, and apple-light's, which has
    none, its green an eighth of the way to its page, away from its black
    words. A theme not named takes app.css's eighth of the words' ink. */
 :is([data-theme="white"], [data-theme="g10"]) { --scheduler-road-hover: var(--rux-green-60-hover); }
@@ -1608,13 +1614,22 @@
   --scheduler-relief-edge: var(--geist-blue-700);
   --scheduler-relief-ink: var(--geist-blue-900);
 }
-[data-theme="rux-100"] .scheduler-bar--green {
+[data-theme="rux-100"] .scheduler-bar--green,
+[data-theme="rux-100"] .scheduler-bar--green[data-progress] > .scheduler-bar__drivers > .scheduler-bar__crew--day {
   --scheduler-dim: var(--geist-green-600);
   --scheduler-bg: var(--geist-green-200);
   --scheduler-fg: var(--geist-green-900);
   --scheduler-hover: var(--geist-green-300);
   --scheduler-border: var(--geist-green-400);
   --scheduler-strong: var(--geist-green-1000);
+}
+/* A relief on a later day of a trip in progress stands on its tail, the
+   tinted green, so their seat takes the tinted trip's steps with it: the
+   name the theme's white and the swap arrows the green 900, as on any
+   tinted trip, where the head's dark ink would not read. */
+[data-theme="rux-100"] .scheduler-bar--green[data-progress] > .scheduler-bar__drivers > .scheduler-bar__crew--day {
+  --scheduler-fill: var(--scheduler-bg);
+  color: var(--r100-words);
 }
 [data-theme="rux-100"] .scheduler-bar--teal {
   --scheduler-dim: var(--geist-teal-600);

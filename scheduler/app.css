@@ -933,7 +933,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
   transition: background-color var(--scheduler-hover-fade) cubic-bezier(0.2, 0, 0.38, 0.9);
 }
-/* A BUS OUT ON A TRIP AND ITS DRIVER are cards in the status green, from the
+/* A BUS OUT ON A TRIP AND ITS DRIVER are cards in the road green, from the
    leg's yard-out to its return, so the buses on the road stand out of the column
    as their green bars do, a bus's with its number and readings in the ink the Paid
    tag wears on that green, a moving speed too, as the card already says
@@ -948,8 +948,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    inks. */
 :is(.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id], .scheduler-avail__name)[data-on-trip] {
   --scheduler-on-road-ink: var(--scheduler-ink-on-green, var(--rux-text-inverse));
-  --scheduler-tile-fill: var(--rux-status-green);
-  --scheduler-tile-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--rux-status-green), var(--scheduler-on-road-ink) 12%));
+  --scheduler-tile-fill: var(--scheduler-road-fill, var(--rux-status-green));
+  --scheduler-tile-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--scheduler-road-fill, var(--rux-status-green)), var(--scheduler-on-road-ink) 12%));
   --scheduler-tile-selected: var(--scheduler-tile-hover);
   --scheduler-fuel-low: var(--scheduler-on-road-ink);
   --scheduler-fuel-critical: var(--scheduler-on-road-ink);
@@ -1722,19 +1722,21 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   font-weight: var(--rux-heading-compact-01-font-weight);
 }
 .scheduler-bar__late::before { content: "\00a0\00b7\00a0"; }
-/* A TRIP IN PROGRESS'S HEAD IS THE STATUS GREEN its bus's card wears, so
+/* A TRIP IN PROGRESS'S HEAD IS THE ROAD GREEN its bus's card wears, so
    the bus and its trip on the road read as one and stand out of the board,
    its words, a seat still empty and its lateness in the ink the Paid tag
    wears on that green, quiet words at full ink since the green leaves no
-   room for less. Carbon gives a status colour no hover, so hovered it takes
+   room for less. The road green is the status green, or
+   `--scheduler-road-fill` where theme.css gives the theme a solid fill of
+   its own. Carbon gives a status colour no hover, so hovered it takes
    the hover its palette pairs with that green, `--scheduler-road-hover`,
    which theme.css sets where the theme has one, and an eighth of that ink
    where it has none. road-bar.js sets `data-progress` while the bus is
    out. */
 .scheduler-bar.scheduler-bar--green[data-progress] {
   --scheduler-live-ink: var(--scheduler-ink-on-green, var(--rux-text-inverse));
-  --scheduler-bg: var(--rux-status-green);
-  --scheduler-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--rux-status-green), var(--scheduler-live-ink) 12%));
+  --scheduler-bg: var(--scheduler-road-fill, var(--rux-status-green));
+  --scheduler-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--scheduler-road-fill, var(--rux-status-green)), var(--scheduler-live-ink) 12%));
   --scheduler-fg: var(--scheduler-live-ink);
   --scheduler-strong: var(--scheduler-live-ink);
   --scheduler-quiet: 1;
@@ -2834,7 +2836,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   white-space: nowrap;
 }
 .scheduler-legend__swatch { display: block; inline-size: var(--rux-spacing-07); block-size: var(--rux-spacing-05); }
-.scheduler-legend__swatch[data-swatch="out"] { background: var(--rux-status-green); }
+.scheduler-legend__swatch[data-swatch="out"] { background: var(--scheduler-road-fill, var(--rux-status-green)); }
 .scheduler-legend__swatch[data-swatch="back"] { background: var(--rux-layer-accent-01); }
 
 /* ON A BAR LONGER THAN A DAY the rows keep to the width a one-day bar gives

@@ -103,8 +103,9 @@ minutes past its yard-out, which its bus's tip says too;
 nothing else on the bar is ever yellow for being late. GREEN IS SEEN OUT:
 once Samsara has seen the bus leave the yard, more than a quarter mile
 from it inside the leg's span, road.js's `seenOut`, the bar is green,
-whatever its own colour, its head the status green its bus's card
-wears with its words, the card green by the same rule in any week the
+whatever its own colour, its head the road green its bus's card
+wears with its words, the theme's status green, or in Rux 100 Geist's
+solid green 700 over a tail of the tinted trip's green 200, the card green by the same rule in any week the
 board shows, today's bar drawn or not, an empty seat and its lateness in that card's dark
 ink, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
 a bus still in the yard keeps the bar's own colour whatever the clock

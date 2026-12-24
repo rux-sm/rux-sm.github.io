@@ -355,7 +355,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    top and scrolls away with the covers, and the row under it stays. The
    middle column is the wall's tile over the emulator's and the
    controllers', the page's 16px between them as between the panes. */
-.games-games { --games-place: 7rem; position: relative; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); container: wall / inline-size; }
+.games-games { --games-place: var(--rux-spacing-11); position: relative; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); container: wall / inline-size; }
 /* Over the covers stands one row: Show, Design's selectable tags, from the
    wall's left edge, wrapping where they do not fit; then how many games the
    wall shows, in the secondary text colour, and Sort, Design's small inline
@@ -439,14 +439,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @keyframes games-logo-slow { 100% { translate: 0 calc((var(--games-place) - var(--games-logo-h)) / 2); } }
 @keyframes games-head-dock { 100% { background-size: 100% var(--games-head); } }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
-   with the covers, a place 112px tall, 80px under 56rem. A console's logo
-   stands there from the left, every logo one height, as the logo's rule
-   says, on the place's two tones. At its top is --games-tone-top, the
-   console's own colour, --games-console-tone, which library.js points at
-   the console's token in theme.css: a bright, saturated colour, as a
-   music player's hero takes its picture's, so each console's games are
-   told by it at a glance. A console with no colour takes the third
-   layer's accent. At its foot is --games-tone, 38% of the way from that
+   with the covers, a place 80px tall, Carbon's eleventh spacing. A
+   console's logo stands there from the left, every logo one height, as the
+   logo's rule says, on the place's two tones. At its top is
+   --games-tone-top, the console's own colour, --games-console-tone, which
+   library.js points at the console's token in theme.css, the theme's fill
+   for a tag of its maker's colour, as a music player's hero takes its
+   picture's, so each console's games are told by it at a glance. A console
+   with no colour takes the third layer's accent. At its foot is --games-tone, 38% of the way from that
    to the pane's fill, the one value the place's foot, its band and the
    row's fill take, so the three meet with no line and another tone
    changes all of them. A music player's hero is drawn so: the place runs
@@ -458,7 +458,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    blends in oklch, so a tone keeps its hue as it fades. The logo is drawn in
    the theme's text colour, every part of it, by the ink filter index.html
    holds, as the words beside it are. A playlist's picture stands there
-   instead, a square 80px a side, beside its name, Carbon's fourth heading,
+   instead, a square 48px a side as in its row, 16px in from the place's
+   edges, beside its name, Carbon's fourth heading,
    on the pane's own fill over a line in the subtle border's colour. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
 .games-console--toned { --games-tone-top: var(--games-console-tone, var(--rux-layer-accent-03)); --games-tone: color-mix(in oklch, var(--games-tone-top) 62%, var(--rux-layer-01)); }
@@ -485,8 +486,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    in the secondary text colour, so nothing stands over its logo. */
 .games-console__ask { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .games-console__logo--list { border-block-end: 1px solid var(--rux-border-subtle-01); }
-.games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-06) var(--rux-spacing-05); }
-.games-option--list > .games-list__icon { inline-size: 5rem; block-size: 5rem; }
+.games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
 /* Rename's field stands in the name's place, as wide as a long name. */
 .games-option__field { flex: 1; min-inline-size: 0; max-inline-size: 30rem; }
 .games-games__field { margin-block-end: var(--rux-spacing-05); max-inline-size: 30rem; }
@@ -567,9 +567,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-about__words[hidden] { display: none; }
 .games-game__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); color: var(--rux-text-primary); }
 @container style(--rux-color-scheme: dark) { .games-game__name { color: var(--games-white); } }
-@media (max-width: 55.98rem) {
-  .games-games { --games-place: 5rem; }
-}
 .games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--games-cover) * var(--games-cover-by, 1)), 1fr)); gap: var(--rux-spacing-06); }
 .games-games__list--wide { --games-cover: 9.5rem; }
 @container wall (min-width: 52rem) { .games-games__list { --games-cover-by: 1.25; } }

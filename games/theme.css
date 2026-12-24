@@ -11,19 +11,18 @@
 }
 /* A CONSOLE'S COLOUR, which the place over its games takes: its maker's,
    Nintendo's red, PlayStation's blue or Xbox's green, and for Nintendo's
-   handhelds the Atomic Purple of the Game Boy Color's and Advance's shells,
-   leaned toward magenta to stand clear of PlayStation's blue; the colour
+   handhelds purple, the Game Boy Color's and Advance's shells; the colour
    says whose console it is and what kind, and the logo says which. Each is
-   as bright as a wide-gamut screen shows, since oklch reaches past sRGB and
-   a narrower screen draws the nearest it has. A dark theme takes it deep
-   enough for the theme's light logo to stand on, a light theme takes the
-   same hue pale enough for its dark one. library.js names a console's own
-   tone, which points at its maker's. */
+   the theme's own fill for a tag of that colour, so a dark theme has it
+   deep enough for its light logo to stand on, a light theme pale enough
+   for its dark one, and every theme's is its own red, blue, green and
+   purple. library.js names a console's own tone, which points at its
+   maker's. */
 [data-theme] {
-  --games-maker-nintendo: light-dark(oklch(0.8 0.13 27), oklch(0.52 0.25 27));
-  --games-maker-nintendo-handheld: light-dark(oklch(0.8 0.13 305), oklch(0.5 0.24 305));
-  --games-maker-sony: light-dark(oklch(0.8 0.13 262), oklch(0.46 0.26 262));
-  --games-maker-microsoft: light-dark(oklch(0.8 0.13 145), oklch(0.54 0.24 145));
+  --games-maker-nintendo: var(--rux-tag-background-red);
+  --games-maker-nintendo-handheld: var(--rux-tag-background-purple);
+  --games-maker-sony: var(--rux-tag-background-blue);
+  --games-maker-microsoft: var(--rux-tag-background-green);
   --games-tone-nes: var(--games-maker-nintendo);
   --games-tone-snes: var(--games-maker-nintendo);
   --games-tone-n64: var(--games-maker-nintendo);

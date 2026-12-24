@@ -3025,6 +3025,25 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew--end > [data-menu-opener] { --scheduler-seat-end: var(--scheduler-pad-end); }
 /* A time and its next-day mark keep together, never cut. */
 .scheduler-bar__when { flex: none; overflow: visible; }
+/* WHAT COMES NEXT ON A TRIP IN PROGRESS, road-bar.js's, stands where the
+   yard-out did: `To Alamodome ~2:40p`, the times then taking the row's
+   width in place of their words'. The stop's name gives way first, in an
+   ellipsis, down to the 14ch the stop is counted as when the line is
+   filled; where a day is too narrow for that and the yard-back, the
+   yard-back wraps to a second line the row's one line cuts off, whole, so
+   a time is never cut. */
+.scheduler-bar__at[data-next] {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  min-inline-size: 0;
+  inline-size: auto;
+  block-size: var(--scheduler-row-h);
+  overflow: hidden;
+}
+.scheduler-bar__when.scheduler-bar__next { display: inline-flex; flex: 1 1 14ch; align-items: baseline; min-inline-size: 0; max-inline-size: max-content; }
+.scheduler-bar__next-name { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scheduler-bar__next-eta { flex: none; white-space: pre; }
 /* A driver's name is its words' width rounded up to a whole pixel, still
    giving way where the row is short, so the mark and the next driver after
    it start on whole pixels. */

@@ -121,7 +121,13 @@ still to make leaves it its own colour, and a bus that goes more than two
 miles out again before its next trip is out again. While it is green
 its times are what happened: the yard-out it was seen leaving at, its
 day before it when that was not today, `Sun 6:46a`, and `Back not set` in
-semibold in place of a yard-back the trip lacks. Once home, a leg
+semibold in place of a yard-back the trip lacks. Once the board has the
+bus's path, a minute after the page loads, what comes next stands in the
+yard-out's place, `To Alamodome ~2:40p · back 6:00p`, the stop it goes to
+and when it gets there, or `At Alamodome · back 6:00p` while it stands at
+one; the stop's name gives way first, in an ellipsis, and where a day is
+too narrow even so the yard-back leaves, whole, so a time is never cut.
+Once home, a leg
 says when its bus really left and was back in place of its plan, a pin before the
 return for Samsara or a person where the office marked it, or keeps
 its planned return, or `--:--`, where that time is not known. While the bus may be back and

@@ -350,25 +350,54 @@
      place of a yard-back the trip does not have. `asks`, `Is 897 back?`, stands
      there instead as a button, out or not, where road.js's asksBack says to
      ask, which data.js opens Mark as back from. bar.js's own times wait
-     hidden beside them and come back when neither holds. */
+     hidden beside them and come back when neither holds.
+
+     ONCE THE BUS'S STOPS ARE KNOWN THE TIMES SAY WHAT COMES NEXT, `phase`,
+     live-trip.js's words for where the bus is on its leg, in place of the
+     yard-out, which is over: `To Alamodome ~2:40p · back 6:00p`, or
+     `At Alamodome · back 6:00p` while it stands at a stop. The dot and
+     `back` are written inside the yard-back's own part, so the two leave
+     together where a day is too narrow for both, after the stop's name has
+     given way in an ellipsis, as app.css has it. When it left the yard is
+     in its title. */
   const OFFICE_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
   const OFFICE_WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' });
-  function timesTo(bar, out, departed, asks, now = Date.now()) {
+  const dotEl = words => { const dot = el('span', 'scheduler-bar__dash', words); dot.dataset.live = ''; return dot; };
+  function timesTo(bar, out, departed, asks, phase = null, now = Date.now()) {
     const at = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at');
     if (!at) return;
-    const key = out || asks ? `${departed ?? ''}:${bar.dataset.back ? '' : asks ?? 'unset'}:${OFFICE_DAY.format(now)}` : '';
+    const next = out && phase?.title ? `${phase.title}|${phase.detail}` : '';
+    const key = out || asks ? `${departed ?? ''}:${bar.dataset.back ? '' : asks ?? 'unset'}:${OFFICE_DAY.format(now)}:${next}` : '';
     if ((at.dataset.live ?? '') === key) return;
-    for (const n of at.querySelectorAll(':scope > [data-live]')) n.remove();
+    for (const n of at.querySelectorAll('[data-live]')) n.remove();
     const [outAt, backAt] = at.querySelectorAll(':scope > .scheduler-bar__when');
-    for (const n of [outAt, backAt]) if (n) n.hidden = false;
+    const dash = at.querySelector(':scope > .scheduler-bar__dash');
+    for (const n of [outAt, backAt, dash]) if (n) n.hidden = false;
     if (key) at.dataset.live = key; else delete at.dataset.live;
+    at.toggleAttribute('data-next', !!next);
     if (!key) return;
-    if (departed != null && outAt) {
+    const left = departed != null ? `Left the yard ${OFFICE_WEEKDAY.format(departed)} ${window.SchedulerLiveTrip.clock(departed)}` : '';
+    if (next && outAt) {
+      const what = el('span', 'scheduler-bar__when scheduler-bar__next');
+      what.dataset.live = '';
+      what.append(el('span', 'scheduler-bar__next-name', phase.title));
+      if (phase.detail) {
+        const eta = el('span', 'scheduler-bar__next-eta', '\u00a0');
+        eta.append(window.SchedulerBar.clockEl(phase.detail));
+        what.append(eta);
+      }
+      what.title = [left, `${phase.title}${phase.detail ? `, about ${phase.detail.replace(/^~/, '')}` : ''}`].filter(Boolean).join('. ');
+      outAt.hidden = true;
+      at.insertBefore(what, outAt);
+      // The dash between two times gives way to a dot, and a yard-back to come says it is one.
+      if (dash) dash.hidden = true;
+      if (bar.dataset.back && backAt) backAt.prepend(dotEl('\u00a0\u00b7\u00a0back\u00a0'));
+    } else if (departed != null && outAt) {
       const when = el('span', 'scheduler-bar__when');
       when.dataset.live = '';
       if (OFFICE_DAY.format(departed) !== OFFICE_DAY.format(now)) when.append(`${OFFICE_WEEKDAY.format(departed)} `);
       when.append(window.SchedulerBar.clockEl(window.SchedulerLiveTrip.clock(departed)));
-      when.title = `Left the yard ${OFFICE_WEEKDAY.format(departed)} ${window.SchedulerLiveTrip.clock(departed)}`;
+      when.title = left;
       outAt.hidden = true;
       at.insertBefore(when, outAt);
     }
@@ -377,7 +406,10 @@
       if (asks) { unset.type = 'button'; unset.dataset.backAsk = ''; }
       unset.dataset.live = '';
       backAt.hidden = true;
-      backAt.after(unset);
+      // After what comes next it keeps its dot with it, as a yard-back does.
+      const part = next ? el('span', 'scheduler-bar__when') : unset;
+      if (next) { part.dataset.live = ''; part.append(dotEl('\u00a0\u00b7\u00a0'), unset); }
+      backAt.after(part);
     }
   }
   /* A trip is back on the clock, close-out.js's, but its bar is back when its
@@ -440,7 +472,7 @@
     if (notOut) bar.dataset.notOut = String(notOut); else delete bar.dataset.notOut;
     const span = min => (min < 60 ? `${min}m` : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}m`);
     lateTo(bar, Number(progress) ? `${progress}m late` : notOut ? `Not out ${span(notOut)}` : '');
-    timesTo(bar, seen, seen ? live.departed ?? null : null, live.asks ?? null, now);
+    timesTo(bar, seen, seen ? live.departed ?? null : null, live.asks ?? null, seen && known ? said.phase : null, now);
     // Every seat, the head's and each relief's standing on their own day.
     const crew = [...bar.querySelectorAll(':scope > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-crew')];
     /* What the board knows of the bus, `data-road`, which data.js reads for

@@ -272,7 +272,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    colour under its own shape: 2px down and 2px soft, lengths `zoom` scales
    with the drawing, so each is divided by it. It stands on the pane
    itself, with no fill behind it as a playlist's picture has, and its
-   shadow is not cut at the picture's edge. */
+   shadow is not cut at the picture's edge. The row's picture is 48px wide
+   and starts 16px in, under the pane's labels: a drawing as wide as the
+   canvas fills it, a narrower one stands in its middle, and one wider than
+   the canvas, as the Switch's, starts there too and runs 6px toward its
+   name. */
 .games-picker__console .games-list__icon { background: none; overflow: visible; }
 .games-list__icon .games-picker__art { inline-size: auto; block-size: auto; }
 .games-picker__art { --games-art-zoom: 1.5; display: block; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
@@ -302,9 +306,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* THE PLAYLISTS, under the consoles and their own label: a row each, 64px
    tall, 8px in from the pane's edges as the consoles' tiles are, its
    corners the theme's for an item, its picture a 48px square, the consoles'
-   32px canvas at their one and a half times, in the middle of the 56px the
-   widest console's drawing takes, so its name starts where theirs do, with
-   those corners, beside its name, in the body's 16px.
+   32px canvas at their one and a half times, starting 16px in as a
+   console's does, so its name starts where theirs do, with those corners,
+   beside its name, in the body's 16px.
    A row takes Carbon's hover for a ghost button under the pointer;
    the chosen one stands on the selected layer. One holding no games is
    chosen as any other, and says over the wall how a game is put in. A playlist's menu is the wall's, at the end of the row over
@@ -325,14 +329,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-list__icon img.games-list__own { object-fit: contain; }
 .games-list__icon:has(> .games-list__own) { background: none; }
-.games-lists .games-list__icon { inline-size: 3rem; margin-inline: var(--rux-spacing-02); }
 .games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; }
 .games-pane__move { flex: none; }
 .games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-list:hover { background: var(--rux-background-hover); }
 .games-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-list[aria-pressed="true"] { background: var(--rux-layer-selected); }
-.games-list__icon { flex: none; inline-size: 3.5rem; block-size: 3rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
+.games-list__icon { flex: none; inline-size: 3rem; block-size: 3rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
 .games-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .games-list { transition: none; } }
 /* The chosen console's logo, or its name where it has none. */
@@ -690,8 +693,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }
-.games-skel-console { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03) var(--rux-spacing-04); }
-.games-skel-list { display: block; inline-size: 3.5rem; block-size: 3rem; margin: var(--rux-spacing-03); }
+.games-skel-console, .games-skel-list { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03); }
 :is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }

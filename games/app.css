@@ -559,8 +559,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 
 /* THE CHOSEN GAME'S PICTURE, a backdrop at the pane's top, as a music
    player's pane holds its picture: from edge to edge of the pane and behind
-   the game's row, 4 wide by 5 tall, the player's own shape, its top corners
-   the pane's. The fan art fills it, cut at its sides, and fades into the pane
+   the game's row, as tall as the row, a clip 4 wide by 3 tall and the 56px
+   the logo stands over, so a console's clip fills it from side to side with
+   the logo right under it, its top corners the pane's. The fan art fills it, cut at its sides, and fades into the pane
    over its lower half; over its top lies the pane's fill, thinning to nothing
    in twice the row's height, so the game's name reads on any picture. The
    game's logo stands on the fade, 56px of it over the backdrop's foot, 80px
@@ -645,7 +646,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    stacks its own parts, the fan art, the fill over its top, then the clip,
    so none of them stands over the game's row. */
 .games-chosen__frame { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; pointer-events: none; }
-.games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) .games-chosen__frame { aspect-ratio: 4 / 5; }
+.games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) .games-chosen__frame { box-sizing: content-box; block-size: calc(var(--games-title) + var(--games-logo-over)); padding-block-end: 75%; }
 .games-chosen__frame::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; block-size: calc(2 * var(--games-title)); background: linear-gradient(color-mix(in srgb, var(--rux-layer-01) 75%, transparent), transparent); }
 .games-chosen__art { position: absolute; inset: 0; }
 .games-chosen__art :is(img, video) { position: absolute; inset-inline: 0; display: block; inline-size: 100%; }

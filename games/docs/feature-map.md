@@ -44,7 +44,7 @@ games (⌘K) on every page.
 | Playlists, New playlist | the left pane | adding a game is the game menu's | `library.js` |
 | Show: All, Installed, Favorites | the wall's head; one with no games says how one gets there | Installed needs the helper | `library.js` |
 | Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |
-| Emulator card | a tile of its own under the wall, left of the controllers': the console's drawing, its emulator, its version on this Mac and Ready or Not set up; Settings, Console saves, ⋮ Remove <emulator> from this Mac; or Set up the <console> | the helper; Console saves where the console keeps some | `library.js`, `this-mac.js` |
+| Emulator card | a tile of its own under the wall, left of the controllers': the console's drawing, its emulator, its version on this Mac and Ready, or Not set up and Set up; icons in its head: Settings, Console saves, ⋮ Remove <emulator> from this Mac | the helper; Console saves where the console keeps some | `library.js`, `this-mac.js` |
 | The playlist's ⋮ | Rename, words, picture, Delete | a playlist chosen | `library.js` |
 | Play next | the wall's head | a playlist and the helper | `library.js` |
 | A cover | press to choose it, or open the side panel without a helper; right-click for the game menu | the menu needs the helper | `library.js` |

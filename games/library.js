@@ -462,18 +462,18 @@
     $('games-emulator-name').textContent = emulator ?? name;
     const on = state === 'on';
     const version = on ? R.knownVersion(apps.get(emulator), emulators?.macSaves?.[emulator]) : null;
-    $('games-emulator-version').textContent = BUSY[state]?.(system) ?? (on ? (version ? `Version ${version}` : 'On this Mac') : '');
-    $('games-emulator-state').replaceChildren(...BUSY[state] ? [] : [on ? padIndicator('ok', 'Ready') : padIndicator('off', 'Not set up')]);
+    $('games-emulator-version').textContent = BUSY[state]?.(system) ?? (on ? (version ? `Version ${version}` : 'On this Mac') : 'Not set up');
+    $('games-emulator-state').replaceChildren(...on ? [padIndicator('ok', 'Ready')] : []);
     $('games-emulator-moves').hidden = !on;
     const kept = saves.find(s => s.system === system && !s.game);
     $('games-emulator-saves').hidden = !kept;
-    $('games-emulator-saves').title = `The ${name}'s own saves`;
-    $('games-emulator-settings').title = `${emulator} settings`;
-    $('games-emulator-more').title = `${emulator}, options`;
-    $('games-emulator-more').setAttribute('aria-label', $('games-emulator-more').title);
+    const named = (id, words) => { $(id).title = words; $(id).setAttribute('aria-label', words); };
+    named('games-emulator-saves', `The ${name}'s own saves`);
+    named('games-emulator-settings', `${emulator} settings`);
+    named('games-emulator-more', `${emulator}, options`);
+    named('games-emulator-setup', `Set up the ${name}`);
     const setup = $('games-emulator-setup');
     setup.hidden = state !== 'away';
-    setup.textContent = `Set up the ${name}`;
   }
   $('games-emulator-settings').addEventListener('click', () => { location.href = `emulators.html#${R.slug(emulatorOf(chosen))}`; });
   $('games-emulator-saves').addEventListener('click', () => {

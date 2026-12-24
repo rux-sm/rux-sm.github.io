@@ -387,10 +387,11 @@
                 </ul>
               </div>
               <!-- Under the wall, two tiles of their own: the chosen console's
-                   emulator, then the controllers. The emulator's card: the
-                   console's drawing, the emulator and its version on this Mac,
-                   Ready or Not set up; its Settings on the Emulators page, the
-                   console's own saves, and a menu with Remove; or Set up. The
+                   emulator, then the controllers. The emulator's head: its
+                   Settings on the Emulators page, the console's own saves, and
+                   a menu with Remove, icons. Its card: the console's drawing,
+                   the emulator and its version on this Mac, and Ready; or Not
+                   set up and Set up. The
                    controllers: a card for each controller on, centred, the
                    controller in hand beside the console's own, both lit by
                    each press; by the label the players' lights, and with none
@@ -399,21 +400,24 @@
               <div class="games-foot" id="games-foot" hidden>
                 <div class="games-hints" id="games-hints" hidden></div>
                 <section class="games-emulator" id="games-emulator" aria-labelledby="games-emulator-h">
-                  <div class="games-pane__head"><h2 class="games-pane__label" id="games-emulator-h">Emulator</h2></div>
+                  <div class="games-pane__head">
+                    <h2 class="games-pane__label" id="games-emulator-h">Emulator</h2>
+                    <div class="games-emulator__moves" id="games-emulator-moves">
+                      <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
+                      <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
+                      <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-settings" data-rux-end aria-label="Settings" title="Settings"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
+                      <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-saves" data-rux-end aria-label="Console saves" title="Console saves"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
+                      <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-more" data-rux-end aria-label="Options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-console-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
+                    </div>
+                  </div>
                   <div class="games-emulator__card">
                     <div class="games-emulator__top">
                       <img class="games-emulator__art" id="games-emulator-art" alt="" decoding="async">
                       <span class="rux--skeleton__placeholder games-skel-art" aria-hidden="true"></span>
                       <p class="games-emulator__who"><span class="games-emulator__name" id="games-emulator-name"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span><span class="games-emulator__version" id="games-emulator-version"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span></p>
                       <span class="games-emulator__state" id="games-emulator-state"></span>
+                      <button type="button" class="rux--btn rux--btn--primary rux--layout--size-md games-emulator__setup" id="games-emulator-setup" hidden>Set up</button>
                     </div>
-                    <div class="games-emulator__moves" id="games-emulator-moves">
-                      <span class="rux--skeleton__placeholder games-skel-move" aria-hidden="true"></span>
-                      <button type="button" class="rux--btn rux--btn--tertiary rux--layout--size-md" id="games-emulator-settings">Settings<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
-                      <button type="button" class="rux--btn rux--btn--tertiary rux--layout--size-md" id="games-emulator-saves">Console saves<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
-                      <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-emulator-more" aria-haspopup="true" aria-expanded="false" aria-controls="games-console-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
-                    </div>
-                    <button type="button" class="rux--btn rux--btn--primary rux--layout--size-md" id="games-emulator-setup" hidden></button>
                   </div>
                 </section>
                 <section class="games-players games-players--none" id="games-players" aria-labelledby="games-players-h" hidden>

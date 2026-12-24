@@ -469,8 +469,8 @@
   }
   // A WINDOW OVER THE LIBRARY, which stays in use behind it: Design's
   // `frame-window`, in the middle of the page under the header each time it
-  // opens, 32px clear of the header and the window's foot at least, and
-  // where it was dragged until it is closed. `size` answers how wide and
+  // opens, 32px clear of the header and the window's foot and 16px of its sides at
+  // least, and where it was dragged until it is closed. `size` answers how wide and
   // tall it is, given the height it has room for and a rem in px. The one
   // opened or pressed last stands over the other. Escape in it is `close`,
   // which the page gives, as its own close button is.
@@ -480,9 +480,11 @@
     function centre() {
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
-      const { w, h } = size(innerHeight - top - 4 * rem, rem);
+      const across = document.documentElement.clientWidth;
+      const { w: wide, h } = size(innerHeight - top - 4 * rem, rem);
+      const w = Math.min(wide, across - 2 * rem);
       dragged = false;
-      place.place({ x: (document.documentElement.clientWidth - w) / 2, y: top + (innerHeight - top - h) / 2, w, h });
+      place.place({ x: (across - w) / 2, y: top + (innerHeight - top - h) / 2, w, h });
     }
     const front = () => { for (const b of document.querySelectorAll('.games-window')) b.classList.toggle('games-window--front', b === box); };
     window.addEventListener('resize', () => { if (!box.hidden && !dragged) centre(); });

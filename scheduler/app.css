@@ -4945,8 +4945,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* BUSES: a week on screen, out of the strip's whole run of days. Every
    row is the bus's column, then a column a day, seven sharing what the
    bus's leaves of the screen. The bus's column is what seven 44px days
-   leave it, from 35px, which a number fills, on the narrowest phone, 375,
-   up to 48px. A finger scrolls it both ways, and it comes to rest with a
+   leave it, from 42px, a number and 8px each side, on the narrowest phone, 375,
+   up to 54px. A finger scrolls it both ways, and it comes to rest with a
    day at the bus column's edge and a row under the head, by the browser's
    scroll snap: the days' own elements, `__day-at`, are where it rests
    across, each as far from the run's start as the day is from the bus
@@ -4971,8 +4971,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 .scheduler-wk { --scheduler-wk-top: 3.5rem; }
 .scheduler-wk__buses {
-  --scheduler-wk-head: clamp(2.1875rem, 100cqi - 7 * 2.75rem, 3rem);
-  --scheduler-wk-day: calc((100cqi - var(--scheduler-wk-head)) / 7);
+  /* A day is a whole number of pixels, so every line and bar stands on one
+     at any width, and the bus column takes what seven of them leave. */
+  --scheduler-wk-day: round(down, (100cqi - clamp(2.625rem, 100cqi - 7 * 2.75rem, 3rem)) / 7, 1px);
+  --scheduler-wk-head: calc(100cqi - 7 * var(--scheduler-wk-day));
   position: relative;
   inline-size: calc(var(--scheduler-wk-head) + var(--scheduler-wk-days, 7) * var(--scheduler-wk-day));
 }
@@ -4984,7 +4986,18 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   grid-template-columns: repeat(var(--scheduler-wk-days, 7), var(--scheduler-wk-day));
   pointer-events: none;
 }
-.scheduler-wk__day-at { scroll-snap-align: none start; }
+.scheduler-wk__day-at { position: relative; scroll-snap-align: none start; }
+/* The line before each day, drawn once behind every row, so a row has it
+   whether its days are empty or hold a trip: the bus column's width on from
+   where the day rests. */
+.scheduler-wk__day-at::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--scheduler-wk-head);
+  inline-size: 1px;
+  background: var(--rux-border-subtle-00);
+}
 .scheduler-wk__top,
 .scheduler-wk__row {
   display: grid;
@@ -5010,7 +5023,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   z-index: 1;
   background: var(--rux-background);
 }
-.scheduler-wk__corner { align-self: stretch; }
+.scheduler-wk__corner { align-self: stretch; margin-block: calc(-1 * var(--rux-spacing-03)); }
+/* The line at the bus column's edge holds with it, over the bars that run under. */
+.scheduler-wk__corner,
+.scheduler-wk__head { box-shadow: 1px 0 0 var(--rux-border-subtle-00); }
 .scheduler-wk__col { display: grid; justify-items: center; gap: var(--rux-spacing-01); }
 .scheduler-wk__dow {
   color: var(--rux-text-secondary);
@@ -5054,9 +5070,9 @@ button.scheduler-wk__head {
   white-space: nowrap;
 }
 .scheduler-wk__cell,
-.scheduler-wk__off { grid-row: 1 / -1; border-inline-start: 1px solid var(--rux-border-subtle-00); }
+.scheduler-wk__off { grid-row: 1 / -1; }
 .scheduler-wk__cell { padding: 0; background: none; }
-.scheduler-wk__off { background: repeating-linear-gradient(135deg, var(--rux-layer-02) 0 6px, var(--rux-border-subtle-02) 6px 7px); }
+.scheduler-wk__off { margin-inline-start: 1px; background: repeating-linear-gradient(135deg, var(--rux-layer-02) 0 6px, var(--rux-border-subtle-02) 6px 7px); }
 @media (hover: hover) {
   .scheduler-wk__cell:hover { background: var(--rux-background-hover); }
   /* Over the column's own colour, which keeps the days under it out of sight. */

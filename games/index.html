@@ -261,9 +261,9 @@
               <div class="games-game__title frame-sticky frame-translucent frame-translucent--over">
                 <h2 class="games-game__name" id="games-chosen-name"><span class="rux--skeleton__text games-skel-name" aria-hidden="true"></span></h2>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
+                <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__settings" id="games-chosen-settings" data-rux-end aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="games-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__close" id="games-game-close" aria-label="Close the game's pane" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button>
-                <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
               </div>
               <div class="games-chosen" id="games-chosen">
                 <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"><span class="rux--skeleton__placeholder games-skel-screen" aria-hidden="true"></span></div></div>
@@ -344,7 +344,6 @@
                   <div class="games-show" role="group" aria-label="Show" id="games-shows"><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span></div>
                   <div class="games-games__end">
                     <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
-                    <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                     <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-next" hidden>Play next</button>
                     <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-sort-pick" data-rux-end aria-label="Sort" title="Sort" aria-haspopup="true" aria-expanded="false" aria-controls="games-sort-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
                     <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-games__more" id="games-wall-more" data-rux-end aria-label="Options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-console-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
@@ -386,7 +385,6 @@
                   <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
                   <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
                 </ul>
-                <script src="skeleton.js"></script>
               </div>
               <!-- Under the wall, two tiles of their own: the chosen console's
                    emulator, then the controllers. The emulator's card: the
@@ -405,18 +403,20 @@
                   <div class="games-emulator__card">
                     <div class="games-emulator__top">
                       <img class="games-emulator__art" id="games-emulator-art" alt="" decoding="async">
-                      <p class="games-emulator__who"><span class="games-emulator__name" id="games-emulator-name"></span><span class="games-emulator__version" id="games-emulator-version"></span></p>
+                      <span class="rux--skeleton__placeholder games-skel-art" aria-hidden="true"></span>
+                      <p class="games-emulator__who"><span class="games-emulator__name" id="games-emulator-name"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span><span class="games-emulator__version" id="games-emulator-version"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span></p>
                       <span class="games-emulator__state" id="games-emulator-state"></span>
                     </div>
                     <div class="games-emulator__moves" id="games-emulator-moves">
+                      <span class="rux--skeleton__placeholder games-skel-move" aria-hidden="true"></span>
                       <button type="button" class="rux--btn rux--btn--tertiary rux--layout--size-md" id="games-emulator-settings">Settings<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
                       <button type="button" class="rux--btn rux--btn--tertiary rux--layout--size-md" id="games-emulator-saves">Console saves<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
                       <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-emulator-more" aria-haspopup="true" aria-expanded="false" aria-controls="games-console-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
                     </div>
-                    <button type="button" class="rux--btn rux--btn--primary rux--layout--size-md" id="games-emulator-setup"></button>
+                    <button type="button" class="rux--btn rux--btn--primary rux--layout--size-md" id="games-emulator-setup" hidden></button>
                   </div>
                 </section>
-                <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
+                <section class="games-players games-players--none" id="games-players" aria-labelledby="games-players-h" hidden>
                   <div class="games-pane__head">
                     <h2 class="games-pane__label" id="games-players-h">Controllers</h2>
                     <button type="button" class="games-players__join" id="games-players-join" aria-controls="games-pads"></button>
@@ -424,6 +424,7 @@
                   <ul class="games-players__list" role="list" id="games-players-list"></ul>
                 </section>
               </div>
+              <script src="skeleton.js"></script>
             </section>
           </div>
         </div>

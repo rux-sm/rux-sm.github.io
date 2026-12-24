@@ -658,9 +658,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-library.games-library--loading :is(.games-game__go, .games-games__end) > :not(.games-skel-pick), .games-library:not(.games-library--loading) :is(.games-game__go, .games-games__end, .games-game__title) > .games-skel-pick { display: none; }
 .games-skel-pick { display: block; block-size: var(--games-row); }
 /* A button that is an icon alone loads as its icon, Carbon's block for
-   one, in the middle of the button's cell: the bar's tools, Sort and the
-   wall's menu, and Favorite. Show's choices load as Carbon's tags, as wide
-   as All, Installed and Favorites. */
+   one, in the middle of the button's cell: Sort on the wall's bar, and
+   Favorite in the game's head, before the game's menu, where it stands.
+   Show's choices load as Carbon's tags, as wide as All, Installed and
+   Favorites. */
 .games-skel-pick--tool { flex: none; inline-size: var(--games-row); display: grid; place-items: center; }
 .games-games__end > .games-skel-pick { margin-inline-end: 0; }
 .games-show .games-skel-tag { inline-size: 4.375rem; margin: 0; }
@@ -689,13 +690,24 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* A player's row while it loads, and a console's row, a block where its
    drawing stands; a playlist's row the same, a block where its picture
    stands, as many rows as the account had playlists when the page last
-   read them, which skeleton.js puts there. */
+   read them, and Recent's where it had one, which skeleton.js puts there. */
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }
 .games-skel-console, .games-skel-list { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03); }
 :is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
+/* The two tiles under the wall while the page loads, there from the first
+   paint where the helper answered when the page last opened, which
+   skeleton.js sees to: in the emulator's card a block in its drawing's
+   place, in the shape of the drawing of the console the page last opened
+   on, a line each for its name and version, and a block as tall as its
+   buttons, so the card and both tiles are as tall as they will be. */
+.games-library--loading :is(.games-emulator__art, .games-emulator__moves > :not(.games-skel-move)), .games-library:not(.games-library--loading) :is(.games-skel-art, .games-skel-move) { display: none; }
+.games-skel-art { flex: none; display: block; inline-size: 4rem; block-size: auto; aspect-ratio: var(--games-emulator-art, 8 / 7); }
+.games-skel-who { display: block; inline-size: 5rem; block-size: 1lh; margin: 0; clip-path: inset(var(--rux-spacing-01) 0); }
+.games-emulator__version > .games-skel-who { inline-size: 6.5rem; }
+.games-skel-move { flex: 1; display: block; inline-size: auto; block-size: var(--rux-layout-size-height-md); }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 /* The backdrop holds no height of its own where there is no picture. It
    stacks its own parts, the fan art, the fill over its top, then the clip,
@@ -940,11 +952,13 @@ button.games-slot__box:disabled:hover { background: transparent; }
 /* THE EMULATOR'S CARD, on the layer above its tile: the console's
    drawing, twice its size, beside the emulator, its version and Ready;
    under them Settings and the console's saves sharing the row with the
-   menu, or Set up across it. */
+   menu, or Set up across it. Until the drawing is read it holds the room
+   of the one the page last opened on, so the card is no shorter without
+   it. */
 .games-emulator { min-inline-size: 0; display: flex; flex-direction: column; }
 .games-emulator__card { flex: 1; display: flex; flex-direction: column; gap: var(--rux-spacing-04); margin-inline: var(--rux-spacing-05); padding: var(--rux-spacing-04); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); }
 .games-emulator__top { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
-.games-emulator__art { flex: none; inline-size: 4rem; image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
+.games-emulator__art { flex: none; inline-size: 4rem; aspect-ratio: auto var(--games-emulator-art, 8 / 7); image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
 .games-emulator__who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
 .games-emulator__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-emulator__version { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

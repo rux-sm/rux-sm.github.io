@@ -58,10 +58,16 @@
   // browser, which skeleton.js gives the skeleton covers at the first paint,
   // and how many playlists the account has, a skeleton row each there.
   // and how many facts About held for the game the page opened on and
-  // whether it had words, the skeleton lines About stands in.
+  // whether it had words, the skeleton lines About stands in; whether
+  // Recent stands over the consoles, a skeleton row there; and, where the
+  // helper answers, how wide for its height the drawing in the emulator's
+  // card is for the console the page opened on, the shape of its block in
+  // the two tiles under the wall, or 0 where there is no helper and no tile.
   const OPENS = 'emu-box';
   const LISTS = 'emu-lists';
   const ABOUT = 'emu-about';
+  const HAS_RECENT = 'emu-recent';
+  const FOOT = 'emu-foot';
   if (!R?.data) { loaded(false); R?.notice('Games needs a log-in to read the collection.'); return; }
 
   let games = [];
@@ -458,7 +464,9 @@
     renderEmulator();
   }
   function renderEmulator() {
-    $('games-foot').hidden = !helper || !chosen;
+    // Until the page opens on a console the tiles are as skeleton.js left them.
+    if (!chosen) return;
+    $('games-foot').hidden = !helper;
     if ($('games-foot').hidden) return;
     const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
     const art = $('games-emulator-art');
@@ -479,6 +487,12 @@
     setup.hidden = state !== 'away';
     setup.textContent = `Set up the ${name}`;
   }
+  // The shape of the drawing of the console the page opened on, kept for
+  // the next load's skeleton.
+  $('games-emulator-art').addEventListener('load', e => {
+    const { naturalWidth: w, naturalHeight: h, dataset } = e.currentTarget;
+    if (dataset.console === opened?.system && h) try { localStorage.setItem(FOOT, w / h); } catch { /* the next load shows no tile's skeleton */ }
+  });
   $('games-emulator-settings').addEventListener('click', () => { location.href = `emulators.html#${R.slug(emulatorOf(chosen))}`; });
   $('games-emulator-saves').addEventListener('click', () => {
     const kept = saves.find(s => s.system === chosen && !s.game);
@@ -818,12 +832,13 @@
   let listsSaid = '';
   // The Recent row, its picture its newest game's fan art, there once a
   // game has been played.
-  let recentSaid = '';
+  let recentSaid = null;
   function renderRecent() {
     const r = recentList();
     const said = r.games.map(keyOf).join();
     if (said === recentSaid) return;
     recentSaid = said;
+    try { localStorage.setItem(HAS_RECENT, r.games.length ? 1 : 0); } catch { /* the next load shows no skeleton row for Recent */ }
     const row = $('games-recent');
     row.hidden = !r.games.length;
     if (!r.games.length) { row.replaceChildren(); if (playlist === RECENT) choose(game.system, game); return; }
@@ -3630,7 +3645,7 @@
     game = asked ?? firstOf(consoles()[0]);
     chosen = game.system;
     opened = game;
-    try { localStorage.setItem(OPENS, R.BOX[chosen]); } catch { /* the skeleton keeps the usual shape */ }
+    try { localStorage.setItem(OPENS, R.BOX[chosen]); if (!helper) localStorage.setItem(FOOT, 0); } catch { /* the skeleton keeps the usual shape */ }
     render();
     showChosen();
     if (helper) { watchPlay(); askServer(); readFull(); }

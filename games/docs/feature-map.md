@@ -107,7 +107,7 @@ Pokémon drag with the pointer; ⌘, Ctrl or Shift and a press choose several.
 ## Settings kept in the browser and the account
 
 In the browser: `emu-sound`, `emu-game-pane` and the skeleton's
-`emu-box`, `emu-lists` and `emu-about`. In the account, so on every Mac:
+`emu-box`, `emu-lists`, `emu-recent`, `emu-about` and `emu-foot`. In the account, so on every Mac:
 Full screen, each emulator's choices and each game's patches. A test never
 changes these, and never presses Play, Download, Remove or Save: each one
 acts on this Mac or on the collection.

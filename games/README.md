@@ -138,7 +138,7 @@ public.
 | `library.js`, `collection.js`, `problems.js`, `saves.js`, `status.js`, `emulators.js` | each page's own behaviour |
 | `patches.js`, `patches.json` | a game's widescreen and frame-rate patches as its emulator lists them, the ones shown and recommended, written before Play |
 | `search.js` | Search, in every page's header |
-| `skeleton.js` | the Library's loading shapes that follow what this browser last saw, set before the first paint: the covers' box shape, a row for each playlist, and About's lines |
+| `skeleton.js` | the Library's loading shapes that follow what this browser last saw, set before the first paint: the covers' box shape, a row for Recent and for each playlist, About's lines, and the two tiles under the wall |
 | `app.css` | the Library's panes, covers and wall, the controller map, and the other pages' filters, rows and side panel, under `emu-` |
 | `overrides.css` | the side panel hidden when closed and full width on a phone; a search result as a row, not a link |
 

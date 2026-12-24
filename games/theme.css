@@ -9,3 +9,9 @@
 [data-theme] {
   --games-white: #ffffff;
 }
+
+/* These themes draw a select as a box or a pill, so in an emulator's
+   settings its chevron stands as far inside the box as its words do; in the
+   others the select has no edge and its chevron ends where the line does. */
+:is([data-theme="rux-100"], [data-theme="rux-dark"], [data-theme="geist-dark"], [data-theme="pixel-dark"], [data-theme^="apple-"]) .games-set__row .rux--select--inline .rux--select-input { padding-inline-end: var(--rux-spacing-07); }
+:is([data-theme="rux-100"], [data-theme="rux-dark"], [data-theme="geist-dark"], [data-theme="pixel-dark"], [data-theme^="apple-"]) .games-set__row .rux--select--inline .rux--select__arrow { inset-inline-end: var(--rux-spacing-03); }

@@ -2536,7 +2536,7 @@
     // join breathing, its words read aloud, or shown while none is held.
     const free = places.findIndex(h => !h);
     const join = $('games-players-join');
-    const words = free < 0 ? `Every player has a controller` : held.length ? `Turn on a controller to join as player ${free + 1}` : 'Turn on a controller';
+    const words = free < 0 ? `Every player has a controller` : held.length ? `Turn one on to join as player ${free + 1}` : 'Turn one on';
     join.title = words;
     const lights = el('span', 'games-lights');
     lights.setAttribute('aria-hidden', 'true');

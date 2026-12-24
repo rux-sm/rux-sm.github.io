@@ -917,6 +917,14 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-window__moves { flex: none; display: flex; }
 .games-window__pane > .rux--tabs { flex: none; }
 .games-window__body { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* AN EMULATOR'S CHOICES by kind: a small label over each kind's, then a line
+   each, 48px tall and parted by the theme's subtle line, the choice's name
+   at its start and its toggle or select at its end. */
+.games-set__said { color: var(--rux-text-secondary); }
+.games-set__label { padding-block-end: var(--rux-spacing-03); font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); color: var(--rux-text-primary); }
+.games-set__rows { list-style: none; border-block-end: 1px solid var(--rux-border-subtle-01); }
+.games-set__row { display: flex; align-items: center; gap: var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-lg); border-block-start: 1px solid var(--rux-border-subtle-01); }
+.games-set__name { flex: 1; min-inline-size: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); }
 /* THE CONTROLLER PANEL, a tile: its label beside the players' lights, then a card
    for each controller on, centred, each on the layer above, its top a row
    naming the player, the controller and its status, the controller in

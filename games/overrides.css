@@ -38,3 +38,12 @@
 .games-window .rux--tabs__nav-item { flex: 1 1 0; }
 .games-window .rux--tabs__nav-link { padding-inline: var(--rux-spacing-01); justify-content: center; text-align: center; }
 .games-window .rux--tabs__nav-item-label-wrapper { justify-content: center; }
+
+/* A choice's select is as wide as what it says and ends where its line
+   does, its chevron under the toggles' ends. */
+.games-set__row .rux--select--inline { flex: none; inline-size: auto; max-inline-size: 60%; }
+.games-set__row .rux--select--inline .rux--select-input { field-sizing: content; inline-size: auto; max-inline-size: 100%; padding-inline: var(--rux-spacing-03) var(--rux-spacing-06); text-overflow: ellipsis; }
+.games-set__row .rux--select--inline .rux--select__arrow { inset-inline-end: 0; }
+/* A choice's toggle says nothing beside it, so it keeps no gap there and
+   ends where its line does. */
+.games-set__row .rux--toggle__appearance { column-gap: 0; }

@@ -521,9 +521,9 @@
     }
     if (mine !== windowRead) return;
     const { part } = R.emulatorProfile;
-    put('settings', ...p.choices, part('Backups', ...p.copies), part('Set by Games', ...p.file));
+    put('settings', ...p.choices);
     put('version', ...p.version);
-    put('files', part('Needs', p.need), part('Writes', ...p.written));
+    put('files', part('Backups of its settings', ...p.copies), part('Needs', p.need), part('Set by Games', ...p.file), part('Writes', ...p.written));
     put('about', p.about, ...(p.notes ? [part('Worth knowing', p.notes)] : []));
   }
   function openWindow(emulator) {

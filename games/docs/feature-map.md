@@ -90,7 +90,8 @@ the moves stay inside it until B.
 | Rux Emu Helper: Download, Update, Copy install line | Status → The collection | — | `status.js`, `helper.js` |
 | Other Macs | Status, the fold at the foot | — | `status.js` |
 | Install, Remove from this Mac | Emulators → an emulator → Version; the Library's Settings window → Version | the helper | `emulator-profile.js` |
-| Choices, Back up this Mac, Keep as preferred, Take preferred, Put back the backup of <date> | Emulators → an emulator → Settings; the Library's Settings window → Settings | choices are the owner's; backups need the helper | `emulator-profile.js`, `carry.js` |
+| Choices, by kind: Graphics, Screen, Gameplay | Emulators → an emulator → Settings; the Library's Settings window → Settings | the owner's to change | `emulator-profile.js`, `emulators.json` |
+| Back up this Mac, Keep as preferred, Take preferred, Put back the backup of <date> | Emulators → an emulator → Settings; the Library's Settings window → Files | the helper | `emulator-profile.js`, `carry.js` |
 
 ## Pokémon
 

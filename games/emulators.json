@@ -336,6 +336,7 @@
       "choices": [
         {
           "words": "Filter",
+          "group": "screen",
           "file": "settings.json",
           "format": "json",
           "key": "Video.VideoFilter",
@@ -343,6 +344,7 @@
         },
         {
           "words": "Shape",
+          "group": "screen",
           "file": "settings.json",
           "format": "json",
           "key": "Video.AspectRatio",
@@ -350,13 +352,15 @@
         },
         {
           "words": "Scanlines",
+          "group": "screen",
           "file": "settings.json",
           "format": "json",
           "key": "Video.ScanlineIntensity",
           "values": [["0", "Off"], ["25", "Light"], ["50", "Strong"]]
         },
         {
-          "words": "Integer scaling",
+          "words": "Pixel-perfect size",
+          "group": "screen",
           "file": "settings.json",
           "format": "json",
           "key": "Video.FullscreenForceIntegerScale",
@@ -364,13 +368,15 @@
         },
         {
           "words": "Less input lag",
+          "group": "play",
           "file": "settings.json",
           "format": "json",
           "key": "Emulation.RunAheadFrames",
           "values": [["0", "Off"], ["1", "1 frame"], ["2", "2 frames"]]
         },
         {
-          "words": "Less sprite flicker (NES)",
+          "words": "Less flicker (NES)",
+          "group": "graphics",
           "file": "settings.json",
           "format": "json",
           "key": "Nes.RemoveSpriteLimit",
@@ -378,6 +384,7 @@
         },
         {
           "words": "Rewind",
+          "group": "play",
           "file": "settings.json",
           "format": "json",
           "key": "Preferences.EnableRewind",
@@ -385,6 +392,7 @@
         },
         {
           "words": "Show frame rate",
+          "group": "play",
           "file": "settings.json",
           "format": "json",
           "key": "Preferences.ShowFps",
@@ -510,7 +518,8 @@
       },
       "choices": [
         {
-          "words": "Look",
+          "words": "Filter",
+          "group": "screen",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/shader",
@@ -518,22 +527,25 @@
           "values": [["", "Plain"], ["/Applications/mGBA.app/Contents/Resources/shaders/gba-color.shader", "Real-screen colours"], ["/Applications/mGBA.app/Contents/Resources/shaders/lcd.shader", "LCD grid"], ["/Applications/mGBA.app/Contents/Resources/shaders/xbr-lv2.shader", "Smoothed (xBR)"]]
         },
         {
-          "words": "Colours for original Game Boy games",
+          "words": "Game Boy colours",
+          "group": "graphics",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/gb.colors",
           "default": "1",
-          "values": [["0", "Grey-green"], ["1", "Game Boy Color colours"], ["2", "Super Game Boy colours"], ["3", "Super Game Boy, else Game Boy Color"]]
+          "values": [["0", "Grey-green"], ["1", "Game Boy Color colours"], ["2", "Super Game Boy colours"], ["3", "Super, else Color"]]
         },
         {
           "words": "Shape",
+          "group": "screen",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/lockAspectRatio",
           "values": [["1", "Keep the shape"], ["0", "Stretch to fill"]]
         },
         {
-          "words": "Integer scaling",
+          "words": "Pixel-perfect size",
+          "group": "screen",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/lockIntegerScaling",
@@ -541,13 +553,15 @@
         },
         {
           "words": "Smoothing",
+          "group": "screen",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/resampleVideo",
           "values": [["1", "On"], ["0", "Off"]]
         },
         {
-          "words": "Blend frames (fixes flicker effects)",
+          "words": "Less flicker",
+          "group": "graphics",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/interframeBlending",
@@ -555,6 +569,7 @@
         },
         {
           "words": "Rewind",
+          "group": "play",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/rewindEnable",
@@ -562,6 +577,7 @@
         },
         {
           "words": "Skip the boot logo",
+          "group": "play",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/skipBios",
@@ -569,6 +585,7 @@
         },
         {
           "words": "Show frame rate",
+          "group": "play",
           "file": "config.ini",
           "format": "ini",
           "key": "ports.qt/showFps",
@@ -675,20 +692,23 @@
       "choices": [
         {
           "words": "Resolution",
+          "group": "graphics",
           "file": "config.json",
           "format": "json",
           "key": "video.upscale",
           "values": [["1", "Native"], ["2", "2×"], ["4", "4×"], ["8", "8×"]]
         },
         {
-          "words": "Smoothing (SSAA)",
+          "words": "Smooth edges",
+          "group": "graphics",
           "file": "config.json",
           "format": "json",
           "key": "video.ssaa",
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "Integer scaling",
+          "words": "Pixel-perfect size",
+          "group": "screen",
           "file": "config.json",
           "format": "json",
           "key": "video.integer_scaling",
@@ -696,20 +716,23 @@
         },
         {
           "words": "Widescreen",
+          "group": "screen",
           "file": "config.json",
           "format": "json",
           "key": "video.widescreen",
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "CRT filter",
+          "words": "TV filter",
+          "group": "screen",
           "file": "config.json",
           "format": "json",
           "key": "video.crt",
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "Overclock",
+          "words": "Less slowdown",
+          "group": "play",
           "file": "config.json",
           "format": "json",
           "key": "emulation.overclock",
@@ -717,6 +740,7 @@
         },
         {
           "words": "Rewind",
+          "group": "play",
           "file": "config.json",
           "format": "json",
           "key": "emulation.rewind",
@@ -782,7 +806,8 @@
       },
       "choices": [
         {
-          "words": "Graphics",
+          "words": "Drawing",
+          "group": "graphics",
           "file": "melonDS.toml",
           "format": "toml",
           "key": "3D.Renderer",
@@ -790,7 +815,8 @@
           "values": [["0", "Original"], ["1", "Upscaled"]]
         },
         {
-          "words": "Resolution (with Upscaled)",
+          "words": "Upscaled resolution",
+          "group": "graphics",
           "file": "melonDS.toml",
           "format": "toml",
           "key": "3D.GL.ScaleFactor",
@@ -798,7 +824,8 @@
           "values": [["1", "Native"], ["2", "2×"], ["4", "4×"], ["6", "6×"], ["8", "8×"]]
         },
         {
-          "words": "Screen layout",
+          "words": "Layout",
+          "group": "screen",
           "file": "melonDS.toml",
           "format": "toml",
           "key": "Instance0.Window0.ScreenLayout",
@@ -806,7 +833,8 @@
           "values": [["0", "Top over bottom"], ["2", "Side by side"], ["3", "Hybrid"]]
         },
         {
-          "words": "Screen sizes",
+          "words": "Sizes",
+          "group": "screen",
           "file": "melonDS.toml",
           "format": "toml",
           "key": "Instance0.Window0.ScreenSizing",
@@ -815,6 +843,7 @@
         },
         {
           "words": "Swap screens",
+          "group": "screen",
           "file": "melonDS.toml",
           "format": "toml",
           "key": "Instance0.Window0.ScreenSwap",
@@ -822,7 +851,8 @@
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "Smoothing (with Upscaled)",
+          "words": "Upscaled smoothing",
+          "group": "screen",
           "file": "melonDS.toml",
           "format": "toml",
           "key": "Instance0.Window0.ScreenFilter",
@@ -830,7 +860,8 @@
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "Integer scaling",
+          "words": "Pixel-perfect size",
+          "group": "screen",
           "file": "melonDS.toml",
           "format": "toml",
           "key": "Instance0.Window0.IntegerScaling",
@@ -838,7 +869,8 @@
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "Skip the boot screen",
+          "words": "Skip the boot logo",
+          "group": "play",
           "file": "melonDS.toml",
           "format": "toml",
           "key": "Emu.DirectBoot",
@@ -941,20 +973,23 @@
       "choices": [
         {
           "words": "Resolution",
+          "group": "graphics",
           "file": "config/qt-config.ini",
           "format": "ini",
           "key": "Renderer/resolution_factor",
           "values": [["1", "Native"], ["2", "2×"], ["3", "3×"], ["4", "4×"], ["6", "6×"]]
         },
         {
-          "words": "Screen layout",
+          "words": "Layout",
+          "group": "screen",
           "file": "config/qt-config.ini",
           "format": "ini",
           "key": "Layout/layout_option",
-          "values": [["0", "Top over bottom"], ["2", "Large top with small bottom"], ["3", "Side by side"], ["1", "Top screen only"]]
+          "values": [["0", "Top over bottom"], ["2", "Large top"], ["3", "Side by side"], ["1", "Top screen only"]]
         },
         {
           "words": "Swap screens",
+          "group": "screen",
           "file": "config/qt-config.ini",
           "format": "ini",
           "key": "Layout/swap_screen",
@@ -962,6 +997,7 @@
         },
         {
           "words": "Smooth textures",
+          "group": "graphics",
           "file": "config/qt-config.ini",
           "format": "ini",
           "key": "Renderer/texture_filter",
@@ -969,27 +1005,31 @@
         },
         {
           "words": "Smoothing",
+          "group": "screen",
           "file": "config/qt-config.ini",
           "format": "ini",
           "key": "Layout/filter_mode",
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "Integer scaling",
+          "words": "Pixel-perfect size",
+          "group": "screen",
           "file": "config/qt-config.ini",
           "format": "ini",
           "key": "Renderer/use_integer_scaling",
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "Stutter fix",
+          "words": "Less stutter",
+          "group": "play",
           "file": "config/qt-config.ini",
           "format": "ini",
           "key": "Renderer/async_shader_compilation",
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "V-Sync",
+          "words": "Prevent tearing",
+          "group": "play",
           "file": "config/qt-config.ini",
           "format": "ini",
           "key": "Renderer/use_vsync",
@@ -1113,13 +1153,15 @@
       "choices": [
         {
           "words": "Resolution",
+          "group": "graphics",
           "file": "settings.ini",
           "format": "ini",
           "key": "GPU/ResolutionScale",
           "values": [["1", "Native"], ["2", "2×"], ["3", "3× (720p)"], ["4", "4×"], ["6", "6× (1440p)"], ["9", "9× (4K)"]]
         },
         {
-          "words": "Wobble fix (PGXP)",
+          "words": "Wobble fix",
+          "group": "graphics",
           "file": "settings.ini",
           "format": "ini",
           "key": "GPU/PGXPEnable",
@@ -1127,6 +1169,7 @@
         },
         {
           "words": "Textures",
+          "group": "graphics",
           "file": "settings.ini",
           "format": "ini",
           "key": "GPU/TextureFilter",
@@ -1134,13 +1177,15 @@
         },
         {
           "words": "Colours",
+          "group": "graphics",
           "file": "settings.ini",
           "format": "ini",
           "key": "GPU/DitheringMode",
           "values": [["TrueColor", "Smooth"], ["Scaled", "Original dither"]]
         },
         {
-          "words": "Screen scaling",
+          "words": "Scaling",
+          "group": "screen",
           "file": "settings.ini",
           "format": "ini",
           "key": "Display/Scaling",
@@ -1148,6 +1193,7 @@
         },
         {
           "words": "Shape",
+          "group": "screen",
           "file": "settings.ini",
           "format": "ini",
           "key": "Display/AspectRatio",
@@ -1155,6 +1201,7 @@
         },
         {
           "words": "Less input lag",
+          "group": "play",
           "file": "settings.ini",
           "format": "ini",
           "key": "Main/RunaheadFrameCount",
@@ -1162,6 +1209,7 @@
         },
         {
           "words": "Rewind",
+          "group": "play",
           "file": "settings.ini",
           "format": "ini",
           "key": "Main/RewindEnable",
@@ -1169,6 +1217,7 @@
         },
         {
           "words": "Show frame rate",
+          "group": "play",
           "file": "settings.ini",
           "format": "ini",
           "key": "Display/ShowFPS",
@@ -1316,6 +1365,7 @@
       "choices": [
         {
           "words": "Resolution",
+          "group": "graphics",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/GS/upscale_multiplier",
@@ -1323,6 +1373,7 @@
         },
         {
           "words": "Shape",
+          "group": "screen",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/GS/AspectRatio",
@@ -1330,6 +1381,7 @@
         },
         {
           "words": "Widescreen patches",
+          "group": "screen",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/EnableWideScreenPatches",
@@ -1337,27 +1389,31 @@
         },
         {
           "words": "Sharp textures",
+          "group": "graphics",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/GS/MaxAnisotropy",
           "values": [["0", "Off"], ["2", "2×"], ["4", "4×"], ["8", "8×"], ["16", "16×"]]
         },
         {
-          "words": "TV look",
+          "words": "TV filter",
+          "group": "screen",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/GS/TVShader",
           "values": [["0", "None"], ["1", "Scanlines"], ["5", "CRT"]]
         },
         {
-          "words": "Integer scaling",
+          "words": "Pixel-perfect size",
+          "group": "screen",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/GS/IntegerScaling",
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "V-Sync",
+          "words": "Prevent tearing",
+          "group": "play",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/GS/VsyncEnable",
@@ -1365,6 +1421,7 @@
         },
         {
           "words": "Show frame rate",
+          "group": "play",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/GS/OsdShowFPS",
@@ -1372,6 +1429,7 @@
         },
         {
           "words": "Skip the boot logo",
+          "group": "play",
           "file": "inis/PCSX2.ini",
           "format": "ini",
           "key": "EmuCore/EnableFastBoot",
@@ -1521,6 +1579,7 @@
       "choices": [
         {
           "words": "Resolution",
+          "group": "graphics",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Settings/InternalResolution",
@@ -1529,6 +1588,7 @@
         },
         {
           "words": "Shape",
+          "group": "screen",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Settings/AspectRatio",
@@ -1536,7 +1596,8 @@
           "values": [["0", "Auto"], ["1", "16:9"], ["2", "4:3"], ["3", "Stretch to window"]]
         },
         {
-          "words": "Smooth edges (anti-aliasing)",
+          "words": "Smooth edges",
+          "group": "graphics",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Settings/MSAA",
@@ -1545,6 +1606,7 @@
         },
         {
           "words": "Sharp textures",
+          "group": "graphics",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Enhancements/MaxAnisotropy",
@@ -1552,15 +1614,17 @@
           "values": [["-1", "The game's own"], ["1", "2×"], ["2", "4×"], ["3", "8×"], ["4", "16×"]]
         },
         {
-          "words": "Stutter fix",
+          "words": "Less stutter",
+          "group": "play",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Settings/ShaderCompilationMode",
           "default": "0",
-          "values": [["0", "Off, may stutter the first time an effect shows"], ["2", "Hybrid, smooth"], ["1", "Ubershaders, smoothest but slowest"]]
+          "values": [["0", "Off"], ["2", "On"], ["1", "Strongest, slower"]]
         },
         {
-          "words": "Prepare effects before the game starts",
+          "words": "Load effects first",
+          "group": "play",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Settings/WaitForShadersBeforeStarting",
@@ -1568,7 +1632,8 @@
           "values": [["True", "On"], ["False", "Off"]]
         },
         {
-          "words": "V-Sync",
+          "words": "Prevent tearing",
+          "group": "play",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Hardware/VSync",
@@ -1576,7 +1641,8 @@
           "values": [["True", "On"], ["False", "Off"]]
         },
         {
-          "words": "Per-pixel lighting",
+          "words": "Finer lighting",
+          "group": "graphics",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Settings/EnablePixelLighting",
@@ -1585,6 +1651,7 @@
         },
         {
           "words": "Show frame rate",
+          "group": "play",
           "file": "Config/GFX.ini",
           "format": "ini",
           "key": "Settings/ShowFPS",
@@ -1708,7 +1775,8 @@
       },
       "choices": [
         {
-          "words": "Screen filter",
+          "words": "Filter",
+          "group": "screen",
           "file": "settings.xml",
           "format": "xml",
           "key": "UpscaleFilter",
@@ -1716,20 +1784,23 @@
         },
         {
           "words": "Shape",
+          "group": "screen",
           "file": "settings.xml",
           "format": "xml",
           "key": "FullscreenScaling",
           "values": [["0", "Keep the shape"], ["1", "Stretch to fill"]]
         },
         {
-          "words": "Stutter fix",
+          "words": "Less stutter",
+          "group": "play",
           "file": "settings.xml",
           "format": "xml",
           "key": "AsyncCompile",
           "values": [["true", "On"], ["false", "Off"]]
         },
         {
-          "words": "V-Sync",
+          "words": "Prevent tearing",
+          "group": "play",
           "file": "settings.xml",
           "format": "xml",
           "key": "VSync",
@@ -1737,6 +1808,7 @@
         },
         {
           "words": "Show frame rate",
+          "group": "play",
           "file": "settings.xml",
           "format": "xml",
           "key": "FPS",
@@ -1840,6 +1912,7 @@
       "choices": [
         {
           "words": "Resolution",
+          "group": "graphics",
           "file": "Config.json",
           "format": "json",
           "key": "res_scale",
@@ -1847,6 +1920,7 @@
         },
         {
           "words": "Docked",
+          "group": "play",
           "file": "Config.json",
           "format": "json",
           "key": "docked_mode",
@@ -1854,20 +1928,23 @@
         },
         {
           "words": "Shape",
+          "group": "screen",
           "file": "Config.json",
           "format": "json",
           "key": "aspect_ratio",
           "values": [["Fixed16x9", "16:9"], ["Stretched", "Stretch to fill"]]
         },
         {
-          "words": "Screen filter",
+          "words": "Filter",
+          "group": "screen",
           "file": "Config.json",
           "format": "json",
           "key": "scaling_filter",
           "values": [["Bilinear", "Smooth"], ["Nearest", "Sharp"], ["Fsr", "FSR"]]
         },
         {
-          "words": "Anti-aliasing",
+          "words": "Smooth edges",
+          "group": "graphics",
           "file": "Config.json",
           "format": "json",
           "key": "anti_aliasing",
@@ -1875,6 +1952,7 @@
         },
         {
           "words": "Sharp textures",
+          "group": "graphics",
           "file": "Config.json",
           "format": "json",
           "key": "max_anisotropy",
@@ -2005,6 +2083,7 @@
       "choices": [
         {
           "words": "Resolution",
+          "group": "graphics",
           "file": "xemu.toml",
           "format": "toml",
           "key": "display.quality.surface_scale",
@@ -2013,6 +2092,7 @@
         },
         {
           "words": "Shape",
+          "group": "screen",
           "file": "xemu.toml",
           "format": "toml",
           "key": "display.ui.aspect_ratio",
@@ -2021,6 +2101,7 @@
         },
         {
           "words": "Stretch to fill",
+          "group": "screen",
           "file": "xemu.toml",
           "format": "toml",
           "key": "display.ui.fit",
@@ -2029,6 +2110,7 @@
         },
         {
           "words": "Smoothing",
+          "group": "screen",
           "file": "xemu.toml",
           "format": "toml",
           "key": "display.filtering",
@@ -2036,7 +2118,8 @@
           "values": [["linear", "On"], ["nearest", "Off"]]
         },
         {
-          "words": "V-Sync",
+          "words": "Prevent tearing",
+          "group": "play",
           "file": "xemu.toml",
           "format": "toml",
           "key": "display.window.vsync",

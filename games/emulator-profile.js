@@ -187,19 +187,26 @@
     }
     return out;
   }
-  const wordsOf = (c, value) => c.values.find(([v]) => v === value)?.[1] ?? value;
   // A choice of On and Off is a switch, whatever its file writes for each.
   const onOf = c => c.values.length === 2 && c.values.some(([, w]) => w === 'Off') ? c.values.find(([, w]) => w === 'On')?.[0] : undefined;
   const offOf = c => c.values.find(([, w]) => w === 'Off')?.[0];
 
-  // An emulator's choices, in its profile: each as a Carbon toggle or
+  // The kinds a choice is of, by its `group` in emulators.json, in the order
+  // they are shown: how the game is drawn, how that fills the screen, and
+  // how it runs.
+  const GROUPS = [['graphics', 'Graphics'], ['screen', 'Screen'], ['play', 'Gameplay']];
+
+  // An emulator's choices, in its profile, under a label for each kind: a
+  // line each, its name and at the line's end a Carbon toggle or inline
   // select, showing the account's value, else this Mac's. A change keeps
   // every choice as shown for the account, which each Mac takes before its
-  // next Play, and a line says where this Mac differs until then. The
+  // next Play; the words over them say so, or that one was kept, or which
+  // of this Mac's change then. The
   // choices are the owner's, so a member sees them and cannot change them.
   function choicesPart(name, choices, live) {
     const box = el('div', 'rux--stack-vertical rux--stack-scale-5');
-    const said = el('p', 'rux--type-body-01');
+    const usual = 'Changes take effect the next time you play.';
+    const said = el('p', 'rux--type-body-01 games-set__said', usual);
     said.setAttribute('role', 'status');
     const id = R.slug(name);
     let kept = null, here = null;
@@ -207,7 +214,8 @@
     const differs = () => here && kept ? choices.filter(c => here[c.key] !== undefined && kept[c.key] !== undefined && here[c.key] !== kept[c.key]) : [];
     const sayDiffers = () => {
       const list = differs();
-      said.textContent = list.length ? `This Mac has ${list.map(c => `${c.words} ${wordsOf(c, here[c.key])}`).join(', ')} until its next Play.` : '';
+      said.textContent = !list.length ? usual
+        : `${list.length > 2 ? `${list.length} settings` : list.map(c => c.words).join(' and ')} will change the next time you play.`;
     };
     async function save(key, value) {
       const next = { ...shown(), [key]: value };
@@ -215,8 +223,8 @@
         await R.data.setPref(R.choicesKey(name), next);
         kept = next;
         sayDiffers();
-        if (!said.textContent) said.textContent = 'Kept. Every Mac takes it at its next Play.';
-      } catch (error) { console.error(error); said.textContent = 'Games could not keep that. Try again.'; }
+        if (said.textContent === usual) said.textContent = 'Saved. Every Mac takes it the next time you play.';
+      } catch (error) { console.error(error); said.textContent = 'Games could not save that. Try again.'; }
     }
     const controls = choices.map((c, i) => {
       const cid = `${id}-choice-${i}`;
@@ -226,41 +234,50 @@
         const button = el('button', 'rux--toggle__button');
         Object.assign(button, { id: cid, type: 'button', disabled: true });
         button.setAttribute('role', 'switch');
-        button.setAttribute('aria-labelledby', `${cid}-l`);
-        const label = el('label', 'rux--toggle__label');
-        label.htmlFor = cid;
-        label.id = `${cid}-l`;
-        const look = el('div', 'rux--toggle__appearance');
-        const text = el('span', 'rux--toggle__text');
-        text.setAttribute('aria-hidden', 'true');
-        look.append(el('div', 'rux--toggle__switch'), text);
-        label.append(el('span', 'rux--toggle__label-text', c.words), look);
-        root.append(button, label);
+        const look = el('label', 'rux--toggle__appearance');
+        look.htmlFor = cid;
+        look.append(el('div', 'rux--toggle__switch'));
+        root.append(button, look);
         root.addEventListener('rux:toggle', e => save(c.key, e.detail.on ? on : offOf(c)));
         // Set without Design's toggle, whose event would keep the value again.
-        return { c, root, set: (v, may) => {
+        return { c, cid, root, set: (v, may) => {
           button.disabled = !may;
           button.setAttribute('aria-checked', String(v === on));
           look.firstChild.classList.toggle('rux--toggle__switch--checked', v === on);
-          text.textContent = v === on ? 'On' : 'Off';
         } };
       }
-      const item = el('div', 'rux--form-item');
-      const sel = el('div', 'rux--select');
-      const label = el('label', 'rux--label', c.words);
-      label.htmlFor = cid;
+      const sel = el('div', 'rux--select rux--select--inline');
+      const line = el('div', 'rux--select-input--inline__wrapper');
       const wrap = el('div', 'rux--select-input__wrapper');
       const select = el('select', 'rux--select-input');
       Object.assign(select, { id: cid, disabled: true });
       for (const [v, words] of c.values) { const o = R.option(v, words); o.className = 'rux--select-option'; select.append(o); }
       wrap.append(select);
       wrap.insertAdjacentHTML('beforeend', '<svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>');
-      sel.append(label, wrap);
-      item.append(sel);
+      line.append(wrap);
+      sel.append(line);
       select.addEventListener('change', () => save(c.key, select.value));
-      return { c, root: item, set: (v, may) => { select.disabled = !may; select.value = v; } };
+      return { c, cid, root: sel, set: (v, may) => { select.disabled = !may; select.value = v; } };
     });
-    box.append(...controls.map(x => x.root), said);
+    box.append(said, ...GROUPS.flatMap(([group, title]) => {
+      const lines = controls.filter(x => x.c.group === group).map(({ c, cid, root }) => {
+        const li = el('li', 'games-set__row');
+        const words = el('label', 'games-set__name', c.words);
+        words.htmlFor = cid;
+        li.append(words, root);
+        return li;
+      });
+      if (!lines.length) return [];
+      const set = el('section', 'games-set');
+      const label = el('h3', 'games-set__label', title);
+      label.id = `${id}-set-${group}`;
+      const ul = el('ul', 'games-set__rows');
+      ul.setAttribute('role', 'list');
+      ul.setAttribute('aria-labelledby', label.id);
+      ul.append(...lines);
+      set.append(label, ul);
+      return [set];
+    }));
     (async () => {
       let may;
       [kept, here, may] = await Promise.all([

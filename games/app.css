@@ -264,20 +264,19 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-picker__group[hidden] { display: none; }
 .games-picker__list { list-style: none; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
 .games-picker .games-picker__console { border-radius: var(--frame-radius-item, 0px); }
-/* A drawing stands at one and a half times its own size, so one drawn on
-   the 32px canvas fills the picture's height and each of its pixels is
-   three of a 2x screen's, never stretched to fill the picture as a
-   playlist's is, and casts the covers' shadow on its pane, Carbon's shadow
-   colour under its own shape: 2px down and 2px soft, lengths `zoom` scales
-   with the drawing, so each is divided by it. It stands on the pane
-   itself, with no fill behind it as a playlist's picture has, and its
-   shadow is not cut at the picture's edge. The row's picture is 48px wide
-   and starts 16px in, under the pane's labels: a drawing as wide as the
-   canvas fills it, and a narrower one, or one wider than the canvas, as the
-   Switch's, stands in its middle, the wider past it by 3px each side. */
+/* A drawing stands at its own size, one of its pixels to one of the page's,
+   which is two of a 2x screen's, so it is sharp on every screen, never
+   stretched to fill the picture as a playlist's is, and casts the covers'
+   shadow on its pane, Carbon's shadow colour under its own shape. It stands
+   on the pane itself, with no fill behind it as a playlist's picture has,
+   and its shadow is not cut at the picture's edge. The row's picture is
+   32px wide and starts 16px in, under the pane's labels: a drawing as wide
+   as the canvas fills it, and a narrower one, or one wider than the canvas,
+   as the Switch's, stands in its middle, the wider past it by 2px each
+   side. */
 .games-picker__console .games-list__icon { justify-content: center; background: none; overflow: visible; }
 .games-list__icon .games-picker__art { inline-size: auto; block-size: auto; }
-.games-picker__art { --games-art-zoom: 1.5; display: block; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
+.games-picker__art { display: block; image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
 .games-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
 /* UNDER 56REM THE PANE IS THE LIBRARY PANEL'S, Carbon's side panel from
    the left, which library.js moves it into while it is open, the list it
@@ -301,10 +300,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > :not(.rux--visually-hidden) { animation: games-dim 800ms steps(2) infinite; }
 @keyframes games-dim { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
-/* THE PLAYLISTS, under the consoles and their own label: a row each, 64px
+/* THE PLAYLISTS, under the consoles and their own label: a row each, 48px
    tall, 8px in from the pane's edges as the consoles' tiles are, its
-   corners the theme's for an item, its picture a 48px square, the consoles'
-   32px canvas at their one and a half times, starting 16px in as a
+   corners the theme's for an item, its picture a 32px square, the consoles'
+   canvas, starting 16px in as a
    console's does, so its name starts where theirs do, with those corners,
    beside its name, in the body's 16px.
    A row takes Carbon's hover for a ghost button under the pointer;
@@ -330,7 +329,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-list:hover { background: var(--rux-background-hover); }
 .games-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-list[aria-pressed="true"] { background: var(--rux-layer-selected); }
-.games-list__icon { flex: none; inline-size: 3rem; block-size: 3rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
+.games-list__icon { flex: none; inline-size: 2rem; block-size: 2rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
 .games-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .games-list { transition: none; } }
 /* The chosen console's logo, or its name where it has none. */
@@ -394,7 +393,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    logo stands there from the left, every logo one height, as the logo's
    rule says, drawn in the theme's text colour, every part of it, by the
    ink filter index.html holds, as the words beside it are. A playlist's
-   picture stands there instead, a square 48px a side as in its row, 16px
+   picture stands there instead, a square 48px a side, 16px
    in from the place's edges, beside its name, Carbon's fourth heading. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-block-end: 1px solid var(--rux-border-subtle-01); }
 .games-mark { filter: url(#games-ink); }
@@ -421,6 +420,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* Rename's field stands in the name's place, as wide as a long name. */
 .games-option__field { flex: 1; min-inline-size: 0; max-inline-size: 30rem; }
 .games-games__field { margin-block-end: var(--rux-spacing-05); max-inline-size: 30rem; }
+.games-option--list > .games-list__icon { inline-size: 3rem; block-size: 3rem; }
 .games-option--list > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
 /* THE SMALL LOGO, at the start of the row over the covers once the one over
    it has scrolled away, so the wall still says whose games these are:
@@ -623,7 +623,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }
-.games-skel-console, .games-skel-list { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03); }
+.games-skel-console, .games-skel-list { display: block; inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-03); }
 :is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 /* The two tiles under the wall while the page loads, there from the first

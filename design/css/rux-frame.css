@@ -36,7 +36,7 @@
    under them. A place with something waiting in it wears Carbon's badge dot,
    `rux--badge-indicator`, at its icon's upper corner, how many said to a
    reader in its words. The place the page is, marked by aria-current, stands in the
-   primary text, semibold, with a line on the edge that meets the page. The
+   primary text, semibold, its brighter icon and word alone saying so. The
    bar never moves. Which places it holds, the widths it is shown at and the
    room a page keeps clear over it, 3.5rem and `--frame-safe-bottom`, are
    the app's. */
@@ -56,19 +56,17 @@
   display: grid;
   justify-items: center;
   gap: .125rem;
-  padding: .5rem 0 .25rem;
-  margin-block-start: -1px;
-  border-block-start: 2px solid transparent;
+  padding: .5625rem 0 .25rem;
   color: var(--rux-text-secondary);
   font-size: .75rem;
   line-height: 1rem;
   text-decoration: none;
 }
 .frame-place > svg { inline-size: 1.5rem; block-size: 1.5rem; }
-.frame-place > .rux--badge-indicator { inset: .5rem auto auto calc(50% + .625rem); margin: 0; }
+.frame-place > .rux--badge-indicator { inset: .5625rem auto auto calc(50% + .625rem); margin: 0; }
 .frame-place:hover { color: var(--rux-text-primary); background: var(--rux-layer-hover-01); }
 .frame-place:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.frame-place[aria-current] { color: var(--rux-text-primary); font-weight: 600; border-block-start-color: var(--rux-border-interactive); }
+.frame-place[aria-current] { color: var(--rux-text-primary); font-weight: 600; }
 /* Each part's display would outrank the hidden attribute. */
 .frame-places[hidden], .frame-place[hidden] { display: none; }
 

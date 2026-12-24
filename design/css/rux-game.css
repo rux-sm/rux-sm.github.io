@@ -220,13 +220,13 @@
    icons over words, since a box is for a key that does something and a
    place is somewhere to go. The place the page is stands in the brighter
    text with a bar of two of the font's pixels under its word, 24px long,
-   where elsewhere it carries a line along its top; the rest are in the
+   where elsewhere it carries no mark; the rest are in the
    quieter text. Every place keeps 4px over its icon and 10px under its
    word, which the bar sits in, so nothing moves between the current place
    and the rest. The places stand 16px in from the sides, as the page's
    text does. */
 [data-theme="pixel-dark"] .frame-places { gap: 6px; padding: 4px 16px calc(4px + env(safe-area-inset-bottom, 0px)); border-block-start: 2px solid #000000; }
-[data-theme="pixel-dark"] .frame-place { position: relative; margin: 0; padding: 4px 0 10px; border: 0; }
+[data-theme="pixel-dark"] .frame-place { padding: 4px 0 10px; }
 [data-theme="pixel-dark"] .frame-place:hover { color: var(--rux-text-primary); background: none; }
 [data-theme="pixel-dark"] .frame-place[aria-current] { color: var(--rux-text-primary); }
 [data-theme="pixel-dark"] .frame-place[aria-current]::after {

@@ -346,7 +346,7 @@
                     <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                     <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-next" hidden>Play next</button>
                     <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-sort-pick" data-rux-end aria-label="Sort" title="Sort" aria-haspopup="true" aria-expanded="false" aria-controls="games-sort-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
-                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-games__more" id="games-wall-more" data-rux-end aria-label="Options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-console-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
+                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-games__more" id="games-wall-more" data-rux-end aria-label="Options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-list-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
                   </div>
                 </div>
                 <p class="games-games__words" id="games-games-words" hidden></p>
@@ -388,8 +388,8 @@
               </div>
               <!-- Under the wall, two tiles of their own: the chosen console's
                    emulator, then the controllers. The emulator's head: its
-                   Settings in a window, the console's own saves, and
-                   a menu with Remove, icons. Its card: the console's drawing,
+                   Settings in a window and the console's own saves,
+                   icons. Its card: the console's drawing,
                    the emulator and its version on this Mac, and Ready; or Not
                    set up and Set up. The
                    controllers: a card for each controller on, centred, the
@@ -404,10 +404,8 @@
                     <h2 class="games-pane__label" id="games-emulator-h">Emulator</h2>
                     <div class="games-emulator__moves" id="games-emulator-moves">
                       <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
-                      <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                       <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-settings" data-rux-end aria-label="Settings" title="Settings"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
                       <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-saves" data-rux-end aria-label="Console saves" title="Console saves"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
-                      <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-more" data-rux-end aria-label="Options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-console-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
                     </div>
                   </div>
                   <div class="games-emulator__card">
@@ -465,7 +463,6 @@
 </div>
 <!-- The chosen console's menu, from its emulator's card at the wall's
      foot, filled and opened by library.js. -->
-<ul id="games-console-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Console" tabindex="-1"></ul>
 <ul id="games-sort-menu" class="rux--menu rux--menu--with-selectable-items rux--layer-two" role="menu" aria-label="Sort" tabindex="-1"></ul>
 <!-- A game's menu, from Game settings in the chosen game's card or a
      right-click on its cover, filled and opened by library.js. -->

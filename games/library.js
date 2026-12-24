@@ -440,9 +440,9 @@
 
   // THE EMULATOR'S CARD, at the wall's foot beside the controllers, where
   // the helper answers: the chosen console's drawing, its emulator and the
-  // version this Mac has, and Ready; Settings, in a window; the
-  // console's own saves, where it keeps any; and a menu with Remove, which
-  // takes the emulator off this Mac. A console not set up has Set up in
+  // version this Mac has, and Ready; Settings, in a window, where Remove
+  // takes the emulator off this Mac; and the console's own saves, where it
+  // keeps any. A console not set up has Set up in
   // their place, and one being set up or removed says so.
   // The emulators on this Mac, by name, as the helper last listed them.
   let apps = new Map(), appsFor = null;
@@ -471,7 +471,6 @@
     const named = (id, words) => { $(id).title = words; $(id).setAttribute('aria-label', words); };
     named('games-emulator-saves', `The ${name}'s own saves`);
     named('games-emulator-settings', `${emulator} settings`);
-    named('games-emulator-more', `${emulator}, options`);
     named('games-emulator-setup', `Set up the ${name}`);
     const setup = $('games-emulator-setup');
     setup.hidden = state !== 'away';
@@ -500,13 +499,14 @@
   let windowRead = 0;
   async function fillWindow() {
     const emulator = shownEmulator, mine = ++windowRead;
+    if (!emulator) return;
     const put = (tab, ...nodes) => {
       const stack = el('div', 'rux--stack-vertical rux--stack-scale-6');
       stack.append(...nodes);
       $(`games-emulator-panel-${tab}`).replaceChildren(stack);
     };
     let p;
-    try { p = (await R.emulatorProfile.read()).parts(emulator, async () => { await readMac(); await readApps(); render(); await fillWindow(); }); } catch (error) {
+    try { p = (await R.emulatorProfile.read()).parts(emulator, async () => { await readMac(); await readApps(); render(); await fillWindow(); }, remove); } catch (error) {
       console.error(error);
       if (mine === windowRead) for (const tab of ['settings', 'version', 'files', 'about']) put(tab, el('p', 'rux--type-body-01', 'Games could not read this emulator. Close this and try again.'));
       return;
@@ -540,7 +540,7 @@
     windowRead += 1;
     shownEmulator = null;
     settingsWindow.hidden = true;
-    if (within) $('games-emulator-settings').focus();
+    if (within) $(shown($('games-emulator-settings')) ? 'games-emulator-settings' : 'games-emulator-setup').focus();
   }
   function sayWindowState() {
     if (shownEmulator) $('games-emulator-window-state').replaceChildren(apps.get(shownEmulator) ? padIndicator('ok', 'Ready') : padIndicator('off', 'Not set up'));
@@ -558,15 +558,6 @@
     if (kept) location.href = `saves.html?save=${encodeURIComponent(`${kept.system}/${kept.name}`)}`;
   });
   $('games-emulator-setup').addEventListener('click', () => getConsole(chosen));
-  $('games-emulator-more').addEventListener('click', e => {
-    const menu = $('games-console-menu');
-    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const system = chosen, emulator = emulatorOf(system);
-    if (stateOf(system) !== 'on') return;
-    menu.setAttribute('aria-label', emulator);
-    menu.replaceChildren(menuItem(menu, `Remove ${emulator} from this Mac`, () => askRemove(system), { danger: true }));
-    window.Rux.menu.open(menu, e.currentTarget);
-  });
 
   // THE SIDE PANES ARE DRAGGED WIDER OR NARROWER, each by Design's handle at
   // its inner edge: between 280px and 420px, and never so wide that the
@@ -3249,39 +3240,27 @@
     kit.classList.add('games-kit--shakes');
     later(500, () => kit.classList.remove('games-kit--shakes'));
   }
-  // REMOVING AN EMULATOR: the strip asks first, naming every console that
-  // plays in it. Its saves and settings are kept in Supabase and checked, then
-  // the helper moves it to the Trash. Where keeping fails nothing is removed.
-  function askRemove(system) {
-    if (stateOf(system) !== 'on') return;
-    const emulator = emulatorOf(system);
-    const going = playedBy(emulator).map(R.systemName);
-    const stops = playingNow?.emulator === emulator ? `${playName(playingNow) ?? 'Its game'} stops, and the ` : 'The ';
-    say(`Remove ${emulator}? ${stops}${list(going)} ${going.length > 1 ? 'go' : 'goes'} with it. Your saves are kept.`,
-      { ms: 20000, answers: [['Remove', () => remove(system)], ['Keep']] });
-  }
-  async function remove(system) {
-    const emulator = emulatorOf(system);
+  // REMOVING AN EMULATOR, asked for in its Settings window: its saves and
+  // settings are kept in Supabase and checked, then the helper moves it to
+  // the Trash, every console it plays saying so meanwhile. Where keeping
+  // fails nothing is removed. The strip says how it went, and the window
+  // why it did not, or the strip once that is closed.
+  async function remove(emulator) {
     const going = playedBy(emulator);
-    // A game playing in it is stopped first, so its saves are written before they are kept.
-    const runs = async () => (await R.helper.carry(emulator).catch(() => null))?.running;
-    if (await runs()) {
-      say(`Stopping ${emulator}…`, { ms: LONG });
-      await R.helper.quit(emulator).catch(() => null);
-      if (!(await until(async () => !(await runs()), 30000))) { sayNo(`${emulator} did not quit, so it stays.`); return; }
-    }
     for (const sys of going) keeping.add(sys);
     render();
-    say(`Keeping ${emulator}'s saves and settings…`, { ms: LONG });
-    let failed = null;
-    try { await R.carry.remove(emulator); } catch (error) { console.error(error); failed = error; }
-    for (const sys of going) keeping.delete(sys);
-    await readMac();
-    render();
-    if (shownEmulator === emulator) fillWindow();
-    if (failed) { sayNo(failed.message); return; }
-    sfx.unplug();
-    say(`${emulator} is off this Mac. Your saves stay.`);
+    try {
+      await R.carry.remove(emulator);
+      sfx.unplug();
+      say(`${emulator} is off this Mac. Your saves stay.`);
+    } catch (error) {
+      if (shownEmulator !== emulator) sayNo(error.message);
+      throw error;
+    } finally {
+      for (const sys of going) keeping.delete(sys);
+      await readMac();
+      render();
+    }
   }
   // SETTING UP installs its emulator from Supabase, then makes it ready with
   // the settings this Mac kept, as Status does, every console it plays

@@ -24,10 +24,11 @@
 
    `Emu.emulatorProfile.read()` reads what every profile is drawn from and
    answers `drive`, the last scan, `names`, each emulator, and
-   `parts(name, again)`, the nodes of one: `tags`, `about`, `version`,
+   `parts(name, again, remove)`, the nodes of one: `tags`, `about`, `version`,
    `need`, `written`, `choices`, `copies`, `file`, and `notes` or null.
    `again` is called once a step has changed something, to read and draw it
-   again. `part(title, ...nodes)` is a heading over nodes.
+   again; `remove` takes the emulator off this Mac, carry.js's own unless
+   the page has more to do as it goes. `part(title, ...nodes)` is a heading over nodes.
    ========================================================================== */
 (() => {
   'use strict';
@@ -362,9 +363,10 @@
   }
 
   // Remove, under an emulator's versions: what would go said first, with
-  // Remove and Cancel; Remove keeps its saves and settings in Supabase, then
-  // the helper moves the app and its folders to the Trash.
-  function removeRow(name, again) {
+  // Remove and Cancel; Remove quits it where it is open, so its saves are
+  // written, keeps them and its settings in Supabase, then the helper moves
+  // the app and its folders to the Trash.
+  function removeRow(name, systems, again, remove) {
     const row = el('div', 'games-actions');
     const said = el('p', 'rux--type-body-01');
     said.setAttribute('role', 'status');
@@ -379,11 +381,10 @@
       try {
         const r = await R.helper.removal(name);
         if (!r) throw new Error('Rux Emu Helper on this Mac is too old to remove an emulator: Status has the newest.');
-        if (r.running) throw new Error(`Quit ${name} first.`);
         const rest = r.rest
           ? ` ${r.rest} of those files, ${R.size(r.restSize)}, are not in Supabase, such as caches and logs, and will not come back.`
           : '';
-        said.textContent = `Its saves and settings go to Supabase first. Then ${name} and its folders go to the Trash: ${r.files} files, ${R.size(r.size)}.${rest}`;
+        said.textContent = `${r.running ? `${name} is open and will quit. ` : ''}${systems.length > 1 ? `It plays ${systems.map(R.systemName).join(', ')}. ` : ''}Its saves and settings go to Supabase first. Then ${name} and its folders go to the Trash: ${r.files} files, ${R.size(r.size)}.${rest}`;
         asking(true);
       } catch (error) { said.textContent = error.message; }
       ask.disabled = false;
@@ -391,9 +392,18 @@
     no.addEventListener('click', () => { said.textContent = ''; asking(false); });
     yes.addEventListener('click', async () => {
       yes.disabled = no.disabled = true;
-      said.textContent = `Keeping ${name}'s saves and settings in Supabase…`;
+      const open = async () => Boolean((await R.helper.carry(name))?.running);
       try {
-        await R.carry.remove(name);
+        if (await open()) {
+          said.textContent = `Quitting ${name}…`;
+          await R.helper.quit(name);
+          for (const late = Date.now() + 30000; await open();) {
+            if (Date.now() > late) throw new Error(`${name} did not quit, so it stays.`);
+            await new Promise(done => setTimeout(done, 500));
+          }
+        }
+        said.textContent = `Keeping ${name}'s saves and settings in Supabase…`;
+        await remove(name);
         await again();
       } catch (error) { said.textContent = error.message; yes.disabled = no.disabled = false; }
     });
@@ -404,7 +414,7 @@
   // One emulator's parts. `on(mac)` is this app as a Mac reported it, and
   // `needs` its files by system. `installs` is false for the library, which
   // the helper neither installs nor backs up.
-  function profile({ name, rule, systems, why, saves, needs, on, installs = true }, { macs, drive, files }, again) {
+  function profile({ name, rule, systems, why, saves, needs, on, installs = true }, { macs, drive, files }, again, remove) {
     const installer = R.installerOf(files, name);
     const kept = R.keptVersion(installer);
     // The newest its project has out, as the home server asked it last night; a rolling build's is never a to-do.
@@ -436,7 +446,7 @@
     if (installs && mine && installer && kept && (!mine.app || !mine.known || behind(mine))) {
       version.push(...installerRow(name, installer, kept, !mine.app ? `Install ${kept} on this Mac` : `Install ${kept} in its place`, again));
     }
-    if (installs && mine?.app && R.carry) version.push(...removeRow(name, again));
+    if (installs && mine?.app && R.carry) version.push(...removeRow(name, systems, again, remove));
 
     const need = el('div', 'games-tags');
     if (!needs.length) need.append(tag(['Nothing', 'rux--tag--green'], true));
@@ -491,7 +501,7 @@
     const all = { macs, drive, files };
     const gamesOf = n => (n ? `${n} ${n === 1 ? 'game' : 'games'}` : 'no games yet');
 
-    const parts = (name, again) => {
+    const parts = (name, again, remove = R.carry?.remove) => {
       const rule = emulators.macSaves[name];
       const systems = Object.keys(emulators.systems).filter(s => emulators.systems[s].emulator === name);
       const first = emulators.systems[systems[0]];
@@ -502,7 +512,7 @@
         saves: `saves/${systems[0]}/, ${SAVES[first.saves]}`,
         needs: systems.flatMap(s => R.needsOf(s, emulators.systems[s], bios)),
         on: mac => mac.emulators?.find(e => e.emulator === name)?.app ?? null,
-      }, all, again);
+      }, all, again, remove);
     };
     return { drive, names: Object.keys(emulators.macSaves), parts };
   }

@@ -302,7 +302,7 @@
                    by its ✕: the save in use, those put away and Start a new
                    save. -->
               <section class="games-view" id="games-saves" aria-labelledby="games-saves-h" hidden>
-                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-saves-h">Saves</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Saves" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-saves-h">Saves</h2><span class="games-view__of" id="games-saves-of"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Saves" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
                 <ul class="games-pad__list" role="list" id="games-saves-list"></ul>
               </section>
               <!-- Every controller the account keeps, on or off, from the
@@ -458,6 +458,20 @@
     </div>
   </div>
 </div>
+<!-- A game's manual, from Manual in its pane, in a window as the settings
+     are: the PDF the scan kept, shown by Chrome's own viewer. -->
+<div class="games-window frame-window" id="games-manual-window" role="dialog" aria-labelledby="games-manual-h" hidden>
+  <div class="games-window__pane">
+    <div class="games-pane__head" id="games-manual-head">
+      <h2 class="games-pane__label" id="games-manual-h"></h2>
+      <span class="games-window__moves">
+        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-manual-tab" aria-label="Open in a new tab" title="Open in a new tab"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_new"/></svg></button>
+        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-manual-close" aria-label="Close" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg></button>
+      </span>
+    </div>
+    <iframe class="games-manual__pdf" id="games-manual-pdf" title="Manual"></iframe>
+  </div>
+</div>
 <!-- The chosen console's menu, from its emulator's card at the wall's
      foot, filled and opened by library.js. -->
 <ul id="games-sort-menu" class="rux--menu rux--menu--with-selectable-items rux--layer-two" role="menu" aria-label="Sort" tabindex="-1"></ul>
@@ -556,24 +570,6 @@
   </div>
 </div>
 
-<!-- A game's manual, from Manual in its tile: the PDF the scan kept,
-     shown by Chrome's own viewer across the whole window. -->
-<div class="rux--layer-one rux--modal" id="games-manual-modal" role="presentation">
-  <div role="dialog" aria-modal="true" aria-labelledby="games-manual-h" tabindex="-1" class="rux--modal-container rux--modal-container--lg rux--modal-container--full-width games-manual">
-    <div class="rux--modal-header">
-      <h2 class="rux--modal-header__heading" id="games-manual-h">Manual</h2>
-      <div class="rux--modal-close-button">
-        <button type="button" class="rux--modal-close" id="games-manual-tab" aria-label="Open in a new tab" title="Open in a new tab">
-          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_new"/></svg>
-        </button>
-        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
-          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="rux--modal-content games-manual__body"><iframe class="games-manual__pdf" id="games-manual-pdf" title="Manual"></iframe></div>
-  </div>
-</div>
 
 <!-- A controller's map, from its row in Controllers: each physical
      button and what it does on the chosen console, drawn by pads.js and

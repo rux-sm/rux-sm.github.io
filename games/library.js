@@ -467,26 +467,40 @@
     const setup = $('games-emulator-setup');
     setup.hidden = state !== 'away';
   }
-  // AN EMULATOR'S SETTINGS, in a window over the Library, in the middle of
-  // the page under the header each time it opens, 32px clear of the header
-  // and the window's foot at least, and where it was dragged until it is
-  // closed. One emulator is in it at a time. Under 56rem, where it would
-  // cover everything, Settings opens the Emulators page.
+  // A WINDOW OVER THE LIBRARY, which stays in use behind it: Design's
+  // `frame-window`, in the middle of the page under the header each time it
+  // opens, 32px clear of the header and the window's foot at least, and
+  // where it was dragged until it is closed. `size` answers how wide and
+  // tall it is, given the height it has room for and a rem in px. The one
+  // opened or pressed last stands over the other. Escape in it is `close`,
+  // which the page gives, as its own close button is.
+  function floating(box, { head, label, size, close }) {
+    let dragged = false;
+    const place = window.Rux.frameWindow.attach(box, { head, label, moved: () => { dragged = true; }, reset: () => centre() });
+    function centre() {
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
+      const { w, h } = size(innerHeight - top - 4 * rem, rem);
+      dragged = false;
+      place.place({ x: (document.documentElement.clientWidth - w) / 2, y: top + (innerHeight - top - h) / 2, w, h });
+    }
+    const front = () => { for (const b of document.querySelectorAll('.games-window')) b.classList.toggle('games-window--front', b === box); };
+    window.addEventListener('resize', () => { if (!box.hidden && !dragged) centre(); });
+    box.addEventListener('pointerdown', front);
+    box.addEventListener('focusin', front);
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    return () => { const was = !box.hidden; box.hidden = false; front(); if (!was) centre(); };
+  }
+  // AN EMULATOR'S SETTINGS, in a window of its own. One emulator is in it at
+  // a time. Under 56rem, where it would cover everything, Settings opens the
+  // Emulators page.
   const settingsWindow = $('games-emulator-window');
   const windowFits = window.matchMedia('(min-width: 56rem)');
-  let shownEmulator = null, windowMoved = false;
-  const windowPlace = window.Rux.frameWindow.attach(settingsWindow, {
-    head: $('games-emulator-window-head'), label: "the emulator's settings",
-    moved: () => { windowMoved = true; }, reset: () => centreWindow(),
+  let shownEmulator = null;
+  const showSettings = floating(settingsWindow, {
+    head: $('games-emulator-window-head'), label: "the emulator's settings", close: () => closeWindow(),
+    size: (room, rem) => ({ w: 24 * rem, h: Math.min(40 * rem, room) }),
   });
-  function centreWindow() {
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
-    const w = 24 * rem, h = Math.min(40 * rem, innerHeight - top - 4 * rem);
-    windowMoved = false;
-    windowPlace.place({ x: (document.documentElement.clientWidth - w) / 2, y: top + (innerHeight - top - h) / 2, w, h });
-  }
-  window.addEventListener('resize', () => { if (shownEmulator && !windowMoved) centreWindow(); });
   // What each tab holds, read as the window opens and again after each step.
   let windowRead = 0;
   async function fillWindow() {
@@ -518,12 +532,10 @@
       }
       $('games-emulator-window-body').scrollTop = 0;
     }
-    const was = shownEmulator;
     shownEmulator = emulator;
     $('games-emulator-window-h').textContent = emulator;
     sayWindowState();
-    settingsWindow.hidden = false;
-    if (!was) centreWindow();
+    showSettings();
     settingsWindow.querySelector('[role="tab"][aria-selected="true"]').focus();
     fillWindow();
   }
@@ -538,7 +550,6 @@
     if (shownEmulator) $('games-emulator-window-state').replaceChildren(apps.get(shownEmulator) ? padIndicator('ok', 'Ready') : padIndicator('off', 'Not set up'));
   }
   $('games-emulator-window-close').addEventListener('click', closeWindow);
-  settingsWindow.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeWindow(); } });
   settingsWindow.addEventListener('rux:tab-selected', () => { $('games-emulator-window-body').scrollTop = 0; });
   $('games-emulator-settings').addEventListener('click', () => {
     const emulator = emulatorOf(chosen);
@@ -1271,7 +1282,13 @@
   // by its ✕. A view open shows the pane wherever it was hidden, and the
   // pane hidden again closes it.
   let view = null;
+  // A view opened by a press takes the focus to its ✕, and gives it back to
+  // what opened it as it closes, where the focus was in it.
+  let viewFrom = null;
   function showView(id) {
+    const at = document.activeElement;
+    const within = view && $(view).contains(at);
+    if (id && !view) viewFrom = at;
     view = id;
     $('games-game').classList.toggle('games-game--view', Boolean(view));
     for (const v of ['games-saves', 'games-pads']) $(v).hidden = v !== view;
@@ -1282,7 +1299,14 @@
       b.classList.toggle('rux--btn--selected', on);
     }
     showPane();
+    if (id) $(id).querySelector('.games-view__close').focus();
+    else if (within && shown(viewFrom)) viewFrom.focus();
   }
+  // Escape closes a view, from in it, or from the page where what had the
+  // focus is gone.
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && view && !e.defaultPrevented && (e.target === document.body || $(view).contains(e.target))) showView(null);
+  });
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => showView(view === b.dataset.view ? null : b.dataset.view));
   for (const b of document.querySelectorAll('.games-view__close')) b.addEventListener('click', () => showView(null));
   const paneShown = () => asking || Boolean(view) || roomy.matches || paneOver;
@@ -1539,11 +1563,22 @@
   }
   $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget, { settings: true }); });
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
-  // MANUAL, under the game's logo: the chosen game's manual in a window headed by the
-  // game's name, a page at a time, in Chrome's own PDF viewer without its
-  // toolbar, which a button beside the close opens in a tab of its own
-  // with it; its address let go when the window closes;
-  // greyed where the scan kept none, and while that is being asked.
+  // MANUAL, under the game's logo: the chosen game's manual in a window over
+  // the Library, headed by the game's name, a page at a time, in Chrome's own
+  // PDF viewer without its toolbar, which a button beside the close opens in
+  // a tab of its own with it. The window is as tall as it has room for and
+  // as wide as a page that tall, about 7 wide by 10 tall under its 3rem
+  // head, with room for the scroll bar; never under 22rem, where a game's
+  // name would be cut. It keeps its game when another is chosen, and
+  // Manual puts that one in it. Its address is let go when it closes or
+  // takes another. The keys are the viewer's once a page of it is pressed,
+  // so Escape closes the window only from its head. Manual is greyed where
+  // the scan kept none, and while that is being asked.
+  const manualWindow = $('games-manual-window');
+  const showManual = floating(manualWindow, {
+    head: $('games-manual-head'), label: 'the manual', close: () => closeManual(),
+    size: (room, rem) => ({ w: Math.max(22 * rem, (room - 3 * rem) * 0.7 + 1.5 * rem), h: room }),
+  });
   async function renderManual(g) {
     const b = $('games-manual');
     b.disabled = true;
@@ -1558,20 +1593,29 @@
     const url = await R.manual(g).catch(error => { console.error(error); return null; });
     if (!url) { sayNo('The manual could not be opened. Try again.'); return; }
     say('');
-    $('games-manual-h').textContent = nameOf(g);
+    dropManual();
+    $('games-manual-h').textContent = $('games-manual-h').title = nameOf(g);
     $('games-manual-pdf').src = `${url}#toolbar=0&view=Fit`;
-    window.Rux.modal.open('games-manual-modal', $('games-manual'));
+    showManual();
+    $('games-manual-close').focus();
+  }
+  function dropManual() {
+    const frame = $('games-manual-pdf');
+    if (frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src.split('#')[0]);
+    frame.removeAttribute('src');
+  }
+  function closeManual() {
+    const within = manualWindow.contains(document.activeElement);
+    manualWindow.hidden = true;
+    dropManual();
+    if (within && shown($('games-manual'))) $('games-manual').focus();
   }
   $('games-manual').addEventListener('click', () => { if (game) openManual(game); });
   $('games-manual-tab').addEventListener('click', () => {
     const url = $('games-manual-pdf').src.split('#')[0];
     if (url) window.open(url, '_blank', 'noopener');
   });
-  $('games-manual-modal').addEventListener('rux:modal-closed', () => {
-    const frame = $('games-manual-pdf');
-    if (frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src.split('#')[0]);
-    frame.removeAttribute('src');
-  });
+  $('games-manual-close').addEventListener('click', closeManual);
   async function removeGame(g) {
     try { await R.helper.remove(g); } catch (error) { sayNo(error.message); return; }
     say(`${nameOf(g)} is off this Mac. Its saves are kept.`);
@@ -1601,6 +1645,9 @@
     return `${whole(date)}, ${whole(d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}`;
   };
   const savedOf = c => [c.saved ? `Played\u00a0${minute(c.saved)}` : null, states(c.states)].filter(Boolean).join(' · ');
+  // The same as a save's row says it, short enough for one line of the pane;
+  // the whole is under the pointer.
+  const savedLine = c => [c.saved ? minute(c.saved) : null, c.states ? `${c.states} ${c.states === 1 ? 'state' : 'states'}` : null].filter(Boolean).join(' · ');
   const wordOf = system => emulators?.systems?.[system]?.saveWord ?? 'Save';
   const saveName = (c, all) => {
     if (c.name) return c.name;
@@ -1667,8 +1714,8 @@
   // A save's row in Saves, as a controller's is in Controllers: its kind of
   // save in pixels, or `icon` where the row is no save, in the row's 32px
   // square, beside its name over rux's own note on it, where it has one,
-  // over what the row says of it.
-  function saveLine(name, note, { icon = null, own = null, trainer = null } = {}) {
+  // over what the row says of it, `full` that under the pointer.
+  function saveLine(name, note, { icon = null, own = null, trainer = null, full = note } = {}) {
     const mark = el('span', 'games-slot__mark');
     const drawn = icon ? null : cardPic(game.system);
     const plain = iconOf(icon ?? '#m-save');
@@ -1679,7 +1726,7 @@
     // A long note is cut to the row, and whole under the pointer.
     if (own) words.append(Object.assign(el('span', 'games-save__note', own), { title: own }));
     if (trainer) words.append(Object.assign(el('span', 'games-save__note', trainer), { title: trainer }));
-    if (note) words.append(el('span', 'games-save__note games-save__when', note));
+    if (note) words.append(Object.assign(el('span', 'games-save__note', note), { title: full }));
     return [mark, words];
   }
   function writeSave() {
@@ -1714,29 +1761,32 @@
     if (!mine.in) return show('New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play', { off: moving, none });
     show(saveName(mine.in, allOf(mine)), savedOf(mine.in), { off: moving, none });
   }
-  // Saves' rows: the save in use, ticked, then those put away, each putting
-  // itself in, then Start a new save, or why none can change while the
+  // Saves' head names the game its saves are of. Its rows: the save in use,
+  // ticked, then those put away, then Start a new save, or why none can change while the
   // emulator is open, then Add a save from a file, then those in the bin,
   // with the day each goes. A
-  // save's row ends in its menu, which `saveMenu` fills.
+  // save's row ends in its menu, which `saveMenu` fills and a press on the
+  // row opens too, so a save is changed only by Use this save in it.
   function fillSaves() {
     const g = game;
     const { read } = cards;
     const list = $('games-saves-list');
+    $('games-saves-of').textContent = $('games-saves-of').title = nameOf(g);
     if (cards.system !== g.system || !read) { list.replaceChildren(); return; }
     const mine = mineOf(g);
     const all = allOf(mine);
     const can = read.moves && !read.running && !moving;
-    const row = (id, name, note, { on = false, off = false, icon = null, run = null, card = null } = {}) => {
+    const row = (id, name, note, { on = false, off = false, icon = null, run = null, card = null, full = note } = {}) => {
       const li = el('li', 'games-slot');
       li.dataset.save = id;
-      const box = el(run ? 'button' : 'span', 'games-slot__box');
+      const box = el(run || card ? 'button' : 'span', 'games-slot__box');
+      if (card) { box.type = 'button'; box.setAttribute('aria-haspopup', 'true'); }
       if (run) {
         box.type = 'button';
         box.disabled = off;
         box.addEventListener('click', run);
       }
-      box.append(...saveLine(name, note, { icon, own: card?.note, trainer: card ? trainerOf(g, card) : null }));
+      box.append(...saveLine(name, note, { icon, own: card?.note, trainer: card ? trainerOf(g, card) : null, full }));
       if (on) {
         const tick = iconOf('#i-checkmark');
         tick.setAttribute('class', 'games-slot__tick');
@@ -1755,19 +1805,16 @@
         const dots = iconOf('#i-overflow-menu--vertical');
         dots.setAttribute('class', 'rux--btn__icon');
         more.append(dots);
-        more.addEventListener('click', () => saveMenu(g, card, more));
+        for (const b of [box, more]) b.addEventListener('click', () => saveMenu(g, card, more));
         li.append(more);
       }
       return li;
     };
     // The save in use has a menu where its console's saves move.
     const inUse = mine.in && read.moves ? { ...mine.in, in: true } : null;
-    const rows = [mine.in ? row('in', saveName(mine.in, all), savedOf(mine.in), { on: true, card: inUse })
+    const rows = [mine.in ? row('in', saveName(mine.in, all), savedLine(mine.in), { on: true, card: inUse, full: savedOf(mine.in) })
       : row('in', 'New save', 'Starts when you play', { on: true, icon: '#m-save' })];
-    for (const c of mine.out) {
-      rows.push(row(String(c.id), saveName(c, all), savedOf(c), { off: !can, card: c,
-        run: () => moveCard('Putting the save in…', `${nameOf(g)} will play ${saveName(c, all)}.`, () => R.carry.putIn(g, games, c.id)) }));
-    }
+    for (const c of mine.out) rows.push(row(String(c.id), saveName(c, all), savedLine(c), { card: c, full: savedOf(c) }));
     if (read.running) rows.push(row('', `${read.emulator} is open`, 'Quit it to change saves', { icon: '#m-save' }));
     else if (mine.in && read.moves) {
       rows.push(row('new', 'Start a new save', 'The old one is kept', { off: !can, icon: '#i-add',
@@ -1805,7 +1852,8 @@
     }
     return trainers.get(f.sha1);
   }
-  // A SAVE'S MENU, from the end of its row: Rename; Add a note, or Change
+  // A SAVE'S MENU, from the end of its row: Use this save, for one put away,
+  // which puts it in for the game to play; Rename; Add a note, or Change
   // the note, a line under its name; Duplicate, which
   // copies it as a new save put away; Earlier copies, which the menu then
   // lists; Download, its files as its emulator keeps them; and Delete, asked first, which puts
@@ -1825,6 +1873,7 @@
       menu.replaceChildren(menuItem(menu, 'Bring back', () => moveCard('Bringing the save back…', `${name} is back.`, () => R.carry.bin(g, c.id, false)), { off: moving }));
     } else {
       menu.replaceChildren(
+        ...(c.in ? [] : [menuItem(menu, 'Use this save', () => moveCard('Putting the save in…', `${nameOf(g)} will play ${name}.`, () => R.carry.putIn(g, games, c.id)), { off: off || !cards.read?.moves })]),
         menuItem(menu, 'Rename', () => editSave(g, c, 'name'), { off: moving }),
         menuItem(menu, c.note ? 'Change the note' : 'Add a note', () => editSave(g, c, 'note'), { off: moving }),
         menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }),
@@ -3462,13 +3511,13 @@
     return best;
   }
   // What is open over the page and takes the moves: a menu, which Carbon's
-  // own keys move through; a window; the side panel; or an emulator's
-  // settings while the focus is in them. Null for the page.
+  // own keys move through; a modal; the side panel; or a window over the
+  // Library while the focus is in it. Null for the page.
   function layer() {
     const menu = document.querySelector('.rux--menu.rux--menu--open');
     if (menu) return { menu };
     const box = document.querySelector('.rux--modal.is-visible [role="dialog"]') ?? (panelOpen() ? $('games-panel') : null)
-      ?? (settingsWindow.contains(document.activeElement) ? settingsWindow : null);
+      ?? document.activeElement?.closest('.games-window');
     return box ? { box } : null;
   }
   const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';

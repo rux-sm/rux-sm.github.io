@@ -551,11 +551,13 @@
 /* The editor's action buttons divide the bar evenly. Carbon pads a filled
    button's trailing edge 63px for an optional icon, which would let a long
    label take more than its share of the bar; one symmetric padding lets the
-   equal flex basis decide. Scoped to the panel's bar, so modal footers keep
-   Carbon's spacing. Design's rounded themes end the bar instead and pad each
-   button themselves, so this changes nothing there. */
+   equal flex basis decide: Carbon's own leading padding, 16px with the
+   button's 1px border, so a label starts on the fields' edge. Scoped to the
+   panel's bar, so modal footers keep Carbon's spacing. Design's rounded
+   themes end the bar instead and pad each button themselves, so this changes
+   nothing there. */
 .rux--side-panel__actions-container .rux--action-set__action-button {
-  padding-inline: var(--rux-spacing-04);
+  padding-inline: calc(var(--rux-spacing-05) - 1px);
 }
 /* A group in the editor's stack may be narrower than its widest line, so a
    tile in it stays inside the panel rather than pushing it out. */

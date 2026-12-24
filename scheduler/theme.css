@@ -1515,7 +1515,7 @@
    status line, such as time off with its date; the drivers' is that and the
    panel's own line at each side, which its width counts. */
 :root[data-theme="rux-100"] {
-  --scheduler-tile-w: 9rem;
+  --scheduler-tile-w: calc(var(--rux-spacing-11) + var(--rux-spacing-10));
   --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 2px + var(--scheduler-scrollbar-w));
 }
 /* A bus or driver whose card is open, or a driver picked out, keeps the

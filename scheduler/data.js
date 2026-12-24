@@ -16490,7 +16490,12 @@
       px = from.left;
       py = from.bottom;
     }
-    const { width, height } = menu.getBoundingClientRect();
+    /* Its longest item's width is a part of a pixel, which would leave its
+       edge and every icon in it between two pixels once it hangs by its end
+       edge, so it takes the next whole pixel. */
+    const width = Math.ceil(menu.getBoundingClientRect().width);
+    menu.style.inlineSize = `${width}px`;
+    const { height } = menu.getBoundingClientRect();
     const fit = (at, size, max) => (at + size <= max - MENU_SPACING ? at
       : at - size >= 0 ? at - size
       : Math.max(0, max - MENU_SPACING - size));
@@ -16520,8 +16525,8 @@
       if (height > room) menu.style.maxBlockSize = `${room}px`;
       y = down ? r.bottom + gap : r.top - gap - Math.min(height, room);
     }
-    menu.style.insetInlineStart = `${x - page.left}px`;
-    menu.style.insetBlockStart = `${y - page.top}px`;
+    menu.style.insetInlineStart = `${Math.round(x - page.left)}px`;
+    menu.style.insetBlockStart = `${Math.round(y - page.top)}px`;
   }
 
   // The empty cell's track under a press, or null for a bar, its shortcuts or

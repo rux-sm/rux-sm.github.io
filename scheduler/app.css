@@ -1321,7 +1321,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--rux-spacing-01);
   overflow: hidden;
   border: 1px solid var(--rux-border-strong-01);
   border-radius: var(--frame-radius-item, 0);
@@ -1581,7 +1581,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   position: absolute;
   z-index: 1;
   inset-block-start: 50%;
-  inset-inline-end: 0.25rem;
+  inset-inline-end: var(--rux-spacing-02);
   transform: translateY(-50%);
 }
 .scheduler-copy-host > .scheduler-copy[hidden] { display: none; }
@@ -7165,7 +7165,7 @@ html[data-scheduler-takeover] {
   background: var(--rux-field-01);
   cursor: pointer;
 }
-.scheduler-bus-colour__pick::-webkit-color-swatch-wrapper { padding: 2px; }
+.scheduler-bus-colour__pick::-webkit-color-swatch-wrapper { padding: var(--rux-spacing-01); }
 .scheduler-bus-colour__pick::-webkit-color-swatch { border: 0; }
 .scheduler-bus-colour__pick::-moz-color-swatch { border: 0; }
 .scheduler-bus-colour__pick:focus-visible {
@@ -7683,7 +7683,7 @@ html[data-scheduler-takeover] {
 /* The owner's face ends the line, as a step's does on Trip prep. It is
    1.5rem in the 1.25rem line and overhangs it evenly, so a row with an
    owner stands as tall as one without. */
-.scheduler-to-do__face { flex: none; margin-block: -0.125rem; margin-inline-start: auto; }
+.scheduler-to-do__face { flex: none; margin-block: calc(-1 * var(--rux-spacing-01)); margin-inline-start: auto; }
 .scheduler-to-do__what { margin-block-start: var(--rux-spacing-03); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Open, who the row is about heads what the panel holds, a task's person or
    a leg's customer, the label in the quiet colour at the notes' size. */
@@ -7935,7 +7935,7 @@ html[data-scheduler-takeover] {
    done: at rest the mark, and under the pointer or the focus the mark a
    press would give it. It is pressed across 32px, the line's height.
    Pressed, the line asks under its words, in line with them. */
-.scheduler-departures__tick { display: inline-flex; flex: none; margin: -0.5rem; padding: 0.5rem; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.scheduler-departures__tick { display: inline-flex; flex: none; margin: calc(-1 * var(--rux-spacing-03)); padding: var(--rux-spacing-03); border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
 .scheduler-departures__tick:hover { background-color: var(--rux-layer-hover); }
 .scheduler-departures__tick:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 1px; }
 .scheduler-departures__hint { display: none; color: var(--rux-icon-primary); }
@@ -8375,7 +8375,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-components__rows { display: flex; flex-wrap: wrap; gap: 0 var(--rux-spacing-05); margin: 0; }
 .scheduler-components__rows > legend { flex-basis: 100%; }
 .scheduler-components__nav { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-04) var(--rux-spacing-06); }
-.scheduler-components__section { scroll-margin-block-start: 4rem; display: flex; flex-direction: column; gap: var(--rux-spacing-05); }
+.scheduler-components__section { scroll-margin-block-start: var(--rux-spacing-10); display: flex; flex-direction: column; gap: var(--rux-spacing-05); }
 .scheduler-components__samples {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
@@ -9047,8 +9047,9 @@ a.scheduler-team-link__open:hover { text-decoration: underline; }
   inline-size: 100%;
   min-block-size: 3rem;
   /* A line of text, 1lh, in the 48px with Carbon's 1px foot under it: the
-     line's centre is the buttons' centre. */
-  padding: calc((3rem - 1lh) / 2) 5.25rem calc((3rem - 1lh) / 2 - 1px) var(--rux-spacing-05);
+     line's centre is the buttons' centre. Its end clears the two small
+     buttons that stand in it, their gap and 8px either side of them. */
+  padding: calc((3rem - 1lh) / 2) calc(2 * var(--rux-layout-size-height-sm) + var(--rux-spacing-02) + 2 * var(--rux-spacing-03)) calc((3rem - 1lh) / 2 - 1px) var(--rux-spacing-05);
   resize: none;
 }
 .scheduler-team__box-wrap[data-urgent] .scheduler-team__box { outline: 2px solid var(--rux-support-error); outline-offset: -2px; }

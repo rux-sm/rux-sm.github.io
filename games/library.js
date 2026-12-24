@@ -59,10 +59,9 @@
   // and how many playlists the account has, a skeleton row each there.
   // and how many facts About held for the game the page opened on and
   // whether it had words, the skeleton lines About stands in; whether
-  // Recent stands over the consoles, a skeleton row there; and, where the
-  // helper answers, how wide for its height the drawing in the emulator's
-  // card is for the console the page opened on, the shape of its block in
-  // the two tiles under the wall, or 0 where there is no helper and no tile.
+  // Recent stands over the consoles, a skeleton row there; and 1 where the
+  // helper answers, so the two tiles under the wall stand in the skeleton,
+  // or 0 where there is no helper and no tile.
   const OPENS = 'emu-box';
   const LISTS = 'emu-lists';
   const ABOUT = 'emu-about';
@@ -476,12 +475,6 @@
     setup.hidden = state !== 'away';
     setup.textContent = `Set up the ${name}`;
   }
-  // The shape of the drawing of the console the page opened on, kept for
-  // the next load's skeleton.
-  $('games-emulator-art').addEventListener('load', e => {
-    const { naturalWidth: w, naturalHeight: h, dataset } = e.currentTarget;
-    if (dataset.console === opened?.system && h) try { localStorage.setItem(FOOT, w / h); } catch { /* the next load shows no tile's skeleton */ }
-  });
   $('games-emulator-settings').addEventListener('click', () => { location.href = `emulators.html#${R.slug(emulatorOf(chosen))}`; });
   $('games-emulator-saves').addEventListener('click', () => {
     const kept = saves.find(s => s.system === chosen && !s.game);
@@ -3634,7 +3627,7 @@
     game = asked ?? firstOf(consoles()[0]);
     chosen = game.system;
     opened = game;
-    try { localStorage.setItem(OPENS, R.BOX[chosen]); if (!helper) localStorage.setItem(FOOT, 0); } catch { /* the skeleton keeps the usual shape */ }
+    try { localStorage.setItem(OPENS, R.BOX[chosen]); localStorage.setItem(FOOT, helper ? 1 : 0); } catch { /* the skeleton keeps the usual shape */ }
     render();
     showChosen();
     if (helper) { watchPlay(); askServer(); readFull(); }

@@ -633,11 +633,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* The two tiles under the wall while the page loads, there from the first
    paint where the helper answered when the page last opened, which
    skeleton.js sees to: in the emulator's card a block in its drawing's
-   place, in the shape of the drawing of the console the page last opened
-   on, a line each for its name and version, and a block as tall as its
-   buttons, so the card and both tiles are as tall as they will be. */
+   place, as big as the drawing's room, a line each for its name and
+   version, and a block as tall as its buttons, so the card and both tiles
+   are as tall as they will be. */
 .games-library--loading :is(.games-emulator__art, .games-emulator__moves > :not(.games-skel-move)), .games-library:not(.games-library--loading) :is(.games-skel-art, .games-skel-move) { display: none; }
-.games-skel-art { flex: none; display: block; inline-size: 4rem; block-size: auto; aspect-ratio: var(--games-emulator-art, 8 / 7); }
+.games-skel-art { flex: none; display: block; inline-size: 4.5rem; block-size: 4rem; }
 .games-skel-who { display: block; inline-size: 5rem; block-size: 1lh; margin: 0; clip-path: inset(var(--rux-spacing-01) 0); }
 .games-emulator__version > .games-skel-who { inline-size: 6.5rem; }
 .games-skel-move { flex: 1; display: block; inline-size: auto; block-size: var(--rux-layout-size-height-md); }
@@ -885,20 +885,22 @@ button.games-slot__box:disabled:hover { background: transparent; }
 /* THE EMULATOR'S CARD, on the layer above its tile: the console's
    drawing, twice its size, beside the emulator, its version and Ready;
    under them Settings and the console's saves sharing the row with the
-   menu, or Set up across it. Until the drawing is read it holds the room
-   of the one the page last opened on, so the card is no shorter without
-   it. */
+   menu, or Set up across it. The drawing stands in the middle of a room
+   72px by 64px, the widest drawing's width and the tallest's height at
+   that size, so every console's card and both tiles are one height. It is
+   drawn at its own size and `zoom` doubles it, so its shadow's lengths are
+   divided by the zoom, as the left pane's drawings' are. */
 .games-emulator { min-inline-size: 0; display: flex; flex-direction: column; }
 .games-emulator__card { flex: 1; display: flex; flex-direction: column; gap: var(--rux-spacing-04); margin-inline: var(--rux-spacing-05); padding: var(--rux-spacing-04); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); }
 .games-emulator__top { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
-.games-emulator__art { flex: none; inline-size: 4rem; aspect-ratio: auto var(--games-emulator-art, 8 / 7); image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
+.games-emulator__art { --games-art-zoom: 2; flex: none; inline-size: calc(4.5rem / var(--games-art-zoom)); block-size: calc(4rem / var(--games-art-zoom)); object-fit: none; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
 .games-emulator__who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
 .games-emulator__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-emulator__version { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-emulator__state { flex: none; }
 .games-emulator__moves { display: flex; gap: var(--rux-spacing-03); }
 .games-emulator__moves[hidden] { display: none; }
-.games-emulator__moves > .rux--btn:not(.rux--btn--icon-only) { flex: 1 1 0; min-inline-size: 0; max-inline-size: none; }
+.games-emulator__moves > .rux--btn:not(.rux--btn--icon-only) { flex: 1 1 auto; min-inline-size: 0; max-inline-size: none; }
 .games-emulator__card > .rux--btn--primary { max-inline-size: none; inline-size: 100%; }
 .games-emulator__card > .rux--btn--primary[hidden] { display: none; }
 /* THE CONTROLLER PANEL, a tile: its label beside the players' lights, then a card

@@ -40,13 +40,9 @@
     recent.append(listRow());
     recent.hidden = false;
   }
-  // The emulator's and the controllers' tiles, the drawing's block as wide
-  // for its height as the drawing was.
-  const art = kept('emu-foot');
-  if (art > 0) {
-    const foot = document.getElementById('games-foot');
-    foot.style.setProperty('--games-emulator-art', art);
-    foot.hidden = false;
+  // The emulator's and the controllers' tiles.
+  if (kept('emu-foot') > 0) {
+    document.getElementById('games-foot').hidden = false;
     document.getElementById('games-players').hidden = false;
   }
   let about = null;

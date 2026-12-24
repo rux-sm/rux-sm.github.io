@@ -4000,6 +4000,17 @@ a.rux--header__name,
   --rux-text-on-color: var(--rux-text-inverse);
   --rux-icon-on-color: var(--rux-icon-inverse);
 }
+/* A toggletip is the theme's light surface, where the white accent would
+   vanish, so a primary button on it is the light palette's: gray 1000 under
+   the surface's white, stepping to gray 900 and 700 as the page's primary
+   steps to its own. */
+[data-theme="rux-100"] .rux--toggletip-content .rux--btn--primary {
+  --rux-button-primary: var(--geist-invert-gray-1000);
+  --rux-button-primary-hover: var(--geist-invert-gray-900);
+  --rux-button-primary-active: var(--geist-invert-gray-700);
+  --rux-text-on-color: var(--geist-invert-background-100);
+  --rux-icon-on-color: var(--geist-invert-background-100);
+}
 /* No hue marks a link here, so a standalone link keeps the underline Carbon
    shows only under the pointer, in the strong border's grey, and takes its
    own white under the pointer. */

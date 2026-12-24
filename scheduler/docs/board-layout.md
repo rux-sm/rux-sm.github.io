@@ -248,7 +248,7 @@ as a bus's does: green, on the job, resting or on time off.
 
 | Part | Holds |
 | :--- | :--- |
-| Card | Green while their bus is seen out on their trip, as the bus's tile and bar are, every word on it in the green's ink; else a step lighter while they are on the job, their trip due out or under way, or on duty off one |
+| Card | Green while their bus is seen out on their trip, as the bus's tile and bar are, every word on it in the green's ink; else a step lighter while they are on the job, their trip due out or under way, or on duty off one; neither until Samsara first answers, when whether the bus is out is not known |
 | Name | 14px semibold, the first line as far as the time: the whole 112px on a tile with none. On one line it runs to the sign or the time, the first of them 8px after it |
 | Sign | Their worst mark's, 16px, in its colour, on a green card filled with it in a black outline. Week shut: under the person, before the words. A driver resting with no mark has a moon there, in the words' ink. Week open: at the line's end, 4px before the time |
 | Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end 8px after the name, on the job or when low, yellow when low, or on a green card its ink; none while they rest |

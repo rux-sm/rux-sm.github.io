@@ -53,15 +53,16 @@
    that data.js fills from trip-tips.js's `driverCard`, as a press anywhere
    on a bus's tile opens its tip.
 
-   `draw(cell, driver, live, alerts, trip, off)` draws it, its parts once
+   `draw(cell, driver, live, alerts, trip, off, waiting)` draws it, its parts once
    and their words as they change: `driver` is the driver's row,
    `live` their entry in samsara-now's `drivers` or null, `alerts` their
    list from to-do.js's `driverAlerts`, `trip` data.js's `tripNow`,
    null with no trip of theirs under way or due out, their bus home from
    it included, or `{ away, unlogged,
    out }`, and `off` their `driver_time_off` row that covers
-   today, or null. It draws again only when what it shows has
-   changed. `stateOf(live, trip)`,
+   today, or null. `waiting` is true until Samsara first answers: whether
+   their bus is out is not known yet, so the card takes neither colour. It
+   draws again only when what it shows has changed. `stateOf(live, trip)`,
    `marksOf(driver, alerts, live, today)`, `offWords(off, today)` and
    `offShort(off, today)` are what it shows, for tools/check-bar.mjs.
    Needs leg-facts.js and road-bar.js loaded first.
@@ -260,7 +261,7 @@
     cell.replaceChildren(kind, name, sign, status, meter, card);
   }
 
-  function draw(cell, driver, live, alerts = [], trip = null, off = null) {
+  function draw(cell, driver, live, alerts = [], trip = null, off = null, waiting = false) {
     const marks = marksOf(driver, alerts, live);
     /* A driver with an expired paper cannot drive, so is never marked free
        and shows no time left, the paper's red mark saying why, unless
@@ -273,7 +274,7 @@
     /* A resting driver's duty is when they can drive: `Ready at 3:11p`, when
        their eight hours of rest end, and `Rested` once they have. One who
        cannot be sent, a paper expired or on time off, has no ready time. */
-    const onJob = !!trip || ['driving', 'on', 'yard'].includes(live?.duty);
+    const onJob = !waiting && (!!trip || ['driving', 'on', 'yard'].includes(live?.duty));
     const rest = RoadBar.restElapsed(live);
     const ready = expired || (away && !trip) ? null : RoadBar.readyAt(live);
     const restWord = ready != null ? `Ready at ${window.SchedulerLiveTrip.clock(ready)}` : rest >= REST ? 'Rested' : null;
@@ -289,7 +290,7 @@
     // The bar's share: of the eight hours rested, or of the ten to drive.
     const share = ready != null ? rest / REST : time ? Math.min(1, state.left / DRIVE) : null;
     const filled = share == null ? null : `${Math.round(share * 100)}%`;
-    const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, !!trip?.out, away, duty, filled, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
+    const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, !!trip?.out, waiting, away, duty, filled, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
     if (cell.dataset.head === key) return;
     cell.dataset.head = key;
     if (!cell.querySelector(':scope > .scheduler-avail__who')) build(cell);
@@ -312,8 +313,10 @@
        since then they cannot drive. The card is green while their bus is
        seen out on their trip, and else lighter while they are on the job: a
        trip of theirs under way or due out, or Samsara has them driving or on
-       duty. Off the job the tile is the name alone, unless they rest or the
-       status warns: a mark, time off, or the time left running low. */
+       duty. Until Samsara first answers it is neither, since the lighter
+       card would say a bus that is out is not. Off the job the tile is the
+       name alone, unless they rest or the status warns: a mark, time off, or
+       the time left running low. */
     cell.toggleAttribute('data-on-job', onJob);
     cell.toggleAttribute('data-on-trip', !!trip?.out);
     // Time off on no trip dims the tile, since the driver cannot be sent.

@@ -934,14 +934,14 @@
   function drawDriverHeads(road = busesNow()) {
     for (const n of availGrid?.querySelectorAll('.scheduler-avail__name[data-driver-id]') ?? []) {
       const row = availAll?.rows.find(r => String(r.driver.id) === n.dataset.driverId);
-      if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, Date.now(), road), offToday(row));
+      if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, Date.now(), road), offToday(row), roadWaiting());
     }
     const open = availGrid?.querySelector('.scheduler-avail__card.rux--popover--open')?.closest('.scheduler-avail__name');
     if (open) { fillDriverCard(open); placeDriverCard(); }
   }
   document.addEventListener('scheduler:to-do-rows', () => drawDriverHeads());
   const roadBusOf = bar => roadAnswer?.buses?.find(b => b.bus_id === bar.dataset.busId) ?? null;
-  // Logged in and samsara-now not yet asked: the heads draw every bus at rest until it answers.
+  // Logged in and samsara-now not yet asked: the heads draw every bus at rest, and no driver on the job, until it answers.
   const roadWaiting = () => !!client && !roadStopped && !roadAnswer && !roadAsked;
   const roadEta = Road.arrivals((a, b) => driveBetween(a, b).then(d => d?.min ?? null), () => drawRoad());
 
@@ -13898,7 +13898,7 @@
       /* The cell is the driver's head, driver-head.js's: the name, one
          mark, and their status, their duty and driving time left. */
       const nameEl = el('div', 'scheduler-avail__name');
-      DriverHead.draw(nameEl, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row), offToday(row));
+      DriverHead.draw(nameEl, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row), offToday(row), roadWaiting());
       // The name is a toggle that picks out the driver's trips on the board; see `markDriverTrips`.
       nameEl.dataset.driverId = row.driver.id;
       pickedTo(nameEl, String(row.driver.id) === String(focusDriver));

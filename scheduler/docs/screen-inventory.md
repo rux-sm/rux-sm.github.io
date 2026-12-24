@@ -363,7 +363,7 @@ whose bus is seen out on their trip has the green card its tile and bar
 have. One on the job but not out has the lighter card, one accent step up:
 their trip due out or under way, whatever their duty, or driving or on duty
 in Samsara, so whom not to call reads at a glance, their status there in the
-primary ink. The
+primary ink. Until Samsara first answers a card has neither colour. The
 status is what Samsara says of them now, as a bus tile says its state:
 their duty, in Carbon's 12px label type at its regular weight, as
 "Driving" or "Off duty", a yard move counted on duty and personal

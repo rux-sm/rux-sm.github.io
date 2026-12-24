@@ -211,11 +211,16 @@
               <span class="games-choice__name" id="games-choice-name"></span>
               <svg class="games-choice__open" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
             </button>
-            <!-- What to play from: the consoles, then the handhelds, a row
-                 each, its drawing in pixels beside its name, the chosen one
-                 pressed; then the account's
-                 playlists. -->
-            <nav class="games-picker" id="games-picker" aria-label="Consoles, handhelds and playlists">
+            <!-- What to play from: the account's playlists, then the
+                 consoles and the handhelds, a row each, its drawing in
+                 pixels beside its name, the chosen one pressed. -->
+            <nav class="games-picker" id="games-picker" aria-label="Playlists, consoles and handhelds">
+              <!-- The account's playlists, a row each, its picture and
+                   name; New, a plus, makes one. -->
+              <section class="games-picker__group" aria-labelledby="games-lists-h">
+              <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-pane__move" id="games-list-new" aria-label="New playlist" title="New playlist"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></button></div>
+              <ul class="games-lists" role="list" id="games-lists" aria-labelledby="games-lists-h"></ul>
+              </section>
               <section class="games-picker__group" aria-labelledby="games-picker-h">
               <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-picker-h">Consoles</h2></div>
               <ul class="games-picker__list" role="list" id="games-consoles" aria-labelledby="games-picker-h">
@@ -240,12 +245,6 @@
                 <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
                 <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
               </ul>
-              </section>
-              <!-- The account's playlists, a row each, its picture and
-                   name; New, a plus, makes one. -->
-              <section class="games-picker__group" aria-labelledby="games-lists-h">
-              <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-pane__move" id="games-list-new" aria-label="New playlist" title="New playlist"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></button></div>
-              <ul class="games-lists" role="list" id="games-lists" aria-labelledby="games-lists-h"></ul>
               </section>
             </nav>
             <!-- The chosen game: a row at its top, staying as the pane

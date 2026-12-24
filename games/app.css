@@ -300,7 +300,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > :not(.rux--visually-hidden) { animation: games-dim 800ms steps(2) infinite; }
 @keyframes games-dim { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
-/* THE PLAYLISTS, under the consoles and their own label: a row each, 48px
+/* THE PLAYLISTS, over the consoles, under their own label: a row each, 48px
    tall, 8px in from the pane's edges as the consoles' tiles are, its
    corners the theme's for an item, its picture a 32px square, the consoles'
    canvas, starting 16px in as a

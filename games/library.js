@@ -739,7 +739,7 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('games-sort-pick').addEventListener('click', e => openSortMenu(e.currentTarget));
-  // THE PLAYLISTS, under the consoles: a row each, its icon and its name,
+  // THE PLAYLISTS, over the consoles: a row each, its icon and its name,
   // the chosen one pressed, each with its first
   // game's picture, its own where one was uploaded; its menu, Rename, its
   // line of words, its picture, and Delete, is the wall's while it is

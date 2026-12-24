@@ -370,7 +370,7 @@
        reads of its bus: on its way from the pickup to the Alamodome. */
     const liveStops = () => [
       { key: 'p', type: 'pickup', name: 'Lakeview High School', point: [26.25, -98.2], due: now - 2 * HOUR },
-      { key: 's', type: 'stop', name: 'Alamodome', point: [29.41, -98.48], due: now + 2 * HOUR },
+      { key: 's', type: 'stop', name: 'Alamodome', town: 'San Antonio', point: [29.41, -98.48], due: now + 2 * HOUR },
       { key: 'y', type: 'return', name: 'Yard', point: yard, due: now + 5 * HOUR },
     ];
     const toStop = (over = {}) => {

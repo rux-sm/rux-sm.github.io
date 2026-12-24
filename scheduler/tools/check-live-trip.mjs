@@ -134,9 +134,16 @@ console.log('\n  Order and phase');
 expect('the worst comes first',
   kinds(look({ bus: bus({ engine: 'off', fault: 'stop', drivers: [driver('d1', 'Rosa Peña', { left_ms: 0 })] }), yard: null, next: late, now: at('14:45') })),
   ['stopLamp', 'notRolling', 'lateToSpot', 'shortOnHours']);
-expect('on the way to a stop', phaseOf(look({ next: ahead({ arrival: at('14:55') }) })), { title: 'To Lakeview High School', detail: '~9:55a' });
-expect('at a stop', phaseOf(look({ next: ahead({ at: true, where: { reached: 0, at: true, next: 1 } }) })), { title: 'At Lakeview High School', detail: '' });
-expect('on the way back', phaseOf(look({ next: ahead({ stop: stops[2], where: { reached: 1, at: false, next: 2 } }) })), { title: 'To the yard', detail: '' });
+expect('on the way to a stop', phaseOf(look({ next: ahead({ arrival: at('14:55') }) })), { title: 'To Lakeview High School', place: 'To Lakeview High School', detail: '~9:55a' });
+expect('at a stop', phaseOf(look({ next: ahead({ at: true, where: { reached: 0, at: true, next: 1 } }) })), { title: 'At Lakeview High School', place: 'At Lakeview High School', detail: '' });
+expect('on the way back', phaseOf(look({ next: ahead({ stop: stops[2], where: { reached: 1, at: false, next: 2 } }) })), { title: 'To the yard', place: 'To the yard', detail: '' });
+expect('a stop whose address names a town is said by it, its name kept beside',
+  phaseOf(look({ next: ahead({ stop: { ...stops[0], town: 'Brownsville' }, arrival: at('14:55') }) })),
+  { title: 'To Brownsville', place: 'To Lakeview High School', detail: '~9:55a' });
+expect('a town is the part of an address before its state, and none where there is no such part',
+  ['1 Main Street, Brownsville, TX 78520', 'Edinburg, TX', '9 Oak Lane, Marksville, Louisiana 71351', '4 Elm Road, Baytown, TX, 77521, United States',
+    'Lakeview High School', '1 Main Street, Brownsville', null].map(Road.townOf),
+  ['Brownsville', 'Edinburg', 'Marksville', 'Baytown', null, null, null]);
 expect('a bar counts as out from thirty minutes before yard-out, engine or not, so its seats say who is ready',
   [watching(bus({ engine: 'off' }), [yardOut - MARGIN, at('23:59') + MARGIN], at('14:05')),
     watching(bus({ engine: 'off' }), [yardOut - MARGIN, at('23:59') + MARGIN], at('13:55')),

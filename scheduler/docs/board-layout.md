@@ -123,9 +123,10 @@ its times are what happened: the yard-out it was seen leaving at, its
 day before it when that was not today, `Sun 6:46a`, and `Back not set` in
 semibold in place of a yard-back the trip lacks. Once the board has the
 bus's path, a minute after the page loads, what comes next stands in the
-yard-out's place, `To Alamodome ~2:40p · back 6:00p`, the stop it goes to
-and when it gets there, or `At Alamodome · back 6:00p` while it stands at
-one; the stop's name gives way first, in an ellipsis, and where a day is
+yard-out's place, `To San Antonio ~2:40p · back 6:00p`, the stop it goes to
+and when it gets there, or `At San Antonio · back 6:00p` while it stands at
+one. The stop is said by the town its address names, its name where it
+names none, with its name in the title; the stop's words give way first, in an ellipsis, and where a day is
 too narrow even so the yard-back leaves, whole, so a time is never cut.
 Once home, a leg
 says when its bus really left and was back in place of its plan, a pin before the

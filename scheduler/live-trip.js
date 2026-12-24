@@ -24,7 +24,8 @@
        while a driver in it rests, it says when their eight hours end, Can
        leave 3:11p, since then the crew can take the bus on.
    `phaseOf(look)` says where the bus is when nothing is wrong: At a stop, To
-   the next one with when it gets there, or To the yard. `ridingOf(look)` is
+   the next one with when it gets there, or To the yard, the stop by its
+   town in `title`, which a bar has room for, and by its name in `place`. `ridingOf(look)` is
    each driver the bar names whom Samsara has in another bus they ride, as
    { driver, bus }, the bus's number, which the crew says quietly; `saidOf`
    is all three, as a bar is handed them.
@@ -184,9 +185,11 @@
   function phaseOf({ next }) {
     if (!next) return null;
     const name = s => (s.type === 'return' ? 'the yard' : s.name || 'the next stop');
-    if (next.at && next.stop) return { title: `At ${name(next.stop)}`, detail: '' };
-    if (!next.stop) return { title: 'To the yard', detail: '' };
-    return { title: `To ${name(next.stop)}`, detail: next.arrival != null ? `~${clock(next.arrival)}` : '' };
+    // A stop whose address names no town keeps its name.
+    const town = s => (s.type === 'return' ? 'the yard' : s.town || name(s));
+    if (next.at && next.stop) return { title: `At ${town(next.stop)}`, place: `At ${name(next.stop)}`, detail: '' };
+    if (!next.stop) return { title: 'To the yard', place: 'To the yard', detail: '' };
+    return { title: `To ${town(next.stop)}`, place: `To ${name(next.stop)}`, detail: next.arrival != null ? `~${clock(next.arrival)}` : '' };
   }
 
   function ridingOf(look) {

@@ -3026,7 +3026,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* A time and its next-day mark keep together, never cut. */
 .scheduler-bar__when { flex: none; overflow: visible; }
 /* WHAT COMES NEXT ON A TRIP IN PROGRESS, road-bar.js's, stands where the
-   yard-out did: `To Alamodome ~2:40p`, the times then taking the row's
+   yard-out did: `To San Antonio ~2:40p`, the times then taking the row's
    width in place of their words'. The stop's name gives way first, in an
    ellipsis, down to the 14ch the stop is counted as when the line is
    filled; where a day is too narrow for that and the yard-back, the

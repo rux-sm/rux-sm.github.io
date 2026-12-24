@@ -638,7 +638,7 @@ const window = {};
    asking each time for the points since the last one it has.
 
    `stopsOf(trip, leg, route)` lists a route's stops in order with the time
-   the bus is due at each, the leg named by its key, week.js's, or by its old
+   the bus is due at each and the town its address names, the leg named by its key, week.js's, or by its old
    word, and the route by its id, the leg's first with none: the
    pickup at its Spot, every other stop and the yard return
    at their Arrives. `whereOn(stops, path, bus)` follows the path through
@@ -731,6 +731,20 @@ const window = {};
      `depart_prev`, on the first day from its own date, or the stop's, that
      is not before the arrival, as a due time is; null where the bus leaves
      as it gets there, as the itinerary prints an arrival alone. */
+  /* A PLACE'S TOWN, read from its address, the part before its state:
+     "670 Old San Antonio Road, Buda, TX 78610" is "Buda", and "Edinburg, TX"
+     is "Edinburg". Null where the address names none, a place typed as its
+     name alone or a part before the state that is a street. */
+  const COUNTRY = /^(united states( of america)?|usa|us|mexico|méxico)$/i;
+  const STATE = /^[a-z]+(?: [a-z]+)?(?:\s+\d[\d-]*)?$/i;
+  const townOf = address => {
+    const parts = String(address ?? '').split(',').map(p => p.trim()).filter(Boolean);
+    if (COUNTRY.test(parts.at(-1) ?? '')) parts.pop();
+    if (/^\d{5}(-\d{4})?$/.test(parts.at(-1) ?? '')) parts.pop();
+    const town = parts.length > 1 && STATE.test(parts.at(-1)) ? parts.at(-2) : '';
+    return town && !/\d/.test(town) ? town : null;
+  };
+
   function stopsOf(trip, leg, route = null) {
     const W = window.SchedulerWeek;
     const legOf = W.legByKey(trip, leg, route);
@@ -762,6 +776,7 @@ const window = {};
         key: String(s.id ?? `${leg}-${s.position}`),
         type: s.type,
         name: s.type === 'return' ? 'Yard' : (s.name || s.address || '').trim(),
+        town: s.type === 'return' ? null : townOf(s.address || s.name),
         point: s.lat != null && s.lng != null ? [Number(s.lat), Number(s.lng)] : null,
         due,
         leaves,
@@ -1101,7 +1116,7 @@ const window = {};
   const wantsWhole = ({ bus, span, yard, home }) => !!bus?.path && !!span && bus.path_from > span[0]
     && home?.at == null && awayFrom(yard, bus) === false;
 
-  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, plannedOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, homeOf, stayOf, asksBack, wantsWhole, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
+  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, plannedOut, leftAt, awayFrom, townOf, stopsOf, whereOn, nextOn, homeOf, stayOf, asksBack, wantsWhole, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
 })();
 
 export default window;

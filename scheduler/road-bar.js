@@ -354,19 +354,20 @@
 
      ONCE THE BUS'S STOPS ARE KNOWN THE TIMES SAY WHAT COMES NEXT, `phase`,
      live-trip.js's words for where the bus is on its leg, in place of the
-     yard-out, which is over: `To Alamodome ~2:40p · back 6:00p`, or
-     `At Alamodome · back 6:00p` while it stands at a stop. The dot and
+     yard-out, which is over: `To San Antonio ~2:40p · back 6:00p`, or
+     `At San Antonio · back 6:00p` while it stands at a stop, the stop by
+     its town and its name in the title. The dot and
      `back` are written inside the yard-back's own part, so the two leave
      together where a day is too narrow for both, after the stop's name has
      given way in an ellipsis, as app.css has it. When it left the yard is
-     in its title. */
+     in its title too. */
   const OFFICE_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
   const OFFICE_WEEKDAY = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' });
   const dotEl = words => { const dot = el('span', 'scheduler-bar__dash', words); dot.dataset.live = ''; return dot; };
   function timesTo(bar, out, departed, asks, phase = null, now = Date.now()) {
     const at = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at');
     if (!at) return;
-    const next = out && phase?.title ? `${phase.title}|${phase.detail}` : '';
+    const next = out && phase?.title ? `${phase.title}|${phase.place}|${phase.detail}` : '';
     const key = out || asks ? `${departed ?? ''}:${bar.dataset.back ? '' : asks ?? 'unset'}:${OFFICE_DAY.format(now)}:${next}` : '';
     if ((at.dataset.live ?? '') === key) return;
     for (const n of at.querySelectorAll('[data-live]')) n.remove();
@@ -386,7 +387,7 @@
         eta.append(window.SchedulerBar.clockEl(phase.detail));
         what.append(eta);
       }
-      what.title = [left, `${phase.title}${phase.detail ? `, about ${phase.detail.replace(/^~/, '')}` : ''}`].filter(Boolean).join('. ');
+      what.title = [left, `${phase.place}${phase.detail ? `, about ${phase.detail.replace(/^~/, '')}` : ''}`].filter(Boolean).join('. ');
       outAt.hidden = true;
       at.insertBefore(what, outAt);
       // The dash between two times gives way to a dot, and a yard-back to come says it is one.

@@ -158,8 +158,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    `--frame-edge-surface`. */
 .games-picker, .games-game, .games-games__scroll, .games-emulator, .games-players { background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 /* STICKY HEADS USE DESIGN'S `frame-translucent` recipe. The games row keeps
-   85% opacity for its small logo; side-pane headers use the shared 75% default.
-   A toned console supplies its own theme-aware surface color below. */
+   85% opacity for its small logo; side-pane headers use the shared 75% default. */
 .games-library .games-games__head { --frame-translucent-strength: 85%; }
 .games-pane__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--rux-spacing-05); block-size: var(--games-head); padding-inline-start: var(--rux-spacing-05); }
 .games-pane__label { flex: none; font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
@@ -363,12 +362,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    page loads the row keeps its room and shows nothing. The row is Design's
    `frame-sticky`, staying at the wall's top as the wall scrolls, from edge to
    edge and 48px tall, as every pane's head is, its icon buttons flush at its
-   end, whether or not the small logo is there. Under a console's logo it is
-   see-through at first and takes the logo's tone from its top down as it
-   rises to the wall's top, filled whole once the logo is gone, with no
-   shadow, as a music player's head does; in a playlist it takes the pane's
-   fill and Design's shadow. Stuck, either fill is see-through over a blur
-   of the covers passing under it, as every pane's head is. The row is laid from its end backwards and its
+   end, whether or not the small logo is there. Stuck, it takes the pane's
+   fill and Design's shadow, see-through over a blur of the covers passing
+   under it, as every pane's head is. The row is laid from its end backwards and its
    lines from the bottom up, so each part keeps its place, the small logo,
    then Show, then the row's end, and what has no room leaves in that order:
    the small logo first, then Show, onto a line over the row's end. The covers
@@ -396,75 +392,15 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-games__scroll { overflow-y: visible; overscroll-behavior-y: auto; }
   .games-games__head { position: relative; }
 }
-/* The fade follows the scroll, not a clock, so Carbon's motion has no
-   duration or curve for it: it is drawn in step with the wall's scroll,
-   --games-wall, as a music player's head is. The way is the scroll that
-   brings the place's foot to the row's height from the wall's top. The logo
-   fades as one, whole until 22% of the way, the player's figure for its
-   bar, and gone as the row sticks. Over the same scroll it moves down by
-   the room under it, so its foot leaves the wall's top as the row sticks
-   and the small logo follows it with no empty stretch. The
-   place keeps its fill as it scrolls, so its foot meets the band at the same straight
-   edge all the way, as the player's does. Then the row rises to the wall's
-   top: its fill is drawn from its top down, as much of it as stands within
-   its own height of the top, a bar in the tone whose foot is one still line
-   until the row is stuck. The same fill is drawn again over what the row
-   holds, a cover, so Show and the buttons pass under the bar as the player's
-   own buttons do. Once the row is stuck the drawn bar gives way to Design's
-   glass in the tone, frame-translucent's fill and blur, and the cover fades
-   away on Carbon's productive entrance over slow-01, the nearest of Carbon's
-   durations to the
-   half second the player's bar takes, so the small logo, Show and the buttons
-   fade in together at their places; as the row leaves the top the cover comes
-   back on the productive exit over moderate-02. A row holding the keyboard's
-   focus is not covered. Where the browser has no scroll timeline, or motion
-   is reduced, the row takes the fill at once as it sticks, with nothing over
-   it. */
-.games-console--toned .games-games__head { --frame-translucent-color: var(--games-tone); }
-.games-console--toned .games-games__head[data-stuck] { box-shadow: none; }
-@media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .games-console--toned .games-games__scroll { scroll-timeline: --games-wall block; }
-    .games-console--toned .games-console__logo { --games-way: calc(var(--games-place) - var(--games-head)); }
-    .games-console--toned .games-console__logo > * { animation: games-logo-out linear both, games-logo-slow linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-way) * .22) var(--games-place), 0px var(--games-place); }
-    .games-console--toned .games-games__head, .games-console--toned .games-games__head::after { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
-    .games-console--toned .games-games__head::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9); }
-    .games-console--toned .games-games__head[data-stuck] { background-image: none; }
-    .games-console--toned .games-games__head[data-stuck]::after { opacity: 0; transition: opacity 400ms cubic-bezier(0, 0, 0.38, 0.9); }
-    .games-console--toned .games-games__head:has(:focus-visible)::after { opacity: 0; }
-    .games-console--toned .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: none; }
-  }
-}
-@keyframes games-logo-out { 100% { opacity: 0; } }
-@keyframes games-logo-slow { 100% { translate: 0 calc((var(--games-place) - var(--games-logo-h)) / 2); } }
-@keyframes games-head-dock { 100% { background-size: 100% var(--games-head); } }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
-   with the covers, a place 80px tall, Carbon's eleventh spacing. A
-   console's logo stands there from the left, every logo one height, as the
-   logo's rule says, on the place's two tones. At its top is
-   --games-tone-top, the console's own colour, --games-console-tone, which
-   library.js points at the console's token in theme.css, the theme's fill
-   for a tag of its maker's colour, as a music player's hero takes its
-   picture's, so each console's games are told by it at a glance. A console
-   with no colour takes the third layer's accent. At its foot is --games-tone, 38% of the way from that
-   to the pane's fill, the one value the place's foot, its band and the
-   row's fill take, so the three meet with no line and another tone
-   changes all of them. A music player's hero is drawn so: the place runs
-   from the brighter tone down to the duller and ends at a straight edge;
-   the logo fades away whole as the wall scrolls, as the row's rule
-   says. Under the edge a band begins in the tone at 70%, so the row
-   on it is duller than the place over it, and fades to nothing 176px
-   down, behind the row and the first covers, scrolling with them. It
-   blends in oklch, so a tone keeps its hue as it fades. The logo is drawn in
-   the theme's text colour, every part of it, by the ink filter index.html
-   holds, as the words beside it are. A playlist's picture stands there
-   instead, a square 48px a side as in its row, 16px in from the place's
-   edges, beside its name, Carbon's fourth heading,
-   on the pane's own fill over a line in the subtle border's colour. */
-.games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-console--toned { --games-tone-top: var(--games-console-tone, var(--rux-layer-accent-03)); --games-tone: color-mix(in oklch, var(--games-tone-top) 62%, var(--rux-layer-01)); }
-.games-console--toned .games-console__logo { background: linear-gradient(in oklch to bottom, var(--games-tone-top), var(--games-tone)); }
-.games-console--toned .games-games__scroll { background-image: linear-gradient(in oklch to bottom, transparent var(--games-place), color-mix(in oklch, var(--games-tone) 70%, transparent) var(--games-place), transparent calc(var(--games-place) + 11rem)); background-attachment: local; }
+   with the covers, a place 80px tall, Carbon's eleventh spacing, on the
+   pane's own fill over a line in the subtle border's colour. A console's
+   logo stands there from the left, every logo one height, as the logo's
+   rule says, drawn in the theme's text colour, every part of it, by the
+   ink filter index.html holds, as the words beside it are. A playlist's
+   picture stands there instead, a square 48px a side as in its row, 16px
+   in from the place's edges, beside its name, Carbon's fourth heading. */
+.games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-block-end: 1px solid var(--rux-border-subtle-01); }
 .games-mark { filter: url(#games-ink); }
 .games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 .games-ink { flood-color: var(--rux-text-primary); }
@@ -478,14 +414,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    --games-mark-r-max, which library.js measures from the files, is 40rem
    wide, or the wall's width less 16px at each side where that is less;
    no taller than the place less 16px over and under it; and centred in
-   it. That height is --games-logo-h, which the logo's move as the wall
-   scrolls reads too. It starts 16px in, in line with the row and the covers under it. */
+   it. That height is --games-logo-h. It starts 16px in, in line with the
+   row and the covers under it. */
 .games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-05); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: var(--games-logo-h); }
 .games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
 /* A console being set up or removed says so at the start of the row's end,
    in the secondary text colour, so nothing stands over its logo. */
 .games-console__ask { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
-.games-console__logo--list { border-block-end: 1px solid var(--rux-border-subtle-01); }
 .games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
 /* Rename's field stands in the name's place, as wide as a long name. */
 .games-option__field { flex: 1; min-inline-size: 0; max-inline-size: 30rem; }

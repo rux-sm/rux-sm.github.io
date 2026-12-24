@@ -248,6 +248,10 @@
     if (departed != null && departed >= span[0]) return true;
     return away === true && (bus.engine === 'on' || bus.engine === 'idle' || now >= span[0] + MARGIN);
   }
+  /* WHETHER A VEHICLE WITH NO TRACKER IS OUT ON ITS LEG, by its plan, which
+     is all the office knows of it: from its yard-out to its yard-back, the
+     span without its padding, since nothing can show it leaving early. */
+  const plannedOut = (span, now = Date.now()) => !!span && span[0] + MARGIN <= now && now <= span[1] - MARGIN;
   /* WHEN A PATH LAST LEFT THE YARD, as samsara-miles stores it: the last
      point within a quarter mile of the yard before one more than LEFT_MILES
      off, so a run out for fuel and back is passed over; null where the path
@@ -473,5 +477,5 @@
   const wantsWhole = ({ bus, span, yard, home }) => !!bus?.path && !!span && bus.path_from > span[0]
     && home?.at == null && awayFrom(yard, bus) === false;
 
-  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, homeOf, stayOf, asksBack, wantsWhole, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
+  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, plannedOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, homeOf, stayOf, asksBack, wantsWhole, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
 })();

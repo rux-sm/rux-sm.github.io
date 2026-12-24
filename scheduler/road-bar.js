@@ -325,7 +325,7 @@
   }
 
   // What a screen reader hears after a trip out's destination, as its green is not read.
-  const progressEl = () => el('span', 'rux--visually-hidden scheduler-bar__progress', 'In progress');
+  const progressEl = planned => el('span', 'rux--visually-hidden scheduler-bar__progress', planned ? 'In progress by its plan' : 'In progress');
 
   /* How late the bus is, after the times: `12m late` to the spot, or `Not
      out 12m` for a bus still at the yard past its yard-out. */
@@ -409,22 +409,27 @@
     /* GREEN IS SEEN OUT, road.js's seenOut as data.js reads it: a bus
        watched on its leg but still at the yard keeps the bar's own colour. */
     const seen = out && !!live.seen;
+    /* A VEHICLE WITH NO TRACKER IS GREEN BY ITS PLAN, `live.planned`, from
+       its yard-out to its yard-back; its times stay the plan's, which is all
+       that is known, and its tile says No GPS. */
+    const planned = !bus && !!live.planned;
+    const going = seen || planned;
     /* Where the bus is on its leg is known once the board has its path, and
        only then do the words move to today and a bar on the clock come
        back, so a bar changes once, never there and back as the answers come. */
     const known = !!stops.length;
     // The day the rows stand on, counted from the bar's first: today while out.
-    if (seen && live.day > 0) bar.style.setProperty('--scheduler-today', live.day);
+    if (going && live.day > 0) bar.style.setProperty('--scheduler-today', live.day);
     else bar.style.removeProperty('--scheduler-today');
     // The seats stand for that day: a relief whose day it is in the head beside the driver.
-    window.SchedulerBar.standCrew(bar, seen && live.day > 0 ? live.day : 0);
+    window.SchedulerBar.standCrew(bar, going && live.day > 0 ? live.day : 0);
     if (!bus || known) backTo(bar, out, home);
     /* `data-progress` is how late the bus is to the spot while the trip is in
        progress, `0` on time, and absent while it is not. */
-    const progress = seen ? String(known ? lateOf(next) : 0) : '';
+    const progress = seen ? String(known ? lateOf(next) : 0) : planned ? '0' : '';
     if ((bar.dataset.progress ?? '') !== progress) {
       bar.querySelector(':scope > .scheduler-bar__dest .scheduler-bar__progress')?.remove();
-      if (progress) bar.querySelector(':scope > .scheduler-bar__dest > :first-child')?.after(progressEl());
+      if (progress) bar.querySelector(':scope > .scheduler-bar__dest > :first-child')?.after(progressEl(planned));
       liveHue(bar, !!progress);
       if (progress) bar.dataset.progress = progress; else delete bar.dataset.progress;
     }

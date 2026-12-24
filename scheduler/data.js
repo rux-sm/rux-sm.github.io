@@ -881,6 +881,9 @@
   const DriverHead = window.SchedulerDriverHead;
   // A driver's entry in samsara-now's answer, or null.
   const liveDriverOf = id => roadAnswer?.drivers?.find(d => String(d.driver_id) === String(id)) ?? null;
+  /* A vehicle with no tracker: one of the office's that Samsara, once it
+     has answered, has no vehicle for, as a van with no gateway. */
+  const untracked = id => !!roadAnswer?.buses && !roadAnswer.buses.some(b => String(b.bus_id) === String(id));
   // A driver's legs to tell of a change or still to send, as to-do-rows.js last read them.
   const driverAlertsOf = id => window.SchedulerToDoRows?.drivers().get(String(id)) ?? [];
   /* Whether a leg or route is under way now: from the bus's yard-out, on
@@ -1049,7 +1052,8 @@
      same in whatever week the board shows; and `homes` and `outs`, the same
      by assignment, as close-out.js's `saw` takes them; and `whole`, the buses
      whose path road.js's `wantsWhole` asks for whole; and `asks`, the
-     assignments whose bar asks if the bus is back, once Samsara has answered. */
+     assignments whose bar asks if the bus is back, once Samsara has answered.
+     A vehicle with no tracker is out by its plan, road.js's `plannedOut`. */
   function busesNow() {
     const out = new Map(), home = new Map(), homes = new Map(), outs = new Set(), whole = new Set(), asks = new Set();
     const add = (map, id, leg) => map.set(id, (map.get(id) ?? new Set()).add(leg));
@@ -1061,6 +1065,7 @@
       if (Road.wantsWhole({ bus, span, yard: yardPoint(), home: back })) whole.add(busId);
       if (back) { add(home, busId, leg); homes.set(String(assign.id), back); }
       else if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) { add(out, busId, leg); outs.add(String(assign.id)); }
+      else if (untracked(busId) && Road.plannedOut(span)) { add(out, busId, leg); outs.add(String(assign.id)); }
     }
     return { out, home, homes, outs, whole, asks };
   }
@@ -1131,7 +1136,7 @@
       // A bar of the bus's still at the yard past its yard-out, road-bar.js's `data-not-out`.
       const late = [...gridEl.querySelectorAll(`.scheduler-bar[data-not-out][data-bus-id="${CSS.escape(String(bus.id))}"]`)]
         .map(bar => ({ words: `Not out ${bar.dataset.notOut} minutes past its ${bar.dataset.depart ?? 'yard-out'} yard-out` }))[0] ?? null;
-      BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting(), yard: yardPoint(), late });
+      BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting(), yard: yardPoint(), late, untracked: untracked(bus.id) });
     }
     placeBusTip();
     // The tiles green while out, and the drivers' heads with what Samsara now says.
@@ -1143,11 +1148,13 @@
 
   // Draws what Samsara last said on each of these bars.
   function roadBars(bars) {
-    const { asks } = busesNow();
+    const { asks, outs } = busesNow();
     for (const bar of bars) {
       const bus = roadBusOf(bar);
       const out = !!bar.dataset.roadFrom && Live.outOn(bus, roadSpan(bar));
-      roadBar(bar, out ? bus : null, asks.has(bar.dataset.assignmentId));
+      // A bar out with no bus of Samsara's is a vehicle with no tracker, out by its plan.
+      const planned = !bus && outs.has(bar.dataset.assignmentId);
+      roadBar(bar, out ? bus : null, asks.has(bar.dataset.assignmentId), planned);
     }
   }
 
@@ -1179,10 +1186,10 @@
   }
 
   // An out bar's stops, where its bus is on them and the day it stands on, drawn by road-bar.js from the board's answer.
-  function roadBar(bar, bus, asks) {
+  function roadBar(bar, bus, asks, planned = false) {
     const stops = bus ? roadStops(bar) : [];
     const next = bus ? roadNext(bar, bus, stops) : null;
-    RoadBar.draw(bar, bus, { stops, next, day: bus ? roadDay(bar) : 0, said: bus ? roadLook(bar, bus, next) : null, driverOf: liveDriverOf,
+    RoadBar.draw(bar, bus, { planned, stops, next, day: bus || planned ? roadDay(bar) : 0, said: bus ? roadLook(bar, bus, next) : null, driverOf: liveDriverOf,
       home: !!window.SchedulerCloseOut.returnOf(roadAssign(bar)), seen: roadSeen(bar, bus), departed: bus ? roadDeparted(bar, bus) : null,
       asks: asks ? `Is ${panelIndex.buses.get(bar.dataset.busId)?.number ?? `the ${vehicleNoun(1)}`} back?` : null });
     if (bus) confirmFromSamsara(bar, bus);

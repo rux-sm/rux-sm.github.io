@@ -52,7 +52,10 @@
    is the bus's row and `live` its bus of samsara-now's answer or null, and
    `opts.waiting` says no answer has come yet, `opts.yard` is the yard's
    point [lat, lng] and `opts.late`, `{ words }`, a bar of the bus's
-   that is not out past its yard-out, an amber mark in the kit; what
+   that is not out past its yard-out, an amber mark in the kit, and
+   `opts.untracked` that Samsara has no vehicle for it, as a van with no
+   gateway: `No GPS` after the no-signal sign stands where its place would,
+   so its green on a trip reads as its plan's, not seen; what
    the bus is doing now stands in every week. `tipOf(bus, live)` is
    the lines the number's toggletip adds, and `tipLines(bus, live)` the same
    lines apart, which screens.js draws a bus's screen from. data.js draws
@@ -297,7 +300,8 @@
     const shown = live ?? (opts.waiting ? WAITING : null);
     const papers = papersOf(bus);
     const where = placeOf(shown, opts.yard ?? null);
-    const key = JSON.stringify([papers, where, opts.late ?? null, !!bus.sleeper, !!bus.ada_lift, ...(shown ? [shown.waiting, shown.engine, shown.mph, shown.fuel, shown.def, shown.place, shown.fault, unsafeOf(shown)?.word, overdueOf(shown)?.word,
+    const untracked = !shown && !!opts.untracked;
+    const key = JSON.stringify([papers, where, untracked, opts.late ?? null, !!bus.sleeper, !!bus.ada_lift, ...(shown ? [shown.waiting, shown.engine, shown.mph, shown.fuel, shown.def, shown.place, shown.fault, unsafeOf(shown)?.word, overdueOf(shown)?.word,
       shown.seen && ago(shown.seen), shown.engine_at && ago(shown.engine_at)] : [bus.inspection_exp])]);
     if (head.dataset.live === key) return;
     head.dataset.live = key;
@@ -310,9 +314,9 @@
 
     head.querySelector(':scope > .scheduler-row-head__place')?.remove();
     // The place, on the tile's third line, after its pin, as the pump leads the fuel.
-    if (where) {
+    if (where || untracked) {
       const line = el('span', 'scheduler-row-head__place');
-      line.append(svgUse('#i-location', '16', '0 0 32 32'), el('span', 'scheduler-row-head__place-name', where));
+      line.append(svgUse(untracked ? '#i-connection-signal--off' : '#i-location', '16', '0 0 32 32'), el('span', 'scheduler-row-head__place-name', where ?? 'No GPS'));
       head.appendChild(line);
     }
     head.querySelector(':scope > .scheduler-row-head__equipment')?.remove();
@@ -340,7 +344,7 @@
     }
 
     if (opts.tip) {
-      const lines = tipLines(bus, live, opts.late ?? null);
+      const lines = tipLines(bus, live, opts.late ?? null, untracked);
       const warnings = lines.filter(l => l.tone);
       const facts = lines.filter(l => !l.tone);
       opts.tip.querySelectorAll(':scope > :is(.scheduler-tip__live, .scheduler-tip__facts)').forEach(n => n.remove());
@@ -415,13 +419,15 @@
      each `{ label, words }` on a short row of its own: what it is doing now
      and when it was seen, the town it is in, its fuel and DEF, its miles,
      and an inspection further off. */
-  function tipLines(bus, live, late = null) {
+  function tipLines(bus, live, late = null, untracked = false) {
     const papers = papersOf(bus);
     const notOut = late ? { words: late.words, tone: 'warning' } : null;
     const insp = inspection(bus);
     // An inspection further off than WARN_DAYS is a fact, not an alert; a nearer one is among the papers.
     const later = !papers.length && insp ? { label: 'Inspection', words: insp.replace(/^Inspection expires /, '') } : null;
-    if (!live) return [notOut, ...papers, later].filter(Boolean);
+    // A vehicle with no tracker says why it shows no place, and what its green is.
+    const blind = untracked ? { label: 'Where', words: 'No GPS. On a trip it is out by the planned times' } : null;
+    if (!live) return [notOut, ...papers, later, blind].filter(Boolean);
     const state = stateOf(live);
     const lamp = lampOf(live);
     const toned = found => (found ? { words: found.word, tone: found.tone } : null);

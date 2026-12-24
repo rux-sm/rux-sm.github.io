@@ -25,7 +25,9 @@
    `Emu.emulatorProfile.read()` reads what every profile is drawn from and
    answers `drive`, the last scan, `names`, each emulator, and
    `parts(name, again, remove)`, the nodes of one: `tags`, `about`, `version`,
-   `need`, `written`, `choices`, `copies`, `file`, and `notes` or null.
+   `need`, `choices` and `copies`, each a list of sets, which carry their
+   own labels; and `written` and `file`, the technical lists, which the
+   Emulators page alone shows.
    `again` is called once a step has changed something, to read and draw it
    again; `remove` takes the emulator off this Mac, carry.js's own unless
    the page has more to do as it goes. `part(title, ...nodes)` is a heading over nodes.
@@ -51,6 +53,42 @@
 
   const heading = text => el('h3', 'rux--type-heading-02', text);
   const part = (title, ...nodes) => { const s = el('section', 'rux--stack-vertical rux--stack-scale-4'); s.append(heading(title), ...nodes); return s; };
+  // A SET, a small label over lines of one shape, which every tab is made of:
+  // a name at the line's start, over `sub` where there is more to say, and
+  // at its end a `value` in words or a `control`, whose id is `cid` where
+  // the name is its label; `full` is under the pointer. `after` stands
+  // under the lines.
+  let sets = 0;
+  function setOf(title, lines, ...after) {
+    const box = el('section', 'games-set');
+    const label = el('h3', 'games-set__label', title);
+    label.id = `games-set-${sets += 1}`;
+    const ul = el('ul', 'games-set__rows');
+    ul.setAttribute('role', 'list');
+    ul.setAttribute('aria-labelledby', label.id);
+    for (const { name, sub, value, control, cid, full } of lines) {
+      const li = el('li', `games-set__row${sub ? ' games-set__row--two' : ''}`);
+      const words = el(cid ? 'label' : 'span', 'games-set__name', name);
+      if (cid) words.htmlFor = cid;
+      if (sub) words.append(el('span', 'games-set__sub', sub));
+      if (full) li.title = full;
+      li.append(words);
+      if (value) li.append(el('span', 'games-set__value', value));
+      if (control) li.append(control);
+      ul.append(li);
+    }
+    box.append(label, ul, ...after);
+    return box;
+  }
+  // What a set's step says as it goes, under its lines.
+  const saying = () => { const p = el('p', 'games-set__status'); p.setAttribute('role', 'status'); return p; };
+  // A line's button: quiet, its word at the line's end.
+  function press(label, what, kind = 'rux--btn--ghost') {
+    const b = el('button', `rux--btn ${kind} rux--btn--sm rux--layout--size-sm`, label);
+    b.type = 'button';
+    if (what) b.setAttribute('aria-label', what);
+    return b;
+  }
   // Facts side by side: a label over each value.
   function facts(pairs) {
     const dl = el('dl', 'games-facts games-facts--row');
@@ -85,8 +123,7 @@
   let said = null;
   const copiesOf = (owner, name) => kept.get(`${owner}/${name}`) ?? [];
   const same = (a, b) => a.length === b.length && a.every(f => b.some(g => g.rel === f.rel && g.sha1 === f.sha1));
-  const filesOf = n => `${n} ${n === 1 ? 'file' : 'files'}`;
-  // A copy's moment to the second, since two may be made in one minute.
+  // A copy's moment, to the second where two were made in one minute.
   const moment = iso => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
   const sha1Of = async bytes => [...new Uint8Array(await crypto.subtle.digest('SHA-1', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
 
@@ -204,7 +241,6 @@
   // of this Mac's change then. The
   // choices are the owner's, so a member sees them and cannot change them.
   function choicesPart(name, choices, live) {
-    const box = el('div', 'rux--stack-vertical rux--stack-scale-5');
     const usual = 'Changes take effect the next time you play.';
     const said = el('p', 'rux--type-body-01 games-set__said', usual);
     said.setAttribute('role', 'status');
@@ -259,25 +295,6 @@
       select.addEventListener('change', () => save(c.key, select.value));
       return { c, cid, root: sel, set: (v, may) => { select.disabled = !may; select.value = v; } };
     });
-    box.append(said, ...GROUPS.flatMap(([group, title]) => {
-      const lines = controls.filter(x => x.c.group === group).map(({ c, cid, root }) => {
-        const li = el('li', 'games-set__row');
-        const words = el('label', 'games-set__name', c.words);
-        words.htmlFor = cid;
-        li.append(words, root);
-        return li;
-      });
-      if (!lines.length) return [];
-      const set = el('section', 'games-set');
-      const label = el('h3', 'games-set__label', title);
-      label.id = `${id}-set-${group}`;
-      const ul = el('ul', 'games-set__rows');
-      ul.setAttribute('role', 'list');
-      ul.setAttribute('aria-labelledby', label.id);
-      ul.append(...lines);
-      set.append(label, ul);
-      return [set];
-    }));
     (async () => {
       let may;
       [kept, here, may] = await Promise.all([
@@ -291,147 +308,132 @@
       }
       sayDiffers();
     })();
-    return box;
+    return [said, ...GROUPS.map(([group, title]) => [title, controls.filter(x => x.c.group === group)]).filter(([, of]) => of.length)
+      .map(([title, of]) => setOf(title, of.map(({ c, cid, root }) => ({ name: c.words, control: root, cid }))))];
   }
 
-  // An emulator's settings in Supabase, in its profile: when each Mac last
-  // backed them up and where the preferred set came from; and for this Mac,
-  // read live, the steps and its copies to put back.
+  // An emulator's settings in Supabase: for this Mac, read live, a line for
+  // each step, back up, save as preferred and use the preferred set, over
+  // its copies, each put back from its line; and when each other Mac last
+  // backed them up.
   function backups(name, macs, again) {
     const preferred = copiesOf('preferred', name)[0] ?? null;
-    const nodes = [facts([
-      ...macs.map(m => [`${m.name}${m.live ? ' · this Mac' : ''}`,
-        copiesOf(m.name, name)[0] ? `Backed up ${R.when(copiesOf(m.name, name)[0].at)}` : 'Not backed up yet']),
-      ['Preferred', preferred ? `From ${preferred.mac ?? 'a Mac'}, ${R.when(preferred.at)}` : 'None kept yet'],
-    ])];
+    const last = owner => { const c = copiesOf(owner, name)[0]; return c ? R.when(c.at) : 'Not backed up yet'; };
+    const others = macs.filter(m => !m.live).map(m => ({ name: m.name, value: last(m.name) }));
+    const from = preferred ? `From ${preferred.mac ?? 'a Mac'}, ${R.when(preferred.at)}` : 'None saved yet';
     const here = macs.find(m => m.live)?.name;
-    if (!here) return nodes;
-    const status = el('p', 'rux--type-body-01');
-    status.setAttribute('role', 'status');
-    if (said?.name === name) { status.textContent = said.text; said = null; }
+    if (!here) return [setOf('Settings backups', [...others, { name: 'Preferred', sub: from }])];
+    // Each set says what its own steps did, by its lines.
+    const did = saying(), back = saying();
+    if (said?.name === name) { (said.back ? back : did).textContent = said.text; said = null; }
     const buttons = [];
     // One step at a time: every button waits, and the profile is read again.
-    const step = (label, doing, run, cls = 'rux--btn--tertiary') => {
-      const b = el('button', `rux--btn ${cls} rux--btn--sm rux--layout--size-sm`, label);
-      b.type = 'button';
+    const step = (label, what, doing, run, status = did) => {
+      const b = press(label, what);
       buttons.push(b);
       b.addEventListener('click', async () => {
         for (const x of buttons) x.disabled = true;
         status.textContent = doing;
         try {
-          said = { name, text: await run() };
+          said = { name, back: status === back, text: await run() };
           await again();
         } catch (error) { status.textContent = error.message; for (const x of buttons) x.disabled = false; }
       });
       return b;
     };
-    const row = el('div', 'games-actions');
-    row.append(
-      step('Back up this Mac', 'Backing up…', async () => (await keep(name, here, here) ? 'Backed up.' : 'Nothing has changed since the last backup.')),
-      step('Keep as preferred', 'Keeping…', async () => {
-        await keep(name, here, here);
-        return await keep(name, 'preferred', here) ? 'This Mac\u2019s settings are now the preferred set.' : 'The preferred set is already this.';
-      }));
-    if (preferred) row.append(step('Take preferred', 'Taking the preferred set…', async () => `This Mac now has the preferred set.${await put(name, preferred, here)}`));
-    nodes.push(row);
     const copies = copiesOf(here, name);
-    if (copies.length) {
-      const box = el('div', 'rux--contained-list rux--layout--size-lg');
-      const ul = el('ul');
-      ul.setAttribute('role', 'list');
-      ul.setAttribute('aria-label', `This Mac's backups of ${name}'s settings`);
-      for (const c of copies) {
-        const li = el('li', 'rux--contained-list-item');
-        const content = el('div', 'rux--contained-list-item__content games-row');
-        const main = el('span', 'games-row__main');
-        main.append(el('span', '', moment(c.at)), el('span', 'games-row__sub', filesOf(c.files.length)));
-        const b = step('Put back', 'Putting it back…', async () => `The backup of ${moment(c.at)} is back on this Mac.${await put(name, c, here)}`, 'rux--btn--ghost');
-        b.setAttribute('aria-label', `Put back the backup of ${moment(c.at)}`);
-        content.append(main, b);
-        li.append(content);
-        ul.append(li);
-      }
-      box.append(ul);
-      nodes.push(box);
+    const short = copies.map(c => R.when(c.at));
+    const steps = [
+      { name: 'Back up this Mac', sub: copies.length ? `Last backed up ${short[0]}` : 'Not backed up yet',
+        control: step('Back up', 'Back up this Mac', 'Backing up…', async () => (await keep(name, here, here) ? 'Backed up.' : 'Nothing has changed since the last backup.')) },
+      { name: 'Save as preferred', sub: 'For your other Macs to use',
+        control: step('Save', 'Save as preferred', 'Saving…', async () => {
+          await keep(name, here, here);
+          return await keep(name, 'preferred', here) ? 'This Mac\u2019s settings are now the preferred set.' : 'The preferred set is already this.';
+        }) },
+      ...(preferred ? [{ name: 'Use preferred', sub: from,
+        control: step('Use', 'Use preferred', 'Taking the preferred set…', async () => `This Mac now has the preferred set.${await put(name, preferred, here)}`) }] : []),
+    ];
+    return [
+      setOf('Settings backups', steps, did),
+      ...(copies.length ? [setOf('Go back to a backup', copies.map((c, i) => {
+        const at = short.filter(s => s === short[i]).length > 1 ? moment(c.at) : short[i];
+        return { name: at, control: step('Put back', `Put back the backup of ${at}`, 'Putting it back…', async () => `The backup of ${at} is back on this Mac.${await put(name, c, here)}`, back) };
+      }), back)] : []),
+      ...(others.length ? [setOf('Other Macs', others)] : []),
+    ];
+  }
+
+  // What this Mac can do about an emulator, a line each. Install puts on
+  // it the installer Supabase holds, by the helper, then the profile is read
+  // again. Remove says first what would go, with Remove and Cancel; Remove
+  // quits it where it is open, so its saves are written, keeps them and its
+  // settings in Supabase, then the helper moves the app and its folders to
+  // the Trash.
+  function hereSet(name, systems, { install, removes }, again, remove) {
+    const status = saying();
+    const lines = [];
+    if (install) {
+      const b = press('Install', `Install ${install.version}`);
+      b.addEventListener('click', async () => {
+        b.disabled = true;
+        status.textContent = `Installing ${name}: the helper is fetching ${R.size(install.file.size)} from Supabase…`;
+        try {
+          const out = await R.helper.install(name, install.file, install.version);
+          if (!out) throw new Error('Rux Emu Helper on this Mac is too old to install: Status has the newest.');
+          await again();
+        } catch (error) { status.textContent = error.message; b.disabled = false; }
+      });
+      lines.push({ name: `Install ${install.version}`, sub: install.over, control: b });
     }
-    nodes.push(status);
-    return nodes;
-  }
-
-  // Install, under an emulator's versions: the installer Supabase holds put
-  // on this Mac by the helper, then the profile read again.
-  function installerRow(name, file, version, label, again) {
-    const row = el('div', 'games-actions');
-    const said = el('p', 'rux--type-body-01');
-    said.setAttribute('role', 'status');
-    const b = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', label);
-    b.type = 'button';
-    b.addEventListener('click', async () => {
-      b.disabled = true;
-      said.textContent = `Installing ${name}: the helper is fetching ${R.size(file.size)} from Supabase…`;
-      try {
-        const out = await R.helper.install(name, file, version);
-        if (!out) throw new Error('Rux Emu Helper on this Mac is too old to install: Status has the newest.');
-        await again();
-      } catch (error) { said.textContent = error.message; b.disabled = false; }
-    });
-    row.append(b);
-    return [row, said];
-  }
-
-  // Remove, under an emulator's versions: what would go said first, with
-  // Remove and Cancel; Remove quits it where it is open, so its saves are
-  // written, keeps them and its settings in Supabase, then the helper moves
-  // the app and its folders to the Trash.
-  function removeRow(name, systems, again, remove) {
-    const row = el('div', 'games-actions');
-    const said = el('p', 'rux--type-body-01');
-    said.setAttribute('role', 'status');
-    const button = (label, kind) => { const b = el('button', `rux--btn ${kind} rux--btn--sm rux--layout--size-sm`, label); b.type = 'button'; return b; };
-    const ask = button('Remove from this Mac', 'rux--btn--danger--ghost');
-    const yes = button('Remove', 'rux--btn--danger');
-    const no = button('Cancel', 'rux--btn--ghost');
-    const asking = on => { ask.hidden = on; yes.hidden = !on; no.hidden = !on; };
-    asking(false);
-    ask.addEventListener('click', async () => {
-      ask.disabled = true;
-      try {
-        const r = await R.helper.removal(name);
-        if (!r) throw new Error('Rux Emu Helper on this Mac is too old to remove an emulator: Status has the newest.');
-        const rest = r.rest
-          ? ` ${r.rest} of those files, ${R.size(r.restSize)}, are not in Supabase, such as caches and logs, and will not come back.`
-          : '';
-        said.textContent = `${r.running ? `${name} is open and will quit. ` : ''}${systems.length > 1 ? `It plays ${systems.map(R.systemName).join(', ')}. ` : ''}Its saves and settings go to Supabase first. Then ${name} and its folders go to the Trash: ${r.files} files, ${R.size(r.size)}.${rest}`;
-        asking(true);
-      } catch (error) { said.textContent = error.message; }
-      ask.disabled = false;
-    });
-    no.addEventListener('click', () => { said.textContent = ''; asking(false); });
-    yes.addEventListener('click', async () => {
-      yes.disabled = no.disabled = true;
-      const open = async () => Boolean((await R.helper.carry(name))?.running);
-      try {
-        if (await open()) {
-          said.textContent = `Quitting ${name}…`;
-          await R.helper.quit(name);
-          for (const late = Date.now() + 30000; await open();) {
-            if (Date.now() > late) throw new Error(`${name} did not quit, so it stays.`);
-            await new Promise(done => setTimeout(done, 500));
+    const answers = el('div', 'games-set__answers');
+    answers.hidden = true;
+    if (removes) {
+      const ask = press('Remove', `Remove ${name} from this Mac`, 'rux--btn--danger--ghost');
+      const no = press('Cancel', null, 'rux--btn--secondary');
+      const yes = press('Remove', `Remove ${name}`, 'rux--btn--danger');
+      answers.append(no, yes);
+      const asking = on => { ask.disabled = on; answers.hidden = !on; };
+      ask.addEventListener('click', async () => {
+        ask.disabled = true;
+        try {
+          const r = await R.helper.removal(name);
+          if (!r) throw new Error('Rux Emu Helper on this Mac is too old to remove an emulator: Status has the newest.');
+          const rest = r.rest
+            ? ` ${r.rest} of those files, ${R.size(r.restSize)}, are not in Supabase, such as caches and logs, and will not come back.`
+            : '';
+          status.textContent = `${r.running ? `${name} is open and will quit. ` : ''}${systems.length > 1 ? `It plays ${systems.map(R.systemName).join(', ')}. ` : ''}Its saves and settings go to Supabase first. Then ${name} and its folders go to the Trash: ${r.files} files, ${R.size(r.size)}.${rest}`;
+          asking(true);
+          answers.scrollIntoView({ block: 'nearest' });
+        } catch (error) { status.textContent = error.message; ask.disabled = false; }
+      });
+      no.addEventListener('click', () => { status.textContent = ''; asking(false); ask.focus(); });
+      yes.addEventListener('click', async () => {
+        yes.disabled = no.disabled = true;
+        const open = async () => Boolean((await R.helper.carry(name))?.running);
+        try {
+          if (await open()) {
+            status.textContent = `Quitting ${name}…`;
+            await R.helper.quit(name);
+            for (const late = Date.now() + 30000; await open();) {
+              if (Date.now() > late) throw new Error(`${name} did not quit, so it stays.`);
+              await new Promise(done => setTimeout(done, 500));
+            }
           }
-        }
-        said.textContent = `Keeping ${name}'s saves and settings in Supabase…`;
-        await remove(name);
-        await again();
-      } catch (error) { said.textContent = error.message; yes.disabled = no.disabled = false; }
-    });
-    row.append(ask, yes, no);
-    return [row, said];
+          status.textContent = `Keeping ${name}'s saves and settings in Supabase…`;
+          await remove(name);
+          await again();
+        } catch (error) { status.textContent = error.message; yes.disabled = no.disabled = false; }
+      });
+      lines.push({ name: 'Remove from this Mac', control: ask });
+    }
+    return setOf('Manage', lines, status, answers);
   }
 
   // One emulator's parts. `on(mac)` is this app as a Mac reported it, and
   // `needs` its files by system. `installs` is false for the library, which
   // the helper neither installs nor backs up.
-  function profile({ name, rule, systems, why, saves, needs, on, installs = true }, { macs, drive, files }, again, remove) {
+  function profile({ name, rule, systems, plays, why, saves, needs, on, installs = true }, { macs, drive, files }, again, remove) {
     const installer = R.installerOf(files, name);
     const kept = R.keptVersion(installer);
     // The newest its project has out, as the home server asked it last night; a rolling build's is never a to-do.
@@ -447,32 +449,34 @@
     if (newer) tags.append(tag([`${out} is out`, 'rux--tag--red'], true));
     tags.append(tag(kept ? [kept, 'rux--tag--gray'] : ['No installer', 'rux--tag--red'], true));
 
-    const about = el('ul', 'rux--list--unordered');
-    for (const line of why) about.append(el('li', 'rux--list__item', line));
+    // What it plays, then why it is the one and what is worth knowing.
+    const known = [...new Set(why), ...(rule.notes ?? [])].map(name => ({ name }));
+    const about = [...(plays.length ? [setOf('Plays', plays)] : []), ...(known.length ? [setOf('Good to know', known)] : [])];
 
-    const version = [facts([
-      ['In Supabase', installer ? `${kept ?? 'A build'} · ${installer.name}` : 'No installer for it yet'],
-      ['Newest out', out ? `${out}${rule.feed?.rolling ? ' · a new build every few days' : ''}`
-        : rule.feed ? 'Not asked yet: the home server asks its project each night' : 'Not followed: it is a development build'],
-      ...stands.map(s => [`${s.mac.name}${s.mac.live ? ' · this Mac' : ''}`,
-        !s.app ? 'Not installed' : s.known ? `${s.known}${s.app.receipt ? ' · installed by the helper' : ''}`
-          : says ? 'Installed' : 'Installed; the app does not say its version']),
-    ])];
-    // This Mac, read live, takes Supabase's version where it has none, another, or one nobody can name.
     const mine = stands.find(s => s.mac.live);
-    if (installs && mine && installer && kept && (!mine.app || !mine.known || behind(mine))) {
-      version.push(...installerRow(name, installer, kept, !mine.app ? `Install ${kept} on this Mac` : `Install ${kept} in its place`, again));
-    }
-    if (installs && mine?.app && R.carry) version.push(...removeRow(name, systems, again, remove));
+    const versionOn = s => (!s.app ? 'Not installed' : s.known ?? 'Installed');
+    const version = [
+      setOf('Your Macs', [...stands].sort((a, b) => Boolean(b.mac.live) - Boolean(a.mac.live)).map(s => ({
+        name: s.mac.live ? 'This Mac' : s.mac.name, value: versionOn(s),
+        full: [s.mac.name, s.app?.receipt ? 'installed by the helper' : '', s.app && !s.known && !says ? 'the app does not say its version' : ''].filter(Boolean).join(' · '),
+      }))),
+      setOf('Available', [
+        { name: 'Newest version', value: out ?? (rule.feed ? 'Not checked yet' : 'Not tracked'),
+          sub: out ? (rule.feed?.rolling ? 'A new build every few days' : null) : rule.feed ? 'The home server checks each night' : 'It is a development build' },
+        { name: 'Ready to install', value: installer ? kept ?? 'A build' : 'None yet', full: installer?.name },
+      ]),
+    ];
+    // This Mac, read live, takes Supabase's version where it has none, another, or one nobody can name.
+    const install = installs && mine && installer && kept && (!mine.app || !mine.known || behind(mine))
+      ? { file: installer, version: kept, over: mine.app ? `In place of ${mine.known ?? 'the one here'}` : null } : null;
+    const removes = Boolean(installs && mine?.app && R.carry);
+    if (install || removes) version.push(hereSet(name, systems, { install, removes }, again, remove));
 
-    const need = el('div', 'games-tags');
-    if (!needs.length) need.append(tag(['Nothing', 'rux--tag--green'], true));
-    for (const n of needs) {
-      const [word, cls] = n.ok ? ['', 'rux--tag--green']
-        : n.wrong ? [': not the right file', 'rux--tag--red']
-        : n.optional ? [': optional', 'rux--tag--gray'] : [': missing', 'rux--tag--red'];
-      need.append(tag([`${n.label}${word}`, cls], true));
-    }
+    // A file's words from the scan, as a line's name: no article, a capital, and a file's own name as it is.
+    const named = text => { const bare = text.replace(/^an? /, ''); return /^[a-z]+([ ,]|$)/.test(bare) ? bare[0].toUpperCase() + bare.slice(1) : bare; };
+    const need = [setOf('Files it needs', needs.length
+      ? needs.map(n => ({ name: named(n.label), value: n.ok ? 'Ready' : n.wrong ? 'Not the right file' : n.optional ? 'Optional' : 'Missing' }))
+      : [{ name: 'Nothing', value: 'Ready' }])];
 
     // Its folder as this Mac has it, read live, else the first it may use.
     const home = macs.find(m => m.live)?.emulators?.find(e => e.emulator === name)?.data ?? rule.homes?.[0];
@@ -495,12 +499,10 @@
     const file = [
       facts([['Its settings file', config ? `${home}/${config}` : home ?? 'None']]),
       ...(manages.length ? [rows(manages.map(m => [`${m.key} = ${m.value === '' ? 'empty' : m.value.replace('{home}', home ?? '')}`, m.why]))] : [])];
-    const choices = rule.choices?.length ? [choicesPart(name, rule.choices, Boolean(macs.find(m => m.live)))] : [];
+    const choices = rule.choices?.length ? choicesPart(name, rule.choices, Boolean(macs.find(m => m.live))) : [];
     const copies = installs ? backups(name, macs, again) : [];
 
-    const notes = el('ul', 'rux--list--unordered');
-    for (const n of rule.notes ?? []) notes.append(el('li', 'rux--list__item', n));
-    return { name, systems, tags, about, version, need, written, choices, file, copies, notes: rule.notes?.length ? notes : null };
+    return { name, systems, tags, about, version, need, written, choices, file, copies };
   }
 
   // What every profile is drawn from, read at once.
@@ -516,7 +518,7 @@
     // The BIOS, keys and firmware among the files, each by its name under bios/.
     const bios = files.filter(f => f.path.startsWith('bios/')).map(f => ({ name: f.path.slice('bios/'.length), sha1: f.sha1 }));
     const all = { macs, drive, files };
-    const gamesOf = n => (n ? `${n} ${n === 1 ? 'game' : 'games'}` : 'no games yet');
+    const gamesOf = n => (n ? `${n} ${n === 1 ? 'game' : 'games'}` : 'No games yet');
 
     const parts = (name, again, remove = R.carry?.remove) => {
       const rule = emulators.macSaves[name];
@@ -524,7 +526,8 @@
       const first = emulators.systems[systems[0]];
       return profile({
         name, rule, systems,
-        why: systems.map(s => `${R.systemName(s)}, ${gamesOf(count.get(s))}. ${emulators.systems[s].why}`),
+        plays: systems.map(s => ({ name: R.systemName(s), value: gamesOf(count.get(s)) })),
+        why: systems.map(s => emulators.systems[s].why),
         // An emulator keeps one save folder in the collection, named for the first system it plays.
         saves: `saves/${systems[0]}/, ${SAVES[first.saves]}`,
         needs: systems.flatMap(s => R.needsOf(s, emulators.systems[s], bios)),

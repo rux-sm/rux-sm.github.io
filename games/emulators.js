@@ -21,8 +21,8 @@
     const title = el('span', 'games-row__main');
     title.append(el('span', '', name), el('span', 'games-row__sub', p.systems.length ? p.systems.map(R.systemName).join(', ') : 'The library'));
     const [where, ...managed] = p.file;
-    const parts = [p.about, part('Version', ...p.version), part('Needs', p.need), part('Files', ...p.written),
-      part('Settings', where, ...p.choices, ...managed, ...p.copies), ...(p.notes ? [part('Worth knowing', p.notes)] : [])];
+    const parts = [...p.about, part('Version', ...p.version), part('Settings', where, ...p.choices, ...managed), ...p.copies, ...p.need,
+      part('Files', ...p.written)];
     const item = R.fold([title, p.tags], parts, { id: `${id}-profile`, open: location.hash === `#${id}` });
     item.id = id;
     item.classList.add('games-profile');

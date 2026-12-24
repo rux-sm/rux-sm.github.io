@@ -50,7 +50,7 @@ emulator whose systems have no games is not needed yet.
 `emulators.html` shows one profile per emulator from `emulators.json`, each a fold Status links
 to: the version Supabase holds and each Mac's, with Install on this Mac or Install in its place, and Remove from this Mac; each file
 it needs; every kind of file it writes with the setting that moves it; its choices by kind, Graphics, Screen and Gameplay, the settings the account keeps and every
-Mac takes before Play, such as Gopher64's resolution; the settings to have, with backups to put back and a preferred set; and what is worth knowing. `docs/emulator-setup.md`
+Mac takes before Play, such as Gopher64's resolution; the settings to have, with backups to put back and a preferred set; and what is worth knowing. The Library's window shows the same in lines of one shape, without the technical lists. `docs/emulator-setup.md`
 is how each is set up on a Mac, `docs/home-server.md` how the home server sends a game, and
 `docs/drawing-consoles.md` how a console is drawn in pixels, in `brand/consoles/`, which the Library's consoles show. `docs/controller-settings.md` is where each emulator keeps its controller's buttons, which the controller map reads. `brand/logos/`
 and `brand/controllers/` hold each system's logo and controller, named as its console is; no

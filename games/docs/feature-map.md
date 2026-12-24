@@ -44,7 +44,7 @@ games (⌘K) on every page.
 | Show: All, Installed, Favorites | the wall's head; one with no games says how one gets there | Installed needs the helper | `library.js` |
 | Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |
 | Emulator card | a tile of its own under the wall, left of the controllers': the console's drawing, its emulator, its version on this Mac and Ready, or Not set up and Set up; icons in its head: Settings, Console saves | the helper; Console saves where the console keeps some | `library.js`, `this-mac.js` |
-| Emulator's Settings window | the Emulator card's gear; tabs Settings, Version, Files, About; drag its head, size its corner; under 56rem the gear opens the Emulators page | the helper | `library.js`, `emulator-profile.js` |
+| Emulator's Settings window | the Emulator card's gear; tabs Settings, Version (Install, Remove), Files (backups, files it needs, Every file it writes) and About; drag its head, size its corner; under 56rem the gear opens the Emulators page | the helper | `library.js`, `emulator-profile.js` |
 | The playlist's ⋮ | Rename, words, picture, Delete | a playlist chosen | `library.js` |
 | Play next | the wall's head | a playlist and the helper | `library.js` |
 | A cover | press to choose it, or open the side panel without a helper; right-click for the game menu | the menu needs the helper | `library.js` |
@@ -91,7 +91,7 @@ the moves stay inside it until B.
 | Other Macs | Status, the fold at the foot | — | `status.js` |
 | Install, Remove from this Mac | Emulators → an emulator → Version; the Library's Settings window → Version | the helper | `emulator-profile.js` |
 | Choices, by kind: Graphics, Screen, Gameplay | Emulators → an emulator → Settings; the Library's Settings window → Settings | the owner's to change | `emulator-profile.js`, `emulators.json` |
-| Back up this Mac, Keep as preferred, Take preferred, Put back the backup of <date> | Emulators → an emulator → Settings; the Library's Settings window → Files | the helper | `emulator-profile.js`, `carry.js` |
+| Back up, Save as preferred, Use preferred, Put back | Emulators → an emulator → Settings backups; the Library's Settings window → Files | the helper | `emulator-profile.js`, `carry.js` |
 
 ## Pokémon
 

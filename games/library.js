@@ -520,11 +520,12 @@
       return;
     }
     if (mine !== windowRead) return;
-    const { part } = R.emulatorProfile;
     put('settings', ...p.choices);
     put('version', ...p.version);
-    put('files', part('Backups of its settings', ...p.copies), part('Needs', p.need), part('Set by Games', ...p.file), part('Writes', ...p.written));
-    put('about', p.about, ...(p.notes ? [part('Worth knowing', p.notes)] : []));
+    const more = el('a', 'rux--link', `Every file ${emulator} writes`);
+    more.href = `emulators.html#${R.slug(emulator)}`;
+    put('files', ...p.copies, ...p.need, more);
+    put('about', ...p.about);
   }
   function openWindow(emulator) {
     if (shownEmulator !== emulator) {

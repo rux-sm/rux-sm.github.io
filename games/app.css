@@ -47,7 +47,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* A row: its words over their detail take the room, and what follows them,
    a move and the status tag, stands together at the row's end. */
 .games-row { display: flex; align-items: flex-start; gap: var(--rux-spacing-05); inline-size: 100%; text-align: start; }
-.games-row__main { display: grid; min-inline-size: 0; }
+.games-row__main { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
 .games-row > .games-row__main { flex: 1 1 auto; }
 .games-row__sub { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 
@@ -902,6 +902,19 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-emulator__moves[hidden] { display: none; }
 .games-emulator__setup { flex: none; }
 .games-emulator__setup[hidden] { display: none; }
+/* AN EMULATOR'S SETTINGS, in Design's `frame-window` over the Library: a
+   pane that fills the window, its head the panes' own, its tabs sharing the
+   width, and what the chosen one holds scrolling under them. It floats over
+   panes of its own colour, so it takes an edge in every theme, and Carbon's
+   shadow. It fades over the 150ms and on the curves the scheduler's trip
+   editor does, opacity alone. */
+.games-window { transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete; --games-head: var(--rux-layout-size-height-lg); }
+.games-window[hidden] { opacity: 0; transition-timing-function: cubic-bezier(.2, 0, 1, .9); }
+@starting-style { .games-window { opacity: 0; } }
+.games-window__pane { block-size: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--rux-layer-01); border: 1px solid var(--rux-border-subtle-01); border-radius: var(--frame-radius-surface, 0px); box-shadow: 0 2px 6px var(--rux-shadow); }
+.games-window__state { margin-inline-start: auto; }
+.games-window__pane > .rux--tabs { flex: none; }
+.games-window__body { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; }
 /* THE CONTROLLER PANEL, a tile: its label beside the players' lights, then a card
    for each controller on, centred, each on the layer above, its top a row
    naming the player, the controller and its status, the controller in

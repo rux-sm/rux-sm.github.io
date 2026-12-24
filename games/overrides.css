@@ -49,3 +49,11 @@
    keep their own inset, so its content takes no inset of its own, and the
    labels stand under the panel's title. */
 .games-shelf.rux--side-panel__inner-content { padding-inline: 0; }
+
+/* The tabs of an emulator's window share its width, each word in the middle
+   of its share, as the scheduler's trip editor's do, so the four fill the
+   head from edge to edge. */
+.games-window .rux--tab--list { flex: 1 1 auto; }
+.games-window .rux--tabs__nav-item { flex: 1 1 0; }
+.games-window .rux--tabs__nav-link { padding-inline: var(--rux-spacing-01); justify-content: center; text-align: center; }
+.games-window .rux--tabs__nav-item-label-wrapper { justify-content: center; }

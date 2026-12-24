@@ -388,7 +388,7 @@
               </div>
               <!-- Under the wall, two tiles of their own: the chosen console's
                    emulator, then the controllers. The emulator's head: its
-                   Settings on the Emulators page, the console's own saves, and
+                   Settings in a window, the console's own saves, and
                    a menu with Remove, icons. Its card: the console's drawing,
                    the emulator and its version on this Mac, and Ready; or Not
                    set up and Set up. The
@@ -436,6 +436,33 @@
     </div>
   </div>
 </main>
+<!-- One emulator's settings in Design's `frame-window` over the Library,
+     which stays in use behind it: its head, whose name and status are the
+     emulator's, its tabs, and what each holds, which library.js fills from
+     emulator-profile.js. -->
+<div class="games-window frame-window" id="games-emulator-window" role="dialog" aria-labelledby="games-emulator-window-h" hidden>
+  <div class="games-window__pane">
+    <div class="games-pane__head" id="games-emulator-window-head">
+      <h2 class="games-pane__label" id="games-emulator-window-h"></h2>
+      <span class="games-window__state" id="games-emulator-window-state"></span>
+      <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-window-close" aria-label="Close" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg></button>
+    </div>
+    <div class="rux--tabs rux--tabs--contained rux--layout--size-md">
+      <div class="rux--tab--list" role="tablist" aria-label="Emulator">
+        <button id="games-emulator-tab-settings" class="rux--tabs__nav-item rux--tabs__nav-link rux--tabs__nav-item--selected" role="tab" type="button" aria-selected="true" aria-controls="games-emulator-panel-settings" tabindex="0"><div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Settings</span></div></button>
+        <button id="games-emulator-tab-version" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="games-emulator-panel-version" tabindex="-1"><div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Version</span></div></button>
+        <button id="games-emulator-tab-files" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="games-emulator-panel-files" tabindex="-1"><div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Files</span></div></button>
+        <button id="games-emulator-tab-about" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="games-emulator-panel-about" tabindex="-1"><div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">About</span></div></button>
+      </div>
+    </div>
+    <div class="games-window__body" id="games-emulator-window-body">
+      <div class="rux--tab-content" role="tabpanel" id="games-emulator-panel-settings" aria-labelledby="games-emulator-tab-settings" tabindex="0"></div>
+      <div class="rux--tab-content" role="tabpanel" id="games-emulator-panel-version" aria-labelledby="games-emulator-tab-version" tabindex="0" hidden></div>
+      <div class="rux--tab-content" role="tabpanel" id="games-emulator-panel-files" aria-labelledby="games-emulator-tab-files" tabindex="0" hidden></div>
+      <div class="rux--tab-content" role="tabpanel" id="games-emulator-panel-about" aria-labelledby="games-emulator-tab-about" tabindex="0" hidden></div>
+    </div>
+  </div>
+</div>
 <!-- The chosen console's menu, from its emulator's card at the wall's
      foot, filled and opened by library.js. -->
 <ul id="games-console-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Console" tabindex="-1"></ul>
@@ -713,6 +740,8 @@
 <script src="/design/js/profile.js"></script>
 <script src="/design/js/frame-resize.js"></script>
 <script src="/design/js/frame-sticky.js"></script>
+<script src="/design/js/frame-window.js"></script>
+<script src="/design/js/tabs.js"></script>
 <script src="/switcher.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js" integrity="sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP" crossorigin="anonymous"></script>
 <script src="/account.js"></script>
@@ -729,6 +758,7 @@
 <script src="gamepad.js"></script>
 <script src="pads.js"></script>
 <script src="pokemon/engine.js"></script>
+<script src="emulator-profile.js"></script>
 <script src="library.js"></script>
 </body>
 </html>

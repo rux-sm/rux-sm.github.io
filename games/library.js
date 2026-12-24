@@ -440,7 +440,7 @@
 
   // THE EMULATOR'S CARD, at the wall's foot beside the controllers, where
   // the helper answers: the chosen console's drawing, its emulator and the
-  // version this Mac has, and Ready; Settings, on the Emulators page; the
+  // version this Mac has, and Ready; Settings, in a window; the
   // console's own saves, where it keeps any; and a menu with Remove, which
   // takes the emulator off this Mac. A console not set up has Set up in
   // their place, and one being set up or removed says so.
@@ -450,6 +450,7 @@
     const mac = helper ? await R.helper.mac() : null;
     apps = new Map((mac?.emulators ?? []).map(e => [e.emulator, e.app ?? null]));
     renderEmulator();
+    sayWindowState();
   }
   function renderEmulator() {
     // Until the page opens on a console the tiles are as skeleton.js left them.
@@ -475,7 +476,83 @@
     const setup = $('games-emulator-setup');
     setup.hidden = state !== 'away';
   }
-  $('games-emulator-settings').addEventListener('click', () => { location.href = `emulators.html#${R.slug(emulatorOf(chosen))}`; });
+  // AN EMULATOR'S SETTINGS, in a window over the Library, in the middle of
+  // the page under the header each time it opens, 32px clear of the header
+  // and the window's foot at least, and where it was dragged until it is
+  // closed. One emulator is in it at a time. Under 56rem, where it would
+  // cover everything, Settings opens the Emulators page.
+  const settingsWindow = $('games-emulator-window');
+  const windowFits = window.matchMedia('(min-width: 56rem)');
+  let shownEmulator = null, windowMoved = false;
+  const windowPlace = window.Rux.frameWindow.attach(settingsWindow, {
+    head: $('games-emulator-window-head'), label: "the emulator's settings",
+    moved: () => { windowMoved = true; }, reset: () => centreWindow(),
+  });
+  function centreWindow() {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
+    const w = 24 * rem, h = Math.min(40 * rem, innerHeight - top - 4 * rem);
+    windowMoved = false;
+    windowPlace.place({ x: (document.documentElement.clientWidth - w) / 2, y: top + (innerHeight - top - h) / 2, w, h });
+  }
+  window.addEventListener('resize', () => { if (shownEmulator && !windowMoved) centreWindow(); });
+  // What each tab holds, read as the window opens and again after each step.
+  let windowRead = 0;
+  async function fillWindow() {
+    const emulator = shownEmulator, mine = ++windowRead;
+    const put = (tab, ...nodes) => {
+      const stack = el('div', 'rux--stack-vertical rux--stack-scale-6');
+      stack.append(...nodes);
+      $(`games-emulator-panel-${tab}`).replaceChildren(stack);
+    };
+    let p;
+    try { p = (await R.emulatorProfile.read()).parts(emulator, async () => { await readMac(); await readApps(); render(); await fillWindow(); }); } catch (error) {
+      console.error(error);
+      if (mine === windowRead) for (const tab of ['settings', 'version', 'files', 'about']) put(tab, el('p', 'rux--type-body-01', 'Games could not read this emulator. Close this and try again.'));
+      return;
+    }
+    if (mine !== windowRead) return;
+    const { part } = R.emulatorProfile;
+    put('settings', ...p.choices, part('Backups', ...p.copies), part('Set by Games', ...p.file));
+    put('version', ...p.version);
+    put('files', part('Needs', p.need), part('Writes', ...p.written));
+    put('about', p.about, ...(p.notes ? [part('Worth knowing', p.notes)] : []));
+  }
+  function openWindow(emulator) {
+    if (shownEmulator !== emulator) {
+      for (const panel of $('games-emulator-window-body').children) {
+        const lines = [70, 100, 85, 100, 60].map(wide => { const line = el('span', 'rux--skeleton__text'); line.style.inlineSize = `${wide}%`; return line; });
+        panel.replaceChildren(...lines);
+      }
+      $('games-emulator-window-body').scrollTop = 0;
+    }
+    const was = shownEmulator;
+    shownEmulator = emulator;
+    $('games-emulator-window-h').textContent = emulator;
+    sayWindowState();
+    settingsWindow.hidden = false;
+    if (!was) centreWindow();
+    settingsWindow.querySelector('[role="tab"][aria-selected="true"]').focus();
+    fillWindow();
+  }
+  function closeWindow() {
+    const within = settingsWindow.contains(document.activeElement);
+    windowRead += 1;
+    shownEmulator = null;
+    settingsWindow.hidden = true;
+    if (within) $('games-emulator-settings').focus();
+  }
+  function sayWindowState() {
+    if (shownEmulator) $('games-emulator-window-state').replaceChildren(apps.get(shownEmulator) ? padIndicator('ok', 'Ready') : padIndicator('off', 'Not set up'));
+  }
+  $('games-emulator-window-close').addEventListener('click', closeWindow);
+  settingsWindow.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeWindow(); } });
+  settingsWindow.addEventListener('rux:tab-selected', () => { $('games-emulator-window-body').scrollTop = 0; });
+  $('games-emulator-settings').addEventListener('click', () => {
+    const emulator = emulatorOf(chosen);
+    if (windowFits.matches) openWindow(emulator);
+    else location.href = `emulators.html#${R.slug(emulator)}`;
+  });
   $('games-emulator-saves').addEventListener('click', () => {
     const kept = saves.find(s => s.system === chosen && !s.game);
     if (kept) location.href = `saves.html?save=${encodeURIComponent(`${kept.system}/${kept.name}`)}`;
@@ -3201,6 +3278,7 @@
     for (const sys of going) keeping.delete(sys);
     await readMac();
     render();
+    if (shownEmulator === emulator) fillWindow();
     if (failed) { sayNo(failed.message); return; }
     sfx.unplug();
     say(`${emulator} is off this Mac. Your saves stay.`);
@@ -3226,6 +3304,7 @@
     for (const sys of coming) settingUp.delete(sys);
     await readMac();
     render();
+    if (shownEmulator === emulator) fillWindow();
     if (failed) { sayNo(failed.message); return; }
     sfx.done();
     say(`The ${list(coming.map(R.systemName))} ${coming.length > 1 ? 'are' : 'is'} ready.`);
@@ -3436,11 +3515,13 @@
     return best;
   }
   // What is open over the page and takes the moves: a menu, which Carbon's
-  // own keys move through; a window; or the side panel. Null for the page.
+  // own keys move through; a window; the side panel; or an emulator's
+  // settings while the focus is in them. Null for the page.
   function layer() {
     const menu = document.querySelector('.rux--menu.rux--menu--open');
     if (menu) return { menu };
-    const box = document.querySelector('.rux--modal.is-visible [role="dialog"]') ?? (panelOpen() ? $('games-panel') : null);
+    const box = document.querySelector('.rux--modal.is-visible [role="dialog"]') ?? (panelOpen() ? $('games-panel') : null)
+      ?? (settingsWindow.contains(document.activeElement) ? settingsWindow : null);
     return box ? { box } : null;
   }
   const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -3469,7 +3550,7 @@
     }
     // What B closed gives the focus back, its ring showing.
     if (move === 'b' && over) {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      over.box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       requestAnimationFrame(() => { const back = document.activeElement; if (back && back !== document.body) land(back); });
       return;
     }

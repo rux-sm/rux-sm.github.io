@@ -495,19 +495,25 @@
     for (const name of artNames(game)) if (facts.has(name)) return facts.get(name);
     return null;
   }
+  // ScreenScraper's text as plain text: it sends a quote mark, an ampersand
+  // and the like as HTML's character references, which the page shows as
+  // written, so each is turned into its character here.
+  const SS_NAMED = { quot: '"', amp: '&', apos: '\'', lt: '<', gt: '>', nbsp: ' ' };
+  const ssPlain = text => text?.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(quot|amp|apos|lt|gt|nbsp));/gi,
+    (_, dec, hex, name) => (name ? SS_NAMED[name.toLowerCase()] : String.fromCodePoint(dec ? Number(dec) : parseInt(hex, 16))));
   // A game's facts and English description from its ScreenScraper entry, as
   // libretro's are named: the year of its own region's release first, its
   // main genre, developer, publisher and most players.
   function ssFacts(game, jeu) {
     if (!jeu) return {};
     const rank = ssRank(game);
-    const english = list => (list ?? []).find(x => x.langue === 'en')?.text;
+    const english = list => ssPlain((list ?? []).find(x => x.langue === 'en')?.text);
     const date = [...(jeu.dates ?? [])].sort((a, b) => rank(a) - rank(b))[0]?.text;
     const genre = [...(jeu.genres ?? [])].sort((a, b) => (b.principale === '1') - (a.principale === '1'))[0];
     const most = Math.max(...String(jeu.joueurs?.text ?? '').match(/\d+/g)?.map(Number) ?? [NaN]);
     const got = {
-      year: date?.match(/^\d{4}/)?.[0], genre: english(genre?.noms), developer: jeu.developpeur?.text,
-      publisher: jeu.editeur?.text, players: Number.isFinite(most) ? most : undefined, description: english(jeu.synopsis)?.trim(),
+      year: date?.match(/^\d{4}/)?.[0], genre: english(genre?.noms), developer: ssPlain(jeu.developpeur?.text),
+      publisher: ssPlain(jeu.editeur?.text), players: Number.isFinite(most) ? most : undefined, description: english(jeu.synopsis)?.trim(),
     };
     return Object.fromEntries(Object.entries(got).filter(([, v]) => v != null && v !== ''));
   }

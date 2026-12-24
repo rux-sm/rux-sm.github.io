@@ -566,8 +566,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    game's logo stands on the fade, 56px of it over the backdrop's foot, 80px
    tall at most and as wide as the pane less 16px at each side, centred,
    casting a soft shadow in the theme's shadow colour so it stands off the
-   picture. The clip, once it plays, stands whole between the row and the
-   logo, never cut, the fan art soft behind it. A game libretro has no
+   picture. The clip, once it plays, stands whole from the row's foot down,
+   never cut and no lower than the logo, the fan art soft behind it. A game libretro has no
    picture for has no backdrop, and its logo stands 16px under the row. */
 .games-chosen { --games-logo-over: 3.5rem; position: relative; min-inline-size: 0; }
 .games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) { margin-block-start: calc(-1 * var(--games-title)); }
@@ -650,7 +650,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__art { position: absolute; inset: 0; }
 .games-chosen__art :is(img, video) { position: absolute; inset-inline: 0; display: block; inline-size: 100%; }
 .games-chosen__art img { inset-block: 0; block-size: 100%; object-fit: cover; mask-image: linear-gradient(#000 50%, transparent); }
-.games-chosen__art video { inset-block-start: var(--games-title); z-index: 2; block-size: calc(100% - var(--games-title) - var(--games-logo-over)); object-fit: contain; }
+.games-chosen__art video { inset-block-start: var(--games-title); z-index: 2; block-size: calc(100% - var(--games-title) - var(--games-logo-over)); object-fit: contain; object-position: top; }
 .games-chosen__art img:not([src]) { visibility: hidden; }
 /* A picture or clip of a console's own screen is drawn with square pixels,
    as the consoles' drawings are, not smoothed; library.js marks which. */

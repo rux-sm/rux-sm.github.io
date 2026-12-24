@@ -324,6 +324,8 @@ const scan = {
   check('facts are the own region\'s year, the main genre in English, and the most players',
     facts.year === '1991' && facts.genre === 'Action' && facts.players === 4 && facts.developer === 'Some Studio'
     && facts.publisher === 'Some Publisher' && facts.description === 'A game.', JSON.stringify(facts));
+  const coded = scanSave.ssFacts(usa, { synopsis: [{ langue: 'en', text: 'The &quot;podship&quot; &amp; Mario&#039;s ball &#x2014; &lt;go&gt;.' }], developpeur: { text: 'Some &amp; Sons' } });
+  check('ScreenScraper\'s character references become their characters', coded.description === 'The "podship" & Mario\'s ball \u2014 <go>.' && coded.developer === 'Some & Sons', JSON.stringify(coded));
   check('a Japan game takes the Japan year', scanSave.ssFacts(game('Known (Japan)', 'Known.gb'), jeu).year === '1990');
   check('a game of Japan and the USA takes the USA year', scanSave.ssFacts(game('Known (Japan, USA) (En)', 'Known.gb'), jeu).year === '1991');
   // putInfo: ScreenScraper's facts over libretro's, and a game whose entry failed waits.

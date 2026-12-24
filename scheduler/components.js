@@ -86,6 +86,8 @@
     const { bar, facts } = Bar.draw(b, {
       driversById: data.driversById, busesById: data.busesById, statuses: data.statuses, partnersById: data.partnersById,
       saving: () => !!spec.state?.saving,
+      // What the road says of a sample out, as the board's `roadOf` does.
+      roadOf: () => spec.road ?? null,
       // Seats as the full board draws them, buttons that fill each one.
       seatButtons: true,
     });

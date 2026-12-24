@@ -20,9 +20,9 @@
      staffedUntil             the ISO day the office staffs to, exclusive,
                               where an empty seat stops being due;
      roadOf(trip, key, id)    what the road says of the leg's bus while it is
-                              out, `{ passed, hours }`: the relief handover
-                              stops it has passed and Short on hours' words,
-                              or null.
+                              out, `{ passed, hours, out }`: the relief
+                              handover stops it has passed, Short on hours'
+                              words and whether it is seen out, or null.
    It hands back `{ bar, facts }`, `facts` being `{ needs, misfits,
    overSeated, emptySeats, driverAlerts, hours, tells, problems }`, which the
    trip's card reads.
@@ -223,7 +223,9 @@
   /* WHAT IS A PROBLEM ON THE BOARD: what can make the trip go wrong -- a bus
      that does not fit, more passengers than seats, a seat with no driver
      inside fourteen days of departure, a driver who said no, must be told of
-     a change or is short on hours, and a partner not confirmed. The
+     a change or is short on hours, a partner not confirmed, and a bus out
+     on a trip that is still unconfirmed, whose bar's green has taken the
+     place of the red that said so. The
      paperwork the office works through on every trip -- the trip contact, a
      confirmation, itinerary, PO, deposit, payment or balance waited on, a
      hotel or an HOS form -- is the tip's Other needs, which the bar's mark
@@ -513,6 +515,8 @@
        lacks is the editor's Billing tab's Closed list and the Trips page's. */
     if (window.SchedulerCloseOut.isBack(trip)) return [];
     const list = (facts?.misfits ?? []).map(words => ({ row: 'scheduler-card__error', go: 'fleet', words }));
+    // A bus out on a trip still unconfirmed is a mistake, in the words the follow-up asks for a confirmation in.
+    if (facts?.outUnconfirmed) list.push({ row: 'scheduler-card__error', go: 'billing', spot: 'confirmation', words: WAIT_WORDS.confirmation });
     for (const p of facts?.apart ?? []) list.push({ row: 'scheduler-card__error', go: 'fleet', words: p.words, allow: p.driverId });
     for (const words of facts?.emptySeats ?? []) list.push({ row: 'scheduler-card__error', go: 'fleet', spot: 'driver', words });
     // A partner not yet confirmed once the leg is due is the empty seat of a bus it covers.
@@ -522,6 +526,7 @@
     const unpaid = nothingPaid(trip);
     for (const w of waitsOf(trip)) {
       const money = unpaid && MONEY.has(w);
+      if (w === 'confirmation' && facts?.outUnconfirmed) continue;
       if (!asks && !money && w !== 'uncovered') continue;
       list.push({ row: 'scheduler-card__asks', go: w === 'itinerary' ? 'itinerary' : 'billing', spot: w, words: WAIT_WORDS[w], unpaid: money });
     }
@@ -625,6 +630,8 @@
     /* What the road says of this bus while it is out: an empty relief at
        start whose handover stop the bus has passed asks for nobody now. */
     const road = placeholder || !assign ? null : board.roadOf?.(trip, leg.key ?? leg.leg, assign.id) ?? null;
+    // The bus is out and the trip was never confirmed, which the bar's green no longer says.
+    const outUnconfirmed = trip.confirmed === false && !!road?.out;
     const stretchDone = c => c.role === 'relief-start' && c.swapStop != null && !!road?.passed.includes(String(c.swapStop));
     // Each seat still empty once the leg is due, named as the seat is: Driver missing, Relief end missing.
     const emptySeats = staffingDue(leg) ? crew.filter(c => c.needed && !stretchDone(c)).map(c => `${c.label} missing`) : [];
@@ -643,7 +650,7 @@
       return [`Tell ${name}: ${lines.join('; ')}`];
     });
     // `tells` names the drivers to be told, for the bell on the bar menu's Call or text.
-    const facts = { leg: leg.key, needs, misfits, apart, overSeated, emptySeats, openSeats, partnerUnconfirmed, driverAlerts, hours: road?.hours ?? null, tells };
+    const facts = { leg: leg.key, needs, misfits, apart, overSeated, emptySeats, openSeats, partnerUnconfirmed, outUnconfirmed, driverAlerts, hours: road?.hours ?? null, tells };
 
     // One structured list feeds the bar's alert and the tip's Alerts group.
     facts.problems = placeholder || trip.cancelled_at ? [] : problemsOf(trip, facts);

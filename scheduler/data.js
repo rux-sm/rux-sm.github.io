@@ -1088,9 +1088,10 @@
   }
 
   /* WHAT THE ROAD TELLS A TRIP'S ALERT, by its trip, leg and assignment:
-     `{ passed, hours }`, the relief handover stops its bus has passed and
-     Short on hours' words, from road-bar.js's `data-handed-off` and
-     `data-hours`, which barBoard hands bar.js. A bar whose bus's path has
+     `{ passed, hours, out }`, the relief handover stops its bus has passed,
+     Short on hours' words and whether the bus is seen out, from
+     road-bar.js's `data-handed-off`, `data-hours` and `data-progress`,
+     which barBoard hands bar.js. A bar whose bus's path has
      not come keeps the stops it had, and a bar not drawn keeps its all. */
   let roadSaid = new Map(), roadRedraw = false;
   const roadKeyOf = (tripId, key, id) => `${tripId}|${key}|${id}`;
@@ -1101,7 +1102,8 @@
       const key = roadKeyOf(bar.dataset.tripId, bar.dataset.legKey, bar.dataset.assignmentId);
       const passed = bar.dataset.handedOff != null ? bar.dataset.handedOff.split(' ').filter(Boolean) : said.get(key)?.passed ?? [];
       const hours = bar.dataset.hours ?? null;
-      if (passed.length || hours) said.set(key, { passed, hours }); else said.delete(key);
+      const onRoad = bar.dataset.progress != null;
+      if (passed.length || hours || onRoad) said.set(key, { passed, hours, out: onRoad }); else said.delete(key);
     }
     const changed = JSON.stringify([...said]) !== JSON.stringify([...roadSaid]);
     roadSaid = said;

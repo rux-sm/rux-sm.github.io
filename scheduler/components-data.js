@@ -389,6 +389,7 @@
       const t = trip({
         customer, start_date: dateAt(out), end_date: dateAt(back), depart: clockAt(out), back: clockAt(back),
         buses: [{ bus: 'b101', crew: o.crew ?? [['d1', 'driver', 'confirmed']] }],
+        ...o.trip,
       });
       // Each sample its own bus to Samsara, since the brake lights compare a bus with its last answer.
       const busId = `sam-${++ids}`;
@@ -401,7 +402,7 @@
         bus, next, named: (o.crew ?? [['d1']]).map(c => c[0]), now, yard, yardOut: out,
         others: o.others ?? [], buses: o.buses ?? new Map(), numberOf: id => busesById.get(id)?.number ?? null, drives: o.drives ?? [], day: o.day ?? 0,
       };
-      return bar(t, { span: o.span ?? 2, live: { bus, look, drivers: o.drivers ?? [] } });
+      return bar(t, { span: o.span ?? 2, live: { bus, look, drivers: o.drivers ?? [] }, road: { passed: [], hours: null, out: true } });
     }
     const one = (name, note, b, more = {}) => ({ name, note, days: 3, rows: [row('101', b)], ...more });
     const road = {
@@ -425,6 +426,7 @@
         one('Co-driver in another vehicle they ride', 'A co-driver in another of the trip\'s vehicles, the circle with an arrow before the name.', live('Coastal Youth Choir', {
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], bus: { drivers: [driver('d1')] },
           others: [{ bus_id: 'b119', drivers: [driver('d2', { wheel: false, duty: 'on' })] }], buses: new Map([['d2', ['b119']]]) })),
+        one('Out, not confirmed', 'A vehicle out on a trip still unconfirmed: the red alert, since the bar\'s green has taken its red.', live('Mesa Robotics Club', { trip: { confirmed: false } })),
         one('In the vehicle, not yet confirmed', 'Samsara has the driver in the vehicle, and the board confirms them near yard-out.', live('Northside Band', {
           crew: [['d1', 'driver', 'pending-response']] })),
       ],

@@ -22,6 +22,7 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 | :--- | :--- | :--- | :--- |
 | The front door | `/` | a log-in with an app, or :8640 | `index.html`, `switcher.js` |
 | Log in | `/login/?next=<path>` | open to anyone | `login/app.js`, `account.js` |
+| Privacy | `/login/privacy.html`, from Privacy on the log-in page | open to anyone | `login/privacy.html` |
 | Account settings | `/account/` | a log-in | `account/app.js`, `account/data.js` |
 | Allow access | `/oauth/consent/?authorization_id=` | a Scheduler log-in; sent there by an app asking | `oauth/consent/app.js` |
 | Not found | any address with no file; old app folders forward | — | `404.html` |

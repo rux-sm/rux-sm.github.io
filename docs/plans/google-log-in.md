@@ -34,6 +34,9 @@ The way in:
   waiting on the Account page.
 - **Google is asked for the name, email and picture only,** the basic three,
   because anything more can need Google's review.
+- **The privacy page is `/login/privacy.html`,** because Google asks for a public
+  one before anyone but a tester may log in. It promises that rux deletes an
+  account when its person asks.
 - **The key is Ruxio website, in rux's own Google Cloud project Ruxio,** apart
   from the bus company's. Only rux handles its secret.
 

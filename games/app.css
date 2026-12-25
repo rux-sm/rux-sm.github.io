@@ -742,8 +742,9 @@ button.games-slot__box:disabled { cursor: not-allowed; }
 button.games-slot__box:disabled :is(.games-slot__player, .games-save__note, .games-slot__icon) { color: var(--rux-text-disabled); }
 button.games-slot__box:disabled:hover { background: transparent; }
 .games-slot__box[hidden] { display: none; }
-/* A save's menu, at its row's end. */
-.games-slot__more { flex: none; align-self: center; margin-inline-end: var(--rux-spacing-03); }
+/* A save's or a controller's menu, at its row's end, under the head's close
+   button. */
+.games-slot__more { flex: none; align-self: center; }
 .games-slot__more[hidden] { display: none; }
 /* The map: the controller drawn in lines, each control labelled as printed
    in a chip, and what it does beside it; a control the console leaves

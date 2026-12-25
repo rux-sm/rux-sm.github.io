@@ -1805,6 +1805,7 @@
         more.setAttribute('aria-haspopup', 'true');
         more.setAttribute('aria-expanded', 'false');
         more.setAttribute('aria-controls', 'games-save-menu');
+        more.toggleAttribute('data-rux-end', true);
         const dots = iconOf('#i-overflow-menu--vertical');
         dots.setAttribute('class', 'rux--btn__icon');
         more.append(dots);
@@ -2135,6 +2136,7 @@
         more.setAttribute('aria-haspopup', 'true');
         more.setAttribute('aria-expanded', 'false');
         more.setAttribute('aria-controls', 'games-pad-menu');
+        more.toggleAttribute('data-rux-end', true);
         const dots = iconOf('#i-overflow-menu--vertical');
         dots.setAttribute('class', 'rux--btn__icon');
         more.append(dots);

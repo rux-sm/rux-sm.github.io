@@ -563,38 +563,6 @@
   });
   $('games-emulator-setup').addEventListener('click', () => getConsole(chosen));
 
-  // THE SIDE PANES ARE DRAGGED WIDER OR NARROWER, each by Design's handle at
-  // its inner edge: between 280px and 420px, and never so wide that the
-  // middle is under 420px. A dragged width lasts until the page reloads,
-  // which starts the consoles at 280px and the game at 320px; a double-click on the
-  // handle gives that back at once. A window made narrower holds a dragged
-  // width to what it has room for, and gives it back as it widens. The
-  // widths are set on the whole Library, so the game's pane keeps its width
-  // through its views.
-  const body = $('games-picker').closest('.games-body');
-  const paneWidths = {};
-  const paneOf = side => $(side === 'left' ? 'games-picker' : 'games-game');
-  const paneWidth = side => paneOf(side).getBoundingClientRect().width;
-  function paneLimits(side) {
-    const gap = parseFloat(getComputedStyle(body).columnGap) || 0;
-    const room = body.getBoundingClientRect().width - paneWidth(side === 'left' ? 'right' : 'left') - 2 * gap - 420;
-    return { min: 280, max: Math.max(280, Math.min(420, room)) };
-  }
-  const setPane = (side, px) => $('games-library').style.setProperty(`--games-${side}`, `${Math.round(px)}px`);
-  const holdPanes = () => {
-    for (const side of ['left', 'right']) if (paneWidths[side]) setPane(side, Math.min(paneWidths[side], paneLimits(side).max));
-  };
-  const handles = ['left', 'right'].map(side => window.Rux.frameResize.attach($(side === 'left' ? 'games-resize-picker' : 'games-resize-game'), {
-    label: side === 'left' ? 'Resize the consoles and playlists' : 'Resize the console',
-    grows: side === 'left' ? 1 : -1,
-    width: () => paneWidth(side),
-    limits: () => paneLimits(side),
-    set: px => setPane(side, px),
-    end: () => { paneWidths[side] = Math.round(paneWidth(side)); },
-    reset: () => { delete paneWidths[side]; $('games-library').style.removeProperty(`--games-${side}`); },
-  }));
-  window.addEventListener('resize', () => { holdPanes(); for (const h of handles) h.sync(); });
-
   // A console is always chosen, the first where none is yet.
   function keepShown() {
     if (consoles().includes(chosen)) return;
@@ -1314,8 +1282,6 @@
   function showPane() {
     const shown = paneShown();
     $('games-library').classList.toggle('games-library--no-game', !shown);
-    holdPanes();
-    for (const h of handles) h.sync();
     waitClip();
     writeFacts();
   }

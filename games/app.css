@@ -148,9 +148,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    text colour. */
 /* Rows of Carbon's large height with a 16px gap, the chosen game's and the
    controllers', in the Library and in its panel. */
-/* The consoles' pane starts 280px wide and the game's 320px, so more of
-   a game's name fits on its one line. */
-.games-library { --games-side: 17.5rem; --games-side-game: 20rem; display: flex; flex-direction: column; }
+/* The two side panes are one width, 300px, so the wall stands in the
+   page's middle. */
+.games-library { --games-side: 18.75rem; display: flex; flex-direction: column; }
 .games-library, .games-shelf { --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); --games-head: var(--rux-layout-size-height-lg); }
 /* The Library's tiles are panes: the consoles', the wall, the game's, and
    the emulator's and the controllers' under the wall, each the theme's
@@ -184,9 +184,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-strip--said .games-strip__said { display: flex; }
 /* THE BODY lays the panes out in one of three ways. From 65.25rem the
    consoles, the wall under what it holds, and the chosen game stand side by
-   side, each side pane as tall as the body, the consoles' 280px wide and
-   the game's 320px, the middle
-   taking the rest, until a pane is dragged wider; with the game's pane
+   side, each side pane as tall as the body, both 300px wide, the middle
+   taking the rest; with the game's pane
    hidden, by its button in the bar, the wall takes its room. From 56rem
    the consoles stand beside the wall. Under 56rem they are one column,
    the tile that opens the Library panel over the wall, the wall at least 30rem tall, the page
@@ -199,11 +198,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    left, so the covers keep the room. Without the helper,
    as on the phone, there is no game's pane: the consoles stand beside the
    wall from 56rem, at its top, and the tile over it under that. */
-.games-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr) var(--games-right, var(--games-side-game)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
+.games-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--games-side) minmax(0, 1fr) var(--games-side); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
 .games-library--no-game .games-game { display: none; }
-.games-library--no-game .games-body { grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr); grid-template-areas: "picker games"; }
+.games-library--no-game .games-body { grid-template-columns: var(--games-side) minmax(0, 1fr); grid-template-areas: "picker games"; }
 @media (max-width: 65.23rem) {
-  .games-body, .games-library--no-game .games-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-areas: "picker games"; }
+  .games-body, .games-library--no-game .games-body { grid-template-columns: var(--games-side) minmax(0, 1fr); grid-template-areas: "picker games"; }
 }
 @media (max-width: 55.98rem) {
   .games-body, .games-library--no-game .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(30rem, 1fr); grid-template-areas: "picker" "games"; }
@@ -219,22 +218,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-library--mac { min-block-size: 0; }
   .games-library--mac .games-games { contain: none; }
 }
-/* A SIDE PANE IS DRAGGED WIDER OR NARROWER at its inner edge, by Design's
-   handle, `frame-resize`, while the three panes stand side by side: one in
-   the gap between the consoles and the wall, one between the wall and the
-   game, each as wide as the gap and as tall as the body. library.js sets a dragged width, until the page reloads, as
-   --games-left or --games-right, which the body's columns take in place of their
-   own width, between 280px and 420px and never so wide that
-   the middle is under 420px. The handles are the body's own cells, placed
-   past a pane's edge, where a pane that scrolls would cut a handle of its
-   own off. */
-.games-resize { display: none; }
-@media (min-width: 65.25rem) {
-  .games-library--mac .games-resize { display: block; position: relative; inset: auto; grid-row: 1 / -1; inline-size: var(--rux-spacing-05); z-index: 4; }
-  .games-library--mac .games-resize--picker { grid-column: 1; justify-self: end; margin-inline-end: calc(-1 * var(--rux-spacing-05)); }
-  .games-library--mac .games-resize--game { grid-column: 3; justify-self: start; margin-inline-start: calc(-1 * var(--rux-spacing-05)); }
-  .games-library--no-game .games-resize--game { display: none; }
-}
 /* A PART THAT SCROLLS IS THE BOX ITS HIDDEN WORDS ARE PLACED IN: a label
    read aloud only, or Carbon's toggle's own button, is placed out of the
    flow, and placed in the page it would stand past the window's foot
@@ -242,7 +225,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-picker, .games-games__scroll { position: relative; }
 .games-library:not(.games-library--mac) .games-game { display: none; }
 .games-library:not(.games-library--mac) .games-picker { align-self: start; }
-.games-library:not(.games-library--mac) .games-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games"; }
+.games-library:not(.games-library--mac) .games-body { grid-template-columns: var(--games-side) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games"; }
 @media (max-width: 55.98rem) {
   .games-library:not(.games-library--mac) .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker" "games"; }
 }

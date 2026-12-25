@@ -430,12 +430,11 @@
   }
   $('games-wall-more').addEventListener('click', e => { if (ownOf(playlist)) openListMenu(ownOf(playlist), e.currentTarget); });
 
-  // THE EMULATOR'S CARD, at the wall's foot beside the controllers, where
-  // the helper answers: the chosen console's drawing, its emulator and the
-  // version this Mac has, and Ready; Settings, in a window, where Remove
-  // takes the emulator off this Mac; and the console's own saves, where it
-  // keeps any. A console not set up has Set up in
-  // their place, and one being set up or removed says so.
+  // THE EMULATOR'S TILE, at the wall's foot beside the controllers, where
+  // the helper answers: the chosen console's drawing, its emulator and
+  // Ready; Settings, in a window, where Remove takes the emulator off this
+  // Mac; and the console's own saves, where it keeps any. A console not set
+  // up has Set up beside its badge, and one being set up or removed says so.
   // The emulators on this Mac, by name, as the helper last listed them.
   let apps = new Map(), appsFor = null;
   async function readApps() {
@@ -454,9 +453,7 @@
     if (art.dataset.console !== system) Object.assign(art, { src: `brand/consoles/${system}.png` }).dataset.console = system;
     $('games-emulator-name').textContent = emulator ?? name;
     const on = state === 'on';
-    const version = on ? R.knownVersion(apps.get(emulator), emulators?.macSaves?.[emulator]) : null;
-    $('games-emulator-version').textContent = BUSY[state]?.(system) ?? (on ? (version ? `Version ${version}` : 'On this Mac') : 'Not set up');
-    $('games-emulator-state').replaceChildren(...on ? [padIndicator('ok', 'Ready')] : []);
+    $('games-emulator-state').replaceChildren(BUSY[state]?.(system) ?? padIndicator(on ? 'ok' : 'off', on ? 'Ready' : 'Not set up'));
     $('games-emulator-moves').hidden = !on;
     const kept = saves.find(s => s.system === system && !s.game);
     $('games-emulator-saves').hidden = !kept;
@@ -2452,17 +2449,15 @@
     say(fixes.length > 1 ? 'Fixed.' : `The ${fixes[0][1].name} is ready as player ${fixes[0][0]}.`);
     return true;
   }
-  // THE CONTROLLER PANEL, across the wall's foot under the covers: a card
-  // for each controller on, its top Player, the controller's name and
-  // Ready, Fix or New, then the controller in hand beside the console's own,
-  // both lit by each press, the name giving way to what the press is. A
-  // card opens its controller's map, where Set up fixes it. Beside the
-  // panel's label a light for each player the console has, the next to join
-  // breathing, opens the Controllers view; with no controller on, Turn one
-  // on stands beside them. renderPad hands
-  // over the boxes it reads, so the emulators are read once for both.
+  // THE CONTROLLERS' TILE, beside the emulator's and in its shape: each
+  // controller on, the one in hand by its player and Ready, Fix or New, and
+  // where one is on alone the console's own at the row's end, both lit by
+  // each press. It opens the controller's map, where Set up fixes it. With
+  // none on, the tile says so. Its head's button opens the Controllers
+  // view. renderPad hands over the boxes it reads, so the emulators are
+  // read once for both.
   let padNow = null, playersTurn = 0;
-  $('games-players-join').addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
+  $('games-players-all').addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
   // Each drawing in brand/controllers/, fetched once.
   const drawings = new Map();
   const drawing = name => {
@@ -2472,7 +2467,7 @@
   // The console's own controller: its drawing, else its photo with a spot on
   // each button, else ScreenScraper's picture, which nothing lights.
   async function consoleArt(system) {
-    const art = el('div', 'games-player__art');
+    const art = el('span', 'games-device__art');
     const drawn = R.pads.DRAWN.has(system) ? await drawing(system) : '';
     if (drawn) art.innerHTML = drawn;
     else if (R.pads.drawOriginal(system)) art.innerHTML = R.pads.drawOriginal(system);
@@ -2481,7 +2476,7 @@
   }
   // The controller in hand: its own drawing, else the plain one of its family.
   async function handArt(h, map, system) {
-    const art = el('div', 'games-player__art');
+    const art = el('span', 'games-device__art');
     const model = R.pads.modelOf(h.pad, (await padInfoNow()).get(h.pad.id)?.details);
     const name = R.pads.MODELS[model]?.drawing;
     art.innerHTML = (name && await drawing(name)) || R.pads.draw(h.pad.family, map, model, system);
@@ -2494,60 +2489,57 @@
     if (box.hidden) return;
     const turn = ++playersTurn;
     const { system, places } = padNow;
-    const held = places.filter(Boolean);
     const known = await padInfoNow();
     const rows = [];
     for (const [i, h] of places.entries()) {
       if (!h) continue;
-      const li = el('li', 'games-player');
+      const li = el('li', 'games-device games-player');
       li.dataset.pad = String(h.pad.index);
       li.dataset.player = String(i + 1);
       li.dataset.model = R.pads.modelOf(h.pad, known.get(h.pad.id)?.details) ?? '';
-      // Its top is a button opening the map: Player, the controller's name,
-      // which a press takes for what it is on the console, and Ready, Fix or
-      // New, with a battery under a fifth, not charging.
-      const open = el('button', 'games-player__top');
+      // Its status is Ready, Fix or New, with a battery under a fifth, not
+      // charging.
+      const open = el('button', 'games-device__row');
       open.type = 'button';
       open.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ') + (batteryOf(h.pad) ? `. ${batteryOf(h.pad)}` : '');
       open.addEventListener('click', () => openPadMap(h.pad, system, h.read, h.pad.place));
       open.setAttribute('aria-label', `Player ${i + 1}, ${open.title}`);
-      const who = el('span', 'games-player__who');
-      who.append(el('span', 'games-player__long', `Player ${i + 1}`), el('span', 'games-player__short', `P${i + 1}`));
+      const name = el('span', 'games-device__name');
+      name.append(el('span', 'games-player__long', `Player ${i + 1}`), el('span', 'games-player__short', `P${i + 1}`));
       const status = padsNew.has(h.pad.id) && !h.status.fix ? padIndicator('info', '') : padIndicator(h.status.kind, '');
       status.append(el('span', 'games-player__status', h.status.fix ? 'Fix' : padsNew.has(h.pad.id) ? 'New' : h.status.words));
-      open.append(who, el('span', 'games-player__name', h.name), status);
+      const state = el('span', 'games-device__state');
+      state.append(status, el('span', 'games-player__said'));
       if (h.pad.found?.battery < 20 && !h.pad.found.charging) {
         const low = iconOf('#i-battery--low');
         low.setAttribute('class', 'games-player__battery');
         low.removeAttribute('aria-hidden');
         low.setAttribute('role', 'img');
         low.setAttribute('aria-label', batteryOf(h.pad));
-        open.append(low);
+        state.append(low);
       }
-      li.append(open);
+      const who = el('span', 'games-device__who');
+      who.append(name, state);
       const hand = await handArt(h, mapOf(h), system);
       hand.classList.add('games-player__hand');
       const own = await consoleArt(system);
       own.classList.add('games-player__console');
-      const to = el('span', 'games-player__to', '→');
-      to.setAttribute('aria-hidden', 'true');
-      const pair = el('div', 'games-player__pair');
-      pair.append(hand, to, own);
-      li.append(pair);
-      li.addEventListener('click', e => { if (!e.target.closest('button')) open.click(); });
+      open.append(hand, who, own);
+      li.append(open);
       rows.push(li);
     }
-    // The seats: a light for each player, on for a held seat, the next to
-    // join breathing, its words read aloud, or shown while none is held.
-    const free = places.findIndex(h => !h);
-    const join = $('games-players-join');
-    const words = free < 0 ? `Every player has a controller` : held.length ? `Turn one on to join as player ${free + 1}` : 'Turn one on';
-    join.title = words;
-    const lights = el('span', 'games-lights');
-    lights.setAttribute('aria-hidden', 'true');
-    lights.append(...places.map((h, i) => el('span', `games-light${h ? ' games-light--on' : i === free ? ' games-light--next' : ''}`)));
+    if (!rows.length) {
+      const none = el('li', 'games-device'), row = el('div', 'games-device__row'), art = el('span', 'games-device__art'), who = el('span', 'games-device__who');
+      const icon = iconOf('#i-game--console');
+      icon.setAttribute('width', '32');
+      icon.setAttribute('height', '32');
+      art.append(icon);
+      who.append(el('span', 'games-device__name', 'No controller'), el('span', 'games-device__state', 'Turn one on'));
+      row.append(art, who);
+      none.append(row);
+      rows.push(none);
+    }
     if (turn !== playersTurn) return;
-    join.replaceChildren(el('span', held.length ? 'rux--visually-hidden' : null, words), lights);
     $('games-players-list').replaceChildren(...rows);
     // The plain drawing of a controller in hand is its map: the card shows
     // its body alone, cropped to it, without the labels.
@@ -2561,7 +2553,7 @@
   // Each press lights the card of the controller it came from, read once a
   // frame while the panel shows and a controller is connected.
   let playersFrame = 0;
-  const playersWas = new Map();
+  const playersWas = new Map(), saysUntil = new WeakMap();
   const DIRECTIONS = ['up', 'down', 'left', 'right'];
   function watchPlayers() {
     if (playersFrame) return;
@@ -2618,14 +2610,16 @@
         n.classList.toggle('is-down', c === 'dpad' ? down.some(d => DIRECTIONS.includes(d)) : down.includes(c));
       }
     }
-    // What the press is on the console.
+    // What the press is on the console, for a moment in its badge's place.
     const model = R.pads.MODELS[li.dataset.model];
     const named = { ...R.pads.PRINTED[h.pad.family], ...(model?.printed ?? {}), up: 'D-pad up', down: 'D-pad down', left: 'D-pad left', right: 'D-pad right', ls: 'left stick', rs: 'right stick' };
-    const said = li.querySelector('.games-player__name');
     const fresh = down.find(c => !before.includes(c));
     if (!fresh) return;
     const now = R.pads.lit(system, map, fresh);
-    said.textContent = `${named[fresh] ?? fresh} → ${now.length ? now.join(' and ') : 'nothing'}`;
+    li.querySelector('.games-player__said').textContent = `${named[fresh] ?? fresh} → ${now.length ? now.join(' and ') : 'nothing'}`;
+    li.classList.add('games-player--says');
+    clearTimeout(saysUntil.get(li));
+    saysUntil.set(li, setTimeout(() => li.classList.remove('games-player--says'), 1500));
   }
   window.addEventListener('gamepadconnected', watchPlayers);
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { padReading = null; padReport = null; renderPad(); });

@@ -405,22 +405,19 @@
                       <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-saves" data-rux-end aria-label="Console saves" title="Console saves"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
                     </div>
                   </div>
-                  <div class="games-emulator__card">
-                    <div class="games-emulator__top">
-                      <img class="games-emulator__art" id="games-emulator-art" alt="" decoding="async">
-                      <span class="rux--skeleton__placeholder games-skel-art" aria-hidden="true"></span>
-                      <p class="games-emulator__who"><span class="games-emulator__name" id="games-emulator-name"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span><span class="games-emulator__version" id="games-emulator-version"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span></p>
-                      <span class="games-emulator__state" id="games-emulator-state"></span>
-                      <button type="button" class="rux--btn rux--btn--primary rux--layout--size-md games-emulator__setup" id="games-emulator-setup" hidden>Set up</button>
-                    </div>
-                  </div>
+                  <div class="games-devices"><div class="games-device"><div class="games-device__row">
+                    <img class="games-emulator__art" id="games-emulator-art" alt="" decoding="async">
+                    <span class="rux--skeleton__placeholder games-skel-art" aria-hidden="true"></span>
+                    <span class="games-device__who"><span class="games-device__name" id="games-emulator-name"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span><span class="games-device__state" id="games-emulator-state"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span></span>
+                    <button type="button" class="rux--btn rux--btn--primary rux--layout--size-md games-emulator__setup" id="games-emulator-setup" hidden>Set up</button>
+                  </div></div></div>
                 </section>
                 <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
                   <div class="games-pane__head">
                     <h2 class="games-pane__label" id="games-players-h">Controllers</h2>
-                    <button type="button" class="games-players__join" id="games-players-join" aria-controls="games-pads"></button>
+                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-players-all" aria-controls="games-pads" aria-label="All controllers" title="All controllers"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-list"/></svg></button>
                   </div>
-                  <ul class="games-players__list" role="list" id="games-players-list"></ul>
+                  <ul class="games-devices" role="list" id="games-players-list"></ul>
                 </section>
               </div>
               <script src="skeleton.js"></script>

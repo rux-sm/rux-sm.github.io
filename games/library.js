@@ -2453,11 +2453,11 @@
   // THE CONTROLLER PANEL, across the wall's foot under the covers: a card
   // for each controller on, its top Player, the controller's name and
   // Ready, Fix or New, then the controller in hand beside the console's own,
-  // both lit by each press, and what the last press is on the console. A
+  // both lit by each press, the name giving way to what the press is. A
   // card opens its controller's map, where Set up fixes it. Beside the
   // panel's label a light for each player the console has, the next to join
-  // breathing, opens the Controllers view; with no controller on, Turn on a
-  // controller stands beside them in the cards' place. renderPad hands
+  // breathing, opens the Controllers view; with no controller on, Turn one
+  // on stands beside them. renderPad hands
   // over the boxes it reads, so the emulators are read once for both.
   let padNow = null, playersTurn = 0;
   $('games-players-join').addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
@@ -2491,9 +2491,8 @@
     box.hidden = !padNow;
     if (box.hidden) return;
     const turn = ++playersTurn;
-    const { system, places, consoleName } = padNow;
+    const { system, places } = padNow;
     const held = places.filter(Boolean);
-    box.classList.toggle('games-players--none', !held.length);
     const known = await padInfoNow();
     const rows = [];
     for (const [i, h] of places.entries()) {
@@ -2503,13 +2502,18 @@
       li.dataset.player = String(i + 1);
       li.dataset.model = R.pads.modelOf(h.pad, known.get(h.pad.id)?.details) ?? '';
       // Its top is a button opening the map: Player, the controller's name,
-      // and Ready, Fix or New, with a battery under a fifth, not charging.
+      // which a press takes for what it is on the console, and Ready, Fix or
+      // New, with a battery under a fifth, not charging.
       const open = el('button', 'games-player__top');
       open.type = 'button';
       open.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ') + (batteryOf(h.pad) ? `. ${batteryOf(h.pad)}` : '');
       open.addEventListener('click', () => openPadMap(h.pad, system, h.read, h.pad.place));
-      open.append(el('span', 'games-player__who', `Player ${i + 1}`), el('span', 'games-player__name', h.name),
-        padsNew.has(h.pad.id) && !h.status.fix ? padIndicator('info', 'New') : padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words));
+      open.setAttribute('aria-label', `Player ${i + 1}, ${open.title}`);
+      const who = el('span', 'games-player__who');
+      who.append(el('span', 'games-player__long', `Player ${i + 1}`), el('span', 'games-player__short', `P${i + 1}`));
+      const status = padsNew.has(h.pad.id) && !h.status.fix ? padIndicator('info', '') : padIndicator(h.status.kind, '');
+      status.append(el('span', 'games-player__status', h.status.fix ? 'Fix' : padsNew.has(h.pad.id) ? 'New' : h.status.words));
+      open.append(who, el('span', 'games-player__name', h.name), status);
       if (h.pad.found?.battery < 20 && !h.pad.found.charging) {
         const low = iconOf('#i-battery--low');
         low.setAttribute('class', 'games-player__battery');
@@ -2523,12 +2527,11 @@
       hand.classList.add('games-player__hand');
       const own = await consoleArt(system);
       own.classList.add('games-player__console');
-      const side = (art, words) => { const f = el('figure', 'games-player__side'); f.append(art, el('figcaption', 'games-player__caption', words)); return f; };
       const to = el('span', 'games-player__to', '→');
       to.setAttribute('aria-hidden', 'true');
       const pair = el('div', 'games-player__pair');
-      pair.append(side(hand, 'In hand'), to, side(own, `As the ${consoleName}`));
-      li.append(pair, el('p', 'games-player__said', 'Press a button on your controller.'));
+      pair.append(hand, to, own);
+      li.append(pair);
       li.addEventListener('click', e => { if (!e.target.closest('button')) open.click(); });
       rows.push(li);
     }
@@ -2569,7 +2572,7 @@
     playersFrame = requestAnimationFrame(look);
   }
   function lightPlayer(li, gp) {
-    const { system, places, consoleName } = padNow;
+    const { system, places } = padNow;
     const h = places[Number(li.dataset.player) - 1];
     if (!h) return;
     const { down, sticks } = R.pads.held(gp);
@@ -2616,11 +2619,11 @@
     // What the press is on the console.
     const model = R.pads.MODELS[li.dataset.model];
     const named = { ...R.pads.PRINTED[h.pad.family], ...(model?.printed ?? {}), up: 'D-pad up', down: 'D-pad down', left: 'D-pad left', right: 'D-pad right', ls: 'left stick', rs: 'right stick' };
-    const said = li.querySelector('.games-player__said');
+    const said = li.querySelector('.games-player__name');
     const fresh = down.find(c => !before.includes(c));
     if (!fresh) return;
     const now = R.pads.lit(system, map, fresh);
-    said.textContent = now.length ? `Your ${named[fresh] ?? fresh} is the ${consoleName}'s ${now.join(' and ')}.` : `Your ${named[fresh] ?? fresh} does nothing on the ${consoleName}.`;
+    said.textContent = `${named[fresh] ?? fresh} → ${now.length ? now.join(' and ') : 'nothing'}`;
   }
   window.addEventListener('gamepadconnected', watchPlayers);
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { padReading = null; padReport = null; renderPad(); });

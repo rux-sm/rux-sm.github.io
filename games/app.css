@@ -933,41 +933,49 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-set__status:not(:empty) { margin-block-start: var(--rux-spacing-05); font-size: var(--rux-body-01-font-size); line-height: var(--rux-body-01-line-height); letter-spacing: var(--rux-body-01-letter-spacing); }
 .games-set__answers { display: flex; gap: var(--rux-spacing-03); margin-block-start: var(--rux-spacing-05); }
 .games-set__answers[hidden] { display: none; }
-/* THE CONTROLLER PANEL, a tile: its label beside the players' lights, then a card
-   for each controller on, centred, each on the layer above, its top a row
-   naming the player, the controller and its status, the controller in
-   hand beside the console's own, each captioned with an arrow between, and
-   what the last press is on the console. With no controller on, Turn on a
-   controller stands beside the lights alone, and the tile is its head
-   alone. The lights stand beside the label, not at the head's end, since
-   they say how many play and are no move of the tile's. */
+/* THE CONTROLLER PANEL, a tile: its label beside the players' lights, then the
+   controllers on, side by side in one row as tall as the emulator's card, so
+   the tile is one height however many are on, and none. Each shares the row
+   evenly, on the layer above: a line naming the player, the controller and
+   its status, over the controller in hand with an arrow to the console's own.
+   A card shows less as the row fills: under 16rem not the controller's name,
+   under 10rem the controller in hand alone and the status by its icon, and
+   under 6rem the player as P1. The lights stand beside the label, not at the
+   head's end, since they say how many play and are no move of the tile's. */
 .games-players { min-inline-size: 0; display: flex; flex-direction: column; }
 .games-players[hidden] { display: none; }
 .games-players > .games-pane__head { justify-content: flex-start; }
-.games-players--none { padding-block-end: 0; }
 .games-players__join { display: flex; align-items: center; gap: var(--rux-spacing-04); min-block-size: var(--rux-layout-size-height-sm); padding-inline: var(--rux-spacing-03); background: none; border: 0; border-radius: var(--frame-radius-item, 0px); color: var(--rux-text-secondary); font: inherit; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-players__join:hover { background: var(--rux-layer-hover-01); }
 .games-players__join:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.games-players--none .games-players__list { display: none; }
-.games-players__list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--rux-spacing-04); padding-inline: var(--rux-spacing-05); }
-.games-player { flex: 0 1 26rem; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); padding-block-end: var(--rux-spacing-04); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); cursor: pointer; }
-.games-player__top { display: flex; align-items: center; gap: var(--rux-spacing-03); inline-size: 100%; min-inline-size: 0; min-block-size: var(--rux-layout-size-height-lg); padding-inline: var(--rux-spacing-04); background: none; border: 0; border-radius: var(--frame-radius-item, 0px); color: inherit; font: inherit; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-player__top:hover { background: var(--rux-layer-hover-02); }
+.games-players__list { --games-player-art: var(--rux-spacing-09); list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--rux-spacing-03); block-size: calc(var(--rux-spacing-10) + 2 * var(--rux-spacing-04)); padding-inline: var(--rux-spacing-05); }
+.games-player { container: player / inline-size; min-inline-size: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); cursor: pointer; }
+.games-player:hover { background: var(--rux-layer-hover-02); }
+.games-player__top { display: flex; align-items: center; gap: var(--rux-spacing-03); inline-size: 100%; min-inline-size: 0; block-size: var(--rux-layout-size-height-sm); padding-inline: var(--rux-spacing-04); background: none; border: 0; border-radius: var(--frame-radius-item, 0px); color: inherit; font: inherit; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: start; cursor: pointer; }
 .games-player__top:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-player__top > .rux--icon-indicator { flex: none; }
 .games-player__who { flex: none; font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-text-primary); }
+.games-player__short { display: none; }
 .games-player__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rux-text-secondary); }
 .games-player__battery { flex: none; inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-caution-major); }
-.games-player__pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-03); padding-inline: var(--rux-spacing-04); }
-.games-player__side { display: flex; flex-direction: column; align-items: center; gap: var(--rux-spacing-02); min-inline-size: 0; margin: 0; }
-.games-player__art { display: grid; place-items: center; inline-size: 100%; }
-.games-player__art > * { inline-size: 100%; max-block-size: 5.5rem; }
-.games-player__art > .games-original__photo { inline-size: auto; max-inline-size: 100%; background: none; }
+.games-player__pair { display: flex; align-items: center; justify-content: center; gap: var(--rux-spacing-04); padding-inline: var(--rux-spacing-04); }
+.games-player__art { flex: 0 1 7rem; min-inline-size: 0; display: grid; place-items: center; block-size: var(--games-player-art); }
+.games-player__art > * { inline-size: 100%; block-size: 100%; min-block-size: 0; max-block-size: var(--games-player-art); }
+.games-player__art > :is(.games-original__photo, .games-player__picture) { object-fit: contain; background: none; }
 .games-player__art .games-original__foot { display: none; }
 .games-player__hand .games-padmap :is(.games-padmap__lead, .games-padmap__chip, .games-padmap__chip-text, .games-padmap__does, .games-padmap__none, .games-padmap__own, .games-padmap__button) { display: none; }
-.games-player__picture { max-inline-size: 100%; max-block-size: 5.5rem; }
-.games-player__caption { font-size: var(--rux-helper-text-01-font-size); line-height: var(--rux-helper-text-01-line-height); color: var(--rux-text-helper); }
-.games-player__to { font-size: var(--rux-heading-03-font-size); color: var(--rux-icon-secondary); }
-.games-player__said { padding-inline: var(--rux-spacing-04); min-block-size: calc(var(--rux-body-compact-01-line-height) * 1em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); color: var(--rux-text-primary); }
+.games-player__to { flex: none; font-size: var(--rux-heading-03-font-size); color: var(--rux-icon-secondary); }
+@container player (max-width: 15.98rem) {
+  .games-player__name { visibility: hidden; }
+}
+@container player (max-width: 9.98rem) {
+  .games-player__top { gap: var(--rux-spacing-02); padding-inline: var(--rux-spacing-03); }
+  .games-player__status, .games-player__to, .games-player__console { display: none; }
+  .games-player__pair { padding-inline: var(--rux-spacing-03); }
+}
+@container player (max-width: 5.98rem) {
+  .games-player__long { display: none; }
+  .games-player__short { display: inline; }
+}
 /* A part of the plain drawing fills as it is pressed, as a drawn one does. */
 .games-padmap__part.is-down { fill: var(--rux-interactive); stroke: var(--rux-interactive); }

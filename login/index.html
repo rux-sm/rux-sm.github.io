@@ -21,10 +21,10 @@
 <body>
 <!-- The site's log-in page: the same shell as ../account/index.html, with the
      header reduced to the mark, because nothing past it opens without a log-in.
-     The form follows Carbon's login pattern: a title, the ID and password
-     fields and one primary button. Accounts and password resets
-     are made in the Supabase dashboard, so there is no "forgot password" or
-     "create account". app.js logs in and sends the account on. -->
+     Google is the main way in, so its button is the primary one; the username
+     and password under it are Carbon's login pattern. A password is reset in
+     the Supabase dashboard, so there is no "forgot password". app.js logs in
+     and sends the account on. -->
 
 <!-- SPRITE:BEGIN — generated, do not edit. npm run build rewrites this block
      from design/assets/icons.svg. -->
@@ -50,6 +50,19 @@
       <form id="login-form" novalidate>
         <div class="rux--stack-vertical rux--stack-scale-6">
           <h1 class="rux--type-productive-heading-05">Log in</h1>
+          <!-- A plain wrapper carries `hidden`, because the notification's own
+               display rule beats the browser's [hidden]. -->
+          <div id="login-error" role="alert" hidden>
+            <div class="rux--inline-notification rux--inline-notification--error">
+              <div class="rux--inline-notification__details">
+                <svg class="rux--inline-notification__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-error--filled"/></svg>
+                <div class="rux--inline-notification__text-wrapper">
+                  <div class="rux--inline-notification__subtitle" id="login-error-text"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div><button type="button" class="rux--btn rux--btn--primary" id="login-google">Continue with Google</button></div>
           <div class="rux--form-item rux--text-input-wrapper">
             <label class="rux--label" for="login-username">Username</label>
             <div class="rux--text-input__field-outer-wrapper">
@@ -67,19 +80,7 @@
             </div>
           </div>
           <div id="login-captcha"></div>
-          <!-- A plain wrapper carries `hidden`, because the notification's own
-               display rule beats the browser's [hidden]. -->
-          <div id="login-error" role="alert" hidden>
-            <div class="rux--inline-notification rux--inline-notification--error">
-              <div class="rux--inline-notification__details">
-                <svg class="rux--inline-notification__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-error--filled"/></svg>
-                <div class="rux--inline-notification__text-wrapper">
-                  <div class="rux--inline-notification__subtitle" id="login-error-text"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div><button type="submit" class="rux--btn rux--btn--primary" id="login-submit">Log in</button></div>
+          <div><button type="submit" class="rux--btn rux--btn--tertiary" id="login-submit">Log in</button></div>
           <!-- Shown by app.js to someone who came from an app that opens without a log-in. -->
           <div id="login-back" hidden><a class="rux--link" href="/">Back</a></div>
         </div>

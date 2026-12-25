@@ -6,8 +6,8 @@
    project /funnel.js names in window.Rux.project, and the log-in that
    project's log-in page uses. On ruxio-scheduler a staff account is a
    Supabase user linked to a row in public.profiles, which my_staff_profile()
-   returns; ruxio-apps has no staff. There is no
-   anonymous session and no GitHub or Google log-in. Without a login, as in a
+   returns; ruxio-apps has no staff, and its accounts may also log in
+   with Google. There is no anonymous session. Without a login, as in a
    local preview, these pages use the profile this browser keeps.
 
    WITH A LOGIN, staff or not, the account panel says who is logged in and
@@ -101,10 +101,39 @@
     return data ?? null;
   };
 
-  // The site's log-in page: resolves null once an account with access is
-  // logged in, or a sentence to show. An account with no owner switch and no
-  // ticked apps is logged straight out again. Access is read by
-  // window.Rux.access, which /funnel.js defines on every page that uses this.
+  // Resolves null for an account with access. One with no owner switch and no
+  // ticked apps is logged straight out again, and this resolves the sentence to
+  // show. Access is read by window.Rux.access, which /funnel.js defines on
+  // every page that uses this.
+  const admit = async user => {
+    const access = window.Rux.access;
+    if (access?.canEnter(access.accessOf(user))) return null;
+    await sb.auth.signOut().catch(() => {});
+    return "This account can't open any app yet. Ask the owner to give it one.";
+  };
+
+  // Makes the account's row in platform.profiles where it has none, named as
+  // Google names the person, else as this browser does. The log-in page asks
+  // for it before `admit`, so the owner's Access table names who is waiting.
+  const startProfile = async user => {
+    const here = profile?.get() ?? {};
+    await profiles().upsert({
+      id: user.id,
+      display_name: user.user_metadata?.full_name ?? here.name ?? null,
+      theme: here.theme ?? null,
+    }, { onConflict: 'id', ignoreDuplicates: true });
+  };
+
+  // Leaves for Google, which comes back to `returnTo`, an address the project
+  // allows; the client then keeps the log-in it finds there. Resolves a sentence
+  // to show if it could not leave.
+  const signInWithGoogle = async returnTo => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnTo } });
+    return error ? "Can't log in right now. Try again." : null;
+  };
+
+  // The log-in page's form: resolves null once an account with access is
+  // logged in, or a sentence to show.
   const signIn = async (username, password, captchaHost) => {
     const email = usernameToEmail(username);
     if (!email) return 'Type your username.';
@@ -117,12 +146,7 @@
         ? "That username and password don't match."
         : "Can't log in right now. Try again.";
     }
-    const access = window.Rux.access;
-    if (!access?.canEnter(access.accessOf(data.user))) {
-      await sb.auth.signOut().catch(() => {});
-      return "This account can't open any app yet. Ask the owner to give it one.";
-    }
-    return null;
+    return admit(data.user);
   };
 
   /* THE PERSON'S AVATAR is Carbon's user-avatar: their photo when the profile
@@ -262,6 +286,9 @@
     getSession: () => sb.auth.getSession().then(r => r.data.session),
     signOut: () => sb.auth.signOut(),
     signIn,
+    signInWithGoogle,
+    startProfile,
+    admit,
     staffProfile,
   };
 
@@ -366,10 +393,7 @@
       if (row?.display_name != null) patch.name = row.display_name;
       if (row?.theme != null) patch.theme = row.theme;
       if (Object.keys(patch).length) profile.set(patch);
-      if (!row) {
-        const localProfile = profile.get();
-        await profiles().upsert({ id: uid, display_name: localProfile.name ?? null, theme: localProfile.theme ?? null });
-      }
+      if (!row) await startProfile(session.user);
     } catch { /* platform unreachable: the local profile stands */ }
 
     /* The header's Account action shows the person, at Carbon's 32px

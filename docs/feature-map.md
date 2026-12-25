@@ -39,9 +39,13 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 
 ## Log in
 
-Username, Password and Log in, with a Turnstile check that shows only when
-Cloudflare asks for a press. A username is turned into an address on
-`staff.invalid`. Back shows only when `?next=` is a Pixels guest page.
+Continue with Google, on `/login/` alone, goes to Google and comes back to
+the page. Under it, and alone on `/scheduler/login/`, are Username, Password
+and Log in, with a Turnstile check that shows only when Cloudflare asks for a
+press. A username is turned into an address on `staff.invalid`. Someone's
+first Google log-in makes their account, which opens nothing until the owner
+ticks an app under Access. Back shows only when `?next=` is a Pixels guest
+page.
 After a log-in the page goes to `?next=` if the account may open it, else
 to its landing: `/`, or its one app. An account with no app is told so and
 logged out at once.

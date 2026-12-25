@@ -2,7 +2,10 @@
    login/app.js — the log-in pages, /login/ and /scheduler/login/
    --------------------------------------------------------------------------
    An address opened without a log-in comes to its project's log-in page,
-   with ?next=<address>; account.js logs in to that project.
+   with ?next=<address>; account.js logs in to that project. The page's own
+   markup says its ways in: a Google button, a form, or both. Google comes
+   back to this page, with the log-in or the reason there is none in the
+   address.
    After logging in, the account goes to that address when its access opens
    it, and otherwise to its landing: Home, or its one app when it has only one.
    window.Rux.access, from /funnel.js, decides both. Only a path on this site
@@ -13,6 +16,7 @@
 (async () => {
   'use strict';
   const $ = id => document.getElementById(id);
+  const google = $('login-google');
   const form = $('login-form');
   const username = $('login-username');
   const password = $('login-password');
@@ -50,18 +54,35 @@
   if (!account?.signIn || !access) {
     say('This preview has no log-in. Open http://localhost:8641/, the cloud preview, to log in.');
     submit.disabled = true;
+    if (google) google.disabled = true;
     return;
   }
 
   try {
     const session = await account.getSession();
-    if (session && !session.user.is_anonymous && access.canEnter(access.accessOf(session.user))) {
-      goOn(session.user);
-      return;
+    if (session && !session.user.is_anonymous) {
+      await account.startProfile(session.user).catch(() => {});
+      const problem = await account.admit(session.user);
+      if (!problem) { goOn(session.user); return; }
+      say(problem);
+    } else if (new URLSearchParams(location.hash.slice(1)).has('error')) {
+      say("Google didn't log you in. Try again.");
     }
-  } catch { /* the form stands */ }
+  } catch { /* the ways in stand */ }
 
-  username.focus();
+  if (google) {
+    google.addEventListener('click', async () => {
+      google.disabled = true;
+      say('');
+      const back = `${location.origin}${location.pathname}${next ? `?next=${encodeURIComponent(next)}` : ''}`;
+      const problem = await account.signInWithGoogle(back).catch(() => "Can't log in right now. Try again.");
+      if (problem) { say(problem); google.disabled = false; }
+    });
+    // Back from Google can show this page as it was left, its button off.
+    window.addEventListener('pageshow', () => { google.disabled = false; });
+  } else {
+    username.focus();
+  }
   form.addEventListener('submit', async event => {
     event.preventDefault();
     submit.disabled = true;

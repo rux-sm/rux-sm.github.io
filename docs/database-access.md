@@ -125,7 +125,8 @@ four scheduler buckets.
 **`profile-photos` is the one exception to the rule above.** It is public, so
 it serves a person's face to anyone holding the address, and keeps a rule
 that names strangers for reading. On `ruxio-apps` an account changes only the
-folder named for its own id.
+folder named for its own id, and uploads only once it has an app, because
+anyone with a Google account can make an account there.
 
 ## The check
 

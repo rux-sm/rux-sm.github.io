@@ -34,9 +34,9 @@
   };
   const rows = document.getElementById('games-lists');
   for (let n = Math.min(kept('emu-lists'), 50); n > 0; n -= 1) rows.append(listRow());
-  // The emulator's and the controllers' tiles.
+  // The emulator beside the logo, and the controllers.
   if (kept('emu-foot') > 0) {
-    document.getElementById('games-foot').hidden = false;
+    document.getElementById('games-emulator').hidden = false;
     document.getElementById('games-players').hidden = false;
   }
   let about = null;

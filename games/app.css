@@ -156,7 +156,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    the emulator's and the controllers' under the wall, each the theme's
    corner and edge for a surface, Design's `--frame-radius-surface` and
    `--frame-edge-surface`. */
-.games-picker, .games-game, .games-games__scroll, .games-emulator, .games-players { background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
+.games-picker, .games-game, .games-games__scroll { background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 /* STICKY HEADS USE DESIGN'S `frame-translucent` recipe. The games row keeps
    85% opacity for its small logo; side-pane headers use the shared 75% default. */
 .games-library .games-games__head { --frame-translucent-strength: 85%; }
@@ -349,7 +349,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    top and scrolls away with the covers, and the row under it stays. The
    middle column is the wall's tile over the emulator's and the
    controllers', the page's 16px between them as between the panes. */
-.games-games { --games-place: var(--rux-spacing-11); position: relative; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); container: wall / inline-size; }
+.games-games { --games-place: var(--rux-spacing-11); position: relative; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
 /* Over the covers stands one row: Show, Design's selectable tags, from the
    wall's left edge, wrapping where they do not fit; then how many games the
    wall shows, in the secondary text colour, and Sort, Design's small inline
@@ -394,28 +394,27 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    rule says, drawn in the theme's text colour, every part of it, by the
    ink filter index.html holds, as the words beside it are. A playlist's
    picture stands there instead, a square 48px a side, 16px
-   in from the place's edges, beside its name, Carbon's fourth heading. */
-.games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-block-end: 1px solid var(--rux-border-subtle-01); }
+   in from the place's edges, beside its name, Carbon's fourth heading.
+   At a console's end stands its emulator, in a room as wide for every
+   console, --games-emulator-room, which the logos' height leaves free. */
+.games-wall__top { --games-emulator-room: 13rem; flex: none; block-size: var(--games-place); display: flex; align-items: center; margin-inline: calc(-1 * var(--rux-spacing-05)); border-block-end: 1px solid var(--rux-border-subtle-01); }
+.games-console__logo { position: relative; flex: 1; align-self: stretch; min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); }
 .games-mark { filter: url(#games-ink); }
 .games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 .games-ink { flood-color: var(--rux-text-primary); }
 /* A logo drawn two ways is shown by the drawing made for one colour, with
    its cut lines: brand/wordmarks/ marks each with data-mark. */
 .games-mark [data-mark="colour"] { display: none; }
-.games-option--logo { --games-logo-h: min(calc(var(--games-place) - 2 * var(--rux-spacing-05)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-05); }
+.games-option--logo { --games-logo-h: min(calc(var(--games-place) - 2 * var(--rux-spacing-05)), calc((100cqi - 2 * var(--rux-spacing-05) - var(--games-emulator-room)) / var(--games-mark-r-max, 1))); position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-05); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. Every logo is one height, so none
    stands shorter for being long: the height at which the longest logo,
-   --games-mark-r-max, which library.js measures from the files, is 40rem
-   wide, or the wall's width less 16px at each side where that is less;
-   no taller than the place less 16px over and under it; and centred in
+   --games-mark-r-max, which library.js measures from the files, is as wide
+   as the wall less 16px at each side and the emulator's room; no taller than the place less 16px over and under it; and centred in
    it. That height is --games-logo-h. It starts 16px in, in line with the
    row and the covers under it. */
 .games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-05); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: var(--games-logo-h); }
 .games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
-/* A console being set up or removed says so at the start of the row's end,
-   in the secondary text colour, so nothing stands over its logo. */
-.games-console__ask { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
 /* Rename's field stands in the name's place, as wide as a long name. */
 .games-option__field { flex: 1; min-inline-size: 0; max-inline-size: 30rem; }
@@ -626,15 +625,15 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-console, .games-skel-list { display: block; inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-03); }
 :is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
-/* The two tiles under the wall while the page loads, there from the first
-   paint where the helper answered when the page last opened, which
-   skeleton.js sees to: a block in the emulator's drawing's place, as big as
-   its room, and a line each for its name and badge; and in its head a
-   block for the icon every console has. */
+/* The emulator and the controllers while the page loads, there from the
+   first paint where the helper answered when the page last opened, which
+   skeleton.js sees to: a block in each picture's place, a line each for
+   its name and badge, and a block for the icon every console has. */
 .games-library--loading :is(.games-emulator__art, .games-emulator__moves > :not(.games-skel-pick)), .games-library:not(.games-library--loading) :is(.games-skel-art, .games-emulator__moves > .games-skel-pick) { display: none; }
-.games-skel-art { flex: none; display: block; inline-size: 4.5rem; block-size: 4rem; }
+.games-skel-art { flex: none; display: block; inline-size: 2.25rem; block-size: 2rem; }
+.games-skel-hand { flex: none; display: block; inline-size: 2.5rem; block-size: 2rem; }
 .games-skel-who { display: block; inline-size: 5rem; block-size: 1lh; margin: 0; clip-path: inset(var(--rux-spacing-01) 0); }
-.games-device__state > .games-skel-who { inline-size: 6.5rem; }
+.games-device__state > .games-skel-who { inline-size: 4rem; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 /* The backdrop holds no height of its own where there is no picture. It
    stacks its own parts, the fan art, the fill over its top, then the clip,
@@ -703,7 +702,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* THE PANE'S VIEWS stand in the game's place, its row, picture and About,
    each under its own 48px head with its ✕ flush at the end; the strip stays
    at the pane's foot. */
-.games-game--view > :is(.games-game__title, .games-chosen, .games-game__go, .games-game__moves, .games-about) { display: none; }
+.games-game--view > :is(.games-game__title, .games-chosen, .games-game__go, .games-game__moves, .games-players, .games-about) { display: none; }
 /* SAVES AND MANUAL, under the game's logo, side by side and as wide as
    About under them. */
 .games-game__moves { display: flex; gap: var(--rux-spacing-03); margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
@@ -834,10 +833,10 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-kit--shakes .games-option--logo { animation: games-shake 400ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 @keyframes games-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px) rotate(-4deg); } 45% { transform: translateX(7px) rotate(3deg); } 70% { transform: translateX(-4px) rotate(-1deg); } }
 @media (prefers-reduced-motion: reduce) { .games-kit--shakes .games-option--logo { animation: none; } }
-/* THE HINTS, over the wall's foot while a controller is in use, 16px up
-   from its edge: each button as the controller prints it, in a ring, beside
+/* THE HINTS, over the wall while a controller is in use, 16px up from its
+   foot: each button as the controller prints it, in a ring, beside
    what it does here, on the raised layer as a menu is. */
-.games-hints { position: absolute; inset-block-end: calc(100% + 2 * var(--rux-spacing-05)); inset-inline: 0; margin-inline: auto; inline-size: max-content; max-inline-size: calc(100% - 2 * var(--rux-spacing-05)); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); box-shadow: 0 2px 6px var(--rux-shadow); z-index: 2; pointer-events: none; }
+.games-hints { position: absolute; inset-block-end: var(--rux-spacing-05); inset-inline: 0; margin-inline: auto; inline-size: max-content; max-inline-size: calc(100% - 2 * var(--rux-spacing-05)); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); box-shadow: 0 2px 6px var(--rux-shadow); z-index: 2; pointer-events: none; }
 .games-hints[hidden] { display: none; }
 .games-hint { display: flex; align-items: center; gap: var(--rux-spacing-03); white-space: nowrap; color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 .games-hint__key { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rux-border-strong-01); font-weight: var(--rux-heading-compact-01-font-weight); }
@@ -857,56 +856,34 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-learn__pick:empty { display: none; }
 .games-learn__choice { max-inline-size: none; inline-size: 100%; }
 
-/* UNDER THE WALL, two tiles of their own, the page's 16px between them
-   and the wall: the emulator's, then the controllers', each under a
-   pane's head, 48px tall with its label 16px in and its buttons as icons
-   at its end. They stand side by side, half the wall each, while the wall
-   is 23.5rem wide, as it is wherever the panes stand beside it: under that
-   a half is narrower than the emulator's drawing and badge take, so they
-   stand one over the other. The button hints stand over the wall's foot. */
-.games-foot { position: relative; flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rux-spacing-05); }
-.games-foot[hidden] { display: none; }
-@container wall (max-width: 23.48rem) { .games-foot { grid-template-columns: minmax(0, 1fr); } }
-.games-emulator, .games-players { min-inline-size: 0; padding-block-end: var(--rux-spacing-05); }
-.games-players[hidden] { display: none; }
-.games-foot .games-pane__head { gap: 0; }
-/* WHAT A TILE HOLDS, on the tile's own fill, 16px in from its sides and its
-   foot: the emulator, or the controllers that are on, sharing one row
-   evenly. Each is one shape: its picture, then its name over its badge, such
-   as Ready. The picture stands in the middle of a room 72px by 64px, the
-   widest console drawing's width and the tallest's height at twice its
-   size, so both tiles are one height whatever they hold. A controller
-   narrower than 9rem has a smaller picture, its player as P1 and its badge
-   as its icon, one under 4.5rem stands its picture over them, and one under
-   2.5rem has its badge alone. */
-.games-devices { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--rux-spacing-05); block-size: var(--rux-spacing-10); padding-inline: var(--rux-spacing-05); }
-.games-device { container: device / inline-size; min-inline-size: 0; }
-.games-device__row { display: flex; align-items: center; gap: var(--rux-spacing-04); inline-size: 100%; block-size: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; }
-.games-device__art { flex: none; display: grid; place-items: center; inline-size: 4.5rem; block-size: 4rem; color: var(--rux-icon-secondary); }
+/* THE EMULATOR AND THE CONTROLLERS, one shape each: a picture, then a name
+   over a badge, such as Ready. */
+.games-device__row { min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-04); }
 .games-device__who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-01); }
 .games-device__name, .games-device__state { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-device__name { font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-text-primary); }
 .games-device__state { display: flex; align-items: center; gap: var(--rux-spacing-03); min-block-size: 1lh; color: var(--rux-text-secondary); }
-/* A console's drawing is drawn at its own size and `zoom` doubles it, so
-   its shadow's lengths are divided by the zoom, as the left pane's
-   drawings' are. */
-.games-emulator__art { --games-art-zoom: 2; flex: none; inline-size: calc(4.5rem / var(--games-art-zoom)); block-size: calc(4rem / var(--games-art-zoom)); object-fit: none; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
+/* THE EMULATOR, at the end of the console's place, its buttons flush with
+   the wall's edge as every head's are: the console's drawing at its own
+   size, as in the left pane, then the emulator over its badge, or over Set
+   up in the badge's place, then its icons. It is as wide for every console,
+   so each one's starts at one place. On a wall under 34rem its icons, or Set
+   up, stand alone, so the logo keeps its room. */
+.games-emulator { flex: none; inline-size: var(--games-emulator-room); display: flex; align-items: center; }
+.games-emulator[hidden] { display: none; }
+.games-emulator > .games-device__row { flex: 1; }
+.games-emulator__art { flex: none; inline-size: 2.25rem; block-size: 2rem; object-fit: none; image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
 .games-emulator__moves { flex: none; display: flex; }
 .games-emulator__moves[hidden] { display: none; }
-.games-emulator__setup { flex: none; }
+.games-emulator__setup { align-self: start; }
+.games-emulator:has(.games-emulator__setup:not([hidden])) .games-device__state { display: none; }
 .games-emulator__setup[hidden] { display: none; }
-/* Set up in a narrow tile stands under the name, in the badge's place. */
-@container device (max-width: 15.98rem) {
-  .games-emulator .games-device__row:has(> .games-emulator__setup:not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: start; gap: var(--rux-spacing-01) var(--rux-spacing-04); }
-  .games-emulator .games-device__row:has(> .games-emulator__setup:not([hidden])) > .games-emulator__art { grid-row: span 2; }
-  .games-emulator .games-device__row:has(> .games-emulator__setup:not([hidden])) .games-device__state { display: none; }
-}
-/* In the narrowest halves a console's drawing is at its own size, as in the
-   left pane, so its emulator's name is whole. */
-@container device (max-width: 11.98rem) {
-  .games-emulator__art { --games-art-zoom: 1; }
-  .games-emulator__art, .games-skel-art, .games-device:not(.games-player) .games-device__art { inline-size: 2.25rem; block-size: 2rem; }
-  .games-emulator .games-emulator__setup { padding-inline: var(--rux-spacing-05); }
+@container wall (max-width: 33.98rem) {
+  .games-wall__top { --games-emulator-room: 3rem; }
+  .games-emulator { inline-size: auto; }
+  .games-emulator > .games-device__row { flex: none; }
+  .games-emulator :is(.games-emulator__art, .games-skel-art, .games-device__name, .games-device__state) { display: none; }
+  .games-emulator:has(.games-emulator__setup:not([hidden])) { padding-inline-end: var(--rux-spacing-05); }
 }
 /* AN EMULATOR'S SETTINGS AND A GAME'S MANUAL, each in Design's
    `frame-window` over the Library: a pane that fills the window, its head
@@ -942,42 +919,46 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-set__status:not(:empty) { margin-block-start: var(--rux-spacing-05); font-size: var(--rux-body-01-font-size); line-height: var(--rux-body-01-line-height); letter-spacing: var(--rux-body-01-letter-spacing); }
 .games-set__answers { display: flex; gap: var(--rux-spacing-03); margin-block-start: var(--rux-spacing-05); }
 .games-set__answers[hidden] { display: none; }
-/* A CONTROLLER ON is a button that opens its map: the controller in hand,
-   lit by each press, and at the row's end, while it has the row to itself,
-   the console's own, lit with it. What a press is on the console stands for
-   a moment where the badge does. Pointed at, it is filled 8px past its
-   edges, half the way to the next. */
+/* THE CONTROLLERS, in the game's pane under Saves and Manual: those on
+   share one row 48px tall, 16px in, and All controllers is flush at its
+   end, as a head's button is. Each is a button that opens its map: the
+   controller in hand, lit by each press, its player and its badge, where
+   what a press is on the console stands for a moment. Pointed at, it is
+   filled 4px past its edges. One narrower than 7rem has its player as P1
+   and its badge as its icon, one under 4.5rem a smaller drawing, and one
+   under 3rem its badge alone. */
+.games-players { display: flex; align-items: center; margin: var(--rux-spacing-05) 0 0 var(--rux-spacing-05); }
+.games-players[hidden] { display: none; }
+.games-players > .rux--btn { flex: none; }
+.games-devices { flex: 1; min-inline-size: 0; list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--rux-spacing-04); block-size: var(--rux-layout-size-height-lg); }
+.games-device { container: device / inline-size; min-inline-size: 0; }
+.games-device > .games-device__row { gap: var(--rux-spacing-03); inline-size: 100%; block-size: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; }
+.games-device__art { flex: none; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; color: var(--rux-icon-secondary); }
 .games-player > .games-device__row { cursor: pointer; border-radius: var(--frame-radius-item, 0px); }
-.games-player > .games-device__row:hover { background: var(--rux-layer-hover-01); box-shadow: 0 0 0 var(--rux-spacing-03) var(--rux-layer-hover-01); }
-.games-player > .games-device__row:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: var(--rux-spacing-02); }
+.games-player > .games-device__row:hover { background: var(--rux-layer-hover-01); box-shadow: 0 0 0 var(--rux-spacing-02) var(--rux-layer-hover-01); }
+.games-player > .games-device__row:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: var(--rux-spacing-01); }
 .games-player__short { display: none; }
 .games-player--says .rux--icon-indicator, .games-player:not(.games-player--says) .games-player__said { display: none; }
 .games-player__battery { flex: none; inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-caution-major); }
-.games-player :is(.games-player__hand, .games-player__console) > * { inline-size: 100%; block-size: 100%; min-block-size: 0; max-block-size: 4rem; }
-.games-player__console > :is(.games-original__photo, .games-player__picture) { object-fit: contain; background: none; }
-.games-player__console .games-original__foot { display: none; }
+.games-player__hand > * { inline-size: 100%; block-size: 100%; min-block-size: 0; }
 .games-player__hand .games-padmap :is(.games-padmap__lead, .games-padmap__chip, .games-padmap__chip-text, .games-padmap__does, .games-padmap__none, .games-padmap__own, .games-padmap__button) { display: none; }
 /* A controller this small is its shape in one line and its controls filled:
    the lines its map draws between them would be thinner than a pixel. */
 .games-player__hand :is(.games-gamepad__body, .games-padmap__body) { stroke: var(--rux-icon-secondary); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .games-player__hand :is(.games-gamepad__detail, .games-gamepad__grip, .games-gamepad__glyph, .games-gamepad__mark, .games-gamepad__light) { display: none; }
 .games-player__hand :is(.games-gamepad__key:not(.is-down) > :is(circle, rect, path), .games-gamepad__hub, .games-padmap__part:not(.is-down)) { fill: var(--rux-icon-secondary); stroke: none; }
-@container device (max-width: 15.98rem) { .games-player__console { display: none; } }
-@container device (max-width: 8.98rem) {
-  .games-player .games-device__row { gap: var(--rux-spacing-03); }
-  .games-player__hand { inline-size: 3rem; }
+@container device (max-width: 6.98rem) {
   .games-player__long, .games-player__status, .games-player .games-player__said { display: none; }
   .games-player__short { display: inline; }
   .games-player--says .rux--icon-indicator { display: flex; }
 }
 @container device (max-width: 4.48rem) {
-  .games-player .games-device__row { flex-direction: column; align-items: stretch; justify-content: center; gap: var(--rux-spacing-02); }
-  .games-player__hand { inline-size: 100%; block-size: 2.5rem; }
-  .games-player .games-device__who { flex: none; flex-direction: row; justify-content: space-between; }
+  .games-player > .games-device__row { gap: var(--rux-spacing-01); }
+  .games-player__hand { inline-size: 1.75rem; }
 }
-@container device (max-width: 2.48rem) {
+@container device (max-width: 2.98rem) {
+  .games-player__hand { inline-size: 1.25rem; }
   .games-player .games-device__name { display: none; }
-  .games-player .games-device__who { justify-content: center; }
 }
 /* A part of the plain drawing fills as it is pressed, as a drawn one does. */
 .games-padmap__part.is-down { fill: var(--rux-interactive); stroke: var(--rux-interactive); }

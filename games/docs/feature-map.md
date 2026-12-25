@@ -14,7 +14,7 @@ helper decides most of the Library.** Rux Emu Helper answers on
 127.0.0.1:47647, only to ruxio.net and :8641, and a page asks it only on a
 Mac with no touch screen (`helper.js`, `this-mac.js`). With no helper, or
 on a phone or iPad, the Library is the consoles, the wall and the side
-panel; the strip, the game's pane, the two tiles under the wall, the game menu, drag,
+panel; the strip, the game's pane, the emulator card, the game menu, drag,
 gamepad and sound are gone. *Owner* is an account flag
 (`app_metadata.owner`); Problems, Favorite, Finished, patches and the
 emulators' choices are the owner's. Files are in `games/`.
@@ -43,7 +43,7 @@ games (⌘K) on every page.
 | Playlists, New playlist | the left pane | adding a game is the game menu's | `library.js` |
 | Show: All, Installed, Favorites | the wall's head; one with no games says how one gets there | Installed needs the helper | `library.js` |
 | Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |
-| Emulator card | a tile of its own under the wall, left of the controllers': the console's drawing, its emulator over Ready, or over Not set up beside Set up; icons in its head: Settings, Console saves | the helper; Console saves where the console keeps some | `library.js`, `this-mac.js` |
+| Emulator card | the end of the console's logo, over the covers; not over a playlist: the console's drawing, its emulator over Ready, or over Set up where it is not set up; icons: Settings, Console saves; on a wall under 34rem the icons or Set up alone | the helper; Console saves where the console keeps some | `library.js`, `this-mac.js` |
 | Emulator's Settings window | the Emulator card's gear; tabs Settings, Version (Install, Remove), Files (backups, files it needs, Every file it writes) and About; drag its head, size its corner; under 56rem the gear opens the Emulators page | the helper | `library.js`, `emulator-profile.js` |
 | The playlist's ⋮ | Rename, words, picture, Delete | a playlist chosen | `library.js` |
 | Play next | the wall's head | a playlist and the helper | `library.js` |
@@ -52,7 +52,7 @@ games (⌘K) on every page.
 | The game's pane | right: Favorite, Game settings ⋮, art and clip, Saves and Manual, About, More | the helper | `library.js` |
 | The strip | the foot of the right pane, under the game's pane or Saves: Update the helper, Needs sync, Home server not answering | the helper | `library.js`, `helper.js` |
 | Play, Download <size> | the game's pane, under the game's logo, with what stands in its way under it; also Set up the <console>, Update the helper, Resume download, Try again, or what it is doing, such as Starting… | the helper; a sign-in to download | `library.js`, `helper.js`, `this-mac.js` |
-| Controller panel | a tile of its own under the wall, right of the emulator's and in its shape, half the wall each, one over the other only where the wall is narrower than 23.5rem: up to four controllers on in one row, each its drawing, lit by each press, then Player 1 over Ready, Fix or New, which gives way for a moment to what a press is on the console, and a battery under 20% its icon; with one on alone the console's own controller at the row's end; with none on, No controller, Turn one on; a controller opens its map; All controllers, the list icon in its head, opens the Controllers view | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js`, `brand/controllers/` |
+| Controller panel | the game's pane, under Saves and Manual: up to four controllers on in one row, each its drawing, lit by each press, then Player 1 over Ready, Fix or New, which gives way for a moment to what a press is on the console, and a battery under 20% its icon; with none on, No controller, Turn one on; a controller opens its map; All controllers, the list icon at its end, opens the Controllers view | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js`, `brand/controllers/` |
 | The Controllers view | the game's pane, from the controller panel's list icon: every controller kept, on or off, its place and the player it plays as; one on opens its map; its ⋮ Set up, Rename, First to Fourth, and Same as another or Its own controller; Set up asks which controller it is where two models look alike, then for each button in turn | the helper to open a map; the owner for the ⋮ | `library.js` |
 | Saves | the game's pane, under the logo: Start a new save, Add a save from a file; a save's row or ⋮: Use this save, Rename, Add a note, Duplicate, Earlier copies, Download, Delete | the helper; a console whose saves can move | `library.js`, `saves-rules.js` |
 | Manual | the game's pane, under the logo; a window over the Library: drag its head, size its corner, Open in a new tab | a game with a manual | `library.js` |
@@ -63,7 +63,7 @@ games (⌘K) on every page.
 
 A controller, while the helper runs, and the arrow keys move the focus,
 its ring always showing, through three areas: the consoles, the wall
-with the emulator card and controller panel under it, and the game's pane. Past an area's edge the
+with the emulator card over it, and the game's pane. Past an area's edge the
 focus goes to the chosen console, the chosen game's cover, or the pane's
 last place, else Play. A presses,
 Enter too, and on the chosen game's cover plays it; B closes what is open or

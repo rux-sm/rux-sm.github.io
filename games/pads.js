@@ -82,9 +82,6 @@
   // A controller's model: the one kept with it, else the one its maker's
   // numbers can only be.
   const modelOf = (pad, details) => details?.model ?? Object.keys(MODELS).find(k => MODELS[k].ids?.includes(pad?.id)) ?? null;
-  // The consoles whose own controller is drawn in brand/controllers/, face on;
-  // every other still has only its photo in ORIGINALS.
-  const DRAWN = new Set(['nes']);
   // A press as Chrome's standard layout numbers it, by position.
   const CHROME = ['south', 'east', 'west', 'north', 'l', 'r', 'zl', 'zr', 'minus', 'plus', 'l3', 'r3', 'up', 'down', 'left', 'right', 'home', 'capture'];
   // What a controller holds now, as Chrome reads it: each control pressed, by
@@ -1203,5 +1200,5 @@
     if (changed) await helper.putSetting('Gopher64', 'config.json', new TextEncoder().encode(JSON.stringify(c, null, 2)));
   }
 
-  R.pads = { of, identify, rowKey, read, playerOf, handOut, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, held, modelOf, ORIGINALS, MODELS, DRAWN, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
+  R.pads = { of, identify, rowKey, read, playerOf, handOut, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, held, modelOf, ORIGINALS, MODELS, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
 })();

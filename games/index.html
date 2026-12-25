@@ -284,6 +284,12 @@
                 <button type="button" class="rux--btn rux--btn--tertiary rux--layout--size-md" id="games-save-go" data-view="games-saves" aria-label="Saves" title="Saves" aria-pressed="false" aria-controls="games-saves">Saves<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
                 <button type="button" class="rux--btn rux--btn--tertiary rux--layout--size-md" id="games-manual" aria-label="Manual" title="Manual">Manual<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-menu_book"/></svg></button>
               </div>
+              <!-- The controllers on, a player each, and All controllers,
+                   which shows its view in the game's place. -->
+              <section class="games-players" id="games-players" aria-label="Controllers" hidden>
+                <ul class="games-devices" role="list" id="games-players-list"><li class="games-device" aria-hidden="true"><span class="games-device__row"><span class="rux--skeleton__placeholder games-skel-hand"></span><span class="games-device__who"><span class="games-device__name"><span class="rux--skeleton__text games-skel-who"></span></span><span class="games-device__state"><span class="rux--skeleton__text games-skel-who"></span></span></span></span></li></ul>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-players-all" aria-controls="games-pads" aria-label="All controllers" title="All controllers"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-list"/></svg></button>
+              </section>
               <!-- About: a few of the game's facts, a line each, and More,
                    which opens the rest in the side panel. -->
               <section class="games-about" id="games-about" aria-labelledby="games-about-h">
@@ -329,8 +335,23 @@
                 <!-- What the wall holds, at its top and scrolling away with
                      the covers: the chosen console's logo, in the text
                      colour, or the chosen playlist's picture beside its
-                     name, on the pane's fill over a line. -->
-                <div class="games-console__logo" id="games-console-logo"><span class="rux--skeleton__text games-skel-title" aria-hidden="true"></span></div>
+                     name, on the pane's fill over a line; and at a
+                     console's end its emulator, Ready and Settings. -->
+                <div class="games-wall__top">
+                  <div class="games-console__logo" id="games-console-logo"><span class="rux--skeleton__text games-skel-title" aria-hidden="true"></span></div>
+                  <section class="games-emulator" id="games-emulator" aria-label="Emulator" hidden>
+                    <div class="games-device__row">
+                      <img class="games-emulator__art" id="games-emulator-art" alt="" decoding="async">
+                      <span class="rux--skeleton__placeholder games-skel-art" aria-hidden="true"></span>
+                      <span class="games-device__who"><span class="games-device__name" id="games-emulator-name"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span><span class="games-device__state" id="games-emulator-state"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span><button type="button" class="rux--btn rux--btn--primary rux--layout--size-sm games-emulator__setup" id="games-emulator-setup" hidden>Set up</button></span>
+                    </div>
+                  <div class="games-emulator__moves" id="games-emulator-moves">
+                    <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
+                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-settings" data-rux-end aria-label="Settings" title="Settings"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
+                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-saves" data-rux-end aria-label="Console saves" title="Console saves"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
+                  </div>
+                  </section>
+                </div>
                 <!-- Over the covers: the console's logo again, small, once
                      the one over it has scrolled away; Show, which of the
                      games the wall shows; then Play next; Sort, the order
@@ -394,32 +415,7 @@
                    each press; by the label the players' lights, and with none
                    on, how one joins. Over the wall's foot, what a controller's
                    buttons do here, while one is in use. library.js fills them. -->
-              <div class="games-foot" id="games-foot" hidden>
-                <div class="games-hints" id="games-hints" hidden></div>
-                <section class="games-emulator" id="games-emulator" aria-labelledby="games-emulator-h">
-                  <div class="games-pane__head">
-                    <h2 class="games-pane__label" id="games-emulator-h">Emulator</h2>
-                    <div class="games-emulator__moves" id="games-emulator-moves">
-                      <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
-                      <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-settings" data-rux-end aria-label="Settings" title="Settings"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
-                      <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-saves" data-rux-end aria-label="Console saves" title="Console saves"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
-                    </div>
-                  </div>
-                  <div class="games-devices"><div class="games-device"><div class="games-device__row">
-                    <img class="games-emulator__art" id="games-emulator-art" alt="" decoding="async">
-                    <span class="rux--skeleton__placeholder games-skel-art" aria-hidden="true"></span>
-                    <span class="games-device__who"><span class="games-device__name" id="games-emulator-name"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span><span class="games-device__state" id="games-emulator-state"><span class="rux--skeleton__text games-skel-who" aria-hidden="true"></span></span></span>
-                    <button type="button" class="rux--btn rux--btn--primary rux--layout--size-md games-emulator__setup" id="games-emulator-setup" hidden>Set up</button>
-                  </div></div></div>
-                </section>
-                <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
-                  <div class="games-pane__head">
-                    <h2 class="games-pane__label" id="games-players-h">Controllers</h2>
-                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-players-all" aria-controls="games-pads" aria-label="All controllers" title="All controllers"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-list"/></svg></button>
-                  </div>
-                  <ul class="games-devices" role="list" id="games-players-list"></ul>
-                </section>
-              </div>
+              <div class="games-hints" id="games-hints" hidden></div>
               <script src="skeleton.js"></script>
             </section>
           </div>

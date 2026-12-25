@@ -6,11 +6,11 @@ type: plan
 
 ## Goal
 
-The controller panel, under the Library's covers, shows each
-console's own controller drawn face on, centred and with no backdrop, a
-press filling the very button it is there. The NES has its drawing; the
-other fourteen consoles in `games/pads.js`'s `ORIGINALS` still show their
-photo, on its white backdrop, with a spot that lights.
+A controller's map shows each console's own controller drawn face on,
+centred and with no backdrop, a press filling the very button it is there.
+The NES has its drawing; the map still shows every console in
+`games/pads.js`'s `ORIGINALS` as a photo, on its white backdrop, with a
+spot that lights.
 
 ## Decisions
 
@@ -22,12 +22,10 @@ photo, on its white backdrop, with a spot that lights.
   on that console, such as `A`, `Select` or `C-up`; the D-pad is a group
   named `D-pad` whose four arms are named by `data-control`, `up` to
   `right`, so the direction held fills.
-- **A console joins `pads.js`'s `DRAWN` with its drawing,** and the
-  section shows the drawing from then on.
 - **Each is drawn to scale from a face-on reference,** as the Ultimate 2 was
   traced; a maker's or a shop's photo is only measured, never published.
 - **The controller's map keeps the photos until every console is drawn,**
-  then draws from the drawings too, and `games/brand/originals/` goes.
+  then draws from the drawings, and `games/brand/originals/` goes.
 
 ## Questions
 

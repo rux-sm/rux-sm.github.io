@@ -59,8 +59,8 @@
   // and how many playlists the account has, a skeleton row each there;
   // how many facts About held for the game the page opened on and
   // whether it had words, the skeleton lines About stands in; and 1 where the
-  // helper answers, so the two tiles under the wall stand in the skeleton,
-  // or 0 where there is no helper and no tile.
+  // helper answers, so the emulator and the controllers stand in the
+  // skeleton, or 0 where there is no helper and neither.
   const OPENS = 'emu-box';
   const LISTS = 'emu-lists';
   const ABOUT = 'emu-about';
@@ -430,11 +430,12 @@
   }
   $('games-wall-more').addEventListener('click', e => { if (ownOf(playlist)) openListMenu(ownOf(playlist), e.currentTarget); });
 
-  // THE EMULATOR'S TILE, at the wall's foot beside the controllers, where
-  // the helper answers: the chosen console's drawing, its emulator and
-  // Ready; Settings, in a window, where Remove takes the emulator off this
-  // Mac; and the console's own saves, where it keeps any. A console not set
-  // up has Set up beside its badge, and one being set up or removed says so.
+  // THE EMULATOR, at the end of the chosen console's place over its games,
+  // where the helper answers: the console's drawing, its emulator and Ready;
+  // Settings, in a window, where Remove takes the emulator off this Mac; and
+  // the console's own saves, where it keeps any. A console not set up has
+  // Set up in their place, and one being set up or removed says so. A
+  // playlist, whose games are of many consoles, has none.
   // The emulators on this Mac, by name, as the helper last listed them.
   let apps = new Map(), appsFor = null;
   async function readApps() {
@@ -444,16 +445,16 @@
     sayWindowState();
   }
   function renderEmulator() {
-    // Until the page opens on a console the tiles are as skeleton.js left them.
+    // Until the page opens on a console it is as skeleton.js left it.
     if (!chosen) return;
-    $('games-foot').hidden = !helper;
-    if ($('games-foot').hidden) return;
+    $('games-emulator').hidden = !helper || Boolean(playlist);
+    if ($('games-emulator').hidden) return;
     const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
     const art = $('games-emulator-art');
     if (art.dataset.console !== system) Object.assign(art, { src: `brand/consoles/${system}.png` }).dataset.console = system;
     $('games-emulator-name').textContent = emulator ?? name;
     const on = state === 'on';
-    $('games-emulator-state').replaceChildren(BUSY[state]?.(system) ?? padIndicator(on ? 'ok' : 'off', on ? 'Ready' : 'Not set up'));
+    $('games-emulator-state').replaceChildren({ setting: 'Setting up…', keeping: 'Removing…' }[state] ?? padIndicator(on ? 'ok' : 'off', on ? 'Ready' : 'Not set up'));
     $('games-emulator-moves').hidden = !on;
     const kept = saves.find(s => s.system === system && !s.game);
     $('games-emulator-saves').hidden = !kept;
@@ -2351,13 +2352,6 @@
     const base = mode.split('-')[0];
     return mode === base ? R.systemName(mode) : typesOf(base).find(t => t.id === mode)?.name ?? R.systemName(base);
   };
-  // The picture of a console's own controller, from ScreenScraper, or of the
-  // controller type a game is played with, as emulators.json names it; null
-  // for a type with none yet.
-  const padPicture = mode => {
-    const base = mode.split('-')[0];
-    return mode === base ? `brand/screenscraper/controller/${base}.png` : typesOf(base).find(t => t.id === mode)?.picture ?? null;
-  };
   // The four boxes for a console, or a game's mode of it, each the player
   // a connected controller is handed, a controller past the console's
   // players left out: each null or { pad, state, name, read, status }.
@@ -2449,13 +2443,11 @@
     say(fixes.length > 1 ? 'Fixed.' : `The ${fixes[0][1].name} is ready as player ${fixes[0][0]}.`);
     return true;
   }
-  // THE CONTROLLERS' TILE, beside the emulator's and in its shape: each
-  // controller on, the one in hand by its player and Ready, Fix or New, and
-  // where one is on alone the console's own at the row's end, both lit by
-  // each press. It opens the controller's map, where Set up fixes it. With
-  // none on, the tile says so. Its head's button opens the Controllers
-  // view. renderPad hands over the boxes it reads, so the emulators are
-  // read once for both.
+  // THE CONTROLLERS, in the game's pane under Saves and Manual: each one on,
+  // its drawing lit by each press, by its player and Ready, Fix or New. It
+  // opens the controller's map, where Set up fixes it. With none on, the
+  // row says so. All controllers opens the Controllers view. renderPad
+  // hands over the boxes it reads, so the emulators are read once for both.
   let padNow = null, playersTurn = 0;
   $('games-players-all').addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
   // Each drawing in brand/controllers/, fetched once.
@@ -2464,16 +2456,6 @@
     if (!drawings.has(name)) drawings.set(name, fetch(`brand/controllers/${name}.svg`).then(r => (r.ok ? r.text() : '')).catch(() => ''));
     return drawings.get(name);
   };
-  // The console's own controller: its drawing, else its photo with a spot on
-  // each button, else ScreenScraper's picture, which nothing lights.
-  async function consoleArt(system) {
-    const art = el('span', 'games-device__art');
-    const drawn = R.pads.DRAWN.has(system) ? await drawing(system) : '';
-    if (drawn) art.innerHTML = drawn;
-    else if (R.pads.drawOriginal(system)) art.innerHTML = R.pads.drawOriginal(system);
-    else if (padPicture(system)) art.append(Object.assign(el('img', 'games-player__picture'), { src: padPicture(system), alt: '', decoding: 'async' }));
-    return art;
-  }
   // The controller in hand: its own drawing, else the plain one of its family.
   async function handArt(h, map, system) {
     const art = el('span', 'games-device__art');
@@ -2522,17 +2504,15 @@
       who.append(name, state);
       const hand = await handArt(h, mapOf(h), system);
       hand.classList.add('games-player__hand');
-      const own = await consoleArt(system);
-      own.classList.add('games-player__console');
-      open.append(hand, who, own);
+      open.append(hand, who);
       li.append(open);
       rows.push(li);
     }
     if (!rows.length) {
       const none = el('li', 'games-device'), row = el('div', 'games-device__row'), art = el('span', 'games-device__art'), who = el('span', 'games-device__who');
       const icon = iconOf('#i-game--console');
-      icon.setAttribute('width', '32');
-      icon.setAttribute('height', '32');
+      icon.setAttribute('width', '24');
+      icon.setAttribute('height', '24');
       art.append(icon);
       who.append(el('span', 'games-device__name', 'No controller'), el('span', 'games-device__state', 'Turn one on'));
       row.append(art, who);
@@ -2576,25 +2556,6 @@
     const before = was?.down ?? [];
     playersWas.set(li, { key, down });
     const map = mapOf(h);
-    const does = [...new Set(down.flatMap(c => R.pads.lit(system, map, c)))];
-    // The console's controller: a drawn button sinks, a photo's spot lights;
-    // its D-pad by the direction held, on the D-pad or on a stick.
-    const own = li.querySelector('.games-player__console');
-    const ways = down.filter(c => DIRECTIONS.includes(c));
-    if (does.includes('D-pad') && !ways.length) {
-      const [x, y] = sticks.ls;
-      if (Math.abs(x) > 0.5) ways.push(x < 0 ? 'left' : 'right');
-      if (Math.abs(y) > 0.5) ways.push(y < 0 ? 'up' : 'down');
-    }
-    for (const n of own.querySelectorAll('[data-does]')) {
-      const on = does.includes(n.dataset.does);
-      if (n.classList.contains('games-gamepad__dpad')) {
-        for (const k of n.querySelectorAll('[data-control]')) k.classList.toggle('is-down', on && ways.includes(k.dataset.control));
-        continue;
-      }
-      n.classList.toggle(n.classList.contains('games-gamepad__key') ? 'is-down' : 'is-lit', on);
-      if (n.classList.contains('rux--tag')) { n.classList.toggle('rux--tag--blue', on); n.classList.toggle('rux--tag--gray', !on); }
-    }
     // The controller in hand: each control as pressed, a stick moved as far
     // as it is pushed.
     const hand = li.querySelector('.games-player__hand');

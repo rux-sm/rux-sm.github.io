@@ -110,15 +110,12 @@ selection. Create is wider on desktop. `manage.html` redirects to Game.
 
 ## Data
 
-Ten tables in `ruxio-apps`, which only the owner's account reads directly: `pixels_puzzles`, every
-puzzle, which a staff account may read too; `pixels_players`, each player's name and picture with the
-account or the hash of the guest's key, and how many fairies they have used; `pixels_player_results` and
-`pixels_player_days`, each player's best time on a puzzle and on a puzzle of the day; `pixels_settings`,
-whether new players may join; `pixels_friends`, who is whose friend; `pixels_player_keys`, the key of
-each phone that came back by a PIN; `pixels_level_players`, the players a rift is kept for;
-`pixels_levels`, each rift's id, name, maker, audience and whether it is hidden; and `pixels_door_log`, a
-day of hashed callers for the door's brakes, which no account reads. A rift and a puzzle with no maker
-are the owner's. `docs/database-access.md` is the rule they follow.
+Seven tables in `ruxio-apps`, which only the owner's account reads directly: `pixels_puzzles`, every
+puzzle; `pixels_players`, each player's name, picture and
+account, and how many fairies they have used; `pixels_player_results` and `pixels_player_days`, each
+player's best time on a puzzle and on a puzzle of the day; `pixels_friends`, who is whose friend;
+`pixels_level_players`, the players a rift is kept for; and `pixels_levels`, each rift's id, name, maker,
+audience and whether it is hidden. A rift and a puzzle with no maker are the owner's. `docs/database-access.md` is the rule they follow.
 
 A player's page calls twenty-two functions, which first find the player from the log-in; `data.js`'s header
 names them. A time is the player's own browser's

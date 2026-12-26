@@ -62,12 +62,10 @@ Paint has no table: every rule on its `sprites-library` bucket asks
 given Paint.
 
 The Pixels tables ask `is_owner()` in `owner_all`: only the owner makes
-puzzles and sees the players. A player,
-whether an account or a guest with no account, reaches them only through
-the functions `pixels/README.md` lists, which find the player first, from the log-in or
-from the hash of a key the guest's browser keeps. `pixels_door` is the one
-that gives a browser such a key: to a new name, or for a username and its PIN. Which rifts a player is
-sent is `pixels_sees`, which no role may run by itself.
+puzzles and sees the players. A player is an account with Pixels, and reaches
+them only through the functions `pixels/README.md` lists, which find the
+player first, from the log-in. Which rifts a player is sent is `pixels_sees`,
+which no role may run by itself.
 
 **No rule may name `anon` or `public`.** Each project's publishable key, in
 `funnel.js`, is not a secret and belongs to the `anon` role, so a rule naming
@@ -79,9 +77,7 @@ function with a token, which runs as its owner and never
 consults these rules; a trip document goes through the `trip-document-link`
 Edge Function, and the maintenance link's bus status through
 `maintenance-status`, each checking its link before reading with the service
-role. Pixels' guest pages, which `pixels/docs/feature-map.md` lists, open to a guest the same way,
-through functions that take the guest's key. Copy that pattern; never grant
-a table to `anon`.
+role. Copy that pattern; never grant a table to `anon`.
 
 **The key can call only those functions.** Every other function is revoked
 from `anon` and `public`, and one a staff page calls checks for staff first.

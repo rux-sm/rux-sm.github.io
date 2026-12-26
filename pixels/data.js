@@ -258,37 +258,34 @@
     fail(error);
     return data;
   };
-  // A player's own function. Each takes a `p_key`, which finds no player
-  // here, since the log-in is what does.
-  const ask = (name, args) => call(name, { p_key: null, ...args });
   // A puzzle's row as the pages hold it: the table's `hidden` is the puzzle's
   // own switch, which they call `off`, since `hidden` is its category's.
   const own = ({ hidden, ...row }) => ({ ...row, off: !!hidden });
   const cloud = client && {
     async me() {
-      const me = await ask('pixels_me');
+      const me = await call('pixels_me');
       if (!me) throw new Error('no player');
       return me;
     },
     // The player's own picture, squares and an ink for each or none; no
     // squares takes it away. And their own username, which may be taken.
     async setPicture(squares, colours) {
-      return ask('pixels_set_picture', { p_squares: squares, p_colours: colours });
+      return call('pixels_set_picture', { p_squares: squares, p_colours: colours });
     },
     // The player's own character: its skin's and its eyes' ink and their
     // drawing of each piece of armour, or none to set it all back.
-    async setGear(gear) { return ask('pixels_set_gear', { p_gear: gear }); },
+    async setGear(gear) { return call('pixels_set_gear', { p_gear: gear }); },
     // Spends one of the player's fairies, if there is one: `fairies` is how
     // many are left, with `error` where there was none to spend.
-    async useFairy() { return ask('pixels_use_fairy'); },
+    async useFairy() { return call('pixels_use_fairy'); },
     // The player's friends, and nobody else. `friendOffer` says whose a
     // friend link's code is, `addFriend` makes the two friends both ways and
     // `unfriend` ends it both ways. A new code closes the old link.
-    async people() { return ask('pixels_people'); },
-    async friendOffer(code) { return ask('pixels_friend_offer', { p_code: code }); },
-    async addFriend(code) { return ask('pixels_add_friend', { p_code: code }); },
-    async unfriend(id) { await ask('pixels_unfriend', { p_friend: id }); },
-    async renewInvite() { return ask('pixels_renew_invite'); },
+    async people() { return call('pixels_people'); },
+    async friendOffer(code) { return call('pixels_friend_offer', { p_code: code }); },
+    async addFriend(code) { return call('pixels_add_friend', { p_code: code }); },
+    async unfriend(id) { await call('pixels_unfriend', { p_friend: id }); },
+    async renewInvite() { return call('pixels_renew_invite'); },
     /* A PLAYER'S OWN PUZZLES AND RIFTS, by the names the owner's have, so
        the Pixelator saves either. `mine` is everything of the player's:
        their puzzles, each with its rift's name, whether the
@@ -299,40 +296,40 @@
        `refused` saying which. The owner has rifts of this kind too, apart
        from the ones every player is sent, and is held to no limit on them. */
     own: {
-      async mine() { return ask('pixels_mine'); },
+      async mine() { return call('pixels_mine'); },
       async all() {
         const got = await this.mine();
         if (!got) throw new Error('no player');
         return got.puzzles.map(p => ({ ...p, day: null, off: !!p.off }));
       },
       async save({ id, name, squares, width, level, colours }) {
-        const row = await ask('pixels_keep_puzzle', {
+        const row = await call('pixels_keep_puzzle', {
           p_id: id || null, p_name: name, p_squares: squares, p_width: width, p_level: level, p_colours: colours || null,
         });
         if (row.error) throw Object.assign(new Error(row.error), { refused: row.error });
         return { ...row, day: null, off: !!row.off };
       },
-      async remove(id) { await ask('pixels_drop_puzzle', { p_id: id }); },
+      async remove(id) { await call('pixels_drop_puzzle', { p_id: id }); },
       // A rift just started is hidden by the database, so there is nothing to do.
       async setHidden() {},
       async setTheme(width, level, name) {
-        await ask('pixels_name_my_level', { p_width: width, p_level: level, p_name: name || null });
+        await call('pixels_name_my_level', { p_width: width, p_level: level, p_name: name || null });
       },
       async publish(width, level, on) {
-        return ask('pixels_publish_my_level', { p_width: width, p_level: level, p_on: on });
+        return call('pixels_publish_my_level', { p_width: width, p_level: level, p_on: on });
       },
       async removeLevel(width, level) {
-        await ask('pixels_delete_my_level', { p_width: width, p_level: level });
+        await call('pixels_delete_my_level', { p_width: width, p_level: level });
       },
     },
     async rename(name) {
-      return ask('pixels_rename', { p_name: name });
+      return call('pixels_rename', { p_name: name });
     },
     // What a player is sent, the owner too: the puzzles of the levels the
     // owner has not hidden, but for those switched off or in no category,
     // and the day's puzzle. Each comes with its level's theme, if the level
     // has one.
-    async list() { return ask('pixels_puzzles'); },
+    async list() { return call('pixels_puzzles'); },
     // The owner reads the tables, which hold every puzzle: the hidden
     // levels' and the days to come too. Each comes with its level's theme,
     // whether the level is hidden, as `hidden`, and whether the puzzle
@@ -351,18 +348,18 @@
       return puzzles.data.map(p => ({ ...own(p), theme: of(p)?.name ?? null, hidden: !!of(p)?.hidden, picked: picked(of(p)) }));
     },
     async results() {
-      return new Map((await ask('pixels_results')).map(r => [r.puzzle_id, { seconds: r.best_seconds }]));
+      return new Map((await call('pixels_results')).map(r => [r.puzzle_id, { seconds: r.best_seconds }]));
     },
     async days() {
-      return new Map((await ask('pixels_days')).map(r => [r.day, { seconds: r.seconds }]));
+      return new Map((await call('pixels_days')).map(r => [r.day, { seconds: r.seconds }]));
     },
     async record(id, seconds) {
-      return ask('pixels_record', { p_puzzle: id, p_seconds: seconds });
+      return call('pixels_record', { p_puzzle: id, p_seconds: seconds });
     },
     async recordDay(day, seconds) {
-      return ask('pixels_record_day', { p_day: day, p_seconds: seconds });
+      return call('pixels_record_day', { p_day: day, p_seconds: seconds });
     },
-    async board(day) { return ask('pixels_board', { p_day: day }); },
+    async board(day) { return call('pixels_board', { p_day: day }); },
 
     // The owner's, straight to the tables. `off` saves the puzzle switched
     // off, so no player is sent it.

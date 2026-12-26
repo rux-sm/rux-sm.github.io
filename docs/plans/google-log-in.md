@@ -58,8 +58,6 @@ Pixels:
   covers them all.
 - **A player is an account, and friends stay.** A friend link still asks before
   it adds, and someone not logged in goes to the log-in first and back to it.
-- **The guest functions are dropped only once the pages without them are live,**
-  so the live pages work throughout.
 
 ## Questions
 
@@ -74,12 +72,5 @@ None open.
       give it one if the log-in works as well with it.
 - [ ] Make sure the owner has a way back in without Google, then remove the
       password form from `/login/`.
-- [ ] Drop what the guests left in the database, as a migration shown to rux
-      first: `pixels_door`, `pixels_join`, `pixels_login`, `pixels_set_pin`,
-      `pixels_leave`, `pixels_befriend`, `pixels_caller`, `pixels_weak_pin`,
-      `pixels_prune` and its nightly job; `pixels_player_keys`,
-      `pixels_door_log` and `pixels_settings`; the PIN and key columns; and
-      every grant to `anon` on a Pixels function. `p_key` goes from every
-      function that takes it, and `ask` in `pixels/data.js` with it.
-- [ ] With that migration, bring what describes the database up to date:
-      `docs/database-access.md` and the Data part of `pixels/README.md`.
+- [ ] Drop the copies of Pixels' functions that take `p_key`, once no page
+      sends one.

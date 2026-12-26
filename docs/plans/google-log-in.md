@@ -38,6 +38,8 @@ The way in:
   account when its person asks.
 - **The home page Google is given is `/login/about.html`,** because its name check
   wants a public page that says what the app does, and `/` is behind the log-in.
+- **Google shows the name Ruxio because rux proved to own ruxio.net,** through a
+  DNS record at Cloudflare that has to stay there.
 - **The key is Ruxio website, in rux's own Google Cloud project Ruxio,** apart
   from the bus company's. Only rux handles its secret.
 
@@ -65,10 +67,6 @@ None open.
 
 ## Tasks
 
-- [ ] Get the name Ruxio verified, so Google shows it in place of the
-      project's Supabase address: prove rux owns ruxio.net in Google Search
-      Console, give Google `/login/about.html` as the home page, then send the
-      branding for checking.
 - [ ] Delete the key's first secret in Google Cloud's Ruxio project, which nothing
       uses.
 - [ ] Check the button from an iPhone home screen icon, in the simulator as far

@@ -69,7 +69,8 @@ Access saves through `set_account_apps`; a test never presses its Save.
 apps ticked for them on this project; a page they may not open sends them
 to their landing, and someone signed out goes to the log-in with `?next=`.
 The log-in pages and the Scheduler's driver pages, `/scheduler/share/`,
-open to anyone.
+open to anyone, and so does `/d/`, the short link a driver is texted, which
+`d/index.html` sends on to their page.
 
 ## Settings kept in the browser
 

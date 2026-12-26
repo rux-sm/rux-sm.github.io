@@ -49,7 +49,9 @@ Every record panel's head is the trip editor's: the name, the status, the
 History and Send to chat icons and Close, over the editor's tab strip. Its
 Close, History, Send to chat, Save and the "Someone else changed this"
 question are `pair.js`. The driver's own
-pages, opened from a driver's Trips tab, are in `../share/`.
+pages, opened from a driver's Trips tab, are in `../share/`; the link they
+are texted is `/d/?` and their token, which `d/index.html` at the root
+forwards.
 
 ## The board's header and toolbar
 

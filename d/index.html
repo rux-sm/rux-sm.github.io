@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Your schedule — Scheduler</title>
+<meta name="robots" content="noindex">
+<!-- A DRIVER'S LINK, KEPT SHORT FOR A TEXT. /d/?<token> goes on to the
+     driver's page, scheduler/share/driver.html, which reads the token and says
+     so when there is none. It holds nothing, so it opens with no log-in:
+     tools/check.mjs leaves it out of the lock rule. The token is read as the
+     query's first name, so an app that adds `=` or its own words after it
+     breaks nothing. -->
+<script>
+  (() => {
+    const [token = ''] = new URLSearchParams(location.search).keys();
+    location.replace(`/scheduler/share/driver.html?${new URLSearchParams({ s: token })}${location.hash}`);
+  })();
+</script>
+</head>
+<body></body>
+</html>

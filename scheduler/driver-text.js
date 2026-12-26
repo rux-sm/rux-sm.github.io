@@ -38,7 +38,8 @@
   // Always the published site: a link goes to a driver's phone, which cannot
   // reach a preview running on this Mac.
   const SITE = 'https://ruxio.net';
-  const DRIVER_LINK = `${SITE}/scheduler/share/driver.html?s=`;
+  // The driver's page by its short address, which d/index.html sends on to it.
+  const DRIVER_LINK = `${SITE}/d/?`;
   const DOCUMENT_LINK = `${SITE}/scheduler/share/document.html?id=`;
   // A customer's tracking link, one a trip, which the driver details carry.
   const TRACK_LINK = `${SITE}/scheduler/share/track.html?t=`;

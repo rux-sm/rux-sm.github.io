@@ -1,10 +1,10 @@
 /* ==========================================================================
    share/driver.js — A DRIVER'S SCHEDULE LINK
    --------------------------------------------------------------------------
-   driver.html?s=<token> shows a driver, without a log-in, the trip legs
-   dispatch sent them and the forms they have to sign, and lets them accept
-   or decline each leg. The page is a few screens, named in the address's
-   hash so the phone's Back button walks them:
+   driver.html?s=<token>, texted as the shorter /d/?<token>, shows a driver,
+   without a log-in, the trip legs dispatch sent them and the forms they have
+   to sign, and lets them accept or decline each leg. The page is a few
+   screens, named in the address's hash so the phone's Back button walks them:
 
      (none)                       home, which is the driver's trips: one row
                                   a leg, soonest first, by month, then My

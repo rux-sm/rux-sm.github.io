@@ -29,9 +29,6 @@ done and how.
 - Two leftovers of stars, which nothing reads or writes, are still in the
   database and go: the `p_stars` that `pixels_record` and `pixels_record_day`
   take and ignore, and the `stars` column of the two results tables.
-- A guest with no PIN who loses their browser's key has no way back: one
-  who joined before the door asked for a PIN, or removed it on Me. The owner
-  needs a way, on Players, to hand a player a new key.
 - An unticked tile in a rift's panel on Game shows a grey check that reads as
   ticked.
 - The leaderboard cannot go on as it is: a time and a solve are the

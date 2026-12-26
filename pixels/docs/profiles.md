@@ -9,10 +9,9 @@ What a player has besides the puzzles, and the rule for who is sent a rift.
 
 ## A profile
 
-- **A profile is a player:** a row with a username nobody else has. A guest's
-  and an account's are the same kind.
-- **Making one is typing a username and a PIN of four digits,** at the door,
-  which the plain address shows anyone.
+- **A profile is a player:** a row with a username nobody else has.
+- **An account's player is made the first time it opens Pixels,** named as
+  the account is, with a number after it where that name is taken.
 - **A player draws their own picture,** 15 squares a side, in the Pixelator
   at `make.html?me`. It is no puzzle, so it needs no single answer.
 - **Until it is drawn, the picture is made from the username,** by `face` in
@@ -27,46 +26,6 @@ What a player has besides the puzzles, and the rule for who is sent a rift.
   none. Anything else is refused. The owner alone has a character while
   it is a placeholder.
 
-## The door, and coming back
-
-- **The door is one form and one call:** a name, a PIN and Play. `entering`
-  in `data.js` draws it for a browser the database knows no player for, and
-  `pixels_door` answers it.
-- **A new name makes a player with that PIN,** so no player starts without
-  one.
-- **A name already playing is let in by its PIN:** on another phone, or on
-  the same one once its browser has lost the key. The browser is given a key
-  of its own, so no phone logs another out, and a player keeps the ten
-  newest.
-- **A PIN people pick most is refused,** at the door and on Me: a pair said
-  twice, such as 1212 or 1111, and a run up or down, such as 1234 or 9876.
-- **A guest changes or removes the PIN on Me.** One with no PIN has only
-  their browser's key. An account, which has the site's log-in, has none.
-- **Five wrong PINs lock that username's way back for 15 minutes, and twice
-  as long each time after,** because four digits are few enough to guess.
-  Phones already in keep playing.
-- **The PIN is kept as a hash salted with the player's id,** which hides it
-  from a glance and not from someone holding the table, so only the owner
-  reads the table.
-- **A home screen icon still carries the key its page had,** as
-  `home-screen.md` says.
-
-## The door's brakes
-
-- **The whole door makes 30 new players an hour,** then says it is full for
-  the moment. A player coming back is still let in.
-- **One address makes 10 players a day and misses 20 times an hour,** a miss
-  being a taken name or a wrong PIN.
-- **The address is Cloudflare's `cf-connecting-ip`,** which a caller cannot
-  set: a request that sends one is refused before it reaches the database.
-- **`pixels_door_log` keeps a hash of the address, salted, for a day,** and
-  never the address.
-- **A guest with nothing found, nothing drawn and no friend 30 days after
-  joining is deleted,** by `pixels_prune`, which runs each night and empties
-  the log past a day.
-- **The owner can close the door to anyone new,** with New players can join
-  in Me's Owner list.
-
 ## Friends
 
 - **A player sees another only as a friend.** Friends lists a player's
@@ -76,17 +35,10 @@ What a player has besides the puzzles, and the rule for who is sent a rift.
   on Friends with Share and Copy. New link makes a new code, which closes
   the old one.
 - **A friend link asks before it adds.** Whoever opens it is shown the
-  sharer's username and picture with Add friend and Not now: a player
-  already in at once, and someone new after the door.
+  sharer's username and picture with Add friend and Not now, after the
+  log-in where they are signed out.
 - **Add makes the two friends both ways, and Remove ends it both ways.**
 - **Nobody is added from a list or by a typed name.**
-
-## Leaving
-
-- **Delete my player, on Me, is a guest's.** It asks twice, then the player
-  and all that is theirs are gone: results, friendships, keys, rifts and
-  puzzles. Everything the browser kept for Pixels goes too, a drawing not
-  yet saved among it, but the Sound switch, and the door is what is left.
 
 ## Who is sent a rift
 

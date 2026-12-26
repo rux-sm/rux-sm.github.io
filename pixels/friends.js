@@ -12,9 +12,6 @@
    their username and a menu, whose Remove asks once, as a key on the row
    for a few seconds, and then ends it both ways.
    Nobody is added from a list or by a typed name.
-
-   A guest with no player yet gets the door first; data.js's `enter` draws
-   it.
    ========================================================================== */
 (() => {
   'use strict';

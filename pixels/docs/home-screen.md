@@ -26,9 +26,8 @@ page was not opened from the icon.
 - **`manifest.json` is for every browser but an iPhone's.** `app.js` adds its
   link. It names `/pixels/` as the page the icon opens, and its scope is the
   whole site, so the log-in page opens inside the app's window.
-- **An iPhone is given no manifest,** because with one its icon opens the
-  manifest's start page and drops the address it was added from. It takes
-  the icon and the name from tags in each page's head.
+- **An iPhone is given no manifest,** so its icon opens the address it was
+  added from. It takes the icon and the name from tags in each page's head.
 - **`Pixels.installed` says the page was opened from the icon.** An iPhone
   tells by `navigator.standalone`, because with no manifest its
   `display-mode` query stays false; the others tell by that query.
@@ -42,23 +41,10 @@ page was not opened from the icon.
   bar,** where the page was opened from the icon: `app.js` marks the page
   `game-home-screen`, and `design/css/rux-game.css` starts it 1.5rem lower.
 
-## Staying the same player
+## Logging in
 
-- **An iPhone keeps an installed app's storage apart from Safari's,** so a
-  guest's key does not follow them into the app by itself. Android shares the
-  storage.
-- **A guest's icon carries their key.** While the steps are open the address
-  ends in `#me=` and the key, and the icon keeps that address; with the steps
-  closed the address is as it was.
-- **A browser with no player of its own takes the key from the address,** if
-  the database knows it, and the address loses it either way. A key the
-  database does not know says so at the door, where the name and PIN still
-  let the player in.
-- **Whoever opens that address first with no player is that player.** The
-  owner can rename or remove a player.
-- **An account logs in once more inside the app,** from Log in with an account under
-  the door, and its icon carries nothing. The log-in page has a way
-  back to Pixels.
+- **An iPhone keeps an installed app's storage apart from Safari's,** so the
+  account logs in once more inside the app. Android shares the storage.
 
 ## With no browser around it
 

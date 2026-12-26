@@ -11,8 +11,6 @@
 
    Under the table is every rift a player has made, to hide or delete.
 
-   Whether new players may join is a switch on Me, under Owner.
-
    Only the owner's account reads any of this: the database gives nobody else
    a row.
    ========================================================================== */

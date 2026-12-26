@@ -11,12 +11,9 @@
      with ?next=<this address>;
    - a page of an app the account lacks: to Home, or to its one app;
    - otherwise the page opens.
-   Both log-in pages and /scheduler/share/ open without a login. So do Pixels' list, a
-   category's page and a puzzle, for a guest its link invites: with no login, or a login that
-   lacks Pixels, they open with `data-rux-guest` on <html>, which tells the
-   page it has no account to draw a header for. Pixels' other pages stay
-   locked. A local preview has no lock, except the cloud preview on port
-   8641, as account.js behaves.
+   Both log-in pages and /scheduler/share/ open without a login. A local
+   preview has no lock, except the cloud preview on port 8641, as account.js
+   behaves.
 
    TWO DATABASE PROJECTS. The Scheduler's pages, scheduler/ and oauth/, use
    ruxio-scheduler; every other page uses ruxio-apps. window.Rux.project is
@@ -88,19 +85,14 @@
     try { return JSON.parse(localStorage.getItem(project.storageKey) || 'null')?.user ?? null; }
     catch { return null; }
   };
-  const guestPage = path => /^\/pixels\/(index\.html|category\.html|play\.html|me\.html|friends\.html|make\.html)?$/.test(String(path).split(/[?#]/)[0]);
   // A page that opens with no login: either log-in page, and the link pages.
   const openPage = path => path.startsWith('/login/') || path.startsWith('/scheduler/login/')
     || path.startsWith('/scheduler/share/');
   window.Rux = window.Rux || {};
   window.Rux.project = project;
-  window.Rux.access = { accessOf, appOf, canEnter, allows, landing, loginAddress, storedUser, guestPage, openPage };
+  window.Rux.access = { accessOf, appOf, canEnter, allows, landing, loginAddress, storedUser, openPage };
 
   const open = () => document.documentElement.setAttribute('data-rux-unlocked', '');
-  const openAsGuest = () => {
-    document.documentElement.setAttribute('data-rux-guest', '');
-    open();
-  };
   const path = location.pathname;
   const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
     && location.port !== '8641';
@@ -112,12 +104,10 @@
   const user = storedUser();
   const granted = accessOf(user);
   if (!user || user.is_anonymous || !canEnter(granted)) {
-    if (guestPage(path)) { openAsGuest(); return; }
     location.replace(loginAddress(path + location.search + location.hash));
     return;
   }
   if (!allows(granted, path)) {
-    if (guestPage(path)) { openAsGuest(); return; }
     location.replace(landing(granted));
     return;
   }

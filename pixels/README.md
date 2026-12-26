@@ -6,9 +6,8 @@ The repository root's `AGENTS.md` is the policy. The site's `docs/status.md` lis
 
 ## What it is
 
-A player is an account that can open Pixels, or a guest: anyone with no account who opens the plain
-address, `/pixels/`, and types a name and a PIN at the door. A guest's browser keeps a key that is who
-they are; one with no key is let in by the name and the PIN. No player is shown another but a friend.
+A player is an account that can open Pixels, which the owner ticks on the Account page. No player is
+shown another but a friend.
 Pixels goes on a phone's home screen as an app, as `docs/home-screen.md` says.
 
 `index.html` has the Pixels star and name at its top, and two tabs. Puzzles: Continue, a card that plays
@@ -28,14 +27,13 @@ found. A course rift holds its boss back, dim, until the rest are found. The squ
 them, with its best time and Play, and a sprite just found turns into view.
 
 `me.html` is Me, the player alone: their picture, their username with a pencil that opens a window to
-change it, and fairies; four numbers; then a list: Friends, with how many, which opens `friends.html`; a
-guest's PIN, which brings them back on any phone, in a window; How to play, the Sound and Relaxed, no hearts
-switches, Add to home screen and, for an account, the way to Rux Home. The owner's list, Owner, follows:
-Players and New players can join. A guest's Delete my player is at the foot. `friends.html` is the friend
+change it, and fairies; four numbers; then a list: Friends, with how many, which opens `friends.html`;
+How to play, the Sound and Relaxed, no hearts
+switches, Add to home screen and the way to Rux Home. The owner's list, Owner, follows: Players. `friends.html` is the friend
 link and the friends, each with a menu to remove them. Every page is one phone-wide column on every
 screen, in Design's `pixel-dark`, locked. The places, Play, Create and Me, are the header's links from
 66rem and a bar along the foot below that, each with its word, but for a puzzle being played or drawn.
-`docs/profiles.md` has the door, profiles, friends and who gets a rift.
+`docs/profiles.md` has profiles, friends and who gets a rift.
 
 `play.html?id=` plays one puzzle, 5, 10, 15 or 20 squares a side. The board waits bare behind Tap to
 start, or Start with a mouse, and the clock runs from that tap. Fill a square or cross it out with X, by
@@ -104,7 +102,7 @@ selection. Create is wider on desktop. `manage.html` redirects to Game.
 | | |
 | :--- | :--- |
 | `app.js` | the rules and the board every page shares: the numbers, the line solver, the puzzle of the day, drawing, dragging and zooming, what a mistake costs, tones and the phone's tick |
-| `data.js`, `offline.js` | who is playing, the door a guest meets, and where puzzles and results are kept, a copy of them and of every file too, for offline play |
+| `data.js`, `offline.js` | who is playing, and where puzzles and results are kept, a copy of them and of every file too, for offline play |
 | `puzzles.js`, `category.js`, `play.js`, `make.js`, `picture.js`, `create.js`, `game.js`, `players.js`, `me.js`, `friends.js` | each page's own behaviour; `game.js` is Create's Game view, and `picture.js` the Pixelator's From a picture |
 | `app.css` | the board, the picture, the tiles and Create, under `pixels-`. The keys, a rift's tile, the start cover and the finish panel are `game-`, from `design/css/rux-game.css`, and the bar of places is `frame-places`, from `design/css/rux-frame.css` |
 | `theme.css` | the 126 inks a colour picture is painted from, which `tools/build-inks.mjs` writes from `tools/lib/inks.mjs` |
@@ -122,8 +120,8 @@ each phone that came back by a PIN; `pixels_level_players`, the players a rift i
 day of hashed callers for the door's brakes, which no account reads. A rift and a puzzle with no maker
 are the owner's. `docs/database-access.md` is the rule they follow.
 
-A player's page calls twenty-five functions, which the publishable key may run and which first find the
-player from the log-in or the key; `data.js`'s header names them. A time is the player's own browser's
+A player's page calls twenty-two functions, which first find the player from the log-in; `data.js`'s header
+names them. A time is the player's own browser's
 word: the database refuses only what cannot be, a time under two seconds, a puzzle the player is not
 sent, a day more than one from today. `pixels_puzzles` sends a player no puzzle that is switched off,
 which is `pixels_puzzles.hidden`, none in no rift, which is one whose `level` is empty, and none in a

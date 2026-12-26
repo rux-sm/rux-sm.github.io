@@ -60,7 +60,7 @@ the old address forwards there.
   address, and GitHub forwards before any page can run to carry it. So
   everyone logs in once more; the theme comes back with the account; the
   board's view settings, a notes page's place and a half-made Pixels
-  puzzle start fresh. A Pixels guest gets back in with their name and PIN.
+  puzzle start fresh.
   A home screen icon is added again from the new address.
 - **The company website's preview moves with it,** to
   ruxio.net/escamillatourbuses/, because a project site with no domain of
@@ -85,8 +85,7 @@ None open.
 - [ ] Point the trips skill's published site at ruxio.net, from a session
       whose folder this is.
 - [ ] Check on the new address, in Chrome: a fresh log-in passes the
-      captcha; a driver text sent from the board opens on a phone; a Pixels
-      guest gets in by name and PIN; Emu's helper 60 connects. Once
+      captcha; a driver text sent from the board opens on a phone; Emu's helper 60 connects. Once
       `quote-request` is deployed, on rux's yes, send one quote request from
       the website's preview and close it.
 - [ ] Take `https://rux-sm.github.io` off every function's list, the

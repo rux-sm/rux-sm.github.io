@@ -444,11 +444,10 @@
      with no answer, as when offline, changes nothing. A login that ends while
      the page is open, as by Log out in another tab, goes to the log-in page
      too. The log-in pages and /scheduler/share/ need no login, so they are
-     not checked, and nor is a page /funnel.js opened for a guest. */
+     not checked. */
   const access = window.Rux?.access;
   const path = location.pathname;
-  const guest = document.documentElement.hasAttribute('data-rux-guest');
-  if (access && !guest && !access.openPage(path)) {
+  if (access && !access.openPage(path)) {
     const loginAddress = () => access.loginAddress(path + location.search + location.hash);
     const toLogin = async () => {
       await sb.auth.signOut({ scope: 'local' }).catch(() => {});

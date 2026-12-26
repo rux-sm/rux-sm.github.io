@@ -11,8 +11,7 @@ it opens one menu: who is signed in, Profile, Theme, Log out, and at the
 very bottom the other apps that account can open. The app switcher's own
 button and panel go. An account with one app is shown no list of apps, so
 nobody carries a button for something they do not have. A game has the
-same button, and a player with no account sees their own picture on it and
-the game's rows alone.
+same button.
 
 ## Decisions
 
@@ -58,10 +57,6 @@ In a game:
   play opens from Me and the ? key. Pixels' places are Play, Create and Me,
   and the owner's Manage is Create's Game tab. Add to home screen stays on
   Me, where a phone finds it.
-- **A player with no account has the same button, with the picture they
-  drew,** and their menu is who is playing. They
-  have no Profile, no Log out and no apps, since they have no account to
-  open another app with.
 - **An account's button is its own picture in a game too,** so the button
   is the same in every app.
 - **A puzzle being played or drawn takes the header from 66rem too,** and
@@ -77,4 +72,4 @@ None open.
       radios in `design/js/profile.js`, the name field and the button in
       `/account.js`, and the switcher half of the account case in
       `design/tools/check-behaviour.js`. `/account.js` then writes who is
-      logged in through `Rux.profile.who`, as a game does for a guest.
+      logged in through `Rux.profile.who`.

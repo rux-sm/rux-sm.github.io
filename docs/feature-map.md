@@ -36,7 +36,7 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 | Profile | the account panel | a log-in | `account.js` |
 | Theme | the account panel's select, thirteen themes and any saved custom ones | not on a page that locks its theme, as Pixels does | `../design/js/profile.js`, `../design/js/theme.js` |
 | Log out | the account panel | a log-in | `../design/js/profile.js`, `account.js` |
-| Applications | the account panel's list, the current app marked | another app to show; not for a guest | `switcher.js` |
+| Applications | the account panel's list, the current app marked | another app to show | `switcher.js` |
 
 ## Log in
 
@@ -45,8 +45,7 @@ the page. Under it, and alone on `/scheduler/login/`, are Username, Password
 and Log in, with a Turnstile check that shows only when Cloudflare asks for a
 press. A username is turned into an address on `staff.invalid`. Someone's
 first Google log-in makes their account, which opens nothing until the owner
-ticks an app under Access. Back shows only when `?next=` is a Pixels guest
-page.
+ticks an app under Access.
 After a log-in the page goes to `?next=` if the account may open it, else
 to its landing: `/`, or its one app. An account with no app is told so and
 logged out at once.
@@ -68,7 +67,6 @@ Access saves through `set_account_apps`; a test never presses its Save.
 `funnel.js` lets the owner open everything. Anyone else opens Home and the
 apps ticked for them on this project; a page they may not open sends them
 to their landing, and someone signed out goes to the log-in with `?next=`.
-Pixels alone has guest pages, which `../pixels/docs/feature-map.md` lists.
 The log-in pages and the Scheduler's driver pages, `/scheduler/share/`,
 open to anyone.
 

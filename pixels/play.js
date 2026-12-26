@@ -144,7 +144,6 @@
     if (isDaily && !DAILY) { say('The puzzle of the day is off for now', 'Pick a puzzle from the list.'); game.classList.remove('is-loading'); return; }
     let me, puzzles, results;
     try {
-      // A guest with no player yet is asked for a name first.
       me = await enter(game.parentElement);
       if (!me) return;
       [puzzles, results] = await Promise.all([data.list(), isDaily ? data.days() : data.results()]);

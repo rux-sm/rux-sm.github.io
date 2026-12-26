@@ -50,16 +50,12 @@ The account there is:
 
 Pixels:
 
-- **Pixels has no guests.** The door, the PIN, the guest's key and the brakes
-  on the door all go, and its pages are locked as every app's are.
 - **Pixels opens only to people rux ticks,** as every other app does, so one rule
   covers them all.
 - **A player is an account, and friends stay.** A friend link still asks before
   it adds, and someone not logged in goes to the log-in first and back to it.
-- **A home screen icon carries nothing,** because a guest's key was all it
-  carried; an iPhone asks for the log-in once inside the app.
-- **The pages change before the guest functions are dropped,** so the live
-  pages work throughout.
+- **The guest functions are dropped only once the pages without them are live,**
+  so the live pages work throughout.
 
 ## Questions
 
@@ -70,15 +66,16 @@ None open.
 - [ ] Delete the key's first secret in Google Cloud's Ruxio project, which nothing
       uses.
 - [ ] Check the button from an iPhone home screen icon, in the simulator as far
-      as it goes.
+      as it goes. A guest's key was why an iPhone is given no `manifest.json`, so
+      give it one if the log-in works as well with it.
 - [ ] Make sure the owner has a way back in without Google, then remove the
       password form from `/login/`.
-- [ ] Take the guest out of Pixels' pages and scripts, `funnel.js`,
-      `login/app.js`, `account.js` and `switcher.js`.
-- [ ] Drop the guest functions, `pixels_player_keys`, `pixels_door_log`, the PIN
-      and key columns, the guest half of `pixels_prune` and every grant to
-      `anon` on a Pixels function, as a migration shown to rux first.
-- [ ] Bring the documents up to date: the feature maps, `docs/database-access.md`,
-      `pixels/README.md`, `pixels/docs/profiles.md`, `pixels/docs/home-screen.md`,
-      the guest lines in `docs/status.md`, `account-menu.md` and
-      `pixels-world-map.md`, and delete `pixels-public.md`, which this replaces.
+- [ ] Drop what the guests left in the database, as a migration shown to rux
+      first: `pixels_door`, `pixels_join`, `pixels_login`, `pixels_set_pin`,
+      `pixels_leave`, `pixels_befriend`, `pixels_caller`, `pixels_weak_pin`,
+      `pixels_prune` and its nightly job; `pixels_player_keys`,
+      `pixels_door_log` and `pixels_settings`; the PIN and key columns; and
+      every grant to `anon` on a Pixels function. `p_key` goes from every
+      function that takes it, and `ask` in `pixels/data.js` with it.
+- [ ] With that migration, bring what describes the database up to date:
+      `docs/database-access.md` and the Data part of `pixels/README.md`.

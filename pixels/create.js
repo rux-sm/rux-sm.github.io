@@ -17,14 +17,11 @@
    base game every player is sent, which game.js draws. The view is
    `?view=game` in the address and is kept in this browser, Mine on a first
    visit.
-
-   A guest with no player yet gets the door first; data.js's `enter` draws
-   it.
    ========================================================================== */
 (() => {
   'use strict';
 
-  const { data, owner, enter, early, waiting, same, words, riftBlock, menu, portrait, side, time, switcher } = window.Pixels;
+  const { data, owner, enter, waiting, same, words, riftBlock, menu, portrait, side, time, switcher } = window.Pixels;
   const $ = id => document.getElementById(id);
   const { modal } = window.Rux;
   const VIEW = 'pixels-create-view';
@@ -169,10 +166,7 @@
     if (!data) { say('Pixels could not connect', 'Reload the page to try again.'); return; }
     // Mine from the kept copy at once, before the player is asked for.
     const kept = data.kept?.();
-    if (kept?.mine && view === 'mine' && data.own) {
-      early(kept.me);
-      drawMine(kept.mine);
-    }
+    if (kept?.mine && view === 'mine' && data.own) drawMine(kept.mine);
     let me;
     try { me = await enter($('pixels-create')); } catch { say('Create did not load', 'Reload the page to try again.'); return; }
     if (!me) return;

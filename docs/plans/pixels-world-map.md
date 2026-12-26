@@ -63,7 +63,7 @@ The world map:
   picked freely would land on each other.
 - **While its first part is a placeholder the map is the owner's alone,**
   and every other player is drawn the tiles, because a push publishes.
-- **The game says its story in one line, at the door and in How to play:**
+- **The game says its story in one line, in How to play:**
   Rifts are opening. Close them. A cleared rift's portal is already shut, so
   the map tells it too.
 
@@ -135,7 +135,7 @@ The character:
   since they are how it plays. The helmet and the body armour are worn once
   unlocked, and the shield is drawn on once unlocked.
 - **A player's armour and colours are kept with the player in the database,**
-  as their gear, so they come back on any phone with their name and PIN.
+  as their gear, so they come back on any phone they log in on.
 - **Me picks the skin's and the eyes' colour, from eight inks each, and
   leads to the Pixelator to draw on a piece,** where the board is the whole
   big character, 24 by 32, and only the piece's squares take paint.
@@ -205,7 +205,6 @@ None open.
 - [ ] Let a player's drawing on a piece be the big character's: the
       Pixelator's armour board at 24 by 32, and `pixels_set_gear` taking
       768 squares where it takes 225, in a migration shown to rux first.
-- [ ] Say the story's line at the door, which `pixels/data.js` draws.
 - [ ] Step 4, the rest of the armour: the body armour, and drawing on the
       shield, each at what unlocks it.
 - [ ] Step 5, the worlds: a rift's picture at the head of its page, where

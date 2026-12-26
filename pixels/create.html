@@ -60,7 +60,7 @@
 <!-- The header a wide screen has, from 66rem, on every page: the places as its links, in the bar's place, and the account
      action with its panel. Design's rux-game.css draws it there and nowhere narrower. data.js shows it once there is a player,
      and app.js marks the place the page is and writes the game's own rows into the panel. -->
-<header class="rux--header game-header" data-theme="g110" aria-label="Ruxio Pixels" hidden>
+<header class="rux--header game-header" data-theme="g110" aria-label="Ruxio Pixels">
   <a class="rux--skip-to-content" href="#main-content">Skip to main content</a>
   <a class="rux--header__name" href="./"><span class="rux--header__name--prefix">Ruxio</span>&nbsp;Pixels</a>
   <nav class="rux--header__nav" aria-label="Pixels">
@@ -115,8 +115,8 @@
 </header>
 
 <main id="main-content" class="rux--content game-main pixels-create-main">
-  <!-- The three places, shown once there is a player. app.js marks the one this page is. -->
-  <nav class="frame-places" aria-label="Pixels" hidden>
+  <!-- The three places. app.js marks the one this page is. -->
+  <nav class="frame-places" aria-label="Pixels">
     <a class="frame-place" href="./"><svg width="24" height="24" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-grid_view"/></svg>Play</a>
     <a class="frame-place" href="create.html"><svg width="24" height="24" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-edit"/></svg>Create</a>
     <a class="frame-place" href="me.html"><svg width="24" height="24" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-account_circle"/></svg>Me</a>

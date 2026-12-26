@@ -2,8 +2,7 @@
    puzzles.js — the front page: two tabs, the categories and the leaderboard
    --------------------------------------------------------------------------
    The page draws what data.js's `list` is sent and nothing else, as tiles,
-   or for the owner as a map once app.js's WORLD is on. A guest with no
-   player yet gets the door first; data.js's `enter` draws it.
+   or for the owner as a map once app.js's WORLD is on.
 
    While app.js's DAILY is false the puzzle of the day is not shown: no card
    for it, and one ranking, all time, with no days in a row. While its BOARD
@@ -35,9 +34,8 @@
 
    ADD TO HOME SCREEN is a row of Me's list. An iPhone is sent here by it,
    as `#add`, and shown the steps in a modal, because its icon opens the
-   address it was made from and this is the page to open. A guest's key is
-   in the address while the modal is open, for the icon to keep. Any other
-   browser opens its own install window from Me.
+   address it was made from and this is the page to open. Any other browser
+   opens its own install window from Me.
 
    LEADERBOARD. Two rankings behind one switch: today's puzzle, with each
    player's time, and all time, with puzzles solved and days in a row, in
@@ -46,7 +44,7 @@
 (() => {
   'use strict';
 
-  const { data, owner, enter, early, waiting, same, carry, iphone, installed, fresh, seen, stood, locks, worn, hero, portal, heading, where, riftTile, boss, letter, side, bar, DAILY, BOARD, WORLD, grid, rounds, grade, categories, daily, today, streak, time, words, art, switcher } = window.Pixels;
+  const { data, owner, enter, waiting, same, iphone, installed, fresh, seen, stood, locks, worn, hero, portal, heading, where, riftTile, boss, letter, side, bar, DAILY, BOARD, WORLD, grid, rounds, grade, categories, daily, today, streak, time, words, art, switcher } = window.Pixels;
   const host = document.getElementById('pixels-levels'), leader = document.getElementById('pixels-leader');
 
   const say = (heading, detail) => {
@@ -302,8 +300,6 @@
           <button type="button" class="rux--btn rux--btn--primary" data-rux-close autofocus>Done</button>
         </div>
       </div>`;
-    modal.addEventListener('rux:modal-opened', () => carry(true));
-    modal.addEventListener('rux:modal-closed', () => carry(false));
     // Me's row brings an iPhone here as `#add`, which opens the steps and
     // leaves the address, since the icon keeps whatever the address holds.
     if (location.hash === '#add') {
@@ -448,7 +444,6 @@
     // The kept copy at once, or a first visit's waiting tiles.
     const kept = data.kept?.();
     if (kept) {
-      early(kept.me);
       paint({ me: kept.me, puzzles: kept.list, results: kept.results, days: kept.days, ranks: null });
     } else host.replaceChildren(waiting(3));
     let me, puzzles, results, days, ranks;

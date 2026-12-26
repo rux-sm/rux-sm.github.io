@@ -24,13 +24,12 @@
    bar of that.
 
    The page is the same for every account, the owner's too: it draws what
-   data.js's `list` is sent. A guest with no player yet gets the door
-   first.
+   data.js's `list` is sent.
    ========================================================================== */
 (() => {
   'use strict';
 
-  const { data, enter, early, waiting, same, fresh, see, stand, portrait, categories, locks, heading, side, boss, holds, title, letter, words, art, bar, time, arrived, turn } = window.Pixels;
+  const { data, enter, waiting, same, fresh, see, stand, portrait, categories, locks, heading, side, boss, holds, title, letter, words, art, bar, time, arrived, turn } = window.Pixels;
   const host = document.getElementById('pixels-category');
 
   const say = (heading, detail) => {
@@ -156,10 +155,8 @@
     }
     // The kept copy at once, or a first visit's waiting tiles.
     const kept = data.kept?.();
-    if (kept) {
-      early(kept.me);
-      paint(kept.list, kept.results);
-    } else host.append(waiting(2));
+    if (kept) paint(kept.list, kept.results);
+    else host.append(waiting(2));
     let puzzles, results;
     try {
       if (!(await enter(host))) return;

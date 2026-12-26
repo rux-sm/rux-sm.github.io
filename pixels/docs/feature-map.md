@@ -9,12 +9,12 @@ first and which files own it, named as the screen names it. What the
 features do is `../README.md` and the other documents here; how to check a
 page without saving is `../../docs/checking-in-a-browser.md`.
 
-**Who is looking decides what shows.** A *guest* plays with a name and a
-PIN and no account; a *member* is a signed-in account allowed Pixels; the
-*owner* is rux's account, and anyone on :8640, whose local preview keeps
-its whole database in `localStorage['pixels-preview']`. rux's Chrome on
-:8641 is the owner, with real data. `/funnel.js` lets a guest open every
-page but Create and Players, which go to `/login/`. Files are in `pixels/`.
+**Who is looking decides what shows.** A *member* is a signed-in account
+allowed Pixels; the *owner* is rux's account, and anyone on :8640, whose
+local preview keeps its whole database in `localStorage['pixels-preview']`.
+rux's Chrome on :8641 is the owner, with real data. Anyone signed out goes to
+`/login/`, and an account without Pixels to the first page it can open. Files
+are in `pixels/`.
 
 **Switched off in `app.js`:** `WORLD` (the map, the character, the sword
 and shield, the helmet) and `BOARD` (the Leaderboard tab). Their code is
@@ -23,9 +23,8 @@ there and draws nothing while off; `DAILY` is on.
 ## Getting around
 
 On a wide screen (66rem and up) the header holds Play, Create and Me; on a
-phone a bar of places at the foot holds the same three. Neither is drawn
-until there is a player, and the puzzle and maker pages have only their
-own Exit. The account panel's Profile and Log out show for an account.
+phone a bar of places at the foot holds the same three. The puzzle and
+maker pages have only their own Exit on a phone.
 
 | Page | Address | Reached by | Files |
 | :--- | :--- | :--- | :--- |
@@ -39,9 +38,8 @@ own Exit. The account panel's Profile and Log out show for an account.
 | Players | `players.html` | Me → Owner → Players | `players.js` |
 | — | `manage.html` | an old address; forwards to Create's Game view | inline |
 
-Any page reads `?join=<code>`, a friend link, and `#me=<key>`, the
-home-screen icon's player. A browser with no player gets the door instead
-of the page: Name, PIN, Play, and Log in with an account (`data.js`).
+Any page reads `?join=<code>`, a friend link; someone signed out logs in
+first and comes back to it.
 
 ## Playing a puzzle
 
@@ -71,9 +69,7 @@ is kept in `pixels-progress`; a solve made offline waits in
 | Sprites, Play | a rift: squares A–O, the boss last; a square's Play, or Play again once found | the boss waits for the others in a rift of the course | `category.js` |
 | Change your username | Me → the pencil | — | `me.js` |
 | Draw your picture | Me | — | `me.js`, `make.js` |
-| PIN, Delete my player | Me | a guest | `me.js`, `data.js` |
 | Sound, Relaxed, no hearts | Me's switches | — | `me.js` |
-| New players can join | Me → Owner | the owner | `me.js` |
 | Your friend link: Share, Copy, New link | Friends | Share only where the browser can share | `friends.js` |
 | Remove a friend | Friends → a row's menu | — | `friends.js` |
 | Players and Rifts players made | Players: Edit, Clear picture, Remove, Hide, Delete | the owner | `players.js` |
@@ -100,7 +96,6 @@ A draft waits in `pixels-draft`, `pixels-own-draft` or
 
 ## Settings kept in the browser
 
-`pixels-guest` is who the browser plays as; without it, the door.
 `pixels-offline` is the copy pages draw from first and offline.
 `pixels-sound`, `pixels-relaxed`, `pixels-seen` (the New tag), `pixels-at`
 (where Continue goes), `pixels-lesson` and `pixels-create-view` change what

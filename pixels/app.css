@@ -364,7 +364,6 @@
 /* ME: the player's picture beside their username, and what they have done. */
 .pixels-me { display: grid; gap: 1.5rem; max-inline-size: 24rem; }
 .pixels-me-head { display: flex; align-items: center; gap: 1rem; }
-.pixels-me-name { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: end; }
 .pixels-me-note { min-block-size: 1.25rem; margin: 0; color: var(--rux-text-error); }
 /* WHAT A GAME'S HEADER WOULD HOLD, a list under the player: Carbon's
    contained list, as wide as the fields above it. A row that leads to
@@ -374,11 +373,8 @@
 /* The name and the pencil that changes it, on one line. */
 .pixels-me-named { display: flex; align-items: center; gap: .25rem; }
 .pixels-me-named > h1 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Delete my player, at the foot of Me and clear of what is above it. */
-.pixels-leave { margin: 3rem 0 0; }
-/* The name form a guest meets first. */
+/* The question a friend link asks, in place of the page. */
 .pixels-join { max-inline-size: 20rem; margin-inline: auto; padding-block-start: 2rem; }
-.pixels-join ~ .rux--link { display: block; max-inline-size: 20rem; margin: 1.5rem auto 0; }
 .pixels-join-note { min-block-size: 1.25rem; margin: 0; color: var(--rux-text-error); }
 
 /* THE LEADERBOARD: a place, a name, and what earned it. */

@@ -1180,11 +1180,11 @@
   const chosen = (el, option) => window.Rux.contentSwitcher.select(el, option, { focus: false, silent: true });
 
   /* ON THE HOME SCREEN. An iPhone takes the icon and the name from tags in
-     each page's head and is given no manifest, because with one its icon
-     opens the manifest's start page and drops a guest's key from the
-     address. Every other browser is given manifest.json here. `installed`
-     says this page was opened from the icon, which an iPhone tells by
-     `navigator.standalone` and the others by the window they are in.
+     each page's head and is given no manifest, so its icon opens the
+     address it was made from. Every other browser is given manifest.json
+     here. `installed` says this page was opened from the icon, which an
+     iPhone tells by `navigator.standalone` and the others by the window
+     they are in.
      Android draws its bar in theme-color, kept here as the page's colour
      through every change of theme, since a game has no header; an iPhone
      draws its bar in the page's colour by itself. */
@@ -1215,19 +1215,6 @@
     a.setAttribute('aria-current', 'page');
     if (a.classList.contains('rux--header__menu-item')) a.classList.add('rux--header__menu-item--current');
   });
-
-  /* THE HEADER'S PANEL, on a wide screen. data.js calls `shell` once there is
-     a player, with them where it has them, and Design's js/profile.js does
-     the writing. The game's places are all in the header, so the panel is
-     the account's alone; this shows what is the owner's alone, marked
-     `data-pixels-owner`. A player with no account is
-     written there too, their picture on the account action, since a guest
-     has no account to say who they are. */
-  const shell = me => {
-    const panel = window.Rux?.profile;
-    if (window.Pixels.owner) document.querySelectorAll('[data-pixels-owner]').forEach(el => { el.hidden = false; });
-    if (me && window.Pixels.guest && panel?.who) panel.who({ name: me.name, face: () => portrait(me) });
-  };
 
   // Every page keeps its files for offline play; offline.js says how.
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('offline.js').catch(() => {});
@@ -1267,6 +1254,6 @@
     iphone, installed, fresh, face, portrait, seen, see, stand, stood, side, sprites, portal, fairy, heart, sword, shield, worn, hero, shade, piece, figure, locks, boss, holds, letter,
     SIZES, DAILY, BOARD, WORLD, CHARS, RAMPS, INK, grid, squaresOf, column, clues, solveLine, unreached, rounds, firstLook, grade, order, categories, heading, where,
     daily, today, streak, board, paint, highlight, drag, picture, canvas, tone, HEARTS, HINT, added, buzz, sound, sounds, relaxed, listen, time, title,
-    words, art, tile, bar, riftTile, menu, riftBlock, arrive, arrived, turn, how, switcher, chosen, shell,
+    words, art, tile, bar, riftTile, menu, riftBlock, arrive, arrived, turn, how, switcher, chosen,
   });
 })();

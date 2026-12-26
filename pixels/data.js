@@ -1,34 +1,27 @@
 /* ==========================================================================
    data.js — who is playing, and where puzzles and results are kept
    --------------------------------------------------------------------------
-   A PLAYER is an account that can open Pixels, or a GUEST: someone with no
-   account who typed a name and a PIN at the door, and whose browser made a
-   long random key, kept under `pixels-guest`. The database knows a guest by
-   that key's hash, and a browser with no key by the name and the PIN, which
-   earn it a key of its own.
+   A PLAYER is an account that can open Pixels. /funnel.js opens these pages
+   to nobody else, and the player is made the first time the account comes.
 
    Nobody but the owner reads a table. Everything a player does goes through
-   database functions that first find the player, from the log-in or from the
-   key: `pixels_door`, `pixels_me`, `pixels_puzzles`, `pixels_results`,
-   `pixels_days`, `pixels_record`, `pixels_record_day`, `pixels_board`,
-   `pixels_set_picture`, `pixels_set_gear`, `pixels_rename`, `pixels_set_pin`,
-   `pixels_use_fairy`, `pixels_leave`,
-   `pixels_people`, `pixels_friend_offer`, `pixels_add_friend`,
-   `pixels_unfriend`, `pixels_renew_invite`, and for a player's own puzzles
-   and rifts `pixels_mine`, `pixels_keep_puzzle`, `pixels_drop_puzzle`,
-   `pixels_name_my_level`, `pixels_publish_my_level` and
-   `pixels_delete_my_level`. A friend link is `?join=` and a player's own
+   database functions that first find the player from the log-in:
+   `pixels_me`, `pixels_puzzles`, `pixels_results`, `pixels_days`,
+   `pixels_record`, `pixels_record_day`, `pixels_board`,
+   `pixels_set_picture`, `pixels_set_gear`, `pixels_rename`,
+   `pixels_use_fairy`, `pixels_people`, `pixels_friend_offer`,
+   `pixels_add_friend`, `pixels_unfriend`, `pixels_renew_invite`, and for a
+   player's own puzzles and rifts `pixels_mine`, `pixels_keep_puzzle`,
+   `pixels_drop_puzzle`, `pixels_name_my_level`, `pixels_publish_my_level`
+   and `pixels_delete_my_level`. A friend link is `?join=` and a player's own
    code, and whoever opens it is asked before the two are made friends.
    `results` gives a Map of puzzle id to { seconds } and `days` a Map
    of day to the same; `record` and `recordDay` keep the shorter time, and
    `board` gives a day's ranking and the all-time one. The client is
-   /account.js's, with a log-in or without.
+   /account.js's.
 
-   `enter()` is what a page calls first: it says whether there is a player,
-   and where there is not it draws the door, one form of a name and a PIN.
-   A player who opened a friend link is asked there whether to add its
-   sharer. `carry()` puts a guest's key in the address for a home screen
-   icon to keep.
+   `enter()` is what a page calls first: it gives the player, or asks one who
+   opened a friend link whether to add its sharer.
    `me` gives the player with their picture and how many sprites they have
    found, and `setPicture` and `rename` change their own picture and username.
 
@@ -38,8 +31,8 @@
    THE OWNER makes and edits puzzles and sees the players, by the tables'
    own rules: `all`, which is every puzzle there is, `save`, `remove`,
    `setOff`, `move`, `setTheme`, `setHidden`, `orderLevels`, `removeLevel`,
-   `players`, `joining`, `setJoining`, `share`, `renamePlayer` and `removePlayer`. `move` and
-   `remove` take one id or several. A puzzle with no `level` is in no
+   `players`, `share`, `renamePlayer` and `removePlayer`. `move` and `remove`
+   take one id or several. A puzzle with no `level` is in no
    category, and no player is sent it.
 
    THE LOCAL PREVIEW, `npm run serve` on :8640, has no log-in, so there the
@@ -247,44 +240,16 @@
   // -- who is playing ---------------------------------------------------------
   const access = window.Rux?.access;
   const user = access?.storedUser() ?? null;
-  const granted = access?.accessOf(user);
-  // An account that can open Pixels; anyone else here is a guest.
-  const member = !!user && !user.is_anonymous && !!access?.allows(granted, '/pixels/');
-  const GUEST = 'pixels-guest', WORD = 'pixels-join';
-  const readGuest = () => { try { return JSON.parse(localStorage.getItem(GUEST) || 'null'); } catch { return null; } };
-  const key = () => (member ? null : readGuest()?.key ?? null);
-  // A friend link's code, from the address, kept while this tab is open so
-  // it outlasts the door; `forget` drops it and takes it out of the address.
-  const word = () => {
-    const given = new URLSearchParams(location.search).get('join');
-    try {
-      if (given) sessionStorage.setItem(WORD, given);
-      return given || sessionStorage.getItem(WORD) || '';
-    } catch { return given || ''; }
-  };
+  // A friend link's code, from the address; `forget` takes it out of there.
+  const code = new URLSearchParams(location.search).get('join') || '';
   const forget = () => {
-    try { sessionStorage.removeItem(WORD); } catch { /* nothing kept */ }
     const rest = new URLSearchParams(location.search);
-    if (!rest.has('join')) return;
     rest.delete('join');
     history.replaceState(history.state, '', location.pathname + (String(rest) ? `?${rest}` : '') + location.hash);
   };
 
-  /* A GUEST'S ICON CARRIES THEIR KEY. An iPhone keeps an installed app's
-     storage apart from Safari's, so the icon is made from an address that
-     ends in `#me=` and the key: `carry(true)` puts it there while the steps
-     for adding the icon are open, and `carry(false)` takes it out. A page
-     opened at such an address takes the key out of it at once, and `enter`
-     gives it to a browser that has no player of its own. */
-  const carried = /^#me=([\w-]+)$/.exec(location.hash)?.[1] ?? null;
-  const carry = on => {
-    const mine = on && key();
-    history.replaceState(history.state, '', location.pathname + location.search + (mine ? `#me=${mine}` : ''));
-  };
-  if (carried) carry(false);
-
   // The owner: the local preview is whoever runs it.
-  const owner = (!client && local) || (member && !!granted?.owner);
+  const owner = client ? !!access?.accessOf(user).owner : local;
 
   // -- the database -----------------------------------------------------------
   const fail = error => { if (error) throw error; };
@@ -293,32 +258,37 @@
     fail(error);
     return data;
   };
+  // A player's own function. Each takes a `p_key`, which finds no player
+  // here, since the log-in is what does.
+  const ask = (name, args) => call(name, { p_key: null, ...args });
   // A puzzle's row as the pages hold it: the table's `hidden` is the puzzle's
   // own switch, which they call `off`, since `hidden` is its category's.
   const own = ({ hidden, ...row }) => ({ ...row, off: !!hidden });
   const cloud = client && {
-    async me() { return call('pixels_me', { p_key: key() }); },
+    async me() {
+      const me = await ask('pixels_me');
+      if (!me) throw new Error('no player');
+      return me;
+    },
     // The player's own picture, squares and an ink for each or none; no
     // squares takes it away. And their own username, which may be taken.
     async setPicture(squares, colours) {
-      return call('pixels_set_picture', { p_key: key(), p_squares: squares, p_colours: colours });
+      return ask('pixels_set_picture', { p_squares: squares, p_colours: colours });
     },
     // The player's own character: its skin's and its eyes' ink and their
     // drawing of each piece of armour, or none to set it all back.
-    async setGear(gear) { return call('pixels_set_gear', { p_key: key(), p_gear: gear }); },
-    // The player's own PIN, four digits, or none to take it away.
-    async setPin(pin) { return call('pixels_set_pin', { p_key: key(), p_pin: pin }); },
+    async setGear(gear) { return ask('pixels_set_gear', { p_gear: gear }); },
     // Spends one of the player's fairies, if there is one: `fairies` is how
     // many are left, with `error` where there was none to spend.
-    async useFairy() { return call('pixels_use_fairy', { p_key: key() }); },
+    async useFairy() { return ask('pixels_use_fairy'); },
     // The player's friends, and nobody else. `friendOffer` says whose a
     // friend link's code is, `addFriend` makes the two friends both ways and
     // `unfriend` ends it both ways. A new code closes the old link.
-    async people() { return call('pixels_people', { p_key: key() }); },
-    async friendOffer(code) { return call('pixels_friend_offer', { p_key: key(), p_code: code }); },
-    async addFriend(code) { return call('pixels_add_friend', { p_key: key(), p_code: code }); },
-    async unfriend(id) { await call('pixels_unfriend', { p_key: key(), p_friend: id }); },
-    async renewInvite() { return call('pixels_renew_invite', { p_key: key() }); },
+    async people() { return ask('pixels_people'); },
+    async friendOffer(code) { return ask('pixels_friend_offer', { p_code: code }); },
+    async addFriend(code) { return ask('pixels_add_friend', { p_code: code }); },
+    async unfriend(id) { await ask('pixels_unfriend', { p_friend: id }); },
+    async renewInvite() { return ask('pixels_renew_invite'); },
     /* A PLAYER'S OWN PUZZLES AND RIFTS, by the names the owner's have, so
        the Pixelator saves either. `mine` is everything of the player's:
        their puzzles, each with its rift's name, whether the
@@ -329,69 +299,40 @@
        `refused` saying which. The owner has rifts of this kind too, apart
        from the ones every player is sent, and is held to no limit on them. */
     own: {
-      async mine() { return call('pixels_mine', { p_key: key() }); },
+      async mine() { return ask('pixels_mine'); },
       async all() {
         const got = await this.mine();
         if (!got) throw new Error('no player');
         return got.puzzles.map(p => ({ ...p, day: null, off: !!p.off }));
       },
       async save({ id, name, squares, width, level, colours }) {
-        const row = await call('pixels_keep_puzzle', {
-          p_key: key(), p_id: id || null, p_name: name, p_squares: squares, p_width: width, p_level: level, p_colours: colours || null,
+        const row = await ask('pixels_keep_puzzle', {
+          p_id: id || null, p_name: name, p_squares: squares, p_width: width, p_level: level, p_colours: colours || null,
         });
         if (row.error) throw Object.assign(new Error(row.error), { refused: row.error });
         return { ...row, day: null, off: !!row.off };
       },
-      async remove(id) { await call('pixels_drop_puzzle', { p_key: key(), p_id: id }); },
+      async remove(id) { await ask('pixels_drop_puzzle', { p_id: id }); },
       // A rift just started is hidden by the database, so there is nothing to do.
       async setHidden() {},
       async setTheme(width, level, name) {
-        await call('pixels_name_my_level', { p_key: key(), p_width: width, p_level: level, p_name: name || null });
+        await ask('pixels_name_my_level', { p_width: width, p_level: level, p_name: name || null });
       },
       async publish(width, level, on) {
-        return call('pixels_publish_my_level', { p_key: key(), p_width: width, p_level: level, p_on: on });
+        return ask('pixels_publish_my_level', { p_width: width, p_level: level, p_on: on });
       },
       async removeLevel(width, level) {
-        await call('pixels_delete_my_level', { p_key: key(), p_width: width, p_level: level });
+        await ask('pixels_delete_my_level', { p_width: width, p_level: level });
       },
     },
     async rename(name) {
-      const me = await call('pixels_rename', { p_key: key(), p_name: name });
-      const kept = readGuest();
-      try {
-        if (!me.error && kept) localStorage.setItem(GUEST, JSON.stringify({ ...kept, name: me.name }));
-      } catch { /* the name kept here is only a copy */ }
-      return me;
-    },
-    // The door, for a browser with no player: a new name makes one with
-    // that PIN, and a name already playing is let in by its PIN. The key is
-    // made here and kept only if the database takes it. A browser that
-    // keeps nothing, as a private window may, is told so: the player is
-    // made all the same, and the name and PIN bring them back elsewhere.
-    async door(name, pin) {
-      const made = crypto.randomUUID() + crypto.randomUUID();
-      const player = await call('pixels_door', { p_name: name, p_pin: pin, p_key: made });
-      if (player.error) return player;
-      try { localStorage.setItem(GUEST, JSON.stringify({ key: made, name: player.name })); } catch { return { error: 'storage' }; }
-      return player;
-    },
-    // A guest's player and all that is theirs, gone for good, and with it
-    // everything this browser kept for Pixels, their drawings not yet saved
-    // among it, so the next player on this phone starts clean. The Sound
-    // switch is the phone's, and stays.
-    async leave() {
-      await call('pixels_leave', { p_key: key() });
-      for (const kept of [localStorage, sessionStorage]) {
-        try {
-          Object.keys(kept).filter(k => k.startsWith('pixels-') && k !== 'pixels-sound').forEach(k => kept.removeItem(k));
-        } catch { /* storage refused, so nothing was kept */ }
-      }
+      return ask('pixels_rename', { p_name: name });
     },
     // What a player is sent, the owner too: the puzzles of the levels the
     // owner has not hidden, but for those switched off or in no category,
     // and the day's puzzle. Each comes with its level's theme, if the level
     // has one.
-    async list() { return call('pixels_puzzles', { p_key: key() }); },
+    async list() { return ask('pixels_puzzles'); },
     // The owner reads the tables, which hold every puzzle: the hidden
     // levels' and the days to come too. Each comes with its level's theme,
     // whether the level is hidden, as `hidden`, and whether the puzzle
@@ -410,18 +351,18 @@
       return puzzles.data.map(p => ({ ...own(p), theme: of(p)?.name ?? null, hidden: !!of(p)?.hidden, picked: picked(of(p)) }));
     },
     async results() {
-      return new Map((await call('pixels_results', { p_key: key() })).map(r => [r.puzzle_id, { seconds: r.best_seconds }]));
+      return new Map((await ask('pixels_results')).map(r => [r.puzzle_id, { seconds: r.best_seconds }]));
     },
     async days() {
-      return new Map((await call('pixels_days', { p_key: key() })).map(r => [r.day, { seconds: r.seconds }]));
+      return new Map((await ask('pixels_days')).map(r => [r.day, { seconds: r.seconds }]));
     },
     async record(id, seconds) {
-      return call('pixels_record', { p_key: key(), p_puzzle: id, p_seconds: seconds });
+      return ask('pixels_record', { p_puzzle: id, p_seconds: seconds });
     },
     async recordDay(day, seconds) {
-      return call('pixels_record_day', { p_key: key(), p_day: day, p_seconds: seconds });
+      return ask('pixels_record_day', { p_day: day, p_seconds: seconds });
     },
-    async board(day) { return call('pixels_board', { p_key: key(), p_day: day }); },
+    async board(day) { return ask('pixels_board', { p_day: day }); },
 
     // The owner's, straight to the tables. `off` saves the puzzle switched
     // off, so no player is sent it.
@@ -476,25 +417,15 @@
     async share(width, level, players) {
       await call('pixels_share_level', { p_width: width, p_level: level, p_players: players.length ? players : null });
     },
-    // Every player with their results and days, and whether new ones may join.
+    // Every player with their results and days.
     async players() {
-      const [players, results, days, settings] = await Promise.all([
-        client.from('pixels_players').select('id, name, user_id, created_at, last_played_at, picture, picture_colours').order('created_at'),
+      const [players, results, days] = await Promise.all([
+        client.from('pixels_players').select('id, name, created_at, last_played_at, picture, picture_colours').order('created_at'),
         client.from('pixels_player_results').select('player_id, puzzle_id, best_seconds'),
         client.from('pixels_player_days').select('player_id, day, seconds'),
-        client.from('pixels_settings').select('joining').single(),
       ]);
-      [players, results, days, settings].forEach(r => fail(r.error));
-      return { players: players.data, results: results.data, days: days.data, joining: settings.data.joining };
-    },
-    // Whether new players may join, for the owner's switch on Me.
-    async joining() {
-      const { data: row, error } = await client.from('pixels_settings').select('joining').single();
-      fail(error);
-      return row.joining;
-    },
-    async setJoining(on) {
-      fail((await client.from('pixels_settings').update({ joining: on }).eq('one', true)).error);
+      [players, results, days].forEach(r => fail(r.error));
+      return { players: players.data, results: results.data, days: days.data };
     },
     async removePlayer(id) {
       fail((await client.from('pixels_players').delete().eq('id', id)).error);
@@ -564,7 +495,9 @@
       return map;
     };
     const toList = m => [...m], toMap = a => new Map(a);
-    cloud.me = remembered(`me:${key() || 'account'}`, me);
+    // By the account, so one logging in after another is never drawn as it.
+    const ME = `me:${user?.id}`, MINE = `mine:${user?.id}`;
+    cloud.me = remembered(ME, me);
     cloud.list = remembered('list', list);
     cloud.results = async () => withWaiting(await remembered('results', results, toList, toMap)(), 'puzzle');
     cloud.days = async () => withWaiting(await remembered('days', days, toList, toMap)(), 'day');
@@ -596,7 +529,7 @@
     setTimeout(send, 2000);
     cloud.waiting = () => waiting().length;
     const { own } = cloud;
-    if (own) own.mine = remembered(`mine:${key() || 'account'}`, own.mine.bind(own));
+    if (own) own.mine = remembered(MINE, own.mine.bind(own));
     /* THE KEPT COPY FIRST. `kept()` is the player, the puzzles they are
        sent, what they have solved, their days and their own rifts, as the
        database last said and this browser kept them, or null where any of
@@ -604,199 +537,70 @@
        opens on what it showed last time, and again once the database
        answers, where that differs. */
     cloud.kept = () => {
-      const kept = snaps(), me = kept[`me:${key() || 'account'}`];
+      const kept = snaps(), me = kept[ME];
       if (!me || !kept.list || !kept.results || !kept.days) return null;
       return {
         me,
         list: kept.list,
         results: withWaiting(toMap(kept.results), 'puzzle'),
         days: withWaiting(toMap(kept.days), 'day'),
-        mine: kept[`mine:${key() || 'account'}`] ?? null,
+        mine: kept[MINE] ?? null,
       };
     };
   }
 
   const store = cloud || (local ? preview : null);
-  const guest = !!cloud && !member;
 
-  /* COMING IN. Gives the player, or null. A browser with no player gets the
-     door in `host`, in place of what was there, and a player who opened a
-     friend link is asked there whether to add its sharer. Either way the
-     page loads again once it is answered. */
-  const entering = async host => {
+  /* COMING IN. Gives the player. A FRIEND LINK ASKS BEFORE IT ADDS: its code
+     names another player who is not a friend yet, so `host` shows their
+     picture and username, Add friend and Not now in place of what was there,
+     null is given, and the page loads again once it is answered. A code that
+     names nobody, the player themself or a friend is dropped without a word. */
+  const enter = async host => {
     if (!cloud) return store ? store.me() : null;
-    // Read first, so a friend link's code is kept through the door.
-    const code = word();
-    let me = await cloud.me(), stale = false;
-    if (!me) {
-      try { localStorage.removeItem(GUEST); } catch { /* nothing kept */ }
-      // The key an icon carried, kept if the database knows it.
-      if (carried && !member) {
-        me = await call('pixels_me', { p_key: carried });
-        if (me) {
-          try { localStorage.setItem(GUEST, JSON.stringify({ key: carried, name: me.name })); } catch { /* asked again next time */ }
-        } else stale = true;
-      }
-    }
+    const me = await cloud.me();
+    if (!code) return me;
+    let offer = null;
+    try { offer = await cloud.friendOffer(code); } catch { /* the link can be opened again */ }
+    if (!offer || offer.friend) { forget(); return me; }
     const text = (tag, cls, words) => {
       const el = document.createElement(tag);
       el.className = cls;
       el.textContent = words;
       return el;
     };
-    // A field by the markup of Design's text input; `input` is the field itself.
-    const field = (id, label, attrs) => {
-      const wrap = document.createElement('div');
-      wrap.className = 'rux--form-item rux--text-input-wrapper';
-      const labelWrap = document.createElement('div');
-      labelWrap.className = 'rux--text-input__label-wrapper';
-      const name = text('label', 'rux--label', label);
-      name.htmlFor = id;
-      labelWrap.append(name);
-      const outer = document.createElement('div');
-      outer.className = 'rux--text-input__field-outer-wrapper';
-      const inner = document.createElement('div');
-      inner.className = 'rux--text-input__field-wrapper';
-      const input = document.createElement('input');
-      Object.assign(input, { id, className: 'rux--text-input', type: 'text', ...attrs });
-      inner.append(input);
-      outer.append(inner);
-      wrap.append(labelWrap, outer);
-      return { wrap, input };
-    };
-    // The page again, at its own address without the link's code.
-    const again = () => {
-      const rest = new URLSearchParams(location.search);
-      rest.delete('join');
-      location.replace(location.pathname + (String(rest) ? `?${rest}` : ''));
-    };
-
-    /* A FRIEND LINK ASKS BEFORE IT ADDS. Its code names another player who
-       is not a friend yet: their picture and username, Add friend and Not
-       now. A code that names nobody, the player themself or a friend is
-       dropped without a word. */
-    if (me) {
-      if (!code) return me;
-      let offer = null;
-      try { offer = await cloud.friendOffer(code); } catch { /* the link can be opened again */ }
-      if (!offer || offer.friend) { forget(); return me; }
-      const form = document.createElement('form');
-      form.className = 'pixels-join rux--stack-vertical rux--stack-scale-6';
-      form.noValidate = true;
-      const note = text('p', 'pixels-join-note', '');
-      note.setAttribute('aria-live', 'polite');
-      const keys = document.createElement('div');
-      keys.className = 'pixels-link-keys';
-      const add = text('button', 'rux--btn rux--btn--primary', 'Add friend'), skip = text('button', 'rux--btn rux--btn--ghost', 'Not now');
-      add.type = 'submit';
-      skip.type = 'button';
-      keys.append(add, skip);
-      form.append(window.Pixels.portrait(offer, true), text('h1', 'rux--type-productive-heading-04', `Add ${offer.name} as a friend?`),
-        text('p', 'rux--type-body-01', 'Friends see each other\'s username, picture and rifts.'), note, keys);
-      const answered = () => {
-        try { sessionStorage.removeItem(WORD); } catch { /* nothing kept */ }
-        again();
-      };
-      form.addEventListener('submit', async e => {
-        e.preventDefault();
-        add.disabled = skip.disabled = true;
-        let made;
-        try { made = await cloud.addFriend(code); } catch { made = { error: 'lost' }; }
-        if (!made.error) { answered(); return; }
-        add.disabled = skip.disabled = false;
-        note.textContent = made.error === 'word' ? 'This link is no longer open. Ask for a new one.' : 'That did not go through. Try again.';
-      });
-      skip.addEventListener('click', answered);
-      host.replaceChildren(form);
-      return null;
-    }
-
-    /* THE DOOR is one form and one call: a name, a PIN of four digits and
-       Play. A new name makes a player with that PIN, and a name already
-       playing is let in by its PIN, on a key of this browser's own. */
-    const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    const refusal = ({ error, left, minutes }) => ({
-      name: 'A name is 1 to 20 letters.',
-      pin: 'A PIN is four digits.',
-      weak: 'That PIN is too easy to guess. Pick another.',
-      taken: 'That name is taken. Try another.',
-      wrong: `That name is taken. If it is yours, the PIN is wrong. ${count(left, 'try', 'tries')} left.`,
-      locked: `Too many wrong PINs for that name. Try again in ${count(minutes, 'minute', 'minutes')}.`,
-      closed: 'Pixels is not taking new players just now.',
-      busy: 'Pixels is full for the moment. Try again in a little while.',
-      slow: 'Too many tries from here. Try again in an hour.',
-      storage: 'You are in, but this browser will not keep you. Close private browsing, then come in with the same name and PIN.',
-    }[error] || 'That did not go through. Try again.');
     const form = document.createElement('form');
     form.className = 'pixels-join rux--stack-vertical rux--stack-scale-6';
     form.noValidate = true;
-    form.append(text('h1', 'rux--type-productive-heading-04', 'Pixels'));
-    form.append(text('p', 'rux--type-body-01', stale ? 'This icon no longer opens a player. Your name and PIN still do.'
-      : 'Pick a name and a PIN to play. The same two bring you back on any phone.'));
-    // Named as a log-in's fields are, so a browser offers to keep the two.
-    const who = field('pixels-join-name', 'Name', { maxLength: 20, autocomplete: 'username', required: true });
-    const pin = field('pixels-join-pin', 'PIN, four digits', { maxLength: 4, inputMode: 'numeric', autocomplete: 'current-password', type: 'password', required: true });
     const note = text('p', 'pixels-join-note', '');
     note.setAttribute('aria-live', 'polite');
-    const go = text('button', 'rux--btn rux--btn--primary', 'Play');
-    go.type = 'submit';
-    form.append(who.wrap, pin.wrap, note, go);
+    const keys = document.createElement('div');
+    keys.className = 'pixels-link-keys';
+    const add = text('button', 'rux--btn rux--btn--primary', 'Add friend'), skip = text('button', 'rux--btn rux--btn--ghost', 'Not now');
+    add.type = 'submit';
+    skip.type = 'button';
+    keys.append(add, skip);
+    form.append(window.Pixels.portrait(offer, true), text('h1', 'rux--type-productive-heading-04', `Add ${offer.name} as a friend?`),
+      text('p', 'rux--type-body-01', 'Friends see each other\'s username, picture and rifts.'), note, keys);
+    const answered = () => { forget(); location.reload(); };
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      const name = who.input.value.trim();
-      if (!name) { note.textContent = 'Type a name first.'; return; }
-      if (!/^\d{4}$/.test(pin.input.value)) { note.textContent = 'A PIN is four digits.'; return; }
-      go.disabled = true;
-      note.textContent = '';
-      let player;
-      try { player = await cloud.door(name, pin.input.value); } catch { player = { error: 'lost' }; }
-      if (!player.error) { again(); return; }
-      go.disabled = false;
-      note.textContent = refusal(player);
+      add.disabled = skip.disabled = true;
+      let made;
+      try { made = await cloud.addFriend(code); } catch { made = { error: 'lost' }; }
+      if (!made.error) { answered(); return; }
+      add.disabled = skip.disabled = false;
+      note.textContent = made.error === 'word' ? 'This link is no longer open. Ask for a new one.' : 'That did not go through. Try again.';
     });
-    // An account's way in, which an app on the home screen has no address bar for.
-    const login = text('a', 'rux--link', 'Log in with an account');
-    login.href = '/login/?next=/pixels/';
-    host.replaceChildren(form, login);
-    who.input.focus();
+    skip.addEventListener('click', answered);
+    host.replaceChildren(form);
     return null;
-  };
-
-  // The bar of places shows once there is a player: at once for an account
-  // and the local preview, and for a guest when `enter` finds theirs. So does
-  // the header a wide screen has, whose panel app.js's `shell` then fills.
-  const places = document.querySelector('.frame-places'), head = document.querySelector('.game-header');
-  const show = () => {
-    if (places) places.hidden = false;
-    if (head) head.hidden = false;
-  };
-  if (member || (!client && local)) show();
-  const enter = async host => {
-    const me = await entering(host);
-    if (me) {
-      show();
-      window.Pixels.shell?.(me);
-    }
-    return me;
-  };
-
-  // A page drawn from the kept copy shows the header and the places at
-  // once, as `enter` does once the database answers.
-  const early = me => {
-    show();
-    window.Pixels.shell?.(me);
   };
 
   window.Pixels = Object.assign(window.Pixels || {}, {
     data: store,
-    early,
     preview: !cloud && local,
     owner,
-    guest,
     enter,
-    carry,
   });
-  // A page that asks for no player, as the owner's two do, still has the
-  // header's panel to fill, and an account or the preview is here already.
-  if (member || (!client && local)) window.Pixels.shell?.();
 })();

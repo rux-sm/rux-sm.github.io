@@ -74,8 +74,7 @@ stood being kept first.
 - **The band is the open save's profile,** because the page works in
   one save at a time: the trainer and the badges over the party, a row of
   six slots of a box slot's size.
-- **The save open is at the start of the bar at the foot,** as the
-  Library's game is, because the Pokémon's pane already names the Pokémon
+- **The save open is at the start of the bar at the foot,** because the Pokémon's pane already names the Pokémon
   picked: the game's cover beside its name over the save's, or over what
   was last done, and its menu lists the saves of every main Pokémon
   game in the Library under a heading for each generation, in the order

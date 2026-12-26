@@ -12,12 +12,10 @@
 /* A row of Search's results is a link, where Carbon's clickable row is a
    button, so it takes the row's text colour and no underline. */
 .rux--contained-list-item--clickable a.rux--contained-list-item__content { color: var(--rux-text-primary); text-decoration: none; }
-/* The move has no icon, so its words stand in its middle, where Carbon
-   keeps a button's words at its start with an icon's room at its end, and
-   end in an ellipsis where they are longer than it. */
+/* The Pokémon page's Save has no icon, so its words stand in its middle,
+   where Carbon keeps a button's words at its start with an icon's room at
+   its end, and end in an ellipsis where they are longer than it. */
 .games-foot .games-foot__go > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
-/* While Play starts a game its loading stands in the move's place. */
-.games-foot .games-foot__go > .rux--btn.rux--btn--primary[hidden] { display: none; }
 /* Show's tags are Carbon's large selectable tag: one not chosen is its
    word alone, in the secondary text colour, where Carbon's is filled inside
    a line, and is filled under the pointer; the chosen one is Carbon's, the

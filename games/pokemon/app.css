@@ -2,9 +2,9 @@
 /* ==========================================================================
    app.css — the Pokémon page's own parts
    --------------------------------------------------------------------------
-   The panes, their heads, the rows at the left, About and the bar at the
-   foot are the Library's, from ../app.css. These are what the Library has
-   none of: a box of slots, the chosen Pokémon's picture, verdict and
+   The panes, their heads, the rows at the left and About are the
+   Library's, from ../app.css. These are what the Library has none of: the
+   bar at the foot, a box of slots, the chosen Pokémon's picture, verdict and
    moves, and the list of what Save will change. Every colour is a token.
    ========================================================================== */
 
@@ -36,10 +36,19 @@
     --games-pk-page: calc(3 * var(--games-pk-pane) + 2 * var(--rux-spacing-04));
   }
 }
-/* The page is at least the room the Library's panes have, and taller where
-   its panes need more, so the boxes and the field reach down to 16px over
-   the bar at the foot, as the Library's panes do, what they hold at their
-   tops. */
+/* The bar at the foot is as tall as its cover, 56px, inside Design's bar's
+   12px above and 16px below, and under 42rem a row of tools more, 48px and
+   8px over it. The page keeps the bar's room clear under its panes, and 4px
+   more, so the cover stands 16px under them as it stands 16px over the
+   window's foot. */
+:root { --games-foot-art: 3.5rem; --games-foot: calc(var(--games-foot-art) + 1.75rem); }
+@media (max-width: 41.98rem) { :root { --games-foot: calc(var(--games-foot-art) + var(--rux-spacing-03) + 3rem + 1.75rem); } }
+.games-main:has(#games-library.games-pk-library) { padding-block-end: calc(var(--rux-spacing-02) + var(--games-foot) + var(--frame-safe-bottom)); }
+/* The page is at least the window's room under the header and over the bar
+   at the foot, 24rem at the least, and taller where its panes need more, so
+   the boxes and the field reach down to 16px over the bar, what they hold
+   at their tops. */
+:root { --games-room: max(24rem, 100dvh - var(--frame-header, 3rem) - var(--frame-header-gap, var(--rux-spacing-05)) - var(--rux-spacing-02) - var(--games-foot) - var(--frame-safe-bottom)); }
 .games-library--mac.games-pk-library { block-size: auto; min-block-size: var(--games-room); }
 .games-library .games-body.games-pk-body { grid-template-columns: minmax(0, var(--games-pk-page)); grid-template-rows: auto auto 1fr; grid-template-areas: "picker" "mon" "games"; justify-content: center; }
 /* From 87.5rem every gap and pane's edge is 12px rather than 16px, so the
@@ -47,12 +56,43 @@
    window. */
 @media (min-width: 87.5rem) { .games-library .games-body.games-pk-body { grid-template-columns: repeat(2, minmax(0, calc((var(--games-pk-page) - var(--rux-spacing-04)) / 2))); grid-template-rows: auto 1fr; grid-template-areas: "picker mon" "games games"; gap: var(--rux-spacing-04); } }
 @media (max-width: 55.98rem) { .games-library .games-body.games-pk-body { grid-template-columns: minmax(0, 1fr); } }
-/* The bar at the foot stands across the window, its ends in line with the
-   page's, as the Library's are with its panes. */
-@media (min-width: 56rem) { .games-pk-library .games-foot { padding-inline: max(var(--rux-spacing-05), (100% - var(--games-pk-page)) / 2); } }
+/* THE BAR AT THE FOOT, Design's `frame-bar`, across the window, its ends in
+   line with the page's: at its start the save open, its cover whole in a
+   56px square 16px from its words, each on one line; in the middle Save,
+   208px wide whatever it says; at its end the tools, an icon each, 8px
+   apart. The outer two are one width, so Save stands in the window's
+   middle. */
+.games-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: max(var(--rux-spacing-05), (100% - var(--games-pk-page)) / 2); }
+.games-foot__game { display: flex; align-items: center; min-inline-size: 0; }
+.games-foot__logo { flex: none; box-sizing: border-box; inline-size: var(--games-foot-art); block-size: var(--games-foot-art); background: var(--rux-layer-01); border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
+/* A save whose game has no cover has no square. */
+.games-foot__logo:empty { display: none; }
+.games-foot__logo img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.games-foot__words { display: grid; min-inline-size: 0; }
+.games-foot__name, .games-foot__by { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.games-foot__name { color: var(--rux-text-primary); font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); }
+.games-foot__by { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-foot__by:empty { display: none; }
+.games-foot__go { inline-size: 13rem; display: flex; }
+.games-foot__go > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
+.games-foot__tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--rux-spacing-03); min-inline-size: 0; }
+.games-foot__tool { flex: none; }
 /* Under 87.5rem its tools keep their whole width, six of them more than
    a third of the page, and the save open gives way, its words cut short. */
-@media (min-width: 56rem) and (max-width: 87.48rem) { .games-pk-library .games-foot { grid-template-columns: minmax(0, 1fr) auto max-content; } }
+@media (max-width: 87.48rem) { .games-foot { grid-template-columns: minmax(0, 1fr) auto max-content; } }
+/* Under 56rem the save's words are read aloud only, and Save takes what the
+   cover and the tools leave. */
+@media (max-width: 55.98rem) {
+  .games-foot { grid-template-columns: auto minmax(0, 1fr) max-content; padding-inline: var(--rux-spacing-05); }
+  .games-foot__go { inline-size: auto; }
+  .games-foot__words { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Under 42rem, where the tools leave Save no room, they are a row of their
+   own under it, spread across the bar. */
+@media (max-width: 41.98rem) {
+  .games-foot { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--rux-spacing-03); }
+  .games-foot__tools { grid-column: 1 / -1; justify-content: space-between; gap: 0; }
+}
 .games-library--mac .games-games.games-pk-panes { contain: none; }
 
 /* THE PROFILE of the save open, a band across the top: its field, the
@@ -89,8 +129,7 @@
 /* The trainer: the player in a well beside the trainer's facts. */
 .games-pk-profile__who { grid-template-columns: auto max-content; align-items: start; }
 @media (max-width: 55.98rem) { .games-pk-profile { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--rux-spacing-05); padding: var(--rux-spacing-03); } .games-pk-profile__trainer { display: none; } }
-/* The save open, at the start of the bar at the foot as the Library's game
-   is: a ghost button of the game's cover in the bar's square beside the
+/* The save open, at the start of the bar at the foot: a ghost button of the game's cover in the bar's square beside the
    game's name over the save's, its chevron at the far end turning while
    its menu is open, as Carbon's menu button's does. */
 .games-pk-pick { display: flex; align-items: center; gap: var(--rux-spacing-05); min-inline-size: 0; max-inline-size: 100%; margin: calc(-1 * var(--rux-spacing-03)); padding: var(--rux-spacing-03); border: 0; border-radius: var(--frame-radius-item, 0px); background: none; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; }
@@ -98,7 +137,6 @@
 .games-pk-pick:disabled { cursor: default; }
 .games-pk-pick:not(:disabled):hover, .games-pk-pick[aria-expanded="true"] { background: var(--rux-layer-hover-01); }
 .games-pk-pick:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.games-pk-pick > .games-foot__logo { padding: 0; }
 .games-pk-pick svg, .games-pk-owner svg { flex: none; fill: currentColor; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-pk-pick[aria-expanded="true"] svg, .games-pk-owner[aria-expanded="true"] svg { transform: rotate(180deg); }
 /* THE SAVES' MENU: a heading over each generation's saves, which

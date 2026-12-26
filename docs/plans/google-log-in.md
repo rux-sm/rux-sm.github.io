@@ -73,9 +73,8 @@ None open.
 
 ## Tasks
 
-- [ ] In Google Cloud's Ruxio project, publish the app so that any Google account
-      can log in and not only listed testers, and delete the key's first secret,
-      which nothing uses.
+- [ ] Delete the key's first secret in Google Cloud's Ruxio project, which nothing
+      uses.
 - [ ] Check the button from an iPhone home screen icon, in the simulator as far
       as it goes.
 - [ ] Make sure the owner has a way back in without Google, then remove the

@@ -72,5 +72,3 @@ None open.
       give it one if the log-in works as well with it.
 - [ ] Make sure the owner has a way back in without Google, then remove the
       password form from `/login/`.
-- [ ] Drop the copies of Pixels' functions that take `p_key`, once no page
-      sends one.

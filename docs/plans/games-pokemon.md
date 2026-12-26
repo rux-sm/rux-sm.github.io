@@ -64,8 +64,10 @@ stood being kept first.
   stands over the field over the bank's.
 - **The Pokémon's pane shows the Pokémon picked,** wherever it is, else a
   line asking for one, so the facts read down one column beside the
-  boxes, the picture as it stands in a slot. It holds the picture, name and level, whether the games accept it, nature,
-  ability, trainer, met, from and kept from, and the four moves, with
+  boxes, the picture as it stands in a slot. It holds the picture, name
+  and level, nature, ability, trainer, met, from and kept from, a line
+  each, the four moves and the stats, with a warning only where the games
+  would not accept it, because most are fine, and with
   Edit, Copy Showdown set and Save as a file as icon buttons by the name.
   In a living dex its species' forms stand in place of met, from and
   moves, and an empty slot shows where to find the Pokémon it waits for.
@@ -126,15 +128,16 @@ stood being kept first.
   party, the badges, both boxes' heads and every slot stand in their
   places as Carbon's skeletons until the saves are read, taking no
   clicks, and the Pokémon's pane says how far the reading is.
-  A slot is a well in a form field's colour, not black, so a picture's
+  A slot is a well in the layer's accent, not black, so a picture's
   own black outline shows. The chosen slot is ringed, a Pokémon the games
   would not accept has the warning mark at its corner, a bank's Pokémon
   the open save cannot take is faded with the block mark at its other
   corner, as Pokémon HOME marks one, and one moved since the last Save a
   dot. A box's head names whose it is, the save's head its game alone
-  since the profile names the save, its name between two arrows, and
-  how many it holds; the name is a field whose menu lists that side's
-  boxes with how many each holds, so any box is one choice away.
+  since the profile names the save, and on the same line its name between
+  two arrows; the name is a field whose menu lists that side's boxes with
+  how many each holds, so any box is one choice away, and the banks' menu
+  says how far each living dex is.
 - **The party is the profile's,** because it is the trainer's own six and
   a box of six slots left the save's pane mostly empty; Pokémon move
   between it and either box as between the boxes.

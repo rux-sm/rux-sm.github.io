@@ -449,7 +449,8 @@
   const narrow = window.matchMedia('(max-width: 55.98rem)');
   narrow.addEventListener('change', () => { if (chosen) { drawMon(); drawTrainer(); } });
   // The banks' menu, from the bank's name at the head of its box: the
-  // banks, then the living dexes, the one shown ticked, then New bank.
+  // banks, then the living dexes, each with how many of its Pokémon it
+  // has, the one shown ticked, then New bank.
   function openBanksMenu(trigger) {
     const menu = $('games-pk-box-menu');
     if (window.Rux.menu.isOpen(menu) && menu.dataset.side === 'banks') { window.Rux.menu.close(menu); return; }
@@ -461,6 +462,7 @@
       li.setAttribute('role', 'menuitemradio');
       li.setAttribute('aria-checked', String(k === bank));
       if (k === bank) li.firstChild.append(icon('#i-checkmark', 16));
+      if (k.dex && slotsOfDex(k).length) li.append(el('div', 'rux--menu-item__shortcut', `${counted(k)} of ${slotsOfDex(k).length}`));
       return li;
     };
     const line = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
@@ -561,13 +563,9 @@
   }
   function drawBox(side, name, owner, fresh) {
     const list = shown[side];
-    $(`games-pk-${side}-owner`).textContent = owner;
+    $(`games-pk-${side}-owner`).textContent = $(`games-pk-${side}-owner`).title = owner;
     $(`games-pk-${side}-name`).textContent = name;
-    // A living dex's head counts the whole dex, and only what the games accept.
-    const dex = side === 'bank' && bank.dex;
-    const count = $(`games-pk-${side}-count`);
-    count.textContent = dex ? `${counted(bank)} of ${slotsOfDex(bank).length}` : `${list.filter(Boolean).length} of ${list.length}`;
-    count.title = dex ? 'Pokémon the games accept, of the whole living dex' : '';
+    $(`games-pk-${side}-jump`).title = `${name}, ${list.filter(Boolean).length} of ${list.length}`;
     $(`games-pk-${side}-grid`).replaceChildren(...list.map((item, n) => slotOf(side, item, n, fresh(item, n))));
   }
 
@@ -650,7 +648,8 @@
   }
   // The ground laid for the grass's size, the same for the same size: a
   // row of trees along the top, mown grass with a tuft here and there, a
-  // patch of tall grass and a few flowers, placed by a fixed seed.
+  // patch of tall grass and a few flowers, placed by a fixed seed, each
+  // where its whole height is inside the grass.
   function layGround(size) {
     const cols = Math.ceil(size.w / 16);
     const rows = Math.ceil(size.h / 16);
@@ -670,7 +669,7 @@
     const flowers = [];
     for (let n = Math.max(2, Math.floor((cols * rows) / 45)); n > 0; n -= 1) {
       const x = next(cols);
-      const y = 2 + next(rows - 2);
+      const y = 2 + next(Math.floor(size.h / 16) - 2);
       if (at[y][x] === GROUND.tall || at[y][x] === GROUND.flower) continue;
       at[y][x] = GROUND.flower;
       flowers.push({ x, y });
@@ -822,7 +821,7 @@
   function drawField() {
     const grass = grassOf();
     $('games-pk-field-name').textContent = field.name;
-    $('games-pk-field-count').textContent = `${shown.field.filter(Boolean).length} of ${BANK_SLOTS}`;
+    $('games-pk-field-name').title = `${shown.field.filter(Boolean).length} of ${BANK_SLOTS}`;
     const size = grassSize();
     drawGround(grass, size);
     grass.querySelectorAll('.games-pk-roam').forEach(n => n.remove());
@@ -1894,7 +1893,9 @@
     const banked = !go.hidden && arrived.has(chosen.open.key(boxOf(picked.side), picked.slot));
     go.disabled = banked;
     if (p) go.title = banked ? 'It is the bank’s until Save. Save, then edit it.' : `Edit ${nameOf(p)}`;
-    legal.hidden = about.hidden = moves.hidden = !p;
+    legal.hidden = !p || p.legal;
+    about.hidden = moves.hidden = !p;
+    if (!p) $('games-pk-stats').replaceChildren();
     $('games-pk-out').hidden = !p || Boolean(editing) || !p.species;
     $('games-pk-forms').hidden = $('games-pk-where').hidden = true;
     paneDrawn += 1;
@@ -1904,18 +1905,18 @@
     if (awaited) { drawAwaited(); return; }
     if (!p) return;
     name.replaceChildren(nameOf(p), ...(p.egg ? [] : [el('span', 'games-pk-mon__level', `Lv ${p.level}`)]));
-    // With no picture the pane starts at the verdict: its head already says the name.
+    // With no picture its well stays empty: its head already says the name.
     art.replaceChildren(face(p, () => document.createDocumentFragment()));
 
-    legal.className = `games-pk-mon__legal${p.legal ? '' : ' games-pk-mon__legal--no'}`;
-    const verdict = el('div', '', p.legal ? 'The games accept it' : 'The games would not accept it');
+    // The pane says so only where the games would not accept it, and why.
     if (!p.legal) {
       const why = el('ul', 'games-pk-mon__why');
       why.setAttribute('role', 'list');
       why.append(...(p.why ?? '').split('\n').map(line => line.trim()).filter(Boolean).map(line => el('li', '', line)));
+      const verdict = el('div', '', 'The games would not accept it');
       verdict.append(why);
+      legal.replaceChildren(icon('#i-warning--alt--filled'), verdict);
     }
-    legal.replaceChildren(icon(p.legal ? '#i-checkmark--filled' : '#i-warning--alt--filled'), verdict);
 
     const row = bankSide(picked.side) ? shown[picked.side][picked.slot] : null;
     const read = row ? null : chosen.open.detail(boxOf(picked.side), picked.slot);
@@ -1927,7 +1928,7 @@
     if (f) {
       rows.push(f.nature && ['Nature', f.nature], f.ability && ['Ability', f.ability], f.item && ['Item', f.item],
         ['Trainer', `${f.trainer}, ${f.id}`]);
-      if (!dex) rows.push(f.met && ['Met', f.metLevel ? `${f.met}, at level ${f.metLevel}` : f.met], f.from && ['From', f.from]);
+      if (!dex) rows.push(f.met && ['Met', f.metLevel ? `${f.met}, Lv ${f.metLevel}` : f.met], f.from && ['From', f.from]);
     }
     if (row && !dex) rows.push(['Kept from', row.game]);
     $('games-pk-facts').replaceChildren(...rows.filter(Boolean).map(([k, v]) => fact(k, v)));

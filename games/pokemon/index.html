@@ -44,7 +44,6 @@
 <symbol id="i-chevron--right" viewBox="0 0 16 16"><path d="M11 8 6 13 5.3 12.3 9.6 8 5.3 3.7 6 3z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-caret--right" viewBox="0 0 32 32"><path d="M12 8 22 16 12 24z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-checkmark" viewBox="0 0 20 20"><path d="M8 13.2 3.6 8.8 2.7 9.7 7.1 14.1 8 15 16.5 6.5 15.6 5.6z" style="fill:var(--rux-icon-path-1)"/><path d="M15.6 5.6 8 13.2 3.6 8.8 2.7 9.7 7.1 14.1 8 15 16.5 6.5 15.6 5.6z" style="fill:var(--rux-icon-path-2)"/></symbol>
-<symbol id="i-checkmark--filled" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8c0,3.9,3.1,7,7,7s7-3.1,7-7C15,4.1,11.9,1,8,1z M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" style="fill:var(--rux-icon-path-1)"/><path d="M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
 <symbol id="i-checkmark--outline" viewBox="0 0 32 32"><path d="M14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414z" style="fill:var(--rux-icon-path-1)"/><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z" style="fill:var(--rux-icon-path-2)"/></symbol>
 <symbol id="i-close" viewBox="0 0 32 32"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-warning--alt--filled" viewBox="0 0 32 32"><path fill="none" d="M16,26a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,26Zm-1.125-5h2.25V12h-2.25Z" data-icon-path="inner-path" style="fill:var(--rux-icon-path-1,var(--rux-icon-inner,none));opacity:1"/><path d="M16.002,6.1714h-.004L4.6487,27.9966,4.6506,28H27.3494l.0019-.0034ZM14.875,12h2.25v9h-2.25ZM16,26a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,26Z" style="fill:var(--rux-icon-path-2)"/><path d="M29,30H3a1,1,0,0,1-.8872-1.4614l13-25a1,1,0,0,1,1.7744,0l13,25A1,1,0,0,1,29,30ZM4.6507,28H27.3493l.002-.0033L16.002,6.1714h-.004L4.6487,27.9967Z"/></symbol>
@@ -222,8 +221,8 @@
             <div class="games-pk-strip" id="games-pk-strip">
               <!-- The Pokémon picked, in its pane: its
                    picture, its name and level with Edit, Copy Showdown
-                   set and Save as a file beside it, whether the games
-                   accept it, its facts and its moves. In a living
+                   set and Save as a file beside it, why the games
+                   would not accept it, its facts and its moves. In a living
                    dex, the forms of its species held and missing,
                    and for an empty slot, where the account's games
                    give the Pokémon it waits for. On a phone, while
@@ -272,17 +271,15 @@
                 <p class="games-games__words games-pk-words" id="games-pk-words" role="status"></p>
                 <div class="games-pk-boxes" id="games-pk-boxes">
                   <section class="games-pk-box games-pk-pane" aria-labelledby="games-pk-save-owner">
-                    <div class="rux--data-table-header games-pk-box__header">
-                      <h3 class="rux--data-table-header__title games-pk-box__owner" id="games-pk-save-owner"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></h3>
-                    </div>
-                    <div class="rux--table-toolbar games-pk-box__toolbar" role="group" aria-label="Save's box tools">
-                      <div class="rux--toolbar-content">
+                    <div class="games-pane__head games-pk-box__head">
+                      <h3 class="games-pane__label games-pk-box__owner" id="games-pk-save-owner"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></h3>
+                      <div class="games-pk-box__tools" role="group" aria-label="Save's box tools">
                         <div class="games-pk-box__nav">
                           <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-save-before" aria-label="Save's box before" title="Box before"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
                           <button type="button" class="games-pk-owner games-pk-box__jump" id="games-pk-save-jump" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu" title="Go to a box"><span class="games-pk-box__name" id="games-pk-save-name" aria-live="polite"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg></button>
                           <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-save-after" aria-label="Save's box after" title="Box after"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
                         </div>
-                        <div class="games-pk-box__end"><span class="games-pk-box__count" id="games-pk-save-count"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-save-more" data-rux-end aria-label="Save's box options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button></div>
+                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-save-more" data-rux-end aria-label="Save's box options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
                       </div>
                     </div>
                     <ul class="games-pk-box__grid" role="list" id="games-pk-save-grid" aria-labelledby="games-pk-save-name">
@@ -294,31 +291,27 @@
                     </ul>
                   </section>
                   <!-- The field: the account's own box drawn as grass, its
-                       Pokémon standing about in it, with how many it holds
-                       and its options at its head. -->
+                       Pokémon standing about in it, its options at its
+                       head. -->
                   <section class="games-pk-field games-pk-pane" aria-labelledby="games-pk-field-name">
-                    <div class="rux--data-table-header games-pk-box__header">
-                      <h3 class="rux--data-table-header__title games-pk-box__owner" id="games-pk-field-name">Field</h3>
-                    </div>
-                    <div class="rux--table-toolbar games-pk-box__toolbar" role="group" aria-label="Field tools">
-                      <div class="rux--toolbar-content">
-                        <div class="games-pk-box__end"><span class="games-pk-box__count" id="games-pk-field-count"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-field-more" data-rux-end aria-label="Field options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button></div>
+                    <div class="games-pane__head games-pk-box__head">
+                      <h3 class="games-pane__label games-pk-box__owner" id="games-pk-field-name">Field</h3>
+                      <div class="games-pk-box__tools" role="group" aria-label="Field tools">
+                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-field-more" data-rux-end aria-label="Field options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
                       </div>
                     </div>
                     <ul class="games-pk-field__grass" role="list" id="games-pk-field-grid" aria-labelledby="games-pk-field-name"></ul>
                   </section>
                   <section class="games-pk-box games-pk-pane" aria-labelledby="games-pk-bank-owner">
-                    <div class="rux--data-table-header games-pk-box__header">
-                      <h3 class="rux--data-table-header__title games-pk-box__owner"><button type="button" class="games-pk-owner" id="games-pk-bank-pick" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><span class="games-pk-owner__name" id="games-pk-bank-owner"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg></button></h3>
-                    </div>
-                    <div class="rux--table-toolbar games-pk-box__toolbar" role="group" aria-label="Bank's box tools">
-                      <div class="rux--toolbar-content">
+                    <div class="games-pane__head games-pk-box__head">
+                      <h3 class="games-pane__label games-pk-box__owner"><button type="button" class="games-pk-owner" id="games-pk-bank-pick" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><span class="games-pk-owner__name" id="games-pk-bank-owner"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg></button></h3>
+                      <div class="games-pk-box__tools" role="group" aria-label="Bank's box tools">
                         <div class="games-pk-box__nav">
                           <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-bank-before" aria-label="Bank's box before" title="Box before"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
                           <button type="button" class="games-pk-owner games-pk-box__jump" id="games-pk-bank-jump" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu" title="Go to a box"><span class="games-pk-box__name" id="games-pk-bank-name" aria-live="polite"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg></button>
                           <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-bank-after" aria-label="Bank's box after" title="Box after"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
                         </div>
-                        <div class="games-pk-box__end"><span class="games-pk-box__count" id="games-pk-bank-count"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-bank-more" data-rux-end aria-label="Bank's box options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button></div>
+                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-bank-more" data-rux-end aria-label="Bank's box options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
                       </div>
                     </div>
                     <ul class="games-pk-box__grid" role="list" id="games-pk-bank-grid" aria-labelledby="games-pk-bank-name">

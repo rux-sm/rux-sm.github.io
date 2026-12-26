@@ -18,7 +18,7 @@
 .games-pk-library {
   --games-pk-slot: 3.5rem;
   --games-pk-px: 1px;
-  --games-pk-zoom-chosen: 3;
+  --games-pk-zoom-chosen: 2;
   --games-pk-well: calc(68 * var(--games-pk-zoom-chosen) * var(--games-pk-px) + 2 * var(--rux-spacing-03));
   --games-pk-well-h: calc(56 * var(--games-pk-zoom-chosen) * var(--games-pk-px));
   --games-pk-box: calc(6 * var(--games-pk-slot) + 5 * var(--rux-spacing-02));
@@ -95,42 +95,37 @@
 }
 .games-library--mac .games-games.games-pk-panes { contain: none; }
 
-/* THE PROFILE of the save open, a band across the top: its field, the
-   trainer, the party and the badges, side by side, onto a second row
-   where the window is narrower. From 87.5rem it is one height for every
-   game, as tall as the trainer's three rows of facts, so the boxes under it never
-   move as a save is chosen. Under 56rem it is the field over the party. */
+/* THE PROFILE of the save open, a band across the top in two rows, each as
+   wide as it needs so neither pushes the other: the trainer and the
+   badges, over the party and the daycare. From 87.5rem it is half the
+   page's width and one height for every game, so the boxes under it never
+   move as a save is chosen. Under 56rem it is the party over the daycare. */
 .games-pk-profile { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); overflow: visible; }
-/* From 87.5rem it is half the page's width, the trainer beside the badges
-   over the party beside the daycare, one height for every game. */
+.games-pk-profile > :is(.games-pk-party, .games-pk-daycare) { order: 1; }
 @media (min-width: 87.5rem) {
-  .games-pk-profile { display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: max-content max-content; grid-template-areas: "who badges" "party daycare"; align-items: start; gap: var(--rux-spacing-04) var(--rux-spacing-06); padding: var(--rux-spacing-04); block-size: 12.25rem; }
-  .games-pk-profile > .games-pk-party { grid-area: party; }
-  .games-pk-profile > .games-pk-daycare { grid-area: daycare; }
-  .games-pk-profile > .games-pk-profile__who { grid-area: who; }
-  .games-pk-profile > #games-pk-badges { grid-area: badges; }
+  .games-pk-profile { align-content: space-between; gap: var(--rux-spacing-03); padding-block: var(--rux-spacing-04); block-size: 12.25rem; }
   .games-pk-profile > .games-pk-profile__who .games-pk-profile__player { inline-size: 5rem; block-size: 5rem; }
   .games-pk-profile > #games-pk-badges { --games-pk-badge: 1.75rem; }
-  .games-pk-profile > #games-pk-badges .games-pk-card__badges:has(> li:nth-child(9)) { grid-template-columns: repeat(8, 1.5rem); }
-  .games-pk-profile > .games-pk-profile__who { justify-content: start; column-gap: var(--rux-spacing-05); }
+  /* The trainer takes what the badges leave, two games' at the most, so
+     long facts are cut short and never push the badges to a row below. */
+  .games-pk-profile > .games-pk-profile__who { flex: 1 1 calc(100% - 12rem); grid-template-columns: auto minmax(0, 1fr); column-gap: var(--rux-spacing-05); }
   /* The trainer's facts in two columns read down, so they stand as tall
      as the player beside them. */
-  .games-pk-profile > .games-pk-profile__who .games-pk-told { grid-template-columns: repeat(2, max-content max-content); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: var(--rux-spacing-02) var(--rux-spacing-05); }
+  .games-pk-profile > .games-pk-profile__who .games-pk-told { grid-template-columns: repeat(2, max-content minmax(0, max-content)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: var(--rux-spacing-02) var(--rux-spacing-04); }
+  .games-pk-profile > .games-pk-profile__who .games-pk-told dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .games-pk-profile > .games-pk-profile__who .games-pk-told > .games-about__row { grid-column: span 2; }
-  .games-pk-profile > .games-pk-profile__who .games-pk-told > .games-about__row:nth-child(n+4) dt { margin-inline-start: var(--rux-spacing-05); }
+  .games-pk-profile > .games-pk-profile__who .games-pk-told > .games-about__row:nth-child(n+4) dt { margin-inline-start: var(--rux-spacing-03); }
   .games-pk-profile > .games-pk-profile__who .games-pk-skel-facts { grid-template-columns: repeat(2, 6.5rem); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: var(--rux-spacing-02) var(--rux-spacing-06); inline-size: auto; }
   .games-pk-profile .games-pk-profile__h { margin-block-end: var(--rux-spacing-02); }
 }
 .games-pk-profile__trainer { display: grid; gap: var(--rux-spacing-05); align-content: start; }
 .games-pk-profile__trainer:empty { display: none; }
-/* Between 56rem and 87.5rem the band is two rows: the field, the trainer
-   and the badges, then the party and the daycare under them. */
-@media (min-width: 56rem) and (max-width: 87.48rem) { .games-pk-profile > :is(.games-pk-party, .games-pk-daycare) { order: 1; } }
 /* The trainer: the player in a well beside the trainer's facts. */
 .games-pk-profile__who { grid-template-columns: auto max-content; align-items: start; }
 @media (max-width: 55.98rem) { .games-pk-profile { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--rux-spacing-05); padding: var(--rux-spacing-03); } .games-pk-profile__trainer { display: none; } }
-/* The save open, at the start of the bar at the foot: a ghost button of the game's cover in the bar's square beside the
-   game's name over the save's, its chevron at the far end turning while
+/* The save open, at the start of the bar at the foot: a ghost button of
+   the game's cover in the bar's square beside the game's name over the
+   save's, its chevron at the far end turning while
    its menu is open, as Carbon's menu button's does. */
 .games-pk-pick { display: flex; align-items: center; gap: var(--rux-spacing-05); min-inline-size: 0; max-inline-size: 100%; margin: calc(-1 * var(--rux-spacing-03)); padding: var(--rux-spacing-03); border: 0; border-radius: var(--frame-radius-item, 0px); background: none; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; }
 .games-pk-pick[hidden] { display: none; }
@@ -154,16 +149,16 @@
    under how many are earned: a game's eight four a row, a game of sixteen
    eight a row and smaller, so either stands in two rows inside the
    band. */
-.games-pk-profile .games-pk-profile__player { inline-size: 6.5rem; block-size: 6.5rem; background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); }
+.games-pk-profile .games-pk-profile__player { inline-size: 6.5rem; block-size: 6.5rem; background: var(--rux-layer-accent-01); border-radius: var(--frame-radius-item, 0px); }
 .games-pk-profile .games-pk-told { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); gap: var(--rux-spacing-02) var(--rux-spacing-05); }
 .games-pk-profile .games-pk-told dt { color: var(--rux-text-secondary); }
-.games-pk-profile__h { display: flex; justify-content: space-between; align-items: baseline; margin-block-end: var(--rux-spacing-04); font-size: var(--rux-heading-compact-01-font-size); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); }
+.games-pk-profile__h { display: flex; justify-content: space-between; align-items: baseline; gap: var(--rux-spacing-03); margin-block-end: var(--rux-spacing-04); font-size: var(--rux-heading-compact-01-font-size); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); }
 /* The badges four a row, each the size --games-pk-badge says, which their
    skeletons take too. */
 .games-pk-profile { --games-pk-badge: 2.25rem; }
 .games-pk-profile .games-pk-card__badges { grid-template-columns: repeat(4, var(--games-pk-badge)); gap: var(--rux-spacing-02) var(--rux-spacing-03); }
 .games-pk-profile .games-pk-card__badges img { max-inline-size: var(--games-pk-badge); image-rendering: pixelated; }
-.games-pk-profile .games-pk-card__badges:has(> li:nth-child(9)) { grid-template-columns: repeat(8, 1.5rem); gap: var(--rux-spacing-03) var(--rux-spacing-02); }
+.games-pk-profile .games-pk-card__badges:has(> li:nth-child(9)) { --games-pk-badge: 1.25rem; grid-template-columns: repeat(8, var(--games-pk-badge)); gap: var(--rux-spacing-02) var(--rux-spacing-01); }
 @media (prefers-reduced-motion: reduce) { .games-pk-pick, .games-pk-pick svg, .games-pk-owner svg { transition: none; } }
 /* The party: its six slots in a row, each a box's slot's size, so one
    dragged between them lands in a slot of its own size; on a phone as
@@ -192,11 +187,8 @@
 }
 .games-pk-boxes[hidden] { display: none; }
 .games-pk-pane { min-inline-size: 0; display: flex; flex-direction: column; --games-pk-pad: var(--rux-spacing-05); padding: 0 0 var(--games-pk-pad); background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
-/* A pane is Carbon's table head over its box: the header, then the
-   toolbar running from edge to edge, its buttons flush, and under them the
-   box 16px in from the pane's sides and foot, in the pane's middle where
-   the pane is wider. Its top corners round with the pane's. */
-.games-pk-box__header { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+/* A pane is the Library's pane head over its box, 16px in from the pane's
+   sides and foot, in the pane's middle where the pane is wider. */
 .games-pk-pane > .games-pk-box__grid { max-inline-size: var(--games-pk-box); margin-inline: max(var(--games-pk-pad), (100% - var(--games-pk-box)) / 2); }
 @media (max-width: 55.98rem) { .games-pk-boxes { grid-template-columns: minmax(0, 1fr); } .games-pk-pane { --games-pk-pad: var(--rux-spacing-03); } }
 /* THE POKÉMON'S PANE: the Pokémon picked, else on a phone the save's
@@ -204,16 +196,21 @@
    boxes, one height whatever it holds so the boxes under it keep their
    place; from 87.5rem beside the profile, as tall as it is. What does not
    fit scrolls. */
-.games-pk-strip { grid-area: mon; min-inline-size: 0; block-size: 10rem; overflow-y: auto; overscroll-behavior-y: contain; background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
+.games-pk-strip { grid-area: mon; min-inline-size: 0; block-size: 12.25rem; overflow-y: auto; overscroll-behavior-y: contain; background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 @media (min-width: 87.5rem) { .games-pk-strip { block-size: auto; contain: size; } }
 .games-pk-strip__ask { display: grid; place-items: center; block-size: 100%; margin: 0; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-strip--mon .games-pk-strip__ask, .games-pk-strip--card .games-pk-strip__ask, .games-pk-strip:not(.games-pk-strip--mon) .games-pk-mon { display: none; }
-/* The header's title is whose box it is, cut short where it is long. The
-   toolbar holds the box's name between two arrows at its start, and how
-   many it holds and its options at its end. */
-.games-pk-box__owner { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.games-pk-box__nav { display: flex; align-items: stretch; margin-inline-end: auto; }
-.games-pk-box__name { min-inline-size: 3.5rem; text-align: center; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+/* A pane's head is one line: whose box it is, cut short where it is long,
+   the box's name between two arrows, and its options, whose icon ends in
+   line with the slots. The tools are one width, so the arrows stand still
+   whatever the box is called and the two boxes' stand alike. */
+.games-pk-box__head { gap: var(--rux-spacing-03); }
+.games-pk-box__owner { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games-pk-box__tools { flex: none; display: flex; align-items: center; min-inline-size: 0; }
+.games-pk-box > .games-pk-box__head > .games-pk-box__tools { inline-size: min(14rem, 72%); }
+.games-pk-box__nav { flex: 1; min-inline-size: 0; display: flex; align-items: stretch; }
+.games-pk-box__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+/* How many the party, the daycare and the badges hold, at their heads. */
 .games-pk-box__count { white-space: nowrap; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 /* The bank's name is a field whose menu lists the banks: the head's own
    words on their own line's height, so its head is as tall as a plain
@@ -224,11 +221,8 @@
 .games-pk-owner__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A box's name between its arrows is a field too, whose menu lists its
    side's boxes. */
-.games-pk-owner.games-pk-box__jump { margin-inline-start: 0; justify-content: center; padding-inline: var(--rux-spacing-05); }
+.games-pk-owner.games-pk-box__jump { flex: 1; min-inline-size: 0; margin-inline-start: 0; justify-content: center; gap: var(--rux-spacing-02); padding-inline: var(--rux-spacing-02); }
 @media (prefers-reduced-motion: reduce) { .games-pk-owner { transition: none; } }
-/* At the toolbar's end, how many it holds, 16px in from its options. */
-.games-pk-box__end { display: flex; align-items: center; min-inline-size: 0; }
-.games-pk-box__count { padding-inline: var(--rux-spacing-05); }
 /* A pane is its slots' container, which size by its width less its
    sides. */
 .games-pk-pane { container-type: inline-size; }
@@ -236,17 +230,17 @@
    size, and room for five rows whatever the box holds, so what stands
    under a box keeps its place from one box to the next. */
 .games-pk-box__grid { --games-pk-cell: min(var(--games-pk-slot), (100cqi - 2 * var(--games-pk-pad) - 5 * var(--rux-spacing-02)) / 6); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, var(--games-pk-slot))); grid-auto-rows: var(--games-pk-cell); gap: var(--rux-spacing-02); min-block-size: calc(5 * var(--games-pk-cell) + 4 * var(--rux-spacing-02)); align-content: start; }
-/* A SLOT is a square: a
-   well in the colour of a form's field on the pane, not black, so a
-   picture's own black outline shows.
+/* A SLOT is a square: a well in the layer's accent, which stands off the
+   pane in every theme and is not black, so a picture's own black outline
+   shows; the player's well, the chosen Pokémon's and its moves are too.
    The chosen one is ringed in the text's colour, as a chosen cover is. The
    fade is Carbon's fast-02 on its standard productive curve. */
-.games-pk-slot { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-inline-size: 0; padding: 0; border: 0; border-radius: var(--frame-radius-item, 0px); background: var(--rux-field-02); color: var(--rux-text-primary); font: inherit; overflow: hidden; outline: 2px solid transparent; outline-offset: -2px; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-pk-slot { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-inline-size: 0; padding: 0; border: 0; border-radius: var(--frame-radius-item, 0px); background: var(--rux-layer-accent-01); color: var(--rux-text-primary); font: inherit; overflow: hidden; outline: 2px solid transparent; outline-offset: -2px; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 button.games-pk-slot { cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-button.games-pk-slot:hover { background: var(--rux-field-hover-02); }
+button.games-pk-slot:hover { background: var(--rux-layer-accent-hover-01); }
 .games-pk-slot[aria-pressed="true"] { outline-color: var(--rux-text-primary); background: var(--rux-background-selected); }
 button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
-.games-pk-slot--empty { background: color-mix(in srgb, var(--rux-field-02) 45%, transparent); }
+.games-pk-slot--empty { background: color-mix(in srgb, var(--rux-layer-accent-01) 45%, transparent); }
 /* An empty slot of a living dex shows the Pokémon it waits for, greyed
    and faint, in the slot, in its pane and in the bar, and is chosen as a
    Pokémon is. */
@@ -256,9 +250,8 @@ button.games-pk-slot--awaited { cursor: pointer; }
 /* A POKÉMON'S PICTURE, its empty edges cut away, stands in the middle of
    its slot, its pane or the bar's square at the page's one size, so every
    Pokémon's pixels are one size and sharp and a big Pokémon stands bigger
-   than a small one. The chosen one, in its pane, stands at three of those
-   to each of its own, --games-pk-zoom, two in a strip under 30rem, so it
-   is bigger but every chosen Pokémon is still to scale with the others,
+   than a small one. The chosen one, in its pane, stands at two of those
+   to each of its own, --games-pk-zoom, so it is bigger but every chosen Pokémon is still to scale with the others,
    in a well that holds the widest and tallest picture, 68 by 56, at that
    size, with room at its sides and none over and under, so it fits the
    strip's height. The biggest few, giants such as the Gigantamax forms, are cut at
@@ -293,8 +286,8 @@ button.games-pk-slot--awaited { cursor: pointer; }
    blades of two art pixels so they are as sharp as the Pokémon. */
 @media (min-width: 56rem) and (max-width: 87.48rem) { .games-pk-field { grid-column: 1 / -1; order: 1; } }
 @media (min-width: 87.5rem) { .games-pk-field > .games-pk-field__grass { flex: 1; block-size: auto; min-block-size: 8rem; } }
-/* Its head is the boxes' header and toolbar, its end alone in the
-   toolbar, so its grass starts level with their slots, 16px in from the
+/* Its head is as tall as the boxes', its options alone at its end, so its
+   grass starts level with their slots, 16px in from the
    pane's sides as they are. */
 .games-pk-field > .games-pk-field__grass { margin-inline: var(--games-pk-pad); }
 .games-pk-field__grass {
@@ -413,12 +406,13 @@ button.games-pk-slot--awaited { cursor: pointer; }
 
 /* THE POKÉMON IN THE STRIP: its picture in a well of the pane's colour at
    the start, as in a slot; beside it its name and level with its buttons,
-   whether the games accept it, with each reason they would not, and its
-   facts in two columns; its moves beside them. A living dex's forms and
+   a warning with each reason where the games would not accept it, and its
+   facts a line each; its moves beside them. A living dex's forms and
    where to find a Pokémon stand in place of the moves. */
-.games-pk-mon { display: grid; align-items: start; padding: var(--rux-spacing-04); }
+.games-pk-mon { display: grid; align-items: start; padding: var(--rux-spacing-04) var(--rux-spacing-05); }
+@media (max-width: 55.98rem) { .games-pk-mon { padding-inline: var(--rux-spacing-03); } }
 .games-pk-mon__moves, .games-pk-mon__dex { min-inline-size: 0; }
-.games-pk-mon__art { --games-pk-zoom: var(--games-pk-zoom-chosen); display: grid; place-items: center; inline-size: var(--games-pk-well); block-size: var(--games-pk-well-h); background: var(--rux-layer-02); overflow: hidden; }
+.games-pk-mon__art { --games-pk-zoom: var(--games-pk-zoom-chosen); display: grid; place-items: center; inline-size: var(--games-pk-well); block-size: var(--games-pk-well-h); background: var(--rux-layer-accent-01); overflow: hidden; }
 
 .games-pk-mon__main { display: grid; gap: var(--rux-spacing-02); min-inline-size: 0; }
 .games-pk-mon__head { display: flex; align-items: center; gap: var(--rux-spacing-02); min-inline-size: 0; }
@@ -428,14 +422,12 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-mon__out[hidden], .games-pk-mon__about[hidden], .games-pk-mon__moves[hidden], .games-pk-mon__dex[hidden] { display: none; }
 .games-pk-mon__legal { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 .games-pk-mon__legal[hidden] { display: none; }
-.games-pk-mon__legal svg { flex: none; inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-success); }
-.games-pk-mon__legal--no svg { fill: var(--rux-support-warning); }
+.games-pk-mon__legal svg { flex: none; inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-warning); }
 .games-pk-mon__why { margin: var(--rux-spacing-02) 0 0; padding: 0; list-style: none; color: var(--rux-text-secondary); }
-/* Facts, a name in the secondary text's colour beside what it is, in two
-   columns read down; the trainer's in the game's tile in one. */
+/* Facts, a line each: a name in the secondary text's colour beside what it
+   is. */
 .games-pk-mon__facts, .games-pk-told { display: grid; gap: var(--rux-spacing-01) var(--rux-spacing-04); margin: 0; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
-.games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, max-content); grid-template-rows: repeat(4, auto); grid-auto-flow: column; }
-.games-pk-told { grid-template-columns: max-content minmax(0, 1fr); }
+.games-pk-mon__facts, .games-pk-told { grid-template-columns: max-content minmax(0, 1fr); }
 /* Its stats at its level, each its short name beside its value in the
    facts' type: one row along the pane's foot, under the facts and the
    moves, where the strip is 30rem or wider, else three a row. */
@@ -447,42 +439,41 @@ button.games-pk-slot--awaited { cursor: pointer; }
    column is too narrow, and says itself whole under the pointer; a living
    dex's lists wrap. */
 .games-pk-mon__about .games-pk-mon__facts dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.games-pk-mon__dex .games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
 .games-pk-mon__dex-h { margin-block-end: var(--rux-spacing-02); color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); }
 .games-pk-mon__move-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-02); }
-.games-pk-mon__move-list li { padding: var(--rux-spacing-02) var(--rux-spacing-03); background: var(--rux-layer-02); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-pk-mon__move-list li { padding: var(--rux-spacing-02) var(--rux-spacing-03); background: var(--rux-layer-accent-01); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 /* In a strip 30rem wide or more, the picture's well runs the strip's
    height at its start; the name runs across to the end, its buttons
-   there; under it the verdict and the facts, and at the end, under the
-   buttons, the moves, so the pane fills from both its sides. A living
-   dex's lists are longer than moves, so while they show, the facts and
-   the lists share the width beside the picture evenly. */
+   there; under it any warning and the facts, and at the end, under the
+   buttons, the moves, the last button's icon in line with their end, so
+   the pane fills from both its sides. A living dex's lists are longer
+   than moves, so while they show, the facts and the lists share the width
+   beside the picture evenly. */
 @container (min-width: 30rem) {
   .games-pk-mon { grid-template-columns: var(--games-pk-well) minmax(0, 1fr) 9rem; grid-template-rows: auto auto 1fr auto; gap: var(--rux-spacing-02) var(--rux-spacing-05); box-sizing: border-box; min-block-size: 100%; }
   .games-pk-mon:has(> .games-pk-mon__dex:not([hidden])) { grid-template-columns: var(--games-pk-well) minmax(0, 1fr) minmax(0, 1fr); }
   .games-pk-mon__main { display: contents; }
   .games-pk-mon__art { grid-column: 1; grid-row: 1 / -1; align-self: stretch; inline-size: auto; block-size: auto; min-block-size: var(--games-pk-well-h); }
-  .games-pk-mon__head { grid-column: 2 / -1; grid-row: 1; }
+  .games-pk-mon__head { grid-column: 2 / -1; grid-row: 1; margin-inline-end: calc(-1 * var(--rux-spacing-03)); }
   .games-pk-mon__legal { grid-column: 2; grid-row: 2; }
-  .games-pk-mon__about { grid-column: 2; grid-row: 3; margin-block-start: var(--rux-spacing-03); }
+  .games-pk-mon__about { grid-column: 2; grid-row: 3; }
   .games-pk-mon__moves { grid-column: 3; grid-row: 2 / 4; }
-  .games-pk-mon__stats { grid-column: 2 / -1; grid-row: 4; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-01) var(--rux-spacing-05); }
+  .games-pk-mon__stats { grid-column: 2 / -1; grid-row: 4; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--rux-spacing-01) var(--rux-spacing-03); }
   .games-pk-mon__stats > .games-about__row { display: flex; gap: var(--rux-spacing-03); }
   .games-pk-mon__dex { grid-column: 3; grid-row: 2; }
   .games-pk-mon__dex + .games-pk-mon__dex { grid-row: 3; margin-block-start: var(--rux-spacing-04); }
 }
-/* A strip under 30rem wide, as on a phone: the name and the verdict stand
+/* A strip under 30rem wide, as on a phone: the name and any warning stand
    beside the picture, and the facts, one column, the moves, two by two,
    and the dex's lists go under it across the strip's whole width. */
 .games-pk-strip { container-type: inline-size; }
 @container (max-width: 29.98rem) {
-  .games-pk-mon { --games-pk-zoom-chosen: 2; --games-pk-well: calc(68 * 2 * var(--games-pk-px) + 2 * var(--rux-spacing-03)); --games-pk-well-h: calc(56 * 2 * var(--games-pk-px)); gap: var(--rux-spacing-04); grid-template-columns: var(--games-pk-well) minmax(0, 1fr); }
+  .games-pk-mon { gap: var(--rux-spacing-04); grid-template-columns: var(--games-pk-well) minmax(0, 1fr); }
   .games-pk-mon__main { display: contents; }
   .games-pk-mon__art { grid-row: span 2; }
   .games-pk-mon__head, .games-pk-mon__legal { grid-column: 2; align-self: start; }
   .games-pk-mon__about, .games-pk-mon__moves, .games-pk-mon__dex, .games-pk-mon__stats { grid-column: 1 / -1; }
   .games-pk-mon__move-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
   .games-pk-mon__dex + .games-pk-mon__dex { margin-block-start: 0; }
 }
 /* WHAT SAVE WILL CHANGE: a row for each change, the Pokémon's name and
@@ -523,7 +514,7 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-card { display: grid; gap: var(--rux-spacing-04); padding: var(--rux-spacing-04); }
 .games-pk-card[hidden] { display: none; }
 .games-pk-card__top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); }
-.games-pk-card__player { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; background: var(--rux-layer-02); overflow: hidden; }
+.games-pk-card__player { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; background: var(--rux-layer-accent-01); overflow: hidden; }
 .games-pk-card__player img, .games-pk-card__player canvas { display: block; image-rendering: pixelated; }
 .games-pk-card__player img { max-inline-size: 100%; max-block-size: 100%; }
 .games-pk-card__badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); justify-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-02); }

@@ -25,9 +25,9 @@
    `Emu.emulatorProfile.read()` reads what every profile is drawn from and
    answers `drive`, the last scan, `names`, each emulator, and
    `parts(name, again, remove)`, the nodes of one: `tags`, `about`, `version`,
-   `need`, `choices` and `copies`, each a list of sets, which carry their
-   own labels; and `written` and `file`, the technical lists, which the
-   Emulators page alone shows.
+   `need`, `choices`, `own`, a console's memory cards, and `copies`, each a
+   list of sets, which carry their own labels; and `written` and `file`,
+   the technical lists, which the Emulators page alone shows.
    `again` is called once a step has changed something, to read and draw it
    again; `remove` takes the emulator off this Mac, carry.js's own unless
    the page has more to do as it goes. `part(title, ...nodes)` is a heading over nodes.
@@ -88,6 +88,13 @@
     b.type = 'button';
     if (what) b.setAttribute('aria-label', what);
     return b;
+  }
+  // A console's memory card on the Saves page, as a line's button is.
+  function savesLink(s, card) {
+    const a = el('a', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', 'Open');
+    a.href = `saves.html?save=${encodeURIComponent(`${s.system}/${s.name}`)}`;
+    a.setAttribute('aria-label', `Open ${card}`);
+    return a;
   }
   // Facts side by side: a label over each value.
   function facts(pairs) {
@@ -433,7 +440,7 @@
   // One emulator's parts. `on(mac)` is this app as a Mac reported it, and
   // `needs` its files by system. `installs` is false for the library, which
   // the helper neither installs nor backs up.
-  function profile({ name, rule, systems, plays, why, saves, needs, on, installs = true }, { macs, drive, files }, again, remove) {
+  function profile({ name, rule, systems, plays, why, saves, own, needs, on, installs = true }, { macs, drive, files }, again, remove) {
     const installer = R.installerOf(files, name);
     const kept = R.keptVersion(installer);
     // The newest its project has out, as the home server asked it last night; a rolling build's is never a to-do.
@@ -502,13 +509,14 @@
     const choices = rule.choices?.length ? choicesPart(name, rule.choices, Boolean(macs.find(m => m.live))) : [];
     const copies = installs ? backups(name, macs, again) : [];
 
-    return { name, systems, tags, about, version, need, written, choices, file, copies };
+    return { name, systems, tags, about, version, need, written, choices, file, copies,
+      own: own.length ? [setOf('Console saves', own.map((s, i) => { const card = `Memory card${own.length > 1 ? ` ${i + 1}` : ''}`; return { name: card, sub: 'Shared by all its games', control: savesLink(s, card) }; }))] : [] };
   }
 
   // What every profile is drawn from, read at once.
   async function read() {
-    const [emulators, files, drive, games, saved, live, settings] = await Promise.all([R.emulators(), R.data.files(), R.data.lastScan(),
-      R.data.gameKeys(), R.data.macs(), R.helper.onMac ? R.helper.mac() : null, R.data.settings()]);
+    const [emulators, files, drive, games, saved, live, settings, saves] = await Promise.all([R.emulators(), R.data.files(), R.data.lastScan(),
+      R.data.gameKeys(), R.data.macs(), R.helper.onMac ? R.helper.mac() : null, R.data.settings(), R.data.saves()]);
     kept = settings;
     // This Mac, read now, stands in for its last report.
     const here = live && { name: live.mac, emulators: live.emulators, live: true };
@@ -530,6 +538,8 @@
         why: systems.map(s => emulators.systems[s].why),
         // An emulator keeps one save folder in the collection, named for the first system it plays.
         saves: `saves/${systems[0]}/, ${SAVES[first.saves]}`,
+        // The memory cards a console keeps for all its games.
+        own: saves.filter(s => systems.includes(s.system) && R.saveRules.sharedCard(s)),
         needs: systems.flatMap(s => R.needsOf(s, emulators.systems[s], bios)),
         on: mac => mac.emulators?.find(e => e.emulator === name)?.app ?? null,
       }, all, again, remove);

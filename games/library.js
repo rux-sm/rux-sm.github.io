@@ -379,17 +379,16 @@
   const lightOf = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   // The chosen console: its button pressed among the consoles, but while a
-  // playlist is chosen; over its games its logo, from brand/wordmarks/
-  // where it has one, else its name, from the wall's left edge, and
-  // the same logo small in the row under it; then its settings. A chosen playlist stands there in the console's place: its
-  // picture beside its name, and its picture small in the row.
+  // playlist is chosen; at the start of the row over its games its logo, from
+  // brand/wordmarks/ where it has one, else its name; then its settings. A
+  // chosen playlist stands there in the console's place: its picture beside
+  // its name.
   function renderConsole() {
     if (!chosen) return;
     const state = stateOf(chosen);
     const name = R.systemName(chosen);
     for (const b of $('games-picker').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(!playlist && b.dataset.console === chosen));
     const label = $('games-console-logo');
-    const badge = $('games-console-badge');
     const list = ownOf(playlist);
     if (list) {
       delete label.dataset.console;
@@ -397,28 +396,24 @@
       label.title = '';
       // Rename puts a field in the name's place, left standing while it is typed in.
       if (naming !== list.id || !label.querySelector('.games-option__field')) {
-        const line = el('span', 'games-option games-option--list');
-        const name = naming === list.id ? el('span', 'games-option__field') : el('span', 'games-option__name', list.name);
-        if (naming === list.id) name.append(field(list.name, typed => renameList(list, typed), { large: true }));
-        line.append(listPicture(list), name);
+        const line = el('span', 'games-option');
+        const words = naming === list.id ? el('span', 'games-option__field') : el('span', 'games-option__name', list.name);
+        if (naming === list.id) words.append(field(list.name, typed => renameList(list, typed)));
+        else words.title = list.name;
+        line.append(listPicture(list), words);
         redraw(label, line);
       }
-      redraw(badge, listPicture(list));
     } else {
       label.dataset.console = chosen;
       label.className = `games-console__logo${BUSY[state] ? ` games-kit--${state}` : ''}`;
       label.title = BUSY[state]?.(chosen) ?? '';
-      const drawLogo = () => {
-        const drawn = wordmarkOf(chosen);
-        drawn?.setAttribute('preserveAspectRatio', 'xMinYMid meet');
-        return drawn;
-      };
-      const line = el('span', 'games-option games-option--logo');
-      line.append(drawLogo() ?? el('span', 'games-option__name', name));
-      if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
+      const logo = wordmarkOf(chosen);
+      logo?.setAttribute('preserveAspectRatio', 'xMinYMid meet');
+      const line = el('span', 'games-option');
+      line.append(logo ?? el('span', 'games-option__name', name));
+      if (logo) line.append(el('span', 'rux--visually-hidden', name));
       if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
       label.replaceChildren(line);
-      badge.replaceChildren(drawLogo() ?? el('span', 'games-option__name', name));
     }
     // The row's menu is a playlist's own, where it is the account's.
     const more = $('games-wall-more');
@@ -430,12 +425,11 @@
   }
   $('games-wall-more').addEventListener('click', e => { if (ownOf(playlist)) openListMenu(ownOf(playlist), e.currentTarget); });
 
-  // THE EMULATOR, at the end of the chosen console's place over its games,
-  // where the helper answers: the console's drawing, its emulator and Ready;
-  // Settings, in a window, where Remove takes the emulator off this Mac; and
-  // the console's own saves, where it keeps any. A console not set up has
-  // Set up in their place, and one being set up or removed says so. A
-  // playlist, whose games are of many consoles, has none.
+  // THE EMULATOR, in the row over the chosen console's games, where the
+  // helper answers: Settings at the row's end, in a window, where Remove
+  // takes the emulator off this Mac. It says nothing more while it is ready;
+  // a console not set up has Set up, and one being set up or removed says so.
+  // A playlist, whose games are of many consoles, has none.
   // The emulators on this Mac, by name, as the helper last listed them.
   let apps = new Map(), appsFor = null;
   async function readApps() {
@@ -447,23 +441,15 @@
   function renderEmulator() {
     // Until the page opens on a console it is as skeleton.js left it.
     if (!chosen) return;
-    $('games-emulator').hidden = !helper || Boolean(playlist);
-    if ($('games-emulator').hidden) return;
-    const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
-    const art = $('games-emulator-art');
-    if (art.dataset.console !== system) Object.assign(art, { src: `brand/consoles/${system}.png` }).dataset.console = system;
-    $('games-emulator-name').textContent = emulator ?? name;
-    const on = state === 'on';
-    $('games-emulator-state').replaceChildren({ setting: 'Setting up…', keeping: 'Removing…' }[state] ?? padIndicator(on ? 'ok' : 'off', on ? 'Ready' : 'Not set up'));
-    $('games-emulator-moves').hidden = !on;
-    const kept = saves.find(s => s.system === system && !s.game);
-    $('games-emulator-saves').hidden = !kept;
-    const named = (id, words) => { $(id).title = words; $(id).setAttribute('aria-label', words); };
-    named('games-emulator-saves', `The ${name}'s own saves`);
-    named('games-emulator-settings', `${emulator} settings`);
-    named('games-emulator-setup', `Set up the ${name}`);
-    const setup = $('games-emulator-setup');
-    setup.hidden = state !== 'away';
+    const state = stateOf(chosen), emulator = emulatorOf(chosen), here = Boolean(helper) && !playlist;
+    const busy = here ? { setting: 'Setting up…', keeping: 'Removing…' }[state] : null;
+    const says = $('games-emulator-state'), gear = $('games-emulator-settings'), setup = $('games-emulator-setup');
+    says.hidden = !busy;
+    says.textContent = busy ?? '';
+    gear.hidden = !here || !emulator;
+    gear.disabled = Boolean(busy);
+    setup.hidden = !here || state !== 'away';
+    for (const [button, words] of [[gear, `${emulator} settings`], [setup, `Set up the ${R.systemName(chosen)}`]]) { button.title = words; button.setAttribute('aria-label', words); }
   }
   // A WINDOW OVER THE LIBRARY, which stays in use behind it: Design's
   // `frame-window`, in the middle of the page under the header each time it
@@ -522,7 +508,7 @@
     put('version', ...p.version);
     const more = el('a', 'rux--link', `Every file ${emulator} writes`);
     more.href = `emulators.html#${R.slug(emulator)}`;
-    put('files', ...p.copies, ...p.need, more);
+    put('files', ...p.own, ...p.copies, ...p.need, more);
     put('about', ...p.about);
   }
   function openWindow(emulator) {
@@ -545,7 +531,7 @@
     windowRead += 1;
     shownEmulator = null;
     settingsWindow.hidden = true;
-    if (within) $(shown($('games-emulator-settings')) ? 'games-emulator-settings' : 'games-emulator-setup').focus();
+    if (within) $('games-emulator-settings').focus();
   }
   function sayWindowState() {
     if (shownEmulator) $('games-emulator-window-state').replaceChildren(apps.get(shownEmulator) ? padIndicator('ok', 'Ready') : padIndicator('off', 'Not set up'));
@@ -556,10 +542,6 @@
     const emulator = emulatorOf(chosen);
     if (windowFits.matches) openWindow(emulator);
     else location.href = `emulators.html#${R.slug(emulator)}`;
-  });
-  $('games-emulator-saves').addEventListener('click', () => {
-    const kept = saves.find(s => s.system === chosen && !s.game);
-    if (kept) location.href = `saves.html?save=${encodeURIComponent(`${kept.system}/${kept.name}`)}`;
   });
   $('games-emulator-setup').addEventListener('click', () => getConsole(chosen));
 
@@ -584,10 +566,6 @@
   Promise.all(WORDMARKS.map(system => fetch(`brand/wordmarks/${system}.svg`).then(r => (r.ok ? r.text() : ''))
     .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {
     wordmarks = new Map(all.filter(([, svg]) => svg.localName === 'svg'));
-    // The longest logo's width over its height, which every logo over the
-    // games, and small in the row under it, is drawn as tall as that one
-    // fits its width at.
-    $('games-console-logo').closest('.games-games').style.setProperty('--games-mark-r-max', String(Math.max(...[...wordmarks.values()].map(ratioOf))));
     if (chosen) renderConsole();
   }).catch(error => console.error(error));
   // A console's logo, drawn in the text colour, with its width over its
@@ -737,11 +715,11 @@
   // A field for a playlist's name or its line of words: `keep` is handed
   // what was typed, trimmed, where it has changed; a name is never empty
   // nor another playlist's, and words may be emptied.
-  function field(value, keep, { label = 'Playlist name', max = 60, words = false, large = false } = {}) {
+  function field(value, keep, { label = 'Playlist name', max = 60, words = false } = {}) {
     const item = el('div', 'rux--form-item rux--text-input-wrapper');
     const outer = el('div', 'rux--text-input__field-outer-wrapper');
     const inner = el('div', 'rux--text-input__field-wrapper');
-    const input = el('input', `rux--text-input ${large ? 'rux--layout--size-lg' : 'rux--layout--size-md'}`);
+    const input = el('input', 'rux--text-input rux--layout--size-md');
     Object.assign(input, { type: 'text', autocomplete: 'off', maxLength: max, value });
     input.setAttribute('aria-label', label);
     let over = false;
@@ -3364,8 +3342,8 @@
   $('games-panel-close').addEventListener('click', e => { e.stopImmediatePropagation(); closeGame(); }, true);
 
   // A CONTROLLER MOVES THE FOCUS in three areas, the keyboard's arrows
-  // too: the consoles and playlists, the wall with its head and the
-  // controllers under it, and the game's pane. A move goes to the nearest place that way in the
+  // too: the consoles and playlists, the wall with its head, and the
+  // game's pane. A move goes to the nearest place that way in the
   // same area; past an area's edge left or right it goes to the next area's
   // own place: the chosen console or playlist, the chosen game's cover, and
   // where the focus last was in the game's pane, else Play. The focus ring

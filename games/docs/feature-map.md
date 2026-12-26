@@ -14,7 +14,7 @@ helper decides most of the Library.** Rux Emu Helper answers on
 127.0.0.1:47647, only to ruxio.net and :8641, and a page asks it only on a
 Mac with no touch screen (`helper.js`, `this-mac.js`). With no helper, or
 on a phone or iPad, the Library is the consoles, the wall and the side
-panel; the strip, the game's pane, the emulator card, the game menu, drag,
+panel; the strip, the game's pane, the emulator's Settings, the game menu, drag,
 gamepad and sound are gone. *Owner* is an account flag
 (`app_metadata.owner`); Problems, Favorite, Finished, patches and the
 emulators' choices are the owner's. Files are in `games/`.
@@ -43,8 +43,8 @@ games (⌘K) on every page.
 | Playlists, New playlist | the left pane | adding a game is the game menu's | `library.js` |
 | Show: All, Installed, Favorites | the wall's head; one with no games says how one gets there | Installed needs the helper | `library.js` |
 | Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |
-| Emulator card | the end of the console's logo, over the covers; not over a playlist: the console's drawing, its emulator over Ready, or over Set up where it is not set up; icons: Settings, Console saves; on a wall under 34rem the icons or Set up alone | the helper; Console saves where the console keeps some | `library.js`, `this-mac.js` |
-| Emulator's Settings window | the Emulator card's gear; tabs Settings, Version (Install, Remove), Files (backups, files it needs, Every file it writes) and About; drag its head, size its corner; under 56rem the gear opens the Emulators page | the helper | `library.js`, `emulator-profile.js` |
+| Set up, and the emulator's Settings | the wall's head: Settings, the gear at its end, not over a playlist; Set up beside Show for a console not set up, or Setting up… or Removing… in its place | the helper | `library.js`, `this-mac.js` |
+| Emulator's Settings window | the gear in the wall's head; tabs Settings, Version (Install, Remove), Files (Console saves, the console's memory cards, backups, files it needs, Every file it writes) and About; drag its head, size its corner; under 56rem the gear opens the Emulators page | the helper | `library.js`, `emulator-profile.js` |
 | The playlist's ⋮ | Rename, words, picture, Delete | a playlist chosen | `library.js` |
 | Play next | the wall's head | a playlist and the helper | `library.js` |
 | A cover | press to choose it, or open the side panel without a helper; right-click for the game menu | the menu needs the helper | `library.js` |

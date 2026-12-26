@@ -152,9 +152,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    page's middle. */
 .games-library { --games-side: 18.75rem; display: flex; flex-direction: column; }
 .games-library, .games-shelf { --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); --games-head: var(--rux-layout-size-height-lg); }
-/* The Library's tiles are panes: the consoles', the wall, the game's, and
-   the emulator's and the controllers' under the wall, each the theme's
-   corner and edge for a surface, Design's `--frame-radius-surface` and
+/* The Library's tiles are panes: the consoles', the wall and the game's,
+   each the theme's corner and edge for a surface, Design's `--frame-radius-surface` and
    `--frame-edge-surface`. */
 .games-picker, .games-game, .games-games__scroll { background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 /* STICKY HEADS USE DESIGN'S `frame-translucent` recipe. The games row keeps
@@ -328,41 +327,38 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    large again from 60rem. So a window being resized makes covers a
    little wider or narrower and never moves them apart. Its
    scroll area is the wall's whole tile, the covers 16px in from its sides:
-   what the wall holds, the console's logo or the playlist, stands at its
-   top and scrolls away with the covers, and the row under it stays. The
-   middle column is the wall's tile over the emulator's and the
-   controllers', the page's 16px between them as between the panes. */
-.games-games { --games-place: var(--rux-spacing-11); position: relative; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
-/* Over the covers stands one row: Show, Design's selectable tags, from the
-   wall's left edge, wrapping where they do not fit; then how many games the
-   wall shows, in the secondary text colour, and Sort, Design's small inline
-   dropdown, at the row's end, its list opening over the covers. While the
-   page loads the row keeps its room and shows nothing. The row is Design's
-   `frame-sticky`, staying at the wall's top as the wall scrolls, from edge to
-   edge and 48px tall, as every pane's head is, its icon buttons flush at its
-   end, whether or not the small logo is there. Stuck, it takes the pane's
-   fill and Design's shadow, see-through over a blur of the covers passing
-   under it, as every pane's head is. The row is laid from its end backwards and its
-   lines from the bottom up, so each part keeps its place, the small logo,
-   then Show, then the row's end, and what has no room leaves in that order:
-   the small logo first, then Show, onto a line over the row's end. The covers
-   stand 8px under it, so 16px under Show's tags, as far as they stand from
-   each other. */
-.games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-03); padding-inline-start: var(--rux-spacing-05); display: flex; flex-flow: row-reverse wrap-reverse; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
-.games-show { order: 2; flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
-/* Show is as wide as its tags in one line where the row has the room, so the
-   row's end goes under it before a tag is squeezed. The row's end, kept
-   together and wrapping under Show where both do not fit: a console not set
-   up or removed saying so, Play next, Design's small ghost button, then Set
-   up for a console not set up, Sort, and the console's or the playlist's
-   menu, Design's small ghost icon buttons; on a wall too narrow for all of it in one line, it wraps from
-   the end. */
-.games-games__end { order: 1; flex: none; max-inline-size: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; margin-inline-start: auto; }
-.games-games__end > :not(.rux--btn--icon-only) { margin-inline-end: var(--rux-spacing-05); }
+   the row at its top, with what the wall holds, stays as they scroll. */
+.games-games { position: relative; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
+/* OVER THE COVERS stands one row, from edge to edge and 48px tall as every
+   pane's head is, Design's `frame-sticky`, staying at the wall's top as the
+   covers pass under it, see-through over a blur of them. From its start:
+   what the wall holds, a console's logo or a playlist's picture and name,
+   which takes the room that is left; what comes next, Play next in a
+   playlist, or Set up, or what a console being set up or removed is doing;
+   Show, Design's selectable tags; and flush at its end Sort and the
+   emulator's Settings, or the playlist's menu, Design's ghost icon buttons.
+   Show and the row's end are as wide for every console and playlist, so they
+   stand at one place. The covers stand 8px under it. */
+.games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-03); padding-inline-start: var(--rux-spacing-05); display: flex; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
+.games-show { flex: none; display: flex; gap: var(--rux-spacing-03); }
+.games-games__end, .games-games__next { flex: none; display: flex; align-items: center; }
+.games-games__next { gap: var(--rux-spacing-05); }
+.games-games__next:not(:has(> :not([hidden]))), :is(.games-games__end, .games-games__next) > [hidden] { display: none; }
+.games-games__state { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
+/* On a wall under 38rem the row is two lines, 48px each: what the wall holds
+   and what comes next, over Show and the row's end; Show's tags wrap where a
+   theme's letters are too wide for one line. */
+@container wall (max-width: 37.98rem) {
+  .games-games__scroll { --games-wall-head: calc(2 * var(--games-head)); }
+  .games-games__head { display: grid; grid-template: "logo next" var(--games-head) "show end" minmax(var(--games-head), auto) / minmax(0, 1fr) auto; }
+  .games-console__logo { grid-area: logo; }
+  .games-games__next { grid-area: next; padding-inline-end: var(--rux-spacing-05); }
+  .games-show { grid-area: show; flex-wrap: wrap; }
+  .games-games__end { grid-area: end; justify-content: flex-end; }
+}
 /* A playlist's line of words, under the row, in the secondary text colour. */
 .games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
-.games-games__end > [hidden] { display: none; }
-.games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--games-head) + var(--rux-spacing-03)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); }
+.games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--games-wall-head, var(--games-head)) + var(--rux-spacing-03)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); }
 /* Under 42rem the page scrolls whole, so the wall is no scroll area of its
    own: one that keeps its scroll to itself catches the wheel over the
    covers and the page stops there. */
@@ -370,76 +366,25 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-games__scroll { overflow-y: visible; overscroll-behavior-y: auto; }
   .games-games__head { position: relative; }
 }
-/* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
-   with the covers, a place 80px tall, Carbon's eleventh spacing, on the
-   pane's own fill over a line in the subtle border's colour. A console's
-   logo stands there from the left, every logo one height, as the logo's
-   rule says, drawn in the theme's text colour, every part of it, by the
-   ink filter index.html holds, as the words beside it are. A playlist's
-   picture stands there instead, a square 48px a side, 16px
-   in from the place's edges, beside its name, Carbon's fourth heading.
-   At a console's end stands its emulator, in a room as wide for every
-   console, --games-emulator-room, which the logos' height leaves free. */
-.games-wall__top { --games-emulator-room: 13rem; flex: none; block-size: var(--games-place); display: flex; align-items: center; margin-inline: calc(-1 * var(--rux-spacing-05)); border-block-end: 1px solid var(--rux-border-subtle-01); }
-.games-console__logo { position: relative; flex: 1; align-self: stretch; min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); }
+/* WHAT THE WALL HOLDS, at the row's start. A console's logo is 24px tall,
+   one height for every console, drawn in the theme's text colour, every part
+   of it, by the ink filter index.html holds, as the words beside it are; a
+   console with no logo is named in words. A playlist is its picture, as in
+   the left pane, beside its name, in the panes' labels' heading. */
+.games-console__logo { flex: 1; min-inline-size: 0; color: var(--rux-text-primary); }
+.games-console__logo .games-mark { flex: 0 1 auto; min-inline-size: 0; block-size: 1.5rem; inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
+.games-console__logo .games-option__name { font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); }
 .games-mark { filter: url(#games-ink); }
 .games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 .games-ink { flood-color: var(--rux-text-primary); }
 /* A logo drawn two ways is shown by the drawing made for one colour, with
    its cut lines: brand/wordmarks/ marks each with data-mark. */
 .games-mark [data-mark="colour"] { display: none; }
-.games-option--logo { --games-logo-h: min(calc(var(--games-place) - 2 * var(--rux-spacing-05)), calc((100cqi - 2 * var(--rux-spacing-05) - var(--games-emulator-room)) / var(--games-mark-r-max, 1))); position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-05); }
-/* The logo is placed over its place, not laid out in it, so the place's
-   size is the pane's and no logo's. Every logo is one height, so none
-   stands shorter for being long: the height at which the longest logo,
-   --games-mark-r-max, which library.js measures from the files, is as wide
-   as the wall less 16px at each side and the emulator's room; no taller than the place less 16px over and under it; and centred in
-   it. That height is --games-logo-h. It starts 16px in, in line with the
-   row and the covers under it. */
-.games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-05); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: var(--games-logo-h); }
-.games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
-.games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
 /* Rename's field stands in the name's place, as wide as a long name. */
 .games-option__field { flex: 1; min-inline-size: 0; max-inline-size: 30rem; }
 .games-games__field { margin-block-end: var(--rux-spacing-05); max-inline-size: 30rem; }
-.games-option--list > .games-list__icon { inline-size: 3rem; block-size: 3rem; }
-.games-option--list > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
-/* THE SMALL LOGO, at the start of the row over the covers once the one over
-   it has scrolled away, so the wall still says whose games these are:
-   straight on the row, in the text colour as the one over it is, and every logo
-   one height, as over the games: 24px, or less where the longest logo at 24px
-   would be wider than the row; a console with no logo is named in words, and
-   a playlist is its picture, a 40px square. It takes its room at the row's
-   start, so Show moves along. Where the row has no room for it beside Show
-   and the row's end it goes to a line of its own, and what it holds adds
-   nothing to a line's height, so that line has none and nothing of it shows:
-   the row is as tall stuck as it was, and the covers do not move. Under a
-   console's logo the row's cover hides that and fades away, as the row's rule
-   says. In a playlist, and where there is no cover, the two fade in together
-   at their places on Carbon's productive entrance over slow-01, so neither is
-   seen to jump. As the row leaves the wall's top the two fade out where they
-   stand, on Carbon's productive exit over moderate-02; the small logo then
-   gives its room back, and Show fades in at the row's start over slow-01, so
-   Show is never seen to move. Show's two fades are two numbers,
-   --games-show-out and --games-show-in, each running from 0 to 1, the second
-   after the first, and Show is as clear as the greater of what the first has
-   left and the second has brought. They run only as the row leaves the top,
-   so nothing fades as the page opens. */
-.games-console__badge { display: none; opacity: 0; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9), display 240ms allow-discrete; order: 3; flex: none; align-self: stretch; align-items: center; min-block-size: 0; max-inline-size: 100%; overflow: clip; color: var(--rux-text-primary); }
-.games-console__badge > * { margin-block: calc(var(--games-head) / -2); }
-.games-console__badge > .games-list__icon { inline-size: 2.5rem; block-size: 2.5rem; }
-.games-console__badge > .games-mark { block-size: min(1.5rem, calc((100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
-.games-console__badge > .games-option__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
-.games-games__head[data-stuck] .games-console__badge { display: flex; opacity: 1; }
-.games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: games-badge-in 400ms cubic-bezier(0, 0, 0.38, 0.9); }
-.games-show { opacity: max(1 - var(--games-show-out), var(--games-show-in)); transition: --games-show-out 240ms cubic-bezier(0.2, 0, 1, 0.9), --games-show-in 400ms cubic-bezier(0, 0, 0.38, 0.9) 240ms; }
-.games-games__head[data-stuck] .games-show { --games-show-out: 0; --games-show-in: 0; transition: none; }
-@keyframes games-badge-in { from { opacity: 0; } }
-@property --games-show-out { syntax: "<number>"; inherits: false; initial-value: 1; }
-@property --games-show-in { syntax: "<number>"; inherits: false; initial-value: 1; }
-@media (prefers-reduced-motion: reduce) { .games-games__head :is(.games-console__badge, .games-show) { animation: none; transition: none; } }
 /* THE GAME'S PANE, the third: the chosen game's picture at its top, behind
-   the game's row; its logo on the picture's foot; under them About, a card;
+   the game's row; its logo on the picture's foot; under them About, under a line;
    then the strip at its foot, under a line, only while it has something to
    say. The pane scrolls where the window is shorter than it. */
 .games-game { --games-title: var(--games-head); grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior-y: contain; }
@@ -555,10 +500,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__logo:empty { display: none; }
 .games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
 .games-chosen__logo img:not([src]) { visibility: hidden; }
-/* ABOUT, a card, as Spotify's pane holds its parts: a layer up from the
-   pane, the theme's corner for an item, 16px in from the pane's sides and
-   from what is above and below it, its rows from edge to edge of it. */
-.games-game > .games-about { margin: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
+/* ABOUT stands on the pane's own fill, 16px under what is above it, under a
+   line from edge to edge in the subtle border's colour. */
+.games-game > .games-about { margin-block-start: var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
    the game's name, a line in its place; in the game's pane the move and its icons; and enough
@@ -604,16 +548,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    read them, which skeleton.js puts there. */
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
-.games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }
+.games-skel-title { display: block; inline-size: 8rem; block-size: 1.5rem; margin: 0; }
 .games-skel-console, .games-skel-list { display: block; inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-03); }
 :is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
-/* The emulator and the controllers while the page loads, there from the
-   first paint where the helper answered when the page last opened, which
-   skeleton.js sees to: a block in each picture's place, a line each for
-   its name and badge, and a block for the icon every console has. */
-.games-library--loading :is(.games-emulator__art, .games-emulator__moves > :not(.games-skel-pick)), .games-library:not(.games-library--loading) :is(.games-skel-art, .games-emulator__moves > .games-skel-pick) { display: none; }
-.games-skel-art { flex: none; display: block; inline-size: 2.25rem; block-size: 2rem; }
+/* The controllers while the page loads, there from the first paint where
+   the helper answered when the page last opened, which skeleton.js sees to:
+   a block in the picture's place and a line each for its name and badge. */
 .games-skel-hand { flex: none; display: block; inline-size: 2.5rem; block-size: 2rem; }
 .games-skel-who { display: block; inline-size: 5rem; block-size: 1lh; margin: 0; clip-path: inset(var(--rux-spacing-01) 0); }
 .games-device__state > .games-skel-who { inline-size: 4rem; }
@@ -813,9 +754,9 @@ button.games-slot__box:disabled:hover { background: transparent; }
 /* THE REFUSAL. The chosen console's logo shakes its head. Carbon has no
    motion for it: three short swings on the productive standard curve, none
    where motion is reduced. */
-.games-kit--shakes .games-option--logo { animation: games-shake 400ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-kit--shakes .games-option { animation: games-shake 400ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 @keyframes games-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px) rotate(-4deg); } 45% { transform: translateX(7px) rotate(3deg); } 70% { transform: translateX(-4px) rotate(-1deg); } }
-@media (prefers-reduced-motion: reduce) { .games-kit--shakes .games-option--logo { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .games-kit--shakes .games-option { animation: none; } }
 /* THE HINTS, over the wall while a controller is in use, 16px up from its
    foot: each button as the controller prints it, in a ring, beside
    what it does here, on the raised layer as a menu is. */
@@ -839,35 +780,13 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-learn__pick:empty { display: none; }
 .games-learn__choice { max-inline-size: none; inline-size: 100%; }
 
-/* THE EMULATOR AND THE CONTROLLERS, one shape each: a picture, then a name
-   over a badge, such as Ready. */
+/* THE CONTROLLERS, one shape each: a picture, then a name over a badge,
+   such as Ready. */
 .games-device__row { min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-04); }
 .games-device__who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-01); }
 .games-device__name, .games-device__state { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-device__name { font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-text-primary); }
 .games-device__state { display: flex; align-items: center; gap: var(--rux-spacing-03); min-block-size: 1lh; color: var(--rux-text-secondary); }
-/* THE EMULATOR, at the end of the console's place, its buttons flush with
-   the wall's edge as every head's are: the console's drawing at its own
-   size, as in the left pane, then the emulator over its badge, or over Set
-   up in the badge's place, then its icons. It is as wide for every console,
-   so each one's starts at one place. On a wall under 34rem its icons, or Set
-   up, stand alone, so the logo keeps its room. */
-.games-emulator { flex: none; inline-size: var(--games-emulator-room); display: flex; align-items: center; }
-.games-emulator[hidden] { display: none; }
-.games-emulator > .games-device__row { flex: 1; }
-.games-emulator__art { flex: none; inline-size: 2.25rem; block-size: 2rem; object-fit: none; image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
-.games-emulator__moves { flex: none; display: flex; }
-.games-emulator__moves[hidden] { display: none; }
-.games-emulator__setup { align-self: start; }
-.games-emulator:has(.games-emulator__setup:not([hidden])) .games-device__state { display: none; }
-.games-emulator__setup[hidden] { display: none; }
-@container wall (max-width: 33.98rem) {
-  .games-wall__top { --games-emulator-room: 3rem; }
-  .games-emulator { inline-size: auto; }
-  .games-emulator > .games-device__row { flex: none; }
-  .games-emulator :is(.games-emulator__art, .games-skel-art, .games-device__name, .games-device__state) { display: none; }
-  .games-emulator:has(.games-emulator__setup:not([hidden])) { padding-inline-end: var(--rux-spacing-05); }
-}
 /* AN EMULATOR'S SETTINGS AND A GAME'S MANUAL, each in Design's
    `frame-window` over the Library: a pane that fills the window, its head
    the panes' own, the settings' tabs sharing the width and what the chosen

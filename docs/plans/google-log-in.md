@@ -10,8 +10,7 @@ Every app of rux's own, Pixels among them, has one way in: Continue with
 Google, on `/login/`. Nobody there has a username, a password or a PIN, and
 nobody plays as a guest. Someone new presses the button once, rux ticks their
 apps on the Account page, and they are in. rux's own account keeps
-everything it holds. The other old accounts and the Pixels guests are
-deleted. The Scheduler's log-in and accounts do not change.
+everything it holds. The Scheduler's log-in and accounts do not change.
 
 ## Decisions
 
@@ -40,17 +39,14 @@ The way in:
 - **The key is Ruxio website, in rux's own Google Cloud project Ruxio,** apart
   from the bus company's. Only rux handles its secret.
 
-The accounts there are:
+The account there is:
 
 - **rux's own account stays, on rux's Gmail,** because it holds the Games
-  saves, Money, the Paint drawings' owner mark and the Pixels puzzles. Supabase joins a Google log-in to the account with the
-  same email, and the owner is a mark on the account and not its email.
-- **The other four accounts on `ruxio-apps` are deleted,** and their people
-  come back through Google as new accounts. One holds a Sevens table shared
-  with the owner, which goes with it, and is linked to a person in Money, who
-  stays with no log-in linked. The others hold nothing.
-- **Each deletion is confirmed by rux on the day, with its counts,** because it
-  cannot be undone.
+  saves, Money, the Paint drawings' owner mark and the Pixels puzzles. Supabase
+  joins a Google log-in to the account with the same email, and the owner is a
+  mark on the account and not its email.
+- **The person in Money whose old account is gone keeps their records,** with no
+  log-in linked until they come back through Google and rux links it.
 
 Pixels:
 
@@ -58,8 +54,6 @@ Pixels:
   on the door all go, and its pages are locked as every app's are.
 - **Pixels opens only to people rux ticks,** as every other app does, so one rule
   covers them all.
-- **The eight guest players are deleted with their results.** None has drawn a
-  puzzle or a rift.
 - **A player is an account, and friends stay.** A friend link still asks before
   it adds, and someone not logged in goes to the log-in first and back to it.
 - **A home screen icon carries nothing,** because a guest's key was all it
@@ -81,8 +75,6 @@ None open.
       password form from `/login/`.
 - [ ] Take the guest out of Pixels' pages and scripts, `funnel.js`,
       `login/app.js`, `account.js` and `switcher.js`.
-- [ ] Delete the eight guests and the four old accounts, on rux's yes to the
-      counts.
 - [ ] Drop the guest functions, `pixels_player_keys`, `pixels_door_log`, the PIN
       and key columns, the guest half of `pixels_prune` and every grant to
       `anon` on a Pixels function, as a migration shown to rux first.

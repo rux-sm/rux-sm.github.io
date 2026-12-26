@@ -50,13 +50,8 @@ is up.
   migration fails.
 - **Accounts keep their ids.** Each account that can open one of the
   moving apps is copied into `ruxio-apps` with the same id, email and
-  password, so every row that names an account still finds it. Today
-  that is the owner, one test account, the two LN readers and the one
-  Pixels and Sevens player. The five Scheduler-only staff accounts and
-  the Scheduler's bot are not copied.
-- **Pixels guests keep their way in.** A guest has no account; their
-  browser keeps a key, and `pixels_player_keys` holds its hash. That
-  table moves whole, so the same key opens the same player.
+  password, so every row that names an account still finds it. The
+  Scheduler-only staff accounts and the Scheduler's bot are not copied.
 - **`funnel.js` picks the project from the app,** the page's first path
   segment, and `account.js` uses it: `scheduler/` and its link
   pages use `ruxio-scheduler`, and every other page uses `ruxio-apps`.
@@ -104,10 +99,9 @@ is up.
 - [ ] Install helper 59 by hand on each Mac but the MacBook Pro, which
       has it, because helper 57 takes installers only from
       `ruxio-scheduler`, and put its build on the games share.
-- [ ] Check in Chrome what a save or another account proves: a Pixels
-      guest by name and PIN, a Sevens deal, an Emu save loaded on a Mac,
-      and a Scheduler staff account opening the board, its Account page
-      and no other app.
+- [ ] Check in Chrome what a save or another account proves: a Sevens
+      deal, an Emu save loaded on a Mac, and a Scheduler staff account
+      opening the board, its Account page and no other app.
 - [ ] After a week, remove the moved tables, functions and buckets, and the
       five copied accounts' access to moved apps, from `ruxio-scheduler`,
       and delete the two empty notes buckets.

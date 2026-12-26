@@ -6,10 +6,11 @@ type: plan
 
 ## Goal
 
-Games has a screen for the couch: one game fills the TV, a controller does
-everything on it, and nothing needs a pointer. From it rux plays or
-downloads the game, manages its saves, and sees whether the controller in
-hand is set up for that console.
+Games has a screen for a controller: one game fills the window, a
+controller does everything on it, and nothing needs a pointer. It is used
+most days on the MacBook's own screen and some days on a TV, and reads well
+on both. From it rux plays or downloads the game, manages its saves, and
+sees whether the controller in hand is set up for that console.
 
 The Library today is a desk layout of three panes with small words, menus
 and windows. It already has every action the TV needs, in
@@ -57,8 +58,12 @@ and `games/gamepad.js`; this plan gives them a second face.
 - **Game settings stay at the desk:** patches, Finished, playlists, Sound,
   Full screen and Remove from this Mac.
 - **Its parts are Games' own, under `games-tv`,** every colour a `--rux-*`
-  token, so it follows the theme. Their sizes follow the window, laid out
-  for 1920 by 1080, so it reads the same on any TV.
+  token, so it follows the theme. It fills the window with no bars, on the
+  MacBook's taller screen and a TV's wider one alike, and its sizes follow
+  the window, so the words are as large on a TV across the room as on the
+  MacBook at arm's length.
+- **The keyboard moves it too,** by the arrow keys, Return and Esc, for the
+  days no controller is on.
 - **It needs the helper,** as the game's pane does; a Mac without it is
   not offered the view.
 
@@ -69,13 +74,22 @@ uncommitted page on rux's Mac.
 
 - **How does the TV screen open and close?** Recommended: a TV button in
   the Library's head and an address to bookmark, `?tv`, with B on the game
-  going back to the Library. The other way is opening by itself whenever
-  the window is full screen.
+  going back to the Library, and Games opening on this Mac in whichever of
+  the two was open last. The other way is opening by itself whenever the
+  window is full screen.
 - **What stands before the consoles in the top row?** Recommended:
   Continue playing and Favorites, so the game played last is one press
   away. Playlists could follow them, or wait.
-- **Does the game's clip play on the TV?** Recommended: yes, after a
-  moment on a game, over the fan art, with sound only where Sound is on.
+- **What do the game's clip and screens do?** The server keeps a clip, a
+  screenshot, a title screen, a logo, fan art, a back cover, a 3D box, a
+  cartridge or disc and a manual for almost every game. Recommended: the
+  fan art stays the backdrop; a screen beside the game shows its
+  screenshot at once and its clip after a moment, whole and sharp as the
+  Library's pane draws it, with sound only where Sound is on; the logo
+  stands for the name; the title screen stands behind Play's steps. The
+  back cover, 3D box, cartridge and manual stay at the desk. The other way
+  is the clip over the whole backdrop, which makes an old console's small
+  picture soft.
 
 ## Tasks
 
@@ -85,7 +99,7 @@ uncommitted page on rux's Mac.
       status, and a game's saves.
 - [ ] Draw the view in `games/tv.js`: fan art, consoles, the game, the
       strip, the three actions and the hints, moved by a controller and
-      the arrow keys, in every theme.
+      the keyboard, in every theme, at the MacBook's window and a TV's.
 - [ ] Download and Play on the view: the bar on the cover, the checklist
       with its questions answered by controller, and the screen while a
       game plays.

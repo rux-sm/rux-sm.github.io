@@ -1073,8 +1073,8 @@
     const next = make(() => { if (game === g) none(); });
     next.addEventListener('load', () => { if (game === g && !next.isConnected) settle(place, next); }, { once: true });
   }
-  // The chosen game's logo under its name in words, so it is named for
-  // nothing; a game with no logo has its picture alone. On a dark theme,
+  // The chosen game's logo, which names it on its picture; a game with no
+  // logo has its name in words over the picture, on glass. On a dark theme,
   // one whose words are lighter than its fill, the logo's black is drawn
   // white, and drawn again when the theme changes. A logo is a name, so when the game
   // changes the last one's fades out at once on Carbon's fast-02 productive
@@ -1091,13 +1091,15 @@
     const dark = lightOf(colourOf('var(--rux-text-primary)')) > lightOf(colourOf('var(--rux-layer-01)'));
     probe.remove();
     const place = $('games-chosen-logo');
+    const title = $('games-chosen-title');
     if (changed) {
+      title.classList.remove('frame-translucent--over');
       for (const old of place.querySelectorAll('img')) {
         if (calm()) old.style.opacity = '0';
         else old.animate({ opacity: 0 }, { duration: 110, easing: 'cubic-bezier(0.2, 0, 1, 0.9)', fill: 'forwards' });
       }
     }
-    showWhenLoaded(g, place, none => Object.assign(R.logo(g, none, dark), { alt: '' }), () => settle(place));
+    showWhenLoaded(g, place, none => Object.assign(R.logo(g, none, dark), { alt: '' }), () => { settle(place); title.classList.add('frame-translucent--over'); });
   }
   new MutationObserver(() => drawLogos()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // A picture or clip for the game's picture, marked to be drawn with
@@ -1225,7 +1227,7 @@
   let paneOver = false;
   let asking = false;
   // THE PANE'S VIEW, as Spotify's Queue takes its pane: Saves stands in
-  // the game's place, shown by its button under the game's logo and closed
+  // the game's place, shown by its button beside Play and closed
   // by its ✕. A view open shows the pane wherever it was hidden, and the
   // pane hidden again closes it.
   let view = null;
@@ -1284,7 +1286,7 @@
     if (s.state === 'arriving') return [comingOf(s)];
     if (waiting.has(keyOf(g))) return [`Setting up ${emulatorOf(g.system)}…`];
     if (s.state === 'held') return state === 'on' ? ['Play', () => play(g)]
-      : state === 'away' ? [`Set up the ${R.systemName(g.system)}`, () => getConsole(g.system)] : [BUSY[state](g.system)];
+      : state === 'away' ? ['Set up', () => getConsole(g.system)] : [BUSY[state](g.system)];
     if (!keeps) return ['Update the helper', () => { location.href = 'status.html'; }];
     if (state === 'keeping') return [BUSY[state](g.system)];
     return [s.state === 'failed' ? 'Try again' : s.done ? 'Resume download' : `Download ${R.size(g.size)}`, () => getGame(g)];
@@ -1292,7 +1294,7 @@
   function renderGo() {
     const [words, run] = nextOf(game);
     const b = $('games-chosen-go');
-    b.textContent = words;
+    b.textContent = b.title = words;
     b.disabled = !run || moving;
     renderStart();
   }
@@ -1469,7 +1471,8 @@
   // ticked while on, its note as its tooltip; Favorite and Finished, ticked
   // while on; Frame picture, or Frame clip, for
   // the chosen game's where some of it is cut off; About this copy, which opens the panel on what the scan read
-  // of the game; from Game settings alone, as they are for every game, Sound, ticked
+  // of the game; from Game settings alone, as they are for every game,
+  // Controllers, which opens the Controllers view, Sound, ticked
   // while the page's own sounds are on, and Full screen, the owner's,
   // ticked while games open full screen; and, where any of it is here,
   // Remove from this Mac, which takes it off.
@@ -1495,10 +1498,10 @@
       ...(ownOf(playlist) && listOf(playlist).includes(g)
         ? [menuItem(menu, `Picture of ${ownOf(playlist).name}`, () => pictureList(ownOf(playlist), g), { checked: pictureOf(ownOf(playlist)) === g })] : [])] : []),
       );
-    // Sound and Full screen are for every game, so they stand apart: Sound
-    // this browser's, Full screen the owner's account's.
+    // Controllers, Sound and Full screen are for every game, so they stand
+    // apart: Sound this browser's, Full screen the owner's account's.
     if (settings) {
-      menu.append(divider(), menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
+      menu.append(divider(), ...(padNow ? [menuItem(menu, 'Controllers', () => showView('games-pads'))] : []), menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
         ...(owner ? [menuItem(menu, 'Full screen', () => setFull(!full), { checked: full })] : []));
     }
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
@@ -1508,7 +1511,7 @@
   }
   $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget, { settings: true }); });
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
-  // MANUAL, under the game's logo: the chosen game's manual in a window over
+  // MANUAL, beside Play: the chosen game's manual in a window over
   // the Library, headed by the game's name, a page at a time, in Chrome's own
   // PDF viewer without its toolbar, which a button beside the close opens in
   // a tab of its own with it. The window is as tall as it has room for and
@@ -1691,7 +1694,7 @@
       const go = $('games-save-go');
       const words = [name, note].filter(Boolean).join(' · ');
       go.disabled = off;
-      go.title = words || 'Saves';
+      go.title = words ? `Saves: ${words}` : 'Saves';
       go.setAttribute('aria-label', words ? `Saves, ${words}` : 'Saves');
       if (off && !moving && view === 'games-saves') showView(null);
     };
@@ -2387,13 +2390,11 @@
     say(fixes.length > 1 ? 'Fixed.' : `The ${fixes[0][1].name} is ready as player ${fixes[0][0]}.`);
     return true;
   }
-  // THE CONTROLLERS, in the game's pane under Saves and Manual: each one on,
+  // THE CONTROLLERS, at the foot of the game's pane while one is on: each,
   // its drawing lit by each press, by its player and Ready, Fix or New. It
-  // opens the controller's map, where Set up fixes it. With none on, the
-  // row says so. All controllers opens the Controllers view. renderPad
+  // opens the controller's map, where Set up fixes it. renderPad
   // hands over the boxes it reads, so the emulators are read once for both.
   let padNow = null, playersTurn = 0;
-  $('games-players-all').addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
   // Each drawing in brand/controllers/, fetched once.
   const drawings = new Map();
   const drawing = name => {
@@ -2411,9 +2412,8 @@
   const mapOf = h => (h.state?.[0] === 'ok' ? h.state[2].map : {});
   async function renderPlayers() {
     const box = $('games-players');
-    box.hidden = !padNow;
-    if (box.hidden) return;
     const turn = ++playersTurn;
+    if (!padNow) { box.hidden = true; return; }
     const { system, places } = padNow;
     const known = await padInfoNow();
     const rows = [];
@@ -2452,18 +2452,8 @@
       li.append(open);
       rows.push(li);
     }
-    if (!rows.length) {
-      const none = el('li', 'games-device'), row = el('div', 'games-device__row'), art = el('span', 'games-device__art'), who = el('span', 'games-device__who');
-      const icon = iconOf('#i-game--console');
-      icon.setAttribute('width', '24');
-      icon.setAttribute('height', '24');
-      art.append(icon);
-      who.append(el('span', 'games-device__name', 'No controller'), el('span', 'games-device__state', 'Turn one on'));
-      row.append(art, who);
-      none.append(row);
-      rows.push(none);
-    }
     if (turn !== playersTurn) return;
+    box.hidden = !rows.length;
     $('games-players-list').replaceChildren(...rows);
     // The plain drawing of a controller in hand is its map: the card shows
     // its body alone, cropped to it, without the labels.

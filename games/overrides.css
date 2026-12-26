@@ -18,13 +18,17 @@
 .games-foot .games-foot__go > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
 /* While Play starts a game its loading stands in the move's place. */
 .games-foot .games-foot__go > .rux--btn.rux--btn--primary[hidden] { display: none; }
-/* Show's tags are Carbon's large selectable tag, filled: one not chosen
-   stands on Design's translucent layer with no line round it, so the
-   console's colour behind the row shows through it, where Carbon's is the
-   wall's own layer inside a line; the chosen one is Carbon's, the inverse
-   fill. */
-.games-show .rux--tag--selectable:not(.rux--tag--selectable-selected) { border-color: transparent; background-color: var(--rux-layer-translucent); }
+/* Show's tags are Carbon's large selectable tag: one not chosen is its
+   word alone, in the secondary text colour, where Carbon's is filled inside
+   a line, and is filled under the pointer; the chosen one is Carbon's, the
+   inverse fill. */
+.games-show .rux--tag--selectable:not(.rux--tag--selectable-selected) { border-color: transparent; background-color: transparent; color: var(--rux-text-secondary); }
 .games-show .rux--tag--selectable:not(.rux--tag--selectable-selected):hover { background-color: var(--rux-layer-translucent-hover); }
+
+/* Play stands beside two icons, so its words, which can be as long as a
+   download's size, take the room Carbon keeps at a button's end for an
+   icon, and end in an ellipsis where they are longer. */
+.games-game__go > .rux--btn.rux--btn--primary:not([hidden]) { display: block; padding-inline-end: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* The Library panel holds the consoles' pane whole, whose labels and rows
    keep their own inset, so its content takes no inset of its own, and the

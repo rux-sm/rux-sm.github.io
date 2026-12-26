@@ -9,8 +9,8 @@
    under what it shapes, so from the first paint the skeleton covers stand in that shape,
    a skeleton row stands for each playlist, About holds a
    line for each of those facts and the words' lines only where there were
-   words, and the emulator's Settings and the controllers have their places,
-   and nothing changes shape or place as the rest of the scripts arrive.
+   words, and the emulator's Settings has its place, and nothing changes
+   shape or place as the rest of the scripts arrive.
    ========================================================================== */
 (() => {
   'use strict';
@@ -32,11 +32,8 @@
   };
   const rows = document.getElementById('games-lists');
   for (let n = Math.min(kept('emu-lists'), 50); n > 0; n -= 1) rows.append(listRow());
-  // The emulator's Settings over the covers, and the controllers.
-  if (kept('emu-foot') > 0) {
-    document.getElementById('games-emulator-skel').hidden = false;
-    document.getElementById('games-players').hidden = false;
-  }
+  // The emulator's Settings over the covers.
+  if (kept('emu-foot') > 0) document.getElementById('games-emulator-skel').hidden = false;
   let about = null;
   try { about = JSON.parse(localStorage.getItem('emu-about')); } catch { /* About keeps the shape the page gives it */ }
   if (Array.isArray(about)) {

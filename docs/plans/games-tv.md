@@ -187,10 +187,6 @@ None open.
 
 ## Tasks
 
-- [ ] The reporter: Play's steps, questions and failures, a download's
-      progress and the page's words go through it, and the Library's
-      window and strip draw from it. The Library's screens are captured
-      before and after and compared, since it must look the same.
 - [ ] Hand the view the rest it needs from `games/library.js`: the games
       by console, the chosen game and choosing one, Show, Favorite, each
       controller's status, a game's saves, and whether the owner is

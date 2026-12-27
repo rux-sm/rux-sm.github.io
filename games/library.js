@@ -98,9 +98,23 @@
   const waiting = new Set();
   const wanted = new Set();
   let starting = null;
-  // What Play's loading shows, by renderStart.
+  // Play's state, which renderStart draws.
   let launch = null;
   let launchEnds = 0;
+  // THE PAGE'S FACE. A move tells the face in front what has changed, and the
+  // face draws it: `stood` once how the games stand on this Mac has, `coming`
+  // once only how far a download has come has, `launch` once Play's state
+  // has, with whether Play has just begun, and `saying` once the page's
+  // words have. The Library is the face, `desk`.
+  const desk = {
+    // Nothing is drawn again under a held game or an open panel.
+    stood: () => { if (!panelOpen() && !drag?.on) render(); },
+    coming: () => showComing(),
+    launch: began => drawLaunch(began),
+    saying: () => drawSaying(),
+  };
+  const face = desk;
+  const toFace = (what, ...more) => face[what](...more);
   let spinner = null;
   // Whether a save is being moved, which holds Play until it is done.
   let moving = false;
@@ -1386,9 +1400,18 @@
     answers.replaceChildren(...launch.answers.map(([label, run], i, all) => {
       const b = el('button', `rux--btn ${i === all.length - 1 ? 'rux--btn--primary' : 'rux--btn--secondary'}`, label);
       b.type = 'button';
-      b.addEventListener('click', () => { if (run) run(); else window.Rux.modal.close('games-start-modal'); });
+      b.addEventListener('click', () => { if (run) run(); else endLaunch(); });
       return b;
     }));
+  }
+  // The Library's face of Play: its window opened as Play begins and closed
+  // once Play's state is let go, the checklist, and the pane's button or loading.
+  function drawLaunch(began) {
+    const modal = $('games-start-modal');
+    if (!launch && modal.classList.contains('is-visible')) window.Rux.modal.close('games-start-modal');
+    if (began) $('games-start-steps').replaceChildren();
+    renderGo();
+    if (began && !modal.classList.contains('is-visible')) window.Rux.modal.open('games-start-modal');
   }
   function stepIcon(how) {
     const [href, cls] = STEP_ICON[how];
@@ -1396,50 +1419,51 @@
     if (cls) svg.setAttribute('class', cls);
     return svg;
   }
-  // Play begins: the checklist from its first step, the modal opened.
+  // Play begins: the checklist from its first step.
   function startLaunch(g, how) {
     clearTimeout(launchEnds);
     launch = { key: keyOf(g), name: nameOf(g), emulator: emulatorOf(g.system) ?? 'the emulator', at: 0, state: 'going',
       note: '', kind: '', answers: [], anyway: Boolean(how.anyway) };
-    $('games-start-steps').replaceChildren();
-    renderGo();
-    if (!$('games-start-modal').classList.contains('is-visible')) window.Rux.modal.open('games-start-modal');
+    toFace('launch', true);
   }
   // The step Play is at, by its id, under way.
   function startStep(id) {
     const at = STEPS().findIndex(x => x.id === id);
     if (!launch || at < 0) return;
     Object.assign(launch, { at, state: 'going', note: '', kind: '', answers: [] });
-    renderGo();
+    toFace('launch');
   }
   // Play waits on rux: the step under way asks, with the answers.
   function startAsk(note, answers) {
     if (!launch) return;
     Object.assign(launch, { state: 'ask', note, kind: 'warning', answers });
-    renderGo();
+    toFace('launch');
   }
   // Play stopped at its step, saying why, with the answers or Close.
   function startFail(note, answers = []) {
     if (!launch) return;
     Object.assign(launch, { state: 'failed', note, kind: 'error', answers: answers.length ? answers : [['Close']] });
-    renderGo();
+    toFace('launch');
   }
-  // The game runs: every step ticked, and the modal closed after `ms`.
+  // The game runs: every step ticked, and Play's state let go after `ms`.
   function startDone(note = '', ms = 1500) {
     if (!launch) return;
     Object.assign(launch, { at: STEPS().length - 1, state: 'done', note, kind: 'info', answers: [] });
-    renderGo();
-    launchEnds = setTimeout(() => window.Rux.modal.close('games-start-modal'), ms);
+    toFace('launch');
+    launchEnds = setTimeout(endLaunch, ms);
   }
-  // Closing the modal while Play goes on leaves the pane's loading; closing it
-  // once Play has asked or stopped ends it, and a wait on rux with it.
-  $('games-start-modal').addEventListener('rux:modal-closed', () => {
+  // Play's state let go: a moment after the game runs, or by rux once Play
+  // has asked or stopped, which ends a wait on him too.
+  function endLaunch() {
     clearTimeout(launchEnds);
-    if (!launch || launch.state === 'going') return;
+    if (!launch) return;
     launch.closed = true;
     launch = null;
-    renderGo();
-  });
+    toFace('launch');
+  }
+  // Closing the window while Play goes on leaves the pane's loading; closing
+  // it once Play has asked, stopped or begun the game lets Play's state go.
+  $('games-start-modal').addEventListener('rux:modal-closed', () => { if (launch && launch.state !== 'going') endLaunch(); });
   $('games-chosen-go').addEventListener('click', () => { const [, run] = nextOf(game); run?.(); });
   // RUX'S MARKS on a game, saved as each changes, the rest of its notes left
   // as they are. Played is the date Play keeps, so it is not asked.
@@ -2839,10 +2863,9 @@
     // neither arriving nor here now is read once more.
     if (arriving.some(g => stands(g).state === 'away')) await readMac();
     if (arriving.some(g => stands(g).state === 'held')) sfx.done();
-    // Nothing is drawn again under a held game or an open panel; a
-    // download's progress alone changes only what shows it.
-    if (told() !== before) { if (!panelOpen() && !drag?.on) render(); }
-    else if (coming() !== came && helper) showComing();
+    // A download's progress alone changes only what shows it.
+    if (told() !== before) toFace('stood');
+    else if (coming() !== came && helper) toFace('coming');
     // A game wanted for play starts once it is here, and is let go if it stopped.
     for (const key of [...wanted]) {
       const g = games.find(x => keyOf(x) === key);
@@ -2861,10 +2884,20 @@
   let saidFor = 0;
   // How long a move with no known end is said: until something else is.
   const LONG = 600000;
-  // Words in the strip for `ms`, or until answered where `ms` is null; with
+  // The page's words for `ms`, or until answered where `ms` is null; with
   // answers they wear a warning, unless `plain`.
+  let saying = { text: '', bad: false, answers: [], plain: false };
   function say(text = '', { ms = 4000, bad = false, answers = [], plain = false } = {}) {
     clearTimeout(saidFor);
+    saying = { text, bad, answers, plain };
+    toFace('saying');
+    holding = answers.length > 0 || ms === LONG;
+    if (text && ms != null) saidFor = setTimeout(say, ms);
+    else if (untold) { const told = untold; untold = null; say(told); }
+  }
+  // The Library's face of the page's words: the strip.
+  function drawSaying() {
+    const { text, bad, answers, plain } = saying;
     const words = $('games-said');
     if (text && (bad || (answers.length && !plain))) {
       const svg = iconOf(bad ? '#i-error--filled' : '#i-warning--alt-inverted--filled');
@@ -2886,9 +2919,6 @@
     const was = paneShown();
     asking = Boolean(text) && answers.length > 0;
     if (paneShown() !== was) showPane(); else writeFacts();
-    holding = answers.length > 0 || ms === LONG;
-    if (text && ms != null) saidFor = setTimeout(say, ms);
-    else if (untold) { const told = untold; untold = null; say(told); }
   }
   // What a game's saves say as they are carried, which may come long after
   // Play: it waits for a question's answer, or a long move's end, rather than
@@ -2977,7 +3007,7 @@
           sfx.no();
           startAsk(`${needs.length > 1 ? `${needs.length} controllers need` : `The ${h.name} needs`} a fix for ${R.systemName(g.system)}: ${needs.length > 1 ? 'see the players' : `player ${player}, ${h.status.why}`}.`, [
             ['Play anyway', () => play(g, { ...how, padsAnyway: true })],
-            ['Fix it', async () => { window.Rux.modal.close('games-start-modal'); if (await fixPads(mode, needs)) play(g, how); }]]);
+            ['Fix it', async () => { endLaunch(); if (await fixPads(mode, needs)) play(g, how); }]]);
           return;
         }
       }
@@ -3106,12 +3136,12 @@
         playingNow = now;
         played = null;
         hold(true);
-        if (!$('games-strip').classList.contains('games-strip--said')) sayPlaying(now);
+        if (!saying.text) sayPlaying(now);
       } else if (!played || Date.now() - played.at > 20000) break;
     }
     tally(null);
     hold(false);
-    if (playSaid && $('games-said').textContent === playSaid) say();
+    if (playSaid && saying.text === playSaid) say();
     playSaid = '';
     playingNow = null;
     played = null;

@@ -4958,16 +4958,16 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    across, each as far from the run's start as the day is from the bus
    column, and a row is where it rests down. The head holds at the top and
    the bus column at the start: each day its weekday's letter over its
-   date, today's in the day band's colour. A bus is a 44px row, its number a
-   press that opens its screen; a trip is a bar in its colour across its
+   date, today's in the day band's colour. A bus is a 44px row, its number over its
+   type a press that opens its screen; a trip is a bar in its colour across its
    days, saying where it goes over who drives it,
    each cut at the bar's end, the words staying beside the bus column
    while the bar runs under it; a day out of service is hatched; and an
    empty day is a press that starts a trip there. Trips that share a bus
    and a day stack, each its own 44px. A row that is not one of the
    fleet's, a partner's, the trips with no bus or the cancelled ones, has
-   its name on a line over it, as a vehicle has whose name is a word the
-   column would cut, its type's drawing in the column. Numbers, drawings and
+   its name on a line over it. A vehicle with no number of its own has its
+   type's drawing where the number would be. Numbers, drawings and
    names start 8px in, under the month, and the trips with no bus are a count a day. */
 .scheduler-page[data-board="compact"][data-week-view="buses"] .scheduler-wk {
   overflow: auto;
@@ -5073,6 +5073,9 @@ button.scheduler-wk__head,
   cursor: pointer;
 }
 button.scheduler-wk__head {
+  display: grid;
+  align-content: center;
+  justify-items: start;
   padding: 0 0 0 var(--rux-spacing-03);
   color: var(--rux-text-primary);
   font-weight: 600;
@@ -5080,6 +5083,17 @@ button.scheduler-wk__head {
   text-align: start;
   overflow: hidden;
   white-space: nowrap;
+}
+/* The bus's type under its number, in the 10px the board's smallest words
+   are, which is what lets Sprinter fit the column; each is cut at its edge. */
+.scheduler-wk__number,
+.scheduler-wk__type { max-inline-size: 100%; overflow: hidden; }
+.scheduler-wk__type {
+  color: var(--rux-text-secondary);
+  font-size: .625rem;
+  font-weight: 400;
+  line-height: .8125rem;
+  letter-spacing: 0;
 }
 .scheduler-wk__cell,
 .scheduler-wk__off { grid-row: 1 / -1; }
@@ -5120,21 +5134,24 @@ button.scheduler-wk__head {
 }
 .scheduler-wk__bar[data-out] > .scheduler-wk__words {
   margin-inline-start: calc(var(--scheduler-wk-out) * var(--scheduler-wk-day));
+  inline-size: auto;
   max-inline-size: calc(var(--scheduler-wk-day) - 2px - 2 * var(--rux-spacing-02));
+  overflow: hidden;
 }
 /* Its words: where it goes over who drives it, two lines of Carbon's
    label-01, 12px on 16px, the least a phone's words are; whom it is for is
    on the trip's screen and in By day. Each is cut at the bar's end, and held beside the bus column
-   while the bar's start is under it. */
+   while the bar's start is under it: the words' box has no width of its
+   own and its words run out of it, so it can follow the bus column to the
+   bar's very end, and long words lose their end there, never their start. */
 .scheduler-wk__words {
   position: sticky;
   inset-inline-start: calc(var(--scheduler-wk-head) + var(--rux-spacing-02));
   display: grid;
-  min-inline-size: 0;
+  inline-size: 0;
 }
 .scheduler-wk__label,
 .scheduler-wk__crew {
-  overflow: hidden;
   font-size: var(--rux-label-01-font-size);
   line-height: var(--rux-label-01-line-height);
   letter-spacing: 0;

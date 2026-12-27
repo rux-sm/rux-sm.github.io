@@ -6,7 +6,7 @@
    how many trips are on it and how many buses are free, and under it a row
    a trip. Buses is a week on screen out of the board's whole run of days,
    which a finger scrolls sideways: a column a day under its weekday and
-   date, today's shaded down the rows, a row a bus, and a trip a bar in its colour across
+   date, today's shaded down the rows, a row a bus, its number over its type, and a trip a bar in its colour across
    its days, saying where it goes over who drives it. Only the days near the ones on screen are drawn, the model's.
 
    `trips(model)` and `buses(model)` each hand back the view's element, drawn
@@ -19,9 +19,9 @@
             trips, held }: `day` its ISO date, `free` the active buses
             with no trip and no day out on it, `trips` the trips on it and
             `held` whether its trips are read;
-     rows   Buses' rows, each { kind, id, name, icon, words, lanes, bars, off,
+     rows   Buses' rows, each { kind, id, name, number, type, icon, words, lanes, bars, off,
             empty, open }: `kind` is 'bus', 'partner', 'open' or
-            'cancelled'; `icon` is a bus's type's drawing; `bars` are { key, start, span, lane, hue, label,
+            'cancelled'; `number` and `type` are a bus's, vehicles.js's `parts`, and `icon` its type's drawing; `bars` are { key, start, span, lane, hue, label,
             crew, words, marked, out }, days counted from the model's first,
             `label` where it goes, `crew` its
             driver, with a count of the rest, and `out` the day of its own it
@@ -119,10 +119,6 @@
     bar.setAttribute('aria-label', b.words);
     return bar;
   }
-  /* Whether a row has its name on a line over it: a row that is not a bus of
-     the fleet, or a bus called by a word, longer than the three characters
-     the column holds on the narrowest phone. */
-  const named = r => r.kind !== 'bus' || String(r.name).length > 3;
   function drawing(href) {
     const NS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(NS, 'svg');
@@ -139,8 +135,11 @@
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', r.words);
     if (r.kind === 'bus') {
-      const head = el('button', 'scheduler-wk__head', named(r) ? undefined : r.name);
-      if (named(r)) head.appendChild(drawing(r.icon));
+      // Its number over its type, or its type's drawing over it where it has no number of its own.
+      const head = el('button', 'scheduler-wk__head');
+      if (r.number) head.appendChild(el('span', 'scheduler-wk__number', r.number));
+      else if (r.icon) head.appendChild(drawing(r.icon));
+      if (r.type) head.appendChild(el('span', 'scheduler-wk__type', r.type));
       head.type = 'button';
       head.dataset.screenOpen = `bus:${r.id}`;
       head.setAttribute('aria-label', r.words);
@@ -215,7 +214,8 @@
     box.toggleAttribute('data-today', today >= 0);
     while (top.nextSibling) top.nextSibling.remove();
     for (const r of model.rows) {
-      if (named(r)) box.appendChild(el('p', 'scheduler-wk__group', r.name));
+      // A row that is no bus of the fleet's has its name on a line over it.
+      if (r.kind !== 'bus') box.appendChild(el('p', 'scheduler-wk__group', r.name));
       box.appendChild(rowEl(r, model));
     }
     return box;

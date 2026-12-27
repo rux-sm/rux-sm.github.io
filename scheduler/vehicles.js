@@ -134,14 +134,23 @@
     return number || type || wordFor(1, { capital: true });
   }
 
+  /* A vehicle's two parts, for where each has a place of its own: its type's
+     name, and its number, none where it has none or its number only says its
+     type again, as a Sprinter numbered Sprinter. */
+  function parts(vehicle) {
+    const raw = String(vehicle?.type || '').trim();
+    const type = typeOf(raw)?.name ?? raw;
+    const number = String(vehicle?.number ?? '').trim();
+    return { type, number: number.toLowerCase() === type.toLowerCase() ? '' : number };
+  }
+
   /* "Coach 218": a vehicle named in full, by its type's name and its number.
      A vehicle with no type takes the word, "Vehicle 218", one with no number
      its type alone, and one with neither the word. */
   function name(vehicle, { lang = 'en' } = {}) {
-    const raw = String(vehicle?.type || '').trim();
-    const type = typeOf(raw)?.name ?? raw;
+    const { type, number: own } = parts(vehicle);
     const number = String(vehicle?.number ?? '').trim();
-    if (number && type && number.toLowerCase() !== type.toLowerCase()) return `${type} ${number}`;
+    if (own && type) return `${type} ${number}`;
     if (number) return `${wordFor(1, { capital: true, lang })} ${number}`;
     return type || wordFor(1, { capital: true, lang });
   }
@@ -259,7 +268,7 @@
   }
 
   window.SchedulerVehicles = {
-    ICONS, STANDARD, KEY, WORD_KEY, label, name, title, key, order, iconOf, inkOn, typeOf, offered, choices, defaultType,
+    ICONS, STANDARD, KEY, WORD_KEY, label, name, parts, title, key, order, iconOf, inkOn, typeOf, offered, choices, defaultType,
     seatsOf, count, numberOf, typeRank, fleetOrder, renumbering, word: wordFor, read, save, saveWord, rename, setWord,
     get types() { return types.map(t => ({ ...t })); },
     get wordSetting() { return word; },

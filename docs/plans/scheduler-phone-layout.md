@@ -160,7 +160,8 @@ in `share/` are out of it.
 - **A field says what it holds:** email fields `type=email`, phone fields
   `tel`, counts `numeric`, and dates and times the phone's own pickers.
 - **Words on a phone are 14px or more,** 12px only for a line under another
-  and a bar's two lines in By bus, and no word on a phone is 10px.
+  and a bar's two lines in By bus, and 10px only for a bus's type under its
+  number there, which is what lets Sprinter fit its column.
 - **A list page fits the phone:** its toolbar wraps to two rows rather than
   running off the screen, its table is the phone's width with no sideways
   scroll, a person's row carries Call and Text in place of their papers or

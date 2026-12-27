@@ -24193,7 +24193,7 @@
         if (!active && !bars.length) continue;
         if (active) taken.forEach((t, d) => { if (!t) days[d].free += 1; });
         const name = String(row.bus.number ?? vehicleName(row.bus));
-        rows.push({ kind, id: row.bus.id, name, icon: window.SchedulerVehicles?.iconOf(row.bus.type) ?? '#r-coach--side--filled', words: vehicleName(row.bus), lanes: laneEnds.length, bars, off,
+        rows.push({ kind, id: row.bus.id, name, ...window.SchedulerVehicles.parts(row.bus), icon: window.SchedulerVehicles?.iconOf(row.bus.type) ?? '#r-coach--side--filled', words: vehicleName(row.bus), lanes: laneEnds.length, bars, off,
           empty: active && client ? taken.flatMap((t, d) => (t || !days[d].held ? [] : [d])) : [] });
       } else if (bars.some(near)) {
         const name = row.partner ? row.partner.name : row.cancelled ? 'Cancelled trips' : `No ${vehicleNoun(1)} yet`;

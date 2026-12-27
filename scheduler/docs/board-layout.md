@@ -312,7 +312,7 @@ The Drivers rail is not on it, and a panel opens in front of the week.
 
 A phone is a window under 42rem, or a touch screen under 31rem tall, a phone
 held sideways. It shows the week as By bus or By day, `week-views.js`'s, the screen's width
-with no page at its sides and no line or corner there, in place of
+and from the header to the bar of places, with no page round it and no line or corner of its own, in place of
 the strip, which stands empty out of sight under them, seven days to the
 pane, to say which days are in view. A trip pressed is drawn on it, all its
 buses and legs, for the trip's screen and its actions to read.

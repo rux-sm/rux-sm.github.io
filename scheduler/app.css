@@ -4862,10 +4862,12 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* A trip's screen stands in its bar's row there, and shows. */
 .scheduler-page[data-board="compact"] .scheduler-week .scheduler-bar-shortcuts { visibility: visible; }
 .scheduler-page[data-board="compact"][data-week-view="buses"] .scheduler-weekstrip { display: none; }
-/* A phone's board is the screen's width, overrides.css's, so its pane has no
-   side to draw and no corner to round, and the themes whose regions meet on
-   one line have no second region here to meet. */
-.scheduler-page[data-board="compact"] .scheduler-frame { margin-inline: 0; border-inline-width: 0; border-radius: 0; }
+/* A phone's board is the screen's width and runs from the header to the
+   bar of places, overrides.css's, so its pane has no edge to draw and no
+   corner to round: the header's rule is over it and the bar's under it, and
+   the themes whose regions meet on one line have no second region here to
+   meet. */
+.scheduler-page[data-board="compact"] .scheduler-frame { margin-inline: 0; border-width: 0; border-radius: 0; }
 .scheduler-page[data-board="compact"] .scheduler-board { padding-inline: 0; }
 .scheduler-page[data-board="compact"] .scheduler-wk {
   display: block;

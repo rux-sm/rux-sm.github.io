@@ -70,6 +70,8 @@
   }
 
   document.documentElement.dataset.schedulerPlaces = own?.name ?? '';
+  // The page's foot grows by the bar, app.css's, which the board's height is fitted to.
+  window.Rux?.schedule?.fit();
 
   const main = document.querySelector('main');
   if (main) main.after(bar);

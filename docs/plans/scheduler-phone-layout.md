@@ -86,6 +86,8 @@ in `share/` are out of it.
 - **The board on a phone is the screen's width, and By bus shades today's
   column down the rows,** because seven days need every pixel and today's
   date at the top is out of sight of the row being read.
+- **It runs from the header to the bar of places with no gap or line of its
+  own,** so the week reads as the screen and not as a box in a page.
 - **Neither view carries an alert's dot,** on a bar, a trip's row or a day, because
   nearly every trip has one and it said nothing; a trip's alerts are on its
   screen, under Now.

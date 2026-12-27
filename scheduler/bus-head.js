@@ -4,25 +4,25 @@
    The head of a bus's row on the board says what belongs to the bus rather
    than a trip, in the bus's tile, app.css's: the number at its top and the
    readings under it at the start, each in its own row. What it draws:
-   - For a bus Samsara answers for, in whatever week is shown, its state:
-     the speed, green while moving, or how long it has idled, stood off
-     or gone unheard, amber past SPEEDING or IDLE_MS. Fuel is grey until low, orange,
-     or critical, red.
-     The second line is the bus's sleeper and wheelchair
-     lift, which the column's ⋮ shows. On its third line, after Carbon's
-     location pin, where the bus is while it is away: its town, its state only
-     outside Texas, for a bus parked or moving alike, on a trip or off it,
-     or `Unknown` where Samsara cannot say. The line is empty in the yard,
-     so the places the column shows are the buses out. On its last line the
-     pump, its body filled as far as the tank in tenths, and the fuel's
-     percent, and at that line's end the state on
-     every bus, its figure then its sign, a drawing for each state where
-     every tile has it: the speed before the plain dial, and how long the
-     bus has idled before the pause bars, stood with its engine off before
-     the power mark or gone unheard before the crossed-out antenna, `62`,
-     `12m`, `5h`. A bus at rest off a trip quiets them, app.css's. Its whole
-     place, the state's words and its inspection are the number's
-     toggletip's.
+   - For a bus Samsara answers for, in whatever week is shown, its
+     readings, which stand up from the tile's foot under the number. On
+     its last line the pump, its body filled as far as the tank in tenths,
+     and the fuel's percent, grey until low, orange, or critical, red, and
+     at that line's end the bus's sleeper and wheelchair lift, which the
+     column's ⋮ shows. Over the fuel its state, on every bus, its sign
+     then its words, a drawing for each state where every tile has it: the
+     plain dial and the speed, `62 mph`, green while moving, the pause
+     bars and how long the bus has idled, `Idle 12m`, the power mark and
+     how long its engine has been off, `Off 5h`, or the crossed-out
+     antenna and how long it has gone unheard, `No signal 25m`, amber past
+     SPEEDING or IDLE_MS. Over the state, under the number, after Carbon's
+     location pin, where the bus is while it is away: its town, its state
+     only outside Texas, for a bus parked or moving alike, on a trip or
+     off it, or `Unknown` where Samsara cannot say. That line is empty in
+     the yard, so the places the column shows are the buses out, and the
+     number of a bus at home stands clear over its readings. A bus at
+     rest off a trip quiets them, app.css's. Its whole place and its
+     inspection are the number's toggletip's.
    - For a bus Samsara does not answer for: its number and what it has. Its
      inspection expiry is the papers' mark's and the tip's, and its seats
      are the number's toggletip's.
@@ -45,8 +45,8 @@
      long idle the driver's, so neither draws a sign, and the state itself
      turns amber past its limit.
    Until samsara-now first answers, every bus is drawn at rest, the power
-   mark with a dash for its percent, so the column has its shape
-   while it loads.
+   mark with no words and a dash for its percent, so the column has its
+   shape while it loads.
 
    `draw(head, bus, live, opts)` draws it inside a head data.js made: `bus`
    is the bus's row and `live` its bus of samsara-now's answer or null, and
@@ -93,7 +93,7 @@
   // An expiry this close shows as a warning, as the Fleet page warns.
   const WARN_DAYS = 45;
   const DAY = 864e5;
-  // What the tile shows on its second line of what a bus has, as leg-facts.js names it.
+  // What the tile shows at its fuel's line end of what a bus has, as leg-facts.js names it.
   const TILE_KIT = ['sleeper', 'adaLift'];
   /* The tile's signs, one for each kind of the bus's own alerts: its
      drawing, Design's --tint twin, and the kit's marks it answers for. */
@@ -117,23 +117,26 @@
   // The engine running, moving or not: what writes the state in the primary ink.
   const running = live => moving(live) || live?.engine === 'idle' || live?.engine === 'on';
 
-  /* What the bus is doing, as the dial says it: `engine`, which names its
-     sign, and `dial`, its figure, the speed or how long it has been so, null
-     where Samsara gives no time; the place is the tip's next line. */
+  /* What the bus is doing: `engine`, which names its sign, `says`, the
+     tile's short words after the sign, the state and the speed or how long
+     it has been so, the state alone where Samsara gives no time, and
+     `words`, the whole of it for the label and the tip; the place is the
+     tip's next line. */
+  const timed = (word, span) => (span ? `${word} ${span}` : word);
   function stateOf(live) {
-    if (noSignal(live)) return { engine: 'none', dial: live.seen ? ago(live.seen) : null, tone: 'quiet', words: live.seen ? `No signal, last seen ${ago(live.seen)} ago` : 'No signal' };
+    if (noSignal(live)) return { engine: 'none', says: timed('No signal', live.seen ? ago(live.seen) : null), tone: 'quiet', words: live.seen ? `No signal, last seen ${ago(live.seen)} ago` : 'No signal' };
     if (moving(live)) {
       const fast = live.mph > SPEEDING;
-      return { engine: 'moving', dial: String(live.mph), tone: fast ? 'warning' : 'moving', words: `Moving, ${live.mph} mph${fast ? `, over ${SPEEDING}` : ''}` };
+      return { engine: 'moving', says: `${live.mph} mph`, tone: fast ? 'warning' : 'moving', words: `Moving, ${live.mph} mph${fast ? `, over ${SPEEDING}` : ''}` };
     }
     if (live.engine === 'idle' || live.engine === 'on') {
       const long = idleFor(live) > IDLE_MS;
       const span = live.engine_at ? ago(live.engine_at) : null;
-      return { engine: 'idle', dial: span, tone: long ? 'warning' : 'quiet',
+      return { engine: 'idle', says: timed('Idle', span), tone: long ? 'warning' : 'quiet',
         words: `Idling${span ? ` ${span}` : ''}${long ? `, past ${IDLE_MS / 60e3} minutes` : ''}` };
     }
     const off = live.engine_at ? ago(live.engine_at) : null;
-    return { engine: 'off', dial: off, tone: 'quiet', words: `Engine off${off ? ` ${off}` : ''}` };
+    return { engine: 'off', says: timed('Off', off), tone: 'quiet', words: `Engine off${off ? ` ${off}` : ''}` };
   }
   /* The engine's sign, a drawing for each state: the plain dial moving, Carbon's
      pause bars idling, its power mark with the engine off and its
@@ -160,17 +163,18 @@
   const lampOf = live => (live?.fault === 'stop' ? { tone: 'error', icon: ALERT_ICON.error, word: 'Engine stop lamp on' }
     : live?.fault === 'check' ? { tone: 'warning', icon: ALERT_ICON.warning, word: 'Engine warning lamp on' } : null);
 
-  // The state: its figure, where it has one, then its sign, in the primary
-  // ink while the engine runs, green moving, amber in the warning tone,
-  // quiet with the engine off or no signal. Its words are its label's.
+  // The state: its sign, then its short words, in the primary ink while the
+  // engine runs, green moving, amber in the warning tone, quiet with the
+  // engine off or no signal. A bus not yet read has the sign alone, since
+  // nothing says its engine is off. Its whole words are its label's.
   function dial(live, state) {
     const box = el('span', `scheduler-row-head__dial scheduler-row-head__dial--${state.tone}${running(live) ? ' scheduler-row-head__dial--running' : ''}`);
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', state.words);
-    if (state.dial) box.appendChild(el('span', 'scheduler-row-head__speed', state.dial));
     const sign = svgUse(ENGINE_SIGN[state.engine], '16', '0 0 32 32');
     sign.classList.add('scheduler-row-head__engine');
     box.appendChild(sign);
+    if (!live.waiting) box.appendChild(el('span', 'scheduler-row-head__speed', state.says));
     return box;
   }
 
@@ -279,7 +283,7 @@
     markHead(head);
   }
 
-  /* Where the bus is, as the tile's third line says it: its town as a
+  /* Where the bus is, as the tile's second line says it: its town as a
      bar names a destination, bar.js's placeName, the home state dropped and
      any other kept, "Dallas" or "Marksville, LA", and a county, which
      Samsara names on the open road, as "Co.", "Atascosa Co.", so it fits
@@ -313,14 +317,14 @@
     if (state) head.dataset.engine = state.engine; else delete head.dataset.engine;
 
     head.querySelector(':scope > .scheduler-row-head__place')?.remove();
-    // The place, on the tile's third line, after its pin, as the pump leads the fuel.
+    // The place, on the tile's second line, after its pin, as the pump leads the fuel.
     if (where || untracked) {
       const line = el('span', 'scheduler-row-head__place');
       line.append(svgUse(untracked ? '#i-connection-signal--off' : '#i-location', '16', '0 0 32 32'), el('span', 'scheduler-row-head__place-name', where ?? 'No GPS'));
       head.appendChild(line);
     }
     head.querySelector(':scope > .scheduler-row-head__equipment')?.remove();
-    // The sleeper and the wheelchair lift, each its drawing, named together for a screen reader.
+    // The sleeper and the wheelchair lift at the fuel's line end, each its drawing, named together for a screen reader.
     const kit = window.SchedulerLegFacts.equipmentOf(bus).filter(e => TILE_KIT.includes(e.id) && e.icon);
     if (kit.length) {
       const has = el('span', 'scheduler-row-head__equipment');

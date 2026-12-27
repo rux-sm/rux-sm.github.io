@@ -852,13 +852,13 @@ const dayIn = n => {
   d.setDate(d.getDate() + n);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-// The state's sign at the fuel's line end, and the state the head is marked with.
+// The state's sign at the start of its line, and the state the head is marked with.
 const engine = h => [h.dataset.engine ?? null, h.querySelector('.scheduler-row-head__dial > .scheduler-row-head__engine > use')?.getAttribute('href') ?? null];
-expect('every vehicle Samsara answers for draws its state\'s sign, the last thing on its fuel\'s line: the power mark off, the pause bars idling, the dial moving and the crossed-out antenna unheard; one it does not answer for draws none',
+expect('every vehicle Samsara answers for draws its state\'s sign, the first thing on its line: the power mark off, the pause bars idling, the dial moving and the crossed-out antenna unheard; one it does not answer for draws none',
   [busHead({ engine: 'off', mph: 0, fuel: 80, engine_at: ago(300) }), busHead({ engine: 'idle', mph: 0, fuel: 80, engine_at: ago(5) }),
     busHead({ engine: 'on', mph: 52, fuel: 80 }), busHead({ engine: 'on', mph: 0, fuel: 80, engine_at: ago(5) }),
     busHead({ engine: null, mph: null, fuel: 55, seen: ago(180) }), busHead(null, { id: 'b2', inspection_exp: dayIn(200) })]
-    .map(h => [...engine(h), h.querySelector('.scheduler-row-head__dial')?.children.at(-1).classes().includes('scheduler-row-head__engine') ?? null]),
+    .map(h => [...engine(h), h.querySelector('.scheduler-row-head__dial')?.children.at(0).classes().includes('scheduler-row-head__engine') ?? null]),
   [['off', '#i-power', true], ['idle', '#i-pause--filled', true], ['moving', '#r-meter--plain', true], ['idle', '#i-pause--filled', true], ['none', '#i-connection-signal--off', true], [null, null, null]]);
 expect('each kind of the bus\'s own alerts has its sign, the document for its papers and the engine for the bus itself, each in its kind\'s worst tone; a speed or a long idle is the driver\'s and draws none',
   [signs({ engine: 'off', mph: 0 }), signs({ engine: 'off', mph: 0, fault: 'check' }),
@@ -896,7 +896,7 @@ expect('a place Samsara cannot say is Unknown, never the empty line of the yard:
   [['#i-location', 'Unknown'], ['#i-location', 'Unknown'], ['#i-location', 'Unknown'], ['#i-location', 'Unknown'], null]);
 const kitAt = bus => { const k = busHead({ engine: 'off', mph: 0, fuel: 50 }, { id: 'b1', capacity: 52, ...bus }).querySelector('.scheduler-row-head__equipment');
   return k ? [k.getAttribute('aria-label'), k.querySelectorAll('use').map(u => u.getAttribute('href'))] : null; };
-expect('the tile names a sleeper and a wheelchair lift on its second line, each its drawing, and nothing else the bus holds',
+expect('the tile names a sleeper and a wheelchair lift at its fuel\'s line end, each its drawing, and nothing else the bus holds',
   [kitAt({ sleeper: true, ada_lift: true, equipment: { wifi: true } }), kitAt({ ada_lift: true }), kitAt({ equipment: { wifi: true } })],
   [['Sleeper, Wheelchair lift', ['#r-seat--sleeper', '#i-accessibility']], ['Wheelchair lift', ['#i-accessibility']], null]);
 {
@@ -921,7 +921,7 @@ expect('the tile names a sleeper and a wheelchair lift on its second line, each 
 }
 expect('moving: the speed in green, the fuel\'s percent, alone while DEF is normal, no marks',
   (() => { const h = busHead({ engine: 'on', mph: 64, fuel: 72, def: 60, place: '625 Gregsons Bend, San Marcos, TX, 78666' }); return [dial(h), levels(h), text(h, '.scheduler-row-head__fuel-pct'), marks(h)]; })(),
-  [['64', 'moving', true], ['normal'], '72%', []]);
+  [['64 mph', 'moving', true], ['normal'], '72%', []]);
 expect('fuel is low at 25% and critical at 10%; DEF is a mark on the vehicle only while low, at 15%, amber, and critical at 5%, red',
   [[25, 15], [10, 5], [26, 16]].map(([fuel, def]) => (h => [levels(h), (m => m && [m.dataset.tone, m.getAttribute('aria-label')])(h.querySelector('.scheduler-row-head__def'))])(busHead({ engine: 'off', mph: 0, fuel, def, place: 'McAllen, TX, 78504' }))),
   [[['low'], ['warning', 'DEF 15%, low']], [['critical'], ['error', 'DEF 5%, critical']], [['normal'], null]]);
@@ -930,14 +930,14 @@ expect('a county is Co. on the tile, its state kept off home, and whole in the t
     .concat(BusHead.tipOf({}, { engine: 'off', mph: 0, place: 'San Patricio County, TX' }).some(l => l.includes('San Patricio County'))),
   ['San Patricio Co.', 'Caddo Parish Co., LA', 'Countyline', true]);
 expect('a vehicle that reports no DEF draws the fuel alone', levels(busHead({ engine: 'off', mph: 0, fuel: 50, def: null })), ['normal']);
-expect('over 75 mph the display turns amber', dial(busHead({ engine: 'on', mph: 79, fuel: 50 })), ['79', 'warning', true]);
+expect('over 75 mph the display turns amber', dial(busHead({ engine: 'on', mph: 79, fuel: 50 })), ['79 mph', 'warning', true]);
 expect('a vehicle standing with its engine on past 30 minutes is as long idle as one Samsara calls idle',
   [busHead({ engine: 'on', mph: 0, engine_at: ago(45), fuel: 50 }), busHead({ engine: 'idle', mph: 0, engine_at: ago(45), fuel: 50 }), busHead({ engine: 'on', mph: 0, engine_at: ago(10), fuel: 50 })].map(dial),
-  [['45m', 'warning', true], ['45m', 'warning', true], ['10m', 'quiet', true]]);
-expect('standing: how long it has idled, amber past 30 minutes, or how long the engine has been off, and no figure where Samsara gives no time; the words its label\'s and the place left to the tip',
+  [['Idle 45m', 'warning', true], ['Idle 45m', 'warning', true], ['Idle 10m', 'quiet', true]]);
+expect('standing: how long it has idled, amber past 30 minutes, or how long the engine has been off, and the state alone where Samsara gives no time; the whole words its label\'s and the place left to the tip',
   [[busHead({ engine: 'idle', engine_at: ago(14), mph: 0, fuel: 50, place: 'Laredo, TX' })], [busHead({ engine: 'idle', engine_at: ago(45), mph: 0, fuel: 50, place: 'Laredo, TX' })], [busHead({ engine: 'off', engine_at: ago(130), mph: 0, fuel: 50, place: 'McAllen, TX, 78504' })], [busHead({ engine: 'off', mph: 0, fuel: 50 })]]
     .map(([h]) => [...dial(h), h.querySelector('.scheduler-row-head__dial').getAttribute('aria-label')]),
-  [['14m', 'quiet', true, 'Idling 14m'], ['45m', 'warning', true, 'Idling 45m, past 30 minutes'], ['2h', 'quiet', false, 'Engine off 2h'], [null, 'quiet', false, 'Engine off']]);
+  [['Idle 14m', 'quiet', true, 'Idling 14m'], ['Idle 45m', 'warning', true, 'Idling 45m, past 30 minutes'], ['Off 2h', 'quiet', false, 'Engine off 2h'], ['Off', 'quiet', false, 'Engine off']]);
 const kitOrder = (bus, live) => busHead(live, { id: 'b1', capacity: 52, ...bus }).querySelectorAll('.scheduler-row-head__kit > *').map(m => m.classes().find(c => /__(papers|lamp)$/.test(c)).split('__')[1]);
 expect('the kit holds the worst mark first, which is the one the tile shows',
   [kitOrder({ insurance_exp: dayIn(-2) }, { engine: 'on', mph: 40, fuel: 50, fault: 'check' }), kitOrder({ insurance_exp: dayIn(20) }, { engine: 'on', mph: 40, fuel: 50, fault: 'stop' })],
@@ -948,7 +948,13 @@ expect('the engine lamp is a mark in the kit, amber or red, with its codes on it
   [['warning', 'Engine warning lamp on. Coolant level: Low'], ['error', 'Engine stop lamp on'], null]);
 expect('no signal: how long since it was seen, the head marked with no engine, and that said on its label',
   (() => { const h = busHead({ engine: null, mph: null, fuel: 55, place: null, seen: ago(180) }); return [text(h, '.scheduler-row-head__speed'), h.dataset.engine, h.querySelector('.scheduler-row-head__dial').getAttribute('aria-label')]; })(),
-  ['3h', 'none', 'No signal, last seen 3h ago']);
+  ['No signal 3h', 'none', 'No signal, last seen 3h ago']);
+{
+  const head = busHead(null);
+  BusHead.draw(head, { id: 'b1', capacity: 52 }, null, { waiting: true });
+  expect('until Samsara first answers a vehicle has the power mark with no words, since nothing says its engine is off',
+    [engine(head), has(head, '.scheduler-row-head__speed')], [['off', '#i-power'], false]);
+}
 expect('a vehicle with its engine running writes its state in the primary ink, moving or idling; one off, or with no signal, is quiet',
   [{ engine: 'on', mph: 40, fuel: 50 }, { engine: 'idle', engine_at: ago(5), mph: 0, fuel: 50 }, { engine: 'off', mph: 0, fuel: 50 }, { engine: null, mph: null, fuel: 50 }]
     .map(l => has(busHead(l), '.scheduler-row-head__dial--running')),

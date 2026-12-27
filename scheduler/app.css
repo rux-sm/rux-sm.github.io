@@ -763,8 +763,8 @@ button.scheduler-row-head__num::after {
    signal. */
 .scheduler-row-head {
   --scheduler-head-quiet-ink: var(--rux-text-secondary);
-  /* The tile's icons and `Yard`, a step under its readings, so its number
-     stands out: the quiet ink at the bar's quiet step, full on a green card. */
+  /* The tile's icons, a step under its readings, so its number stands
+     out: the quiet ink at the bar's quiet step, full on a green card. */
   --scheduler-head-dim-ink: color-mix(in srgb, var(--scheduler-head-quiet-ink) calc(var(--scheduler-quiet, .85) * 100%), transparent);
 }
 .scheduler-row-head__dial { min-block-size: 0; color: var(--scheduler-head-quiet-ink); }
@@ -903,9 +903,11 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   pointer-events: none;
 }
 /* THE TILE'S FOUR ROWS ARE THE BAR'S FOUR LINES: the number and its signs
-   level with the destination, what the bus has on the bar's second line,
-   where the bus is on its third, and the fuel and its state with the
-   drivers. Every part names the one column, inside the card, the card's
+   level with the destination, and the readings standing up from the foot,
+   the fuel with the drivers, the state over it and, over that, where the
+   bus is while it is away. A bus at home leaves the second line empty, so
+   its number stands clear over its readings, and the gap is in the same
+   place on every tile. Every part names the one column, inside the card, the card's
    clear space and the bar's own inset in from the column's sides, at the
    start, as a bar's words and a driver's name stand. A partner's name and
    No bus stand the same. */
@@ -1076,18 +1078,17 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* THE STATE AT THE FUEL'S LINE END, the tile's last, as a bar's Updates age
-   and a driver's hours stand at theirs, on every bus: its figure, the speed
-   or how long the bus has idled, stood off or gone unheard, in label-01 at
-   its regular weight, the times' type on the bar beside it, then 4px on its
-   sign, the state's drawing at 16px, which ends the line on every tile, so
-   the engines read down the column by their shapes. The sign says the
-   state, so the line needs no word for it and fits the narrowest tile
-   beside a full tank. Both take the reading's ink, quiet with the engine
-   off and green moving. A speed or an idle past its limit is the head's
-   yellow, so it reads as a warning; on a green card, where yellow does not
-   read, it is the card's ink as any other. Its words are the tip's. */
-.scheduler-week--scroll .scheduler-row-head__dial { grid-row: -2; justify-self: end; display: flex; align-items: center; gap: var(--rux-spacing-02); block-size: var(--scheduler-row-h); max-inline-size: 100%; margin: 0; padding-inline-start: var(--rux-spacing-03); }
+/* THE STATE ON THE TILE'S THIRD LINE, over the fuel, on every bus: its
+   sign, the state's drawing at 16px, which starts the line on every tile as
+   the pin and the pump start theirs, so the engines read down the column
+   by their shapes, then 4px on its short words, `Off 6h`, `Idle 34m`,
+   `57 mph`, `No signal 25m`, in label-01 at its regular weight, the times'
+   type on the bar beside it. Both take the reading's ink, quiet with the
+   engine off and green moving. A speed or an idle past its limit is the
+   head's yellow, so it reads as a warning; on a green card, where yellow
+   does not read, it is the card's ink as any other. Its whole words are
+   the tip's. */
+.scheduler-week--scroll .scheduler-row-head__dial { grid-row: 3; justify-self: start; display: flex; align-items: center; gap: var(--rux-spacing-02); block-size: var(--scheduler-row-h); max-inline-size: 100%; margin: 0; }
 .scheduler-week--scroll .scheduler-row-head__speed {
   font-weight: var(--rux-label-01-font-weight);
   line-height: var(--scheduler-row-h);
@@ -1099,7 +1100,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-/* WHERE THE BUS IS, the third line, over the fuel: Carbon's location pin at 16px, as
+/* WHERE THE BUS IS, the second line, under the number: Carbon's location pin at 16px, as
    the drawing leads the number and the pump the fuel, in the head's dim
    ink, then 4px on its town, or `Unknown`, in the primary ink, cut short
    where it is too long, in the customer line's type on the bar beside it. */
@@ -1107,7 +1108,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   display: flex;
   align-items: center;
   gap: var(--rux-spacing-02);
-  grid-row: 3;
+  grid-row: 2;
   grid-column: 1;
   justify-self: stretch;
   min-inline-size: 0;
@@ -1152,15 +1153,15 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   block-size: calc(var(--scheduler-fuel-tenths, 0) * 1px);
   background: currentColor;
 }
-/* WHAT THE BUS HAS on the second line, under the number: its sleeper, which
-   sets its seats, and its wheelchair lift, each its 16px drawing,
-   4px apart, as a bar's tags stand. A bus with neither leaves the line empty, and so does every bus
-   until the column's ⋮ shows equipment. */
+/* WHAT THE BUS HAS at the fuel's line end, the tile's last: its sleeper,
+   which sets its seats, and its wheelchair lift, each its 16px drawing,
+   4px apart, as a bar's tags stand. A bus with neither draws none, and
+   nor does any bus until the column's ⋮ shows equipment. */
 .scheduler-week--scroll:not(.scheduler-week--equipment) .scheduler-row-head > .scheduler-row-head__equipment { display: none; }
 .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__equipment {
-  grid-row: 2;
+  grid-row: 4;
   grid-column: 1;
-  justify-self: start;
+  justify-self: end;
   align-self: center;
   display: flex;
   gap: var(--rux-spacing-02);

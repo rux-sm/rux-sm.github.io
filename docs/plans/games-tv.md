@@ -27,15 +27,25 @@ and `games/gamepad.js`; this plan gives them a second face.
   what is chosen and what is done.** The Library hands the view its games,
   the chosen game and the actions, and the view calls nothing else.
 - **The layout is Spotlight.** The chosen game's fan art fills the screen;
-  the consoles stand in a row across the top; the game's cover stands at
-  the left with its facts, name, description and when it was last played
-  beside it; a strip of the console's covers runs along the foot with the
-  chosen one in the middle; hints for the controller stand under it.
+  the consoles stand in a row across the top; the game's facts, name,
+  description and when it was last played stand at the left; a strip of
+  the console's covers runs along the foot with the chosen one in the
+  middle; hints for the controller stand under it.
+- **The game's cover is in the strip alone,** because a second, larger one
+  beside the words would say the game's name a third time.
+- **Each console in the top row is its drawing from
+  `games/brand/consoles/`, with its name on the chosen one only,** so all
+  fifteen fit beside whatever stands before them.
+- **Down opens the console's every game as a wall of covers,** because the
+  strip shows about nine and nine consoles hold more than fifty. The
+  arrows choose there and a bumper turns a page; A goes back to the
+  Spotlight on the game chosen, and B or up from the top row goes back to
+  the game it was on.
 - **Three actions stand under the game, each with its button:** A is Play
   or Download with its size, X is Saves with how many, Y is the controller
   with its name and Ready or Needs a fix.
 - **The other moves are the Library's:** left and right choose a game, a
-  trigger or up and down a console, a bumper the next letter, Start plays,
+  trigger a console, a bumper the next letter, Start plays,
   Select makes a favourite, B goes back, the right stick pressed in opens
   Search with its keyboard.
 - **Download goes on while rux browses.** A bar fills along the game's
@@ -100,6 +110,8 @@ uncommitted page on rux's Mac.
 - [ ] Draw the view in `games/tv.js`: fan art, consoles, the game, the
       strip, the three actions and the hints, moved by a controller and
       the keyboard, in every theme, at the MacBook's window and a TV's.
+- [ ] The wall of a console's every game, opened by down and left by A, B
+      or up.
 - [ ] Download and Play on the view: the bar on the cover, the checklist
       with its questions answered by controller, and the screen while a
       game plays.

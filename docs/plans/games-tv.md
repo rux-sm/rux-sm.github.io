@@ -28,10 +28,10 @@ and `games/gamepad.js`; this plan gives them a second face.
 - **`games/tv.js` draws it and `games/library.js` stays the one owner of
   what is chosen and what is done.** The Library hands the view its games,
   the chosen game and the actions, and the view calls nothing else.
-- **Play, Download and the page's words report to one reporter, which each
-  face draws.** Today Play's steps, questions and failures write straight
-  into the Library's window, and what a move did into its strip; the
-  reporter is what lets the view show them without a second Play.
+- **Play, Download and the page's words tell the face in front, which
+  draws them.** `toFace` in `games/library.js` is the reporter and the
+  Library is its one face, `desk`; the view is a second face, so it shows
+  Play's steps, questions and failures without a second Play.
 - **A TV button in the Library's head opens it, and `?tv` is its
   address.** B on the game goes back to the Library, and Games opens on
   this Mac in whichever of the two was open last.

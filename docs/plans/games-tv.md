@@ -94,10 +94,9 @@ and `games/gamepad.js`; this plan gives them a second face.
 - **Three actions stand under the game, each with its button:** A is Play
   or Download with its size, X is Saves with how many, Y is the
   controllers with Ready or Needs a fix.
-- **The Library's buttons follow the view's.** There too X opens Saves, Y
-  the controllers and the left stick pressed in goes to Show, in place of
-  Y for Show and X for Game settings, which is reached there by its own
-  button.
+- **The Library's buttons are the view's.** There too X opens Saves, Y
+  the controllers and the left stick pressed in goes to Show; Game
+  settings is reached there by its own button.
 - **Every button means one thing on the strip and the wall alike:** the
   arrows choose a game, a trigger a console, a bumper the next letter,
   Start plays, Select makes a favourite, B goes back, the left stick
@@ -188,7 +187,6 @@ None open.
 
 ## Tasks
 
-- [ ] The Library's X, Y and left stick as the view has them.
 - [ ] Draw the view in `games/tv.js`, opened by the TV button and `?tv`:
       fan art, the top row, the game with its logo, the screen for its
       screenshot and clip, the strip, the three actions, the line for

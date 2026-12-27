@@ -53,7 +53,7 @@ games (⌘K) on every page.
 | The strip | the foot of the right pane, under the game's pane or Saves: Update the helper, Needs sync, Home server not answering | the helper | `library.js`, `helper.js` |
 | Play, Download <size> | the game's pane, under the game's logo, with what stands in its way under it; also Set up, Update the helper, Resume download, Try again, or what it is doing, such as Starting… | the helper; a sign-in to download | `library.js`, `helper.js`, `this-mac.js` |
 | Controller panel | the foot of the game's pane, only while a controller is on: up to four in one row, each its drawing, lit by each press, then Player 1 over Ready, Fix or New, which gives way for a moment to what a press is on the console, and a battery under 20% its icon; a controller opens its map | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js`, `brand/controllers/` |
-| The Controllers view | the game's pane, from Game settings ⋮ → Controllers: every controller kept, on or off, its place and the player it plays as; one on opens its map; its ⋮ Set up, Rename, First to Fourth, and Same as another or Its own controller; Set up asks which controller it is where two models look alike, then for each button in turn | the helper to open a map; the owner for the ⋮ | `library.js` |
+| The Controllers view | the game's pane, from Game settings ⋮ → Controllers or a controller's Y: every controller kept, on or off, its place and the player it plays as; one on opens its map; its ⋮ Set up, Rename, First to Fourth, and Same as another or Its own controller; Set up asks which controller it is where two models look alike, then for each button in turn | the helper to open a map; the owner for the ⋮ | `library.js` |
 | Saves | the game's pane, the first icon beside Play: Start a new save, Add a save from a file; a save's row or ⋮: Use this save, Rename, Add a note, Duplicate, Earlier copies, Download, Delete | the helper; a console whose saves can move | `library.js`, `saves-rules.js` |
 | Manual | the game's pane, the second icon beside Play; a window over the Library: drag its head, size its corner, Open in a new tab | a game with a manual | `library.js` |
 | Game settings ⋮ | the game's pane, beside Favorite: patches, Favorite, Finished, About this copy, In a playlist, Controllers, Sound, Full screen, Remove from this Mac | patches, Favorite, Finished and Full screen are the owner's | `library.js`, `patches.js` |
@@ -69,10 +69,11 @@ last place, else Play. A presses,
 Enter too, and on the chosen game's cover plays it; B closes what is open or
 goes back to that cover; Start plays. A bumper jumps to the area on its
 side and a trigger chooses the console before or after. The right stick
-scrolls what the focus is in, faster the further it leans. Y goes to Show,
-X opens Game settings and Select toggles Favorite. While a controller is in
-use, hints over the wall's foot show what A, B, X and Y do there, drawn as
-that controller prints them. A console comes back to the game last chosen
+scrolls what the focus is in, faster the further it leans. X opens the
+chosen game's Saves and Y the Controllers, each closing its own again; the
+left stick pressed in goes to Show, and Select toggles Favorite. While a
+controller is in use, hints over the wall's foot show what A, B, X, Y and
+the left stick do there, drawn as that controller prints them. A console comes back to the game last chosen
 on it. The right stick pressed in opens Search with a keyboard of A to Z
 and 0 to 9 under its field. In a menu, a window or the side panel
 the moves stay inside it until B.

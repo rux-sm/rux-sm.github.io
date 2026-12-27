@@ -114,8 +114,9 @@
     coming: () => showComing(),
     launch: began => drawLaunch(began),
     saying: () => drawSaying(),
-    players: () => renderPlayers(),
-    saves: () => { writeSave(); fillSaves(); },
+    // The hints say X and Y only where they open something, so they follow.
+    players: () => { renderPlayers(); renderHints(); },
+    saves: () => { writeSave(); fillSaves(); renderHints(); },
   };
   const face = desk;
   const toFace = (what, ...more) => face[what](...more);
@@ -3479,16 +3480,27 @@
   const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
   const press = n => { if (n?.matches('button, a[href], input[type="checkbox"], input[type="radio"], [role^="menuitem"]')) n.click(); };
   // A presses what has the focus, and on the chosen game's cover plays it;
-  // a bumper goes to the next area and a trigger to the next console; Y
-  // goes to Show, X opens the chosen game's settings and Select makes it a
-  // favourite or not; the right stick pressed in opens Find;
-  // B goes back, closing what is open, Saves' view too, or else to the
-  // chosen game's cover;
+  // a bumper goes to the next area and a trigger to the next console; X
+  // opens the chosen game's Saves and Y the Controllers, each closing its
+  // own again; the left stick pressed in goes to Show and Select makes the
+  // game a favourite or not; the right stick pressed in opens Find;
+  // B goes back, closing what is open, a view to what opened it, or else
+  // to the chosen game's cover;
   // Start plays the chosen game. In a menu the moves are its own keys; in a
   // window or the side panel they go between its places, and stay there
   // until B. The first move only shows where the focus is. While a
   // controller's map is open its presses light the console's own controller
   // instead, so they move and close nothing.
+  // A view a button opens: Saves where the chosen game has a save to
+  // choose, the Controllers where one is on. The button closes its view
+  // too, and the focus shows where it went.
+  const viewOpens = id => (id === 'games-saves' ? !$('games-save-go').disabled : Boolean(padNow));
+  function toView(id) {
+    if (view !== id && !viewOpens(id)) return;
+    showView(view === id ? null : id);
+    const at = document.activeElement;
+    if (at && at !== document.body) land(at);
+  }
   R.onPad(move => {
     if (!helper || !game || $('games-padmap-modal')?.classList.contains('is-visible')) return;
     const at = document.activeElement;
@@ -3517,11 +3529,11 @@
     if (move === 'start') { if (!$('games-chosen-go').disabled) $('games-chosen-go').click(); return; }
     if (move === 'lb' || move === 'rb') { jump(areaOf(at) ?? AREAS[1], move === 'rb' ? 1 : -1); return; }
     if (move === 'lt' || move === 'rt') { nextConsole(move === 'rt' ? 1 : -1); return; }
-    if (move === 'y') { land($('games-shows').querySelector('.rux--tag--selectable-selected') ?? $('games-shows').querySelector('button')); return; }
-    if (move === 'x') { if (shown($('games-chosen-settings'))) $('games-chosen-settings').click(); return; }
+    if (move === 'l3') { land($('games-shows').querySelector('.rux--tag--selectable-selected') ?? $('games-shows').querySelector('button')); return; }
+    if (move === 'x' || move === 'y') { toView(move === 'x' ? 'games-saves' : 'games-pads'); return; }
     if (move === 'select') { if (shown($('games-chosen-fav'))) $('games-chosen-fav').click(); return; }
     if (!areaOf(at) || !at.matches(':focus-visible')) { land(areaOf(at) ? at : AREAS[1].own()); return; }
-    if (move === 'b') { if (view) { showView(null); land($('games-save-go')); } else land(AREAS[1].own()); return; }
+    if (move === 'b') { if (view) { showView(null); land(viewFrom && viewFrom !== document.body && shown(viewFrom) ? viewFrom : $('games-save-go')); } else land(AREAS[1].own()); return; }
     if (move === 'a') {
       if (at.dataset.game && at.dataset.game === keyOf(game)) { if (!$('games-chosen-go').disabled) $('games-chosen-go').click(); }
       else at.click();
@@ -3560,13 +3572,15 @@
     setTimeout(() => land(keys.querySelector('.games-key')), 60);
   }
   // THE HINTS say what a controller's buttons do where the focus is, each
-  // button drawn as the controller prints it: while one is on and was the
-  // last thing used, until the pointer moves.
+  // button drawn as the controller prints it, the left stick as LS or a
+  // PlayStation's L3: while one is on and was the last thing used, until
+  // the pointer moves. X and Y are said only where they open something.
   let padUsed = false;
   const glyph = move => {
     const pad = [...(navigator.getGamepads?.() ?? [])].find(Boolean);
     const { family } = R.pads.of(pad);
     const nintendo = family === 'nintendo';
+    if (move === 'l3') return family === 'ps' ? 'L3' : 'LS';
     const at = { a: nintendo ? 'east' : 'south', b: nintendo ? 'south' : 'east', x: nintendo ? 'north' : 'west', y: nintendo ? 'west' : 'north' }[move];
     return R.pads.PRINTED[family][at];
   };
@@ -3580,7 +3594,8 @@
     const go = $('games-chosen-go');
     const onChosen = at?.dataset?.game && at.dataset.game === keyOf(game);
     const hints = over ? [['a', 'Select'], ['b', 'Close']]
-      : [['a', onChosen ? (go.disabled ? 'Choose' : go.textContent.trim().replace(/\s+\d.*$/, '')) : at?.dataset?.game ? 'Choose' : 'Select'], ['b', 'Back'], ['x', 'Options'], ['y', 'Show and sort']];
+      : [['a', onChosen ? (go.disabled ? 'Choose' : go.textContent.trim().replace(/\s+\d.*$/, '')) : at?.dataset?.game ? 'Choose' : 'Select'], ['b', 'Back'],
+        ...(viewOpens('games-saves') ? [['x', 'Saves']] : []), ...(viewOpens('games-pads') ? [['y', 'Controllers']] : []), ['l3', 'Show and sort']];
     bar.replaceChildren(...hints.map(([move, words]) => {
       const hint = el('span', 'games-hint');
       hint.append(el('span', 'games-hint__key', glyph(move)), el('span', 'games-hint__words', words));

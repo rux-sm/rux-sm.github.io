@@ -18,7 +18,8 @@ The way in:
 
 - **Google is the only way in for now,** because it needs no password and no
   email-sending service. A code sent by email is the next way to add, for
-  someone with no Google account, and nothing here stands in its way.
+  someone with no Google account. The Email provider in `ruxio-apps` is off, so
+  a password opens nothing there, and a code would need it on again.
 - **Only `ruxio-apps` changes.** The Scheduler is its own project with its own
   accounts, and its staff keep their usernames and passwords.
 - **The two log-in pages keep sharing `login/app.js` and `account.js`.** Each
@@ -70,5 +71,3 @@ None open.
 
 - [ ] Delete the key's first secret in Google Cloud's Ruxio project, which nothing
       uses.
-- [ ] Turn off the Email provider and the captcha in `ruxio-apps`, which no page
-      uses, so a password opens nothing there.

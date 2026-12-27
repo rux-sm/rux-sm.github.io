@@ -10,6 +10,8 @@
 //                          one game opened from this Mac's library in its
 //                          system's emulator, full screen or, where full is
 //                          false, in a window, with the choices written first
+//                          and the app in front as it was asked in front
+//                          again once the game quits
 //   GET    /playing        the emulator playing now, and the system and file
 //                          of the game Emu opened in it, else {}
 //   POST   /quit           { "emulator" }, that emulator asked to quit, as
@@ -135,7 +137,7 @@ import ServiceManagement
 import SystemConfiguration
 import zlib
 
-let version = "62"
+let version = "63"
 let port: NWEndpoint.Port = 47647
 let site = URL(string: "https://ruxio.net/games/")!
 let allowedOrigins: Set<String> = ["https://ruxio.net", "https://rux-sm.github.io", "http://localhost:8641"]
@@ -202,6 +204,40 @@ func gameFile(_ roms: URL, _ system: String, _ file: String) -> URL? {
 var opened: (system: String, file: String, emulator: String)?
 // The emulator emulators.json gives an app.
 func emulatorOf(_ app: String) -> String? { savers().first { appsOf($0.rule).contains(app) }?.name }
+
+// WHO ASKED: the app in front when Play was pressed, the browser with Games
+// in it, and when. Once that game quits while it was the one in front, the
+// asker is in front again, so its controller moves Games with no click.
+// macOS puts the app used before in front by itself; the asker is brought
+// there where it did not, as where Gopher64's window stays open after its
+// game. A game quit while another app was in front leaves that app there.
+var asked: (from: NSRunningApplication, at: Date)?
+// When the app now in front came there.
+var cameFront = Date.distantPast
+// Whether an app is an emulator's, or the process that runs its game.
+func ofAnEmulator(_ app: NSRunningApplication) -> Bool {
+  (rules["macSaves"] as? [String: Any] ?? [:]).values.compactMap { $0 as? [String: Any] }.contains { rule in
+    if appsOf(rule).contains(app.bundleURL?.lastPathComponent ?? "") { return true }
+    guard let game = rule["gameProcess"] as? String else { return false }
+    return app.executableURL?.lastPathComponent == game
+  }
+}
+// Called on the main queue as an emulator's app or game process quits. The
+// front is looked at a moment later, once macOS has chosen the next app; a
+// quit from before Play was pressed, as of a window Play closed first, and
+// one that leaves a game playing, bring nothing back.
+func backToAsker() {
+  let ended = Date()
+  DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+    guard let a = asked, ended > a.at, nowPlaying().isEmpty else { return }
+    asked = nil
+    let front = NSWorkspace.shared.frontmostApplication
+    guard !a.from.isTerminated, front != a.from else { return }
+    // The emulator was in front as it quit where its own window is there
+    // still, or the app there now came as it quit.
+    if front.map(ofAnEmulator) ?? true || cameFront > ended.addingTimeInterval(-1) { a.from.activate() }
+  }
+}
 
 // The emulator playing now, the game Play opened where it is that one's.
 func nowPlaying() -> [String: Any] {
@@ -690,6 +726,7 @@ func play(_ body: Data) -> (Int, [String: Any]) {
         let system = req["system"] as? String, let file = req["file"] as? String else { return (400, ["error": "Send a system and a file."]) }
   guard let launch = launches[system] else { return (404, ["error": "No emulator is set for \(system)."]) }
   guard let exe = program(launch.app) else { return (409, ["error": "\(launch.app) is not installed."]) }
+  let from = NSWorkspace.shared.frontmostApplication
   // A game plays only from this Mac's library.
   guard let target = gameFile(URL(fileURLWithPath: library), system, file) else {
     return (404, ["error": "That game is not on this Mac. Download it first."])
@@ -711,7 +748,7 @@ func play(_ body: Data) -> (Int, [String: Any]) {
   // arguments, a new copy of it, as Azahar wants; with none, the game handed
   // to it as a file, as Gopher64 takes it in Apple's sandbox.
   if launch.open {
-    DispatchQueue.main.sync { opened = emulatorOf(launch.app).map { (system, file, $0) } }
+    DispatchQueue.main.sync { opened = emulatorOf(launch.app).map { (system, file, $0) }; asked = from.map { ($0, Date()) } }
     let app = exe.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     let config = NSWorkspace.OpenConfiguration()
     config.activates = true
@@ -732,7 +769,7 @@ func play(_ body: Data) -> (Int, [String: Any]) {
   // Its saves are compared with their last carry once it quits.
   p.terminationHandler = { _ in showWaiting() }
   do { try p.run() } catch { return (500, ["error": "\(launch.app) did not start."]) }
-  DispatchQueue.main.sync { opened = emulatorOf(launch.app).map { (system, file, $0) } }
+  DispatchQueue.main.sync { opened = emulatorOf(launch.app).map { (system, file, $0) }; asked = from.map { ($0, Date()) } }
   // The emulator comes to the front once its window is up.
   DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
     NSRunningApplication(processIdentifier: p.processIdentifier)?.activate()
@@ -2474,6 +2511,12 @@ final class Helper: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     showWaiting()
     QuitCombo.shared.start()
+    // The app that asked for a game is in front again once the game quits.
+    let apps = NSWorkspace.shared.notificationCenter
+    apps.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { _ in cameFront = Date() }
+    apps.addObserver(forName: NSWorkspace.didTerminateApplicationNotification, object: nil, queue: .main) { note in
+      if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication, ofAnEmulator(app) { backToAsker() }
+    }
     // Starts again at each log-in; macOS lists it in Login Items, where it can be turned off.
     try? SMAppService.mainApp.register()
   }

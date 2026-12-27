@@ -30,7 +30,9 @@
    turns Show, Select makes a favourite, and X and Y go to the Library's own
    Saves and Controllers. The keyboard has the same moves: the arrow keys,
    Return, Esc, Q and E, [ and ], S, F, X and Y. Every part can be pressed,
-   each hint too, and the pointer hides while a controller is in use.
+   each hint too, and the pointer hides while a controller is in use. A
+   move makes one of the Library's small sounds where Sound is on: its
+   click where it chose something, its thud where it went back.
    ========================================================================== */
 (() => {
   'use strict';
@@ -215,6 +217,7 @@
   }
   function openWall() {
     if (!games().length) return;
+    L.sound('pick');
     walled = true;
     from = L.game();
     root.classList.add('games-tv--wall');
@@ -224,6 +227,7 @@
   }
   // Back to the one game: on the cover chosen on the wall, or on the game it was on.
   function leaveWall(chosen) {
+    L.sound('drop');
     walled = false;
     root.classList.remove('games-tv--wall');
     if (!chosen && from && from !== L.game() && games().includes(from)) L.pick(from);
@@ -393,11 +397,19 @@
       return b;
     })]));
   }
+  // An answer chosen with left or right, by its place, with a click where
+  // there was one to go to.
+  function turn(at, n, move, set) {
+    const to = Math.max(0, Math.min(n - 1, at + (move === 'right' ? 1 : -1)));
+    if (to === at) return;
+    L.sound('pick');
+    set(to);
+  }
   function onAsked(move) {
     const n = L.said().answers.length;
-    if (move === 'left' || move === 'right') { askAt = Math.max(0, Math.min(n - 1, askAt + (move === 'right' ? 1 : -1))); drawSaid(); }
+    if (move === 'left' || move === 'right') turn(askAt, n, move, to => { askAt = to; drawSaid(); });
     else if (move === 'a') L.answer(askAt);
-    else if (move === 'b') L.answer(0);
+    else if (move === 'b') { L.sound('drop'); L.answer(0); }
   }
 
   // PLAY AND THE GAME PLAYING, over the view and under its line for words:
@@ -487,9 +499,9 @@
     const at = L.launch();
     if (!at) { if (move === 'a') L.playing()?.stop(); return; }
     const n = at.answers.length;
-    if (n && (move === 'left' || move === 'right')) { answerAt = Math.max(0, Math.min(n - 1, answerAt + (move === 'right' ? 1 : -1))); drawPlay(); }
+    if (n && (move === 'left' || move === 'right')) turn(answerAt, n, move, to => { answerAt = to; drawPlay(); });
     else if (n && move === 'a') L.answerPlay(answerAt);
-    else if (move === 'b' && STOPPED.has(at.state)) L.endPlay();
+    else if (move === 'b' && STOPPED.has(at.state)) { L.sound('drop'); L.endPlay(); }
   }
 
   // THE HINTS, what the other buttons do here, each one pressed as its
@@ -522,6 +534,7 @@
 
   // THE MOVES.
   function pick(g) {
+    if (g !== L.game()) L.sound('pick');
     L.pick(g);
     drawCovers();
     drawGame();
@@ -530,6 +543,7 @@
   }
   function choose(id) {
     if (id === L.chosen()) return;
+    L.sound('pick');
     L.choose(id);
     from = null;
     drawConsoles();
@@ -556,6 +570,7 @@
   // Show turned to the next, and where the chosen game is not in it, its first game chosen.
   function show() {
     const all = L.shows();
+    L.sound('pick');
     L.show(all[(all.findIndex(s => s.on) + 1) % all.length].id);
     const now = games();
     if (now.length && !now.includes(L.game())) L.pick(now[0]);
@@ -565,6 +580,7 @@
     drawHints();
   }
   async function favourite() {
+    L.sound('pick');
     await L.favourite(L.game());
     if (!on) return;
     drawCovers();
@@ -592,7 +608,7 @@
     } else if (move === 'a' || move === 'start') {
       const [, run] = L.next(g);
       if (run) run(); else if (L.stands(g).state === 'arriving') L.stop(g);
-    } else if (move === 'b') close();
+    } else if (move === 'b') { L.sound('drop'); close(); }
     else if (move === 'lt' || move === 'rt') {
       const all = L.consoles();
       choose(all[(all.findIndex(c => c.id === L.chosen()) + (move === 'rt' ? 1 : -1) + all.length) % all.length].id);

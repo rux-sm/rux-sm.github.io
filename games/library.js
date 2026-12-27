@@ -3188,13 +3188,22 @@
     keepCount();
     clock = g ? { g, base: secondsOf(g), added: 0, last: at, written: at } : null;
   }
+  // The watch asks every three seconds, and at once when the page is back
+  // in front, as it is when the game quits, so its controller moves the
+  // page again without a wait.
+  let askNow = null;
+  const waitPlay = () => new Promise(done => {
+    const timer = setTimeout(done, 3000);
+    askNow = () => { clearTimeout(timer); done(); };
+  });
+  window.addEventListener('focus', () => askNow?.());
   async function watchPlay(g = null) {
     if (g) { played = { g, at: Date.now() }; hold(true); toFace('playing'); }
     if (watching || !R.helper) return;
     watching = true;
     let misses = 0;
     for (let first = true; ; first = false) {
-      if (played || !first) await new Promise(r => setTimeout(r, 3000));
+      if (played || !first) await waitPlay();
       // An answer that does not come says nothing, so the next one is asked
       // for; ten in a row, and the helper is gone.
       let now = await R.helper.playing().catch(() => undefined);
@@ -3767,7 +3776,8 @@
   // logo. `said` is the page's words now; `key` a controller's button as
   // the one in use prints it; `pixels` marks a picture or clip to be drawn
   // with square pixels where the pane would; `clipWait` is how long a game
-  // is chosen before its clip plays; `loud` whether Sound is on; `helper` whether
+  // is chosen before its clip plays; `loud` whether Sound is on and `sound`
+  // one of the page's sounds made, by its name; `helper` whether
   // Rux Emu Helper answers. `front` puts the view's face in front, or the
   // Library back; `desk` opens the Library's own Saves or Controllers.
   // For Download: whether a game waits on its console's setup, what stands
@@ -3781,6 +3791,7 @@
     owner: () => owner,
     helper: () => Boolean(helper),
     loud: () => loud,
+    sound: name => sfx[name]?.(),
     dark: darkNow,
     front: inFront,
     desk: what => toView(what === 'saves' ? 'games-saves' : 'games-pads'),

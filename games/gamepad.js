@@ -11,7 +11,10 @@
    other, A is the bottom one and Y the top.
    Chrome names a controller by its maker's number, Nintendo's 057e. A held
    direction repeats after 400ms, then every 120ms; a button counts once per
-   press. The right stick is told as pixels to scroll, each frame it leans.
+   press, and not at all where its press began while no frame was read, as
+   while a game covers the page, so the buttons held to quit a game move
+   nothing as the page comes back. The right stick is told as pixels to
+   scroll, each frame it leans.
    Moves are told only while the page has focus, and not while
    `R.pauseMoves(true, why)` holds them for any reason. `R.onPad(fn)` hears
    the moves and `R.onScroll(fn)` the scrolling. A controller Set up has
@@ -36,6 +39,8 @@
     // reads closely.
     const lean = pad.axes[3] ?? 0;
     const since = before ? Math.min(now - before, 50) : 0;
+    // Chrome reads no frame while the page is covered or hidden.
+    const away = before && now - before > AWAY;
     before = now;
     if (Math.abs(lean) > 0.2 && since) {
       const far = (Math.abs(lean) - 0.2) / 0.8;
@@ -58,11 +63,13 @@
     for (const [move, on] of Object.entries(state)) {
       if (!on) { delete held[move]; continue; }
       const repeats = ['up', 'down', 'left', 'right'].includes(move);
-      if (!held[move]) { held[move] = now + 400; tell(move); }
+      if (!held[move]) { held[move] = now + 400; if (!away) tell(move); }
       else if (repeats && now >= held[move]) { held[move] = now + 120; tell(move); }
     }
     frame = requestAnimationFrame(read);
   }
+  // The longest two frames stand apart, in ms, while the page is in view.
+  const AWAY = 500;
   const nintendo = pad => /vendor: ?057e/i.test(pad.id);
   const STANDARD = ['south', 'east', 'west', 'north', 'l', 'r', 'zl', 'zr', 'minus', 'plus', 'l3', 'r3', 'up', 'down', 'left', 'right', 'home', 'capture'];
   const modelOf = pad => {

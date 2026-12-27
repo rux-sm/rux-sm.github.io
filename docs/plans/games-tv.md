@@ -109,8 +109,10 @@ and `games/gamepad.js`; this plan gives them a second face.
 - **The keyboard and the pointer work too.** The arrow keys, Return and
   Esc move it, every part can be pressed, and the pointer hides once a
   controller is used.
-- **Each move makes the Library's sound for it,** from a controller's
-  press alone, with no click or key first.
+- **A move makes one of the Library's small sounds:** its click where it
+  chose something and its thud where it went back, from a controller's
+  press alone, since Chrome counts a button read while the page is in
+  front as the page being used.
 
 ### Play and Download
 
@@ -133,7 +135,8 @@ and `games/gamepad.js`; this plan gives them a second face.
   shows the same screen, with Stop for the keyboard or the pointer.
 - **When the game quits the view is in front and has the controller
   again, with no click,** as a console's own menu does. Where macOS does
-  not bring the browser back, `games/helper/main.swift` does.
+  not bring the browser back, `games/helper/main.swift` does, from
+  helper 63. The buttons held to quit the game count as no press.
 - **Where the helper stops answering the view says so and offers Start;**
   what needs Terminal or Chrome's settings is said in words, and B goes to
   the Library.
@@ -188,9 +191,6 @@ None open.
 
 ## Tasks
 
-- [ ] The view in front with the controller when a game quits, and sound
-      from a controller's press alone; the report says what only a real
-      game quitting showed.
 - [ ] The Saves panel, for every console whose saves can move, and the
       list alone for one whose saves cannot, in place of the Library's
       Saves view that X opens.

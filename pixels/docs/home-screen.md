@@ -18,19 +18,22 @@ page was not opened from the icon.
 - **An iPhone** is sent to the front page, as `#add`, and shown the steps
   there in a modal: in Safari, tap Share, then Add to Home Screen, then Add.
   Share may be in the menu beside the address, and Add to Home Screen under
-  View More. The steps are on the front page because the icon opens the
-  address it was made from.
+  View More.
 
 ## What each phone is told
 
-- **`manifest.json` is for every browser but an iPhone's.** `app.js` adds its
-  link. It names `/pixels/` as the page the icon opens, and its scope is the
-  whole site, so the log-in page opens inside the app's window.
-- **An iPhone is given no manifest,** so its icon opens the address it was
-  added from. It takes the icon and the name from tags in each page's head.
+- **`manifest.json` is linked from each page's head.** It names `/pixels/` as
+  the page the icon opens, whichever page it was added from, and its scope is
+  the whole site, so the log-in page opens inside the app's window with no
+  browser bars. Google's own page is another site's, so an iPhone draws its
+  bars around that one.
+- **An iPhone draws the icon from `apple-touch-icon`,** a tag in each page's
+  head.
+- **An icon keeps what it was told when it was added,** so one added before a
+  change to `manifest.json` is removed and added again to follow it.
 - **`Pixels.installed` says the page was opened from the icon.** An iPhone
-  tells by `navigator.standalone`, because with no manifest its
-  `display-mode` query stays false; the others tell by that query.
+  tells by `navigator.standalone`; the others tell by the `display-mode`
+  query.
 - **The bar over the page is the page's colour,** since a game has no
   header on a phone. An iPhone takes it from the page by itself. Android takes it from
   `theme-color`, which `app.js` keeps as the page's colour through every

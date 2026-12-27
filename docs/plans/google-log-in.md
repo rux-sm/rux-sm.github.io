@@ -67,8 +67,5 @@ None open.
 
 - [ ] Delete the key's first secret in Google Cloud's Ruxio project, which nothing
       uses.
-- [ ] Check the button from an iPhone home screen icon, in the simulator as far
-      as it goes. A guest's key was why an iPhone is given no `manifest.json`, so
-      give it one if the log-in works as well with it.
 - [ ] Make sure the owner has a way back in without Google, then remove the
       password form from `/login/`.

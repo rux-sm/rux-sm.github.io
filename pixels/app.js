@@ -1179,17 +1179,14 @@
   const switcher = (el, on) => el.addEventListener('rux:content-switcher-selected', e => on(e.detail.option));
   const chosen = (el, option) => window.Rux.contentSwitcher.select(el, option, { focus: false, silent: true });
 
-  /* ON THE HOME SCREEN. An iPhone takes the icon and the name from tags in
-     each page's head and is given no manifest, so its icon opens the
-     address it was made from. Every other browser is given manifest.json
-     here. `installed` says this page was opened from the icon, which an
-     iPhone tells by `navigator.standalone` and the others by the window
-     they are in.
+  /* ON THE HOME SCREEN. Each page's head names manifest.json, so an icon
+     opens the front page whichever page it was made from. `installed` says
+     this page was opened from the icon, which an iPhone tells by
+     `navigator.standalone` and the others by the window they are in.
      Android draws its bar in theme-color, kept here as the page's colour
      through every change of theme, since a game has no header; an iPhone
      draws its bar in the page's colour by itself. */
   const iphone = 'standalone' in navigator;
-  if (!iphone) document.head.insertAdjacentHTML('beforeend', '<link rel="manifest" href="manifest.json">');
   const installed = iphone ? navigator.standalone === true : matchMedia('(display-mode: standalone)').matches;
   // An iPhone blurs the page's top under its status bar there, so Design's
   // page starts below it.

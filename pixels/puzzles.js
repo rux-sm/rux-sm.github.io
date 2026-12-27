@@ -33,9 +33,8 @@
    database, where there are any.
 
    ADD TO HOME SCREEN is a row of Me's list. An iPhone is sent here by it,
-   as `#add`, and shown the steps in a modal, because its icon opens the
-   address it was made from and this is the page to open. Any other browser
-   opens its own install window from Me.
+   as `#add`, and shown the steps in a modal, since Safari has no install
+   window a page can open. Any other browser opens its own from Me.
 
    LEADERBOARD. Two rankings behind one switch: today's puzzle, with each
    player's time, and all time, with puzzles solved and days in a row, in
@@ -301,7 +300,7 @@
         </div>
       </div>`;
     // Me's row brings an iPhone here as `#add`, which opens the steps and
-    // leaves the address, since the icon keeps whatever the address holds.
+    // leaves the address, so loading the page again does not open them.
     if (location.hash === '#add') {
       history.replaceState(history.state, '', location.pathname + location.search);
       addEventListener('load', () => window.Rux.modal.open(modal));

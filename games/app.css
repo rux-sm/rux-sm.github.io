@@ -930,7 +930,7 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__cover .games-cover-art { block-size: calc(8 * var(--games-tv-u)); inline-size: calc(8 * var(--games-tv-u) * var(--games-box, .75)); aspect-ratio: auto; border-radius: calc(.375 * var(--games-tv-u)); box-shadow: 0 calc(.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
 .games-tv__cover[aria-pressed="true"] { opacity: 1; transform: scale(1.18); }
 .games-tv__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(.2 * var(--games-tv-u)) var(--rux-background), 0 0 0 calc(.4 * var(--games-tv-u)) var(--rux-text-primary), 0 calc(.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
-.games-tv__none { position: absolute; inset-inline: calc(6 * var(--games-tv-u)); inset-block-end: calc(3 * var(--games-tv-u)); color: var(--rux-text-secondary); }
+.games-tv__none { position: absolute; inset-inline: calc(6 * var(--games-tv-u)); inset-block-end: calc(11 * var(--games-tv-u)); color: var(--rux-text-secondary); }
 .games-tv__none[hidden] { display: none; }
 /* The line for the page's words, and under it what the other buttons do. */
 .games-tv__said, .games-tv__hints { position: absolute; inset-inline: calc(6 * var(--games-tv-u)); block-size: calc(2.5 * var(--games-tv-u)); display: flex; align-items: center; white-space: nowrap; }
@@ -939,7 +939,24 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv .games-tv__answer { block-size: calc(2.5 * var(--games-tv-u)); padding-inline: calc(1.25 * var(--games-tv-u)); border-radius: calc(1.25 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
 .games-tv__answer:focus-visible { outline: calc(.2 * var(--games-tv-u)) solid var(--rux-focus); outline-offset: calc(.2 * var(--games-tv-u)); }
 .games-tv__hints { inset-block-end: calc(1.5 * var(--games-tv-u)); gap: calc(2.5 * var(--games-tv-u)); color: var(--rux-text-secondary); }
-.games-tv__hint { display: flex; align-items: center; gap: calc(.5 * var(--games-tv-u)); }
+.games-tv__hint, .games-tv .games-tv__hint-go { display: flex; align-items: center; gap: calc(.5 * var(--games-tv-u)); }
+/* The wall: the console's every game in rows, in place of the one game, over
+   the fan art shaded whole, with the chosen game's words at its foot. */
+.games-tv__wall, .games-tv__info { display: none; }
+.games-tv--wall :is(.games-tv__game, .games-tv__screen, .games-tv__acts, .games-tv__strip) { visibility: hidden; }
+.games-tv--wall .games-tv__shade { background: color-mix(in srgb, var(--rux-background) 86%, transparent); }
+.games-tv--wall .games-tv__wall { display: block; position: absolute; inset-inline: calc(5 * var(--games-tv-u)); inset-block: calc(8 * var(--games-tv-u)) calc(15.5 * var(--games-tv-u)); padding: calc(1 * var(--games-tv-u)) calc(1 * var(--games-tv-u)) calc(3.5 * var(--games-tv-u)); overflow-y: auto; scrollbar-width: none; scroll-padding-block: calc(1 * var(--games-tv-u)) calc(3.5 * var(--games-tv-u)); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 3 * var(--games-tv-u)), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 3 * var(--games-tv-u)), transparent); }
+.games-tv__grid { display: flex; flex-wrap: wrap; gap: calc(1.5 * var(--games-tv-u)); }
+.games-tv__grid .games-tv__cover { opacity: 1; transform-origin: 50% 50%; }
+.games-tv__grid .games-tv__cover[aria-pressed="true"] { transform: scale(1.06); }
+.games-tv__grid .games-cover-art { block-size: calc(12.5 * var(--games-tv-u)); inline-size: calc(12.5 * var(--games-tv-u) * var(--games-box, .75)); }
+.games-tv--wall .games-tv__info { display: flex; align-items: flex-end; gap: calc(3 * var(--games-tv-u)); position: absolute; inset-inline: calc(6 * var(--games-tv-u)); inset-block-end: calc(7.75 * var(--games-tv-u)); }
+.games-tv__info-game { flex: 1; min-inline-size: 0; }
+.games-tv .games-tv__info-name { margin: 0 0 calc(.375 * var(--games-tv-u)); font-size: calc(2.75 * var(--games-tv-u)); line-height: 1.1; font-weight: 600; }
+.games-tv__info-name, .games-tv__info-words { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.games-tv__info-facts, .games-tv__info-played { color: var(--rux-text-secondary); }
+.games-tv__info-played { flex: none; }
+.games-tv--wall .games-tv__none { inset-block: calc(10 * var(--games-tv-u)) auto; }
 /* Its shape, until the games are read. */
 .games-tv__skel-line { display: block; inline-size: calc(30 * var(--games-tv-u)); block-size: 1em; margin-block-end: .4em; }
 .games-tv__skel-name { display: block; inline-size: calc(28 * var(--games-tv-u)); block-size: calc(8 * var(--games-tv-u)); }

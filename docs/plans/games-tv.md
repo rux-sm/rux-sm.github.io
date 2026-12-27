@@ -188,8 +188,6 @@ None open.
 
 ## Tasks
 
-- [ ] The wall of a console's every game, opened by down and left by A, B
-      or up.
 - [ ] Download and Play on the view, in place of the Library's window
       over it: the bars on the covers, the question
       before a download stops, a console set up by the same press, the

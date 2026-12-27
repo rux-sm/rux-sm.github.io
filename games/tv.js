@@ -7,6 +7,10 @@
    then its clip in a screen at the right, three actions under the game, a
    strip of the console's covers along the foot with the chosen one in the
    middle, a line for the page's words and, under it, what the buttons do.
+   Down opens the wall, the console's every game as rows of covers with the
+   chosen one's name and facts at the foot: A goes back to the one game on
+   the cover chosen there, and B, or up from the top row, to the game it
+   was on.
 
    It draws only what `R.library` hands it and changes nothing itself: the
    Library chooses, plays and downloads, and tells this face what changed.
@@ -16,12 +20,12 @@
    wide as the Library's three panes, 65.25rem.
 
    The arrows choose a game, a trigger the console before or after, a
-   bumper the first game of the letter before or after, A or Start is the
-   game's next move, the left stick pressed in turns Show, Select makes a
-   favourite, and X and Y go to the Library's own Saves and Controllers.
-   The keyboard has the same moves: the arrow keys, Return, Esc, Q and E,
-   [ and ], S, F, X and Y. Every part can be pressed, and the pointer hides
-   while a controller is in use.
+   bumper the first game of the letter before or after, A is the game's
+   next move, and Start too, on the wall as well; the left stick pressed in
+   turns Show, Select makes a favourite, and X and Y go to the Library's own
+   Saves and Controllers. The keyboard has the same moves: the arrow keys,
+   Return, Esc, Q and E, [ and ], S, F, X and Y. Every part can be pressed,
+   each hint too, and the pointer hides while a controller is in use.
    ========================================================================== */
 (() => {
   'use strict';
@@ -38,6 +42,9 @@
   // The Library's hand, once the view is open, and whether it is.
   let L = null;
   let on = false;
+  // Whether the wall is open, and the game the one-game screen was on when it opened.
+  let walled = false;
+  let from = null;
 
   // The page's frame and the Library stand still behind the view, so the
   // focus stays in it.
@@ -65,10 +72,10 @@
   // keyboard was used last or no controller is on.
   const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', ' ': 'a', Escape: 'b',
     q: 'lt', e: 'rt', '[': 'lb', ']': 'rb', f: 'select', x: 'x', y: 'y', s: 'l3' };
-  const TYPED = { a: 'Return', b: 'Esc', x: 'X', y: 'Y', lt: 'Q', rt: 'E', lb: '[', rb: ']', l3: 'S', select: 'F' };
+  const TYPED = { a: 'Return', b: 'Esc', x: 'X', y: 'Y', lt: 'Q', rt: 'E', lb: '[', rb: ']', l3: 'S', select: 'F', down: '↓' };
   let byPad = false;
   const padOn = () => [...(navigator.getGamepads?.() ?? [])].some(Boolean);
-  const cap = move => el('span', 'games-tv__key', byPad && padOn() ? L.key(move) : TYPED[move]);
+  const cap = move => el('span', 'games-tv__key', byPad && padOn() && move !== 'down' ? L.key(move) : TYPED[move]);
   function usePad(yes) {
     if (yes === byPad) return;
     byPad = yes;
@@ -76,12 +83,13 @@
     said.acts = '';
     drawActs();
     drawHints();
+    drawStrip();
   }
 
   // THE CONSOLES, each its drawing, the chosen one's name beside it; one
   // this Mac is not set up for is faded. They are drawn again only where
   // they or how they stand have changed.
-  const said = { consoles: '', strip: '', acts: '' };
+  const said = { consoles: '', strip: '', wall: '', acts: '' };
   function drawConsoles() {
     const all = L.consoles();
     const key = JSON.stringify(all);
@@ -147,10 +155,77 @@
     if (built) { track.getBoundingClientRect(); track.classList.remove('games-tv__track--still'); }
     const show = L.shows().find(s => s.on);
     const none = $('games-tv-none');
-    none.textContent = all.length ? '' : show.none;
+    // No favourites: the Library's words name its star, so the view names its own button.
+    none.textContent = all.length ? '' : show.id !== 'favourite' ? show.none
+      : `No favorites yet.${L.owner() ? ` Press ${byPad && padOn() ? L.key('select') : TYPED.select} on a game to make it one.` : ''}`;
     none.hidden = all.length > 0;
     const at = all.indexOf(g);
     $('games-tv-count').textContent = [show.id !== 'all' ? show.words : '', at < 0 ? '' : `${at + 1} of ${all.length}`].filter(Boolean).join(' · ');
+  }
+
+  // THE WALL, the same games as rows of covers, each as wide as its own
+  // box, scrolled so the chosen one shows: in the middle as the wall opens
+  // or is built again, else only as far as it must. The browser times that
+  // scroll, which Carbon has no curve for.
+  function drawWall(jump = false) {
+    const grid = $('games-tv-grid');
+    if (said.strip !== said.wall) {
+      said.wall = said.strip;
+      grid.replaceChildren(...games().map(coverItem));
+      jump = true;
+    }
+    const key = keyOf(L.game());
+    let at = null;
+    for (const b of grid.querySelectorAll('button')) {
+      const pressed = b.dataset.game === key;
+      b.setAttribute('aria-pressed', String(pressed));
+      if (pressed) at = b;
+    }
+    at?.scrollIntoView({ block: jump ? 'center' : 'nearest', behavior: jump || calm() ? 'auto' : 'smooth' });
+  }
+  function drawCovers() {
+    drawStrip();
+    if (walled) drawWall();
+  }
+  function openWall() {
+    if (!games().length) return;
+    walled = true;
+    from = L.game();
+    root.classList.add('games-tv--wall');
+    stopClip();
+    drawWall(true);
+    drawHints();
+  }
+  // Back to the one game: on the cover chosen on the wall, or on the game it was on.
+  function leaveWall(chosen) {
+    walled = false;
+    root.classList.remove('games-tv--wall');
+    if (!chosen && from && from !== L.game() && games().includes(from)) L.pick(from);
+    from = null;
+    // The strip is built again, so it stands on its game without sliding there.
+    said.strip = '';
+    drawStrip();
+    drawGame();
+    drawActs();
+    drawHints();
+    if (shown) waitClip(shown);
+  }
+  // An arrow on the wall: the cover before or after, or the one nearest
+  // above or below; up from the top row leaves the wall.
+  function onWall(move) {
+    const all = games();
+    const items = [...$('games-tv-grid').children];
+    const at = all.indexOf(L.game());
+    if (at < 0) { if (move === 'up') leaveWall(false); else pick(all[0]); return; }
+    if (move === 'left' || move === 'right') { const to = all[at + (move === 'right' ? 1 : -1)]; if (to) pick(to); return; }
+    const tops = [...new Set(items.map(li => li.offsetTop))].sort((a, b) => a - b);
+    const row = tops.indexOf(items[at].offsetTop) + (move === 'down' ? 1 : -1);
+    if (row < 0) { leaveWall(false); return; }
+    if (row >= tops.length) return;
+    const middle = li => li.offsetLeft + li.offsetWidth / 2;
+    let to = -1;
+    items.forEach((li, i) => { if (li.offsetTop === tops[row] && (to < 0 || Math.abs(middle(li) - middle(items[at])) < Math.abs(middle(items[to]) - middle(items[at])))) to = i; });
+    pick(all[to]);
   }
 
   // A PICTURE TAKES ITS PLACE ONCE IT HAS LOADED, over the one before it,
@@ -191,7 +266,7 @@
     video.remove();
   }
   function waitClip(g) {
-    if (calm() || document.hidden) return;
+    if (calm() || document.hidden || walled) return;
     clipTimer = setTimeout(async () => {
       const url = await R.clip(g).catch(error => { console.error(error); return null; });
       if (!url) return;
@@ -218,6 +293,11 @@
     $('games-tv-facts').textContent = [facts?.genre, facts?.year, R.playersOf(facts)].filter(Boolean).join(' · ');
     $('games-tv-words').textContent = words;
     $('games-tv-played').textContent = played;
+    // The same, in words, at the wall's foot.
+    $('games-tv-info-name').textContent = nameOf(g);
+    $('games-tv-info-facts').textContent = $('games-tv-facts').textContent;
+    $('games-tv-info-words').textContent = words;
+    $('games-tv-info-played').textContent = played;
     if (shown === g) return;
     shown = g;
     $('games-tv-name').replaceChildren();
@@ -275,14 +355,27 @@
     })]));
   }
 
-  // THE HINTS, what the other buttons do here; Favorite is the owner's.
+  // THE HINTS, what the other buttons do here, each one pressed as its
+  // button is; Favorite is the owner's.
   function drawHints() {
     const g = L.game();
-    const hints = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], 'Letter'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
-      ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : []), [['b'], 'Library']];
+    const both = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], 'Letter'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
+      ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : [])];
+    const hints = walled ? [[['a'], 'Choose'], ...both, [['b'], 'Back']] : [[['down'], 'All games'], ...both, [['b'], 'Library']];
     $('games-tv-hints').replaceChildren(...hints.map(([moves, words]) => {
       const hint = el('span', 'games-tv__hint');
-      hint.append(...moves.map(cap), el('span', 'games-tv__hint-words', words));
+      const one = moves.length === 1;
+      hint.append(...moves.map((move, i) => {
+        const b = el('button', 'games-tv__hint-go');
+        b.type = 'button';
+        b.tabIndex = -1;
+        b.append(cap(move));
+        if (one) b.append(el('span', 'games-tv__hint-words', words));
+        else b.setAttribute('aria-label', `${words} ${i ? 'after' : 'before'}`);
+        b.addEventListener('click', () => go(move));
+        return b;
+      }));
+      if (!one) hint.append(el('span', 'games-tv__hint-words', words));
       return hint;
     }));
   }
@@ -290,7 +383,7 @@
   // THE MOVES.
   function pick(g) {
     L.pick(g);
-    drawStrip();
+    drawCovers();
     drawGame();
     drawActs();
     drawHints();
@@ -298,8 +391,9 @@
   function choose(id) {
     if (id === L.chosen()) return;
     L.choose(id);
+    from = null;
     drawConsoles();
-    drawStrip();
+    drawCovers();
     drawGame();
     drawActs();
     drawHints();
@@ -325,7 +419,7 @@
     L.show(all[(all.findIndex(s => s.on) + 1) % all.length].id);
     const now = games();
     if (now.length && !now.includes(L.game())) L.pick(now[0]);
-    drawStrip();
+    drawCovers();
     drawGame();
     drawActs();
     drawHints();
@@ -333,7 +427,7 @@
   async function favourite() {
     await L.favourite(L.game());
     if (!on) return;
-    drawStrip();
+    drawCovers();
     drawHints();
   }
   // X and Y go to the Library's own Saves and Controllers, where there is one to open.
@@ -345,7 +439,10 @@
   function go(move) {
     if (!on) return;
     const g = L.game();
-    if (move === 'left' || move === 'right') {
+    if (walled && ['left', 'right', 'up', 'down'].includes(move)) onWall(move);
+    else if (walled && (move === 'a' || move === 'b')) leaveWall(move === 'a');
+    else if (move === 'down') openWall();
+    else if (move === 'left' || move === 'right') {
       const all = games();
       const at = all.indexOf(g);
       const to = at < 0 ? all[0] : all[at + (move === 'right' ? 1 : -1)];
@@ -381,7 +478,7 @@
   // Play's checklist is the Library's window, over the view.
   const face = {
     // Without the helper there is no view.
-    stood: () => { if (!L.helper()) { close(); return; } drawConsoles(); drawStrip(); drawActs(); },
+    stood: () => { if (!L.helper()) { close(); return; } drawConsoles(); drawCovers(); drawActs(); },
     coming: () => drawActs(),
     saying: () => drawSaid(),
     players: () => drawActs(),
@@ -400,7 +497,7 @@
     keep('tv');
     address(true);
     L.front(face);
-    Object.assign(said, { consoles: '', strip: '', acts: '' });
+    Object.assign(said, { consoles: '', strip: '', wall: '', acts: '' });
     shown = null;
     byPad = padOn();
     root.classList.toggle('games-tv--pad', byPad);
@@ -420,6 +517,9 @@
     stand(false);
     address(false);
     if (!was) return;
+    walled = false;
+    from = null;
+    root.classList.remove('games-tv--wall');
     stopClip();
     shown = null;
     $('games-tv-back').replaceChildren();

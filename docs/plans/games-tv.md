@@ -27,7 +27,8 @@ and `games/gamepad.js`; this plan gives them a second face.
   page would copy them.
 - **`games/tv.js` draws it and `games/library.js` stays the one owner of
   what is chosen and what is done.** The Library hands the view its games,
-  the chosen game and the actions, and the view calls nothing else.
+  the chosen game and the actions as `R.library`, and the view calls
+  nothing else.
 - **Play, Download and the page's words tell the face in front, which
   draws them.** `toFace` in `games/library.js` is the reporter and the
   Library is its one face, `desk`; the view is a second face, so it shows
@@ -187,10 +188,6 @@ None open.
 
 ## Tasks
 
-- [ ] Hand the view the rest it needs from `games/library.js`: the games
-      by console, the chosen game and choosing one, Show, Favorite, each
-      controller's status, a game's saves, and whether the owner is
-      signed in.
 - [ ] The Library's X, Y and left stick as the view has them.
 - [ ] Draw the view in `games/tv.js`, opened by the TV button and `?tv`:
       fan art, the top row, the game with its logo, the screen for its

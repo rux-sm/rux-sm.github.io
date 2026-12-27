@@ -104,14 +104,18 @@
   // THE PAGE'S FACE. A move tells the face in front what has changed, and the
   // face draws it: `stood` once how the games stand on this Mac has, `coming`
   // once only how far a download has come has, `launch` once Play's state
-  // has, with whether Play has just begun, and `saying` once the page's
-  // words have. The Library is the face, `desk`.
+  // has, with whether Play has just begun, `saying` once the page's words
+  // have, `players` once the controllers that are on or their status have,
+  // and `saves` once what is known of the chosen game's saves has. The
+  // Library is the face, `desk`.
   const desk = {
     // Nothing is drawn again under a held game or an open panel.
     stood: () => { if (!panelOpen() && !drag?.on) render(); },
     coming: () => showComing(),
     launch: began => drawLaunch(began),
     saying: () => drawSaying(),
+    players: () => renderPlayers(),
+    saves: () => { writeSave(); fillSaves(); },
   };
   const face = desk;
   const toFace = (what, ...more) => face[what](...more);
@@ -640,6 +644,15 @@
     ['here', 'Installed', g => isHere(g), 'Nothing installed yet. Download a game to play it on this Mac.'],
     ['favourite', 'Favorites', g => Boolean(g.notes?.favourite), 'No favorites yet. Press the star beside a game\'s name to add one.']];
   let showing = 'all';
+  // The Shows there are, Installed only where the helper answers, and the
+  // games of a wall the chosen one leaves.
+  const showsNow = () => SHOWS.filter(([id]) => helper || id !== 'here');
+  const underShow = all => all.filter(SHOWS.find(([id]) => id === showing)[2]);
+  function setShow(id) {
+    if (id === showing) return;
+    showing = id;
+    showAgain();
+  }
   // The wall drawn again from its top, the chosen game in view.
   function showAgain() {
     renderGames();
@@ -650,14 +663,14 @@
     const row = $('games-shows');
     // The tags stand once, and again where the helper comes or goes, and
     // are changed where they stand, so the one pressed keeps the focus.
-    if (row.dataset.mac !== String(Boolean(helper))) row.replaceChildren(...SHOWS.filter(([id]) => helper || id !== 'here').map(([id, words]) => {
+    if (row.dataset.mac !== String(Boolean(helper))) row.replaceChildren(...showsNow().map(([id, words]) => {
       const tag = el('button', 'rux--tag rux--tag--selectable rux--layout--size-lg');
       tag.type = 'button';
       tag.dataset.show = id;
       const label = el('span');
       label.append(el('span', 'rux--tag__label', words));
       tag.append(label);
-      tag.addEventListener('click', () => { if (id !== showing) { showing = id; showAgain(); } });
+      tag.addEventListener('click', () => setShow(id));
       return tag;
     }));
     row.dataset.mac = String(Boolean(helper));
@@ -961,8 +974,8 @@
     if (lastShown !== at) showing = 'all';
     if (showing === 'here' && !helper) showing = 'all';
     renderShow(all);
-    const [, , test, empty] = SHOWS.find(([id]) => id === showing);
-    const shown = all.filter(test);
+    const empty = SHOWS.find(([id]) => id === showing)[3];
+    const shown = underShow(all);
     // A wall with no games says how one gets there, where its covers would
     // be: a playlist's how one is put in, a Show's how a game comes to it.
     const none = $('games-games-none');
@@ -1701,54 +1714,72 @@
     if (note) words.append(Object.assign(el('span', 'games-save__note', note), { title: full }));
     return [mark, words];
   }
-  function writeSave() {
-    const g = game;
-    // Saves stands under every game's logo, beside Manual: greyed where
-    // there is no save to
-    // choose, `none`, while one is moving, `off`, and where there is nothing
-    // to say of one, `hidden`, as for a console not set up. Its words under
-    // the pointer say why, but for `hidden`.
-    const show = (name, note = '', { off = false, none = false, hidden = false } = {}) => {
-      // A game not on this Mac says nothing of a save it has none of.
-      hidden ||= none && !isHere(g);
-      off ||= none || hidden;
-      // The save's name and note are under the pointer and read aloud. Saves
-      // closes where there is nothing in it to choose, and stays open while
-      // a save it moved is moving.
-      const go = $('games-save-go');
-      const words = [name, note].filter(Boolean).join(' · ');
-      go.disabled = off;
-      go.title = words ? `Saves: ${words}` : 'Saves';
-      go.setAttribute('aria-label', words ? `Saves, ${words}` : 'Saves');
-      if (off && !moving && view === 'games-saves') showView(null);
-    };
-    if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return show('', '', { hidden: true });
-    if (cards.system !== g.system) return show('Reading saves…', '', { none: true });
-    if (cards.error) return show('Saves could not be read', '', { none: true });
-    if (!cards.read) return show('Saves on this Mac', 'Not kept in Supabase', { none: true });
+  // What Saves says of a game's save, its name and a note, and `off` where
+  // it does not open: where there is no save to choose, while one is
+  // moving, and where there is nothing to say of one, as for a console not
+  // set up.
+  function saveNow(g) {
+    const said = (name, note = '', off = false) => ({ name, note, off });
+    if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return said('', '', true);
+    if (cards.system !== g.system) return said('Reading saves…', '', true);
+    if (cards.error) return said('Saves could not be read', '', true);
+    if (!cards.read) return said('Saves on this Mac', 'Not kept in Supabase', true);
     const mine = mineOf(g);
-    if (!mine.in && !cards.read.moves) return show(unsaid(g), '', { none: true });
+    if (!mine.in && !cards.read.moves) return said(unsaid(g), '', true);
     // The list opens only where there is something to choose.
     const none = !((cards.read.moves && mine.in) || mine.out.length);
-    if (!mine.in) return show('New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play', { off: moving, none });
-    show(saveName(mine.in, allOf(mine)), savedOf(mine.in), { off: moving, none });
+    if (!mine.in) return said('New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play', moving || none);
+    return said(saveName(mine.in, allOf(mine)), savedOf(mine.in), moving || none);
   }
-  // Saves' head names the game its saves are of. Its rows: the save in use,
-  // ticked, then those put away, then Start a new save, or why none can change while the
-  // emulator is open, then Add a save from a file, then those in the bin,
-  // with the day each goes. A
-  // save's row ends in its menu, which `saveMenu` fills and a press on the
-  // row opens too, so a save is changed only by Use this save in it.
-  function fillSaves() {
-    const g = game;
+  // Saves stands under every game's logo, beside Manual, greyed where it
+  // does not open. The save's name and note are under the pointer and read
+  // aloud. Saves closes where there is nothing in it to choose, and stays
+  // open while a save it moved is moving.
+  function writeSave() {
+    const { name, note, off } = saveNow(game);
+    const go = $('games-save-go');
+    const words = [name, note].filter(Boolean).join(' · ');
+    go.disabled = off;
+    go.title = words ? `Saves: ${words}` : 'Saves';
+    go.setAttribute('aria-label', words ? `Saves, ${words}` : 'Saves');
+    if (off && !moving && view === 'games-saves') showView(null);
+  }
+  // A game's saves, a row each, or null while its console's are not read:
+  // the save in use, `on`, then those put away, then Start a new save, or
+  // why none can change while the emulator is open, then Add a save from a
+  // file, then those in the bin, with the day each goes. A row is its id,
+  // name and note, the note whole as `full`, an icon in place of the
+  // console's kind of save, `run` where pressing it does something, `off`
+  // where it cannot be pressed now, and `card` where it is a save with a
+  // menu.
+  function saveRows(g) {
     const { read } = cards;
-    const list = $('games-saves-list');
-    $('games-saves-of').textContent = $('games-saves-of').title = nameOf(g);
-    if (cards.system !== g.system || !read) { list.replaceChildren(); return; }
+    if (cards.system !== g.system || !read) return null;
     const mine = mineOf(g);
     const all = allOf(mine);
     const can = read.moves && !read.running && !moving;
-    const row = (id, name, note, { on = false, off = false, icon = null, run = null, card = null, full = note } = {}) => {
+    // The save in use has a menu where its console's saves move.
+    const inUse = mine.in && read.moves ? { ...mine.in, in: true } : null;
+    const rows = [mine.in ? { id: 'in', name: saveName(mine.in, all), note: savedLine(mine.in), on: true, card: inUse, full: savedOf(mine.in) }
+      : { id: 'in', name: 'New save', note: 'Starts when you play', on: true, icon: '#m-save' }];
+    for (const c of mine.out) rows.push({ id: String(c.id), name: saveName(c, all), note: savedLine(c), card: c, full: savedOf(c) });
+    if (read.running) rows.push({ id: '', name: `${read.emulator} is open`, note: 'Quit it to change saves', icon: '#m-save' });
+    else if (mine.in && read.moves) {
+      rows.push({ id: 'new', name: 'Start a new save', note: 'The old one is kept', off: !can, icon: '#i-add',
+        run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) });
+    }
+    if (read.moves) rows.push({ id: 'file', name: 'Add a save from a file', note: 'From this Mac', off: moving, icon: '#i-add', run: () => addFromFile(g) });
+    for (const c of mine.bin) rows.push({ id: String(c.id), name: c.name, note: `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, icon: '#i-trash-can', card: c });
+    return rows;
+  }
+  // Saves' head names the game its saves are of, over `saveRows`. A save's
+  // row ends in its menu, which `saveMenu` fills and a press on the row
+  // opens too, so a save is changed only by Use this save in it.
+  function fillSaves() {
+    const g = game;
+    const list = $('games-saves-list');
+    $('games-saves-of').textContent = $('games-saves-of').title = nameOf(g);
+    const row = ({ id, name, note, on = false, off = false, icon = null, run = null, card = null, full = note }) => {
       const li = el('li', 'games-slot');
       li.dataset.save = id;
       const box = el(run || card ? 'button' : 'span', 'games-slot__box');
@@ -1783,19 +1814,7 @@
       }
       return li;
     };
-    // The save in use has a menu where its console's saves move.
-    const inUse = mine.in && read.moves ? { ...mine.in, in: true } : null;
-    const rows = [mine.in ? row('in', saveName(mine.in, all), savedLine(mine.in), { on: true, card: inUse, full: savedOf(mine.in) })
-      : row('in', 'New save', 'Starts when you play', { on: true, icon: '#m-save' })];
-    for (const c of mine.out) rows.push(row(String(c.id), saveName(c, all), savedLine(c), { card: c, full: savedOf(c) }));
-    if (read.running) rows.push(row('', `${read.emulator} is open`, 'Quit it to change saves', { icon: '#m-save' }));
-    else if (mine.in && read.moves) {
-      rows.push(row('new', 'Start a new save', 'The old one is kept', { off: !can, icon: '#i-add',
-        run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) }));
-    }
-    if (read.moves) rows.push(row('file', 'Add a save from a file', 'From this Mac', { off: moving, icon: '#i-add', run: () => addFromFile(g) }));
-    for (const c of mine.bin) rows.push(row(String(c.id), c.name, `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, { icon: '#i-trash-can', card: c }));
-    list.replaceChildren(...rows);
+    list.replaceChildren(...(saveRows(g) ?? []).map(row));
   }
   // A POKÉMON SAVE'S TRAINER, as its row says it: the trainer's name, the
   // badges earned and the party, read by the Pokémon page's engine, which
@@ -1862,8 +1881,7 @@
     window.Rux.menu.open(menu, trigger);
   }
   async function renderSave(fresh = false) {
-    writeSave();
-    fillSaves();
+    toFace('saves');
     const g = game;
     if (!helper || !plays(g.system)) return;
     const turn = ++reading;
@@ -1872,8 +1890,7 @@
       try { read = await R.carry?.cardsFor(g.system, games) ?? null; } catch (e) { console.error(e); error = true; }
       if (turn !== reading) return;
       cards = { system: g.system, at: Date.now(), read, error };
-      writeSave();
-      fillSaves();
+      toFace('saves');
     }
   }
   // ADD A SAVE FROM A FILE: save files chosen from this Mac, such as one
@@ -2389,7 +2406,7 @@
   let padTurn = 0;
   async function renderPad() {
     // The panel needs the helper, which reads each emulator's controllers.
-    if (!helper) { padNow = null; renderPlayers(); return; }
+    if (!helper) { padNow = null; toFace('players'); return; }
     const turn = ++padTurn;
     const system = R.pads.modeOf(game?.system ?? chosen, game);
     if (!system) return;
@@ -2397,7 +2414,7 @@
     if (turn !== padTurn) return;
     if (view === 'games-pads') fillPads();
     padNow = { system, places: held.slice(0, most), consoleName: padConsoleName(system) };
-    renderPlayers();
+    toFace('players');
   }
   // Fix it: each [player, box] set up now in the console's emulator, and the
   // tile read again. Says what stopped it; true when every one was set up.
@@ -2434,39 +2451,51 @@
     return art;
   }
   const mapOf = h => (h.state?.[0] === 'ok' ? h.state[2].map : {});
+  // Each player with a controller on, for the chosen game's console: the
+  // box `h`, its status in one word, Fix, New or Ready, and the kind of it,
+  // the whole of it as `said`, and its battery in words where the helper
+  // reads one, `low` under a fifth and not charging.
+  const playersNow = () => (padNow?.places ?? []).map((h, i) => {
+    if (!h) return null;
+    const fresh = padsNew.has(h.pad.id) && !h.status.fix;
+    const battery = batteryOf(h.pad);
+    return { player: i + 1, h, name: h.name, kind: fresh ? 'info' : h.status.kind, words: h.status.fix ? 'Fix' : fresh ? 'New' : h.status.words,
+      said: [h.name, h.status.words, h.status.why].filter(Boolean).join(': ') + (battery ? `. ${battery}` : ''),
+      battery, low: h.pad.found?.battery < 20 && !h.pad.found.charging };
+  }).filter(Boolean);
   async function renderPlayers() {
     const box = $('games-players');
     const turn = ++playersTurn;
     if (!padNow) { box.hidden = true; return; }
-    const { system, places } = padNow;
+    const { system } = padNow;
+    const all = playersNow();
     const known = await padInfoNow();
     const rows = [];
-    for (const [i, h] of places.entries()) {
-      if (!h) continue;
+    for (const { player, h, kind, words, said, battery, low } of all) {
       const li = el('li', 'games-device games-player');
       li.dataset.pad = String(h.pad.index);
-      li.dataset.player = String(i + 1);
+      li.dataset.player = String(player);
       li.dataset.model = R.pads.modelOf(h.pad, known.get(h.pad.id)?.details) ?? '';
       // Its status is Ready, Fix or New, with a battery under a fifth, not
       // charging.
       const open = el('button', 'games-device__row');
       open.type = 'button';
-      open.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ') + (batteryOf(h.pad) ? `. ${batteryOf(h.pad)}` : '');
+      open.title = said;
       open.addEventListener('click', () => openPadMap(h.pad, system, h.read, h.pad.place));
-      open.setAttribute('aria-label', `Player ${i + 1}, ${open.title}`);
+      open.setAttribute('aria-label', `Player ${player}, ${said}`);
       const name = el('span', 'games-device__name');
-      name.append(el('span', 'games-player__long', `Player ${i + 1}`), el('span', 'games-player__short', `P${i + 1}`));
-      const status = padsNew.has(h.pad.id) && !h.status.fix ? padIndicator('info', '') : padIndicator(h.status.kind, '');
-      status.append(el('span', 'games-player__status', h.status.fix ? 'Fix' : padsNew.has(h.pad.id) ? 'New' : h.status.words));
+      name.append(el('span', 'games-player__long', `Player ${player}`), el('span', 'games-player__short', `P${player}`));
+      const status = padIndicator(kind, '');
+      status.append(el('span', 'games-player__status', words));
       const state = el('span', 'games-device__state');
       state.append(status, el('span', 'games-player__said'));
-      if (h.pad.found?.battery < 20 && !h.pad.found.charging) {
-        const low = iconOf('#i-battery--low');
-        low.setAttribute('class', 'games-player__battery');
-        low.removeAttribute('aria-hidden');
-        low.setAttribute('role', 'img');
-        low.setAttribute('aria-label', batteryOf(h.pad));
-        state.append(low);
+      if (low) {
+        const flat = iconOf('#i-battery--low');
+        flat.setAttribute('class', 'games-player__battery');
+        flat.removeAttribute('aria-hidden');
+        flat.setAttribute('role', 'img');
+        flat.setAttribute('aria-label', battery);
+        state.append(flat);
       }
       const who = el('span', 'games-device__who');
       who.append(name, state);
@@ -3651,5 +3680,26 @@
     driveRow = row;
     if (helper) renderStrip();
   });
+  // WHAT THE LIBRARY HANDS A VIEW OF IT, which draws another face of the
+  // same page and calls nothing else: whether the owner is signed in; the
+  // consoles with games, each with its name and how its emulator stands;
+  // the chosen console and game, and choosing either; the wall's games
+  // under Show; the Shows, the chosen one `on`, and choosing one; Favorite
+  // on or off for a game; each player with a controller on; and what Saves
+  // says of a game, with its rows.
+  R.library = {
+    owner: () => owner,
+    consoles: () => consoles().map(id => ({ id, name: R.systemName(id), state: stateOf(id) })),
+    chosen: () => chosen,
+    game: () => game,
+    choose,
+    pick,
+    games: () => underShow(walled()),
+    shows: () => showsNow().map(([id, words]) => ({ id, words, on: id === showing })),
+    show: setShow,
+    favourite: g => mark(g, 'favourite'),
+    players: playersNow,
+    saves: g => ({ ...saveNow(g), rows: saveRows(g) }),
+  };
   load();
 })();

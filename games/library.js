@@ -106,8 +106,12 @@
   // once only how far a download has come has, `launch` once Play's state
   // has, with whether Play has just begun, `saying` once the page's words
   // have, `players` once the controllers that are on or their status have,
-  // and `saves` once what is known of the chosen game's saves has. The
-  // Library is the face, `desk`.
+  // `saves` once what is known of the chosen game's saves has, and `chosen`
+  // once what is known of the chosen game has. The Library is one face,
+  // `desk`, and a view of it, such as tv.js's, another: `inFront` puts a
+  // view's face in front, or the Library back with none. What a view's face
+  // does not draw, the Library draws for it. A face with `move` takes the
+  // controller's moves where no menu or window is open.
   const desk = {
     // Nothing is drawn again under a held game or an open panel.
     stood: () => { if (!panelOpen() && !drag?.on) render(); },
@@ -117,9 +121,20 @@
     // The hints say X and Y only where they open something, so they follow.
     players: () => { renderPlayers(); renderHints(); },
     saves: () => { writeSave(); fillSaves(); renderHints(); },
+    chosen: () => renderChosen(),
   };
-  const face = desk;
-  const toFace = (what, ...more) => face[what](...more);
+  let face = desk;
+  const toFace = (what, ...more) => (face[what] ?? desk[what])(...more);
+  // The Library back in front is drawn again whole, since it drew no game
+  // while a view was, with the focus on the chosen game's cover.
+  function inFront(other) {
+    face = other ?? desk;
+    if (face !== desk) { stopClip(); renderHints(); return; }
+    render();
+    drawSaying();
+    showChosen();
+    coverOf(game)?.focus({ preventScroll: true });
+  }
   let spinner = null;
   // Whether a save is being moved, which holds Play until it is done.
   let moving = false;
@@ -1110,14 +1125,18 @@
   // at its size until the new one loads, where the fan art behind stays until
   // the next game's has loaded; a theme change keeps the logo until it is
   // drawn again.
-  function drawLogos(changed = false) {
-    const g = game;
-    if (!g) return;
+  const darkNow = () => {
     const probe = el('span');
     $('games-game').append(probe);
     const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
     const dark = lightOf(colourOf('var(--rux-text-primary)')) > lightOf(colourOf('var(--rux-layer-01)'));
     probe.remove();
+    return dark;
+  };
+  function drawLogos(changed = false) {
+    const g = game;
+    if (!g) return;
+    const dark = darkNow();
     const place = $('games-chosen-logo');
     const title = $('games-chosen-title');
     if (changed) {
@@ -1165,7 +1184,9 @@
   function renderChosen() {
     if (!helper || !game) return;
     const art = $('games-chosen-art');
-    if (artFor !== game) {
+    // Its pictures and clip are fetched only while the Library is in front;
+    // what is read of it, its saves and controllers, a view draws from too.
+    if (face === desk && artFor !== game) {
       artFor = game;
       waitClip();
       const g = game;
@@ -2846,6 +2867,8 @@
   function render() {
     const mac = Boolean(helper);
     for (const id of ['games-strip', 'games-about']) $(id).hidden = !mac;
+    // The TV screen needs the helper, as the game's pane does.
+    $('games-tv-go').hidden = !mac;
     $('games-library').classList.toggle('games-library--mac', mac);
     // A Mac at a desk with no helper answering, or one too old for this
     // page, is told so over the library, with the move that brings one.
@@ -3505,6 +3528,7 @@
     if (!helper || !game || $('games-padmap-modal')?.classList.contains('is-visible')) return;
     const at = document.activeElement;
     const over = layer();
+    if (!over && face.move) { face.move(move); return; }
     if (move === 'r3') { if (!over) openFind(); return; }
     if (over?.menu) {
       const key = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', b: 'Escape' }[move];
@@ -3576,17 +3600,20 @@
   // PlayStation's L3: while one is on and was the last thing used, until
   // the pointer moves. X and Y are said only where they open something.
   let padUsed = false;
+  // The buttons that are no face button, by the name pads.js prints each under.
+  const ELSE = { lb: 'l', rb: 'r', lt: 'zl', rt: 'zr', select: 'minus', start: 'plus' };
   const glyph = move => {
     const pad = [...(navigator.getGamepads?.() ?? [])].find(Boolean);
     const { family } = R.pads.of(pad);
     const nintendo = family === 'nintendo';
     if (move === 'l3') return family === 'ps' ? 'L3' : 'LS';
+    if (move in ELSE) return R.pads.PRINTED[family][ELSE[move]];
     const at = { a: nintendo ? 'east' : 'south', b: nintendo ? 'south' : 'east', x: nintendo ? 'north' : 'west', y: nintendo ? 'west' : 'north' }[move];
     return R.pads.PRINTED[family][at];
   };
   function renderHints() {
     const bar = $('games-hints');
-    const on = padUsed && helper && game && [...(navigator.getGamepads?.() ?? [])].some(Boolean);
+    const on = face === desk && padUsed && helper && game && [...(navigator.getGamepads?.() ?? [])].some(Boolean);
     bar.hidden = !on;
     if (!on) return;
     const at = document.activeElement;
@@ -3623,7 +3650,7 @@
     return document.querySelector('.games-games__scroll');
   }
   R.onScroll(by => {
-    if (!helper || $('games-padmap-modal')?.classList.contains('is-visible')) return;
+    if (!helper || $('games-padmap-modal')?.classList.contains('is-visible') || (face !== desk && !layer())) return;
     scrollerOf()?.scrollBy({ top: by, behavior: 'instant' });
   });
   // THE KEYBOARD moves as a controller does wherever the focus is in one of
@@ -3647,6 +3674,7 @@
       console.error(error);
       loaded(false);
       R.notice('Games could not read the collection. Try again.');
+      R.tv.failed('Games could not read the collection.');
       return;
     }
     // A game's status is what its panel shows of it.
@@ -3655,10 +3683,10 @@
     await takeMac(mac);
     loaded(games.length > 0);
     $('games-empty').hidden = games.length > 0;
-    if (!games.length) return;
+    if (!games.length) { R.tv.close(); return; }
     Promise.all([R.data.playlists(), R.data.playlistArt()]).then(([read, art]) => { own = read; ownArt = art; }, error => console.error(error))
       .then(() => { listsRead = true; renderLists(); });
-    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); infoRead = true; if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error))
+    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); infoRead = true; if (sortNow() === 'year') renderGames(); toFace('chosen'); }, error => console.error(error))
       .then(() => $('games-library').classList.remove('games-library--reading'));
     // The game ?game= names, taken off the address; else the first game of
     // the top console, at its wall's top left, so the page opens in the same
@@ -3678,6 +3706,7 @@
     try { localStorage.setItem(OPENS, R.BOX[chosen]); localStorage.setItem(FOOT, helper ? 1 : 0); } catch { /* the skeleton keeps the usual shape */ }
     render();
     showChosen();
+    if (R.tv.wanted()) { if (helper) R.tv.open(); else R.tv.close(); }
     if (helper) { watchPlay(); askServer(); readFull(); }
     if (asked && (details || !helper)) openGame(asked, coverOf(asked));
   }
@@ -3701,20 +3730,40 @@
   // the chosen console and game, and choosing either; the wall's games
   // under Show; the Shows, the chosen one `on`, and choosing one; Favorite
   // on or off for a game; each player with a controller on; and what Saves
-  // says of a game, with its rows.
+  // says of a game, with its rows and how many saves it has. For drawing a
+  // game: how it stands on this Mac, its one next move as words and what
+  // does it, what is known about it, and whether the theme is dark, for its
+  // logo. `said` is the page's words now; `key` a controller's button as
+  // the one in use prints it; `pixels` marks a picture or clip to be drawn
+  // with square pixels where the pane would; `clipWait` is how long a game
+  // is chosen before its clip plays; `loud` whether Sound is on; `helper` whether
+  // Rux Emu Helper answers. `front` puts the view's face in front, or the
+  // Library back; `desk` opens the Library's own Saves or Controllers.
   R.library = {
     owner: () => owner,
+    helper: () => Boolean(helper),
+    loud: () => loud,
+    dark: darkNow,
+    front: inFront,
+    desk: what => toView(what === 'saves' ? 'games-saves' : 'games-pads'),
+    stands: g => stands(g),
+    next: g => nextOf(g),
+    about: g => ({ facts: info.get(keyOf(g))?.facts ?? null, words: info.get(keyOf(g))?.description ?? '', played: playedOf(g) }),
+    said: () => saying,
+    key: glyph,
+    pixels: pixelsWhenSmall,
+    clipWait: CLIP_WAIT,
     consoles: () => consoles().map(id => ({ id, name: R.systemName(id), state: stateOf(id) })),
     chosen: () => chosen,
     game: () => game,
     choose,
     pick,
     games: () => underShow(walled()),
-    shows: () => showsNow().map(([id, words]) => ({ id, words, on: id === showing })),
+    shows: () => showsNow().map(([id, words, , none]) => ({ id, words, none, on: id === showing })),
     show: setShow,
     favourite: g => mark(g, 'favourite'),
     players: playersNow,
-    saves: g => ({ ...saveNow(g), rows: saveRows(g) }),
+    saves: g => ({ ...saveNow(g), rows: saveRows(g), count: allOf(mineOf(g)).length }),
   };
   load();
 })();

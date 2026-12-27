@@ -31,10 +31,11 @@ and `games/gamepad.js`; this plan gives them a second face.
   nothing else.
 - **Play, Download and the page's words tell the face in front, which
   draws them.** `toFace` in `games/library.js` is the reporter and the
-  Library is its one face, `desk`; the view is a second face, so it shows
-  Play's steps, questions and failures without a second Play.
-- **A TV button in the Library's head opens it, and `?tv` is its
-  address.** B on the game goes back to the Library, and Games opens on
+  Library is one face, `desk`, and the view a second, so it shows
+  Play's steps, questions and failures without a second Play. What the
+  view's face does not draw, the Library draws for it.
+- **A TV button in the head of the Library's wall opens it, and `?tv` is
+  its address.** B on the game goes back to the Library, and Games opens on
   this Mac in whichever of the two was open last.
 - **The two faces are consistent:** the same words, sounds and chosen
   game, and a controller's button means the same in both.
@@ -187,15 +188,10 @@ None open.
 
 ## Tasks
 
-- [ ] Draw the view in `games/tv.js`, opened by the TV button and `?tv`:
-      fan art, the top row, the game with its logo, the screen for its
-      screenshot and clip, the strip, the three actions, the line for
-      words and the hints, moved by
-      a controller, the keyboard and the pointer, in a light theme and a
-      dark one, at the MacBook's window and a TV's.
 - [ ] The wall of a console's every game, opened by down and left by A, B
       or up.
-- [ ] Download and Play on the view: the bars on the covers, the question
+- [ ] Download and Play on the view, in place of the Library's window
+      over it: the bars on the covers, the question
       before a download stops, a console set up by the same press, the
       checklist over the title screen with its questions and its waits,
       the screen while a game plays, and each failure in the line for
@@ -204,9 +200,11 @@ None open.
       from a controller's press alone; the report says what only a real
       game quitting showed.
 - [ ] The Saves panel, for every console whose saves can move, and the
-      list alone for one whose saves cannot.
+      list alone for one whose saves cannot, in place of the Library's
+      Saves view that X opens.
 - [ ] The controllers: each one on with its status, the console's buttons
-      lit by presses, why one needs a fix, and Set up.
+      lit by presses, why one needs a fix, and Set up, in place of the
+      Library's Controllers view that Y opens.
 - [ ] Search on the view, with the Library's keyboard.
 - [ ] What a member sees, and the view with no helper answering.
 - [ ] Delete the mock, `design/m/tv-layouts.html`.

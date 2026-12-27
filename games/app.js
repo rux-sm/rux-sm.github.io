@@ -238,7 +238,7 @@
   // server keeps, else libretro's live where the scan has kept none;
   // `none()` is told when there is none. The picture says, as `data-drawn`,
   // while it is the fan art, an illustration and not the console's screen.
-  function backdrop(g, none) {
+  function pictured(g, none, folders) {
     const img = el('img');
     img.alt = '';
     img.decoding = 'async';
@@ -250,9 +250,13 @@
       if (url) img.src = url; else { img.remove(); none?.(); }
     };
     img.addEventListener('error', next);
-    Promise.all(['fanart', 'shot', 'title'].map(folder => kept(g, folder))).then(own => { [fanart] = own; urls.unshift(...own.filter(Boolean)); next(); });
+    Promise.all(folders.map(folder => kept(g, folder))).then(own => { if (folders[0] === 'fanart') [fanart] = own; urls.unshift(...own.filter(Boolean)); next(); });
     return img;
   }
+  const backdrop = (g, none) => pictured(g, none, ['fanart', 'shot', 'title']);
+  // The console's own screen of a game: a moment in play, else its title
+  // screen, found as the backdrop's are.
+  const screen = (g, none) => pictured(g, none, ['shot', 'title']);
   // A picture with the empty edges around it cut away, so a logo starts at
   // its own edge and lines up with the words under it; cut once an address
   // and kept, the picture as it is where nothing can be cut.
@@ -432,7 +436,7 @@
   }, () => {}));
 
   window.Emu = Object.assign(window.Emu || {}, {
-    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, logo, keeps, clip, manual, saveKind, emulators, versions, versionName, needsOf, problemsOf, STATUS, statusOf, withNotes,
+    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, screen, logo, keeps, clip, manual, saveKind, emulators, versions, versionName, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, trim, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, knownVersion, behind, newerOut, copyLate, fold, folds, notice,
   });
 })();

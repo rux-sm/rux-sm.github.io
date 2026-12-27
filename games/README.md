@@ -135,7 +135,7 @@ public.
 | `saves-rules.js` | which game a save belongs to, for the scan and the Saves page alike |
 | `app.js` | the systems, each one's preferred format, what each emulator needs, a game's problems and status, sizes and dates |
 | `game-panel.js`, `this-mac.js`, `carry.js`, `helper.js`, `gamepad.js` | one game in the side panel; its Play, Download and Remove on this Mac; its emulator's saves carried between this Mac and Supabase around Play; asking Rux Emu Helper to play, download and read this Mac; a controller as moves |
-| `library.js`, `collection.js`, `problems.js`, `saves.js`, `status.js`, `emulators.js` | each page's own behaviour; `emulator-profile.js` is one emulator's profile, for the Emulators page and the Library's Settings window |
+| `library.js`, `collection.js`, `problems.js`, `saves.js`, `status.js`, `emulators.js` | each page's own behaviour; `tv.js` is the Library's TV screen, one game filling the window for a controller, drawn from what `library.js` hands it; `emulator-profile.js` is one emulator's profile, for the Emulators page and the Library's Settings window |
 | `patches.js`, `patches.json` | a game's widescreen and frame-rate patches as its emulator lists them, the ones shown and recommended, written before Play |
 | `search.js` | Search, in every page's header |
 | `skeleton.js` | the Library's loading shapes that follow what this browser last saw, set before the first paint: the covers' box shape, a row for each playlist, About's lines, and the two tiles under the wall |

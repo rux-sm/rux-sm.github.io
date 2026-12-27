@@ -1,0 +1,445 @@
+/* ==========================================================================
+   tv.js — the TV screen, the Library's other face
+   --------------------------------------------------------------------------
+   One game fills the window, for a controller: its fan art behind
+   everything, the consoles in a row across the top, the game's facts, logo,
+   description and when it was last played at the left, its screenshot and
+   then its clip in a screen at the right, three actions under the game, a
+   strip of the console's covers along the foot with the chosen one in the
+   middle, a line for the page's words and, under it, what the buttons do.
+
+   It draws only what `R.library` hands it and changes nothing itself: the
+   Library chooses, plays and downloads, and tells this face what changed.
+   The TV button over the Library's wall opens it, and so does ?tv, or the
+   page's start where it was the face open last on this Mac; B goes back to
+   the Library. It is offered where the helper answers and the window is as
+   wide as the Library's three panes, 65.25rem.
+
+   The arrows choose a game, a trigger the console before or after, a
+   bumper the first game of the letter before or after, A or Start is the
+   game's next move, the left stick pressed in turns Show, Select makes a
+   favourite, and X and Y go to the Library's own Saves and Controllers.
+   The keyboard has the same moves: the arrow keys, Return, Esc, Q and E,
+   [ and ], S, F, X and Y. Every part can be pressed, and the pointer hides
+   while a controller is in use.
+   ========================================================================== */
+(() => {
+  'use strict';
+
+  const R = window.Emu;
+  const $ = id => document.getElementById(id);
+  const { el, nameOf } = R;
+  const root = $('games-tv');
+  // Which face of Games was open last on this Mac, kept in this browser.
+  const KEPT = 'emu-face';
+  const roomy = matchMedia('(min-width: 65.25rem)');
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const keyOf = g => `${g.system}/${g.title}`;
+  // The Library's hand, once the view is open, and whether it is.
+  let L = null;
+  let on = false;
+
+  // The page's frame and the Library stand still behind the view, so the
+  // focus stays in it.
+  function stand(shown) {
+    root.hidden = !shown;
+    for (const n of document.querySelectorAll('.rux--header, #main-content')) n.inert = shown;
+  }
+  // ?tv is the view's address, put first in the page's and taken off as the view closes.
+  function address(shown) {
+    const url = new URL(location.href);
+    url.searchParams.delete('tv');
+    const rest = url.searchParams.toString();
+    url.search = shown ? `tv${rest ? `&${rest}` : ''}` : rest;
+    history.replaceState(null, '', url);
+  }
+  const keep = face => { try { localStorage.setItem(KEPT, face); } catch { /* it opens on the Library next time */ } };
+  const wanted = () => roomy.matches && (new URL(location.href).searchParams.has('tv')
+    || (() => { try { return localStorage.getItem(KEPT) === 'tv'; } catch { return false; } })());
+
+  // A-Z by name, which the next letter needs, whatever order the wall stands in.
+  const games = () => [...L.games()].sort((a, b) => nameOf(a).localeCompare(nameOf(b), undefined, { numeric: true, sensitivity: 'base' }));
+
+  // THE KEYS. A controller's button is drawn as the controller in use
+  // prints it, and as the keyboard's key for the same move while the
+  // keyboard was used last or no controller is on.
+  const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', ' ': 'a', Escape: 'b',
+    q: 'lt', e: 'rt', '[': 'lb', ']': 'rb', f: 'select', x: 'x', y: 'y', s: 'l3' };
+  const TYPED = { a: 'Return', b: 'Esc', x: 'X', y: 'Y', lt: 'Q', rt: 'E', lb: '[', rb: ']', l3: 'S', select: 'F' };
+  let byPad = false;
+  const padOn = () => [...(navigator.getGamepads?.() ?? [])].some(Boolean);
+  const cap = move => el('span', 'games-tv__key', byPad && padOn() ? L.key(move) : TYPED[move]);
+  function usePad(yes) {
+    if (yes === byPad) return;
+    byPad = yes;
+    root.classList.toggle('games-tv--pad', byPad);
+    said.acts = '';
+    drawActs();
+    drawHints();
+  }
+
+  // THE CONSOLES, each its drawing, the chosen one's name beside it; one
+  // this Mac is not set up for is faded. They are drawn again only where
+  // they or how they stand have changed.
+  const said = { consoles: '', strip: '', acts: '' };
+  function drawConsoles() {
+    const all = L.consoles();
+    const key = JSON.stringify(all);
+    const row = $('games-tv-consoles');
+    if (key !== said.consoles) {
+      said.consoles = key;
+      row.replaceChildren(...all.map(c => {
+        const li = el('li');
+        const b = el('button', `games-tv__console${c.state === 'away' ? ' games-tv__console--away' : ''}`);
+        b.type = 'button';
+        b.tabIndex = -1;
+        b.dataset.console = c.id;
+        b.setAttribute('aria-label', `${c.name}${c.state === 'away' ? ', not set up' : ''}`);
+        const art = el('img', 'games-tv__console-art');
+        Object.assign(art, { src: `brand/consoles/${c.id}.png`, alt: '', decoding: 'async' });
+        art.addEventListener('error', () => { art.remove(); b.classList.add('games-tv__console--word'); });
+        b.append(art, el('span', 'games-tv__console-name', c.name));
+        b.addEventListener('click', () => choose(c.id));
+        li.append(b);
+        return li;
+      }));
+    }
+    for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.console === L.chosen()));
+  }
+
+  // THE STRIP, the console's games under Show, the chosen one's cover in
+  // the middle: the track is moved so that cover's middle is the window's.
+  // It is built again only where its games have changed, and then stands
+  // in its place at once.
+  function coverItem(g) {
+    const li = el('li');
+    const b = el('button', 'games-tv__cover');
+    b.type = 'button';
+    b.tabIndex = -1;
+    b.dataset.game = keyOf(g);
+    const here = ['held', 'arriving'].includes(L.stands(g).state);
+    const marks = [g.notes?.favourite && 'favorite', g.notes?.finished && 'finished'].filter(Boolean);
+    b.setAttribute('aria-label', [`${nameOf(g)}, ${here ? 'on this Mac' : 'on the server'}`, ...marks].join(', '));
+    b.append(R.cover(g, 'games-cover-art'));
+    b.addEventListener('click', () => { if (g === L.game()) go('a'); else pick(g); });
+    li.append(b);
+    return li;
+  }
+  function place() {
+    const track = $('games-tv-track');
+    const at = track.querySelector('[aria-pressed="true"]')?.parentElement;
+    track.style.transform = `translateX(${root.clientWidth / 2 - (at ? at.offsetLeft + at.offsetWidth / 2 : 0)}px)`;
+  }
+  function drawStrip() {
+    const g = L.game();
+    const all = games();
+    const track = $('games-tv-track');
+    const key = all.map(x => `${keyOf(x)} ${L.stands(x).state} ${Boolean(x.notes?.favourite)}`).join('\n');
+    const built = key !== said.strip;
+    if (built) {
+      said.strip = key;
+      track.replaceChildren(...all.map(coverItem));
+    }
+    for (const b of track.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.game === keyOf(g)));
+    // A strip just built stands in its place without sliding there.
+    track.classList.toggle('games-tv__track--still', built);
+    place();
+    if (built) { track.getBoundingClientRect(); track.classList.remove('games-tv__track--still'); }
+    const show = L.shows().find(s => s.on);
+    const none = $('games-tv-none');
+    none.textContent = all.length ? '' : show.none;
+    none.hidden = all.length > 0;
+    const at = all.indexOf(g);
+    $('games-tv-count').textContent = [show.id !== 'all' ? show.words : '', at < 0 ? '' : `${at + 1} of ${all.length}`].filter(Boolean).join(' · ');
+  }
+
+  // A PICTURE TAKES ITS PLACE ONCE IT HAS LOADED, over the one before it,
+  // which goes when the new one is in: on Carbon's moderate-02 productive
+  // entrance, or at once where motion is reduced. With no picture the
+  // place is emptied.
+  function settle(place, next = null) {
+    const old = [...place.children].filter(n => n !== next);
+    if (!next || calm()) { for (const n of old) n.remove(); return; }
+    next.animate({ opacity: [0, 1] }, { duration: 240, easing: 'cubic-bezier(0, 0, 0.38, 0.9)' }).finished
+      .then(() => { for (const n of old) n.remove(); }, () => { for (const n of old) n.remove(); });
+  }
+  // A picture waits in its place, unseen, so it is measured there when it loads.
+  function wait(place, img, g, cls) {
+    img.className = `${cls} games-tv__waiting`;
+    img.addEventListener('load', () => {
+      if (shown !== g) { img.remove(); return; }
+      img.classList.remove('games-tv__waiting');
+      settle(place, img);
+    }, { once: true });
+    place.append(img);
+  }
+
+  // THE GAME: its fan art behind everything; its logo, or its name in
+  // words where it has none, its place empty until one is known; and in its
+  // screen a moment in play, then, once the game has been chosen a while,
+  // its clip, with sound where Sound is on and Chrome lets it play so.
+  let shown = null;
+  let clipTimer = 0;
+  function stopClip() {
+    clearTimeout(clipTimer);
+    const screen = $('games-tv-screen');
+    screen.classList.remove('games-tv__screen--clip');
+    const video = screen.querySelector('video');
+    if (!video) return;
+    video.pause();
+    URL.revokeObjectURL(video.src);
+    video.remove();
+  }
+  function waitClip(g) {
+    if (calm() || document.hidden) return;
+    clipTimer = setTimeout(async () => {
+      const url = await R.clip(g).catch(error => { console.error(error); return null; });
+      if (!url) return;
+      if (shown !== g || !on) { URL.revokeObjectURL(url); return; }
+      const video = L.pixels(el('video', 'games-tv__shot'), g.system);
+      Object.assign(video, { loop: true, playsInline: true, muted: !L.loud(), src: url });
+      video.addEventListener('playing', () => $('games-tv-screen').classList.add('games-tv__screen--clip'), { once: true });
+      $('games-tv-screen').append(video);
+      // Chrome plays a clip with sound only once the page has been pressed.
+      video.play().catch(() => { video.muted = true; return video.play(); }).catch(() => { /* a clip Chrome will not play leaves the screenshot */ });
+    }, L.clipWait);
+  }
+  function drawLogo() {
+    const g = L.game();
+    const place = $('games-tv-name');
+    const words = () => { if (shown === g) place.replaceChildren(el('span', 'games-tv__title', nameOf(g))); };
+    const logo = R.logo(g, words, L.dark());
+    logo.className = 'games-tv__logo';
+    logo.addEventListener('load', () => { if (shown === g) place.replaceChildren(logo); }, { once: true });
+  }
+  function drawGame() {
+    const g = L.game();
+    const { facts, words, played } = L.about(g);
+    $('games-tv-facts').textContent = [facts?.genre, facts?.year, R.playersOf(facts)].filter(Boolean).join(' · ');
+    $('games-tv-words').textContent = words;
+    $('games-tv-played').textContent = played;
+    if (shown === g) return;
+    shown = g;
+    $('games-tv-name').replaceChildren();
+    drawLogo();
+    const back = $('games-tv-back');
+    wait(back, L.pixels(R.backdrop(g, () => { if (shown === g) settle(back); }), g.system), g, 'games-tv__art');
+    stopClip();
+    const screen = $('games-tv-screen');
+    wait(screen, L.pixels(R.screen(g, () => { if (shown === g) settle(screen); }), g.system), g, 'games-tv__shot');
+    waitClip(g);
+  }
+  // A logo's black is drawn white on a dark theme, so it is drawn again when the theme changes.
+  new MutationObserver(() => { if (on) drawLogo(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // THE THREE ACTIONS, each with its button: the game's next move, Play or
+  // Download with its size; Saves with how many, greyed where there is none
+  // to choose; and the controllers, Ready or Needs a fix, greyed where none
+  // is on. They are drawn again only where one has changed, so a press is
+  // never lost to a download's count.
+  function drawActs() {
+    const g = L.game();
+    const [words, run] = L.next(g);
+    const saves = L.saves(g);
+    const players = L.players();
+    const pads = !players.length ? ['off', 'No controller'] : players.some(p => p.words === 'Fix') ? ['warn', 'Needs a fix'] : ['ok', 'Ready'];
+    const all = [['a', words, !run, 'main'], ['x', saves.count ? `Saves · ${saves.count}` : 'Saves', saves.off, ''], ['y', pads[1], !players.length, pads[0]]];
+    const key = JSON.stringify([all, byPad && padOn() && L.key('a')]);
+    if (key === said.acts) return;
+    said.acts = key;
+    $('games-tv-acts').replaceChildren(...all.map(([move, label, off, kind]) => {
+      const b = el('button', `games-tv__act${kind === 'main' ? ' games-tv__act--main' : ''}`);
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.disabled = off;
+      b.append(cap(move));
+      if (kind && kind !== 'main') b.append(el('span', `games-tv__dot games-tv__dot--${kind}`));
+      b.append(el('span', 'games-tv__act-words', label));
+      b.addEventListener('click', () => go(move));
+      return b;
+    }));
+  }
+
+  // THE LINE FOR WORDS, the page's own: what a move is doing, what it did
+  // or why it failed, with its answers to press.
+  function drawSaid() {
+    const { text, bad, answers } = L.said();
+    const box = $('games-tv-said');
+    box.classList.toggle('games-tv__said--bad', Boolean(text) && bad);
+    box.replaceChildren(...(!text ? [] : [el('span', 'games-tv__said-words', text), ...answers.map(([label, run]) => {
+      const b = el('button', 'games-tv__answer', label);
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.addEventListener('click', () => run?.());
+      return b;
+    })]));
+  }
+
+  // THE HINTS, what the other buttons do here; Favorite is the owner's.
+  function drawHints() {
+    const g = L.game();
+    const hints = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], 'Letter'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
+      ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : []), [['b'], 'Library']];
+    $('games-tv-hints').replaceChildren(...hints.map(([moves, words]) => {
+      const hint = el('span', 'games-tv__hint');
+      hint.append(...moves.map(cap), el('span', 'games-tv__hint-words', words));
+      return hint;
+    }));
+  }
+
+  // THE MOVES.
+  function pick(g) {
+    L.pick(g);
+    drawStrip();
+    drawGame();
+    drawActs();
+    drawHints();
+  }
+  function choose(id) {
+    if (id === L.chosen()) return;
+    L.choose(id);
+    drawConsoles();
+    drawStrip();
+    drawGame();
+    drawActs();
+    drawHints();
+  }
+  // The first game of the letter after, or before: of the chosen game's own
+  // letter where it is not that letter's first.
+  function letter(after) {
+    const all = games();
+    const of = x => nameOf(x).charAt(0).toUpperCase();
+    const at = all.indexOf(L.game());
+    if (at < 0) return;
+    let to = at;
+    if (after) { while (to < all.length - 1 && of(all[to]) === of(all[at])) to += 1; if (of(all[to]) === of(all[at])) return; }
+    else {
+      while (to > 0 && of(all[to - 1]) === of(all[at])) to -= 1;
+      if (to === at && at > 0) { to = at - 1; while (to > 0 && of(all[to - 1]) === of(all[at - 1])) to -= 1; }
+    }
+    if (to !== at) pick(all[to]);
+  }
+  // Show turned to the next, and where the chosen game is not in it, its first game chosen.
+  function show() {
+    const all = L.shows();
+    L.show(all[(all.findIndex(s => s.on) + 1) % all.length].id);
+    const now = games();
+    if (now.length && !now.includes(L.game())) L.pick(now[0]);
+    drawStrip();
+    drawGame();
+    drawActs();
+    drawHints();
+  }
+  async function favourite() {
+    await L.favourite(L.game());
+    if (!on) return;
+    drawStrip();
+    drawHints();
+  }
+  // X and Y go to the Library's own Saves and Controllers, where there is one to open.
+  function toDesk(what) {
+    if (what === 'saves' ? L.saves(L.game()).off : !L.players().length) return;
+    close();
+    L.desk(what);
+  }
+  function go(move) {
+    if (!on) return;
+    const g = L.game();
+    if (move === 'left' || move === 'right') {
+      const all = games();
+      const at = all.indexOf(g);
+      const to = at < 0 ? all[0] : all[at + (move === 'right' ? 1 : -1)];
+      if (to) pick(to);
+    } else if (move === 'a' || move === 'start') L.next(g)[1]?.();
+    else if (move === 'b') close();
+    else if (move === 'lt' || move === 'rt') {
+      const all = L.consoles();
+      choose(all[(all.findIndex(c => c.id === L.chosen()) + (move === 'rt' ? 1 : -1) + all.length) % all.length].id);
+    } else if (move === 'lb' || move === 'rb') letter(move === 'rb');
+    else if (move === 'l3') show();
+    else if (move === 'select') { if (L.owner()) favourite(); }
+    else if (move === 'x') toDesk('saves');
+    else if (move === 'y') toDesk('controllers');
+  }
+  // The keyboard moves it while nothing is open over it; a window's or a
+  // menu's keys are its own. It listens first, on the window, so the key
+  // that closes a window is seen while that window is still open.
+  window.addEventListener('keydown', e => {
+    if (!on || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.rux--modal.is-visible, .rux--menu--open')) return;
+    const move = KEYS[e.key];
+    if (!move) return;
+    e.preventDefault();
+    usePad(false);
+    go(move);
+  }, true);
+  root.addEventListener('pointermove', () => usePad(false));
+  window.addEventListener('resize', () => { if (on) place(); });
+  for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { if (on) { said.acts = ''; drawActs(); drawHints(); } });
+  document.addEventListener('visibilitychange', () => { if (!on) return; stopClip(); if (!document.hidden && shown) waitClip(shown); });
+
+  // THE FACE the Library tells. What it does not draw, the Library does:
+  // Play's checklist is the Library's window, over the view.
+  const face = {
+    // Without the helper there is no view.
+    stood: () => { if (!L.helper()) { close(); return; } drawConsoles(); drawStrip(); drawActs(); },
+    coming: () => drawActs(),
+    saying: () => drawSaid(),
+    players: () => drawActs(),
+    saves: () => drawActs(),
+    chosen: () => drawGame(),
+    move: move => { usePad(true); go(move); },
+  };
+
+  // OPENING AND CLOSING. The view opens only where it is offered, and a
+  // window made narrower than that closes it.
+  function open() {
+    L = R.library;
+    if (!L.helper() || !roomy.matches) { close(); return; }
+    on = true;
+    stand(true);
+    keep('tv');
+    address(true);
+    L.front(face);
+    Object.assign(said, { consoles: '', strip: '', acts: '' });
+    shown = null;
+    byPad = padOn();
+    root.classList.toggle('games-tv--pad', byPad);
+    drawConsoles();
+    drawStrip();
+    drawGame();
+    drawActs();
+    drawSaid();
+    drawHints();
+    root.focus({ preventScroll: true });
+  }
+  function close() {
+    const was = on;
+    on = false;
+    // A view that was asked for and could not open is not asked for again.
+    if (!root.hidden) keep('desk');
+    stand(false);
+    address(false);
+    if (!was) return;
+    stopClip();
+    shown = null;
+    $('games-tv-back').replaceChildren();
+    $('games-tv-screen').replaceChildren();
+    L.front(null);
+  }
+  // The games could not be read: the view's shape says so, with Try again.
+  function failed(text) {
+    if (root.hidden) return;
+    const again = el('button', 'games-tv__answer', 'Try again');
+    again.type = 'button';
+    again.addEventListener('click', () => location.reload());
+    $('games-tv-said').replaceChildren(el('span', 'games-tv__said-words', text), again);
+    $('games-tv-said').classList.add('games-tv__said--bad');
+    again.focus();
+  }
+  roomy.addEventListener('change', () => { if (on && !roomy.matches) close(); });
+  $('games-tv-go').addEventListener('click', open);
+  // Asked for at the page's start, the view's shape stands until the Library has read the games.
+  if (wanted()) stand(true);
+
+  R.tv = { wanted, open, close, failed };
+})();

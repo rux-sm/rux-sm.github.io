@@ -867,3 +867,80 @@ button.games-slot__box:disabled:hover { background: transparent; }
 }
 /* A part of the plain drawing fills as it is pressed, as a drawn one does. */
 .games-padmap__part.is-down { fill: var(--rux-interactive); stroke: var(--rux-interactive); }
+
+/* THE TV SCREEN, tv.js's: the Library's other face, over the page and its
+   header and under a window or a menu. Every size is a share of the window,
+   `--games-tv-u`, a sixteenth of a 1080p TV's 16px, so the smallest words
+   are 24px there and the screen fills a MacBook's taller window alike.
+   Words over the fan art stand on shades of the theme's own background, at
+   the top, the foot and the left, so they read in a light theme and a dark
+   one. What moves is on Carbon's moderate-02 productive curve. */
+.games-tv-go[hidden] { display: none; }
+@media (max-width: 65.24rem) { .games-tv-go { display: none; } }
+.games-tv { --games-tv-u: min(100vw / 120, 100vh / 67.5); position: fixed; inset: 0; z-index: 8500; overflow: hidden; background: var(--rux-background); color: var(--rux-text-primary); font-size: calc(1.5 * var(--games-tv-u)); line-height: 1.3; outline: none; }
+.games-tv[hidden] { display: none; }
+.games-tv--pad, .games-tv--pad button { cursor: none; }
+.games-tv button { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.games-tv ul { list-style: none; margin: 0; padding: 0; }
+.games-tv p, .games-tv h1 { margin: 0; }
+.games-tv__back, .games-tv__shade { position: absolute; inset: 0; }
+.games-tv__art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.games-tv__waiting { opacity: 0; }
+.games-tv .games-chosen__pixels { image-rendering: pixelated; }
+.games-tv__shade { background:
+  linear-gradient(to bottom, color-mix(in srgb, var(--rux-background) 85%, transparent), transparent 22%),
+  linear-gradient(to top, var(--rux-background) 8%, color-mix(in srgb, var(--rux-background) 78%, transparent) 34%, transparent 66%),
+  linear-gradient(to right, color-mix(in srgb, var(--rux-background) 90%, transparent), color-mix(in srgb, var(--rux-background) 55%, transparent) 42%, transparent 72%); }
+/* The consoles, in a row at the top, and at its end how many games there are. */
+.games-tv__consoles { position: absolute; inset-inline: calc(6 * var(--games-tv-u)) calc(26 * var(--games-tv-u)); inset-block-start: calc(3.25 * var(--games-tv-u)); block-size: calc(3 * var(--games-tv-u)); display: flex; align-items: center; gap: calc(1.5 * var(--games-tv-u)); white-space: nowrap; }
+.games-tv__console { display: flex; align-items: center; gap: calc(.75 * var(--games-tv-u)); block-size: calc(3 * var(--games-tv-u)); opacity: .7; font-size: calc(1.625 * var(--games-tv-u)); font-weight: 600; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-tv__console--away { opacity: .3; filter: grayscale(1); }
+.games-tv__console-art { block-size: calc(2.75 * var(--games-tv-u)); image-rendering: pixelated; filter: drop-shadow(0 calc(.125 * var(--games-tv-u)) calc(.125 * var(--games-tv-u)) var(--rux-shadow)); }
+.games-tv__console-name { display: none; }
+.games-tv__console--word .games-tv__console-name, .games-tv__console[aria-pressed="true"] .games-tv__console-name { display: block; }
+.games-tv__console[aria-pressed="true"] { opacity: 1; filter: none; box-shadow: 0 calc(.6 * var(--games-tv-u)) 0 calc(-.35 * var(--games-tv-u)) var(--rux-text-primary); }
+.games-tv__count { position: absolute; inset-inline-end: calc(6 * var(--games-tv-u)); inset-block-start: calc(3.25 * var(--games-tv-u)); line-height: calc(3 * var(--games-tv-u)); color: var(--rux-text-secondary); }
+/* The game, at the left: its facts, its logo or its name, what it is and when it was played. */
+.games-tv__game { position: absolute; inset-inline: calc(6 * var(--games-tv-u)) calc(48 * var(--games-tv-u)); inset-block-end: calc(27.75 * var(--games-tv-u)); }
+.games-tv__facts, .games-tv__played { color: var(--rux-text-secondary); min-block-size: 1.3em; }
+.games-tv__name { display: flex; align-items: flex-end; block-size: calc(10 * var(--games-tv-u)); margin-block: calc(1.25 * var(--games-tv-u)) calc(2 * var(--games-tv-u)); }
+.games-tv__logo { max-inline-size: calc(40 * var(--games-tv-u)); max-block-size: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 calc(.25 * var(--games-tv-u)) calc(.5 * var(--games-tv-u)) var(--rux-shadow)); }
+.games-tv__title { font-size: calc(5.25 * var(--games-tv-u)); line-height: 1.05; font-weight: 600; letter-spacing: -.01em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.games-tv__words { max-inline-size: calc(46 * var(--games-tv-u)); line-height: 1.4; min-block-size: 4.2em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.games-tv__played { margin-block-start: calc(1 * var(--games-tv-u)); }
+/* The game's screen, at the right: its screenshot and then its clip, each whole, at the screen's foot. */
+.games-tv__screen { position: absolute; inset-inline-end: calc(6 * var(--games-tv-u)); inset-block-end: calc(27.75 * var(--games-tv-u)); inline-size: calc(38 * var(--games-tv-u)); block-size: calc(22 * var(--games-tv-u)); display: grid; justify-items: end; align-items: end; pointer-events: none; }
+.games-tv__shot { grid-area: 1 / 1; block-size: 100%; inline-size: auto; max-inline-size: 100%; object-fit: contain; object-position: right bottom; border-radius: calc(.5 * var(--games-tv-u)); filter: drop-shadow(0 calc(1 * var(--games-tv-u)) calc(2 * var(--games-tv-u)) var(--rux-shadow)); }
+.games-tv__screen video { opacity: 0; transition: opacity 240ms cubic-bezier(0, 0, 0.38, 0.9); }
+.games-tv__screen--clip video { opacity: 1; }
+/* The three actions, each a controller's button beside what it does; the game's next move is the filled one. */
+.games-tv__acts { position: absolute; inset-inline-start: calc(6 * var(--games-tv-u)); inset-block-end: calc(22 * var(--games-tv-u)); display: flex; align-items: center; gap: calc(1.5 * var(--games-tv-u)); white-space: nowrap; }
+.games-tv .games-tv__act { display: flex; align-items: center; gap: calc(.75 * var(--games-tv-u)); block-size: calc(3.75 * var(--games-tv-u)); padding-inline: calc(1.25 * var(--games-tv-u)) calc(1.5 * var(--games-tv-u)); border-radius: calc(2 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-tv .games-tv__act--main { background: var(--rux-text-primary); color: var(--rux-background); font-weight: 600; padding-inline-end: calc(2 * var(--games-tv-u)); }
+.games-tv .games-tv__act:disabled { opacity: .45; cursor: default; }
+.games-tv__key { display: inline-grid; place-items: center; min-inline-size: calc(2.125 * var(--games-tv-u)); block-size: calc(2.125 * var(--games-tv-u)); padding-inline: calc(.5 * var(--games-tv-u)); border: calc(.125 * var(--games-tv-u)) solid currentColor; border-radius: calc(1.25 * var(--games-tv-u)); font-size: calc(1.0625 * var(--games-tv-u)); font-weight: 600; line-height: 1; }
+.games-tv__dot { inline-size: calc(.875 * var(--games-tv-u)); block-size: calc(.875 * var(--games-tv-u)); border-radius: 50%; border: calc(.15 * var(--games-tv-u)) solid currentColor; }
+.games-tv__dot--ok { border-color: var(--rux-support-success); background: var(--rux-support-success); }
+.games-tv__dot--warn { border-color: var(--rux-support-warning); background: var(--rux-support-warning); }
+/* The strip of covers, along the foot; the chosen one larger, in the middle. */
+.games-tv__strip { position: absolute; inset-inline: 0; inset-block-end: calc(8 * var(--games-tv-u)); block-size: calc(11 * var(--games-tv-u)); }
+.games-tv__track { position: absolute; inset-inline-start: 0; inset-block-end: 0; display: flex; align-items: flex-end; gap: calc(1.5 * var(--games-tv-u)); transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-tv__track--still { transition: none; }
+.games-tv__cover { display: block; opacity: .6; transform-origin: 50% 100%; transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9), opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-tv__cover .games-cover-art { block-size: calc(8 * var(--games-tv-u)); inline-size: calc(8 * var(--games-tv-u) * var(--games-box, .75)); aspect-ratio: auto; border-radius: calc(.375 * var(--games-tv-u)); box-shadow: 0 calc(.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
+.games-tv__cover[aria-pressed="true"] { opacity: 1; transform: scale(1.18); }
+.games-tv__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(.2 * var(--games-tv-u)) var(--rux-background), 0 0 0 calc(.4 * var(--games-tv-u)) var(--rux-text-primary), 0 calc(.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
+.games-tv__none { position: absolute; inset-inline: calc(6 * var(--games-tv-u)); inset-block-end: calc(3 * var(--games-tv-u)); color: var(--rux-text-secondary); }
+.games-tv__none[hidden] { display: none; }
+/* The line for the page's words, and under it what the other buttons do. */
+.games-tv__said, .games-tv__hints { position: absolute; inset-inline: calc(6 * var(--games-tv-u)); block-size: calc(2.5 * var(--games-tv-u)); display: flex; align-items: center; white-space: nowrap; }
+.games-tv__said { inset-block-end: calc(4.5 * var(--games-tv-u)); gap: calc(1.5 * var(--games-tv-u)); font-weight: 600; }
+.games-tv__said--bad .games-tv__said-words { color: var(--rux-text-error); }
+.games-tv .games-tv__answer { block-size: calc(2.5 * var(--games-tv-u)); padding-inline: calc(1.25 * var(--games-tv-u)); border-radius: calc(1.25 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-tv__answer:focus-visible { outline: calc(.2 * var(--games-tv-u)) solid var(--rux-focus); outline-offset: calc(.2 * var(--games-tv-u)); }
+.games-tv__hints { inset-block-end: calc(1.5 * var(--games-tv-u)); gap: calc(2.5 * var(--games-tv-u)); color: var(--rux-text-secondary); }
+.games-tv__hint { display: flex; align-items: center; gap: calc(.5 * var(--games-tv-u)); }
+/* Its shape, until the games are read. */
+.games-tv__skel-line { display: block; inline-size: calc(30 * var(--games-tv-u)); block-size: 1em; margin-block-end: .4em; }
+.games-tv__skel-name { display: block; inline-size: calc(28 * var(--games-tv-u)); block-size: calc(8 * var(--games-tv-u)); }
+@media (prefers-reduced-motion: reduce) { .games-tv__track, .games-tv__cover, .games-tv__console, .games-tv__screen video { transition: none; } }

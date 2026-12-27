@@ -118,10 +118,10 @@ so the ink drawn there is the ink that prints. After a sent quote: `docs/booking
 The pages in `share/` are for people without a log-in, who arrive by a link: `share/document.html`
 opens a trip document, `share/track.html` shows a customer their bus on Samsara's map while its leg is out, `share/maintenance.html` shows the maintenance crew two weeks of buses, their
 days out and the recent changes, a bar opening its leg's times and whether its bus has left, is on
-the road or is back, and `share/driver.html`, texted as the shorter `/d/?<token>` that `d/index.html` forwards, shows a driver, in English or Spanish, a home that lists
-their trips, the legs dispatch sent them, above My documents, the forms to sign. A leg opens its own screen:
-where and when, who to call, the itinerary file and the envelope, `share/form.html`, with
-Accept and Decline at its foot; a cancelled leg stays until its day passes, and the page reads the
+the road or is back, and `share/driver.html`, texted as the shorter `/d/?<token>` that `d/index.html` forwards, shows a driver, in English or Spanish, a home with To do,
+the legs to answer and the forms to sign, over Your trips, the rest of the legs dispatch sent them, and Signed forms. A leg opens its own screen:
+where and when, who to call and the itinerary file, with
+Accept and Decline at its foot; a declined or cancelled one says only that, and stays until its day passes, and the page reads the
 trips again on return and before Accept. Staff see the same schedule inside the app at `maintenance.html`,
 from the side nav, where a bar's details also open its trip, and they copy the public link to send and replace it when it has gone further
 than it should, and a driver's page on the Trips tab of the driver's record, `drivers.html?id=<id>#send`,

@@ -212,7 +212,6 @@
       email: trip.booking_contact_email || '',
     }];
   }
-  const contactOf = (trip, leg) => contactsOf(trip, leg)[0];
 
   // An address as a form carries it, the country dropped and the state a
   // postal code: quote-text.js's rule, the one a customer's bill-to takes.
@@ -3332,12 +3331,6 @@
       render: binder,
     },
   ];
-
-  window.SchedulerForms = { FORMS, envelope, itinerary, quote, seatsOf, needsOf, contactsOf, contactOf, roleName, useRequirements };
-
-  /* A page that only draws with these, the driver's share/form.html, has no
-     forms page around them to run. */
-  if (!document.getElementById('scheduler-print-sheet')) return;
 
   /* ── The page ─────────────────────────────────────────────────────────────
      With no ?form= it lists the forms. With one, it reads that form's subject

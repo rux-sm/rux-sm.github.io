@@ -6197,14 +6197,15 @@ html[data-scheduler-takeover] {
 }
 .scheduler-driver-screen .scheduler-driver-back .rux--btn__icon { inline-size: 1.25rem; block-size: 1.25rem; }
 .scheduler-driver-muted { color: var(--rux-text-secondary); }
+.scheduler-driver-fact { display: inline-block; }
 .scheduler-driver-rows { display: grid; gap: var(--rux-spacing-01); }
 .scheduler-driver-rows > [hidden] { display: none; }
 .scheduler-driver-row { display: flex; align-items: center; gap: var(--rux-spacing-04); }
 .scheduler-driver-row > svg { flex: none; color: var(--rux-icon-secondary); }
-.scheduler-driver-row > .rux--tag { flex: none; margin: 0; }
 .scheduler-driver-row__words { flex: 1 1 auto; min-inline-size: 0; display: grid; gap: var(--rux-spacing-01); overflow-wrap: anywhere; }
 .scheduler-driver-row__icon { flex: none; display: inline-flex; color: var(--rux-icon-primary); }
-/* A leg's day at its row's left: the weekday small over the date large. */
+/* A leg's day at its row's left: the weekday small over the date large,
+   over the month small. */
 .scheduler-driver-day { flex: none; display: grid; justify-items: center; inline-size: 2.5rem; }
 .scheduler-driver-day > :first-child { color: var(--rux-text-secondary); text-transform: uppercase; }
 .scheduler-driver-tags { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-02); }
@@ -6255,8 +6256,8 @@ html[data-scheduler-takeover] {
 }
 
 /* ── Driver forms ────────────────────────────────────────────────────────
-   share/sign.html, where one form is filled in and signed, opened from My
-   documents on a driver's link. A form is a tile for each heading
+   share/sign.html, where one form is filled in and signed, opened from To
+   do on a driver's link. A form is a tile for each heading
    with its questions parted by a rule; what sits inside a tile is on the
    second layer, so Yes and No, the lines and the pad stand off it. */
 .scheduler-sign-muted { color: var(--rux-text-secondary); }
@@ -6353,12 +6354,6 @@ html[data-scheduler-takeover] {
   background: var(--rux-field); white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .scheduler-forms-message[hidden] { display: none; }
-
-/* A driver's sheet (share/form.html): the way back over the paper, which
-   keeps its own width and is taken down whole to the phone's by print.css. */
-.scheduler-sheet-head { display: grid; justify-items: start; gap: var(--rux-spacing-03); }
-.scheduler-sheet-head > h1 { margin: 0; }
-.scheduler-sheet { min-inline-size: 0; }
 
 /* ── The quote calculator (quote.html) and the Settings (settings.html) ────
    Both pages use Carbon's editorial style model, which Carbon names for

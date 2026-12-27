@@ -6,15 +6,14 @@
    to sign, and lets them accept or decline each leg. The page is a few
    screens, named in the address's hash so the phone's Back button walks them:
 
-     (none)                       home, which is the driver's trips: one row
-                                  a leg, soonest first, by month, then My
-                                  documents
+     (none)                       home: To do, the trips to answer and the
+                                  forms to sign, then Your trips, the rest;
+                                  a row a leg, soonest first
      #trip/<trip>/<leg>           one leg: where and when, who to call, its
-                                  papers, and Accept and Decline at the foot
-     #documents                   the forms to sign, then the signed ones
+                                  itinerary, and Accept and Decline at the foot
+     #documents                   the signed forms
 
-   The rest of a trip is on the itinerary file uploaded to it and the
-   driver's envelope from form.html, which come back to the leg. A trip
+   The rest of a trip is on the itinerary file uploaded to it. A trip
    changed since it was accepted asks again, saying what changed.
 
    Everything comes through token-checked functions, so the page keeps
@@ -112,7 +111,7 @@
     put('scheduler-share-retry', w.tryAgain);
     put('scheduler-leg-decline-h', w.declineTitle);
     put('scheduler-leg-decline-text', w.declineText);
-    put('scheduler-leg-decline-cancel', w.cancel);
+    put('scheduler-leg-decline-cancel', w.goBack);
     put('scheduler-leg-decline-confirm', w.declineConfirm);
     $('scheduler-leg-decline-close')?.setAttribute('aria-label', w.declineKeep);
     if (!staffPage) {
@@ -232,7 +231,7 @@
   }
   function route() {
     const parts = currentHash().split('/').map(p => { try { return decodeURIComponent(p); } catch { return p; } });
-    if (parts[0] === 'documents') return { screen: 'documents' };
+    if (parts[0] === 'documents' && forms.some(f => !f.waiting)) return { screen: 'documents' };
     if (parts[0] === 'trip' && parts[1]) {
       const item = items?.find(i => !i.error && String(i.trip.id) === parts[1] && String(i.leg) === parts[2]);
       if (item) return { screen: 'trip', item };
@@ -245,13 +244,9 @@
   // -- the parts every screen is made of -------------------------------------------
   // Whole class names, so the check can find each one in this file.
   const TAG = {
-    blue: 'rux--tag rux--tag--blue rux--layout--size-md',
-    gray: 'rux--tag rux--tag--gray rux--layout--size-md',
     green: 'rux--tag rux--tag--green rux--layout--size-md',
     red: 'rux--tag rux--tag--red rux--layout--size-md',
     warm: 'rux--tag rux--tag--warm-gray rux--layout--size-md',
-    magenta: 'rux--tag rux--tag--magenta rux--layout--size-md',
-    cyan: 'rux--tag rux--tag--cyan rux--layout--size-md',
   };
   const tag = (text, color, iconId) => {
     const t = el('span', TAG[color]);
@@ -259,30 +254,32 @@
     t.appendChild(el('span', 'rux--tag__label', text));
     return t;
   };
-  // A leg's one tag: what it waits for, or how it was answered.
+  /* A leg's one tag. A leg that waits for its first answer has none: it
+     stands under To do on home and over Accept and Decline on its own
+     screen, which both say it. */
   const STATUS_TAG = {
-    pending: () => tag(w.needsAnswer, 'blue', '#i-pending--filled'),
     changed: () => tag(w.changedTag, 'warm', '#i-warning--alt--filled'),
     accepted: () => tag(w.accepted, 'green', '#i-checkmark--filled'),
     declined: () => tag(w.declined, 'red', '#i-close--filled'),
+    cancelled: () => tag(w.cancelled, 'red', '#i-close--filled'),
   };
-  const statusTag = l => (l.cancelled ? tag(w.cancelled, 'red', '#i-close--filled') : (STATUS_TAG[stateOf(l).status] ?? STATUS_TAG.pending)());
-  /* Whether the customer has confirmed the trip, read with it each load, so
-     a confirmation reaches the driver with nothing sent. A row says only Not
-     confirmed yet, and so does the trip's own screen; a confirmed trip says
-     nothing. */
-  const unconfirmed = l => !l.cancelled && l.trip?.confirmed === false;
-  const rowTags = l => {
+  const statusOf = l => (l.cancelled ? 'cancelled' : stateOf(l).status);
+  // The tag in its row, for the statuses a screen has not said another way.
+  const tagsFor = (l, ...said) => {
+    const status = statusOf(l);
+    if (!said.includes(status)) return null;
     const tags = el('span', 'scheduler-driver-tags');
-    tags.appendChild(statusTag(l));
-    if (unconfirmed(l)) tags.appendChild(tag(w.notConfirmed, 'magenta', '#i-time'));
+    tags.appendChild(STATUS_TAG[status]());
     return tags;
   };
+  // Whether the customer has yet to confirm the trip, read with it each load.
+  const unconfirmed = l => !l.cancelled && l.trip?.confirmed === false;
 
   /* A screen's head: a way back where there is one, the heading, which takes
      focus when the screen changes so a screen reader starts there, and a
-     line under it. */
-  function head(title, line, back) {
+     line under it, its `facts` parted by a dot and each kept whole where the
+     line wraps. */
+  function head(title, facts, back) {
     const wrap = el('div', 'rux--stack-vertical rux--stack-scale-3');
     if (back) {
       const a = linkTo(el('a', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-driver-back', back.label), back.hash);
@@ -293,18 +290,22 @@
     h.tabIndex = -1;
     h.id = 'scheduler-driver-heading';
     wrap.appendChild(h);
-    if (line) wrap.appendChild(el('p', 'rux--type-body-01 scheduler-driver-muted', line));
+    if (facts.length) {
+      const line = el('p', 'rux--type-body-01 scheduler-driver-muted');
+      line.append(...facts.flatMap((fact, i) => [...(i ? [' · '] : []), el('span', 'scheduler-driver-fact', fact)]));
+      wrap.appendChild(line);
+    }
     return wrap;
   }
 
   /* A ROW THAT OPENS SOMETHING: Carbon's clickable tile, an icon or a day at
-     the left, the words, then a tag and a chevron at the right. Tags given
-     as `under` stand below the words instead, so a leg's place and time keep
-     the row's whole width on a phone. A screen's row opens in place; a
+     the left, the words, then a chevron at the right. Tags given as `under`
+     stand below the words, so a leg's place and time keep the row's whole
+     width on a phone. A screen's row opens in place; a
      paper's opens on its own page. A row with nothing
      to open yet, `disabled`, is a plain tile with the same parts and no
      chevron, as a signed form's row is. */
-  function row({ hash, href, newTab, lead, title, line, under, end, disabled }) {
+  function row({ hash, href, newTab, lead, title, line, under, disabled }) {
     const a = disabled ? el('div', 'rux--tile scheduler-driver-row') : el('a', 'rux--tile rux--tile--clickable scheduler-driver-row');
     if (hash) linkTo(a, hash);
     else if (href) a.href = href;
@@ -315,7 +316,6 @@
     if (line) words.appendChild(el('span', 'rux--type-body-compact-01 scheduler-driver-muted', line));
     if (under) words.appendChild(under);
     a.appendChild(words);
-    if (end) a.appendChild(end);
     if (!disabled) a.appendChild(icon(newTab ? '#i-launch' : '#i-chevron--right', 16));
     return a;
   }
@@ -358,51 +358,50 @@
     return box;
   };
 
-  // A leg's day, a small weekday over a large date, at a row's left.
+  // A leg's day, a small weekday over a large date over its month, at a row's left.
   function dayBlock(iso) {
     const b = el('span', 'scheduler-driver-day');
     b.append(el('span', 'rux--type-label-01', dayPart(iso, { weekday: 'short' })),
-      el('span', 'rux--type-productive-heading-03', dayPart(iso, { day: 'numeric' })));
+      el('span', 'rux--type-productive-heading-03', dayPart(iso, { day: 'numeric' })),
+      el('span', 'rux--type-label-01 scheduler-driver-muted', dayPart(iso, { month: 'short' })));
     return b;
   }
   const whereOf = l => (l.cancelled ? l.destination || w.destination : l.destinationWord ? w[l.destinationWord] : l.destination);
   /* A leg's row says what a driver checks a trip for: Today or Tomorrow,
-     when to be there, how many days where it is more than one, and the bus. */
+     when to be there, and how many days where it is more than one. */
   const rowLine = l => [
     soonText(l.start, l.end),
-    l.relief?.at ? w.handoffAt(timeText(l.relief.at)) : l.time ? w.spotAt(l.timeEst ? w.about(timeText(l.time)) : timeText(l.time)) : null,
+    l.relief?.at ? w.handoffAt(timeText(l.relief.at)) : l.time ? (l.timeEst ? w.about(timeText(l.time)) : timeText(l.time)) : null,
     daysOf(l) > 1 ? w.days(daysOf(l)) : null,
-    l.bus ? w.bus(l.bus) : null,
   ].filter(Boolean).join(' · ');
 
   // -- home: the driver's trips ---------------------------------------------------
-  /* The trips are the page, so home is the list itself with nothing to open
-     first: the count that waits for an answer under the greeting, then one
-     row a leg, soonest first, under each month as the office's own list is.
-     The forms to sign come after. The office is not here to call: its text
-     is what brought the driver the link. */
+  /* What waits for the driver comes first: To do holds the trips to answer,
+     then the forms to sign, each opening where it is done. The rest of their
+     trips follow, soonest first, an accepted one with no tag because it is
+     the usual one. The office is not here to call: its text is what brought
+     the driver the link. */
+  const formTitle = form => (lang === 'es' ? form.titleEs : form.title);
   function homeScreen() {
     const screen = el('div', 'rux--stack-vertical rux--stack-scale-6');
-    const waiting = shown.filter(l => ['pending', 'changed'].includes(stateOf(l).status)).length;
     const legs = items.filter(i => !i.error);
-    screen.appendChild(head(w.hello(driverName), waiting ? w.waiting(waiting) : shown.length ? w.allAnswered : legs.length ? '' : w.noTrips));
+    screen.appendChild(head(w.hello(driverName), legs.length ? [] : [w.noTrips]));
     if (!legs.length) screen.appendChild(el('p', 'rux--type-body-01 scheduler-driver-muted', w.noTripsText));
 
-    const months = new Map();
-    for (const l of legs) {
-      const month = dayPart(l.start, { month: 'long', year: 'numeric' });
-      if (!months.has(month)) months.set(month, []);
-      months.get(month).push(l);
+    const legRow = l => row({ hash: legHash(l), lead: dayBlock(l.start), title: whereOf(l),
+      line: l.cancelled ? '' : rowLine(l), under: tagsFor(l, 'changed', 'declined', 'cancelled') });
+    const waits = l => ['pending', 'changed'].includes(statusOf(l));
+    const toAnswer = legs.filter(waits), others = legs.filter(l => !waits(l));
+    const toSign = forms.filter(f => f.waiting);
+    if (toAnswer.length || toSign.length) {
+      screen.appendChild(section(w.toDo, rows(...toAnswer.map(legRow), ...toSign.map(form => row({
+        // From the site's root, since the staff page draws this from its own folder.
+        href: `/scheduler/share/sign.html?${new URLSearchParams({ s: token, form: form.id })}`,
+        lead: rowIcon('#i-edit'), title: formTitle(form), line: w.signForm })))));
     }
-    for (const [month, list] of months) {
-      screen.appendChild(section(month, rows(...list.map(l => row({ hash: legHash(l), lead: dayBlock(l.start),
-        title: whereOf(l), line: l.cancelled ? '' : rowLine(l), under: rowTags(l) })))));
-    }
-
-    const toSign = forms.filter(f => f.waiting).length;
-    if (forms.length) {
-      screen.appendChild(rows(row({ hash: 'documents', lead: rowIcon('#i-document'), title: w.myDocuments,
-        line: toSign ? w.forms.waiting(toSign) : w.allSigned, end: toSign ? tag(String(toSign), 'blue') : null })));
+    if (others.length) screen.appendChild(section(w.yourTrips, rows(...others.map(legRow))));
+    if (forms.some(f => !f.waiting)) {
+      screen.appendChild(rows(row({ hash: 'documents', lead: rowIcon('#i-document'), title: w.signedForms })));
     }
 
     /* THE SWITCH, at the foot, written in the language it switches to, so a
@@ -426,22 +425,24 @@
   // -- one trip --------------------------------------------------------------------
   function tripScreen(l) {
     const screen = el('div', 'rux--stack-vertical rux--stack-scale-6 scheduler-driver-trip');
-    const dates = [soonText(l.start, l.end), rangeText(l.start, l.end, true, locale())].filter(Boolean).join(' · ');
-    const top = head(whereOf(l), [dates, l.cancelled ? null : l.bus ? w.bus(l.bus) : w.busNotSet].filter(Boolean).join(' · '),
-      { label: w.myTrips, hash: '' });
-    const tags = el('div', 'scheduler-driver-tags');
-    tags.appendChild(statusTag(l));
-    // A confirmed trip is the usual one and says nothing; one still waiting says so.
-    if (unconfirmed(l)) tags.appendChild(tag(w.notConfirmed, 'magenta', '#i-time'));
     // The role only where it is not the usual one.
-    if (!l.cancelled && (l.role || 'driver') !== 'driver') tags.appendChild(tag(w.role[roleKey(l.role)], 'gray', '#i-user'));
-    top.appendChild(tags);
-    if (unconfirmed(l)) top.appendChild(el('p', 'rux--type-body-compact-01', w.notConfirmedText));
+    const top = head(whereOf(l), [soonText(l.start, l.end), rangeText(l.start, l.end, true, locale()), ...(l.cancelled ? [] : [l.bus ? w.bus(l.bus) : w.busNotSet,
+      (l.role || 'driver') !== 'driver' ? w.role[roleKey(l.role)] : null])].filter(Boolean),
+      { label: w.myTrips, hash: '' });
+    // A changed trip's notice says so, with what changed, so it has no tag.
+    const tags = tagsFor(l, 'accepted', 'declined', 'cancelled');
+    if (tags) top.appendChild(tags);
     screen.appendChild(top);
 
-    // A cancelled trip stays until its day passes, so a driver who had it
-    // knows it is off, with nothing to answer.
-    if (l.cancelled) { screen.appendChild(el('p', 'rux--type-body-01', w.cancelledText)); return screen; }
+    /* A cancelled trip stays until its day passes, so a driver who had it
+       knows it is off, and a declined one so they know their answer was
+       taken. Neither is theirs to drive, so there is no one to call and
+       nowhere to be. */
+    const over = { cancelled: w.cancelledText, declined: w.declinedText }[statusOf(l)];
+    if (over) { screen.appendChild(el('p', 'rux--type-body-01', over)); return screen; }
+
+    // In a sentence and not a tag, which read as the driver's own answer not taken.
+    if (unconfirmed(l)) top.appendChild(el('p', 'rux--type-body-compact-01 scheduler-driver-muted', w.notConfirmedText));
 
     const state = stateOf(l);
     if (state.status === 'changed') screen.appendChild(changedNotice(state));
@@ -518,22 +519,19 @@
       screen.appendChild(calls);
     }
 
-    /* THE LEG'S PAPERS, where the details are: the itinerary file uploaded to
-       the trip, or Not sent yet where there is none, and the driver's
-       envelope, which comes back here. The stops are on the itinerary. */
+    /* THE ITINERARY FILE uploaded to the trip, or Not sent yet where there is
+       none. The stops are on it. */
     const files = l.itineraries.map(d => [d, fileUrl(d.id)]).filter(([, url]) => url);
     screen.appendChild(rows(
       ...(files.length
         ? files.map(([d, url]) => row({ href: url, newTab: true, lead: rowIcon('#i-document'), title: w.itinerary, line: d.updated ? w.updated : '' }))
         : [row({ disabled: true, lead: rowIcon('#i-document'), title: w.itinerary, line: w.noItinerary })]),
-      row({ href: sheetUrl(l, 'envelope'), lead: rowIcon('#i-email'), title: w.envelope }),
     ));
 
     const response = responseOf(l, state);
     if (response) screen.appendChild(response);
     return screen;
   }
-  const sheetUrl = (l, form) => `/scheduler/share/form.html?${new URLSearchParams({ s: token, form, trip: l.trip.id, leg: l.leg })}`;
 
   function changedNotice(state) {
     const box = el('div', 'rux--inline-notification rux--inline-notification--warning scheduler-driver-changed');
@@ -557,12 +555,13 @@
   }
 
   /* ACCEPT AND DECLINE, at the foot of the screen while the leg waits for an
-     answer, solid and large, both: the answer is what the leg is for. */
+     answer: Accept the one that stands out, Decline beside it and asked again
+     before it is sent. */
   function responseOf(l, state) {
-    if (state.status === 'accepted' || state.status === 'declined') return null;
+    if (state.status === 'accepted') return null;
     const wrap = el('div', 'scheduler-driver-answer');
     const buttons = el('div', 'scheduler-driver-answer__buttons');
-    const decline = el('button', 'rux--btn rux--btn--danger rux--layout--size-lg', w.decline);
+    const decline = el('button', 'rux--btn rux--btn--secondary rux--layout--size-lg', w.decline);
     const accept = el('button', 'rux--btn rux--btn--primary rux--layout--size-lg', w.accept);
     decline.type = accept.type = 'button';
     const error = el('p', 'rux--form-requirement scheduler-driver-answer__error');
@@ -607,30 +606,17 @@
     return wrap;
   }
 
-  // -- my documents ------------------------------------------------------------------
-  /* The forms the office has set up: the ones waiting first, each opening
-     sign.html, which comes back here, and the signed ones with their day.
-     The staff page shows them as the driver reads them; the office keeps
-     forms on the Drivers page. */
+  // -- the signed forms ----------------------------------------------------------------
+  /* The forms the driver has signed, each with its day and how long it is
+     good for. One to sign is on home, under To do. */
   function documentsScreen() {
-    const f = w.forms;
     const screen = el('div', 'rux--stack-vertical rux--stack-scale-6');
-    const waiting = forms.filter(x => x.waiting);
-    const signed = forms.filter(x => !x.waiting);
-    screen.appendChild(head(w.myDocuments, '', { label: w.myTrips, hash: '' }));
+    screen.appendChild(head(w.signedForms, [], { label: w.myTrips, hash: '' }));
     const day = v => new Date(String(v).length === 10 ? `${v}T12:00:00` : v)
       .toLocaleDateString(locale(), { month: 'short', day: 'numeric', year: 'numeric' });
-    const title = form => (lang === 'es' ? form.titleEs : form.title);
-    // Each list's heading says its state, so a row carries its name alone, and a signed one its day.
-    if (waiting.length) {
-      screen.appendChild(section(f.toSign, rows(...waiting.map(form => row({
-        href: `sign.html?${new URLSearchParams({ s: token, form: form.id })}`, lead: rowIcon('#i-edit'), title: title(form) })))));
-    }
-    if (signed.length) {
-      screen.appendChild(section(f.signed, rows(...signed.map(form => row({
-        disabled: true, lead: rowIcon('#i-checkmark--outline'), title: title(form),
-        line: [form.signedAt && day(form.signedAt), form.signedAt && form.endsOn && f.goodUntil(day(form.endsOn))].filter(Boolean).join(' · ') })))));
-    }
+    screen.appendChild(rows(...forms.filter(form => !form.waiting).map(form => row({
+      disabled: true, lead: rowIcon('#i-checkmark--outline'), title: formTitle(form),
+      line: [form.signedAt && day(form.signedAt), form.signedAt && form.endsOn && w.forms.goodUntil(day(form.endsOn))].filter(Boolean).join(' · ') }))));
     return screen;
   }
 
@@ -703,12 +689,10 @@
      driver switches. A move to another screen starts at its top, with its
      heading focused; a redraw of the same screen keeps the driver's place. */
   let items = null;
-  let shown = [];
   let forms = [];
   let driverName = '';
   function draw(moved = false) {
     if (!items) return;
-    shown = items.filter(i => !i.cancelled);
     const r = route();
     const screen = r.screen === 'trip' ? tripScreen(r.item)
       : r.screen === 'documents' ? documentsScreen()

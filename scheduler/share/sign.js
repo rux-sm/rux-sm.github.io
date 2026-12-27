@@ -55,8 +55,8 @@
     if (lang === 'es' && words?.es) n.appendChild(el('span', 'scheduler-sign-es', words.es));
     return n;
   };
-  // Back to My documents, the screen the form was opened from.
-  const backHref = `driver.html?s=${encodeURIComponent(token)}#documents`;
+  // Back to the driver's page, whose To do the form was opened from.
+  const backHref = `driver.html?s=${encodeURIComponent(token)}`;
   const longDate = iso => new Date(`${iso}T12:00:00`).toLocaleDateString(WORDS.LOCALE[lang], { month: 'long', day: 'numeric', year: 'numeric' });
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
 
@@ -73,7 +73,7 @@
   }
   function words() {
     $('scheduler-sign-back').href = $('scheduler-sign-done-back').href = backHref;
-    $('scheduler-sign-back-text').textContent = $('scheduler-sign-done-back-text').textContent = WORDS[lang ?? 'en'].myDocuments;
+    $('scheduler-sign-back-text').textContent = $('scheduler-sign-done-back-text').textContent = WORDS[lang ?? 'en'].myTrips;
     $('scheduler-sign-skip').textContent = WORDS[lang ?? 'en'].skip;
   }
 
@@ -285,7 +285,7 @@
     whens.length = 0;
     const values = prefill(driver);
 
-    // The title in the driver's language, as My documents lists it.
+    // The title in the driver's language, as the driver's page lists it.
     page.appendChild(el('h1', 'rux--type-productive-heading-04', lang === 'es' && f.titleEs ? f.titleEs : f.title));
     // The switch, at the foot as on the schedule, in the language it switches to.
     const switcher = el('button', 'rux--btn rux--btn--ghost rux--btn--md rux--layout--size-md', WORDS[lang].switchTo);

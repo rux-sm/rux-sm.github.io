@@ -240,7 +240,7 @@
 
   /* The text that sends a driver their forms: each title in their language,
      joined as a sentence joins them, and their link, which opens with the
-     forms at the top. */
+     forms under To do. */
   const forms = (name, titles, token, lang = 'en') => {
     const w = wordsFor(lang);
     const list = titles.length > 1 ? `${titles.slice(0, -1).join(', ')} ${w.and} ${titles.at(-1)}` : titles[0] ?? '';

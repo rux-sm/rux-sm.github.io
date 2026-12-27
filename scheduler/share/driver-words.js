@@ -22,8 +22,6 @@
     skip: 'Skip to main content',
     switchTo: 'Ver en español',
     hello: name => `Hello ${name}`,
-    waiting: n => (n === 1 ? '1 trip needs your answer' : `${n} trips need your answer`),
-    allAnswered: 'You have answered every trip',
     tryAgain: 'Try again',
 
     noToken: 'This link has no schedule in it',
@@ -32,24 +30,22 @@
     checkConnection: 'Check your connection and try again.',
     inactive: 'This link is no longer active',
     inactiveText: 'Contact dispatch if you still need your schedule.',
-    noTrips: 'No current assignments',
-    noTripsText: 'New assignments will appear here after dispatch schedules them.',
+    noTrips: 'No trips right now',
+    noTripsText: 'New trips will appear here when dispatch sends them.',
     wentWrong: 'Something went wrong',
 
-    // The screens: home, which is My trips, a trip, and My documents.
+    // The screens: home, with To do and the other trips, a trip, and the signed forms.
     myTrips: 'All trips',
-    myDocuments: 'My documents',
-    allSigned: 'Everything is signed',
-    needsAnswer: 'Needs answer',
+    toDo: 'To do',
+    yourTrips: 'Your trips',
+    signForm: 'Sign this form',
+    signedForms: 'Signed forms',
     changedTag: 'Changed',
-    // Whether the customer has confirmed the trip, which the page reads live.
-    notConfirmed: 'Not confirmed yet',
-    notConfirmedText: "The customer hasn't confirmed this trip yet, so it may still change.",
+    notConfirmedText: "The customer hasn't confirmed yet. This trip may change.",
     days: n => `${n} days`,
 
     today: 'Today',
     tomorrow: 'Tomorrow',
-    assignment: 'Assignment',
     // A vehicle by its number: the link is read with no office settings and
     // without the vehicle's type, so it takes the general word.
     bus: number => `Vehicle ${number}`,
@@ -87,7 +83,6 @@
     itinerary: 'Itinerary',
     updated: 'Updated',
     noItinerary: 'Not sent yet',
-    envelope: 'Envelope',
 
     changedTitle: 'This trip changed since you accepted it',
     changedCheck: 'Check the details below, then answer again.',
@@ -101,28 +96,26 @@
     changedJustNow: 'This trip just changed. Read it again, then answer.',
     cancelled: 'Cancelled',
     cancelledText: "This trip was cancelled. You don't need to do anything.",
+    declinedText: 'You declined this trip. If that was a mistake, text dispatch.',
 
     accept: 'Accept',
     decline: 'Decline',
     accepting: 'Accepting…',
     declining: 'Declining…',
-    acceptedSaid: 'Assignment accepted',
-    declinedSaid: 'Assignment declined',
-    couldNotAccept: "We couldn't accept this assignment. Check your connection and try again.",
-    couldNotDecline: "We couldn't decline this assignment. Check your connection and try again.",
+    acceptedSaid: 'Trip accepted',
+    declinedSaid: 'Trip declined',
+    couldNotAccept: "We couldn't accept this trip. Check your connection and try again.",
+    couldNotDecline: "We couldn't decline this trip. Check your connection and try again.",
 
-    declineTitle: 'Decline this assignment?',
+    declineTitle: 'Decline this trip?',
     declineText: "Dispatch will be told that you can't take this trip.",
-    declineKeep: 'Keep the assignment',
-    cancel: 'Cancel',
-    declineConfirm: 'Decline assignment',
+    declineKeep: 'Keep the trip',
+    goBack: 'Go back',
+    declineConfirm: 'Decline trip',
 
-    // The forms the driver signs: My documents and sign.html.
+    // The forms the driver signs: sign.html and the signed forms.
     forms: {
-      toSign: 'To sign',
-      signed: 'Signed',
       goodUntil: day => `good until ${day}`,
-      waiting: n => (n === 1 ? '1 form to sign' : `${n} forms to sign`),
       yes: 'Yes',
       no: 'No',
       chooseYesNo: 'Choose Yes or No.',
@@ -156,8 +149,6 @@
     skip: 'Saltar al contenido',
     switchTo: 'View in English',
     hello: name => `Hola ${name}`,
-    waiting: n => (n === 1 ? 'Tienes 1 viaje por responder' : `Tienes ${n} viajes por responder`),
-    allAnswered: 'Ya respondiste todos tus viajes',
     tryAgain: 'Intentar de nuevo',
 
     noToken: 'Este enlace no tiene un horario',
@@ -171,17 +162,16 @@
     wentWrong: 'Algo salió mal',
 
     myTrips: 'Todos los viajes',
-    myDocuments: 'Mis documentos',
-    allSigned: 'Todo está firmado',
-    needsAnswer: 'Por responder',
+    toDo: 'Por hacer',
+    yourTrips: 'Tus viajes',
+    signForm: 'Firma este formulario',
+    signedForms: 'Formularios firmados',
     changedTag: 'Cambió',
-    notConfirmed: 'Sin confirmar',
-    notConfirmedText: 'El cliente todavía no confirma este viaje, así que puede cambiar.',
+    notConfirmedText: 'El cliente todavía no confirma. Este viaje puede cambiar.',
     days: n => `${n} días`,
 
     today: 'Hoy',
     tomorrow: 'Mañana',
-    assignment: 'Viaje',
     bus: number => `Vehículo ${number}`,
     busNotSet: 'Vehículo sin asignar',
     accepted: 'Aceptado',
@@ -216,7 +206,6 @@
     itinerary: 'Itinerario',
     updated: 'Actualizado',
     noItinerary: 'Todavía no se envía',
-    envelope: 'Sobre',
 
     changedTitle: 'Este viaje cambió desde que lo aceptaste',
     changedCheck: 'Revisa los detalles abajo y vuelve a responder.',
@@ -229,6 +218,7 @@
     changedJustNow: 'Este viaje acaba de cambiar. Léelo otra vez y luego responde.',
     cancelled: 'Cancelado',
     cancelledText: 'Este viaje se canceló. No tienes que hacer nada.',
+    declinedText: 'Rechazaste este viaje. Si fue un error, mándale un mensaje a despacho.',
 
     accept: 'Aceptar',
     decline: 'Rechazar',
@@ -242,14 +232,11 @@
     declineTitle: '¿Rechazar este viaje?',
     declineText: 'Le avisaremos a despacho que no puedes hacer este viaje.',
     declineKeep: 'Quedarme con el viaje',
-    cancel: 'Cancelar',
+    goBack: 'Volver',
     declineConfirm: 'Rechazar viaje',
 
     forms: {
-      toSign: 'Por firmar',
-      signed: 'Firmado',
       goodUntil: day => `vale hasta el ${day}`,
-      waiting: n => (n === 1 ? '1 formulario por firmar' : `${n} formularios por firmar`),
       yes: 'Sí',
       no: 'No',
       chooseYesNo: 'Elige Sí o No.',

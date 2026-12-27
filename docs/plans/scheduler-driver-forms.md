@@ -31,8 +31,8 @@ code.
   form asks everyone, each driver's switch reads on and is not offered;
   turning Ask every driver off leaves every driver asked, one row each, so
   nothing leaves a link unseen.
-- **A form not asked is nowhere on the driver's link,** signed or not: My
-  documents does not list it, `share/sign.html` does not open it and the
+- **A form not asked is nowhere on the driver's link,** signed or not:
+  no screen lists it, `share/sign.html` does not open it and the
   `driver-form` Edge Function refuses it, all through `driver_forms_for`,
   which hands back only the forms a driver is asked for. The signed copy
   stays on the driver's file. Sending a form asks for it.
@@ -88,8 +88,8 @@ code.
   fields filled from the trip or what it last saved, which the office edits;
   Save and open keeps them on the trip in `trip_form_words` and writes them
   on the ticked drivers' copies in one PDF. The stored files never change.
-- **The driver's link lists what waits for them,** in a card at the top of
-  `share/driver.html`, and each opens `share/sign.html?s=<token>&form=<id>`,
+- **The driver's link lists what waits for them,** under To do at the
+  top of `share/driver.html`, and each opens `share/sign.html?s=<token>&form=<id>`,
   drawn from the form's fields. A driver with no trips sent still has a link,
   which the Drivers page copies.
 - **The signature is drawn, never typed or wet-inked:** a finger or stylus on
@@ -121,8 +121,7 @@ code.
   form on their link, saved as it is flipped. Send writes the text through
   `driver-text.js` as the week info message is written.
 - **To sign is asked and not signed, sent or not,** the one count the
-  office reads and the word the driver's link uses; a row says the day it
-  was sent, or Not sent yet.
+  office reads; a row says the day it was sent, or Not sent yet.
 - **A driver's profile lists the forms on their link,** on its Documents
   tab: every current form with its switch, where it stands, and Send or
   Open, so one driver is set up without leaving their page.

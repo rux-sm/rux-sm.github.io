@@ -83,8 +83,9 @@ success clears itself after five seconds.
   gallery lists Consoles, Logos, Controllers and Saves: one element for each
   of Games' systems, its file
   named for the system, in `games/brand/consoles/`, which
-  `games/docs/drawing-consoles.md` says how to draw,
-  `games/brand/logos/` and `games/brand/controllers/`; and one for each kind
+  `games/docs/drawing-consoles.md` says how to draw, in
+  `games/brand/controllers/`, or in a `logos` folder beside them, which
+  holds none yet; and one for each kind
   of save in `games/brand/saves/`, named for the word a system calls its
   save, such as `cartridge-save.png`. Each tile is the
   element's drawing, or an empty tile that starts a new drawing assigned to

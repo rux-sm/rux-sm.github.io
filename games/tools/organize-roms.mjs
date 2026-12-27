@@ -7,7 +7,8 @@
 //
 // - A PlayStation game on BIN and CUE becomes one CHD per disc, and a
 //   PlayStation 2 ISO a CHD, each named by the list; a game on more than one
-//   disc gets an .m3u playlist beside its discs.
+//   disc gets an .m3u playlist beside its discs. An Xbox full disc becomes a
+//   game-only image. convert.mjs makes and checks each.
 // - Every other file the list names differently is renamed to the list's name,
 //   and so is a save under `<games>/saves/<system>/` named after it,
 //   since an emulator that finds a save by the game's file name would lose it.
@@ -16,17 +17,16 @@
 // - Only a game whose every file is on the list is touched, so a bad copy is
 //   never sealed into a new format or given a name it is not.
 // - Nothing is deleted: a converted original moves to `<games>/to-delete/`,
-//   for rux to empty once the new file plays. chdman checks each CHD it makes
-//   before its original moves.
-// - What a new CHD holds is written to CACHE's fingerprints.json from the
-//   files it was made from, so the next scan matches it without extracting it.
+//   for rux to empty once the new file plays.
+// - The fingerprints of what a new file was made from are written to CACHE's
+//   fingerprints.json, so the next scan matches it by them.
 //
 // The next nightly scan describes the collection as it now is.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import scanner from '../scan.js';
+import { conversions, make } from './convert.mjs';
 
 const root = process.argv[2];
 const yes = process.argv.includes('--yes');
@@ -65,58 +65,28 @@ const gb = n => `${(n / 1e9).toFixed(1)} GB`;
 const plan = [];
 const skipped = [];
 
-// A disc's CUE and the BINs it names.
-const binsOf = (game, cue) => {
-  const text = fs.readFileSync(abs(cue.name), 'latin1');
-  const names = [...text.matchAll(/^\s*FILE\s+"(.+?)"/gim)].map(m => m[1]);
-  return names.map(n => game.files.find(f => path.basename(f.name) === n)).filter(Boolean);
-};
-const playlistName = discName => discName.replace(/\s*\(Disc \d+\)/, '');
-
 for (const game of scan.games) {
   const m = game.match;
-  const formats = game.formats;
-  const convertsPs1 = game.system === 'psx' && formats.includes('cue');
-  const convertsPs2 = game.system === 'ps2' && formats.includes('iso');
-  const needsRename = m?.renames?.length > 0;
-  const needsPlaylist = game.system === 'psx' && (m?.names?.length ?? 0) > 1 && !formats.includes('m3u');
-  if (!convertsPs1 && !convertsPs2 && !needsRename && !needsPlaylist) continue;
-  if (!m?.listed) { skipped.push(`${game.system}/${game.title}: not every file is on the list`); continue; }
-
-  const discs = [];
-  if (convertsPs1) {
-    for (const cue of game.files.filter(f => f.ext === 'cue')) {
-      // The data track, the first, names the disc; audio tracks are on no list.
-      const bins = binsOf(game, cue);
-      const name = bins[0]?.match?.name;
-      if (!name || bins.some(b => b.match && b.match.name !== name)) { skipped.push(`${cue.name}: its data track is not a listed disc`); continue; }
-      discs.push(name);
-      plan.push({ kind: 'chd', system: 'psx', tool: 'createcd', from: cue.name, out: `psx/${name}.chd`,
-        originals: [cue, ...bins], inner: bins.map(b => b.sha1) });
+  const { plan: made, skipped: not } = m?.listed ? conversions(game, name => fs.readFileSync(abs(name), 'latin1')) : { plan: [], skipped: [] };
+  const wants = (game.system === 'psx' && game.formats.includes('cue')) || (game.system === 'ps2' && game.formats.some(f => f === 'iso' || f === 'cue'))
+    || game.files.some(f => f.header?.fullDisc) || m?.renames?.length > 0;
+  if (wants && !m?.listed) { skipped.push(`${game.system}/${game.title}: not every file is on the list`); continue; }
+  skipped.push(...not);
+  plan.push(...made);
+  // A disc converted takes its list name as it is made.
+  if (not.length || made.some(p => p.kind !== 'm3u')) continue;
+  for (const r of m?.renames ?? []) {
+    plan.push({ kind: 'rename', from: r.from, out: r.to });
+    const [from, to] = [stemOf(r.from), stemOf(r.to)];
+    for (const f of savesOf(game.system, from)) {
+      plan.push({ kind: 'save', path: f, out: path.join(path.dirname(f), to + path.basename(f).slice(from.length)) });
     }
-  } else if (convertsPs2) {
-    for (const iso of game.files.filter(f => f.ext === 'iso')) {
-      discs.push(iso.match.name);
-      plan.push({ kind: 'chd', system: 'ps2', tool: 'createdvd', from: iso.name, out: `ps2/${iso.match.name}.chd`,
-        originals: [iso], inner: [iso.sha1] });
-    }
-  } else {
-    for (const r of m.renames) {
-      plan.push({ kind: 'rename', from: r.from, out: r.to });
-      const [from, to] = [stemOf(r.from), stemOf(r.to)];
-      for (const f of savesOf(game.system, from)) {
-        plan.push({ kind: 'save', path: f, out: path.join(path.dirname(f), to + path.basename(f).slice(from.length)) });
-      }
-    }
-    discs.push(...m.names);
-  }
-  if (game.system === 'psx' && discs.length > 1 && !formats.includes('m3u')) {
-    plan.push({ kind: 'm3u', out: `psx/${playlistName(discs[0])}.m3u`, discs: discs.sort().map(d => `${d}.chd`) });
   }
 }
 
-const totalIn = plan.filter(p => p.kind === 'chd').flatMap(p => p.originals).reduce((a, f) => a + f.size, 0);
-console.log(`The scan of ${fs.statSync(path.join(cacheDir, 'scan.json')).mtime.toISOString().slice(0, 16)}: ${plan.filter(p => p.kind === 'chd').length} discs to convert (${gb(totalIn)}), `
+const isDisc = p => p.kind === 'chd' || p.kind === 'xiso';
+const totalIn = plan.filter(isDisc).flatMap(p => p.originals).reduce((a, f) => a + f.size, 0);
+console.log(`The scan of ${fs.statSync(path.join(cacheDir, 'scan.json')).mtime.toISOString().slice(0, 16)}: ${plan.filter(isDisc).length} discs to convert (${gb(totalIn)}), `
   + `${plan.filter(p => p.kind === 'rename').length} files to rename, ${plan.filter(p => p.kind === 'save').length} saves to rename, `
   + `${plan.filter(p => p.kind === 'm3u').length} playlists`);
 for (const p of plan) {
@@ -148,14 +118,12 @@ for (const p of plan) {
       fs.writeFileSync(renamesPath, JSON.stringify(renames, null, 1));
     }
   } else if (p.kind === 'm3u') {
-    fs.writeFileSync(out, p.discs.join('\n') + '\n');
+    make(p, null, out);
   } else {
     const t = Date.now();
     try {
-      execFileSync('chdman', [p.tool, '-i', abs(p.from), '-o', out], { stdio: ['ignore', 'ignore', 'inherit'] });
-      execFileSync('chdman', ['verify', '-i', out], { stdio: ['ignore', 'ignore', 'inherit'] });
+      make(p, abs(p.from), out);
     } catch (e) {
-      fs.rmSync(out, { force: true });
       console.log(`  FAILED ${p.from}: ${e.message}`);
       continue;
     }

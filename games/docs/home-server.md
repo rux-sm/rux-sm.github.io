@@ -110,8 +110,10 @@ path, the account's id and the time taken. They never print a token.
 
 ## The nightly scan
 
-A container scans the collection at 4 a.m. each night, and once when it
-starts, with `games/tools/scan-roms.mjs --save`, the only scan of the
+A container scans the collection at 4 a.m. each night, once when it
+starts, and within a minute of a game being filed from the `new` folder, as
+`games/docs/filing-games.md` says, with
+`games/tools/scan-roms.mjs --save`, the only scan of the
 collection, so a game put on the server is in the Library the next morning. It also puts each BIOS, key, firmware and installer put on the
 server into Supabase, a newer installer in place of its emulator's older
 one, and asks each emulator's project for its newest version out. It keeps
@@ -152,7 +154,8 @@ changed file is read whole.
       && wget -qO scan-save.js https://ruxio.net/games/scan-save.js
       && wget -qO emulators.json https://ruxio.net/games/emulators.json
       && node tools/scan-roms.mjs /games --save;
-      sleep $$(node -e "const n=new Date(),t=new Date(n);t.setHours(4,0,0,0);if(t<=n)t.setDate(t.getDate()+1);console.log(Math.round((t-n)/1000))");
+      m=$$(node -e "const n=new Date(),t=new Date(n);t.setHours(4,0,0,0);if(t<=n)t.setDate(t.getDate()+1);console.log(Math.ceil((t-n)/60000))");
+      while sleep 60; m=$$((m-1)); [ $$m -gt 0 ] && [ ! -e /cache/rescan ]; do :; done;
       done'
     environment:
       CACHE: /cache
@@ -245,44 +248,6 @@ helper carried it, so each `~/` in it becomes that Mac's home folder, the
 one named for its user under `/Users`, before the emulator reads it. The
 notes on each game are in the `emu_notes` file of the copy's `tables`
 folder.
-
-## Organizing the collection
-
-`games/tools/organize-roms.mjs` writes to the games, so it runs in a
-container of its own, added for one run and removed after, apart from the
-scan, which mounts them read-only; it reads the scan's `scan-cache` and
-takes `chdman` from Debian's `mame-tools`. Run it only between scans, as a
-game renamed while the scan reads would spoil it.
-
-1. In TrueNAS, open **Apps**, the `games` app, then **Edit**. Add this
-   service beside the others, and **Save**. It writes what it would do to
-   `organize-roms.log` in the share, and changes nothing.
-
-```yaml
-  organize:
-    image: node:24-slim
-    restart: "no"
-    command: >-
-      sh -c 'apt-get update -qq && apt-get install -y -qq mame-tools curl > /dev/null
-      && mkdir -p /tmp/games/tools && cd /tmp/games
-      && curl -fsSo tools/organize-roms.mjs https://ruxio.net/games/tools/organize-roms.mjs
-      && curl -fsSo scan.js https://ruxio.net/games/scan.js
-      && curl -fsSo emulators.json https://ruxio.net/games/emulators.json
-      && node tools/organize-roms.mjs /games > /games/organize-roms.log 2>&1;
-      echo exit $$? >> /games/organize-roms.log'
-    environment:
-      CACHE: /cache
-    volumes:
-      - /mnt/storage/games:/games
-      - scan-cache:/cache
-```
-
-2. Read `organize-roms.log`. To do what it lists, **Edit** again, write
-   ` --yes` after `/games` in the `node` line, and **Save**; the log then
-   says what it made, renamed and moved to `to-delete`.
-3. **Edit** once more, take the `organize` service out, **Save**, and delete
-   `organize-roms.log`. The save restarts the scan, which describes the
-   collection as it now is.
 
 ## The T7's copy of the games
 

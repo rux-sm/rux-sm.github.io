@@ -40,8 +40,12 @@ as a `.p12` file and import it there.
 
 ## Adding games, BIOS and installers
 
-1. Copy a game into `<share>/roms/<system>/`, and a BIOS, key or firmware
-   file into `<share>/bios/<system>/`. Keep one copy of a game, the USA
+1. Drag a game into `<share>/new/`: a file, a folder, or a ZIP or 7z, with
+   every disc of a set together. The server files it that night, converted
+   and named, as `games/docs/filing-games.md` says. A game that is on no list
+   and still wanted, such as a fan translation, goes into
+   `<share>/roms/<system>/` by hand. A BIOS, key or firmware
+   file goes into `<share>/bios/<system>/`. Keep one copy of a game, the USA
    release at its latest revision; Problems lists any other as an extra
    copy, which no tool removes.
 2. For each emulator's newest installer, run the kit from a Mac with the
@@ -51,14 +55,11 @@ as a `.p12` file and import it there.
    `games/emulators.json`, into `<share>/emulators/` in place of the older
    one. Cemu's build is put there by hand, from its own site, with its
    version in its name, as `Cemu-b487cb7-macOS.zip`.
-3. For PlayStation and PlayStation 2 discs, run the organize tool on the
-   server, which `games/README.md` describes, so each disc is one CHD and each
-   file has its list name.
-4. The server's nightly scan, which `games/docs/home-server.md` sets up, puts
+3. The server's nightly scan, which `games/docs/home-server.md` sets up, puts
    them in Supabase by the next morning, with each new game's cover.
-5. The next morning, open Problems for anything the scan found wrong with a
-   new game, and Rux's Server for its cover.
-6. For a game that shows its title in place of a cover, put a picture at
+4. The next morning, open Problems for a game left waiting in `new`, or
+   anything the scan found wrong with one, and Rux's Server for its cover.
+5. For a game that shows its title in place of a cover, put a picture at
    `<share>/art/<system>/<title>.png`, or `.jpg` or `.webp`, named as the
    Collection names the game; the next scan takes it. A picture put there
    for a game that has a cover takes that cover's place. Every other

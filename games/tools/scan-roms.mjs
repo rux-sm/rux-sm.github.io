@@ -8,7 +8,10 @@
 // keeps `fingerprints.json`, every file's fingerprints by path, size and
 // date so the next scan reads only new or changed files, and `scan.json`,
 // the scan for the organize tool, and it takes the organize tool's
-// `renames.json` from there. It says what changed in one line.
+// `renames.json` from there, and from file-new.mjs the fingerprints of what
+// it filed, `made.json`, and what waits in `new`, `waiting.json`. It takes
+// away `rescan`, by which that tool asks for this scan. It says what changed
+// in one line.
 //
 // Each game's pictures are kept too, a folder of CACHE each, as
 // scan-save.js's PICTURES lists them: its covers, screenshots, logo, fan
@@ -61,7 +64,9 @@ const emulators = rules.systems;
 const cacheDir = process.env.CACHE;
 const cachePath = path.join(cacheDir, 'fingerprints.json');
 const readJson = (file, fallback) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : fallback);
-const cache = readJson(cachePath, {});
+const cache = scanner.bySecond(readJson(cachePath, {}));
+for (const [key, kept] of Object.entries(readJson(path.join(cacheDir, 'made.json'), {}))) cache[key] = { ...cache[key], ...kept };
+fs.rmSync(path.join(cacheDir, 'rescan'), { force: true });
 
 const abs = (rel) => path.join(root, rel);
 const sha1Of = async (file) => {
@@ -164,7 +169,7 @@ await scanSave.putGiven(db, given, {
 });
 
 const change = scanSave.changes(scan, games, saves);
-await scanSave.save(db, scanSave.rowsOf(scan, change, { newest }));
+await scanSave.save(db, scanSave.rowsOf(scan, change, { newest, waiting: readJson(path.join(cacheDir, 'waiting.json'), []) }));
 // The saves 30 days in the Library's bin go for good.
 const binned = await scanSave.emptyBin(db, held);
 // The pictures: each game's, each folder of scanSave.PICTURES in turn. Each

@@ -82,13 +82,13 @@
 
   // What `save` writes for a scan: its rows, the rows gone, the scan's row
   // and the organize tool's renames. `drive` is what the scan's row keeps
-  // beyond the scan: the newest versions out.
+  // beyond the scan: the newest versions out, and what waits in `new`.
   const rowsOf = (scan, { gone, savesGone }, drive) => ({
     games: scan.games.map(g => rowOf(g, scan.scanned)),
     gone,
     saves: scan.saves.map(s => saveRowOf(s, scan.scanned)),
     savesGone,
-    drive: { to_delete: scan.toDelete, unsorted_saves: scan.unsortedSaves, newest: drive.newest ?? {}, scanned_at: scan.scanned },
+    drive: { to_delete: scan.toDelete, unsorted_saves: scan.unsortedSaves, newest: drive.newest ?? {}, waiting: drive.waiting ?? [], scanned_at: scan.scanned },
     renames: scan.renames ?? [],
   });
 

@@ -84,6 +84,7 @@ step('emu saves carry', process.execPath, ['games/tools/carry.test.mjs']);
 step('emu controller layouts', process.execPath, ['games/tools/pads.test.mjs']);
 step('emu server copy', process.execPath, ['games/tools/copy-supabase.test.mjs']);
 step('emu scan save', process.execPath, ['games/tools/scan-save.test.mjs']);
+step('emu new games', process.execPath, ['games/tools/file-new.test.mjs']);
 // The Pokémon engine is an ES module in a folder Node reads as CommonJS,
 // which Node says each time it loads it.
 step('emu pokemon engine', process.execPath, ['--no-warnings', 'games/tools/pokemon.test.mjs']);

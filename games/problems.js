@@ -3,8 +3,10 @@
    --------------------------------------------------------------------------
    Every game with a problem, under one heading per kind of problem, worst
    kind first; a game with two problems is under both. Each row says what is
-   wrong and opens the game in the Library. Two kinds belong to no game: a
-   file an emulator needs that Supabase lacks, which opens Emulators, and a
+   wrong and opens the game in the Library. Three kinds belong to no game: a
+   file in the server's `new` folder that could not be filed, which opens
+   nothing, a file an emulator needs that Supabase lacks, which opens
+   Emulators, and a
    save whose game is not on the server, which opens Saves; a card that
    holds every game's saves is no one game's, and no problem.
    ========================================================================== */
@@ -30,6 +32,7 @@
     const groups = new Map(Object.keys(R.STATUS).filter(k => k !== 'good').map(k => [k, []]));
     for (const g of games) for (const [kind, words] of R.problemsOf(g)) groups.get(kind)?.push({ title: g.title, system: g.system, words, href: `./?game=${encodeURIComponent(`${g.system}/${g.title}`)}&details` });
     const withProblems = new Set([...groups.values()].flat().map(x => `${x.system}/${x.title}`));
+    for (const w of drive?.waiting ?? []) groups.get('new').push({ title: w.name, system: w.system, words: w.why });
     // A system with games, or the Xbox's files, whose emulator lacks a file it needs.
     const systems = new Set(games.map(g => g.system));
     for (const [system, emu] of Object.entries(emulators.systems)) {
@@ -69,12 +72,14 @@
       const ul = el('ul');
       ul.setAttribute('role', 'list');
       for (const { title, system, words, href } of rows) {
-        const li = el('li', 'rux--contained-list-item rux--contained-list-item--clickable');
-        const a = el('button', 'rux--contained-list-item__content games-row');
-        a.type = 'button';
-        a.addEventListener('click', () => { location.href = href; });
+        const li = el('li', `rux--contained-list-item${href ? ' rux--contained-list-item--clickable' : ''}`);
+        const a = el(href ? 'button' : 'div', 'rux--contained-list-item__content games-row');
+        if (href) {
+          a.type = 'button';
+          a.addEventListener('click', () => { location.href = href; });
+        }
         const main = el('span', 'games-row__main');
-        main.append(el('span', '', title), el('span', 'games-row__sub', `${R.systemName(system)} · ${words}`));
+        main.append(el('span', '', title), el('span', 'games-row__sub', [system && R.systemName(system), words].filter(Boolean).join(' · ')));
         a.append(main);
         li.append(a);
         ul.append(li);

@@ -88,6 +88,7 @@
     const headers = files.map(f => f.header ?? {});
     const preferred = PREFERRED[game.system];
     if (game.folder) out.push(['format', `A folder, not ${preferred ? preferred[0].toUpperCase() : 'a file'}`]);
+    else if (headers.some(h => h.fullDisc)) out.push(['format', 'A full disc, which xemu never starts: move it to new']);
     else if (preferred && !game.formats.every(f => preferred.includes(f))) {
       out.push(['format', `${game.formats.join(' + ').toUpperCase()}, not ${preferred[0].toUpperCase()}`]);
     }
@@ -122,9 +123,10 @@
   };
 
   // The one status a game shows: its worst problem, or Good, in this order.
-  // `bios` and `orphan` belong to no game: Problems lists them under these
-  // headings, and no game's status is either.
+  // `new`, `bios` and `orphan` belong to no game: Problems lists them under
+  // these headings, and no game's status is any of them.
   const STATUS = {
+    new: ['Waiting in new', 'rux--tag--red'],
     incomplete: ['Incomplete', 'rux--tag--red'],
     bios: ['Missing BIOS', 'rux--tag--red'],
     unlisted: ['Not on the list', 'rux--tag--red'],

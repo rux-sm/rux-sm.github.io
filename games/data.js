@@ -273,7 +273,7 @@
       return session?.user?.app_metadata?.owner === true;
     },
     // The last scan's row: when the server last scanned, what it found to
-    // delete or unsorted, and each emulator's newest version out.
+    // delete, unsorted or waiting in `new`, and each emulator's newest version out.
     async lastScan() {
       const { data: row, error } = await client.from('emu_scan').select('*').maybeSingle();
       fail(error);

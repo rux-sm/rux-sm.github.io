@@ -90,13 +90,13 @@ chdman extracts once.
     CACHE=<the scan's cache> node games/tools/organize-roms.mjs <games folder>          what it would do
     CACHE=<the scan's cache> node games/tools/organize-roms.mjs <games folder> --yes    do it
 
-`tools/organize-roms.mjs`, run on the server, turns PlayStation BIN and CUE games
-and PlayStation 2 ISOs into CHDs, adds a playlist beside a game on more than one
-disc, and renames every other file and its saves to its list name, keeping each
-rename in the scan's cache for the next scan. It touches only games whose every
-file is on the list, checks each CHD before its original moves, and moves
-originals to the to-delete folder instead of deleting them. It runs in a
-container of its own on the server, as `docs/home-server.md` says.
+`tools/file-new.mjs`, called the same way, files what is in the server's `new` folder
+each night, and Problems says why any waits. `tools/organize-roms.mjs` does the same for
+games already in the roms folder, keeping each rename in the scan's cache. Both make
+PlayStation discs CHDs and Xbox full discs game-only images with `tools/convert.mjs`, add
+a playlist to a game on several discs, give each file its list name, touch only games on
+the list, and move originals to the to-delete folder instead of deleting them. Each runs
+in a container of its own on the server, as `docs/filing-games.md` says.
 
     node games/tools/build-helper.mjs <the server's games folder, over its share>
 

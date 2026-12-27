@@ -84,6 +84,7 @@ the moves stay inside it until B.
 | All games, On this Mac | Collection's switcher | a helper that keeps a library | `collection.js` |
 | Filters and the table | Collection; a list under about 42rem | — | `collection.js` |
 | A row's panel | Collection, Saves, Problems | — | `game-panel.js` |
+| Waiting in new | Problems, at the top | a file in the server's `new` folder that could not be filed | `problems.js`, `tools/file-new.mjs` |
 | Copies | Saves, at the top: Server, Server's copy, Carried saves | — | `saves.js` |
 | Restore, Note, Save note | Saves → a save's panel | — | `saves.js` |
 | Set up this Mac | Status | the helper, and something to set up | `status.js` |

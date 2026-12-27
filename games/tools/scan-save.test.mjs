@@ -102,7 +102,7 @@ const scan = {
   const saves = await db.rows('emu_saves', 'system,name,kind,location');
   const [row] = await db.rows('emu_scan', 'newest');
   const change = scanSave.changes(scan, games, saves);
-  await scanSave.save(db, scanSave.rowsOf(scan, change, { newest: row.newest }));
+  await scanSave.save(db, scanSave.rowsOf(scan, change, { newest: row.newest, waiting: [{ name: 'a.nes', system: 'nes', why: 'a reason' }] }));
   const t = w.tables;
 
   check('every request carries the key', w.asked.length > 0);
@@ -113,6 +113,7 @@ const scan = {
   check('a playlist holding both names keeps the new one alone', inTwo.length === 1 && inTwo[0].title === 'Renamed (Rev 1)' && inTwo[0].position === 1, inTwo);
   check('a playlist\'s picture follows a renamed game', t.emu_playlists[0].art_title === 'Renamed (Rev 1)' && t.emu_playlists[1].art_title === 'Kept', t.emu_playlists);
   check('a renamed game\'s save moves with it', t.emu_saves.some(s => s.name === 'Renamed (Rev 1)' && s.location === 'a Mac'), t.emu_saves);
+  check('what waits in new is written with the scan', t.emu_scan.find(r => r.id === 1)?.waiting?.[0].why === 'a reason', t.emu_scan);
   check('every scanned game is written', ['Kept', 'Grown', 'New', 'Renamed (Rev 1)'].every(n => t.emu_games.some(g => g.title === n)), t.emu_games.map(g => g.title));
   check('a game of another size takes its new size', t.emu_games.find(g => g.title === 'Grown').size === 300);
   check('a game gone is deleted', !t.emu_games.some(g => g.title === 'Gone'), t.emu_games.map(g => g.title));

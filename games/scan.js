@@ -25,13 +25,17 @@
    Fingerprints are kept by path, size and time, so a scan hashes only new
    or changed files. A CHD's content fingerprints, which the lists match,
    come from what the organize tool kept when it made the CHD, or `inside`.
+   A game file-new.mjs filed keeps the fingerprints of what it came from the
+   same way, so an original in `to-delete/` is known as that game's.
 
    The lists are No-Intro's and Redump's, as libretro publishes them. A file
    is matched by its SHA-1 when it can be, which names its exact version. A
    disc in a container the lists do not fingerprint is matched by what is
    inside it: a CHD by its data track, an RVZ by the disc ID in its header.
    A 3DS game, whose lists fingerprint the encrypted cartridge, is matched by
-   its product code. libretro's Redump lists hold each disc's data track
+   its product code. An Xbox game is matched by the ID in its program, since
+   xemu needs a game-only image and the lists fingerprint the full disc.
+   libretro's Redump lists hold each disc's data track
    alone, the first; a PlayStation disc's audio tracks are on no list, so
    they neither match nor count against a game.
    ========================================================================== */
@@ -255,6 +259,38 @@
     return null;
   }
 
+  // An Xbox disc: the ID its program carries, as the lists write it, and the
+  // regions it runs in, 1 North America, 2 Japan and Asia, 4 the rest. A full
+  // disc keeps the game in a part of its own, `XBOX_PART` in; a game-only
+  // image, which is what xemu starts, is that part alone. Its file system is
+  // named 32 sectors in and points at the root folder, a tree of entries: two
+  // branches in 4-byte steps, a sector, a size, attributes and a name.
+  const XBOX_PART = 0x18300000;
+  async function xbox(drive, f) {
+    for (const part of [0, XBOX_PART]) {
+      const at = (sector, n) => drive.read(f, part + sector * 2048, n);
+      const v = await at(32, 28);
+      if (latin1(v.subarray(0, 20)) !== 'MICROSOFT*XBOX*MEDIA') continue;
+      const out = { fullDisc: part > 0 };
+      const dir = await at(u32le(v, 20), u32le(v, 24));
+      const seen = new Set();
+      for (const todo = [0]; todo.length;) {
+        const o = todo.pop();
+        if (seen.has(o) || o + 14 > dir.length || u16le(dir, o) === 0xffff) continue;
+        seen.add(o);
+        for (const branch of [u16le(dir, o), u16le(dir, o + 2)]) if (branch) todo.push(branch * 4);
+        if (latin1(dir.subarray(o + 14, o + 14 + dir[o + 13])).toLowerCase() !== 'default.xbe') continue;
+        const h = await at(u32le(dir, o + 4), 4096);
+        const cert = u32le(h, 0x118) - u32le(h, 0x104);
+        if (latin1(h.subarray(0, 4)) !== 'XBEH' || !(cert > 0 && cert + 0xa4 <= h.length)) break;
+        out.serial = `${String.fromCharCode(h[cert + 11], h[cert + 10])}-${String(u16le(h, cert + 8)).padStart(3, '0')}`;
+        out.regions = u32le(h, cert + 0xa0) & 7;
+      }
+      return out;
+    }
+    return null;
+  }
+
   async function cue(drive, f) {
     const tracks = [...(await drive.text(f, 'latin1') ?? '').matchAll(/^\s*FILE\s+"(.+?)"/gim)].map(m => m[1]);
     const missing = [];
@@ -360,6 +396,8 @@
       if (ext === 'cue') return await cue(drive, f);
       if (READERS[ext]) return await READERS[ext](drive, f, size);
       if (ext === 'iso' || ext === 'bin') {
+        const disc = ext === 'iso' && await xbox(drive, f);
+        if (disc) return disc;
         const serial = await discSerial(drive, f);
         return serial ? { serial } : {};
       }
@@ -384,6 +422,7 @@
     wii: ['redump/Nintendo - Wii'],
     ps2: ['redump/Sony - PlayStation 2'],
     psx: ['redump/Sony - PlayStation'],
+    xbox: ['redump/Microsoft - Xbox'],
   };
 
   // One clrmamepro file as its games, each with its roms.
@@ -444,6 +483,23 @@
   const releaseOf = name => [baseOf(name), ...tagsOf(name)
     .filter(t => !REGION.test(t) && !/^(En|Ja|Fr|De|Es|It|Nl|Pt|Sv|Ko|Zh)(,|$)/.test(t) && !/^Rev \w+$/.test(t) && !/^Disc \d+$/.test(t))].join(' | ');
 
+  // A game-only Xbox image by the ID in its program, which a game's regions share: the
+  // one entry of the very regions the program runs in, else the one within
+  // them, else the one the file is named. An ID on no entry leaves the name
+  // alone to go by, since the list has some discs under another's.
+  const XBOX_REGIONS = { USA: 1, Canada: 1, Japan: 2, Asia: 2, Korea: 2, Taiwan: 2, World: 7 };
+  const xboxRegions = g => String(g.region ?? '').split(' / ').reduce((a, r) => a | (XBOX_REGIONS[r] ?? 4), 0);
+  function matchXbox(file, list) {
+    const { serial, regions } = file.header;
+    const stem = titleOf(stemOf(file.name));
+    const known = list.bySerial.get(serial);
+    const only = games => (games.length === 1 ? games[0] : null);
+    const pick = known
+      ? known.find(g => g.name === stem) ?? only(known.filter(g => xboxRegions(g) === regions)) ?? only(known.filter(g => !(xboxRegions(g) & ~regions)))
+      : list.games.find(g => g.name === stem);
+    return pick ? { name: pick.name, file: `${pick.name}.xiso.iso`, by: known ? 'title ID' : 'name', serial: pick.serial } : null;
+  }
+
   // One file's match: the list entry it is, and how that was found.
   function matchFile(file, list) {
     const h = file.header ?? {};
@@ -452,11 +508,14 @@
       const { game, rom } = list.bySha1.get(file.sha1);
       return { name: game.name, file: rom.name, by: 'fingerprint', serial: game.serial };
     }
-    // A CHD by its first track, the data track.
+    // A converted disc by what it was made from: a CHD's first track, the data
+    // track, or an Xbox image's full disc.
     if (file.inner?.length && list.bySha1.has(file.inner[0])) {
       const { game } = list.bySha1.get(file.inner[0]);
-      return { name: game.name, file: `${game.name}.${file.ext}`, by: 'fingerprint inside', serial: game.serial };
+      return { name: game.name, file: `${game.name}.${h.fullDisc === false ? 'xiso.' : ''}${file.ext}`, by: 'fingerprint inside', serial: game.serial };
     }
+    // A full disc is on the list by its fingerprint or is a bad copy.
+    if (h.fullDisc != null) return h.fullDisc ? null : matchXbox(file, list);
     // A GameCube or Wii disc by the ID in its header, its disc and its revision.
     if (h.discId) {
       const id4 = h.discId.slice(0, 4);
@@ -687,13 +746,15 @@
     async function fileRecord(f) {
       const st = stats.get(f);
       const ext = extOf(f).toLowerCase();
+      const sums = await fingerprint(f);
+      const inner = ext === 'chd' ? await inside(f) : cache[keyOf(f)]?.inner;
       return {
         name: f.slice('roms/'.length),
         ext,
         size: st.size,
         modified: new Date(st.mtimeMs).toISOString(),
-        ...(await fingerprint(f)),
-        ...(ext === 'chd' ? { inner: await inside(f) } : {}),
+        ...sums,
+        ...(inner !== undefined ? { inner } : {}),
         header: await headerOf(drive, f, ext, st.size),
       };
     }
@@ -897,7 +958,7 @@
     };
   }
 
-  const api = { scan, crc32, fingerprintKey, bySecond, LIST_FILES, discBaseOf, releaseOf, baseOf };
+  const api = { scan, crc32, fingerprintKey, bySecond, LIST_FILES, XBOX_PART, discBaseOf, releaseOf, baseOf, titleOf, switchName };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Emu = Object.assign(root.Emu || {}, { scanner: api });
 })(typeof window === 'object' ? window : globalThis);

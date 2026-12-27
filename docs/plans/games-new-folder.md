@@ -84,9 +84,5 @@ None.
 
 ## Tasks
 
-- [ ] Walk rux through adding the container in TrueNAS, as
-      `games/docs/filing-games.md` says, with the run that changes nothing,
-      read its log together, then turn it on.
-- [ ] Prove it on the server with one real game of each kind: a cartridge, a
-      PlayStation disc, a full Xbox disc and a ZIP, each started in its
-      emulator.
+- [ ] Prove it on the server with a real PlayStation disc, a full Xbox disc
+      and a ZIP, each started in its emulator, and start a filed cartridge.

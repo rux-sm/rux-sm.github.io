@@ -24135,6 +24135,10 @@
     // The assignments whose bus is out now, green as their bars are on the Mac's board.
     const { outs } = busesNow();
     const todayAt = daysBetween(first, parseISO(today));
+    /* A row that is no bus of the fleet's, a partner's, the trips with no bus
+       and the cancelled ones, is drawn only while it has a trip in the two
+       weeks the days on screen fall in, so it never stands empty. */
+    const near = bar => bar.start < week + 2 * WEEK - from && bar.start + bar.span > week - from;
     wkBars = new Map();
     for (const row of stripRows) {
       if (row.cancelled && !showCancelled) continue;
@@ -24179,7 +24183,7 @@
           if (vehicle) entry.vehicles.push(vehicle); else if (kind === 'open') entry.noBus += 1;
           for (const name of crew) if (!entry.crew.includes(name)) entry.crew.push(name);
         }
-        return { key: item.key, start, span: end - start, lane, hue, out: outDay, label: place, who,
+        return { key: item.key, start, span: end - start, lane, hue, out: outDay, label: place,
           crew: crew.length ? `${crew[0]}${crew.length > 1 ? ` +${crew.length - 1}` : ''}` : '',
           words: [where, who, start === end - 1 ? dayWords(start) : `${dayWords(start)} to ${dayWords(end - 1)}`, vehicle].filter(Boolean).join(', '),
           marked: wkMarked === item.key };
@@ -24191,7 +24195,7 @@
         const name = String(row.bus.number ?? vehicleName(row.bus));
         rows.push({ kind, id: row.bus.id, name, icon: window.SchedulerVehicles?.iconOf(row.bus.type) ?? '#r-coach--side--filled', words: vehicleName(row.bus), lanes: laneEnds.length, bars, off,
           empty: active && client ? taken.flatMap((t, d) => (t || !days[d].held ? [] : [d])) : [] });
-      } else if (bars.length) {
+      } else if (bars.some(near)) {
         const name = row.partner ? row.partner.name : row.cancelled ? 'Cancelled trips' : `No ${vehicleNoun(1)} yet`;
         rows.push({ kind, id: row.partner?.id ?? kind, name, words: row.partner ? `${name}, a partner` : name,
           lanes: kind === 'open' ? 1 : laneEnds.length, bars: kind === 'open' ? [] : bars, off: [], empty: [], open: kind === 'open' ? open : null });

@@ -605,9 +605,8 @@
 /* Rux dark's words are near white in every colour, so its band is the bar's own fill, lighter. */
 [data-theme="rux-dark"] .scheduler-wk__trip:not([data-out]) > .scheduler-wk__pip { background: oklch(from var(--scheduler-bg) 0.65 c h); }
 /* The pixel type is drawn on a 16px grid and breaks up at any other size, so
-   a phone's bar keeps to two lines of it, where it goes and who drives it. */
+   a phone's bar has its two lines at that size. */
 [data-theme="pixel-dark"] :is(.scheduler-wk__label, .scheduler-wk__crew) { font-size: 16px; line-height: 20px; }
-[data-theme="pixel-dark"] .scheduler-wk__for { display: none; }
 /* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
    its palette pairs with it, which keeps the words on it over 4.5 to 1:
    Carbon's Green 60 hover in the light themes and Green 40 hover in the

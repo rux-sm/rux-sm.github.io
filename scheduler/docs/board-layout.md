@@ -311,7 +311,8 @@ The Drivers rail is not on it, and a panel opens in front of the week.
 ## The phone's board
 
 A phone is a window under 42rem, or a touch screen under 31rem tall, a phone
-held sideways. It shows the week as By bus or By day, `week-views.js`'s, in place of
+held sideways. It shows the week as By bus or By day, `week-views.js`'s, the screen's width
+with no page at its sides and no line or corner there, in place of
 the strip, which stands empty out of sight under them, seven days to the
 pane, to say which days are in view. A trip pressed is drawn on it, all its
 buses and legs, for the trip's screen and its actions to read.
@@ -322,8 +323,8 @@ buses and legs, for the trip's screen and its actions to read.
 | By day: the week row | seven days sharing the width, 44px tall, the weekday's letter in label-01 over the date in heading-compact-01 |
 | By day: a day's head | 14px semibold, its trips and free buses at its end, held at the top while its day scrolls |
 | By day: a trip | 56px at least: a 4px band in the trip's colour, green while its bus is out and the road green on today, where it goes in heading-compact-01 over who and which bus in body-compact-01, its time at its end |
-| By bus: a day's column | what seven share of the width less the bus's column, to the whole pixel, 43px at 375, a line before each in every row; the run of days scrolls under the bus's column and rests on a day |
-| By bus: the bus's column | what seven 44px days leave it, 42px at 375 and 54px at most, its number 8px in and a line at its edge that holds as the days scroll; a vehicle called by a word, over three characters, has the word on a line over its row and its type's drawing in the column |
-| By bus: a row | 44px a lane, a row of stacked trips a lane each |
-| By bus: a bar | its days wide and 44px tall to a press, its colour 2px in from the row's rules and 1px from the days beside it; where it goes in 10px semibold over its customer and its driver in 10px, each on a 13px line, and in the pixel theme, whose type has one size, no customer; while its bus is out, today's column alone in the road green with those words on it, and the theme's own green on its other days |
+| By bus: a day's column | what seven share of the width less the bus's column, to the whole pixel, 46px at 375 and 50px at 402, a line before each in every row, and today's a layer up from the page, `--rux-layer-01`, down the rows; the run of days scrolls under the bus's column and rests on a day |
+| By bus: the bus's column | what seven days leave it, 48px to 54px, 53px at 375, its number 8px in and a line at its edge that holds as the days scroll; a vehicle called by a word, over three characters, has the word on a line over its row and its type's drawing in the column |
+| By bus: a row | 44px a lane, a row of stacked trips a lane each; a partner's row, the trips with no bus and the cancelled ones only while one has a trip in the two weeks the days on screen fall in |
+| By bus: a bar | its days wide and 44px tall to a press, its colour 2px in from the row's rules and 1px from the days beside it; where it goes in label-01 semibold, 12px on a 16px line, over its driver in label-01, both 16px on 20px in the pixel theme, whose type has one size; while its bus is out, today's column alone in the road green with those words on it, and the theme's own green on its other days |
 | By bus: the days' head | 56px, held at the top: the weekday's letter in label-01 over the date in heading-compact-01 |

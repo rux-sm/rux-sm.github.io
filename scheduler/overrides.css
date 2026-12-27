@@ -717,13 +717,13 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 }
 
 
-/* 16px of page on all four sides, at every width, the top Design's gap under
+/* 16px of page on all four sides, at every width but a phone's board's, the top Design's gap under
    the bar, none where the bar holds it. Carbon declares
    `.rux--content` as a flat 2rem; this is the densest workspace on the site,
    so it takes the smallest inset that still reads as a margin and gives the
-   board the other 32px. One number at every width, so the board is a card on a
-   page everywhere and nothing about it changes as the window narrows -- which
-   is what lets the schedule keep its edge and its corners throughout.
+   board the other 32px. One number down to a phone, so the board is a card on a
+   page and nothing about it changes as the window narrows -- which
+   is what lets the schedule keep its edge and its corners until it is a phone's.
    `fitHeight` in app.js reads this padding, so the grid takes the room.
 
    The phone's safe areas meet that 16px two ways, being two different things.
@@ -735,6 +735,12 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   padding-block-start: var(--frame-header-gap, var(--rux-spacing-05));
   padding-inline: max(var(--rux-spacing-05), var(--scheduler-safe-left)) max(var(--rux-spacing-05), var(--scheduler-safe-right));
   padding-block-end: calc(var(--rux-spacing-05) + var(--scheduler-safe-bottom));
+}
+/* A phone's board is the screen's width, so seven days and the bus's column
+   share all of it: no page at its sides, only the camera cutout's inset
+   where the phone is held sideways. */
+:root[data-scheduler-board="compact"] .rux--content.scheduler-board-page {
+  padding-inline: var(--scheduler-safe-left) var(--scheduler-safe-right);
 }
 /* A page pair's page, from md up, starts the frame's gap under the header,
    as the board does, so every page of the Scheduler opens at one height; it

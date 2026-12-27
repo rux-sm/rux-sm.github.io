@@ -6,8 +6,8 @@
    how many trips are on it and how many buses are free, and under it a row
    a trip. Buses is a week on screen out of the board's whole run of days,
    which a finger scrolls sideways: a column a day under its weekday and
-   date, a row a bus, and a trip a bar in its colour across
-   its days, saying where it goes, whom it is for and who drives it. Only the days near the ones on screen are drawn, the model's.
+   date, today's shaded down the rows, a row a bus, and a trip a bar in its colour across
+   its days, saying where it goes over who drives it. Only the days near the ones on screen are drawn, the model's.
 
    `trips(model)` and `buses(model)` each hand back the view's element, drawn
    from the model data.js builds out of the board's own layout, so the two
@@ -22,8 +22,8 @@
      rows   Buses' rows, each { kind, id, name, icon, words, lanes, bars, off,
             empty, open }: `kind` is 'bus', 'partner', 'open' or
             'cancelled'; `icon` is a bus's type's drawing; `bars` are { key, start, span, lane, hue, label,
-            who, crew, words, marked, out }, days counted from the model's first,
-            `label` where it goes, `who` its customer, `crew` its
+            crew, words, marked, out }, days counted from the model's first,
+            `label` where it goes, `crew` its
             driver, with a count of the rest, and `out` the day of its own it
             stands on while its bus is out, else null; `off` the days out, { start, span, words };
             `empty` the days a new trip can start on; and `open`, on the
@@ -114,7 +114,6 @@
     // Out, its words stand on today alone, as the Mac's do, so they are one day's.
     if (b.out != null) { bar.dataset.out = ''; bar.style.setProperty('--scheduler-wk-out', b.out); }
     if (b.label) words.appendChild(el('span', 'scheduler-wk__label', b.label));
-    if (b.who) words.appendChild(el('span', 'scheduler-wk__for', b.who));
     if (b.crew) words.appendChild(el('span', 'scheduler-wk__crew', b.crew));
     bar.appendChild(words);
     bar.setAttribute('aria-label', b.words);
@@ -209,6 +208,11 @@
       return col;
     });
     top.replaceChildren(corner, ...cols);
+    // Today's place in the run, which app.css shades down the rows, or none where it is not drawn.
+    const today = model.days.findIndex(d => d.today);
+    if (today < 0) box.style.removeProperty('--scheduler-wk-today');
+    else box.style.setProperty('--scheduler-wk-today', String(model.from + today));
+    box.toggleAttribute('data-today', today >= 0);
     while (top.nextSibling) top.nextSibling.remove();
     for (const r of model.rows) {
       if (named(r)) box.appendChild(el('p', 'scheduler-wk__group', r.name));

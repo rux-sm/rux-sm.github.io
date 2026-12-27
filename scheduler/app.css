@@ -4862,6 +4862,11 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* A trip's screen stands in its bar's row there, and shows. */
 .scheduler-page[data-board="compact"] .scheduler-week .scheduler-bar-shortcuts { visibility: visible; }
 .scheduler-page[data-board="compact"][data-week-view="buses"] .scheduler-weekstrip { display: none; }
+/* A phone's board is the screen's width, overrides.css's, so its pane has no
+   side to draw and no corner to round, and the themes whose regions meet on
+   one line have no second region here to meet. */
+.scheduler-page[data-board="compact"] .scheduler-frame { margin-inline: 0; border-inline-width: 0; border-radius: 0; }
+.scheduler-page[data-board="compact"] .scheduler-board { padding-inline: 0; }
 .scheduler-page[data-board="compact"] .scheduler-wk {
   display: block;
   /* As tall as the board under it, which app.js fits to the window: its own
@@ -4955,7 +4960,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    the bus column at the start: each day its weekday's letter over its
    date, today's in the day band's colour. A bus is a 44px row, its number a
    press that opens its screen; a trip is a bar in its colour across its
-   days, saying where it goes, whom it is for and who drives it,
+   days, saying where it goes over who drives it,
    each cut at the bar's end, the words staying beside the bus column
    while the bar runs under it; a day out of service is hatched; and an
    empty day is a press that starts a trip there. Trips that share a bus
@@ -4978,6 +4983,12 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   --scheduler-wk-head: calc(100cqi - 7 * var(--scheduler-wk-day));
   position: relative;
   inline-size: calc(var(--scheduler-wk-head) + var(--scheduler-wk-days, 7) * var(--scheduler-wk-day));
+}
+/* Today's column is a layer up from the page down every row, behind the
+   lines, the bars and the hatching, so today is found without its date:
+   `--scheduler-wk-today` is its place in the run, week-views.js's. */
+.scheduler-wk__buses[data-today] {
+  background: linear-gradient(var(--rux-layer-01) 0 0) calc(var(--scheduler-wk-head) + var(--scheduler-wk-today) * var(--scheduler-wk-day) + 1px) 0 / calc(var(--scheduler-wk-day) - 1px) 100% no-repeat;
 }
 .scheduler-wk__rests {
   position: absolute;
@@ -5111,9 +5122,9 @@ button.scheduler-wk__head {
   margin-inline-start: calc(var(--scheduler-wk-out) * var(--scheduler-wk-day));
   max-inline-size: calc(var(--scheduler-wk-day) - 2px - 2 * var(--rux-spacing-02));
 }
-/* Its words: where it goes, whom it is for and who drives it, three lines
-   of 10px, under Carbon's smallest, so a day 45px wide says the most it
-   can in a 44px row; each cut at the bar's end, and held beside the bus column
+/* Its words: where it goes over who drives it, two lines of Carbon's
+   label-01, 12px on 16px, the least a phone's words are; whom it is for is
+   on the trip's screen and in By day. Each is cut at the bar's end, and held beside the bus column
    while the bar's start is under it. */
 .scheduler-wk__words {
   position: sticky;
@@ -5122,14 +5133,12 @@ button.scheduler-wk__head {
   min-inline-size: 0;
 }
 .scheduler-wk__label,
-.scheduler-wk__for,
 .scheduler-wk__crew {
   overflow: hidden;
-  font-size: .625rem;
-  line-height: .8125rem;
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
   letter-spacing: 0;
 }
-.scheduler-wk__for,
 .scheduler-wk__crew { font-weight: 400; }
 .scheduler-wk__count {
   grid-row: 1;

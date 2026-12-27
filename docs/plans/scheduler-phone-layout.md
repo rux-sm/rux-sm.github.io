@@ -76,13 +76,16 @@ in `share/` are out of it.
   opens the trip and a tap on an empty day starts a trip on that bus and
   day. By day is the iPhone Calendar's week row over a list of days, each
   day's head saying its trips and its free buses.
-- **In By bus, a partner's buses are a row after the fleet's only in a week
-  it has a trip, and the trips with no bus are one row at the foot,** each
+- **In By bus, a partner's buses are a row after the fleet's only while it
+  has a trip in the weeks on screen, and the trips with no bus are one row at the foot, shown the same way,** each
   day there a count of them that opens By day at that day, as the board gives
   each a row.
-- **A bar in By bus says where it goes over who drives it,** each cut at
-  the bar's end, in its colour; on one day, 44px at 375, where it goes is
-  its initials, so no trip needs a tap to be told from the next.
+- **A bar in By bus says where it goes over who drives it,** two 12px lines each cut at
+  the bar's end, in its colour, so no trip needs a tap to be told from the
+  next; whom it is for is on the trip's screen and in By day.
+- **The board on a phone is the screen's width, and By bus shades today's
+  column down the rows,** because seven days need every pixel and today's
+  date at the top is out of sight of the row being read.
 - **Neither view carries an alert's dot,** on a bar, a trip's row or a day, because
   nearly every trip has one and it said nothing; a trip's alerts are on its
   screen, under Now.
@@ -156,8 +159,8 @@ in `share/` are out of it.
   app on a touch screen.
 - **A field says what it holds:** email fields `type=email`, phone fields
   `tel`, counts `numeric`, and dates and times the phone's own pickers.
-- **Words on a phone are 14px or more,** 12px only for a line under another,
-  and no word on a phone is 10px.
+- **Words on a phone are 14px or more,** 12px only for a line under another
+  and a bar's two lines in By bus, and no word on a phone is 10px.
 - **A list page fits the phone:** its toolbar wraps to two rows rather than
   running off the screen, its table is the phone's width with no sideways
   scroll, a person's row carries Call and Text in place of their papers or

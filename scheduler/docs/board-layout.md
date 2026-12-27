@@ -312,7 +312,7 @@ The Drivers rail is not on it, and a panel opens in front of the week.
 
 A phone is a window under 42rem, or a touch screen under 31rem tall, a phone
 held sideways. It shows the week as By bus or By day, `week-views.js`'s, the screen's width
-and from the header to the bar of places, with no page round it and no line or corner of its own, in place of
+and from the header to the bar of places, with no page round it and no line, corner or scrollbar of its own, in place of
 the strip, which stands empty out of sight under them, seven days to the
 pane, to say which days are in view. A trip pressed is drawn on it, all its
 buses and legs, for the trip's screen and its actions to read.
@@ -327,4 +327,4 @@ buses and legs, for the trip's screen and its actions to read.
 | By bus: the bus's column | what seven days leave it, 48px to 54px, 53px at 375, its number 8px in over its type in 10px on a 13px line, each cut at the column's edge, and a line at that edge that holds as the days scroll; a vehicle with no number of its own, or one that only says its type again, has its type's drawing where the number would be |
 | By bus: a row | 44px a lane, a row of stacked trips a lane each; a partner's row, the trips with no bus and the cancelled ones only while one has a trip in the two weeks the days on screen fall in |
 | By bus: a bar | its days wide and 44px tall to a press, its colour 2px in from the row's rules and 1px from the days beside it; where it goes in label-01 semibold, 12px on a 16px line, over its driver in label-01, long words losing their end at the bar's and never their start, both 16px on 20px in the pixel theme, whose type has one size; while its bus is out, today's column alone in the road green with those words on it, and the theme's own green on its other days |
-| By bus: the days' head | 56px, held at the top: the weekday's letter in label-01 over the date in heading-compact-01 |
+| By bus: the days' head | 56px between a line under the toolbar and one over the rows, held at the top: the weekday's letter in label-01 over the date in heading-compact-01 |

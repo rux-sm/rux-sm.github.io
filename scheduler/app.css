@@ -4877,6 +4877,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   container-type: size;
   overflow: hidden auto;
   overscroll-behavior: contain;
+  /* No scrollbar, as the board's long lists have none: a phone draws its own
+     behind the bars and the bus's column, which hold to the week's edge. */
+  scrollbar-width: none;
   /* Up and down is Trips' own scroll, and sideways is data.js's swipe of a week. */
   touch-action: pan-y;
   padding-block-end: calc(var(--rux-spacing-07) + var(--scheduler-safe-bottom));
@@ -5026,7 +5029,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   align-items: end;
   padding-block: var(--rux-spacing-03);
   background: var(--rux-background);
-  border-block-end: 1px solid var(--rux-border-subtle-01);
+  /* A line over it, as By day's row of days has, parts it from the toolbar,
+     and one under it from the rows. */
+  border-block: 1px solid var(--rux-border-subtle-01);
 }
 /* The bus column holds at the start while the days pass under it. */
 .scheduler-wk__corner,

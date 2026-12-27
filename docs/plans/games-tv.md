@@ -32,6 +32,11 @@ and `games/gamepad.js`; this plan gives them a second face.
   face draws.** Today Play's steps, questions and failures write straight
   into the Library's window, and what a move did into its strip; the
   reporter is what lets the view show them without a second Play.
+- **A TV button in the Library's head opens it, and `?tv` is its
+  address.** B on the game goes back to the Library, and Games opens on
+  this Mac in whichever of the two was open last.
+- **The two faces are consistent:** the same words, sounds and chosen
+  game, and a controller's button means the same in both.
 - **One game is chosen for both faces.** Going to the view and back lands
   on the same game, a console comes back to the game last chosen on it,
   and `?game=` works beside the view's address.
@@ -60,11 +65,16 @@ and `games/gamepad.js`; this plan gives them a second face.
   middle; hints for the controller stand under it.
 - **The game's cover is in the strip alone,** because a second, larger one
   beside the words would say the game's name a third time.
-- **Each console in the top row is its drawing from
-  `games/brand/consoles/`, with its name on the chosen one only,** so all
-  fifteen fit beside whatever stands before them. A console this Mac is
-  not set up for is faded, as the Library fades it, and a list with
-  nothing in it is passed over.
+- **The top row is the consoles alone, each its drawing from
+  `games/brand/consoles/` with its name on the chosen one only,** so all
+  fifteen fit. The view opens on the console and game chosen last. A
+  console this Mac is not set up for is faded, as the Library fades it,
+  and one with nothing to show is passed over.
+- **A screen beside the game shows its screenshot at once and its clip
+  after a moment,** whole and sharp as the Library's pane draws it, with
+  sound only where Sound is on, because an old console's small picture
+  goes soft over a whole backdrop. The logo stands for the game's name,
+  and its title screen stands behind Play's steps.
 - **Down opens the console's every game as a wall of covers,** because the
   strip shows about nine and nine consoles hold more than fifty. A goes
   back to the Spotlight on the game chosen, and B or up from the top row
@@ -83,20 +93,23 @@ and `games/gamepad.js`; this plan gives them a second face.
 - **Three actions stand under the game, each with its button:** A is Play
   or Download with its size, X is Saves with how many, Y is the
   controllers with Ready or Needs a fix.
-- **X and Y are not the Library's.** There Y goes to Show and X opens Game
-  settings; here Game settings stay at the desk, and a game's saves and
-  its controllers are what a couch needs one press away.
+- **The Library's buttons follow the view's.** There too X opens Saves, Y
+  the controllers and the left stick pressed in goes to Show, in place of
+  Y for Show and X for Game settings, which is reached there by its own
+  button.
 - **Every button means one thing on the strip and the wall alike:** the
   arrows choose a game, a trigger a console, a bumper the next letter,
   Start plays, Select makes a favourite, B goes back, the left stick
-  pressed in turns Show between All, Installed and Favorites, the right
+  pressed in turns Show between All, Installed and Favorites, which is
+  the way to the favourites, the right
   stick pressed in opens Search with its keyboard.
 - **The first controller Chrome lists moves the view,** as it moves the
   Library, and the hints name its buttons as that controller prints them.
 - **The keyboard and the pointer work too.** The arrow keys, Return and
   Esc move it, every part can be pressed, and the pointer hides once a
   controller is used.
-- **Each move makes the Library's sound for it.**
+- **Each move makes the Library's sound for it,** from a controller's
+  press alone, with no click or key first.
 
 ### Play and Download
 
@@ -117,6 +130,9 @@ and `games/gamepad.js`; this plan gives them a second face.
 - **While the game plays the screen says so and how to quit,** and the
   controller moves nothing. A game already playing when the view opens
   shows the same screen, with Stop for the keyboard or the pointer.
+- **When the game quits the view is in front and has the controller
+  again, with no click,** as a console's own menu does. Where macOS does
+  not bring the browser back, `games/helper/main.swift` does.
 - **Where the helper stops answering the view says so and offers Start;**
   what needs Terminal or Chrome's settings is said in words, and B goes to
   the Library.
@@ -156,8 +172,8 @@ and `games/gamepad.js`; this plan gives them a second face.
 - **A save's Rename, note, earlier copies, Bring back, Download and Add a
   save from a file,** because they need typing or a file.
 - **Controllers' order, renaming one, and changing one button.**
-- **Sort.** The view's consoles are A to Z, which the next letter needs,
-  and Continue playing is by last played.
+- **Sort.** The view's consoles are A to Z, which the next letter needs.
+- **Playlists,** and a game's back cover, 3D box, cartridge and manual.
 - **The side panel, About, More, a game's notes, the emulator's settings,
   and the other pages:** Pokémon, Collection, Problems, Status, Saves and
   Emulators.
@@ -167,29 +183,7 @@ uncommitted page on rux's Mac.
 
 ## Questions
 
-- **How does the TV screen open and close?** Recommended: a TV button in
-  the Library's head and an address to bookmark, `?tv`, with B on the game
-  going back to the Library, and Games opening on this Mac in whichever of
-  the two was open last. The other way is opening by itself whenever the
-  window is full screen.
-- **What stands before the consoles in the top row?** Recommended:
-  Continue playing and Favorites, so the game played last is one press
-  away. Playlists could follow them, each by its picture, or wait.
-- **What do the game's clip and screens do?** The server keeps a clip, a
-  screenshot, a title screen, a logo, fan art, a back cover, a 3D box, a
-  cartridge or disc and a manual for almost every game. Recommended: the
-  fan art stays the backdrop; a screen beside the game shows its
-  screenshot at once and its clip after a moment, whole and sharp as the
-  Library's pane draws it, with sound only where Sound is on; the logo
-  stands for the name; the title screen stands behind Play's steps. The
-  back cover, 3D box, cartridge and manual stay at the desk. The other way
-  is the clip over the whole backdrop, which makes an old console's small
-  picture soft.
-- **When a game quits today, does the Library take the controller again
-  with no click, and do its sounds play when only the controller has been
-  used?** The view rests on both, and only a controller in hand shows
-  them. Where either answer is no, the fix is its own task before the
-  view is drawn.
+None open.
 
 ## Tasks
 
@@ -201,16 +195,23 @@ uncommitted page on rux's Mac.
       by console, the chosen game and choosing one, Show, Favorite, each
       controller's status, a game's saves, and whether the owner is
       signed in.
-- [ ] Draw the view in `games/tv.js`: fan art, the top row, the game, the
-      strip, the three actions, the line for words and the hints, moved by
+- [ ] The Library's X, Y and left stick as the view has them.
+- [ ] Draw the view in `games/tv.js`, opened by the TV button and `?tv`:
+      fan art, the top row, the game with its logo, the screen for its
+      screenshot and clip, the strip, the three actions, the line for
+      words and the hints, moved by
       a controller, the keyboard and the pointer, in a light theme and a
       dark one, at the MacBook's window and a TV's.
 - [ ] The wall of a console's every game, opened by down and left by A, B
       or up.
 - [ ] Download and Play on the view: the bars on the covers, the question
       before a download stops, a console set up by the same press, the
-      checklist with its questions and its waits, the screen while a game
-      plays, and each failure in the line for words.
+      checklist over the title screen with its questions and its waits,
+      the screen while a game plays, and each failure in the line for
+      words.
+- [ ] The view in front with the controller when a game quits, and sound
+      from a controller's press alone; the report says what only a real
+      game quitting showed.
 - [ ] The Saves panel, for every console whose saves can move, and the
       list alone for one whose saves cannot.
 - [ ] The controllers: each one on with its status, the console's buttons

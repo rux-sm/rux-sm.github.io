@@ -119,9 +119,10 @@ for a document's id. Only staff may upload, replace or delete in any of the
 four scheduler buckets.
 
 **`profile-photos` is the one exception to the rule above.** It is public, so
-it serves a person's face to anyone holding the address, and keeps a rule
-that names strangers for reading. On `ruxio-apps` an account changes only the
-folder named for its own id, and uploads only once it has an app, because
+it serves a person's face to anyone holding the address. On `ruxio-scheduler`
+it keeps a rule that names strangers for reading. On `ruxio-apps` no rule names
+strangers, so nobody can look an address up: an account lists and changes only
+the folder named for its own id, and uploads only once it has an app, because
 anyone with a Google account can make an account there.
 
 ## The check
@@ -152,8 +153,9 @@ table name from the same `where`. For live channels, the same question is asked
 of `pg_policies` where `schemaname='realtime'`: no rule there may name
 strangers either. For files, it is asked of
 `pg_policies` where `schemaname='storage'`: no rule there may name strangers
-for anything but `SELECT`, and only for `profile-photos`. For functions, list
-the ones `anon` can run — `has_function_privilege('anon', oid, 'EXECUTE')` over
+for anything but `SELECT`, and only for `profile-photos` on `ruxio-scheduler`.
+For functions, list the ones `anon` can run —
+`has_function_privilege('anon', oid, 'EXECUTE')` over
 `pg_proc` in `public` — and compare them with the inventory's list.
 
 **What the check cannot tell you.** It reads names and grants, not meaning. A

@@ -49,6 +49,9 @@ The account there is:
   saves, Money, the Paint drawings' owner mark and the Pixels puzzles. Supabase
   joins a Google log-in to the account with the same email, and the owner is a
   mark on the account and not its email.
+- **rux's way back in without Google is the Supabase dashboard,** which has its
+  own log-in: the account's email is changed there to another Google address,
+  and that address then opens it.
 - **The person in Money whose old account is gone keeps their records,** with no
   log-in linked until they come back through Google and rux links it.
 
@@ -67,5 +70,5 @@ None open.
 
 - [ ] Delete the key's first secret in Google Cloud's Ruxio project, which nothing
       uses.
-- [ ] Make sure the owner has a way back in without Google, then remove the
-      password form from `/login/`.
+- [ ] Turn off the Email provider and the captcha in `ruxio-apps`, which no page
+      uses, so a password opens nothing there.

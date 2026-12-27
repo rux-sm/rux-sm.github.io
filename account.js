@@ -6,8 +6,8 @@
    project /funnel.js names in window.Rux.project, and the log-in that
    project's log-in page uses. On ruxio-scheduler a staff account is a
    Supabase user linked to a row in public.profiles, which my_staff_profile()
-   returns; ruxio-apps has no staff, and its accounts may also log in
-   with Google. There is no anonymous session. Without a login, as in a
+   returns; ruxio-apps has no staff, and its accounts log in with
+   Google alone. There is no anonymous session. Without a login, as in a
    local preview, these pages use the profile this browser keeps.
 
    WITH A LOGIN, staff or not, the account panel says who is logged in and
@@ -20,7 +20,7 @@
    THE PUBLISHABLE KEY AND THE TURNSTILE SITE KEY ARE NOT SECRETS. Both are
    meant to sit in client code; the paired secret keys stay in the Supabase
    project's settings. Captcha protection is on for the project, so every
-   log-in carries a Turnstile token.
+   password log-in carries a Turnstile token.
 
    window.Rux.account IS THE ONE CLIENT for anything that needs Supabase
    beyond the panel. A second createClient() on the same storage key is
@@ -132,7 +132,7 @@
     return error ? "Can't log in right now. Try again." : null;
   };
 
-  // The log-in page's form: resolves null once an account with access is
+  // The Scheduler's log-in form: resolves null once an account with access is
   // logged in, or a sentence to show.
   const signIn = async (username, password, captchaHost) => {
     const email = usernameToEmail(username);

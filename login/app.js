@@ -3,9 +3,9 @@
    --------------------------------------------------------------------------
    An address opened without a log-in comes to its project's log-in page,
    with ?next=<address>; account.js logs in to that project. The page's own
-   markup says its ways in: a Google button, a form, or both. Google comes
-   back to this page, with the log-in or the reason there is none in the
-   address.
+   markup says its way in: a Google button, or a form for a username and
+   password. Google comes back to this page, with the log-in or the reason
+   there is none in the address.
    After logging in, the account goes to that address when its access opens
    it, and otherwise to its landing: Home, or its one app when it has only one.
    window.Rux.access, from /funnel.js, decides both. Only a path on this site
@@ -16,10 +16,6 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const google = $('login-google');
-  const form = $('login-form');
-  const username = $('login-username');
-  const password = $('login-password');
-  const submit = $('login-submit');
   const say = text => { $('login-error-text').textContent = text || ''; $('login-error').hidden = !text; };
   const access = window.Rux?.access;
   const account = window.Rux?.account;
@@ -44,8 +40,7 @@
   // A local preview has no account layer, except the cloud preview on :8641.
   if (!account?.signIn || !access) {
     say('This preview has no log-in. Open http://localhost:8641/, the cloud preview, to log in.');
-    submit.disabled = true;
-    if (google) google.disabled = true;
+    (google ?? $('login-submit')).disabled = true;
     return;
   }
 
@@ -59,7 +54,7 @@
     } else if (new URLSearchParams(location.hash.slice(1)).has('error')) {
       say("Google didn't log you in. Try again.");
     }
-  } catch { /* the ways in stand */ }
+  } catch { /* the way in stands */ }
 
   if (google) {
     google.addEventListener('click', async () => {
@@ -71,10 +66,14 @@
     });
     // Back from Google can show this page as it was left, its button off.
     window.addEventListener('pageshow', () => { google.disabled = false; });
-  } else {
-    username.focus();
+    return;
   }
-  form.addEventListener('submit', async event => {
+
+  const username = $('login-username');
+  const password = $('login-password');
+  const submit = $('login-submit');
+  username.focus();
+  $('login-form').addEventListener('submit', async event => {
     event.preventDefault();
     submit.disabled = true;
     say('');

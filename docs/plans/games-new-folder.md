@@ -84,7 +84,6 @@ None.
 
 ## Tasks
 
-- [ ] Put Redump's Xbox list in the share's `lists` folder and make `new`.
 - [ ] Walk rux through adding the container in TrueNAS, as
       `games/docs/filing-games.md` says, with the run that changes nothing,
       read its log together, then turn it on.

@@ -17,6 +17,8 @@ a scan. It writes to the games, so it runs in a container of its own, with
 no key to Supabase and no port. It runs at 3 a.m. and each time the app
 starts. What it cannot file stays in `new`, and Problems says why.
 `games/tools/file-new.test.mjs` runs each case in `npm run check`.
+Its image is Debian's trixie, whose `chdman` is new enough to make a
+PlayStation 2 disc's CHD.
 
 1. In the share, make a folder named `new`, and put libretro's Xbox list,
    `metadat/redump/Microsoft - Xbox.dat` in its `libretro-database` on
@@ -28,7 +30,7 @@ starts. What it cannot file stays in `new`, and Problems says why.
 
 ```yaml
   new:
-    image: node:24-slim
+    image: node:24-trixie-slim
     restart: unless-stopped
     command: >-
       sh -c 'apt-get update -qq && apt-get install -y -qq mame-tools 7zip curl > /dev/null;
@@ -66,7 +68,7 @@ game renamed while the scan reads would spoil it.
 
 ```yaml
   organize:
-    image: node:24-slim
+    image: node:24-trixie-slim
     restart: "no"
     command: >-
       sh -c 'apt-get update -qq && apt-get install -y -qq mame-tools curl > /dev/null

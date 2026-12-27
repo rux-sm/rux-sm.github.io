@@ -1,9 +1,9 @@
-commit   137783a838ed945a98f7b921df9307b2680c68f8
-date     2026-12-23T17:38:40Z
-subject  docs(tasks): Mine what the SharePoint audit missed
+commit   5f0c2bc68d6532f3ee488028288c78126cf791a0
+date     2026-12-27T05:38:04Z
+subject  docs(tasks): Split the TPOP setup step in two
 contract 25 contract 
 tier     export
-sha256   3a9cb940edb675695b28cd9a4f8297ede2e79ca58d3f0ecea563d8dc492e9246
+sha256   26d26ffb39300aab9ecc1d4fcc60aa8f155fb3c85284541a30edc3c0a1542279
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

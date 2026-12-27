@@ -1000,6 +1000,10 @@
       "route": "Warehousing ➔ Orders ➔ Outbound Line Status Overview"
     },
     {
+      "code": "whinh2201m000",
+      "name": "whinh2201m000"
+    },
+    {
       "code": "whinh2300m000",
       "name": "Warehouse Manager Dashboard",
       "purpose": "Shows overviews of inbound and outbound warehousing orders.",
@@ -1114,6 +1118,10 @@
     {
       "code": "whwmd1140s000",
       "name": "whwmd1140s000"
+    },
+    {
+      "code": "whwmd2110s000",
+      "name": "whwmd2110s000"
     },
     {
       "code": "whwmd2500m000",

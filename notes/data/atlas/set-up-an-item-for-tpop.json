@@ -1,0 +1,743 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "task",
+  "id": "set-up-an-item-for-tpop",
+  "title": "Set up an item for TPOP",
+  "process": {
+    "id": "refill-a-warehouse-with-tpop",
+    "title": "Refill a warehouse with TPOP",
+    "n": 0,
+    "of": 2
+  },
+  "previous": null,
+  "next": {
+    "id": "replenish-by-tpop",
+    "title": "Replenish by TPOP"
+  },
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": "draft",
+  "updated": "2026-12-26",
+  "route": "Master Data ➔ Items ➔ Items",
+  "session": "Items",
+  "sessionCode": "tcibd0501m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN knows which warehouse to refill, which one to refill it from, and how low the stock may go."
+      }
+    ],
+    "text": "LN knows which warehouse to refill, which one to refill it from, and how low the stock may go."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item has a row for both warehouses on the "
+        },
+        {
+          "t": "strong",
+          "v": "Warehouses"
+        },
+        {
+          "t": "text",
+          "v": " tab of "
+        },
+        {
+          "t": "session",
+          "code": "whwmd4600m000",
+          "name": "Item - Warehousing"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The item has a row for both warehouses on the Warehouses tab of Item - Warehousing (whwmd4600m000)."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "TPOP is set for one item in one warehouse, on the row of the warehouse that receives. The reorder point is how low the stock may go before LN refills it. The supply warehouse is where the stock comes from. You do this once for each item and warehouse."
+      }
+    ],
+    "text": "TPOP is set for one item in one warehouse, on the row of the warehouse that receives. The reorder point is how low the stock may go before LN refills it. The supply warehouse is where the stock comes from. You do this once for each item and warehouse."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the item and check "
+                },
+                {
+                  "t": "field",
+                  "v": "Order System"
+                }
+              ],
+              "text": "Open the item and check Order System"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "SIC"
+                }
+              ],
+              "text": "SIC"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": " under "
+                },
+                {
+                  "t": "chip",
+                  "v": "Subentities"
+                }
+              ],
+              "text": "Click Warehousing under Subentities"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Item - Warehousing"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Item - Warehousing opens"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, check that "
+                },
+                {
+                  "t": "field",
+                  "v": "Floor Stock"
+                },
+                {
+                  "t": "text",
+                  "v": " is clear"
+                }
+              ],
+              "text": "On the Inventory tab, check that Floor Stock is clear"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Warehouses"
+                },
+                {
+                  "t": "text",
+                  "v": " tab below, find the warehouse to refill and click "
+                },
+                {
+                  "t": "button",
+                  "label": "Drill In",
+                  "location": "line"
+                },
+                {
+                  "t": "text",
+                  "v": " on its row"
+                }
+              ],
+              "text": "On the Warehouses tab below, find the warehouse to refill and click Drill In on its row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "whwmd2110s000",
+                  "name": "Item Data by Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": " opens, with that warehouse at the top"
+                }
+              ],
+              "text": "Item Data by Warehouse (whwmd2110s000) opens, with that warehouse at the top"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Replenishment"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, read "
+                },
+                {
+                  "t": "field",
+                  "v": "Reorder Point"
+                },
+                {
+                  "t": "text",
+                  "v": ". If it is gray, it is set for the whole site"
+                }
+              ],
+              "text": "On the Replenishment tab, read Reorder Point. If it is gray, it is set for the whole site"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "reorder point"
+                }
+              ],
+              "text": "reorder point"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Read "
+                },
+                {
+                  "t": "field",
+                  "v": "Safety Stock"
+                },
+                {
+                  "t": "text",
+                  "v": " on the same tab"
+                }
+              ],
+              "text": "Read Safety Stock on the same tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "safety stock"
+                }
+              ],
+              "text": "safety stock"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Supply"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, set "
+                },
+                {
+                  "t": "field",
+                  "v": "Supply System"
+                },
+                {
+                  "t": "text",
+                  "v": " to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Time-Phased Order Point"
+                }
+              ],
+              "text": "On the Supply tab, set Supply System to Time-Phased Order Point"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Tick "
+                },
+                {
+                  "t": "field",
+                  "v": "Supply from Warehouse"
+                }
+              ],
+              "text": "Tick Supply from Warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "Supply Company"
+                },
+                {
+                  "t": "text",
+                  "v": " and "
+                },
+                {
+                  "t": "field",
+                  "v": "Supply Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": " can be filled in"
+                }
+              ],
+              "text": "Supply Company and Supply Warehouse can be filled in"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Fill in "
+                },
+                {
+                  "t": "field",
+                  "v": "Supply Company"
+                },
+                {
+                  "t": "text",
+                  "v": " and "
+                },
+                {
+                  "t": "field",
+                  "v": "Supply Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": " with where the stock comes from"
+                }
+              ],
+              "text": "Fill in Supply Company and Supply Warehouse with where the stock comes from"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The warehouse's name shows beside its code"
+                }
+              ],
+              "text": "The warehouse's name shows beside its code"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "11"
+                }
+              ],
+              "text": "11"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Optional: for a shop floor warehouse, open the work center in "
+                },
+                {
+                  "t": "session",
+                  "code": "tirou0101m000",
+                  "name": "Work Centers"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Manufacturing ➔ Job Shop ➔ Shop Layout ➔ Work Centers"
+                },
+                {
+                  "t": "text",
+                  "v": ", and check "
+                },
+                {
+                  "t": "field",
+                  "v": "Shop Floor Warehouse"
+                }
+              ],
+              "text": "Optional: for a shop floor warehouse, open the work center in Work Centers (tirou0101m000), Manufacturing ➔ Job Shop ➔ Shop Layout ➔ Work Centers, and check Shop Floor Warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The warehouse you are refilling"
+                }
+              ],
+              "text": "The warehouse you are refilling"
+            }
+          ],
+          "id": "11",
+          "optional": true,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The reorder point is gray"
+              }
+            ],
+            "text": "The reorder point is gray"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It comes from the site. Change it in "
+              },
+              {
+                "t": "session",
+                "code": "tcibd2150m000",
+                "name": "Items - Ordering by Site"
+              },
+              {
+                "t": "text",
+                "v": ", and it changes for every warehouse of the site that uses the site's data"
+              }
+            ],
+            "text": "It comes from the site. Change it in Items - Ordering by Site (tcibd2150m000), and it changes for every warehouse of the site that uses the site's data"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The warehouse has no row on the Warehouses tab"
+              }
+            ],
+            "text": "The warehouse has no row on the Warehouses tab"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Add the item to that warehouse first"
+              }
+            ],
+            "text": "Add the item to that warehouse first"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item is planned by Enterprise Planning"
+              }
+            ],
+            "text": "The item is planned by Enterprise Planning"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Order System reads "
+              },
+              {
+                "t": "literal",
+                "v": "Planned"
+              },
+              {
+                "t": "text",
+                "v": " at step 1. TPOP has run on such an item too"
+              }
+            ],
+            "text": "Order System reads Planned at step 1. TPOP has run on such an item too"
+          }
+        ]
+      }
+    ]
+  }
+}

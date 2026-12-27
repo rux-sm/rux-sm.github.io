@@ -16,7 +16,7 @@
   "updated": "2026-11-19",
   "status": "approved",
   "summary": "give one item more demand than its stock covers, run planning on it, and read the orders LN suggests.",
-  "order": 12,
+  "order": 13,
   "sources": [
     "cppat1210m000",
     "cprpd0100m000",

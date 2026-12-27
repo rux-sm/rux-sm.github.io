@@ -412,6 +412,23 @@
       ]
     },
     {
+      "id": "time-phased-order-point",
+      "name": "Time-phased order point (TPOP)",
+      "terms": [
+        "time-phased order point",
+        "tpop",
+        "supply system"
+      ],
+      "purpose": "A supply system that refills one warehouse from another when its stock, counting what is coming and what is already taken, falls below a set level.",
+      "explanation": "TPOP, time-phased order point, keeps one warehouse filled from another, such as a shop floor from the main warehouse. When somebody runs it, LN adds what is on hand and on order, takes off what orders already need, and compares the result with the item's reorder point. If it is lower, LN makes a transfer order. TPOP only makes the order. The goods still have to be shipped and received, unless the order type does that by itself.",
+      "sources": [
+        "whinh2201m000",
+        "whwmd2510m000",
+        "whwmd2110s000",
+        "whwmd2515m000"
+      ]
+    },
+    {
       "id": "warehousing-order",
       "name": "Warehousing order",
       "terms": [

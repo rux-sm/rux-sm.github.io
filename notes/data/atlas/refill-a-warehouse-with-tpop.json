@@ -1,0 +1,1604 @@
+{
+  "contract": 25,
+  "tier": "export",
+  "kind": "process",
+  "id": "refill-a-warehouse-with-tpop",
+  "title": "Refill a warehouse with TPOP",
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "updated": "2026-12-26",
+  "status": "draft",
+  "summary": "understand what TPOP is, set an item up for it, and have LN make the transfer that refills a warehouse.",
+  "order": 6,
+  "sources": [
+    "tcibd0501m000",
+    "whwmd4600m000",
+    "whwmd2110s000",
+    "whwmd2515m000",
+    "whinh2201m000",
+    "whinh2100m000",
+    "whinh0120m000"
+  ],
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "You need an item that is kept in two warehouses, with stock in the one you refill from. To see where its stock is, follow "
+        },
+        {
+          "t": "link",
+          "v": "Check an item's inventory",
+          "href": "check-item-inventory.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "You need an item that is kept in two warehouses, with stock in the one you refill from. To see where its stock is, follow Check an item's inventory."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "set-up-an-item-for-tpop",
+      "n": 0,
+      "title": "Set up an item for TPOP",
+      "achieves": {
+        "tokens": [
+          {
+            "t": "text",
+            "v": "LN knows which warehouse to refill, which one to refill it from, and how low the stock may go."
+          }
+        ],
+        "text": "LN knows which warehouse to refill, which one to refill it from, and how low the stock may go."
+      },
+      "steps": 11,
+      "walked": null
+    },
+    {
+      "id": "replenish-by-tpop",
+      "n": 1,
+      "title": "Replenish by TPOP",
+      "achieves": {
+        "tokens": [
+          {
+            "t": "text",
+            "v": "A warehouse that has fallen below an item's reorder point is filled from another warehouse by a transfer order."
+          }
+        ],
+        "text": "A warehouse that has fallen below an item's reorder point is filled from another warehouse by a transfer order."
+      },
+      "steps": 6,
+      "walked": null
+    }
+  ],
+  "values": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "sections": [
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "Objective:"
+        },
+        {
+          "t": "text",
+          "v": " understand what TPOP is, set an item up for it, and have LN make the transfer that refills a warehouse."
+        }
+      ],
+      "text": "Objective: understand what TPOP is, set an item up for it, and have LN make the transfer that refills a warehouse."
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "text",
+          "v": "> "
+        },
+        {
+          "t": "strong",
+          "v": "Prerequisite"
+        },
+        {
+          "t": "text",
+          "v": " > You need an item that is kept in two warehouses, with stock in the one you refill from. To see where its stock is, follow "
+        },
+        {
+          "t": "link",
+          "v": "Check an item's inventory",
+          "href": "check-item-inventory.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "> Prerequisite > You need an item that is kept in two warehouses, with stock in the one you refill from. To see where its stock is, follow Check an item's inventory."
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "text",
+          "v": "> "
+        },
+        {
+          "t": "strong",
+          "v": "Note"
+        },
+        {
+          "t": "text",
+          "v": " > "
+        },
+        {
+          "t": "strong",
+          "v": "TPOP makes the transfer order. It does not move the goods."
+        },
+        {
+          "t": "text",
+          "v": " The stock moves when the transfer is shipped and received."
+        }
+      ],
+      "text": "> Note > TPOP makes the transfer order. It does not move the goods. The stock moves when the transfer is shipped and received."
+    },
+    {
+      "kind": "glance",
+      "columns": [
+        "",
+        "Task",
+        "Where",
+        "What it achieves"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "☐"
+                }
+              ],
+              "text": "☐"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Set up an item for TPOP",
+                  "href": "set-up-an-item-for-tpop.md"
+                }
+              ],
+              "text": "Set up an item for TPOP"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Item - Warehousing; Item Data by Warehouse"
+                }
+              ],
+              "text": "Item - Warehousing; Item Data by Warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN knows which warehouse to refill, where from, and how low the stock may go"
+                }
+              ],
+              "text": "LN knows which warehouse to refill, where from, and how low the stock may go"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "☐"
+                }
+              ],
+              "text": "☐"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Replenish by TPOP",
+                  "href": "replenish-by-tpop.md"
+                }
+              ],
+              "text": "Replenish by TPOP"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Generate Orders (TPOP); Warehousing Orders"
+                }
+              ],
+              "text": "Generate Orders (TPOP); Warehousing Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A transfer order for what the warehouse is short of"
+                }
+              ],
+              "text": "A transfer order for what the warehouse is short of"
+            }
+          ]
+        }
+      ],
+      "under": "At a glance"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "TPOP stands for time-phased order point. It refills one warehouse from another."
+        },
+        {
+          "t": "text",
+          "v": " Think of a shop floor that keeps a few parts, and a main warehouse that keeps the rest. When the shop floor runs low, TPOP makes the order that brings more."
+        }
+      ],
+      "text": "TPOP stands for time-phased order point. It refills one warehouse from another. Think of a shop floor that keeps a few parts, and a main warehouse that keeps the rest. When the shop floor runs low, TPOP makes the order that brings more.",
+      "under": "What TPOP is"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "Part of the name",
+        "What it means"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Order point"
+                }
+              ],
+              "text": "Order point"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The level the stock may not fall below. LN calls it the reorder point"
+                }
+              ],
+              "text": "The level the stock may not fall below. LN calls it the reorder point"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Time-phased"
+                }
+              ],
+              "text": "Time-phased"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "LN looks ahead a set number of days, and counts what will be needed and what will arrive by then"
+                }
+              ],
+              "text": "LN looks ahead a set number of days, and counts what will be needed and what will arrive by then"
+            }
+          ]
+        }
+      ],
+      "under": "What TPOP is"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "What TPOP is"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "Word",
+        "What it means"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On hand"
+                }
+              ],
+              "text": "On hand"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "What is in the warehouse now"
+                }
+              ],
+              "text": "What is in the warehouse now"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On order"
+                }
+              ],
+              "text": "On order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "What is coming in and has not arrived"
+                }
+              ],
+              "text": "What is coming in and has not arrived"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Allocated"
+                }
+              ],
+              "text": "Allocated"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "What other orders already need"
+                }
+              ],
+              "text": "What other orders already need"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Economic stock"
+                }
+              ],
+              "text": "Economic stock"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On hand, plus on order, minus allocated. It can be below zero"
+                }
+              ],
+              "text": "On hand, plus on order, minus allocated. It can be below zero"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Reorder point"
+                }
+              ],
+              "text": "Reorder point"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The level that starts a refill"
+                }
+              ],
+              "text": "The level that starts a refill"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Safety stock"
+                }
+              ],
+              "text": "Safety stock"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Extra stock kept in case something goes wrong. It counts toward how much is refilled"
+                }
+              ],
+              "text": "Extra stock kept in case something goes wrong. It counts toward how much is refilled"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Order horizon"
+                }
+              ],
+              "text": "Order horizon"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "How many days ahead LN looks"
+                }
+              ],
+              "text": "How many days ahead LN looks"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Supply warehouse"
+                }
+              ],
+              "text": "Supply warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Where the stock comes from"
+                }
+              ],
+              "text": "Where the stock comes from"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Transfer order"
+                }
+              ],
+              "text": "Transfer order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order that moves stock from one warehouse to another"
+                }
+              ],
+              "text": "The order that moves stock from one warehouse to another"
+            }
+          ]
+        }
+      ],
+      "under": "The words to know first"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "The words to know first"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "LN asks one question: by the end of the order horizon, is the economic stock below the reorder point?"
+        },
+        {
+          "t": "text",
+          "v": " If it is, LN makes a transfer order. If not, it makes nothing. In these examples the reorder point is 20."
+        }
+      ],
+      "text": "LN asks one question: by the end of the order horizon, is the economic stock below the reorder point? If it is, LN makes a transfer order. If not, it makes nothing. In these examples the reorder point is 20.",
+      "under": "How LN decides"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "Stock",
+        "Economic stock",
+        "What LN does"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "50 on hand, nothing allocated"
+                }
+              ],
+              "text": "50 on hand, nothing allocated"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "50"
+                }
+              ],
+              "text": "50"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Nothing. 50 is not below 20"
+                }
+              ],
+              "text": "Nothing. 50 is not below 20"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "50 on hand, 40 allocated"
+                }
+              ],
+              "text": "50 on hand, 40 allocated"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Makes a transfer order"
+                }
+              ],
+              "text": "Makes a transfer order"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "50 on hand, 40 allocated, 30 on order"
+                }
+              ],
+              "text": "50 on hand, 40 allocated, 30 on order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "40"
+                }
+              ],
+              "text": "40"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Nothing. Enough is already coming"
+                }
+              ],
+              "text": "Nothing. Enough is already coming"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "50 on hand, 40 needed in 10 days, looking 5 days ahead"
+                }
+              ],
+              "text": "50 on hand, 40 needed in 10 days, looking 5 days ahead"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "50 within those days"
+                }
+              ],
+              "text": "50 within those days"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Nothing yet. The need is too far away to count"
+                }
+              ],
+              "text": "Nothing yet. The need is too far away to count"
+            }
+          ]
+        }
+      ],
+      "under": "How LN decides"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "How much it moves"
+        },
+        {
+          "t": "text",
+          "v": " depends on the economic stock, the safety stock and the item's order quantities, such as a minimum. The exact sum isn't confirmed yet."
+        }
+      ],
+      "text": "How much it moves depends on the economic stock, the safety stock and the item's order quantities, such as a minimum. The exact sum isn't confirmed yet.",
+      "under": "How LN decides"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "How LN decides"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "The order horizon is the setting that catches people out."
+        },
+        {
+          "t": "text",
+          "v": " LN works it out as the factor, times the lead time, plus the constant."
+        }
+      ],
+      "text": "The order horizon is the setting that catches people out. LN works it out as the factor, times the lead time, plus the constant.",
+      "under": "How far ahead to look"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "Settings",
+        "How far LN looks"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Factor 0, constant 0 days"
+                }
+              ],
+              "text": "Factor 0, constant 0 days"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Today only"
+                }
+              ],
+              "text": "Today only"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Factor 0, constant 5 days"
+                }
+              ],
+              "text": "Factor 0, constant 5 days"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The next 5 days"
+                }
+              ],
+              "text": "The next 5 days"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Factor 2, constant 1 day, and a lead time of 3 days"
+                }
+              ],
+              "text": "Factor 2, constant 1 day, and a lead time of 3 days"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The next 7 days"
+                }
+              ],
+              "text": "The next 7 days"
+            }
+          ]
+        }
+      ],
+      "under": "How far ahead to look"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "text",
+          "v": "These are calendar days, so weekends count."
+        }
+      ],
+      "text": "These are calendar days, so weekends count.",
+      "under": "How far ahead to look"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "How far ahead to look"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "A need only counts in the warehouse its material comes from."
+        },
+        {
+          "t": "text",
+          "v": " So it matters which warehouse the production order's material line names."
+        }
+      ],
+      "text": "A need only counts in the warehouse its material comes from. So it matters which warehouse the production order's material line names.",
+      "under": "When a production order starts to count"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "Where the material comes from",
+        "When TPOP can see the need"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The line already names the warehouse you refill"
+                }
+              ],
+              "text": "The line already names the warehouse you refill"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "As soon as the order is saved"
+                }
+              ],
+              "text": "As soon as the order is saved"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The work center has a shop floor warehouse, and LN moves the line to it"
+                }
+              ],
+              "text": "The work center has a shop floor warehouse, and LN moves the line to it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "When the order is released, because that is when the line changes"
+                }
+              ],
+              "text": "When the order is released, because that is when the line changes"
+            }
+          ]
+        }
+      ],
+      "under": "When a production order starts to count"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "When a production order starts to count"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "A new transfer order moves no goods."
+        },
+        {
+          "t": "text",
+          "v": " The transfer's order type decides who does the rest."
+        }
+      ],
+      "text": "A new transfer order moves no goods. The transfer's order type decides who does the rest.",
+      "under": "What happens after the run"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "Order type",
+        "What is left for you"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Every step is manual"
+                }
+              ],
+              "text": "Every step is manual"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Release, pick, ship and receive the transfer"
+                }
+              ],
+              "text": "Release, pick, ship and receive the transfer"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Every step but the pick is automatic"
+                }
+              ],
+              "text": "Every step but the pick is automatic"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Confirm the pick. LN does the rest"
+                }
+              ],
+              "text": "Confirm the pick. LN does the rest"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Every step is automatic, and the run is told to process"
+                }
+              ],
+              "text": "Every step is automatic, and the run is told to process"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Nothing. The stock is there when the run ends"
+                }
+              ],
+              "text": "Nothing. The stock is there when the run ends"
+            }
+          ]
+        }
+      ],
+      "under": "What happens after the run"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "The run does not start by itself."
+        },
+        {
+          "t": "text",
+          "v": " Somebody runs it, or it is put on a schedule, such as every night: "
+        },
+        {
+          "t": "link",
+          "v": "Run a session on a schedule",
+          "href": "run-a-session-on-a-schedule.md"
+        },
+        {
+          "t": "text",
+          "v": "."
+        }
+      ],
+      "text": "The run does not start by itself. Somebody runs it, or it is put on a schedule, such as every night: Run a session on a schedule.",
+      "under": "What happens after the run"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "What happens after the run"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "They are often shown together, and neither needs the other."
+        },
+        {
+          "t": "text",
+          "v": " TPOP brings material in. Backflushing uses it up."
+        }
+      ],
+      "text": "They are often shown together, and neither needs the other. TPOP brings material in. Backflushing uses it up.",
+      "under": "TPOP and backflushing"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "",
+        "TPOP",
+        "Backflushing"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "What it does"
+                }
+              ],
+              "text": "What it does"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Refills a warehouse"
+                }
+              ],
+              "text": "Refills a warehouse"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Issues material to a production order"
+                }
+              ],
+              "text": "Issues material to a production order"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "What starts it"
+                }
+              ],
+              "text": "What starts it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A run"
+                }
+              ],
+              "text": "A run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Reporting a quantity complete or rejected"
+                }
+              ],
+              "text": "Reporting a quantity complete or rejected"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "What it makes"
+                }
+              ],
+              "text": "What it makes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A transfer order"
+                }
+              ],
+              "text": "A transfer order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A material issue"
+                }
+              ],
+              "text": "A material issue"
+            }
+          ]
+        }
+      ],
+      "under": "TPOP and backflushing"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "Together they work like this:"
+        },
+        {
+          "t": "text",
+          "v": " the order is released, TPOP brings the material to the shop floor, the work is reported, and LN takes the material out of the shop floor warehouse. "
+        },
+        {
+          "t": "link",
+          "v": "Backflush Materials and Hours",
+          "href": "backflush.md"
+        },
+        {
+          "t": "text",
+          "v": " has the second half."
+        }
+      ],
+      "text": "Together they work like this: the order is released, TPOP brings the material to the shop floor, the work is reported, and LN takes the material out of the shop floor warehouse. Backflush Materials and Hours has the second half.",
+      "under": "TPOP and backflushing"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "TPOP and backflushing"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "Way",
+        "What starts the refill",
+        "Use it when"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "TPOP"
+                }
+              ],
+              "text": "TPOP"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Stock below a level, found by a run"
+                }
+              ],
+              "text": "Stock below a level, found by a run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "You want a warehouse kept filled"
+                }
+              ],
+              "text": "You want a warehouse kept filled"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Order Controlled/Batch",
+                  "href": "supply-a-warehouse-by-ocb.md"
+                }
+              ],
+              "text": "Order Controlled/Batch"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An order that needs the material, then a run"
+                }
+              ],
+              "text": "An order that needs the material, then a run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "You want only what each order needs"
+                }
+              ],
+              "text": "You want only what each order needs"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Order Controlled/Single"
+                }
+              ],
+              "text": "Order Controlled/Single"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "An order that needs the material, at release"
+                }
+              ],
+              "text": "An order that needs the material, at release"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same, with no run to start"
+                }
+              ],
+              "text": "The same, with no run to start"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Kanban"
+                }
+              ],
+              "text": "Kanban"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A signal, such as scanning a bar code"
+                }
+              ],
+              "text": "A signal, such as scanning a bar code"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Someone on the floor should say when more is needed"
+                }
+              ],
+              "text": "Someone on the floor should say when more is needed"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "SIC",
+                  "href": "replenish-by-sic.md"
+                }
+              ],
+              "text": "SIC"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Stock below a level, found by a run"
+                }
+              ],
+              "text": "Stock below a level, found by a run"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The item is bought or made, not moved from another warehouse"
+                }
+              ],
+              "text": "The item is bought or made, not moved from another warehouse"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "A transfer by hand",
+                  "href": "transfer-item-between-warehouses.md"
+                }
+              ],
+              "text": "A transfer by hand"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "You"
+                }
+              ],
+              "text": "You"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "It is a one-off"
+                }
+              ],
+              "text": "It is a one-off"
+            }
+          ]
+        }
+      ],
+      "under": "TPOP or another way"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "You may not need any of them."
+        },
+        {
+          "t": "text",
+          "v": " If a part can live on the shop floor, it can be received straight into that warehouse."
+        }
+      ],
+      "text": "You may not need any of them. If a part can live on the shop floor, it can be received straight into that warehouse.",
+      "under": "TPOP or another way"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "TPOP or another way"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "The same item was run three times, with a reorder point of 125 and a safety stock of 300."
+        }
+      ],
+      "text": "The same item was run three times, with a reorder point of 125 and a safety stock of 300.",
+      "under": "What the tests showed"
+    },
+    {
+      "kind": "reference",
+      "columns": [
+        "Run",
+        "What LN made"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Economic stock 300, looking 0 days ahead"
+                }
+              ],
+              "text": "Economic stock 300, looking 0 days ahead"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Nothing"
+                }
+              ],
+              "text": "Nothing"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Economic stock 0, with 300 needed in 2 days, looking 0 days ahead"
+                }
+              ],
+              "text": "Economic stock 0, with 300 needed in 2 days, looking 0 days ahead"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Nothing"
+                }
+              ],
+              "text": "Nothing"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same, looking 5 days ahead"
+                }
+              ],
+              "text": "The same, looking 5 days ahead"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A transfer for 300"
+                }
+              ],
+              "text": "A transfer for 300"
+            }
+          ]
+        }
+      ],
+      "under": "What the tests showed"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "What to take from it:"
+        },
+        {
+          "t": "text",
+          "v": " a run that makes nothing isn't always a fault. First check that something is short, then check how far ahead LN is looking."
+        }
+      ],
+      "text": "What to take from it: a run that makes nothing isn't always a fault. First check that something is short, then check how far ahead LN is looking.",
+      "under": "What the tests showed"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "What the tests can't say:"
+        },
+        {
+          "t": "text",
+          "v": " why it was 300. The need and the safety stock were both 300, so either one could have set it."
+        }
+      ],
+      "text": "What the tests can't say: why it was 300. The need and the safety stock were both 300, so either one could have set it.",
+      "under": "What the tests showed"
+    },
+    {
+      "kind": "prose",
+      "tokens": [],
+      "text": "",
+      "under": "What the tests showed"
+    },
+    {
+      "kind": "variants",
+      "columns": [
+        "Variant",
+        "What changes"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Filling by the roll or the box"
+                }
+              ],
+              "text": "Filling by the roll or the box"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set a minimum order quantity for the item, and each transfer is at least that much"
+                }
+              ],
+              "text": "Set a minimum order quantity for the item, and each transfer is at least that much"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Supplying from a work center"
+                }
+              ],
+              "text": "Supplying from a work center"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The run makes production orders instead of transfer orders"
+                }
+              ],
+              "text": "The run makes production orders instead of transfer orders"
+            }
+          ]
+        }
+      ],
+      "under": "Variants"
+    },
+    {
+      "kind": "downstream",
+      "columns": [
+        "Now that…",
+        "Next walkthrough",
+        "Start at"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The transfer order is open and the stock has to move"
+                }
+              ],
+              "text": "The transfer order is open and the stock has to move"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Warehouse transfer",
+                  "href": "transfer-item-between-warehouses.md"
+                }
+              ],
+              "text": "Warehouse transfer"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Read the activities and create advice",
+                  "href": "confirm-the-processing-path-and-create-advice.md"
+                }
+              ],
+              "text": "Read the activities and create advice"
+            }
+          ]
+        }
+      ],
+      "under": "Downstream actions"
+    }
+  ],
+  "verification": "Warning No phase of this procedure has yet been performed end to end against a live system. Follow it as a plan, not as a record.",
+  "openIssues": 1
+}

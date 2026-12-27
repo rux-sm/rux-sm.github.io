@@ -98,6 +98,7 @@
       <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="../follow/ship-from-stock.html"><span class="rux--side-nav__link-text">Ship from stock</span></a></li>
       <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="../follow/purchase-order-to-warehouse-receipt.html"><span class="rux--side-nav__link-text">Purchase to receipt</span></a></li>
       <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="../follow/transfer-item-between-warehouses.html"><span class="rux--side-nav__link-text">Warehouse transfer</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="../follow/refill-a-warehouse-with-tpop.html"><span class="rux--side-nav__link-text">Refill a warehouse with TPOP</span></a></li>
       <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="../follow/create-basic-test-items-and-defaults.html"><span class="rux--side-nav__link-text">Create test items</span></a></li>
       <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="../follow/manual-production-order-existing-master-data.html"><span class="rux--side-nav__link-text">Production order from stock</span></a></li>
       <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="../follow/run-order-planning-for-one-item.html"><span class="rux--side-nav__link-text">Run order planning</span></a></li>
@@ -115,7 +116,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="137783a838ed945a98f7b921df9307b2680c68f8">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="5f0c2bc68d6532f3ee488028288c78126cf791a0">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -262,9 +263,9 @@
   <li data-k="6" data-ref="6" hidden>
     <div class="notes-step__main"><h1 class="notes-step__do">Confirm the receipt</h1></div>
     <div class="notes-step__see"><span class="notes-quiet notes-step__write">Write down</span><div class="notes-step__writes"><div class="rux--form-item rux--text-input-wrapper rux--layer-two">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-92">Warehouse receipt number; <span class="notes-t-named">Status</span> = <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Confirmed</span></span>,</span> <span class="notes-t-named">All Lines Final</span> and <span class="notes-t-named">All Lines Complete</span> both set</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-95">Warehouse receipt number; <span class="notes-t-named">Status</span> = <span class="notes-t-glue"><span class="rux--tag rux--tag--teal rux--layout--size-sm"><span class="rux--tag__label">Confirmed</span></span>,</span> <span class="notes-t-named">All Lines Final</span> and <span class="notes-t-named">All Lines Complete</span> both set</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="write-92" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="6/0" data-at="5.6" data-label="Warehouse receipt number; Status = Confirmed, All Lines Final and All Lines Complete both set">
+        <input id="write-95" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="6/0" data-at="5.6" data-label="Warehouse receipt number; Status = Confirmed, All Lines Final and All Lines Complete both set">
       </div></div>
     </div></div></div>
   </li>
@@ -274,9 +275,9 @@
   <li data-k="8" data-ref="8" hidden>
     <div class="notes-step__main"><h1 class="notes-step__do">Re-read <span class="notes-t-exact notes-t-word">BAM-ROD</span> on-hand at the raw-materials warehouse in <span class="notes-t-named">Inventory 360</span></h1><p class="notes-step__note">The warehouse is from step 3 of <a class="rux--link" href="../do/preflight.html">Preflight</a></p></div>
     <div class="notes-step__see"><span class="notes-quiet notes-step__write">Write down</span><div class="notes-step__writes"><div class="rux--form-item rux--text-input-wrapper rux--layer-two">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-93">Rod on-hand after receipt</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="write-96">Rod on-hand after receipt</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="write-93" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="8/0" data-at="5.8" data-label="Rod on-hand after receipt">
+        <input id="write-96" class="rux--text-input rux--layout--size-md" type="text" autocomplete="off" spellcheck="false" data-write="8/0" data-at="5.8" data-label="Rod on-hand after receipt">
       </div></div>
       <div class="rux--form__helper-text">up by exactly the quantity received</div>
     </div></div></div>
@@ -290,9 +291,9 @@
   </div>
   <form class="notes-confirm__form" data-different hidden>
     <div class="rux--form-item rux--text-input-wrapper">
-      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-11">What was different?</label></div>
+      <div class="rux--text-input__label-wrapper"><label class="rux--label" for="diff-13">What was different?</label></div>
       <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
-        <input id="diff-11" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
+        <input id="diff-13" class="rux--text-input rux--layout--size-md" type="text" name="note" autocomplete="off">
       </div></div>
     </div>
     <label class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm"><span data-file-name>Add a screenshot</span><input class="rux--visually-hidden" type="file" name="shot" accept="image/png,image/jpeg"></label>

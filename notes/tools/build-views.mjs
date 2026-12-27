@@ -37,7 +37,8 @@ const taskById = new Map(tasks.map((t) => [t.id, t]));
 // planning ones, and the AI commands last. A process the list does not name
 // follows, in the order atlas derives from the handover chain.
 const START = ['check-item-inventory', 'ship-from-stock', 'purchase-order-to-warehouse-receipt',
-  'transfer-item-between-warehouses', 'create-basic-test-items-and-defaults',
+  'transfer-item-between-warehouses', 'refill-a-warehouse-with-tpop',
+  'create-basic-test-items-and-defaults',
   'manual-production-order-existing-master-data', 'run-order-planning-for-one-item',
   'demand-to-shipment-via-planning', 'set-up-a-genai-prompt', 'use-the-ai-commands'];
 const rank = (s) => (START.indexOf(s.id) + 1) || 100 + s.order;

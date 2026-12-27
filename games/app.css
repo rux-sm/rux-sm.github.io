@@ -881,8 +881,9 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv[hidden] { display: none; }
 .games-tv--pad, .games-tv--pad button { cursor: none; }
 .games-tv button { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.games-tv ul { list-style: none; margin: 0; padding: 0; }
-.games-tv p, .games-tv h1 { margin: 0; }
+.games-tv :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
+/* The resets weigh nothing, so each part's own rule after them wins. */
+.games-tv :where(p, h1, h2) { margin: 0; }
 .games-tv__back, .games-tv__shade { position: absolute; inset: 0; }
 .games-tv__art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-tv__waiting { opacity: 0; }
@@ -922,6 +923,10 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__dot { inline-size: calc(.875 * var(--games-tv-u)); block-size: calc(.875 * var(--games-tv-u)); border-radius: 50%; border: calc(.15 * var(--games-tv-u)) solid currentColor; }
 .games-tv__dot--ok { border-color: var(--rux-support-success); background: var(--rux-support-success); }
 .games-tv__dot--warn { border-color: var(--rux-support-warning); background: var(--rux-support-warning); }
+.games-tv__act-note { color: var(--rux-text-secondary); }
+/* A download's bar along its cover's foot, filling as the Library's veil lifts, a second a step. */
+.games-tv__bar { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: calc(.5 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-background) 70%, transparent); }
+.games-tv__bar-fill { display: block; block-size: 100%; background: var(--rux-interactive); transition: inline-size 1000ms linear; }
 /* The strip of covers, along the foot; the chosen one larger, in the middle. */
 .games-tv__strip { position: absolute; inset-inline: 0; inset-block-end: calc(8 * var(--games-tv-u)); block-size: calc(11 * var(--games-tv-u)); }
 .games-tv__track { position: absolute; inset-inline-start: 0; inset-block-end: 0; display: flex; align-items: flex-end; gap: calc(1.5 * var(--games-tv-u)); transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9); }
@@ -937,6 +942,7 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__said { inset-block-end: calc(4.5 * var(--games-tv-u)); gap: calc(1.5 * var(--games-tv-u)); font-weight: 600; }
 .games-tv__said--bad .games-tv__said-words { color: var(--rux-text-error); }
 .games-tv .games-tv__answer { block-size: calc(2.5 * var(--games-tv-u)); padding-inline: calc(1.25 * var(--games-tv-u)); border-radius: calc(1.25 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-tv .games-tv__answer[aria-pressed="true"] { background: var(--rux-text-primary); color: var(--rux-background); }
 .games-tv__answer:focus-visible { outline: calc(.2 * var(--games-tv-u)) solid var(--rux-focus); outline-offset: calc(.2 * var(--games-tv-u)); }
 .games-tv__hints { inset-block-end: calc(1.5 * var(--games-tv-u)); gap: calc(2.5 * var(--games-tv-u)); color: var(--rux-text-secondary); }
 .games-tv__hint, .games-tv .games-tv__hint-go { display: flex; align-items: center; gap: calc(.5 * var(--games-tv-u)); }
@@ -957,7 +963,31 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__info-facts, .games-tv__info-played { color: var(--rux-text-secondary); }
 .games-tv__info-played { flex: none; }
 .games-tv--wall .games-tv__none { inset-block: calc(10 * var(--games-tv-u)) auto; }
+/* Play's steps, then the game playing, over the view and under its line for
+   words: the game's title screen filling the window behind a shade of the
+   theme's background, the words at the left. */
+.games-tv__play { position: absolute; inset: 0; background: var(--rux-background); }
+.games-tv__play[hidden] { display: none; }
+.games-tv__play-back { position: absolute; inset: 0; }
+.games-tv__play-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, color-mix(in srgb, var(--rux-background) 94%, transparent), color-mix(in srgb, var(--rux-background) 72%, transparent)); }
+.games-tv__play-art { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.games-tv__play-in { position: absolute; inset-inline: calc(6 * var(--games-tv-u)) calc(40 * var(--games-tv-u)); inset-block: calc(10 * var(--games-tv-u)) calc(9 * var(--games-tv-u)); display: flex; flex-direction: column; justify-content: center; }
+.games-tv__play-label { color: var(--rux-text-secondary); }
+.games-tv .games-tv__play-name { margin: calc(.5 * var(--games-tv-u)) 0 calc(2.5 * var(--games-tv-u)); font-size: calc(5.25 * var(--games-tv-u)); line-height: 1.05; font-weight: 600; letter-spacing: -.01em; }
+.games-tv__step { display: flex; align-items: center; gap: calc(1 * var(--games-tv-u)); min-block-size: calc(3 * var(--games-tv-u)); font-size: calc(1.75 * var(--games-tv-u)); }
+.games-tv__step--wait { color: var(--rux-text-secondary); }
+.games-tv__step-mark { flex: none; inline-size: calc(1.75 * var(--games-tv-u)); block-size: calc(1.75 * var(--games-tv-u)); fill: currentColor; }
+.games-tv__step-mark--done { color: var(--rux-support-success); }
+.games-tv__step-mark--failed { color: var(--rux-support-error); }
+.games-tv__step-mark--ask { color: var(--rux-support-warning); }
+/* Carbon's small loading turns once in 690ms, linear; under reduced motion it stands still. */
+.games-tv__step-mark--going { box-sizing: border-box; border: calc(.25 * var(--games-tv-u)) solid var(--rux-interactive); border-inline-start-color: transparent; border-radius: 50%; animation: games-tv-turn 690ms linear infinite; }
+@keyframes games-tv-turn { to { transform: rotate(360deg); } }
+.games-tv__play-note { margin-block-start: calc(2 * var(--games-tv-u)); font-size: calc(2.75 * var(--games-tv-u)); line-height: 1.2; font-weight: 600; }
+.games-tv__play-note:empty { display: none; }
+.games-tv__play-answers { display: flex; gap: calc(1.5 * var(--games-tv-u)); margin-block-start: calc(2.5 * var(--games-tv-u)); }
+.games-tv .games-tv__answer--play { display: flex; align-items: center; gap: calc(.75 * var(--games-tv-u)); block-size: calc(3.75 * var(--games-tv-u)); padding-inline: calc(1.75 * var(--games-tv-u)); border-radius: calc(2 * var(--games-tv-u)); }
 /* Its shape, until the games are read. */
 .games-tv__skel-line { display: block; inline-size: calc(30 * var(--games-tv-u)); block-size: 1em; margin-block-end: .4em; }
 .games-tv__skel-name { display: block; inline-size: calc(28 * var(--games-tv-u)); block-size: calc(8 * var(--games-tv-u)); }
-@media (prefers-reduced-motion: reduce) { .games-tv__track, .games-tv__cover, .games-tv__console, .games-tv__screen video { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .games-tv__track, .games-tv__cover, .games-tv__console, .games-tv__screen video, .games-tv__bar-fill { transition: none; } .games-tv__step-mark--going { animation: none; } }

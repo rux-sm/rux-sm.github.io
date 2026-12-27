@@ -12,6 +12,11 @@
    the cover chosen there, and B, or up from the top row, to the game it
    was on.
 
+   A on a game this Mac lacks downloads it, a bar filling along its cover,
+   and on one that is coming asks before it stops. Play shows its steps
+   over the game's title screen, with what it asks answered by left, right
+   and A, and while the game plays the screen says so and how to quit.
+
    It draws only what `R.library` hands it and changes nothing itself: the
    Library chooses, plays and downloads, and tells this face what changed.
    The TV button over the Library's wall opens it, and so does ?tv, or the
@@ -82,6 +87,7 @@
     root.classList.toggle('games-tv--pad', byPad);
     said.acts = '';
     drawActs();
+    drawPlay();
     drawHints();
     drawStrip();
   }
@@ -89,7 +95,7 @@
   // THE CONSOLES, each its drawing, the chosen one's name beside it; one
   // this Mac is not set up for is faded. They are drawn again only where
   // they or how they stand have changed.
-  const said = { consoles: '', strip: '', wall: '', acts: '' };
+  const said = { consoles: '', strip: '', wall: '', acts: '', play: '', answers: '', asked: '' };
   function drawConsoles() {
     const all = L.consoles();
     const key = JSON.stringify(all);
@@ -119,6 +125,16 @@
   // the middle: the track is moved so that cover's middle is the window's.
   // It is built again only where its games have changed, and then stands
   // in its place at once.
+  const fillOf = s => `${s.total ? Math.round(s.done / s.total * 100) : 0}%`;
+  // How far each download has come, on its covers in place.
+  function drawComing() {
+    const all = new Map(games().map(g => [keyOf(g), g]));
+    for (const b of root.querySelectorAll('.games-tv__cover')) {
+      const fill = b.querySelector('.games-tv__bar-fill');
+      const g = all.get(b.dataset.game);
+      if (fill && g) fill.style.inlineSize = fillOf(L.stands(g));
+    }
+  }
   function coverItem(g) {
     const li = el('li');
     const b = el('button', 'games-tv__cover');
@@ -128,7 +144,17 @@
     const here = ['held', 'arriving'].includes(L.stands(g).state);
     const marks = [g.notes?.favourite && 'favorite', g.notes?.finished && 'finished'].filter(Boolean);
     b.setAttribute('aria-label', [`${nameOf(g)}, ${here ? 'on this Mac' : 'on the server'}`, ...marks].join(', '));
-    b.append(R.cover(g, 'games-cover-art'));
+    const art = R.cover(g, 'games-cover-art');
+    // A bar along its foot fills as it downloads, empty while its console is set up first.
+    const s = L.stands(g);
+    if (s.state === 'arriving' || L.waits(g)) {
+      const fill = el('span', 'games-tv__bar-fill');
+      fill.style.inlineSize = fillOf(s);
+      const bar = el('span', 'games-tv__bar');
+      bar.append(fill);
+      art.append(bar);
+    }
+    b.append(art);
     b.addEventListener('click', () => { if (g === L.game()) go('a'); else pick(g); });
     li.append(b);
     return li;
@@ -142,7 +168,7 @@
     const g = L.game();
     const all = games();
     const track = $('games-tv-track');
-    const key = all.map(x => `${keyOf(x)} ${L.stands(x).state} ${Boolean(x.notes?.favourite)}`).join('\n');
+    const key = all.map(x => `${keyOf(x)} ${L.stands(x).state} ${L.waits(x)} ${Boolean(x.notes?.favourite)}`).join('\n');
     const built = key !== said.strip;
     if (built) {
       said.strip = key;
@@ -323,8 +349,11 @@
     const saves = L.saves(g);
     const players = L.players();
     const pads = !players.length ? ['off', 'No controller'] : players.some(p => p.words === 'Fix') ? ['warn', 'Needs a fix'] : ['ok', 'Ready'];
-    const all = [['a', words, !run, 'main'], ['x', saves.count ? `Saves · ${saves.count}` : 'Saves', saves.off, ''], ['y', pads[1], !players.length, pads[0]]];
-    const key = JSON.stringify([all, byPad && padOn() && L.key('a')]);
+    // A on a game that is coming stops it, after asking.
+    const coming = L.stands(g).state === 'arriving';
+    const note = L.note(g);
+    const all = [['a', words, !run && !coming, 'main'], ['x', saves.count ? `Saves · ${saves.count}` : 'Saves', saves.off, ''], ['y', pads[1], !players.length, pads[0]]];
+    const key = JSON.stringify([all, note, byPad && padOn() && L.key('a')]);
     if (key === said.acts) return;
     said.acts = key;
     $('games-tv-acts').replaceChildren(...all.map(([move, label, off, kind]) => {
@@ -337,22 +366,130 @@
       b.append(el('span', 'games-tv__act-words', label));
       b.addEventListener('click', () => go(move));
       return b;
-    }));
+    }), el('span', 'games-tv__act-note', note));
   }
 
   // THE LINE FOR WORDS, the page's own: what a move is doing, what it did
-  // or why it failed, with its answers to press.
+  // or why it failed, with its answers to press, and while nothing is said,
+  // what is wrong at rest. A question is answered with left, right and A,
+  // its first answer chosen, which B gives too. While a game opens or
+  // plays, the words that say so are the screen's own.
+  const asked = () => { const s = L.said(); return Boolean(s.text) && s.answers.length > 0 && !s.plain; };
+  let askAt = 0;
   function drawSaid() {
-    const { text, bad, answers } = L.said();
+    const { text, bad, answers, plain } = L.said();
+    const hush = Boolean(stage) && plain && answers.length > 0;
+    const words = hush ? '' : text || L.rest();
+    if (!asked()) said.asked = '';
+    else if (said.asked !== text) { said.asked = text; askAt = 0; }
     const box = $('games-tv-said');
     box.classList.toggle('games-tv__said--bad', Boolean(text) && bad);
-    box.replaceChildren(...(!text ? [] : [el('span', 'games-tv__said-words', text), ...answers.map(([label, run]) => {
+    box.replaceChildren(...(!words ? [] : [el('span', 'games-tv__said-words', words), ...(hush ? [] : answers).map(([label], i) => {
       const b = el('button', 'games-tv__answer', label);
       b.type = 'button';
       b.tabIndex = -1;
-      b.addEventListener('click', () => run?.());
+      if (asked()) b.setAttribute('aria-pressed', String(i === askAt));
+      b.addEventListener('click', () => L.answer(i));
       return b;
     })]));
+  }
+  function onAsked(move) {
+    const n = L.said().answers.length;
+    if (move === 'left' || move === 'right') { askAt = Math.max(0, Math.min(n - 1, askAt + (move === 'right' ? 1 : -1))); drawSaid(); }
+    else if (move === 'a') L.answer(askAt);
+    else if (move === 'b') L.answer(0);
+  }
+
+  // PLAY AND THE GAME PLAYING, over the view and under its line for words:
+  // the game's title screen behind, and over it Play's checklist in the
+  // Library's words, a step a row, with why Play asks or stopped in the
+  // view's largest words and its answers; then, while the game plays, its
+  // name, how a controller quits it, and Stop for the keyboard or the
+  // pointer. An answer is chosen with left and right, the last one first,
+  // and pressed with A; B closes once Play has asked or stopped.
+  const STEP_MARK = { done: '#i-checkmark--filled', failed: '#i-error--filled', ask: '#i-warning--alt-inverted--filled', wait: '#i-circle-dash' };
+  const SVG = 'http://www.w3.org/2000/svg';
+  function markOf(how) {
+    // A step under way turns, as Carbon's small loading does.
+    if (how === 'going') return el('span', 'games-tv__step-mark games-tv__step-mark--going');
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', `games-tv__step-mark games-tv__step-mark--${how}`);
+    svg.setAttribute('viewBox', '0 0 32 32');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(SVG, 'use');
+    use.setAttribute('href', STEP_MARK[how]);
+    svg.append(use);
+    return svg;
+  }
+  // What is over the view: Play's checklist, `at`, or the game playing, `now`.
+  let stage = null;
+  // How Play stands once it waits on an answer, when B closes it.
+  const STOPPED = new Set(['ask', 'failed']);
+  let playFor = null;
+  let answerAt = 0;
+  function drawPlay() {
+    const at = L.launch();
+    const now = at ? null : L.playing();
+    const was = stage;
+    stage = at || now ? { at, now } : null;
+    $('games-tv-play').hidden = !stage;
+    if (!stage) {
+      if (!was) return;
+      playFor = null;
+      said.play = said.answers = '';
+      $('games-tv-play-back').replaceChildren();
+      drawSaid();
+      drawHints();
+      if (shown) waitClip(shown);
+      return;
+    }
+    if (!was) stopClip();
+    const g = at ? L.game() : now.game;
+    if (g !== playFor) {
+      playFor = g;
+      const back = $('games-tv-play-back');
+      back.replaceChildren();
+      if (g) {
+        const img = L.pixels(R.titleScreen(g), g.system);
+        img.classList.add('games-tv__play-art');
+        back.append(img);
+      }
+    }
+    const answers = at ? at.answers : ['Stop'];
+    const key = JSON.stringify([at, now && [now.name, now.quit], byPad && padOn()]);
+    if (key !== said.play) {
+      said.play = key;
+      if (JSON.stringify(answers) !== said.answers) { said.answers = JSON.stringify(answers); answerAt = answers.length - 1; }
+      $('games-tv-play-label').textContent = !at || at.state === 'done' ? 'Playing' : at.state === 'failed' ? 'Did not start' : 'Starting';
+      $('games-tv-play-name').textContent = at ? at.name : now.name;
+      $('games-tv-steps').replaceChildren(...(at ? at.steps : []).map(({ how, words }) => {
+        const li = el('li', `games-tv__step games-tv__step--${how}`);
+        li.append(markOf(how), el('span', '', words));
+        return li;
+      }));
+      $('games-tv-play-note').textContent = at ? at.note : now.quit;
+      $('games-tv-play-answers').replaceChildren(...answers.map((label, i) => {
+        const b = el('button', 'games-tv__answer games-tv__answer--play');
+        b.type = 'button';
+        b.tabIndex = -1;
+        // Stop is the keyboard's and the pointer's: a controller plays the game.
+        if (!at && !(byPad && padOn())) b.append(cap('a'));
+        b.append(el('span', '', label));
+        b.addEventListener('click', () => { if (at) L.answerPlay(i); else now.stop(); });
+        return b;
+      }));
+    }
+    if (at) [...$('games-tv-play-answers').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === answerAt)));
+    drawSaid();
+    drawHints();
+  }
+  function onStage(move) {
+    const at = L.launch();
+    if (!at) { if (move === 'a') L.playing()?.stop(); return; }
+    const n = at.answers.length;
+    if (n && (move === 'left' || move === 'right')) { answerAt = Math.max(0, Math.min(n - 1, answerAt + (move === 'right' ? 1 : -1))); drawPlay(); }
+    else if (n && move === 'a') L.answerPlay(answerAt);
+    else if (move === 'b' && STOPPED.has(at.state)) L.endPlay();
   }
 
   // THE HINTS, what the other buttons do here, each one pressed as its
@@ -361,7 +498,10 @@
     const g = L.game();
     const both = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], 'Letter'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
       ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : [])];
-    const hints = walled ? [[['a'], 'Choose'], ...both, [['b'], 'Back']] : [[['down'], 'All games'], ...both, [['b'], 'Library']];
+    const at = stage && L.launch();
+    const hints = stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
+      : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
+        : walled ? [[['a'], 'Choose'], ...both, [['b'], 'Back']] : [[['down'], 'All games'], ...both, [['b'], 'Library']];
     $('games-tv-hints').replaceChildren(...hints.map(([moves, words]) => {
       const hint = el('span', 'games-tv__hint');
       const one = moves.length === 1;
@@ -439,7 +579,9 @@
   function go(move) {
     if (!on) return;
     const g = L.game();
-    if (walled && ['left', 'right', 'up', 'down'].includes(move)) onWall(move);
+    if (stage) onStage(move);
+    else if (asked()) onAsked(move);
+    else if (walled && ['left', 'right', 'up', 'down'].includes(move)) onWall(move);
     else if (walled && (move === 'a' || move === 'b')) leaveWall(move === 'a');
     else if (move === 'down') openWall();
     else if (move === 'left' || move === 'right') {
@@ -447,8 +589,10 @@
       const at = all.indexOf(g);
       const to = at < 0 ? all[0] : all[at + (move === 'right' ? 1 : -1)];
       if (to) pick(to);
-    } else if (move === 'a' || move === 'start') L.next(g)[1]?.();
-    else if (move === 'b') close();
+    } else if (move === 'a' || move === 'start') {
+      const [, run] = L.next(g);
+      if (run) run(); else if (L.stands(g).state === 'arriving') L.stop(g);
+    } else if (move === 'b') close();
     else if (move === 'lt' || move === 'rt') {
       const all = L.consoles();
       choose(all[(all.findIndex(c => c.id === L.chosen()) + (move === 'rt' ? 1 : -1) + all.length) % all.length].id);
@@ -471,19 +615,20 @@
   }, true);
   root.addEventListener('pointermove', () => usePad(false));
   window.addEventListener('resize', () => { if (on) place(); });
-  for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { if (on) { said.acts = ''; drawActs(); drawHints(); } });
+  for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { if (on) { said.acts = ''; drawActs(); drawPlay(); drawHints(); } });
   document.addEventListener('visibilitychange', () => { if (!on) return; stopClip(); if (!document.hidden && shown) waitClip(shown); });
 
-  // THE FACE the Library tells. What it does not draw, the Library does:
-  // Play's checklist is the Library's window, over the view.
+  // THE FACE the Library tells.
   const face = {
     // Without the helper there is no view.
     stood: () => { if (!L.helper()) { close(); return; } drawConsoles(); drawCovers(); drawActs(); },
-    coming: () => drawActs(),
-    saying: () => drawSaid(),
+    coming: () => { drawComing(); drawActs(); },
+    saying: () => { drawSaid(); drawHints(); },
     players: () => drawActs(),
     saves: () => drawActs(),
-    chosen: () => drawGame(),
+    chosen: () => { drawGame(); drawActs(); },
+    launch: () => { drawPlay(); drawActs(); },
+    playing: () => drawPlay(),
     move: move => { usePad(true); go(move); },
   };
 
@@ -497,7 +642,7 @@
     keep('tv');
     address(true);
     L.front(face);
-    Object.assign(said, { consoles: '', strip: '', wall: '', acts: '' });
+    Object.assign(said, { consoles: '', strip: '', wall: '', acts: '', play: '', answers: '', asked: '' });
     shown = null;
     byPad = padOn();
     root.classList.toggle('games-tv--pad', byPad);
@@ -505,6 +650,7 @@
     drawStrip();
     drawGame();
     drawActs();
+    drawPlay();
     drawSaid();
     drawHints();
     root.focus({ preventScroll: true });
@@ -520,6 +666,10 @@
     walled = false;
     from = null;
     root.classList.remove('games-tv--wall');
+    stage = null;
+    playFor = null;
+    $('games-tv-play').hidden = true;
+    $('games-tv-play-back').replaceChildren();
     stopClip();
     shown = null;
     $('games-tv-back').replaceChildren();

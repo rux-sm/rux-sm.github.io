@@ -257,6 +257,8 @@
   // The console's own screen of a game: a moment in play, else its title
   // screen, found as the backdrop's are.
   const screen = (g, none) => pictured(g, none, ['shot', 'title']);
+  // Its title screen, else a moment in play.
+  const titleScreen = (g, none) => pictured(g, none, ['title', 'shot']);
   // A picture with the empty edges around it cut away, so a logo starts at
   // its own edge and lines up with the words under it; cut once an address
   // and kept, the picture as it is where nothing can be cut.
@@ -436,7 +438,7 @@
   }, () => {}));
 
   window.Emu = Object.assign(window.Emu || {}, {
-    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, screen, logo, keeps, clip, manual, saveKind, emulators, versions, versionName, needsOf, problemsOf, STATUS, statusOf, withNotes,
+    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, screen, titleScreen, logo, keeps, clip, manual, saveKind, emulators, versions, versionName, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, trim, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, knownVersion, behind, newerOut, copyLate, fold, folds, notice,
   });
 })();

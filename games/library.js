@@ -106,11 +106,13 @@
   // once only how far a download has come has, `launch` once Play's state
   // has, with whether Play has just begun, `saying` once the page's words
   // have, `players` once the controllers that are on or their status have,
-  // `saves` once what is known of the chosen game's saves has, and `chosen`
-  // once what is known of the chosen game has. The Library is one face,
+  // `saves` once what is known of the chosen game's saves has, `chosen`
+  // once what is known of the chosen game has, and `playing` once whether a
+  // game plays has. The Library is one face,
   // `desk`, and a view of it, such as tv.js's, another: `inFront` puts a
   // view's face in front, or the Library back with none. What a view's face
-  // does not draw, the Library draws for it. A face with `move` takes the
+  // does not draw, the Library draws for it, and whatever the Library draws
+  // again whole, a view in front is told of. A face with `move` takes the
   // controller's moves where no menu or window is open.
   const desk = {
     // Nothing is drawn again under a held game or an open panel.
@@ -122,6 +124,8 @@
     players: () => { renderPlayers(); renderHints(); },
     saves: () => { writeSave(); fillSaves(); renderHints(); },
     chosen: () => renderChosen(),
+    // The strip's words say a game plays.
+    playing: () => {},
   };
   let face = desk;
   const toFace = (what, ...more) => (face[what] ?? desk[what])(...more);
@@ -348,10 +352,12 @@
   // true, false or null where it has no such address; null where unasked or
   // from a helper too old to say.
   let server = null;
+  const serverAway = () => Boolean(server) && (server.home ?? server.public) != null && !server.home && !server.public;
   async function askServer() {
     if (!helper || !R.helper.server) return;
     server = await R.helper.server().catch(() => null);
     renderStrip();
+    if (face !== desk) face.saying?.();
   }
   setInterval(() => { if (document.visibilityState === 'visible') askServer(); }, 120000);
   function renderStrip() {
@@ -364,8 +370,7 @@
       !helper.library && !behind && !old ? ['bad', 'No library on this Mac'] : null,
       free != null && free < LOW ? ['warn', `${R.size(free)} free`] : null,
       days == null || days > STALE ? ['warn', 'Needs sync', days == null ? 'The server has never scanned' : `The server's scan is late: last scanned ${R.when(driveRow.scanned_at)}`] : null,
-      server && (server.home ?? server.public) != null && !server.home && !server.public
-        ? ['warn', 'Home server not answering', 'Downloads wait until it answers, at home or from outside'] : null,
+      serverAway() ? ['warn', 'Home server not answering', 'Downloads wait until it answers, at home or from outside'] : null,
     ].filter(Boolean);
     // Drawn again only when what it says has changed.
     const said = JSON.stringify(facts);
@@ -1207,6 +1212,7 @@
     renderPatches();
     renderPad();
     renderGo();
+    if (face !== desk) face.chosen?.();
   }
   // THE VERSION, as About this game says it. On a console that downloads updates, the
   // update the server has and whether a newer one is out, the warning
@@ -1684,10 +1690,12 @@
   };
   // UNDER PLAY: what stands in the way of its move, that Download sets its
   // console up too or why a download failed.
+  // What stands between a game and its next move: its console to set up, or why its download stopped.
+  const inWayOf = g => (stateOf(g.system) === 'away' && !isHere(g) ? `Download sets up the ${R.systemName(g.system)} too`
+    : stands(g).state === 'failed' ? stands(g).error : '');
   function writeFacts() {
     if (!game) return;
-    const inWay = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
-      : stands(game).state === 'failed' ? stands(game).error : '';
+    const inWay = inWayOf(game);
     const { facts, description } = info.get(keyOf(game)) ?? {};
     $('games-go-note').textContent = inWay;
     $('games-go-note').hidden = !inWay;
@@ -2884,6 +2892,7 @@
     renderConsoles();
     renderGames();
     renderChosen();
+    if (face !== desk) face.stood?.();
   }
 
   // What the helper says of this Mac, read again; while a game arrives it is
@@ -2989,6 +2998,18 @@
     sfx.drop();
     await look();
     render();
+  }
+  // A DOWNLOAD STOPPED takes what has come of the game off this Mac, so it
+  // asks first, the answer that keeps it first.
+  function askStop(g) {
+    say(`Stop downloading ${nameOf(g)}? What has come is removed from this Mac.`, { ms: null, answers: [['Keep downloading'], ['Stop', async () => {
+      if (stands(g).state !== 'arriving') return;
+      try { await R.helper.remove(g); } catch (error) { sayNo(error.message); return; }
+      wanted.delete(keyOf(g));
+      say(`Stopped downloading ${nameOf(g)}.`);
+      await look();
+      render();
+    }]] });
   }
   // A console set up, one setup a console, which every Download waiting on it shares.
   const setups = new Map();
@@ -3112,8 +3133,9 @@
   let watching = false;
   let playSaid = '';
   // The name of the game playing, or null where Play did not open it.
+  const gamePlaying = now => (now?.system ? games.find(x => x.system === now.system && R.helper.fileOf(x) === now.file) ?? null : null);
   const playName = now => {
-    const g = now?.system ? games.find(x => x.system === now.system && R.helper.fileOf(x) === now.file) : null;
+    const g = gamePlaying(now);
     return g ? nameOf(g) : null;
   };
   // While a game plays, the strip says how a controller quits it: the
@@ -3155,7 +3177,7 @@
     if (clock.g === game) renderChosen();
   }
   function tally(now) {
-    const g = now?.system ? games.find(x => x.system === now.system && R.helper.fileOf(x) === now.file) ?? null : null;
+    const g = gamePlaying(now);
     const at = Date.now();
     if (clock && clock.g === g) {
       if (at - clock.last < 120000) clock.added += (at - clock.last) / 1000;
@@ -3167,7 +3189,7 @@
     clock = g ? { g, base: secondsOf(g), added: 0, last: at, written: at } : null;
   }
   async function watchPlay(g = null) {
-    if (g) { played = { g, at: Date.now() }; hold(true); }
+    if (g) { played = { g, at: Date.now() }; hold(true); toFace('playing'); }
     if (watching || !R.helper) return;
     watching = true;
     let misses = 0;
@@ -3189,6 +3211,7 @@
         playingNow = now;
         played = null;
         hold(true);
+        toFace('playing');
         if (!saying.text) sayPlaying(now);
       } else if (!played || Date.now() - played.at > 20000) break;
     }
@@ -3199,6 +3222,14 @@
     playingNow = null;
     played = null;
     watching = false;
+    toFace('playing');
+  }
+  // The game that plays, or that Play has just opened: its name, or its
+  // emulator's where Play did not open it, the game itself where it is one
+  // of these, how a controller quits it, and Stop.
+  function playingOf() {
+    const now = playingNow ?? (played ? { emulator: emulatorOf(played.g.system), system: played.g.system, file: R.helper.fileOf(played.g) } : null);
+    return now && { name: playName(now) ?? `${now.emulator} is open`, game: gamePlaying(now), quit: quitWords().trim(), stop: () => stopPlaying(now.emulator) };
   }
   // The controllers to turn off before a game opens in an emulator that
   // counts them by place: with two or more connected, every one after
@@ -3739,6 +3770,13 @@
   // is chosen before its clip plays; `loud` whether Sound is on; `helper` whether
   // Rux Emu Helper answers. `front` puts the view's face in front, or the
   // Library back; `desk` opens the Library's own Saves or Controllers.
+  // For Download: whether a game waits on its console's setup, what stands
+  // in its way, `stop`, which asks before a download stops, `answer`, which
+  // gives the page's words their answer by its place, and `rest`, what is
+  // wrong while nothing else is said. For Play: `launch`, its checklist as
+  // it stands, each step with how it stands and its words, the words that
+  // stopped it and its answers' labels; `answerPlay` an answer by its place;
+  // `endPlay`, which lets Play's state go; and `playing`, the game that plays.
   R.library = {
     owner: () => owner,
     helper: () => Boolean(helper),
@@ -3750,6 +3788,16 @@
     next: g => nextOf(g),
     about: g => ({ facts: info.get(keyOf(g))?.facts ?? null, words: info.get(keyOf(g))?.description ?? '', played: playedOf(g) }),
     said: () => saying,
+    answer: i => { const run = saying.answers[i]?.[1]; say(); run?.(); },
+    rest: () => (serverAway() ? 'The home server is not answering. Downloads wait until it does.' : ''),
+    waits: g => waiting.has(keyOf(g)),
+    note: inWayOf,
+    stop: askStop,
+    launch: () => launch && { state: launch.state, name: launch.name, note: launch.note, answers: launch.answers.map(([label]) => label),
+      steps: STEPS().map((step, i) => { const how = standing(i, launch); return { how, words: stepWords(step, how, launch) }; }) },
+    answerPlay: i => { const run = launch?.answers[i]?.[1]; if (run) run(); else endLaunch(); },
+    endPlay: endLaunch,
+    playing: playingOf,
     key: glyph,
     pixels: pixelsWhenSmall,
     clipWait: CLIP_WAIT,

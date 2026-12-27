@@ -188,12 +188,6 @@ None open.
 
 ## Tasks
 
-- [ ] Download and Play on the view, in place of the Library's window
-      over it: the bars on the covers, the question
-      before a download stops, a console set up by the same press, the
-      checklist over the title screen with its questions and its waits,
-      the screen while a game plays, and each failure in the line for
-      words.
 - [ ] The view in front with the controller when a game quits, and sound
       from a controller's press alone; the report says what only a real
       game quitting showed.

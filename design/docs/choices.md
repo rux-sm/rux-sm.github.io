@@ -102,9 +102,8 @@ header's bar spans the window, with its menu button and name at the left and
 its actions at the right; the side nav stands at the left edge and the
 header's panels open at the right one. They are there on every page and in
 every theme, as Carbon's UI shell has them, so what a person reaches for never
-moves from one app to the next. Geist dark and Rux dark hold the
-header's contents, the nav its menu button opens and the panels 16px in from
-those edges, on every page alike. CSS draws all of it, so the first paint is
+moves from one app to the next. Geist dark's bar keeps its own 16px
+around its 32px buttons. CSS draws all of it, so the first paint is
 the final layout. A narrow page's content is 76.25rem (1220px) centred in the
 window, as Geist's pages are, or the window where it is narrower: a reading
 width, right for prose and forms, and the default on every template. Beside a
@@ -118,9 +117,8 @@ whatever opens in it, so a panel takes its width from the work beside it and
 no edge of the page moves. It is the choice for a page that is worked in
 rather than read, such as a board or a wide table, and the scheduler's board
 takes it. A wide page that should fill the window declares
-`data-frame="wide fill"`, a frame that is the window itself. Geist dark and
-Rux dark rule a frame that stands in from the window with two
-hairlines down its text's edges, as Geist's pages do. Attested by `elements-grid--full-width` and `sink/grid.html`.
+`data-frame="wide fill"`, a frame that is the window itself. No theme
+draws the frame's edges. Attested by `elements-grid--full-width` and `sink/grid.html`.
 Suggestion: narrow unless the page's main thing is wider than a paragraph.
 Wide is one attribute on `<html>`, beside the grid's own modifier.
 

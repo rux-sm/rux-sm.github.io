@@ -19,9 +19,8 @@
 .games-main:has(#games-library) { padding-block: var(--frame-header-gap, var(--rux-spacing-05)) var(--rux-spacing-05); }
 @media (min-width: 42rem) {
   .games-main:has(#games-library) { padding-inline: var(--rux-spacing-05); }
-  .games-main > .rux--css-grid { padding-inline: var(--frame-inset, 0px); }
+  .games-main > .rux--css-grid { padding-inline: 0; }
   .games-main > .rux--css-grid > .rux--css-grid-column { margin-inline: 0; }
-  :root[data-frame~="fill"] .games-main > .rux--css-grid { padding-inline: 0; }
 }
 /* A list or a table fills the frame; a paragraph keeps a reading width
    inside it, 42rem, Carbon's medium breakpoint, as the scheduler's records

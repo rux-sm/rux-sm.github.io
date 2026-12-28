@@ -26,10 +26,8 @@ first paint is the final layout and nothing moves once the scripts load.
 - **The shell never moves.** In every theme and on every page the header's
   contents, the side nav and the header's menus stand on the window's edges,
   as Carbon's UI shell has them, so the buttons a person reaches for are in
-  one place in every app. Geist dark and Rux dark hold the header's
-  contents, the nav its menu button opens and the menus 16px in, on every
-  page alike, and rule a frame that stands in from the window with two
-  hairlines down its text's edges.
+  one place in every app. No theme holds them in or draws the frame's
+  edges; Geist dark's bar keeps its own 16px around its 32px buttons.
 - **A nav that stands open stands on the window's edge,** and the content
   beside it keeps the nav's width clear, so its text stands in the middle of
   the room beside the nav.
@@ -46,8 +44,8 @@ first paint is the final layout and nothing moves once the scripts load.
 - **A wide frame keeps its width whatever opens in it.** A panel takes its
   width from the work beside it, so opening one moves no edge of the page.
 - **A wide page that should fill the window says so** by declaring
-  `data-frame="wide fill"`, a frame with no edge and no lines, as every
-  Scheduler page does.
+  `data-frame="wide fill"`, a frame with no edge, as every Scheduler page
+  does.
 - **Design places the whole shell,** so no app lines its header up with its
   content in code of its own.
 - **CSS draws the frame on the first paint.** No script measures a page to

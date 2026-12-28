@@ -11,9 +11,8 @@
    16px is the panes' inset. */
 .paint-main { padding-block: var(--frame-header-gap, var(--rux-spacing-05)) var(--rux-spacing-05); }
 @media (min-width: 42rem) {
-  .paint-main > .rux--css-grid { padding-inline: var(--frame-inset, 0px); }
+  .paint-main > .rux--css-grid { padding-inline: 0; }
   .paint-main > .rux--css-grid > .rux--css-grid-column { margin-inline: 0; }
-  :root[data-frame~="fill"] .paint-main > .rux--css-grid { padding-inline: 0; }
 }
 .paint-page { display: grid; gap: 1rem; }
 /* THE NOTES stand over the page at the bottom right, as the Scheduler's

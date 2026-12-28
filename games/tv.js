@@ -1,5 +1,5 @@
 /* ==========================================================================
-   tv.js — the Library in one layout, its other face until it is the page
+   tv.js — the Library in one layout, the face Games opens in
    --------------------------------------------------------------------------
    One page for a controller and a pointer alike. The playlists and the
    consoles stand in a row across the top. Under it the chosen game fills
@@ -19,11 +19,12 @@
 
    It draws only what `R.library` hands it and changes nothing itself: the
    Library chooses, plays and downloads, and tells this face what changed.
-   The TV button over the Library's wall opens it, and so does ?tv, or the
-   page's start where it was the face open last on this Mac; B on the
-   wall's first row goes back to the Library. It is offered where the
-   helper answers and the window is as wide as the Library's three panes,
-   65.25rem.
+   Games opens in it where the helper answers and the window is as wide as
+   the Library's three panes, 65.25rem. B on the wall's first row goes to
+   the three panes, which hold what this layout lacks yet, and the button
+   over their wall comes back. It stands under the site's header while the
+   pointer or the keyboard is in use, and fills the window, over the
+   header, while a controller is.
 
    The arrows choose a cover, and the page scrolls so it shows: to its top
    for a cover in the first row, else past the game. Up from the first row
@@ -47,8 +48,6 @@
   const $ = id => document.getElementById(id);
   const { el, nameOf } = R;
   const root = $('games-tv');
-  // Which face of Games was open last on this Mac, kept in this browser.
-  const KEPT = 'emu-face';
   const roomy = matchMedia('(min-width: 65.25rem)');
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keyOf = g => `${g.system}/${g.title}`;
@@ -63,23 +62,18 @@
   let banded = false;
   const page = $('games-tv-page');
 
-  // The page's frame and the Library stand still behind the view, so the
-  // focus stays in it.
+  // The three panes stand still behind the view, so the focus stays in it,
+  // and the site's header too while a controller is in use, when the view
+  // is over it.
   function stand(shown) {
     root.hidden = !shown;
-    for (const n of document.querySelectorAll('.rux--header, #main-content')) n.inert = shown;
+    $('main-content').inert = shown;
+    document.querySelector('.rux--header').inert = shown && byPad;
   }
-  // ?tv is the view's address, put first in the page's and taken off as the view closes.
-  function address(shown) {
-    const url = new URL(location.href);
-    url.searchParams.delete('tv');
-    const rest = url.searchParams.toString();
-    url.search = shown ? `tv${rest ? `&${rest}` : ''}` : rest;
-    history.replaceState(null, '', url);
-  }
-  const keep = face => { try { localStorage.setItem(KEPT, face); } catch { /* it opens on the Library next time */ } };
-  const wanted = () => roomy.matches && (new URL(location.href).searchParams.has('tv')
-    || (() => { try { return localStorage.getItem(KEPT) === 'tv'; } catch { return false; } })());
+  const wanted = () => roomy.matches;
+  // Whether the helper answered when Games was last open in this browser,
+  // which library.js keeps: the view's shape stands at the start only then.
+  const helped = () => { try { return localStorage.getItem('emu-foot') > 0; } catch { return false; } };
 
   // A-Z by name, which the next letter needs, whatever order the wall stands in.
   const games = () => [...L.games()].sort((a, b) => nameOf(a).localeCompare(nameOf(b), undefined, { numeric: true, sensitivity: 'base' }));
@@ -97,6 +91,8 @@
     if (yes === byPad) return;
     byPad = yes;
     root.classList.toggle('games-tv--pad', byPad);
+    stand(true);
+    scrolled();
     said.acts = '';
     drawActs();
     drawPlay();
@@ -666,7 +662,7 @@
       : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
       : stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
       : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
-        : zone === 'top' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, [['b'], low() ? 'Top' : 'Library']];
+        : zone === 'top' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, [['b'], low() ? 'Top' : 'Old layout']];
     $('games-tv-hints').replaceChildren(...hints.map(([moves, words]) => {
       const hint = el('span', 'games-tv__hint');
       const one = moves.length === 1;
@@ -764,7 +760,7 @@
       if (run) run(); else if (L.stands(g).state === 'arriving') L.stop(g);
     } else if (move === 'b') {
       L.sound('drop');
-      // From a lower row, back to the wall's top and its first game; from there, to the Library.
+      // From a lower row, back to the wall's top and its first game; from there, to the three panes.
       if (low()) pick(games()[0], { quiet: true }); else close();
     } else if (move === 'lt' || move === 'rt') {
       const all = L.consoles();
@@ -780,6 +776,8 @@
   // that closes a window is seen while that window is still open.
   window.addEventListener('keydown', e => {
     if (!on || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.rux--modal.is-visible, .rux--menu--open')) return;
+    // A key pressed in the site's header or one of its menus is that part's own.
+    if (e.target !== document.body && !root.contains(e.target)) return;
     const move = KEYS[e.key];
     if (!move) return;
     e.preventDefault();
@@ -815,14 +813,12 @@
     L = R.library;
     if (!L.helper() || !roomy.matches) { close(); return; }
     on = true;
+    byPad = padOn();
     stand(true);
-    keep('tv');
-    address(true);
     L.front(face);
     Object.assign(said, { places: '', wall: '', acts: '', play: '', answers: '', asked: '' });
     shown = null;
     zone = 'wall';
-    byPad = padOn();
     root.classList.toggle('games-tv--pad', byPad);
     drawPlaces();
     drawWall();
@@ -838,10 +834,7 @@
   function close() {
     const was = on;
     on = false;
-    // A view that was asked for and could not open is not asked for again.
-    if (!root.hidden) keep('desk');
     stand(false);
-    address(false);
     if (!was) return;
     zone = 'wall';
     banded = false;
@@ -872,8 +865,8 @@
   }
   roomy.addEventListener('change', () => { if (on && !roomy.matches) close(); });
   $('games-tv-go').addEventListener('click', open);
-  // Asked for at the page's start, the view's shape stands until the Library has read the games.
-  if (wanted()) stand(true);
+  // At the page's start the view's shape stands until the Library has read the games.
+  if (wanted() && helped()) stand(true);
 
   R.tv = { wanted, open, close, failed };
 })();

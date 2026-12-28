@@ -11,19 +11,20 @@ the MacBook's own screen and on a TV: the consoles across the top, the
 chosen game large over its fan art, and the console's every game under it.
 Nothing is switched to go from the desk to the couch.
 
-The Library today has two looks: three panes with small words for a
-pointer, and a TV screen, `games/tv.js`, that a controller opens from it.
-This plan grows the TV screen until it holds everything the three panes
-do, makes it the page, and deletes the panes.
+Games opens in that layout, `games/tv.js`, where the helper answers and
+the window is wide. The three panes it grew out of are still behind it,
+one press away, for what the layout lacks. This plan grows the layout
+until it holds everything the panes do, and deletes the panes.
 
 ## Decisions
 
 ### How it is built
 
-- **The view becomes the page.** `games/tv.js` already draws from what
-  `games/library.js` hands it as `R.library`, so it grows into the one
-  layout while the three panes stay the page, and takes their place in one
-  step once nothing is left in them.
+- **The view is what Games opens in, and becomes the page.** `games/tv.js`
+  draws from what `games/library.js` hands it as `R.library`. B on the
+  wall's first row goes to the three panes, the button over their wall
+  comes back, and a link to a game's details opens them, until nothing is
+  left in them and they are deleted.
 - **`games/library.js` stays the one owner of what is chosen and what is
   done.** Play, Download, saves and the controllers' status are its own,
   and the layout calls nothing else.
@@ -46,8 +47,11 @@ do, makes it the page, and deletes the panes.
 
 ### The screen
 
-- **The top row holds the pages' menu, the playlists, the consoles and
-  Search.** A console is its drawing from `games/brand/consoles/` and a
+- **The site's header stays over the page while the pointer or the
+  keyboard is in use,** with the pages' menu, Search, the account and the
+  app switcher as on every Games page. **While a controller is in use the
+  page fills the window, over the header.**
+- **The top row holds the playlists and the consoles.** A console is its drawing from `games/brand/consoles/` and a
   playlist its picture, each with its name while it is chosen or under the
   pointer, so every one fits. A console this Mac is not set up for is
   faded.
@@ -65,8 +69,7 @@ do, makes it the page, and deletes the panes.
   cover, logo, facts and the same four buttons, so Play is never off
   screen.
 - **Everything else opens as a panel at the right,** over the page: Saves,
-  the controllers and the game's options. The pages' menu opens at the
-  left.
+  the controllers and the game's options.
 - **One line at the foot is the page's place for words:** what is wrong at
   rest, a move's name while it runs, and what it did or why it failed.
 - **A controller in use brings the hints at the foot and a letter on each
@@ -85,7 +88,7 @@ do, makes it the page, and deletes the panes.
 | The Library panel under 56rem | gone, since the top row scrolls |
 | Show, Sort, Play next, Set up, the emulator's Settings gear | the wall's head, as now |
 | The emulator's Settings window | as now |
-| The TV button and `?tv` | gone; `?tv` opens the Library |
+| The button over the three panes' wall | gone |
 | A cover | a press chooses it, two play it; right-click opens the game's options |
 | Dragging a cover | onto its console in the top row, or within a playlist |
 | The game's pane, the right pane | the chosen game over the wall, and the band |
@@ -101,7 +104,7 @@ do, makes it the page, and deletes the panes.
 | The side panel | About this copy, in the game's options |
 | The strip at the pane's foot | the line for words |
 | The starting checklist window | Play's screen, its steps over the game's title screen |
-| The site's header: pages, Search, account, app switcher | the top row: ☰ holds the pages, the account and the app switcher; Search stands at its end |
+| The site's header: pages, Search, account, app switcher | stays, for the pointer and the keyboard; a controller in use hides it, and opens Search by the right stick pressed in |
 
 What `emu-game-tile.md` and `games-library-polish.md` add to the game's
 pane goes where this table puts the pane's parts.
@@ -110,8 +113,7 @@ pane goes where this table puts the pane's parts.
 
 - **The arrows choose a cover, and A plays the chosen game.** Up from the
   first row of covers goes to the wall's head, and up again to the top
-  row, so a controller reaches Sort, the console's settings, the pages'
-  menu and Search.
+  row, so a controller reaches Sort and the console's settings.
 - **X opens Saves and Y the controllers,** each closing its own again.
 - **Start opens the game's options,** as a console's own menu button
   does; today it plays, which A does.
@@ -214,14 +216,14 @@ None open.
 - [ ] The Controllers panel: each controller with its status, the
       console's buttons lit by presses, why one needs a fix, Set up, and
       a controller's own options.
-- [ ] Search in the top row, and the Library's keyboard for a save's name
-      and note and a playlist's name.
-- [ ] The pages' menu in the top row, with the account and the app
-      switcher.
+- [ ] Search for a controller, opened by the right stick pressed in, and
+      the Library's keyboard for a save's name and note and a playlist's
+      name.
 - [ ] What a member sees, a Mac with no helper, a narrow window, a phone
       and an iPad.
-- [ ] Make the view the page: delete the three panes, the TV button, the
-      second face and what `?tv` does, rename `games/tv.js` and its
+- [ ] Make the view the page: delete the three panes, the button over
+      their wall and the second face, rename
+      `games/tv.js` and its
       classes, and bring `games/README.md` and
       `games/docs/feature-map.md` to it.
 - [ ] Delete the mocks, `design/m/tv-layouts.html` and

@@ -868,9 +868,11 @@ button.games-slot__box:disabled:hover { background: transparent; }
 /* A part of the plain drawing fills as it is pressed, as a drawn one does. */
 .games-padmap__part.is-down { fill: var(--rux-interactive); stroke: var(--rux-interactive); }
 
-/* THE LIBRARY IN ONE LAYOUT, tv.js's: the Library's other face, over the
-   page and its header and under a window or a menu. Every size is a share
-   of the window, `--games-tv-u`, a sixteenth of a 1080p TV's 16px, so the
+/* THE LIBRARY IN ONE LAYOUT, tv.js's, over the three panes and under a
+   window or a menu: under the site's header, Carbon's 3rem, and that
+   header's own menus while the pointer is in use, and over the header,
+   filling the window, while a controller is. Every size is a share of the
+   window, `--games-tv-u`, a sixteenth of a 1080p TV's 16px, so the
    smallest words are 24px there and the page fills a MacBook's taller
    window alike. Words over the fan art stand on shades of the theme's own
    background, so they read in a light theme and a dark one. What moves is
@@ -878,8 +880,9 @@ button.games-slot__box:disabled:hover { background: transparent; }
    a picture coming in. */
 .games-tv-go[hidden] { display: none; }
 @media (max-width: 65.24rem) { .games-tv-go { display: none; } }
-.games-tv { --games-tv-u: min(100vw / 120, 100vh / 67.5); position: fixed; inset: 0; z-index: 8500; overflow: hidden; background: var(--rux-background); color: var(--rux-text-primary); font-size: calc(1.5 * var(--games-tv-u)); line-height: 1.3; outline: none; }
+.games-tv { --games-tv-u: min(100vw / 120, 100vh / 67.5); --games-tv-top: 3rem; --games-tv-h: calc(100vh - var(--games-tv-top)); position: fixed; inset: var(--games-tv-top) 0 0; z-index: 7000; overflow: hidden; background: var(--rux-background); color: var(--rux-text-primary); font-size: calc(1.5 * var(--games-tv-u)); line-height: 1.3; outline: none; }
 .games-tv[hidden] { display: none; }
+.games-tv--pad { --games-tv-top: 0px; z-index: 8500; }
 .games-tv--pad, .games-tv--pad button { cursor: none; }
 .games-tv button { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .games-tv :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
@@ -888,7 +891,7 @@ button.games-slot__box:disabled:hover { background: transparent; }
 /* The page scrolls: the game, then the wall. Its band is raised only within it, so what opens over the page covers the band too. */
 .games-tv__page { position: absolute; inset: 0; isolation: isolate; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
 /* The game over its fan art, as tall as leaves the wall's first row showing. */
-.games-tv__hero { position: relative; block-size: min(100vh - 26 * var(--games-tv-u), 50 * var(--games-tv-u)); min-block-size: calc(41.5 * var(--games-tv-u)); overflow: hidden; }
+.games-tv__hero { position: relative; block-size: min(var(--games-tv-h) - 26 * var(--games-tv-u), 50 * var(--games-tv-u)); min-block-size: calc(41.5 * var(--games-tv-u)); overflow: hidden; }
 .games-tv__back, .games-tv__shade { position: absolute; inset: 0; }
 .games-tv__art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-tv__waiting { opacity: 0; }
@@ -953,7 +956,7 @@ button.games-slot__box:disabled:hover { background: transparent; }
 /* The wall, under the game: what its games are and how many, then every
    cover, each as wide as its own box, the chosen one ringed. It is at
    least as tall as the window under the band, so the page scrolls that far. */
-.games-tv__wall { box-sizing: border-box; min-block-size: calc(100vh - 15 * var(--games-tv-u)); padding: 0 calc(6 * var(--games-tv-u)) calc(10 * var(--games-tv-u)); }
+.games-tv__wall { box-sizing: border-box; min-block-size: calc(var(--games-tv-h) - 15 * var(--games-tv-u)); padding: 0 calc(6 * var(--games-tv-u)) calc(10 * var(--games-tv-u)); }
 .games-tv__head { display: flex; align-items: baseline; gap: calc(1.5 * var(--games-tv-u)); box-sizing: border-box; block-size: calc(5 * var(--games-tv-u)); padding-block-start: calc(1 * var(--games-tv-u)); }
 .games-tv .games-tv__head-name { font-size: calc(2.25 * var(--games-tv-u)); line-height: 1.2; font-weight: 600; }
 .games-tv__count { color: var(--rux-text-secondary); }

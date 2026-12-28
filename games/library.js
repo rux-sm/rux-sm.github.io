@@ -2893,7 +2893,7 @@
   function render() {
     const mac = Boolean(helper);
     for (const id of ['games-strip', 'games-about']) $(id).hidden = !mac;
-    // The TV screen needs the helper, as the game's pane does.
+    // The one layout needs the helper, as the game's pane does.
     $('games-tv-go').hidden = !mac;
     $('games-library').classList.toggle('games-library--mac', mac);
     // A Mac at a desk with no helper answering, or one too old for this
@@ -3764,7 +3764,8 @@
     try { localStorage.setItem(OPENS, R.BOX[chosen]); localStorage.setItem(FOOT, helper ? 1 : 0); } catch { /* the skeleton keeps the usual shape */ }
     render();
     showChosen();
-    if (R.tv.wanted()) { if (helper) R.tv.open(); else R.tv.close(); }
+    // Games opens in the one layout, but for a link to a game's details, which the three panes hold.
+    if (R.tv.wanted()) { if (helper && !(asked && details)) R.tv.open(); else R.tv.close(); }
     if (helper) { watchPlay(); askServer(); readFull(); }
     if (asked && (details || !helper)) openGame(asked, coverOf(asked));
   }

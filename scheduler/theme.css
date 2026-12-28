@@ -887,21 +887,18 @@
   /* Each column's name starts over what the column holds: a day's over its
      trips' words. */
   [data-theme="rux-100"] .scheduler-band__strip .scheduler-day { justify-content: flex-start; }
-  /* A column is headed by its name alone, over its cards' words: Fleet in
-     the primary text, as its panel's title row is the toolbar's, and Name in
-     the day letters' grey. */
+  /* A column is headed by its name alone, over its cards' words, in the days'
+     grey. */
   [data-theme="rux-100"] :is(#scheduler-fleet-sort, #scheduler-fleet-more, #scheduler-rail-sort) { display: none; }
   [data-theme="rux-100"] .scheduler-sort__name {
     display: block;
     align-self: center;
     padding-inline-start: var(--scheduler-pane-side);
-    color: var(--rux-text-primary);
+    color: var(--rux-text-secondary);
     font-weight: var(--rux-heading-compact-01-font-weight);
     white-space: nowrap;
   }
-  [data-theme="rux-100"] .scheduler-avail__day--head > .scheduler-sort__name { color: inherit; }
   [data-theme="rux-100"] .scheduler-sort__count {
-    color: var(--rux-text-secondary);
     font-size: var(--rux-label-01-font-size);
     font-weight: var(--rux-label-01-font-weight);
   }
@@ -1370,14 +1367,20 @@
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:not(.rux--btn--icon-only):first-child { padding-inline-start: calc(var(--scheduler-pane-side) - 1px); }
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:last-child:not(:first-child) { padding-inline-end: calc(var(--scheduler-pane-side) - 1px); }
 }
-/* A bus or driver whose card is open, or a driver picked out, keeps the
-   pointer's grey with no ring, since the card points at it. */
+/* Each has the line a panel's tiles have, inside its edge, and keeps it
+   whatever its fill: one whose card is open, or a driver picked out, takes
+   the pointer's grey and no other ring, since the card points at it. The bar
+   of a driver's hours lies over the card, so it draws the line too. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name) {
   --scheduler-tile-fill: var(--scheduler-raised);
   --scheduler-tile-hover: var(--scheduler-raised-hover);
   --scheduler-tile-selected: var(--scheduler-raised-hover);
-  --scheduler-tile-ring: transparent;
+  --scheduler-tile-ring: var(--rux-border-subtle-01);
 }
+/* A green one has its trip's green edge. */
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--geist-green-400); }
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before,
+:where([data-theme="rux-100"]) .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring); }
 /* The kinds of row are parted by the room each keeps over its first card and
    under its last, 32px between two kinds' cards where two of a kind stand
    8px apart, with no page between them, which here is the sheet's own colour

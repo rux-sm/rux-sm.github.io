@@ -50,7 +50,7 @@ something needs doing:
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's pill | Carbon's small tag, its row's 18px, square; its press takes the same 18px and 4px past either side |
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 16px from the day band and its panel's edges, its words 24px in, so the rail is 178px with its panel's two lines, 458px with its week out; on a phone it keeps the 8px; an open card keeps the pointer's grey with no ring |
+| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in its trip's green edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 16px from the day band and its panel's edges, its words 24px in, so the rail is 178px with its panel's two lines, 458px with its week out; on a phone it keeps the 8px; an open card keeps the pointer's grey and that line, with no other ring |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose page is the sheet's own colour, they meet with no gap and no line, two kinds' cards 32px apart, or on a phone on one 1px line, a card 8px from it. One with no row open takes no room |
 | The board | 16px of page round it, and between it and the drivers; in Rux 100 from 672px up the week, its toolbar with it, and the drivers are two square panels, each in its own 1px line, while a record page's panel meets the window's edges with one line beside its list |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
@@ -85,8 +85,8 @@ rows are level. The week's is the toolbar, its first button on the bus tiles'
 edge, its buttons 8px apart, each in a 1px border of that grey; the drivers' is
 Drivers, 24px in over the tiles' words, and the chevron at its end. The label
 rows are the 40px bands: Fleet, with a filtered fleet's count, `2 match`, in
-label-01 beside it, then the days, each name over its trips' words; and Name, in
-the day letters' grey, then the letters with the week out. The orders and Show
+label-01 beside it, then the days, each name over its trips' words; and Name,
+then the day letters with the week out, Fleet and Name in the days' grey. The orders and Show
 equipment are submenus of the toolbar's ⋮. The line beside the buses runs from
 the label row's top to the panel's foot.
 

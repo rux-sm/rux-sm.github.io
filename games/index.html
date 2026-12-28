@@ -451,6 +451,14 @@
       <ul class="games-tv__side-list" id="games-tv-saves-list"></ul>
     </div>
   </div>
+  <div class="games-tv__side" id="games-tv-pads" hidden>
+    <button class="games-tv__side-shade" id="games-tv-pads-shade" type="button" tabindex="-1" aria-label="Close Controllers"></button>
+    <div class="games-tv__side-in" role="dialog" aria-labelledby="games-tv-pads-of">
+      <p class="games-tv__side-label">Controllers</p>
+      <h2 class="games-tv__side-of" id="games-tv-pads-of"></h2>
+      <ul class="games-tv__side-list" id="games-tv-pads-list"></ul>
+    </div>
+  </div>
   <div class="games-tv__side" id="games-tv-options" hidden>
     <button class="games-tv__side-shade" id="games-tv-options-shade" type="button" tabindex="-1" aria-label="Close Options"></button>
     <div class="games-tv__side-in" role="dialog" aria-labelledby="games-tv-options-of">
@@ -628,6 +636,7 @@
     </div>
     <div class="rux--modal-content games-padmap-body">
       <p class="games-padmap-note" id="games-padmap-note" role="status"></p>
+      <p class="games-padmap-note" id="games-padmap-hold"></p>
       <!-- The game's controller type, where its console has more than one,
            which library.js fills. -->
       <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline games-padmap-type" id="games-pad-type" hidden>

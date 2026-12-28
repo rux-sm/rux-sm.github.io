@@ -173,15 +173,13 @@ pane goes where this table puts the pane's parts.
 ### Controllers
 
 - **The panel shows every controller kept, on or off,** each with its
-  player, Ready, Needs a fix or New, and its battery.
-- **One that is on opens the console's buttons.** The console's own
-  controller is drawn as the map draws it, each press lighting its button,
-  beside a list of the console's buttons with the controller's own for
-  each. Where it needs a fix it says why and offers Set up.
-- **A controller's own options are in its row:** Set up, Rename, First to
-  Fourth, and Same as another or Its own controller.
-- **A press in the panel only lights its place,** so B is held to close
-  it.
+  place, its player, its battery, and Ready, New, or Needs a fix and why.
+- **A controller's own options are in its row:** Buttons, Fix it where it
+  needs one, First to Fourth, and Same as another or Its own controller.
+  Rename joins them with the keyboard for names, and Set up once a
+  controller alone can skip a button it lacks and keep what it learnt.
+- **Buttons opens the map's own window,** where each press lights the
+  console's button it is, so B is held to close it.
 
 ### Who sees what
 
@@ -212,12 +210,11 @@ None open.
       its picture and Delete, with the keyboard for names.
 - [ ] The Saves panel's remaining actions: Rename, its note, Earlier
       copies, Download, Add a save from a file and Bring back.
-- [ ] The Controllers panel: each controller with its status, the
-      console's buttons lit by presses, why one needs a fix, Set up, and
-      a controller's own options.
+- [ ] A controller's Set up in the Controllers panel: a button it lacks
+      skipped and what it learnt kept with no pointer.
 - [ ] Search for a controller, opened by the right stick pressed in, and
-      the Library's keyboard for a save's name and note and a playlist's
-      name.
+      the Library's keyboard for a save's name and note, a playlist's
+      name and a controller's name.
 - [ ] What a member sees, a Mac with no helper, a narrow window, a phone
       and an iPad.
 - [ ] Make the view the page: delete the three panes, the button over

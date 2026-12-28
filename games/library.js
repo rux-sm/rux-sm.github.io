@@ -2138,39 +2138,78 @@
       }
     }
   }
-  // THE CONTROLLERS VIEW, in the game's pane as Saves is: every controller
-  // the account keeps, on or off, and any on that it does not keep yet, in
-  // the order of their places, each with its name, its place and the player
-  // it plays as now. One that is on opens its Buttons window; the owner's
-  // menu on each renames it or gives it another place.
-  async function fillPads() {
-    const list = $('games-pads-list');
+  // THE CONTROLLERS the account keeps, on or off, and any on that it does
+  // not keep yet, in the order of their places: each with its name, its
+  // place and the player it plays as now in words, `now` the controller
+  // where it is on, `open` what opens its Buttons window, and `others` the
+  // controllers it could be the same as.
+  async function padRows() {
     const [info, pads] = await Promise.all([padInfoNow(), padsKnown()]);
-    if (view !== 'games-pads') return;
     const system = R.pads.modeOf(game?.system ?? chosen, game);
     const playing = new Map(padOrder(pads, info, SLOTS).map(({ c, player }) => [c.id, { c, player }]));
     const rows = [...info].map(([id, row]) => ({ id, name: row.name, details: row.details }));
     for (const p of pads) if (!info.has(p.id) && !rows.some(r => r.id === p.id)) rows.push({ id: p.id, name: p.name, details: {} });
     rows.sort((a, b) => (a.details.player ?? 9) - (b.details.player ?? 9) || a.name.localeCompare(b.name));
-    list.replaceChildren(...rows.map(r => {
+    for (const r of rows) {
       const now = playing.get(r.id) ?? (pads.some(p => p.id === r.id) ? { c: pads.find(p => p.id === r.id) } : null);
+      const place = PLACES[(r.details.player ?? 0) - 1];
+      const same = rows.find(o => o.id === r.details.sameAs);
+      Object.assign(r, { now,
+        open: now && helper && system ? async () => {
+          const reads = await readPads(system, pads);
+          openPadMap(now.c, system, reads[now.c.family], now.c.place);
+        } : null,
+        said: same ? `Same as ${same.name}` : [place, !now ? 'Off' : now.player ? `On as player ${now.player}` : 'On', now && batteryOf(now.c)].filter(Boolean).join(' · '),
+        others: rows.filter(o => o.id !== r.id && !o.details.sameAs && o.id.split('@')[0] !== r.id.split('@')[0]) });
+    }
+    return rows;
+  }
+  // A CONTROLLER'S OPTIONS, the owner's, one list for its menu and for a
+  // view's panel, in groups: Buttons, where it is on, Set up, where it is
+  // on, and Rename; its place in the order, First to Fourth, the one it has
+  // on; and Same as another, which joins a controller that gives another
+  // model over a cable than over Bluetooth to its other row, or Its own
+  // controller where it is joined. `desk` marks one the three panes alone
+  // hold.
+  function padActs(r) {
+    const keep = async (name, details, words) => {
+      try { await R.data.setController(r.id, name, details); } catch (error) { sayNo(error.message); return; }
+      padInfo = null;
+      padReading = null;
+      say(words);
+      renderPad();
+    };
+    return [
+      ...(r.open ? [{ group: 'top', id: 'buttons', words: 'Buttons', run: r.open }] : []),
+      ...(r.now ? [{ group: 'top', id: 'setup', words: 'Set up', desk: true, run: () => learnPad(r, r.now.c) }] : []),
+      { group: 'top', id: 'rename', words: 'Rename', desk: true, run: () => renamePad(r, keep) },
+      ...PLACES.map((name, i) => ({ group: 'place', id: `place-${i + 1}`, words: name, on: r.details.player === i + 1, run: async () => {
+        try { await swapPlaces(r.id, r.details.player, i + 1); } catch (error) { sayNo(error.message); return; }
+        await keep(r.name, { ...r.details, player: i + 1 }, `The ${r.name} is ${name.toLowerCase()} in the order.`);
+      } })),
+      ...(r.details.sameAs ? [{ group: 'same', id: 'own', words: 'Its own controller', run: () => { const { sameAs, ...rest } = r.details; return keep(r.name, rest, `The ${r.name} is its own controller.`); } }]
+        : r.others.map(o => ({ group: 'same', id: `same-${o.id}`, words: `Same as ${o.name}`, run: () => keep(r.name, { ...r.details, sameAs: o.id }, `The ${r.name} plays as the ${o.name}.`) }))),
+    ];
+  }
+  // THE CONTROLLERS VIEW, in the game's pane as Saves is: every controller
+  // in the order of their places, each with its name, its place and the
+  // player it plays as now. One that is on opens its Buttons window; the
+  // owner's menu on each is its options, a line between their groups.
+  async function fillPads() {
+    const list = $('games-pads-list');
+    const rows = await padRows();
+    if (view !== 'games-pads') return;
+    list.replaceChildren(...rows.map(r => {
       const li = el('li', 'games-slot');
       li.dataset.pad = r.id;
-      const open = now && helper && system ? async () => {
-        const reads = await readPads(system, pads);
-        openPadMap(now.c, system, reads[now.c.family], now.c.place);
-      } : null;
-      const box = el(open ? 'button' : 'span', 'games-slot__box');
-      if (open) { box.type = 'button'; box.addEventListener('click', open); }
+      const box = el(r.open ? 'button' : 'span', 'games-slot__box');
+      if (r.open) { box.type = 'button'; box.addEventListener('click', r.open); }
       const mark = el('span', 'games-slot__mark');
       const icon = iconOf('#i-game--console');
       icon.setAttribute('class', 'games-slot__icon');
       mark.append(icon);
       const words = el('span', 'games-row__main games-save__words');
-      const place = PLACES[(r.details.player ?? 0) - 1];
-      const same = rows.find(o => o.id === r.details.sameAs);
-      const said = same ? `Same as ${same.name}` : [place, !now ? 'Off' : now.player ? `On as player ${now.player}` : 'On', now && batteryOf(now.c)].filter(Boolean).join(' · ');
-      words.append(el('span', 'games-slot__player', r.name), el('span', 'games-save__note', said));
+      words.append(el('span', 'games-slot__player', r.name), el('span', 'games-save__note', r.said));
       box.append(mark, words);
       li.append(box);
       if (owner) {
@@ -2185,39 +2224,22 @@
         const dots = iconOf('#i-overflow-menu--vertical');
         dots.setAttribute('class', 'rux--btn__icon');
         more.append(dots);
-        more.addEventListener('click', () => padMenu(r, open, now?.c ?? null, rows.filter(o => o.id !== r.id && !o.details.sameAs && o.id.split('@')[0] !== r.id.split('@')[0]), more));
+        more.addEventListener('click', () => padMenu(r, more));
         li.append(more);
       }
       return li;
     }));
     if (!rows.length) list.replaceChildren(el('li', 'games-slot games-pads__none', 'No controller yet. Turn one on and press a button.'));
   }
-  function padMenu(r, open, on, others, trigger) {
+  function padMenu(r, trigger) {
     const menu = $('games-pad-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     menu.setAttribute('aria-label', r.name);
-    const keep = async (name, details, words) => {
-      try { await R.data.setController(r.id, name, details); } catch (error) { sayNo(error.message); return; }
-      padInfo = null;
-      padReading = null;
-      say(words);
-      renderPad();
-    };
-    menu.replaceChildren(
-      ...(open ? [menuItem(menu, 'Buttons', open)] : []),
-      ...(on ? [menuItem(menu, 'Set up', () => learnPad(r, on))] : []),
-      menuItem(menu, 'Rename', () => renamePad(r, keep)),
-      Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
-      ...PLACES.map((name, i) => menuItem(menu, name, async () => {
-        try { await swapPlaces(r.id, r.details.player, i + 1); } catch (error) { sayNo(error.message); return; }
-        keep(r.name, { ...r.details, player: i + 1 }, `The ${r.name} is ${name.toLowerCase()} in the order.`);
-      }, { checked: r.details.player === i + 1 })),
-      // One controller that gives another model over a cable than over
-      // Bluetooth is joined to its other row, which it then plays as.
-      ...(r.details.sameAs ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
-        menuItem(menu, 'Its own controller', () => { const { sameAs, ...rest } = r.details; keep(r.name, rest, `The ${r.name} is its own controller.`); })]
-        : others.length ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
-          ...others.map(o => menuItem(menu, `Same as ${o.name}`, () => keep(r.name, { ...r.details, sameAs: o.id }, `The ${r.name} plays as the ${o.name}.`)))] : []));
+    const acts = padActs(r);
+    menu.replaceChildren(...acts.flatMap((a, at) => {
+      const item = menuItem(menu, a.words, a.run, { checked: a.on ?? null });
+      return at && acts[at - 1].group !== a.group ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }), item] : [item];
+    }));
     window.Rux.menu.open(menu, trigger);
   }
   // SET UP asks for each of Chrome's standard buttons in turn, by where it is
@@ -2845,6 +2867,7 @@
     padMapOn = { pad, place };
     renderPadType(system);
     $('games-padmap-note').textContent = said();
+    $('games-padmap-hold').textContent = `Hold ${glyph('b')} to close.`;
     $('games-padmap-learn-note').textContent = '';
     $('games-padmap-input').value = mine.name;
     select.onchange = () => { mine.details.model = select.value || undefined; draw(); };
@@ -3594,7 +3617,11 @@
     if (at && at !== document.body) land(at);
   }
   R.onPad(move => {
-    if (!helper || !game || $('games-padmap-modal')?.classList.contains('is-visible')) return;
+    // A press while a map is open only lights its place, so the button that
+    // goes back closes the map once it is held.
+    const mapped = $('games-padmap-modal')?.classList.contains('is-visible');
+    if (move === 'hold-b') { if (mapped) window.Rux.modal.close('games-padmap-modal'); return; }
+    if (!helper || !game || mapped) return;
     const at = document.activeElement;
     const over = layer();
     if (!over && face.move) { face.move(move); return; }
@@ -3805,6 +3832,7 @@
   // console's emulator stands, with Set up and its settings; the game Play
   // next goes to, in a playlist; a game's options, each with what it
   // does, and whether a menu, a window or a panel is open over the page;
+  // the controllers the account keeps, each with its options;
   // Favorite
   // on or off for a game; each player with a controller on; and what Saves
   // says of a game, with how many saves it has, whether one is moving and
@@ -3818,7 +3846,7 @@
   // is chosen before its clip plays; `loud` whether Sound is on and `sound`
   // one of the page's sounds made, by its name; `helper` whether
   // Rux Emu Helper answers. `front` puts the view's face in front, or the
-  // Library back; `desk` opens the Library's own Controllers.
+  // Library back.
   // For Download: whether a game waits on its console's setup, what stands
   // in its way, `stop`, which asks before a download stops, `answer`, which
   // gives the page's words their answer by its place, and `rest`, what is
@@ -3833,7 +3861,6 @@
     sound: name => sfx[name]?.(),
     dark: darkNow,
     front: inFront,
-    desk: () => toView('games-pads'),
     stands: g => stands(g),
     next: g => nextOf(g),
     about: g => ({ facts: info.get(keyOf(g))?.facts ?? null, words: info.get(keyOf(g))?.description ?? '', played: playedOf(g) }),
@@ -3863,6 +3890,19 @@
     games: () => underShow(walled()),
     shows: () => showsNow().map(([id, words, , none]) => ({ id, words, none, on: id === showing })),
     show: setShow,
+    // Every controller as the Controllers view lists it, with how it stands
+    // for the chosen game's console where it plays, and its options: Buttons
+    // and, where it needs a fix, Fix it, for anyone, the rest the owner's;
+    // Set up and Rename are the three panes' alone. `padsFor` is that
+    // console's name.
+    pads: async () => (await padRows()).map(r => {
+      const p = playersNow().find(x => x.h.pad.id === r.id);
+      const fix = p?.h.status.fix ? [{ group: 'top', id: 'fix', words: 'Fix it', run: () => fixPads(padNow.system, [[p.player, p.h]]) }] : [];
+      const acts = padActs(r).filter(a => !a.desk && (owner || a.id === 'buttons'));
+      return { id: r.id, name: r.name, on: Boolean(r.now), said: r.said, kind: p?.kind ?? null, status: p ? (p.h.status.fix ? 'Needs a fix' : p.words) : null, why: p?.h.status.fix ? p.h.status.why : null,
+        acts: [...acts.filter(a => a.id === 'buttons'), ...fix, ...acts.filter(a => a.id !== 'buttons')] };
+    }),
+    padsFor: () => padNow?.consoleName ?? '',
     // Controllers is a view's own button.
     options: g => optionsOf(g, { manual: true }).then(rows => rows.filter(o => o.id !== 'pads')),
     over: () => Boolean(layer()),

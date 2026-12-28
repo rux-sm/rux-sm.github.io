@@ -1008,22 +1008,28 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__side-label { color: var(--rux-text-secondary); }
 .games-tv .games-tv__side-of { margin: calc(.25 * var(--games-tv-u)) 0 calc(2 * var(--games-tv-u)); font-size: calc(2.75 * var(--games-tv-u)); line-height: 1.15; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .games-tv__side-list { flex: 1; min-block-size: 0; overflow: hidden auto; scrollbar-width: none; display: flex; flex-direction: column; gap: calc(.5 * var(--games-tv-u)); margin-inline: calc(-1.25 * var(--games-tv-u)); padding: calc(.25 * var(--games-tv-u)); }
-.games-tv__save { border-radius: calc(.5 * var(--games-tv-u)); outline: calc(.25 * var(--games-tv-u)) solid transparent; outline-offset: calc(-.25 * var(--games-tv-u)); }
-.games-tv__save.is-at { outline-color: var(--rux-text-primary); background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); }
-.games-tv .games-tv__save-go { display: flex; align-items: flex-start; gap: calc(1.25 * var(--games-tv-u)); inline-size: 100%; box-sizing: border-box; padding: calc(1 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)); text-align: start; }
-.games-tv__save-mark { flex: none; inline-size: calc(3 * var(--games-tv-u)); block-size: calc(3 * var(--games-tv-u)); object-fit: contain; image-rendering: pixelated; fill: currentColor; }
-.games-tv__save-words { min-inline-size: 0; display: flex; flex-direction: column; gap: calc(.25 * var(--games-tv-u)); }
-.games-tv__save-name { display: flex; align-items: center; gap: calc(1 * var(--games-tv-u)); font-size: calc(1.75 * var(--games-tv-u)); font-weight: 600; }
-.games-tv__save-tag { flex: none; padding-inline: calc(.75 * var(--games-tv-u)); border-radius: calc(1 * var(--games-tv-u)); background: var(--rux-text-primary); color: var(--rux-background); font-size: calc(1.5 * var(--games-tv-u)); }
-.games-tv__save-note { color: var(--rux-text-secondary); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.games-tv__save-acts { display: flex; flex-direction: column; gap: calc(.25 * var(--games-tv-u)); padding: 0 calc(1.25 * var(--games-tv-u)) calc(1 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
-.games-tv .games-tv__save-act { inline-size: 100%; block-size: calc(3 * var(--games-tv-u)); padding-inline: calc(1 * var(--games-tv-u)); border-radius: calc(.375 * var(--games-tv-u)); text-align: start; }
-.games-tv .games-tv__save-act--danger { color: var(--rux-text-error); }
-.games-tv .games-tv__save-act.is-at { background: var(--rux-text-primary); color: var(--rux-background); }
-.games-tv .games-tv__save-act[aria-disabled="true"] { opacity: .45; cursor: default; }
-.games-tv__save-ask { padding: 0 calc(1.25 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
-.games-tv__save-asks { font-weight: 600; }
-.games-tv__save-answers { display: flex; gap: calc(1 * var(--games-tv-u)); margin-block-start: calc(1 * var(--games-tv-u)); }
+.games-tv__row { border-radius: calc(.5 * var(--games-tv-u)); outline: calc(.25 * var(--games-tv-u)) solid transparent; outline-offset: calc(-.25 * var(--games-tv-u)); }
+.games-tv__row.is-at { outline-color: var(--rux-text-primary); background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); }
+.games-tv .games-tv__row-go { display: flex; align-items: flex-start; gap: calc(1.25 * var(--games-tv-u)); inline-size: 100%; box-sizing: border-box; padding: calc(1 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)); text-align: start; }
+.games-tv__row-mark { flex: none; inline-size: calc(3 * var(--games-tv-u)); block-size: calc(3 * var(--games-tv-u)); object-fit: contain; image-rendering: pixelated; fill: currentColor; }
+.games-tv__row-words { min-inline-size: 0; display: flex; flex-direction: column; gap: calc(.25 * var(--games-tv-u)); }
+.games-tv__row-name { display: flex; align-items: center; gap: calc(1 * var(--games-tv-u)); font-size: calc(1.75 * var(--games-tv-u)); font-weight: 600; }
+.games-tv__row-tag { flex: none; padding-inline: calc(.75 * var(--games-tv-u)); border-radius: calc(1 * var(--games-tv-u)); background: var(--rux-text-primary); color: var(--rux-background); font-size: calc(1.5 * var(--games-tv-u)); }
+.games-tv__row-note { color: var(--rux-text-secondary); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.games-tv__row-acts { display: flex; flex-direction: column; gap: calc(.25 * var(--games-tv-u)); padding: 0 calc(1.25 * var(--games-tv-u)) calc(1 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
+.games-tv .games-tv__row-act { inline-size: 100%; block-size: calc(3 * var(--games-tv-u)); padding-inline: calc(1 * var(--games-tv-u)); border-radius: calc(.375 * var(--games-tv-u)); text-align: start; }
+.games-tv .games-tv__row-act--danger { color: var(--rux-text-error); }
+.games-tv .games-tv__row-act.is-at { background: var(--rux-text-primary); color: var(--rux-background); }
+.games-tv .games-tv__row-act[aria-disabled="true"] { opacity: .45; cursor: default; }
+.games-tv__row-ask { padding: 0 calc(1.25 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
+.games-tv__row-asks { font-weight: 600; }
+.games-tv__row-answers { display: flex; gap: calc(1 * var(--games-tv-u)); margin-block-start: calc(1 * var(--games-tv-u)); }
+/* A controller's row: how it stands for the console beside a dot, and in its options a tick on the place it has. */
+.games-tv__row-state { display: flex; align-items: center; gap: calc(0.75 * var(--games-tv-u)); }
+.games-tv__row-tick { flex: none; inline-size: calc(1.5 * var(--games-tv-u)); block-size: calc(1.5 * var(--games-tv-u)); margin-inline-start: auto; fill: currentColor; }
+.games-tv .games-tv__row-act { display: flex; align-items: center; }
+.games-tv__row-gap { margin-block-start: calc(.75 * var(--games-tv-u)); }
+.games-tv__row-none { padding: calc(1 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)); color: var(--rux-text-secondary); }
 /* The game's options, a row each: a box ticked while it is on, its words, and a line under them where it has one; a gap before each group. */
 .games-tv__opt { border-radius: calc(0.5 * var(--games-tv-u)); outline: calc(0.25 * var(--games-tv-u)) solid transparent; outline-offset: calc(-0.25 * var(--games-tv-u)); }
 .games-tv__opt--first { margin-block-start: calc(1.5 * var(--games-tv-u)); }

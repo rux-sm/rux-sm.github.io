@@ -13,8 +13,9 @@
    direction repeats after 400ms, then every 120ms; a button counts once per
    press, and not at all where its press began while no frame was read, as
    while a game covers the page, so the buttons held to quit a game move
-   nothing as the page comes back. The right stick is told as pixels to
-   scroll, each frame it leans.
+   nothing as the page comes back. B held a second is told once more, as
+   `hold-b`. The right stick is told as pixels to scroll, each frame it
+   leans.
    Moves are told only while the page has focus, and not while
    `R.pauseMoves(true, why)` holds them for any reason. `R.onPad(fn)` hears
    the moves and `R.onScroll(fn)` the scrolling. A controller Set up has
@@ -65,6 +66,8 @@
       const repeats = ['up', 'down', 'left', 'right'].includes(move);
       if (!held[move]) { held[move] = now + 400; if (!away) tell(move); }
       else if (repeats && now >= held[move]) { held[move] = now + 120; tell(move); }
+      // B held a second is a move of its own, said once.
+      else if (move === 'b' && now >= held.b + 600) { held.b = Infinity; tell('hold-b'); }
     }
     frame = requestAnimationFrame(read);
   }

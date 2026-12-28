@@ -10,12 +10,12 @@
    gutter, keeping only the 16px Design's shell holds inside a ruled frame's
    lines. A phone keeps Carbon's grid. */
 :root { --frame-wide: 82rem; }
-/* The Library's frame is the window, Design's filled frame, which its page
-   declares on `<html>`, so no line rules its sides and its grid keeps no
-   inset inside one: its panes stand as far in from the window's two sides
-   and over the window's foot as they stand apart, 16px, where Carbon's
-   content keeps 32px above and below, and under the header Design's gap,
-   16px, or none where the bar holds it. */
+/* A page of panes, as the Pokémon page is, has the window for its frame,
+   Design's filled frame, which the page declares on `<html>`, so no line
+   rules its sides and its grid keeps no inset inside one: its panes stand
+   as far in from the window's two sides and over the window's foot as they
+   stand apart, 16px, where Carbon's content keeps 32px above and below,
+   and under the header Design's gap, 16px, or none where the bar holds it. */
 .games-main:has(#games-library) { padding-block: var(--frame-header-gap, var(--rux-spacing-05)) var(--rux-spacing-05); }
 @media (min-width: 42rem) {
   .games-main:has(#games-library) { padding-inline: var(--rux-spacing-05); }
@@ -79,14 +79,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-files { white-space: pre-line; font-size: var(--rux-label-01-font-size); }
 
 /* BOX ART, which Carbon has no component for: a game is its cover, as wide
-   as its place in the Library's wall, in its system's box shape, --games-box,
+   as its place, in its system's box shape, --games-box,
    which app.js's cover sets. Art near that shape fills it and art of another
    shows whole; with no art a cover shows its name. Art fades in as it
    arrives, on Carbon's fast-02 productive entrance, design/docs/motion.md,
    and stands at once where motion is reduced. */
-.games-cover { position: relative; display: block; inline-size: 100%; appearance: none; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: start; }
 .games-cover-art, .games-panel-art { position: relative; display: grid; place-items: center; aspect-ratio: var(--games-box, 3 / 4); overflow: hidden; border-radius: var(--frame-radius-item, 0px); background: var(--rux-layer); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-cover:hover .games-cover-art { background: var(--rux-layer-hover); }
 .games-cover-art img, .games-panel-art img { opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
 .games-cover-art img.games-cover-in, .games-panel-art img.games-cover-in { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .games-cover-art img, .games-panel-art img { transition: none; } }
@@ -97,67 +95,20 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-cover-title { padding: var(--rux-spacing-03); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: center; overflow-wrap: anywhere; }
 .games-panel-art { max-inline-size: 16rem; }
 
-/* A cover's corners are the theme's for an item, and its ring's with
-   them. A game chosen keeps its size and place in the wall and is ringed 2px
-   out in the text colour, and one with the keyboard's focus in the focus
-   colour, the ring fading in on Carbon's fast-02; one under the pointer
-   takes no ring, its name across its foot saying it is there.
-   Every cover stands whole, with nothing laid over its art but the veil
-   one arriving sits under, which lifts from the foot; Show, over the
-   wall, says which games are here, favourites or finished. */
-.games-cover { scroll-margin: var(--rux-spacing-06); outline: 2px solid transparent; outline-offset: 2px; border-radius: var(--frame-radius-item, 0px); transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-cover[aria-pressed="true"] { outline-color: var(--rux-text-primary); }
-.games-cover:focus-visible { outline-color: var(--rux-focus); }
-@media (prefers-reduced-motion: reduce) { .games-cover { transition: none; } }
-/* A cover under the pointer, or with the focus, shows its name across its
-   foot, one line in Carbon's label type on Design's glass, the tile's layer
-   at the shared translucent strength over a 1rem blur that saturates the
-   art behind it to 160%, as frame-translucent's sticky heads are, solid
-   for a reader who asks for less transparency; fading in on fast-02 as the
-   ring does; a cover with no art already shows its name.
-   The copy Play lifts into the game's tile stands over the page and takes
-   no press. */
-.games-cover__name { position: absolute; inset: auto 0 0; padding: var(--rux-spacing-02) var(--rux-spacing-03); background: color-mix(in srgb, var(--rux-layer-01) var(--rux-surface-translucent-opacity-01), transparent); -webkit-backdrop-filter: blur(1rem) saturate(160%); backdrop-filter: blur(1rem) saturate(160%); color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-cover:hover .games-cover__name, .games-cover:focus-visible .games-cover__name { opacity: 1; }
-.games-cover-art:has(.games-cover-title) .games-cover__name { display: none; }
-@media (prefers-reduced-motion: reduce) { .games-cover__name { transition: none; } }
-@media (prefers-reduced-transparency: reduce) { .games-cover__name { background: var(--rux-layer-01); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-.games-rise { position: fixed; z-index: 9000; margin: 0; pointer-events: none; }
-/* The veil over a cover still arriving lifts as it comes. Its height is
-   read once a second, so it glides from one reading to the next in that
-   second, at an even pace; Carbon's curves are for moves that start and
-   stop, and this one is continuous. */
-.games-cover__veil { position: absolute; inset-block-start: 0; inset-inline: 0; background: var(--rux-layer); opacity: .8; border-block-end: 2px solid var(--rux-border-interactive); pointer-events: none; transition: block-size 1000ms linear; }
-@media (prefers-reduced-motion: reduce) { .games-cover__veil { transition: none; } }
-
-/* THE LIBRARY, three panes: the consoles, the wall of games with the chosen
-   game at its top, and the chosen console with its controllers. Where the helper
-   answers, library.js marks it --mac: as wide as the page's frame and as tall
-   as the window leaves under the header, over the chosen game's bar and
-   inside the page's gap above and 4px below,
-   never under 24rem, so the page does not scroll and only the panes do;
-   each pane keeps its scroll, so one at its end never moves the page.
-   Without the helper it is the consoles and the wall, as tall as its games.
-   Each pane is a surface a layer up from the page, square or rounded and
-   lined as the theme's tiles are (theme.css), as the scheduler's board and
-   roster are, 16px apart, Carbon's narrow gutter;
-   the wall is one too,
-   its covers standing 16px in from its edges. Each part of a side pane
-   stands under a label in a head 48px tall, Carbon's compact heading, 16px and semibold, in the
-   text colour. */
-/* Rows of Carbon's large height with a 16px gap, the chosen game's and the
-   controllers', in the Library and in its panel. */
-/* The two side panes are one width, 300px, so the wall stands in the
-   page's middle. */
+/* A PAGE OF PANES, as the Pokémon page is: marked --mac, it is as wide as
+   the page's frame and as tall as the window leaves under the header,
+   inside the page's gap, never under 24rem, so the page does not scroll
+   and only the panes do; each pane keeps its scroll, so one at its end
+   never moves the page. Each pane is a surface a layer up from the page,
+   square or rounded and lined as the theme's tiles are (theme.css), 16px
+   apart, Carbon's narrow gutter. A part of a pane stands under a label in
+   a head 48px tall, Carbon's compact heading, 16px and semibold, in the
+   text colour, as a window's head is. A side pane is 300px wide. */
 .games-library { --games-side: 18.75rem; display: flex; flex-direction: column; }
-.games-library, .games-shelf { --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); --games-head: var(--rux-layout-size-height-lg); }
-/* The Library's tiles are panes: the consoles', the wall and the game's,
-   each the theme's corner and edge for a surface, Design's `--frame-radius-surface` and
-   `--frame-edge-surface`. */
-.games-picker, .games-game, .games-games__scroll { background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
-/* STICKY HEADS USE DESIGN'S `frame-translucent` recipe. The games row keeps
-   85% opacity for its small logo; side-pane headers use the shared 75% default. */
-.games-library .games-games__head { --frame-translucent-strength: 85%; }
+.games-library { --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); --games-head: var(--rux-layout-size-height-lg); }
+/* A pane has the theme's corner and edge for a surface, Design's
+   `--frame-radius-surface` and `--frame-edge-surface`. */
+.games-picker, .games-games__scroll { background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 .games-pane__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--rux-spacing-05); block-size: var(--games-head); padding-inline-start: var(--rux-spacing-05); }
 .games-pane__label { flex: none; font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
 .games-library[hidden] { display: none; }
@@ -165,49 +116,21 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    over the 16px at the window's foot, 24rem at the least. */
 :root { --games-room: max(24rem, 100dvh - var(--frame-header, 3rem) - var(--frame-header-gap, var(--rux-spacing-05)) - var(--rux-spacing-05) - var(--frame-safe-bottom)); }
 .games-library--mac { block-size: var(--games-room); }
-/* THE STRIP: the page's one place for words, at the foot of the game's
-   pane. At rest it is this Mac's facts as Carbon's icon indicators, one
-   under the other; while a move runs or after one it is what that move
-   says, over a question's answers, its words wrapping so a question is
-   read whole before it is answered. */
-/* The strip takes no room while it has nothing to say. */
-.games-strip[hidden], .games-strip:not(.games-strip--said):not(:has(.games-strip__facts > li)) { display: none; }
-.games-strip { min-inline-size: 0; }
-.games-strip__facts { list-style: none; display: flex; flex-direction: column; gap: var(--rux-spacing-03); min-inline-size: 0; }
-.games-strip svg { flex: none; }
-.games-strip__said { display: none; flex-direction: column; align-items: flex-start; gap: var(--rux-spacing-03); min-inline-size: 0; }
-.games-strip__answers { display: flex; }
-.games-strip__words { min-inline-size: 0; }
-.games-strip--said .games-strip__facts { display: none; }
-.games-strip--said .games-strip__said { display: flex; }
-/* THE BODY lays the panes out in one of three ways. From 65.25rem the
-   consoles, the wall under what it holds, and the chosen game stand side by
-   side, each side pane as tall as the body, both 300px wide, the middle
-   taking the rest; with the game's pane
-   hidden, by its button in the bar, the wall takes its room. From 56rem
-   the consoles stand beside the wall. Under 56rem they are one column,
-   the tile that opens the Library panel over the wall, the wall at least 30rem tall, the page
-   scrolling where the window is shorter; under 42rem, Carbon's medium,
-   the page scrolls whole, so the wall is never squeezed out. Under
-   65.25rem the game's pane is no part of the layout: it is hidden until
-   its button is pressed, and then stands over the wall's right side, 360px
-   wide or what the window has, from under the header to over the bar,
-   under Carbon's shadow with a line in the subtle border's colour at its
-   left, so the covers keep the room. Without the helper,
-   as on the phone, there is no game's pane: the consoles stand beside the
-   wall from 56rem, at its top, and the tile over it under that. */
+/* THE BODY lays the panes out: a side pane beside the middle one, which
+   takes the rest, and under 56rem one column, the middle at least 30rem
+   tall, the page scrolling where the window is shorter; under 42rem,
+   Carbon's medium, the page scrolls whole, so the middle is never
+   squeezed out. */
 .games-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--games-side) minmax(0, 1fr) var(--games-side); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
-.games-library--no-game .games-game { display: none; }
 .games-library--no-game .games-body { grid-template-columns: var(--games-side) minmax(0, 1fr); grid-template-areas: "picker games"; }
 @media (max-width: 65.23rem) {
   .games-body, .games-library--no-game .games-body { grid-template-columns: var(--games-side) minmax(0, 1fr); grid-template-areas: "picker games"; }
 }
 @media (max-width: 55.98rem) {
   .games-body, .games-library--no-game .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(30rem, 1fr); grid-template-areas: "picker" "games"; }
-  /* In one column the Library is as tall as its panes where they need more
-     than the window, so the page's room for the bar stays under the wall;
-     the wall's height is its row's, what the window leaves or 30rem, never
-     its covers'. */
+  /* In one column the page is as tall as its panes where they need more
+     than the window; the middle pane's height is its row's, what the
+     window leaves or 30rem, never what it holds. */
   .games-library--mac { block-size: auto; min-block-size: var(--games-room); }
   .games-library--mac .games-games { contain: size; }
 }
@@ -221,448 +144,56 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    flow, and placed in the page it would stand past the window's foot
    wherever its row is under the part's fold, and the page would scroll. */
 .games-picker, .games-games__scroll { position: relative; }
-.games-library:not(.games-library--mac) .games-game { display: none; }
 .games-library:not(.games-library--mac) .games-picker { align-self: start; }
 .games-library:not(.games-library--mac) .games-body { grid-template-columns: var(--games-side) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games"; }
 @media (max-width: 55.98rem) {
   .games-library:not(.games-library--mac) .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker" "games"; }
 }
-/* THE CONSOLES AND THE HANDHELDS, the first pane, each kind under its own
-   label, Design's `frame-sticky`, each kind a section of its own so its
-   label stays at the pane's top while the kind scrolls under it and the
-   next label pushes it away, the
-   playlists' label last; a button a console: a row as a playlist's, below, with its
-   corners the theme's for an item, its drawing in pixels, on a 32px
-   canvas, at one and a half times its size in the row's picture, 48px
-   for one that fills the canvas, beside its name. The chosen one stands on
-   the selected layer, as a chosen playlist does. One
-   not set up is faded, and one being set up or removed fades on and off,
-   here and in the console's logo, the only sign the helper gives of
-   either; Carbon has no motion for it, and it is still where motion is
-   reduced. */
+/* The side pane, a list that scrolls by itself. */
 .games-picker { grid-area: picker; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior-y: contain; }
-.games-picker__group { flex: none; }
-.games-picker__group[hidden] { display: none; }
-.games-picker__list { list-style: none; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
-.games-picker .games-picker__console { border-radius: var(--frame-radius-item, 0px); }
-/* A drawing stands at its own size, one of its pixels to one of the page's,
-   which is two of a 2x screen's, so it is sharp on every screen, never
-   stretched to fill the picture as a playlist's is, and casts the covers'
-   shadow on its pane, Carbon's shadow colour under its own shape. It stands
-   on the pane itself, with no fill behind it as a playlist's picture has,
-   and its shadow is not cut at the picture's edge. The row's picture is
-   32px wide and starts 16px in, under the pane's labels: a drawing as wide
-   as the canvas fills it, and a narrower one, or one wider than the canvas,
-   as the Switch's, stands in its middle, the wider past it by 2px each
-   side. */
-.games-picker__console .games-list__icon { justify-content: center; background: none; overflow: visible; }
-.games-list__icon .games-picker__art { inline-size: auto; block-size: auto; }
-.games-picker__art { display: block; image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
-.games-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
-/* UNDER 56REM THE PANE IS THE LIBRARY PANEL'S, Carbon's side panel from
-   the left, which library.js moves it into while it is open, the list it
-   is on a wide screen with the panel's own scroll; over the wall in its
-   place stands Carbon's clickable tile, a row as one of the list's, the
-   chosen console's drawing or playlist's picture and its name, with a
-   chevron at its end saying it opens. */
-.games-choice { display: none; }
+/* Under 56rem the side pane is no part of the page. */
 @media (max-width: 55.98rem) {
   .games-body > .games-picker { display: none; }
-  .games-choice { grid-area: picker; display: flex; align-items: center; gap: var(--rux-spacing-04); inline-size: 100%; min-block-size: auto; padding: var(--rux-spacing-03); text-align: start; color: var(--rux-text-primary); }
 }
-.games-choice__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); }
-.games-choice__open { flex: none; margin-inline-end: var(--rux-spacing-03); color: var(--rux-icon-primary); }
-.games-choice .games-list__icon:has(> .games-picker__art) { justify-content: center; background: none; overflow: visible; }
-.games-shelf .games-picker { overflow: visible; background: none; border: 0; border-radius: 0; }
-.games-picker__console.games-kit--away > * { opacity: .45; }
-/* A console being set up or kept blinks, one step on and one off. A blink
-   that loops has no end, and Carbon gives a duration only for a move that
-   ends, so it keeps an even beat of its own. */
-.games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > :not(.rux--visually-hidden) { animation: games-dim 800ms steps(2) infinite; }
-@keyframes games-dim { 50% { opacity: .45; } }
-@media (prefers-reduced-motion: reduce) { .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
-/* THE PLAYLISTS, over the consoles, under their own label: a row each, 48px
-   tall, 8px in from the pane's edges as the consoles' tiles are, its
-   corners the theme's for an item, its picture a 32px square, the consoles'
-   canvas, starting 16px in as a
-   console's does, so its name starts where theirs do, with those corners,
-   beside its name, in the body's 16px.
-   A row takes Carbon's hover for a ghost button under the pointer;
-   the chosen one stands on the selected layer. One holding no games is
-   chosen as any other, and says over the wall how a game is put in. A playlist's menu is the wall's, at the end of the row over
-   its covers while it is chosen, where there is the room. */
-.games-lists { list-style: none; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
-/* A row cuts its fill at its corners. A picture uploaded for a playlist
-   shows whole in its square with no fill behind it, so what is clear in it
-   shows the pane, as a console's drawing does; a game's fan art standing
-   in fills the square. A name's field stands in a row's place, and Delete asks across
-   the row, its words taking what room its two buttons leave. New, a plus,
-   stands flush at the end of the playlists' label. */
-.games-lists__row { display: flex; align-items: stretch; border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
-.games-lists__row:has(> .games-list[aria-pressed="true"]) { background: var(--rux-layer-selected); }
-.games-lists__row > .games-list { flex: 1; inline-size: auto; min-inline-size: 0; }
+/* A playlist's picture, a 32px square with the theme's corners for an
+   item: one uploaded shows whole with no fill behind it, so what is clear
+   in it shows what it stands on; a game's fan art standing in fills the
+   square. A row of a list takes Carbon's hover for a ghost button under
+   the pointer, and a chosen one stands on the selected layer. */
 .games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-list__icon img.games-list__own { object-fit: contain; }
 .games-list__icon:has(> .games-list__own) { background: none; }
-.games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; }
-.games-pane__move { flex: none; }
 .games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-list:hover { background: var(--rux-background-hover); }
 .games-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-list[aria-pressed="true"] { background: var(--rux-layer-selected); }
 .games-list__icon { flex: none; inline-size: 2rem; block-size: 2rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
-.games-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .games-list { transition: none; } }
-/* The chosen console's logo, or its name where it has none. */
-.games-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
-.games-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* THE WALL, the one part that scrolls. Its covers stand 24px apart both
-   ways at every width. As many stand in a row as fit at their least
-   width, 112px, or 152px where boxes are wider than tall, and each is
-   then as wide as its share of the row, so the first and last stand at
-   the wall's two edges with no room left over. A wider wall has a larger
-   least width, in two steps: a quarter larger from 52rem and half as
-   large again from 60rem. So a window being resized makes covers a
-   little wider or narrower and never moves them apart. Its
-   scroll area is the wall's whole tile, the covers 16px in from its sides:
-   the row at its top, with what the wall holds, stays as they scroll. */
+/* THE MIDDLE PANE, the one part that scrolls: its scroll area is its
+   whole tile, and the row at its top stays as what it holds scrolls. */
 .games-games { position: relative; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
-/* OVER THE COVERS stands one row, from edge to edge and 48px tall as every
-   pane's head is, Design's `frame-sticky`, staying at the wall's top as the
-   covers pass under it, see-through over a blur of them. From its start:
-   what the wall holds, a console's logo or a playlist's picture and name,
-   which takes the room that is left; what comes next, Play next in a
-   playlist, or Set up, or what a console being set up or removed is doing;
-   Show, Design's selectable tags; and flush at its end Sort and the
-   emulator's Settings, or the playlist's menu, Design's ghost icon buttons.
-   Show and the row's end are as wide for every console and playlist, so they
-   stand at one place. The covers stand 8px under it. */
-.games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-03); padding-inline-start: var(--rux-spacing-05); display: flex; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
-.games-show { flex: none; display: flex; gap: var(--rux-spacing-03); }
-.games-games__end, .games-games__next { flex: none; display: flex; align-items: center; }
-.games-games__next { gap: var(--rux-spacing-05); }
-.games-games__next:not(:has(> :not([hidden]))), :is(.games-games__end, .games-games__next) > [hidden] { display: none; }
-.games-games__state { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
-/* On a wall under 38rem the row is two lines, 48px each: what the wall holds
-   and what comes next, over Show and the row's end; Show's tags wrap where a
-   theme's letters are too wide for one line. */
+/* On a middle pane under 38rem the row at its top is two lines, 48px each. */
 @container wall (max-width: 37.98rem) {
   .games-games__scroll { --games-wall-head: calc(2 * var(--games-head)); }
-  .games-games__head { display: grid; grid-template: "logo next" var(--games-head) "show end" minmax(var(--games-head), auto) / minmax(0, 1fr) auto; }
-  .games-console__logo { grid-area: logo; }
-  .games-games__next { grid-area: next; padding-inline-end: var(--rux-spacing-05); }
-  .games-show { grid-area: show; flex-wrap: wrap; }
-  .games-games__end { grid-area: end; justify-content: flex-end; }
 }
-/* A playlist's line of words, under the row, in the secondary text colour. */
+/* A line of words under the row at the pane's top, in the secondary text colour. */
 .games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--games-wall-head, var(--games-head)) + var(--rux-spacing-03)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); }
-/* Under 42rem the page scrolls whole, so the wall is no scroll area of its
-   own: one that keeps its scroll to itself catches the wheel over the
-   covers and the page stops there. */
+/* Under 42rem the page scrolls whole, so the middle pane is no scroll
+   area of its own: one that keeps its scroll to itself catches the wheel
+   and the page stops there. */
 @media (max-width: 41.98rem) {
   .games-games__scroll { overflow-y: visible; overscroll-behavior-y: auto; }
-  .games-games__head { position: relative; }
 }
-/* WHAT THE WALL HOLDS, at the row's start. A console's logo is 24px tall,
-   one height for every console, drawn in the theme's text colour, every part
-   of it, by the ink filter index.html holds, as the words beside it are; a
-   console with no logo is named in words. A playlist is its picture, as in
-   the left pane, beside its name, in the panes' labels' heading. */
-.games-console__logo { flex: 1; min-inline-size: 0; color: var(--rux-text-primary); }
-.games-console__logo .games-mark { flex: 0 1 auto; min-inline-size: 0; block-size: 1.5rem; inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
-.games-console__logo .games-option__name { font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); }
-.games-mark { filter: url(#games-ink); }
-.games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
-.games-ink { flood-color: var(--rux-text-primary); }
-/* A logo drawn two ways is shown by the drawing made for one colour, with
-   its cut lines: brand/wordmarks/ marks each with data-mark. */
-.games-mark [data-mark="colour"] { display: none; }
-/* Rename's field stands in the name's place, as wide as a long name. */
-.games-option__field { flex: 1; min-inline-size: 0; max-inline-size: 30rem; }
-.games-games__field { margin-block-end: var(--rux-spacing-05); max-inline-size: 30rem; }
-/* THE GAME'S PANE, the third: the chosen game's picture at its top, behind
-   the game's row; its logo on the picture's foot; under them Play, then
-   About. The pane scrolls where the window is shorter than it. */
-.games-game { --games-title: var(--games-head); grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior-y: contain; }
-/* Under 65.25rem the pane stands over the wall's right side. */
-@media (max-width: 65.23rem) {
-  .games-game { position: fixed; inset-block: calc(var(--frame-header, 3rem) + var(--frame-header-gap, var(--rux-spacing-05))) calc(var(--rux-spacing-05) + var(--frame-safe-bottom)); inset-inline-end: var(--rux-spacing-05); inline-size: min(22.5rem, 100vw - 2 * var(--rux-spacing-05)); z-index: 5; box-shadow: 0 2px 6px var(--rux-shadow), -1px 0 0 var(--rux-border-subtle-01); }
-}
-.games-game > * { flex: none; }
-/* THE PANE'S FOOT stays at its foot, over what scrolls behind it: the
-   strip while it has something to say, then the controllers while one is
-   on, each under a line, so either comes and goes and nothing above
-   moves. */
-.games-game__foot { position: sticky; inset-block-end: 0; margin-block-start: auto; background: var(--rux-layer-01); }
-.games-game__foot > .games-strip { padding: var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
-/* THE GAME'S ROW, at the pane's top and staying there as the pane
-   scrolls, 48px tall, as Spotify's pane's row: the game's name in words,
-   Carbon's compact heading, 16px and semibold, as every pane's head is,
-   on a dark theme in white, Spotify's ink, on one line, cut short with an ellipsis, 16px
-   in from the pane's edge, and flush at its end Favorite, Design's large ghost
-   icon button, its star filled while the game is one. The logo on the
-   picture names the game, so the name shows only once the pane has
-   scrolled, when the row takes Design's glass and shadow, or on a game with
-   no logo, whose row library.js makes glass from the start,
-   `frame-translucent--over`; it comes and goes on Carbon's fast-02, as the
-   glass does. Its top corners are rounded with the pane's. */
-.games-game__title { border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline-start: var(--rux-spacing-05); min-inline-size: 0; }
-.games-game__fav, .games-game__settings, .games-game__close { flex: none; position: relative; isolation: isolate; }
-/* While the row is clear, each of its buttons stands on a 32px square of
-   Design's glass, `frame-translucent`'s layer and blur, at 75% so its icon
-   keeps 3 to 1 on a white picture in every theme, and the picture shows
-   whole around it. */
-.games-game__title:not([data-stuck], .frame-translucent--over) > :is(.games-game__fav, .games-game__settings, .games-game__close)::before { content: ""; position: absolute; inset: var(--rux-spacing-03); z-index: -1; border-radius: var(--frame-radius-item, 0px); background: color-mix(in srgb, var(--rux-layer-01) 75%, transparent); -webkit-backdrop-filter: blur(1rem) saturate(160%); backdrop-filter: blur(1rem) saturate(160%); }
-@media (prefers-reduced-transparency: reduce) { .games-game__title:not([data-stuck], .frame-translucent--over) > :is(.games-game__fav, .games-game__settings, .games-game__close)::before { background: var(--rux-layer-01); -webkit-backdrop-filter: none; backdrop-filter: none; } }
-/* The pane's ✕ is there only where the pane stands over the wall. */
-@media (min-width: 65.25rem) { .games-game__close { display: none; } }
-.games-game__fav[hidden] { display: none; }
-/* ABOUT, under Play: a line a fact, its name in the secondary
-   text colour in a column 88px wide for every game, wider only for a theme
-   whose letters need it, and what it is beside it, 8px between the lines; under them More, Design's small ghost button, from
-   the pane's edge. */
-.games-about[hidden] { display: none; }
-.games-about__list { display: grid; grid-template-columns: minmax(5.5rem, max-content) minmax(0, 1fr); gap: var(--rux-spacing-03) var(--rux-spacing-05); padding-inline: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+/* A fact, one line: its name in the secondary text colour, and what it is
+   beside it. */
 .games-about__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
 .games-about__row dt { color: var(--rux-text-secondary); }
 .games-about__row dd { color: var(--rux-text-primary); overflow-wrap: anywhere; }
-.games-about__more { margin-block: var(--rux-spacing-03) var(--rux-spacing-05); }
-/* Under the facts, the start of the game's description, three lines at
-   most and cut with an ellipsis, 16px under them; the rest is in the side
-   panel behind More. */
-.games-about__words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
-.games-about__words[hidden] { display: none; }
-.games-game__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); color: var(--rux-text-primary); }
-.games-game__name { transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-game__title:not([data-stuck], .frame-translucent--over) > .games-game__name { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .games-game__name { transition: none; } }
-@container style(--rux-color-scheme: dark) { .games-game__name { color: var(--games-white); } }
-.games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--games-cover) * var(--games-cover-by, 1)), 1fr)); gap: var(--rux-spacing-06); }
-.games-games__list--wide { --games-cover: 9.5rem; }
-@container wall (min-width: 52rem) { .games-games__list { --games-cover-by: 1.25; } }
-@container wall (min-width: 60rem) { .games-games__list { --games-cover-by: 1.5; } }
-/* A playlist's games are of every console, so each cover keeps its own
-   console's box shape: the covers of a row are one width and the row is as
-   tall as the tallest of them, which they stand on the foot of, as boxes of
-   every size stand on one shelf. */
-/* A COVER STANDS OFF THE WALL as a box does on a shelf. Its shadow is
-   Carbon's shadow colour in five layers, each twice as far down and as
-   soft as the last, 1px to 16px, each at 38% so that together they are no
-   darker than one. Over its art lies a line of light along its top and
-   left edges and of dark along its foot and right, 1px, Carbon's white
-   and black, as light from above falls on a box's edges. One under a
-   pointer, or with the keyboard's focus, rises 6px and grows a
-   twenty-fifth, over its neighbours and under the row that stays at the
-   wall's top, its shadow twice as deep: a short move, on Carbon's
-   moderate-01 and productive standard curve. It stays in place where
-   motion is reduced. A cover's ring, chosen or with the focus, is drawn
-   here as two more layers of the same shadow, since
-   the art's shadow is painted over the button's outline: 2px of the
-   wall's own colour, then 2px of the ring's, and the soft layers start
-   at the ring's outer edge, 4px out, so the ring casts the shadow and
-   none falls on it. The outline stays, clear, for a screen that forces
-   its own colours. The ring fades with the shadow. */
-.games-games { --games-shade: color-mix(in srgb, var(--rux-shadow) 38%, transparent); }
-.games-games__list { isolation: isolate; }
-.games-games .games-cover { --games-rise: 1; --games-gap: transparent; --games-ring: transparent; --games-out: 0px; transition: transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-games .games-cover-art { box-shadow: 0 0 0 .125rem var(--games-gap), 0 0 0 .25rem var(--games-ring), 0 calc(1px * var(--games-rise)) calc(1px * var(--games-rise)) var(--games-out) var(--games-shade), 0 calc(2px * var(--games-rise)) calc(2px * var(--games-rise)) var(--games-out) var(--games-shade), 0 calc(4px * var(--games-rise)) calc(4px * var(--games-rise)) var(--games-out) var(--games-shade), 0 calc(8px * var(--games-rise)) calc(8px * var(--games-rise)) var(--games-out) var(--games-shade), 0 calc(16px * var(--games-rise)) calc(16px * var(--games-rise)) var(--games-out) var(--games-shade); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-games .games-cover-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rux-white) 40%, transparent), inset 1px 0 0 color-mix(in srgb, var(--rux-white) 18%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--rux-black) 55%, transparent), inset -1px 0 0 color-mix(in srgb, var(--rux-black) 35%, transparent); }
-.games-games .games-cover:is([aria-pressed="true"], :focus-visible) { outline-color: transparent; --games-gap: var(--rux-layer-01); --games-out: .25rem; }
-.games-games .games-cover[aria-pressed="true"] { --games-ring: var(--rux-text-primary); }
-.games-games .games-cover:focus-visible { --games-ring: var(--rux-focus); --games-rise: 2; transform: translateY(-.375rem) scale(1.04); z-index: 1; }
-@media (hover: hover) { .games-games .games-cover:hover { --games-rise: 2; transform: translateY(-.375rem) scale(1.04); z-index: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .games-games .games-cover, .games-games .games-cover-art { transition: none; }
-  .games-games .games-cover:is(:hover, :focus-visible) { transform: none; }
-}
-.games-games__list--mixed { align-items: end; }
-/* Under 42rem three covers a row, each wide enough to read and to tap. */
-@media (max-width: 41.98rem) {
-  .games-games__list, .games-games__list--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-/* A console's logo, its shape its own, as large as fits its place. Its
-   box fits its drawing, and a glow, as the Xbox's behind its X, fades out
-   past that box rather than being cut square at its edge. */
-.games-mark {
-  display: block;
-  block-size: min(var(--games-mark-h, 1rem), calc(var(--games-mark-h, 1rem) * pow(calc(1.33 / var(--games-mark-r, 1.33)), 0.37)));
-  inline-size: auto;
-  max-inline-size: none;
-  overflow: visible;
-  fill: currentColor;
-}
 
-/* THE CHOSEN GAME'S PICTURE, a backdrop at the pane's top, as a music
-   player's pane holds its picture: from edge to edge of the pane and behind
-   the game's row, as tall as a clip 4 wide by 3 tall and the 56px
-   the logo stands over, so a console's clip fills it from side to side with
-   the logo right under it, its top corners the pane's. The fan art fills it, cut at its sides, and fades into the pane
-   over its lower half. The
-   game's logo stands on the fade, 56px of it over the backdrop's foot, 80px
-   tall at most and as wide as the pane less 16px at each side, centred,
-   casting a soft shadow in the theme's shadow colour so it stands off the
-   picture. The clip, once it plays, stands whole from the pane's top down,
-   never cut and no lower than the logo, the fan art soft behind it. A game libretro has no
-   picture for has no backdrop, and its logo stands 16px under the row. */
-.games-chosen { --games-logo-over: 3.5rem; position: relative; min-inline-size: 0; }
-.games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) { margin-block-start: calc(-1 * var(--games-title)); }
-.games-chosen__logo { position: relative; block-size: 5rem; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; pointer-events: none; }
-.games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) .games-chosen__logo { margin-block-start: calc(-1 * var(--games-logo-over)); }
-.games-chosen__logo:empty { display: none; }
-.games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
-.games-chosen__logo img:not([src]) { visibility: hidden; }
-/* ABOUT stands on the pane's own fill, 16px under what is above it. */
-.games-game > .games-about { margin-block-start: var(--rux-spacing-05); }
-/* LOADING: the panes stand from the first paint, Carbon's skeletons
-   in the shapes of what fills them: a block a console, the console's logo,
-   the game's name, a line in its place; in the game's pane the move and its icons; and enough
-   covers to fill the wall, in the box shape of the console the page last
-   opened on, the wall not scrolling past them. A shape standing in a
-   picture's own place, the game's backdrop and logo,
-   stays until library.js puts the picture there or finds there is none. */
-.games-library.games-library--loading :is(.games-game__go, .games-games__end) > :not(.games-skel-pick), .games-library:not(.games-library--loading) :is(.games-game__go, .games-games__end, .games-game__title) > .games-skel-pick { display: none; }
-.games-skel-pick { display: block; block-size: var(--games-row); }
-/* A button that is an icon alone loads as its icon, Carbon's block for
-   one, in the middle of the button's cell: Sort on the wall's bar, and
-   Favorite in the game's head, before the game's menu, where it stands.
-   Show's choices load as Carbon's tags, as wide as All, Installed and
-   Favorites. */
-.games-skel-pick--tool { flex: none; inline-size: var(--games-row); display: grid; place-items: center; }
-.games-games__end > .games-skel-pick { margin-inline-end: 0; }
-.games-show .games-skel-tag { inline-size: 4.375rem; margin: 0; }
-.games-show .games-skel-tag:nth-child(1) { inline-size: 2.0625rem; }
-.games-show .games-skel-tag:nth-child(2) { inline-size: 4.3125rem; }
-.games-skel-pick--word { flex: 1 1 var(--games-row); min-inline-size: 0; }
-/* The game's pane while it loads: in the backdrop's place a block from
-   the pane's top to 16px over the logo, over the backdrop's own fill, and in
-   the logo's place a block, each until its picture is there, so the backdrop
-   holds its room and nothing under it moves; in About, until the games'
-   facts are read, a line for each fact and three lines of words, each in a
-   line's own place, and More's room without More, so there is no More to
-   press before there is anything behind it. The page holds three facts'
-   lines, and skeleton.js makes them as many as the game the page last
-   opened on had, with the words' lines only where it had words, so About
-   is as tall as that game's. */
-.games-chosen__art > .games-skel-screen { position: absolute; inset: 0 0 calc(var(--games-logo-over) + var(--rux-spacing-05)); z-index: 2; inline-size: auto; block-size: auto; }
-.games-skel-logo { display: block; inline-size: 60%; block-size: 100%; margin-inline: auto; }
-.games-skel-line { display: block; inline-size: 55%; block-size: 1lh; margin: 0 var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); clip-path: inset(var(--rux-spacing-01) 0); }
-.games-skel-line--words { inline-size: auto; margin-block-end: 0; }
-:not(.games-skel-line--words) + .games-skel-line--words { margin-block-start: var(--rux-spacing-05); }
-.games-skel-line--words:last-of-type { inline-size: 60%; }
-.games-library:not(.games-library--reading) .games-skel-line, .games-library--reading :is(.games-about__list, .games-about__words) { display: none; }
-.games-library--reading .games-about__more { visibility: hidden; }
-/* A player's row while it loads, and a console's row, a block where its
-   drawing stands; a playlist's row the same, a block where its picture
-   stands, as many rows as the account had playlists when the page last
-   read them, which skeleton.js puts there. */
-.games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
-.games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
-.games-skel-title { display: block; inline-size: 8rem; block-size: 1.5rem; margin: 0; }
-.games-skel-console, .games-skel-list { display: block; inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-03); }
-:is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
-.games-library--loading .games-games__scroll { overflow-y: hidden; }
-.games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
-/* The backdrop holds no height of its own where there is no picture. It
-   stacks its own parts, the fan art, then the clip, so neither stands over
-   the game's row. */
-.games-chosen__frame { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; pointer-events: none; }
-.games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) .games-chosen__frame { box-sizing: content-box; block-size: var(--games-logo-over); padding-block-end: 75%; }
-.games-chosen__art { position: absolute; inset: 0; }
-.games-chosen__art :is(img, video) { position: absolute; inset-inline: 0; display: block; inline-size: 100%; }
-.games-chosen__art img { inset-block: 0; block-size: 100%; object-fit: cover; mask-image: linear-gradient(#000 50%, transparent); }
-.games-chosen__art video { inset-block-start: 0; z-index: 2; block-size: calc(100% - var(--games-logo-over)); object-fit: contain; object-position: top; }
-.games-chosen__art img:not([src]) { visibility: hidden; }
-/* A picture or clip of a console's own screen is drawn with square pixels,
-   as the consoles' drawings are, not smoothed; library.js marks which. */
-.games-chosen__art .games-chosen__pixels { image-rendering: pixelated; }
-/* The clip, laid over the fan art, fades in on Carbon's productive
-   entrance as the fan art softens on its exit, as bright as it was, so
-   its colours stand around the clip; each over fast-02, the time Carbon
-   gives a fade. */
-.games-chosen__art video { opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
-.games-chosen__art img { transition: filter 110ms cubic-bezier(0.2, 0, 1, 0.9); }
-.games-chosen__art--clip video { opacity: 1; }
-.games-chosen__art--clip img { filter: blur(.875rem); }
-/* PLAY'S ROW, in the game's pane under its picture: Play, Design's large
-   primary button, from 16px in, and at its end Saves and Manual, Design's
-   large ghost icon buttons, the last flush with the pane's edge, so they
-   stand under the game's row's own two; under them in helper text what
-   stands in Play's way. Play's loading stands where the button stood, as
-   tall and centred, its words cut short where a long emulator name would
-   wrap. */
-.games-game__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--rux-spacing-03); margin: var(--rux-spacing-05) 0 0 var(--rux-spacing-05); }
-.games-game__moves { display: flex; gap: var(--rux-spacing-03); }
-.games-game__go { min-inline-size: 0; display: flex; flex-direction: column; }
-.games-game__go > .rux--btn--primary { max-inline-size: none; inline-size: 100%; }
-.games-game__go > .rux--btn--primary[hidden] { display: none; }
-.games-game__starting { min-block-size: 3rem; min-inline-size: 0; justify-content: center; }
-.games-game__starting[hidden] { display: none; }
-.games-game__step { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.games-game__note { grid-column: 1 / -1; margin-inline-end: var(--rux-spacing-05); color: var(--rux-text-helper); font-size: var(--rux-helper-text-01-font-size); line-height: var(--rux-helper-text-01-line-height); letter-spacing: var(--rux-helper-text-01-letter-spacing); }
-.games-game__note[hidden] { display: none; }
-/* PLAY'S CHECKLIST, a row a step in Carbon's inline loading, the step
-   under way in the primary text and those still to come disabled; what
-   stopped it below them, and its answers in the footer only when there are
-   any. */
-.games-start__steps { margin: 0; padding: 0; list-style: none; }
-.games-start__step--going .rux--inline-loading__text { color: var(--rux-text-primary); }
-.games-start__step--wait .rux--inline-loading__text { color: var(--rux-text-disabled); }
-.games-start__step--wait .rux--inline-loading__animation { color: var(--rux-icon-disabled); }
-.games-start__note:not(:empty) { margin-block-start: var(--rux-spacing-05); }
-.games-start__note > .rux--inline-notification { max-inline-size: none; }
-.games-start__answers[hidden] { display: none; }
-.games-save__note { min-inline-size: 0; overflow: hidden; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); white-space: nowrap; text-overflow: ellipsis; }
-/* A save's name is what tells it apart, so it is whole, on a second line
-   where it is long. */
-.games-save__words > .games-slot__player { white-space: normal; overflow-wrap: anywhere; }
-.games-save__rename { align-self: center; margin-inline: var(--rux-spacing-05); }
-.games-pads__none { padding: var(--rux-spacing-05); color: var(--rux-text-secondary); }
-/* A console's kind of save in pixels, two CSS pixels to one as its consoles
-   are drawn, beside each save in Saves. */
-.games-save-pic { flex: none; align-self: center; block-size: 28px; inline-size: auto; image-rendering: pixelated; }
 /* A game's manual fills its window under the head. */
 .games-manual__pdf { display: block; flex: 1; min-block-size: 0; inline-size: 100%; border: 0; }
-/* THE CONTROLLERS, a row for each controller playing, in their
-   order, then one free place where the console has room for another: the picture of the controller the game is played with, in a 32px
-   square, beside the controller's name over its status, Carbon's icon
-   indicator; the player's number is read aloud. One holding a controller
-   is a button opening its map, where Set up fixes it, with Carbon's hover
-   for a ghost button under the pointer. A free place is the plain gamepad,
-   faded, beside the player's number over how to join. */
-/* THE PANE'S VIEWS stand in the game's place, its row, picture and About,
-   each under its own 48px head with its ✕ flush at the end; the strip stays
-   at the pane's foot. */
-.games-game--view :is(.games-game__title, .games-chosen, .games-game__bar, .games-players, .games-about) { display: none; }
-.games-view { min-inline-size: 0; }
-.games-view[hidden] { display: none; }
-/* The game a view is of, beside its label. */
-.games-view__of { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
-.games-pad__list { list-style: none; }
-.games-slot { display: flex; min-block-size: var(--games-row); }
-.games-slot__box { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: transparent; border: 0; border-radius: 0; box-shadow: inset 0 0 0 2px transparent; color: inherit; font: inherit; text-align: start; }
-button.games-slot__box { cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-button.games-slot__box:hover { background: var(--rux-background-hover); }
-button.games-slot__box:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.games-slot__mark { flex: none; inline-size: 2rem; block-size: 2rem; display: grid; place-items: center; }
-.games-slot__pic { inline-size: 100%; block-size: 100%; object-fit: contain; }
-.games-slot__icon { display: block; color: var(--rux-icon-primary); }
-.games-slot__box .games-row__main { gap: var(--rux-spacing-01); min-inline-size: 0; }
-.games-slot__player { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.games-slot .rux--icon-indicator { min-inline-size: 0; }
-/* A save in Saves is its kind in pixels beside its name over when it was
-   saved; the one in use is ticked at the row's end, and a move that cannot
-   be made now is in the disabled text colour. */
-.games-slot__tick { flex: none; margin-inline-start: auto; color: var(--rux-icon-primary); }
-button.games-slot__box:disabled { cursor: not-allowed; }
-button.games-slot__box:disabled :is(.games-slot__player, .games-save__note, .games-slot__icon) { color: var(--rux-text-disabled); }
-button.games-slot__box:disabled:hover { background: transparent; }
-.games-slot__box[hidden] { display: none; }
-/* A save's or a controller's menu, at its row's end, under the head's close
-   button. */
-.games-slot__more { flex: none; align-self: center; }
-.games-slot__more[hidden] { display: none; }
 /* The map: the controller drawn in lines, each control labelled as printed
    in a chip, and what it does beside it; a control the console leaves
    unused is dashed. */
@@ -755,27 +286,14 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-lit, .games-no { outline: 2px dashed var(--rux-border-interactive); outline-offset: -2px; }
 .games-no { outline-color: var(--rux-support-error); }
 
-/* THE REFUSAL. The chosen console's logo shakes its head. Carbon has no
-   motion for it: three short swings on the productive standard curve, none
-   where motion is reduced. */
-.games-kit--shakes .games-option { animation: games-shake 400ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-@keyframes games-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px) rotate(-4deg); } 45% { transform: translateX(7px) rotate(3deg); } 70% { transform: translateX(-4px) rotate(-1deg); } }
-@media (prefers-reduced-motion: reduce) { .games-kit--shakes .games-option { animation: none; } }
-/* THE HINTS, over the wall while a controller is in use, 16px up from its
-   foot: each button as the controller prints it, in a ring, beside
-   what it does here, on the raised layer as a menu is. */
-.games-hints { position: absolute; inset-block-end: var(--rux-spacing-05); inset-inline: 0; margin-inline: auto; inline-size: max-content; max-inline-size: calc(100% - 2 * var(--rux-spacing-05)); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); box-shadow: 0 2px 6px var(--rux-shadow); z-index: 2; pointer-events: none; }
-.games-hints[hidden] { display: none; }
-.games-hint { display: flex; align-items: center; gap: var(--rux-spacing-03); white-space: nowrap; color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
-.games-hint__key { display: grid; place-items: center; min-inline-size: 1.5rem; block-size: 1.5rem; padding-inline: var(--rux-spacing-02); border-radius: 0.75rem; box-shadow: inset 0 0 0 1px var(--rux-border-strong-01); font-weight: var(--rux-heading-compact-01-font-weight); }
 /* FIND's keyboard, under Search's field when a controller opens it: A to Z
    and 0 to 9 in rows of nine, then Space and Delete, each key on the
    modal's raised layer with Carbon's hover and focus. */
 .games-keys { display: none; }
 .games-find .games-keys { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--rux-spacing-02); margin-block: var(--rux-spacing-05); }
-/* Search opened by a controller over the one layout is as large as the
-   layout is, which grows with the window; its shade still fills the window. */
-.games-tv--pad ~ .games-find { --games-find-zoom: max(1, tan(atan2(min(100vw / 120, 100vh / 67.5), 12px))); zoom: var(--games-find-zoom); inline-size: calc(100vw / var(--games-find-zoom)); block-size: calc(100vh / var(--games-find-zoom)); }
+/* Search opened by a controller is as large as the Library's parts are,
+   which grow with the window; its shade still fills the window. */
+.games-view--pad ~ .games-find { --games-find-zoom: max(1, tan(atan2(min(100vw / 120, 100vh / 67.5), 12px))); zoom: var(--games-find-zoom); inline-size: calc(100vw / var(--games-find-zoom)); block-size: calc(100vh / var(--games-find-zoom)); }
 .games-key { block-size: 2.5rem; border: 0; border-radius: var(--frame-radius-item, 0px); background: var(--rux-layer-02); color: var(--rux-text-primary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-key:hover { background: var(--rux-layer-hover-02); }
 .games-key:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
@@ -787,13 +305,6 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-learn__pick:empty { display: none; }
 .games-learn__choice { max-inline-size: none; inline-size: 100%; }
 
-/* THE CONTROLLERS, one shape each: a picture, then a name over a badge,
-   such as Ready. */
-.games-device__row { min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-04); }
-.games-device__who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-01); }
-.games-device__name, .games-device__state { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
-.games-device__name { font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-text-primary); }
-.games-device__state { display: flex; align-items: center; gap: var(--rux-spacing-03); min-block-size: 1lh; color: var(--rux-text-secondary); }
 /* AN EMULATOR'S SETTINGS AND A GAME'S MANUAL, each in Design's
    `frame-window` over the Library: a pane that fills the window, its head
    the panes' own, the settings' tabs sharing the width and what the chosen
@@ -807,11 +318,11 @@ button.games-slot__box:disabled:hover { background: transparent; }
 @starting-style { .games-window { opacity: 0; } }
 .games-window__pane { block-size: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--rux-layer-01); border: 1px solid var(--rux-border-subtle-01); border-radius: var(--frame-radius-surface, 0px); box-shadow: 0 2px 6px var(--rux-shadow); }
 .games-window--front { z-index: 1003; }
-/* Over the Library in one layout, which is over the header while a controller is in use. */
-.games-tv:not([hidden]) ~ .games-window { z-index: 8600; }
-.games-tv:not([hidden]) ~ .games-window--front { z-index: 8601; }
-/* The side panel of a game, over that layout as the windows are. */
-.games-tv:not([hidden]) ~ .games-side { z-index: 8600; }
+/* Over the Library, which is over the header while a controller is in use. */
+.games-view ~ .games-window { z-index: 8600; }
+.games-view ~ .games-window--front { z-index: 8601; }
+/* The side panel of a game, over the Library as the windows are. */
+.games-view ~ .games-side { z-index: 8600; }
 .games-window .games-pane__label { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-window__state { flex: none; margin-inline-start: auto; }
 .games-window__moves { flex: none; display: flex; }
@@ -833,296 +344,261 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-set__status:not(:empty) { margin-block-start: var(--rux-spacing-05); font-size: var(--rux-body-01-font-size); line-height: var(--rux-body-01-line-height); letter-spacing: var(--rux-body-01-letter-spacing); }
 .games-set__answers { display: flex; gap: var(--rux-spacing-03); margin-block-start: var(--rux-spacing-05); }
 .games-set__answers[hidden] { display: none; }
-/* THE CONTROLLERS, at the foot of the game's pane while one is on: they
-   share one row 48px tall, 16px in from its sides. Each is a button that opens its map: the
-   controller in hand, lit by each press, its player and its badge, where
-   what a press is on the console stands for a moment. Pointed at, it is
-   filled 4px past its edges. One narrower than 7rem has its player as P1
-   and its badge as its icon, one under 4.5rem a smaller drawing, and one
-   under 3rem its badge alone. */
-.games-players { padding: var(--rux-spacing-03) var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
-.games-players[hidden] { display: none; }
-.games-devices { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--rux-spacing-04); block-size: var(--rux-layout-size-height-lg); }
-.games-device { container: device / inline-size; min-inline-size: 0; }
-.games-device > .games-device__row { gap: var(--rux-spacing-03); inline-size: 100%; block-size: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; }
-.games-device__art { flex: none; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; color: var(--rux-icon-secondary); }
-.games-player > .games-device__row { cursor: pointer; border-radius: var(--frame-radius-item, 0px); }
-.games-player > .games-device__row:hover { background: var(--rux-layer-hover-01); box-shadow: 0 0 0 var(--rux-spacing-02) var(--rux-layer-hover-01); }
-.games-player > .games-device__row:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: var(--rux-spacing-01); }
-.games-player__short { display: none; }
-.games-player--says .rux--icon-indicator, .games-player:not(.games-player--says) .games-player__said { display: none; }
-.games-player__battery { flex: none; inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-caution-major); }
-.games-player__hand > * { inline-size: 100%; block-size: 100%; min-block-size: 0; }
-.games-player__hand .games-padmap :is(.games-padmap__lead, .games-padmap__chip, .games-padmap__chip-text, .games-padmap__does, .games-padmap__none, .games-padmap__own, .games-padmap__button) { display: none; }
-/* A controller this small is its shape in one line and its controls filled:
-   the lines its map draws between them would be thinner than a pixel. */
-.games-player__hand :is(.games-gamepad__body, .games-padmap__body) { stroke: var(--rux-icon-secondary); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.games-player__hand :is(.games-gamepad__detail, .games-gamepad__grip, .games-gamepad__glyph, .games-gamepad__mark, .games-gamepad__light) { display: none; }
-.games-player__hand :is(.games-gamepad__key:not(.is-down) > :is(circle, rect, path), .games-gamepad__hub, .games-padmap__part:not(.is-down)) { fill: var(--rux-icon-secondary); stroke: none; }
-@container device (max-width: 6.98rem) {
-  .games-player__long, .games-player__status, .games-player .games-player__said { display: none; }
-  .games-player__short { display: inline; }
-  .games-player--says .rux--icon-indicator { display: flex; }
-}
-@container device (max-width: 4.48rem) {
-  .games-player > .games-device__row { gap: var(--rux-spacing-01); }
-  .games-player__hand { inline-size: 1.75rem; }
-}
-@container device (max-width: 2.98rem) {
-  .games-player__hand { inline-size: 1.25rem; }
-  .games-player .games-device__name { display: none; }
-}
 /* A part of the plain drawing fills as it is pressed, as a drawn one does. */
 .games-padmap__part.is-down { fill: var(--rux-interactive); stroke: var(--rux-interactive); }
 
-/* THE LIBRARY IN ONE LAYOUT, tv.js's, over the three panes and under a
-   window or a menu: under the site's header, Carbon's 3rem, and that
-   header's own menus while the pointer is in use, and over the header,
-   filling the window, while a controller is. Every size is a share of the
-   window, `--games-tv-u`, a sixteenth of a 1080p TV's 16px, so the
-   smallest words are 24px there and the page fills a MacBook's taller
-   window alike. Words over the fan art stand on shades of the theme's own
-   background, so they read in a light theme and a dark one. What moves is
-   on Carbon's productive curve, fast-02 for what fades and moderate-02 for
-   a picture coming in. */
-.games-tv-go[hidden] { display: none; }
+/* THE LIBRARY, library-view.js's, under a window or a menu: under the
+   site's header, Carbon's 3rem, and that header's own menus while the
+   pointer is in use, and over the header, filling the window, while a
+   controller is. Every size is a share of the window, `--games-view-u`, a
+   sixteenth of a 1080p TV's 16px, so the smallest words are 24px there and
+   the page fills a MacBook's taller window alike. Words over the fan art
+   stand on shades of the theme's own background, so they read in a light
+   theme and a dark one. What moves is on Carbon's productive curve,
+   fast-02 for what fades and moderate-02 for a picture coming in. */
 /* Its sizes follow the window, down to the size that keeps its words 1rem;
    under that the parts keep their size and the wall loses columns. */
-.games-tv { --games-tv-u: max(1rem / 1.5, min(100vw / 120, 100dvh / 67.5)); --games-tv-side: calc(6 * var(--games-tv-u)); --games-tv-top: 3rem; --games-tv-h: calc(100dvh - var(--games-tv-top)); position: fixed; inset: var(--games-tv-top) 0 0; z-index: 7000; overflow: hidden; background: var(--rux-background); color: var(--rux-text-primary); font-size: calc(1.5 * var(--games-tv-u)); line-height: 1.3; outline: none; }
-.games-tv[hidden] { display: none; }
-.games-tv--pad { --games-tv-top: 0px; z-index: 8500; }
-.games-tv--pad, .games-tv--pad button { cursor: none; }
+.games-view { --games-view-u: max(1rem / 1.5, min(100vw / 120, 100dvh / 67.5)); --games-view-side: calc(6 * var(--games-view-u)); --games-view-top: 3rem; --games-view-h: calc(100dvh - var(--games-view-top)); position: fixed; inset: var(--games-view-top) 0 0; z-index: 7000; overflow: hidden; background: var(--rux-background); color: var(--rux-text-primary); font-size: calc(1.5 * var(--games-view-u)); line-height: 1.3; outline: none; }
+.games-view--pad { --games-view-top: 0px; z-index: 8500; }
+.games-view--pad, .games-view--pad button { cursor: none; }
 /* Design's own button, as in the helper's notice, keeps Design's look. */
-.games-tv button:where(:not(.rux--btn)) { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.games-tv :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
+.games-view button:where(:not(.rux--btn)) { appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.games-view :where(ul, ol) { list-style: none; margin: 0; padding: 0; }
 /* The resets weigh nothing, so each part's own rule after them wins. */
-.games-tv :where(p, h1, h2) { margin: 0; }
+.games-view :where(p, h1, h2) { margin: 0; }
 /* The page scrolls: the game, then the wall. Its band is raised only within it, so what opens over the page covers the band too. */
-.games-tv__page { position: absolute; inset: 0; isolation: isolate; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
+.games-view__page { position: absolute; inset: 0; isolation: isolate; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
 /* The game over its fan art, as tall as leaves the wall's first row showing. */
-.games-tv__hero { position: relative; block-size: min(var(--games-tv-h) - 26 * var(--games-tv-u), 50 * var(--games-tv-u)); min-block-size: calc(41.5 * var(--games-tv-u)); overflow: hidden; }
-.games-tv__back, .games-tv__shade { position: absolute; inset: 0; }
-.games-tv__art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.games-tv__waiting { opacity: 0; }
-.games-tv .games-chosen__pixels { image-rendering: pixelated; }
-.games-tv__shade { background:
+.games-view__hero { position: relative; block-size: min(var(--games-view-h) - 26 * var(--games-view-u), 50 * var(--games-view-u)); min-block-size: calc(41.5 * var(--games-view-u)); overflow: hidden; }
+.games-view__back, .games-view__shade { position: absolute; inset: 0; }
+.games-view__art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.games-view__waiting { opacity: 0; }
+.games-view .games-view__pixels { image-rendering: pixelated; }
+.games-view__shade { background:
   linear-gradient(to bottom, color-mix(in srgb, var(--rux-background) 85%, transparent), transparent 26%),
   linear-gradient(to top, var(--rux-background), color-mix(in srgb, var(--rux-background) 70%, transparent) 22%, transparent 60%),
   linear-gradient(to right, color-mix(in srgb, var(--rux-background) 90%, transparent), color-mix(in srgb, var(--rux-background) 55%, transparent) 42%, transparent 72%); }
 /* The top row, the playlists and then the consoles, over the page; it stands on the background once the page is scrolled. */
-.games-tv__places { position: absolute; inset-inline: 0; inset-block-start: 0; box-sizing: border-box; block-size: calc(8 * var(--games-tv-u)); padding: calc(2.5 * var(--games-tv-u)) var(--games-tv-side); display: flex; align-items: center; gap: calc(1.5 * var(--games-tv-u)); white-space: nowrap; overflow: auto hidden; scrollbar-width: none; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-tv--scrolled .games-tv__places { background: var(--rux-background); }
-.games-tv .games-tv__place { display: flex; align-items: center; gap: calc(0.75 * var(--games-tv-u)); block-size: calc(3 * var(--games-tv-u)); opacity: .7; font-size: calc(1.625 * var(--games-tv-u)); font-weight: 600; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-tv .games-tv__place--away { opacity: .3; filter: grayscale(1); }
-.games-tv__place-art { block-size: calc(2.75 * var(--games-tv-u)); image-rendering: pixelated; filter: drop-shadow(0 calc(0.125 * var(--games-tv-u)) calc(0.125 * var(--games-tv-u)) var(--rux-shadow)); }
-.games-tv__place .games-list__icon { inline-size: calc(2.75 * var(--games-tv-u)); block-size: calc(2.75 * var(--games-tv-u)); border-radius: calc(0.375 * var(--games-tv-u)); }
-.games-tv__place .games-list__icon svg { inline-size: 60%; block-size: 60%; fill: currentColor; }
-.games-tv__place-name { display: none; }
-.games-tv__place:is(:hover, .is-at, .games-tv__place--word, [aria-pressed="true"]) .games-tv__place-name { display: block; }
-.games-tv .games-tv__place:is(:hover, .is-at, [aria-pressed="true"]) { opacity: 1; filter: none; }
-.games-tv__place[aria-pressed="true"] { box-shadow: 0 calc(0.6 * var(--games-tv-u)) 0 calc(-0.35 * var(--games-tv-u)) var(--rux-text-primary); }
-.games-tv__place.is-at { outline: calc(0.25 * var(--games-tv-u)) solid var(--rux-text-primary); outline-offset: calc(0.5 * var(--games-tv-u)); border-radius: calc(0.25 * var(--games-tv-u)); }
-.games-tv__place-last { padding-inline-end: calc(1.5 * var(--games-tv-u)); border-inline-end: calc(0.125 * var(--games-tv-u)) solid var(--rux-border-subtle); }
+.games-view__places { position: absolute; inset-inline: 0; inset-block-start: 0; box-sizing: border-box; block-size: calc(8 * var(--games-view-u)); padding: calc(2.5 * var(--games-view-u)) var(--games-view-side); display: flex; align-items: center; gap: calc(1.5 * var(--games-view-u)); white-space: nowrap; overflow: auto hidden; scrollbar-width: none; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-view--scrolled .games-view__places { background: var(--rux-background); }
+.games-view .games-view__place { display: flex; align-items: center; gap: calc(0.75 * var(--games-view-u)); block-size: calc(3 * var(--games-view-u)); opacity: .7; font-size: calc(1.625 * var(--games-view-u)); font-weight: 600; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-view .games-view__place--away { opacity: .3; filter: grayscale(1); }
+.games-view__place-art { block-size: calc(2.75 * var(--games-view-u)); image-rendering: pixelated; filter: drop-shadow(0 calc(0.125 * var(--games-view-u)) calc(0.125 * var(--games-view-u)) var(--rux-shadow)); }
+.games-view__place .games-list__icon { inline-size: calc(2.75 * var(--games-view-u)); block-size: calc(2.75 * var(--games-view-u)); border-radius: calc(0.375 * var(--games-view-u)); }
+.games-view__place .games-list__icon svg { inline-size: 60%; block-size: 60%; fill: currentColor; }
+.games-view__place-name { display: none; }
+.games-view__place:is(:hover, .is-at, .games-view__place--word, [aria-pressed="true"]) .games-view__place-name { display: block; }
+.games-view .games-view__place:is(:hover, .is-at, [aria-pressed="true"]) { opacity: 1; filter: none; }
+.games-view__place[aria-pressed="true"] { box-shadow: 0 calc(0.6 * var(--games-view-u)) 0 calc(-0.35 * var(--games-view-u)) var(--rux-text-primary); }
+.games-view__place.is-at { outline: calc(0.25 * var(--games-view-u)) solid var(--rux-text-primary); outline-offset: calc(0.5 * var(--games-view-u)); border-radius: calc(0.25 * var(--games-view-u)); }
+.games-view__place-last { padding-inline-end: calc(1.5 * var(--games-view-u)); border-inline-end: calc(0.125 * var(--games-view-u)) solid var(--rux-border-subtle); }
 /* The game, at the left: its facts, its logo or its name, what it is, when it was played and its actions. */
-.games-tv__game { position: absolute; inset-inline: var(--games-tv-side) calc(48 * var(--games-tv-u)); inset-block-end: calc(3 * var(--games-tv-u)); }
-.games-tv__facts, .games-tv__played { color: var(--rux-text-secondary); min-block-size: 1.3em; }
-.games-tv__name { display: flex; align-items: flex-end; block-size: calc(9 * var(--games-tv-u)); margin-block: calc(1 * var(--games-tv-u)) calc(1.5 * var(--games-tv-u)); }
-.games-tv__logo { max-inline-size: min(calc(40 * var(--games-tv-u)), 100%); max-block-size: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 calc(0.25 * var(--games-tv-u)) calc(0.5 * var(--games-tv-u)) var(--rux-shadow)); }
-.games-tv__title { font-size: calc(4.75 * var(--games-tv-u)); line-height: 1.05; font-weight: 600; letter-spacing: -.01em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.games-tv__words { max-inline-size: min(calc(46 * var(--games-tv-u)), 100%); line-height: 1.4; min-block-size: 4.2em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.games-tv__played { margin-block-start: calc(1 * var(--games-tv-u)); }
+.games-view__game { position: absolute; inset-inline: var(--games-view-side) calc(48 * var(--games-view-u)); inset-block-end: calc(3 * var(--games-view-u)); }
+.games-view__facts, .games-view__played { color: var(--rux-text-secondary); min-block-size: 1.3em; }
+.games-view__name { display: flex; align-items: flex-end; block-size: calc(9 * var(--games-view-u)); margin-block: calc(1 * var(--games-view-u)) calc(1.5 * var(--games-view-u)); }
+.games-view__logo { max-inline-size: min(calc(40 * var(--games-view-u)), 100%); max-block-size: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 calc(0.25 * var(--games-view-u)) calc(0.5 * var(--games-view-u)) var(--rux-shadow)); }
+.games-view__title { font-size: calc(4.75 * var(--games-view-u)); line-height: 1.05; font-weight: 600; letter-spacing: -.01em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.games-view__words { max-inline-size: min(calc(46 * var(--games-view-u)), 100%); line-height: 1.4; min-block-size: 4.2em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.games-view__played { margin-block-start: calc(1 * var(--games-view-u)); }
 /* The game's screen, at the right: its screenshot and then its clip, each whole, at the screen's foot. */
-.games-tv__screen { position: absolute; inset-inline-end: var(--games-tv-side); inset-block-end: calc(3 * var(--games-tv-u)); inline-size: calc(38 * var(--games-tv-u)); block-size: calc(22 * var(--games-tv-u)); display: grid; justify-items: end; align-items: end; pointer-events: none; }
-.games-tv__shot { grid-area: 1 / 1; block-size: 100%; inline-size: auto; max-inline-size: 100%; object-fit: contain; object-position: right bottom; border-radius: calc(0.5 * var(--games-tv-u)); filter: drop-shadow(0 calc(1 * var(--games-tv-u)) calc(2 * var(--games-tv-u)) var(--rux-shadow)); }
-.games-tv__screen video { opacity: 0; transition: opacity 240ms cubic-bezier(0, 0, 0.38, 0.9); }
-.games-tv__screen--clip video { opacity: 1; }
+.games-view__screen { position: absolute; inset-inline-end: var(--games-view-side); inset-block-end: calc(3 * var(--games-view-u)); inline-size: calc(38 * var(--games-view-u)); block-size: calc(22 * var(--games-view-u)); display: grid; justify-items: end; align-items: end; pointer-events: none; }
+.games-view__shot { grid-area: 1 / 1; block-size: 100%; inline-size: auto; max-inline-size: 100%; object-fit: contain; object-position: right bottom; border-radius: calc(0.5 * var(--games-view-u)); filter: drop-shadow(0 calc(1 * var(--games-view-u)) calc(2 * var(--games-view-u)) var(--rux-shadow)); }
+.games-view__screen video { opacity: 0; transition: opacity 240ms cubic-bezier(0, 0, 0.38, 0.9); }
+.games-view__screen--clip video { opacity: 1; }
 /* The band, under the top row once the page is scrolled past the game: its cover, its logo over its facts, and its actions. */
-.games-tv__pin { position: sticky; inset-block-start: 0; block-size: 0; z-index: 1; }
-.games-tv__band { position: absolute; inset-inline: 0; inset-block-start: calc(8 * var(--games-tv-u)); box-sizing: border-box; block-size: calc(7 * var(--games-tv-u)); padding: 0 var(--games-tv-side) calc(1 * var(--games-tv-u)); display: flex; align-items: center; gap: calc(1.5 * var(--games-tv-u)); background: var(--rux-background); border-block-end: calc(0.125 * var(--games-tv-u)) solid var(--rux-border-subtle); opacity: 0; pointer-events: none; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-tv--band .games-tv__band { opacity: 1; pointer-events: auto; }
-.games-tv__band-cover { flex: none; display: block; }
-.games-tv__band-cover .games-cover-art { block-size: calc(5 * var(--games-tv-u)); inline-size: calc(5 * var(--games-tv-u) * var(--games-box, .75)); aspect-ratio: auto; border-radius: calc(0.25 * var(--games-tv-u)); }
-.games-tv__band-game { flex: 1; min-inline-size: 0; }
-.games-tv__band-name { display: flex; align-items: center; block-size: calc(3 * var(--games-tv-u)); font-size: calc(2 * var(--games-tv-u)); font-weight: 600; }
-.games-tv__band-logo { max-block-size: 100%; max-inline-size: min(calc(24 * var(--games-tv-u)), 100%); object-fit: contain; object-position: left center; }
-.games-tv__band-title, .games-tv__band-facts { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.games-tv__band-facts { color: var(--rux-text-secondary); min-block-size: 1.3em; }
-.games-tv__band .games-tv__act-note { display: none; }
+.games-view__pin { position: sticky; inset-block-start: 0; block-size: 0; z-index: 1; }
+.games-view__band { position: absolute; inset-inline: 0; inset-block-start: calc(8 * var(--games-view-u)); box-sizing: border-box; block-size: calc(7 * var(--games-view-u)); padding: 0 var(--games-view-side) calc(1 * var(--games-view-u)); display: flex; align-items: center; gap: calc(1.5 * var(--games-view-u)); background: var(--rux-background); border-block-end: calc(0.125 * var(--games-view-u)) solid var(--rux-border-subtle); opacity: 0; pointer-events: none; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-view--band .games-view__band { opacity: 1; pointer-events: auto; }
+.games-view__band-cover { flex: none; display: block; }
+.games-view__band-cover .games-cover-art { block-size: calc(5 * var(--games-view-u)); inline-size: calc(5 * var(--games-view-u) * var(--games-box, .75)); aspect-ratio: auto; border-radius: calc(0.25 * var(--games-view-u)); }
+.games-view__band-game { flex: 1; min-inline-size: 0; }
+.games-view__band-name { display: flex; align-items: center; block-size: calc(3 * var(--games-view-u)); font-size: calc(2 * var(--games-view-u)); font-weight: 600; }
+.games-view__band-logo { max-block-size: 100%; max-inline-size: min(calc(24 * var(--games-view-u)), 100%); object-fit: contain; object-position: left center; }
+.games-view__band-title, .games-view__band-facts { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.games-view__band-facts { color: var(--rux-text-secondary); min-block-size: 1.3em; }
+.games-view__band .games-view__act-note { display: none; }
 /* The three actions, each a controller's button beside what it does; the game's next move is the filled one. */
-.games-tv__acts { display: flex; align-items: center; gap: calc(1.5 * var(--games-tv-u)); white-space: nowrap; }
-.games-tv .games-tv__act { display: flex; align-items: center; gap: calc(.75 * var(--games-tv-u)); block-size: calc(3.75 * var(--games-tv-u)); padding-inline: calc(1.25 * var(--games-tv-u)) calc(1.5 * var(--games-tv-u)); border-radius: calc(2 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
-.games-tv .games-tv__act--main { background: var(--rux-text-primary); color: var(--rux-background); font-weight: 600; padding-inline-end: calc(2 * var(--games-tv-u)); }
-.games-tv .games-tv__act:disabled { opacity: .45; cursor: default; }
-.games-tv__act-icon { inline-size: calc(1.75 * var(--games-tv-u)); block-size: calc(1.75 * var(--games-tv-u)); fill: currentColor; }
-.games-tv__key { display: inline-grid; place-items: center; min-inline-size: calc(2.125 * var(--games-tv-u)); block-size: calc(2.125 * var(--games-tv-u)); padding-inline: calc(.5 * var(--games-tv-u)); border: calc(.125 * var(--games-tv-u)) solid currentColor; border-radius: calc(1.25 * var(--games-tv-u)); font-size: calc(1.0625 * var(--games-tv-u)); font-weight: 600; line-height: 1; }
+.games-view__acts { display: flex; align-items: center; gap: calc(1.5 * var(--games-view-u)); white-space: nowrap; }
+.games-view .games-view__act { display: flex; align-items: center; gap: calc(.75 * var(--games-view-u)); block-size: calc(3.75 * var(--games-view-u)); padding-inline: calc(1.25 * var(--games-view-u)) calc(1.5 * var(--games-view-u)); border-radius: calc(2 * var(--games-view-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-view .games-view__act--main { background: var(--rux-text-primary); color: var(--rux-background); font-weight: 600; padding-inline-end: calc(2 * var(--games-view-u)); }
+.games-view .games-view__act:disabled { opacity: .45; cursor: default; }
+.games-view__act-icon { inline-size: calc(1.75 * var(--games-view-u)); block-size: calc(1.75 * var(--games-view-u)); fill: currentColor; }
+.games-view__key { display: inline-grid; place-items: center; min-inline-size: calc(2.125 * var(--games-view-u)); block-size: calc(2.125 * var(--games-view-u)); padding-inline: calc(.5 * var(--games-view-u)); border: calc(.125 * var(--games-view-u)) solid currentColor; border-radius: calc(1.25 * var(--games-view-u)); font-size: calc(1.0625 * var(--games-view-u)); font-weight: 600; line-height: 1; }
 /* The pointer presses the parts themselves, so no button says its key. */
-.games-tv--point .games-tv__key { display: none; }
-.games-tv__dot { inline-size: calc(.875 * var(--games-tv-u)); block-size: calc(.875 * var(--games-tv-u)); border-radius: 50%; border: calc(.15 * var(--games-tv-u)) solid currentColor; }
-.games-tv__dot--ok { border-color: var(--rux-support-success); background: var(--rux-support-success); }
-.games-tv__dot--warn { border-color: var(--rux-support-warning); background: var(--rux-support-warning); }
-.games-tv__act-note { color: var(--rux-text-secondary); }
+.games-view--point .games-view__key { display: none; }
+.games-view__dot { inline-size: calc(.875 * var(--games-view-u)); block-size: calc(.875 * var(--games-view-u)); border-radius: 50%; border: calc(.15 * var(--games-view-u)) solid currentColor; }
+.games-view__dot--ok { border-color: var(--rux-support-success); background: var(--rux-support-success); }
+.games-view__dot--warn { border-color: var(--rux-support-warning); background: var(--rux-support-warning); }
+.games-view__act-note { color: var(--rux-text-secondary); }
 /* Under the game a note that does not fit beside the actions goes under them, whole. */
-.games-tv__game .games-tv__acts { margin-block-start: calc(2 * var(--games-tv-u)); flex-wrap: wrap; row-gap: calc(1 * var(--games-tv-u)); }
+.games-view__game .games-view__acts { margin-block-start: calc(2 * var(--games-view-u)); flex-wrap: wrap; row-gap: calc(1 * var(--games-view-u)); }
 /* A download's bar along its cover's foot, filling as the Library's veil lifts, a second a step. */
-.games-tv__bar { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: calc(.5 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-background) 70%, transparent); }
-.games-tv__bar-fill { display: block; block-size: 100%; background: var(--rux-interactive); transition: inline-size 1000ms linear; }
+.games-view__bar { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: calc(.5 * var(--games-view-u)); background: color-mix(in srgb, var(--rux-background) 70%, transparent); }
+.games-view__bar-fill { display: block; block-size: 100%; background: var(--rux-interactive); transition: inline-size 1000ms linear; }
 /* The wall, under the game: what its games are and how many, then every
    cover, each as wide as its own box, the chosen one ringed. It is at
    least as tall as the window under the band, so the page scrolls that far. */
-.games-tv__wall { box-sizing: border-box; min-block-size: calc(var(--games-tv-h) - 15 * var(--games-tv-u)); padding: 0 var(--games-tv-side) calc(10 * var(--games-tv-u)); }
-.games-tv__head { display: flex; align-items: baseline; gap: calc(1.5 * var(--games-tv-u)); box-sizing: border-box; block-size: calc(5 * var(--games-tv-u)); padding-block-start: calc(1 * var(--games-tv-u)); }
-.games-tv .games-tv__head-name { font-size: calc(2.25 * var(--games-tv-u)); line-height: 1.2; font-weight: 600; }
-.games-tv__count { color: var(--rux-text-secondary); }
+.games-view__wall { box-sizing: border-box; min-block-size: calc(var(--games-view-h) - 15 * var(--games-view-u)); padding: 0 var(--games-view-side) calc(10 * var(--games-view-u)); }
+.games-view__head { display: flex; align-items: baseline; gap: calc(1.5 * var(--games-view-u)); box-sizing: border-box; block-size: calc(5 * var(--games-view-u)); padding-block-start: calc(1 * var(--games-view-u)); }
+.games-view .games-view__head-name { font-size: calc(2.25 * var(--games-view-u)); line-height: 1.2; font-weight: 600; }
+.games-view__count { color: var(--rux-text-secondary); }
 /* A playlist's line of words, under its name. */
-.games-tv__head-words { margin: 0; padding-block-end: calc(1 * var(--games-tv-u)); max-inline-size: 60ch; color: var(--rux-text-secondary); }
+.games-view__head-words { margin: 0; padding-block-end: calc(1 * var(--games-view-u)); max-inline-size: 60ch; color: var(--rux-text-secondary); }
 /* The head's end: Play next, Set up, Show's three, Sort and the emulator's settings, the one the arrows are on ringed. */
-.games-tv__tools { align-self: center; margin-inline-start: auto; display: flex; align-items: center; gap: calc(0.75 * var(--games-tv-u)); white-space: nowrap; }
-.games-tv__tools-said { color: var(--rux-text-secondary); margin-inline-end: calc(0.75 * var(--games-tv-u)); }
-.games-tv .games-tv__tool { display: flex; align-items: center; justify-content: center; block-size: calc(3 * var(--games-tv-u)); padding-inline: calc(1.25 * var(--games-tv-u)); border-radius: calc(1.5 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
-.games-tv .games-tv__tool--icon { inline-size: calc(3 * var(--games-tv-u)); padding: 0; }
-.games-tv .games-tv__tool[aria-pressed="true"] { background: var(--rux-text-primary); color: var(--rux-background); }
-.games-tv .games-tv__tool:disabled { opacity: .45; cursor: default; }
-.games-tv__tool.is-at { outline: calc(0.25 * var(--games-tv-u)) solid var(--rux-text-primary); outline-offset: calc(0.25 * var(--games-tv-u)); }
-.games-tv__tool-icon { inline-size: calc(1.625 * var(--games-tv-u)); block-size: calc(1.625 * var(--games-tv-u)); fill: currentColor; }
-.games-tv__grid { display: flex; flex-wrap: wrap; gap: calc(1.5 * var(--games-tv-u)); }
-.games-tv__cover { display: block; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-tv__cover .games-cover-art { block-size: calc(12.5 * var(--games-tv-u)); inline-size: calc(12.5 * var(--games-tv-u) * var(--games-box, .75)); aspect-ratio: auto; border-radius: calc(0.375 * var(--games-tv-u)); box-shadow: 0 calc(0.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
-.games-tv__cover[aria-pressed="true"] { transform: scale(1.06); }
-.games-tv__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.2 * var(--games-tv-u)) var(--rux-background), 0 0 0 calc(0.4 * var(--games-tv-u)) var(--rux-text-primary), 0 calc(0.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
+.games-view__tools { align-self: center; margin-inline-start: auto; display: flex; align-items: center; gap: calc(0.75 * var(--games-view-u)); white-space: nowrap; }
+.games-view__tools-said { color: var(--rux-text-secondary); margin-inline-end: calc(0.75 * var(--games-view-u)); }
+.games-view .games-view__tool { display: flex; align-items: center; justify-content: center; block-size: calc(3 * var(--games-view-u)); padding-inline: calc(1.25 * var(--games-view-u)); border-radius: calc(1.5 * var(--games-view-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-view .games-view__tool--icon { inline-size: calc(3 * var(--games-view-u)); padding: 0; }
+.games-view .games-view__tool[aria-pressed="true"] { background: var(--rux-text-primary); color: var(--rux-background); }
+.games-view .games-view__tool:disabled { opacity: .45; cursor: default; }
+.games-view__tool.is-at { outline: calc(0.25 * var(--games-view-u)) solid var(--rux-text-primary); outline-offset: calc(0.25 * var(--games-view-u)); }
+.games-view__tool-icon { inline-size: calc(1.625 * var(--games-view-u)); block-size: calc(1.625 * var(--games-view-u)); fill: currentColor; }
+.games-view__grid { display: flex; flex-wrap: wrap; gap: calc(1.5 * var(--games-view-u)); }
+.games-view__cover { display: block; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-view__cover .games-cover-art { block-size: calc(12.5 * var(--games-view-u)); inline-size: calc(12.5 * var(--games-view-u) * var(--games-box, .75)); aspect-ratio: auto; border-radius: calc(0.375 * var(--games-view-u)); box-shadow: 0 calc(0.5 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) var(--rux-shadow); }
+.games-view__cover[aria-pressed="true"] { transform: scale(1.06); }
+.games-view__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.2 * var(--games-view-u)) var(--rux-background), 0 0 0 calc(0.4 * var(--games-view-u)) var(--rux-text-primary), 0 calc(0.5 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) var(--rux-shadow); }
 /* While the arrows are in the top row or the wall's head, the chosen cover's ring is the quiet one. */
-.games-tv--top .games-tv__cover[aria-pressed="true"] { transform: none; }
-.games-tv--top .games-tv__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.2 * var(--games-tv-u)) var(--rux-background), 0 0 0 calc(0.4 * var(--games-tv-u)) var(--rux-text-secondary), 0 calc(0.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
-.games-tv__none { padding-block: calc(2 * var(--games-tv-u)); color: var(--rux-text-secondary); }
-.games-tv__none[hidden] { display: none; }
+.games-view--top .games-view__cover[aria-pressed="true"] { transform: none; }
+.games-view--top .games-view__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.2 * var(--games-view-u)) var(--rux-background), 0 0 0 calc(0.4 * var(--games-view-u)) var(--rux-text-secondary), 0 calc(0.5 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) var(--rux-shadow); }
+.games-view__none { padding-block: calc(2 * var(--games-view-u)); color: var(--rux-text-secondary); }
+.games-view__none[hidden] { display: none; }
 /* The page's foot fades into the background under the line for words and the hints. */
-.games-tv__foot { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: calc(9 * var(--games-tv-u)); background: linear-gradient(to top, var(--rux-background) 62%, transparent); pointer-events: none; }
+.games-view__foot { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: calc(9 * var(--games-view-u)); background: linear-gradient(to top, var(--rux-background) 62%, transparent); pointer-events: none; }
 /* The line for the page's words, and under it what the other buttons do. */
-.games-tv__said, .games-tv__hints { position: absolute; inset-inline: var(--games-tv-side); block-size: calc(2.5 * var(--games-tv-u)); display: flex; align-items: center; white-space: nowrap; }
-.games-tv__said { inset-block-end: calc(4.5 * var(--games-tv-u)); gap: calc(1.5 * var(--games-tv-u)); font-weight: 600; }
-.games-tv__said--bad .games-tv__said-words { color: var(--rux-text-error); }
-.games-tv .games-tv__answer { block-size: calc(2.5 * var(--games-tv-u)); padding-inline: calc(1.25 * var(--games-tv-u)); border-radius: calc(1.25 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
-.games-tv .games-tv__answer[aria-pressed="true"] { background: var(--rux-text-primary); color: var(--rux-background); }
-.games-tv__answer:focus-visible { outline: calc(.2 * var(--games-tv-u)) solid var(--rux-focus); outline-offset: calc(.2 * var(--games-tv-u)); }
-.games-tv__hints { inset-block-end: calc(1.5 * var(--games-tv-u)); gap: calc(2.5 * var(--games-tv-u)); color: var(--rux-text-secondary); }
-.games-tv__hint, .games-tv .games-tv__hint-go { display: flex; align-items: center; gap: calc(.5 * var(--games-tv-u)); }
+.games-view__said, .games-view__hints { position: absolute; inset-inline: var(--games-view-side); block-size: calc(2.5 * var(--games-view-u)); display: flex; align-items: center; white-space: nowrap; }
+.games-view__said { inset-block-end: calc(4.5 * var(--games-view-u)); gap: calc(1.5 * var(--games-view-u)); font-weight: 600; }
+.games-view__said--bad .games-view__said-words { color: var(--rux-text-error); }
+/* With no games to show, the words stand in the page's middle. */
+.games-view--none .games-view__said { inset-block: 0; block-size: auto; justify-content: center; }
+/* At rest, what is wrong: each a link to Status in the secondary text colour, a failure in the error colour. */
+.games-view__rest { color: var(--rux-text-secondary); font-weight: 400; text-decoration: none; }
+.games-view__rest:hover { color: var(--rux-text-primary); text-decoration: underline; }
+.games-view__rest:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
+.games-view__rest--bad { color: var(--rux-text-error); }
+.games-view .games-view__answer { block-size: calc(2.5 * var(--games-view-u)); padding-inline: calc(1.25 * var(--games-view-u)); border-radius: calc(1.25 * var(--games-view-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-view .games-view__answer[aria-pressed="true"] { background: var(--rux-text-primary); color: var(--rux-background); }
+.games-view__answer:focus-visible { outline: calc(.2 * var(--games-view-u)) solid var(--rux-focus); outline-offset: calc(.2 * var(--games-view-u)); }
+.games-view__hints { inset-block-end: calc(1.5 * var(--games-view-u)); gap: calc(2.5 * var(--games-view-u)); color: var(--rux-text-secondary); }
+.games-view__hint, .games-view .games-view__hint-go { display: flex; align-items: center; gap: calc(.5 * var(--games-view-u)); }
 /* Play's steps, then the game playing, over the view and under its line for
    words: the game's title screen filling the window behind a shade of the
    theme's background, the words at the left. */
 /* A game's saves, a panel at the right with the view dimmed beside it. The
    row it is on is ringed, and what its menu offers opens under it. */
-.games-tv__side { position: absolute; inset: 0; }
-.games-tv__side[hidden] { display: none; }
-.games-tv .games-tv__side-shade { position: absolute; inset: 0; background: color-mix(in srgb, var(--rux-background) 60%, transparent); cursor: default; }
-.games-tv__side-in { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: min(calc(46 * var(--games-tv-u)), 100%); box-sizing: border-box; padding: calc(5 * var(--games-tv-u)) calc(4 * var(--games-tv-u)) calc(8 * var(--games-tv-u)); display: flex; flex-direction: column; background: var(--rux-layer-01); }
-.games-tv__side-label { color: var(--rux-text-secondary); }
+.games-view__side { position: absolute; inset: 0; }
+.games-view__side[hidden] { display: none; }
+.games-view .games-view__side-shade { position: absolute; inset: 0; background: color-mix(in srgb, var(--rux-background) 60%, transparent); cursor: default; }
+.games-view__side-in { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: min(calc(46 * var(--games-view-u)), 100%); box-sizing: border-box; padding: calc(5 * var(--games-view-u)) calc(4 * var(--games-view-u)) calc(8 * var(--games-view-u)); display: flex; flex-direction: column; background: var(--rux-layer-01); }
+.games-view__side-label { color: var(--rux-text-secondary); }
 /* Its Close, for the pointer, which has no shade to press where the panel fills a phone. */
-.games-tv .games-tv__side-close { display: none; position: absolute; inset-block-start: calc(2 * var(--games-tv-u)); inset-inline-end: calc(2 * var(--games-tv-u)); inline-size: calc(4 * var(--games-tv-u)); block-size: calc(4 * var(--games-tv-u)); border-radius: 50%; place-items: center; }
-.games-tv--point .games-tv__side-close { display: grid; }
-.games-tv__side-close:hover { background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
-.games-tv__side-close svg { inline-size: calc(2 * var(--games-tv-u)); block-size: calc(2 * var(--games-tv-u)); fill: currentColor; }
-.games-tv .games-tv__side-of { margin: calc(.25 * var(--games-tv-u)) 0 calc(2 * var(--games-tv-u)); font-size: calc(2.75 * var(--games-tv-u)); line-height: 1.15; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.games-tv__side-list { flex: 1; min-block-size: 0; overflow: hidden auto; scrollbar-width: none; display: flex; flex-direction: column; gap: calc(.5 * var(--games-tv-u)); margin-inline: calc(-1.25 * var(--games-tv-u)); padding: calc(.25 * var(--games-tv-u)); }
-.games-tv__row { border-radius: calc(.5 * var(--games-tv-u)); outline: calc(.25 * var(--games-tv-u)) solid transparent; outline-offset: calc(-.25 * var(--games-tv-u)); }
-.games-tv__row.is-at { outline-color: var(--rux-text-primary); background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); }
-.games-tv .games-tv__row-go { display: flex; align-items: flex-start; gap: calc(1.25 * var(--games-tv-u)); inline-size: 100%; box-sizing: border-box; padding: calc(1 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)); text-align: start; }
-.games-tv__row-mark { flex: none; inline-size: calc(3 * var(--games-tv-u)); block-size: calc(3 * var(--games-tv-u)); object-fit: contain; image-rendering: pixelated; fill: currentColor; }
-.games-tv__row-words { min-inline-size: 0; display: flex; flex-direction: column; gap: calc(.25 * var(--games-tv-u)); }
-.games-tv__row-name { display: flex; align-items: center; gap: calc(1 * var(--games-tv-u)); font-size: calc(1.75 * var(--games-tv-u)); font-weight: 600; }
-.games-tv__row-tag { flex: none; padding-inline: calc(.75 * var(--games-tv-u)); border-radius: calc(1 * var(--games-tv-u)); background: var(--rux-text-primary); color: var(--rux-background); font-size: calc(1.5 * var(--games-tv-u)); }
-.games-tv__row-note { color: var(--rux-text-secondary); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.games-tv__row-acts { display: flex; flex-direction: column; gap: calc(.25 * var(--games-tv-u)); padding: 0 calc(1.25 * var(--games-tv-u)) calc(1 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
-.games-tv .games-tv__row-act { inline-size: 100%; block-size: calc(3 * var(--games-tv-u)); padding-inline: calc(1 * var(--games-tv-u)); border-radius: calc(.375 * var(--games-tv-u)); text-align: start; }
-.games-tv .games-tv__row-act--danger { color: var(--rux-text-error); }
-.games-tv .games-tv__row-act.is-at { background: var(--rux-text-primary); color: var(--rux-background); }
-.games-tv .games-tv__row-act[aria-disabled="true"] { opacity: .45; cursor: default; }
-.games-tv__row-ask { padding: 0 calc(1.25 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
-.games-tv__row-asks { font-weight: 600; }
+.games-view .games-view__side-close { display: none; position: absolute; inset-block-start: calc(2 * var(--games-view-u)); inset-inline-end: calc(2 * var(--games-view-u)); inline-size: calc(4 * var(--games-view-u)); block-size: calc(4 * var(--games-view-u)); border-radius: 50%; place-items: center; }
+.games-view--point .games-view__side-close { display: grid; }
+.games-view__side-close:hover { background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-view__side-close svg { inline-size: calc(2 * var(--games-view-u)); block-size: calc(2 * var(--games-view-u)); fill: currentColor; }
+.games-view .games-view__side-of { margin: calc(.25 * var(--games-view-u)) 0 calc(2 * var(--games-view-u)); font-size: calc(2.75 * var(--games-view-u)); line-height: 1.15; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.games-view__side-list { flex: 1; min-block-size: 0; overflow: hidden auto; scrollbar-width: none; display: flex; flex-direction: column; gap: calc(.5 * var(--games-view-u)); margin-inline: calc(-1.25 * var(--games-view-u)); padding: calc(.25 * var(--games-view-u)); }
+.games-view__row { border-radius: calc(.5 * var(--games-view-u)); outline: calc(.25 * var(--games-view-u)) solid transparent; outline-offset: calc(-.25 * var(--games-view-u)); }
+.games-view__row.is-at { outline-color: var(--rux-text-primary); background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); }
+.games-view .games-view__row-go { display: flex; align-items: flex-start; gap: calc(1.25 * var(--games-view-u)); inline-size: 100%; box-sizing: border-box; padding: calc(1 * var(--games-view-u)) calc(1.25 * var(--games-view-u)); text-align: start; }
+.games-view__row-mark { flex: none; inline-size: calc(3 * var(--games-view-u)); block-size: calc(3 * var(--games-view-u)); object-fit: contain; image-rendering: pixelated; fill: currentColor; }
+.games-view__row-words { min-inline-size: 0; display: flex; flex-direction: column; gap: calc(.25 * var(--games-view-u)); }
+.games-view__row-name { display: flex; align-items: center; gap: calc(1 * var(--games-view-u)); font-size: calc(1.75 * var(--games-view-u)); font-weight: 600; }
+.games-view__row-tag { flex: none; padding-inline: calc(.75 * var(--games-view-u)); border-radius: calc(1 * var(--games-view-u)); background: var(--rux-text-primary); color: var(--rux-background); font-size: calc(1.5 * var(--games-view-u)); }
+.games-view__row-note { color: var(--rux-text-secondary); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.games-view__row-acts { display: flex; flex-direction: column; gap: calc(.25 * var(--games-view-u)); padding: 0 calc(1.25 * var(--games-view-u)) calc(1 * var(--games-view-u)) calc(5.5 * var(--games-view-u)); }
+.games-view .games-view__row-act { inline-size: 100%; block-size: calc(3 * var(--games-view-u)); padding-inline: calc(1 * var(--games-view-u)); border-radius: calc(.375 * var(--games-view-u)); text-align: start; }
+.games-view .games-view__row-act--danger { color: var(--rux-text-error); }
+.games-view .games-view__row-act.is-at { background: var(--rux-text-primary); color: var(--rux-background); }
+.games-view .games-view__row-act[aria-disabled="true"] { opacity: .45; cursor: default; }
+.games-view__row-ask { padding: 0 calc(1.25 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) calc(5.5 * var(--games-view-u)); }
+.games-view__row-asks { font-weight: 600; }
 /* A save's name or note typed under it. */
-.games-tv__row-field { inline-size: 100%; block-size: calc(3 * var(--games-tv-u)); margin-block-start: calc(.75 * var(--games-tv-u)); font-size: inherit; }
-.games-tv__row-answers { display: flex; gap: calc(1 * var(--games-tv-u)); margin-block-start: calc(1 * var(--games-tv-u)); }
+.games-view__row-field { inline-size: 100%; block-size: calc(3 * var(--games-view-u)); margin-block-start: calc(.75 * var(--games-view-u)); font-size: inherit; }
+.games-view__row-answers { display: flex; gap: calc(1 * var(--games-view-u)); margin-block-start: calc(1 * var(--games-view-u)); }
 /* The keys under a field, for a controller: nine across the row, the last
    row's wider, the one the stick is on filled and Shift ringed while the
    next letter is a capital. The pointer's Keep and Cancel go while they show. */
-.games-tv__letters { display: none; }
-.games-tv--pad .games-tv__letters { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: calc(.25 * var(--games-tv-u)); margin-block-start: calc(.75 * var(--games-tv-u)); margin-inline-start: calc(-4.25 * var(--games-tv-u)); }
-.games-tv__letter { display: grid; place-items: center; block-size: calc(2.75 * var(--games-tv-u)); border-radius: calc(.375 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
-.games-tv__letter--2 { grid-column: span 2; }
-.games-tv__letter--3 { grid-column: span 3; }
-.games-tv__letter.is-on { box-shadow: inset 0 0 0 calc(.125 * var(--games-tv-u)) var(--rux-text-primary); }
-.games-tv__letter.is-at { background: var(--rux-text-primary); color: var(--rux-background); }
-.games-tv--pad .games-tv__row-answers--typed { display: none; }
+.games-view__letters { display: none; }
+.games-view--pad .games-view__letters { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: calc(.25 * var(--games-view-u)); margin-block-start: calc(.75 * var(--games-view-u)); margin-inline-start: calc(-4.25 * var(--games-view-u)); }
+.games-view__letter { display: grid; place-items: center; block-size: calc(2.75 * var(--games-view-u)); border-radius: calc(.375 * var(--games-view-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-view__letter--2 { grid-column: span 2; }
+.games-view__letter--3 { grid-column: span 3; }
+.games-view__letter.is-on { box-shadow: inset 0 0 0 calc(.125 * var(--games-view-u)) var(--rux-text-primary); }
+.games-view__letter.is-at { background: var(--rux-text-primary); color: var(--rux-background); }
+.games-view--pad .games-view__row-answers--typed { display: none; }
 /* In Options a name is typed under its row's words, which stand nearer the edge. */
-.games-tv__row-ask--opt { padding-inline-start: calc(4.5 * var(--games-tv-u)); }
-.games-tv__row-ask--opt .games-tv__letters { margin-inline-start: calc(-3.25 * var(--games-tv-u)); }
+.games-view__row-ask--opt { padding-inline-start: calc(4.5 * var(--games-view-u)); }
+.games-view__row-ask--opt .games-view__letters { margin-inline-start: calc(-3.25 * var(--games-view-u)); }
 /* A controller's row: how it stands for the console beside a dot, and in its options a tick on the place it has. */
-.games-tv__row-state { display: flex; align-items: center; gap: calc(0.75 * var(--games-tv-u)); }
-.games-tv__row-tick { flex: none; inline-size: calc(1.5 * var(--games-tv-u)); block-size: calc(1.5 * var(--games-tv-u)); margin-inline-start: auto; fill: currentColor; }
-.games-tv .games-tv__row-act { display: flex; align-items: center; }
-.games-tv__row-gap { margin-block-start: calc(.75 * var(--games-tv-u)); }
-.games-tv__row-none { padding: calc(1 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)); color: var(--rux-text-secondary); }
+.games-view__row-state { display: flex; align-items: center; gap: calc(0.75 * var(--games-view-u)); }
+.games-view__row-tick { flex: none; inline-size: calc(1.5 * var(--games-view-u)); block-size: calc(1.5 * var(--games-view-u)); margin-inline-start: auto; fill: currentColor; }
+.games-view .games-view__row-act { display: flex; align-items: center; }
+.games-view__row-gap { margin-block-start: calc(.75 * var(--games-view-u)); }
+.games-view__row-none { padding: calc(1 * var(--games-view-u)) calc(1.25 * var(--games-view-u)); color: var(--rux-text-secondary); }
 /* The game's options, a row each: a box ticked while it is on, its words, and a line under them where it has one; a gap before each group. */
-.games-tv__opt { border-radius: calc(0.5 * var(--games-tv-u)); outline: calc(0.25 * var(--games-tv-u)) solid transparent; outline-offset: calc(-0.25 * var(--games-tv-u)); }
-.games-tv__opt--first { margin-block-start: calc(1.5 * var(--games-tv-u)); }
-.games-tv__opt.is-at { outline-color: var(--rux-text-primary); background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); }
-.games-tv .games-tv__opt-go { display: flex; align-items: flex-start; gap: calc(1.25 * var(--games-tv-u)); inline-size: 100%; box-sizing: border-box; padding: calc(0.875 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)); text-align: start; }
-.games-tv .games-tv__opt-go[aria-disabled="true"] { opacity: .45; cursor: default; }
-.games-tv__opt-tick { flex: none; box-sizing: border-box; inline-size: calc(2 * var(--games-tv-u)); block-size: calc(2 * var(--games-tv-u)); margin-block-start: calc(0.125 * var(--games-tv-u)); border-radius: calc(0.375 * var(--games-tv-u)); fill: currentColor; }
-.games-tv__opt-tick--box { border: calc(0.1875 * var(--games-tv-u)) solid var(--rux-text-secondary); }
-.games-tv__opt-tick--on { border-color: var(--rux-text-primary); background: var(--rux-text-primary); color: var(--rux-background); }
-.games-tv__opt-check { display: block; inline-size: 100%; block-size: 100%; }
-.games-tv__opt-words { min-inline-size: 0; display: flex; flex-direction: column; gap: calc(0.25 * var(--games-tv-u)); }
-.games-tv__opt-name { font-size: calc(1.75 * var(--games-tv-u)); font-weight: 600; }
-.games-tv__opt--danger .games-tv__opt-name { color: var(--rux-text-error); }
-.games-tv__opt-note { color: var(--rux-text-secondary); }
-.games-tv__opt-ask { padding: 0 calc(1.25 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) calc(4.5 * var(--games-tv-u)); }
-.games-tv__opt-answers { display: flex; gap: calc(1 * var(--games-tv-u)); margin-block-start: calc(1 * var(--games-tv-u)); }
-.games-tv__play { position: absolute; inset: 0; background: var(--rux-background); }
-.games-tv__play[hidden] { display: none; }
-.games-tv__play-back { position: absolute; inset: 0; }
-.games-tv__play-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, color-mix(in srgb, var(--rux-background) 94%, transparent), color-mix(in srgb, var(--rux-background) 72%, transparent)); }
-.games-tv__play-art { inline-size: 100%; block-size: 100%; object-fit: cover; }
-.games-tv__play-in { position: absolute; inset-inline: var(--games-tv-side) calc(40 * var(--games-tv-u)); inset-block: calc(10 * var(--games-tv-u)) calc(9 * var(--games-tv-u)); display: flex; flex-direction: column; justify-content: center; }
-.games-tv__play-label { color: var(--rux-text-secondary); }
-.games-tv .games-tv__play-name { margin: calc(.5 * var(--games-tv-u)) 0 calc(2.5 * var(--games-tv-u)); font-size: calc(5.25 * var(--games-tv-u)); line-height: 1.05; font-weight: 600; letter-spacing: -.01em; }
-.games-tv__step { display: flex; align-items: center; gap: calc(1 * var(--games-tv-u)); min-block-size: calc(3 * var(--games-tv-u)); font-size: calc(1.75 * var(--games-tv-u)); }
-.games-tv__step--wait { color: var(--rux-text-secondary); }
-.games-tv__step-mark { flex: none; inline-size: calc(1.75 * var(--games-tv-u)); block-size: calc(1.75 * var(--games-tv-u)); fill: currentColor; }
-.games-tv__step-mark--done { color: var(--rux-support-success); }
-.games-tv__step-mark--failed { color: var(--rux-support-error); }
-.games-tv__step-mark--ask { color: var(--rux-support-warning); }
+.games-view__opt { border-radius: calc(0.5 * var(--games-view-u)); outline: calc(0.25 * var(--games-view-u)) solid transparent; outline-offset: calc(-0.25 * var(--games-view-u)); }
+.games-view__opt--first { margin-block-start: calc(1.5 * var(--games-view-u)); }
+.games-view__opt.is-at { outline-color: var(--rux-text-primary); background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); }
+.games-view .games-view__opt-go { display: flex; align-items: flex-start; gap: calc(1.25 * var(--games-view-u)); inline-size: 100%; box-sizing: border-box; padding: calc(0.875 * var(--games-view-u)) calc(1.25 * var(--games-view-u)); text-align: start; }
+.games-view .games-view__opt-go[aria-disabled="true"] { opacity: .45; cursor: default; }
+.games-view__opt-tick { flex: none; box-sizing: border-box; inline-size: calc(2 * var(--games-view-u)); block-size: calc(2 * var(--games-view-u)); margin-block-start: calc(0.125 * var(--games-view-u)); border-radius: calc(0.375 * var(--games-view-u)); fill: currentColor; }
+.games-view__opt-tick--box { border: calc(0.1875 * var(--games-view-u)) solid var(--rux-text-secondary); }
+.games-view__opt-tick--on { border-color: var(--rux-text-primary); background: var(--rux-text-primary); color: var(--rux-background); }
+.games-view__opt-check { display: block; inline-size: 100%; block-size: 100%; }
+.games-view__opt-words { min-inline-size: 0; display: flex; flex-direction: column; gap: calc(0.25 * var(--games-view-u)); }
+.games-view__opt-name { font-size: calc(1.75 * var(--games-view-u)); font-weight: 600; }
+.games-view__opt--danger .games-view__opt-name { color: var(--rux-text-error); }
+.games-view__opt-note { color: var(--rux-text-secondary); }
+.games-view__opt-ask { padding: 0 calc(1.25 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) calc(4.5 * var(--games-view-u)); }
+.games-view__opt-answers { display: flex; gap: calc(1 * var(--games-view-u)); margin-block-start: calc(1 * var(--games-view-u)); }
+.games-view__play { position: absolute; inset: 0; background: var(--rux-background); }
+.games-view__play[hidden] { display: none; }
+.games-view__play-back { position: absolute; inset: 0; }
+.games-view__play-back::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, color-mix(in srgb, var(--rux-background) 94%, transparent), color-mix(in srgb, var(--rux-background) 72%, transparent)); }
+.games-view__play-art { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.games-view__play-in { position: absolute; inset-inline: var(--games-view-side) calc(40 * var(--games-view-u)); inset-block: calc(10 * var(--games-view-u)) calc(9 * var(--games-view-u)); display: flex; flex-direction: column; justify-content: center; }
+.games-view__play-label { color: var(--rux-text-secondary); }
+.games-view .games-view__play-name { margin: calc(.5 * var(--games-view-u)) 0 calc(2.5 * var(--games-view-u)); font-size: calc(5.25 * var(--games-view-u)); line-height: 1.05; font-weight: 600; letter-spacing: -.01em; }
+.games-view__step { display: flex; align-items: center; gap: calc(1 * var(--games-view-u)); min-block-size: calc(3 * var(--games-view-u)); font-size: calc(1.75 * var(--games-view-u)); }
+.games-view__step--wait { color: var(--rux-text-secondary); }
+.games-view__step-mark { flex: none; inline-size: calc(1.75 * var(--games-view-u)); block-size: calc(1.75 * var(--games-view-u)); fill: currentColor; }
+.games-view__step-mark--done { color: var(--rux-support-success); }
+.games-view__step-mark--failed { color: var(--rux-support-error); }
+.games-view__step-mark--ask { color: var(--rux-support-warning); }
 /* Carbon's small loading turns once in 690ms, linear; under reduced motion it stands still. */
-.games-tv__step-mark--going { box-sizing: border-box; border: calc(.25 * var(--games-tv-u)) solid var(--rux-interactive); border-inline-start-color: transparent; border-radius: 50%; animation: games-tv-turn 690ms linear infinite; }
-@keyframes games-tv-turn { to { transform: rotate(360deg); } }
-.games-tv__play-note { margin-block-start: calc(2 * var(--games-tv-u)); font-size: calc(2.75 * var(--games-tv-u)); line-height: 1.2; font-weight: 600; }
-.games-tv__play-note:empty { display: none; }
-.games-tv__play-answers { display: flex; gap: calc(1.5 * var(--games-tv-u)); margin-block-start: calc(2.5 * var(--games-tv-u)); }
-.games-tv .games-tv__answer--play { display: flex; align-items: center; gap: calc(.75 * var(--games-tv-u)); block-size: calc(3.75 * var(--games-tv-u)); padding-inline: calc(1.75 * var(--games-tv-u)); border-radius: calc(2 * var(--games-tv-u)); }
+.games-view__step-mark--going { box-sizing: border-box; border: calc(.25 * var(--games-view-u)) solid var(--rux-interactive); border-inline-start-color: transparent; border-radius: 50%; animation: games-view-turn 690ms linear infinite; }
+@keyframes games-view-turn { to { transform: rotate(360deg); } }
+.games-view__play-note { margin-block-start: calc(2 * var(--games-view-u)); font-size: calc(2.75 * var(--games-view-u)); line-height: 1.2; font-weight: 600; }
+.games-view__play-note:empty { display: none; }
+.games-view__play-answers { display: flex; gap: calc(1.5 * var(--games-view-u)); margin-block-start: calc(2.5 * var(--games-view-u)); }
+.games-view .games-view__answer--play { display: flex; align-items: center; gap: calc(.75 * var(--games-view-u)); block-size: calc(3.75 * var(--games-view-u)); padding-inline: calc(1.75 * var(--games-view-u)); border-radius: calc(2 * var(--games-view-u)); }
 /* The helper's notice, over the game's buttons. */
-.games-tv__notice { margin-block-start: calc(2 * var(--games-tv-u)); max-inline-size: 40rem; }
-.games-tv__notice[hidden] { display: none; }
+.games-view__notice { margin-block-start: calc(2 * var(--games-view-u)); max-inline-size: 40rem; }
+.games-view__notice[hidden] { display: none; }
 /* A NARROW WINDOW has the same page: the screen beside the game goes, so
    the game has the row; the band keeps the game's next move and its
    options; and the wall's head puts its tools under its name, in a row
    that scrolls. A phone's sides are 1rem. */
 @media (max-width: 55.98rem) {
-  .games-tv { --games-tv-side: calc(3 * var(--games-tv-u)); }
-  .games-tv__screen { display: none; }
-  .games-tv__game { inset-inline-end: var(--games-tv-side); }
-  .games-tv__band .games-tv__act:not(.games-tv__act--main, :last-of-type) { display: none; }
-  .games-tv__head { flex-wrap: wrap; block-size: auto; row-gap: calc(.5 * var(--games-tv-u)); padding-block-end: calc(1 * var(--games-tv-u)); }
-  .games-tv__tools { flex-basis: 100%; margin-inline-start: 0; overflow: auto hidden; scrollbar-width: none; padding: calc(.5 * var(--games-tv-u)); margin: calc(-.5 * var(--games-tv-u)); }
-  .games-tv__play-in { inset-inline-end: var(--games-tv-side); }
-  .games-tv__said, .games-tv__hints { overflow: hidden; }
+  .games-view { --games-view-side: calc(3 * var(--games-view-u)); }
+  .games-view__screen { display: none; }
+  .games-view__game { inset-inline-end: var(--games-view-side); }
+  .games-view__band .games-view__act:not(.games-view__act--main, :last-of-type) { display: none; }
+  .games-view__head { flex-wrap: wrap; block-size: auto; row-gap: calc(.5 * var(--games-view-u)); padding-block-end: calc(1 * var(--games-view-u)); }
+  .games-view__tools { flex-basis: 100%; margin-inline-start: 0; overflow: auto hidden; scrollbar-width: none; padding: calc(.5 * var(--games-view-u)); margin: calc(-.5 * var(--games-view-u)); }
+  .games-view__play-in { inset-inline-end: var(--games-view-side); }
+  .games-view__said, .games-view__hints { overflow: hidden; }
 }
 @media (max-width: 41.98rem) {
-  .games-tv { --games-tv-side: 1rem; }
-  .games-tv__side-in { padding-inline: 1.5rem; }
+  .games-view { --games-view-side: 1rem; }
+  .games-view__side-in { padding-inline: 1.5rem; }
   /* Three covers across, each as wide as its column and as tall as its box makes it. */
-  .games-tv__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; align-items: end; }
-  .games-tv__cover { inline-size: 100%; }
-  .games-tv__cover .games-cover-art { inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, .75); }
+  .games-view__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+  .games-view__cover { inline-size: 100%; }
+  .games-view__cover .games-cover-art { inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, .75); }
 }
 /* Its shape, until the games are read. */
-.games-tv__skel-line { display: block; inline-size: min(calc(30 * var(--games-tv-u)), 100%); block-size: 1em; margin-block-end: .4em; }
-.games-tv__skel-name { display: block; inline-size: min(calc(28 * var(--games-tv-u)), 100%); block-size: calc(8 * var(--games-tv-u)); }
-@media (prefers-reduced-motion: reduce) { .games-tv__cover, .games-tv__place, .games-tv__places, .games-tv__band, .games-tv__screen video, .games-tv__bar-fill { transition: none; } .games-tv__step-mark--going { animation: none; } }
+.games-view__skel-line { display: block; inline-size: min(calc(30 * var(--games-view-u)), 100%); block-size: 1em; margin-block-end: .4em; }
+.games-view__skel-name { display: block; inline-size: min(calc(28 * var(--games-view-u)), 100%); block-size: calc(8 * var(--games-view-u)); }
+@media (prefers-reduced-motion: reduce) { .games-view__cover, .games-view__place, .games-view__places, .games-view__band, .games-view__screen video, .games-view__bar-fill { transition: none; } .games-view__step-mark--going { animation: none; } }

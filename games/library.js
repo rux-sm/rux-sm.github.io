@@ -1,47 +1,35 @@
 /* ==========================================================================
-   library.js — the Library, Games' front page
+   library.js — the Library, what Games' front page holds and does
    --------------------------------------------------------------------------
-   Three panes: the consoles and the handhelds, a tile each, over the
-   account's playlists, a row each; the chosen game, its fan art,
-   its name, facts and cartridge or disc, its save and the one next move,
-   over every game of the chosen console or playlist, a wall of covers; and the chosen
-   console, its logo, its controllers, its settings and the strip. Without
-   Rux Emu Helper, such as on a phone, there is no console's pane and no
-   chosen game, and pressing a game opens its side panel, game-panel.js.
+   The Library reads the collection and this Mac, keeps what is chosen, and
+   plays, downloads, removes and saves. It draws none of the page:
+   library-view.js does, from what `R.library` hands it, and is told what
+   has changed. What opens over the page is here: an emulator's settings
+   and a game's manual, each in a window, the side panel on a game,
+   game-panel.js, and the modals that set a controller up.
 
    One console and one game are chosen, always, and everything follows them;
    while a playlist is chosen the wall is its games and the console is the
-   chosen game's.
-   The page opens on the console last played on, and a console chosen
-   chooses its first game, the wall's top left. Nothing about
-   the page is kept.
+   chosen game's. The page opens on the first game of the top console, and
+   a console chosen chooses the game last chosen on it, else its first.
+   Nothing about what is chosen is kept.
 
    Which consoles are set up, and which games this Mac holds, are read from
-   the helper. A
-   console not set up is faded among the consoles. A console's settings
-   have Set up or Remove, which the strip asks about first, naming every
-   console that goes with its emulator.
+   Rux Emu Helper. Without it, such as on a phone, a game has only its
+   options, and nothing is played, downloaded or saved.
 
-   The strip, at the foot of the console's pane, is the page's one place for words. At rest it
-   says only what is wrong, each opening Status: a helper to update, little room
-   left, no library or a late scan; while a move runs it names it, and after one it
-   says what it did. Each move makes a small sound, made here with no sound
-   files, which Sound, in Game settings, turns off, remembered in this browser.
+   The page has one line for words. At rest it says only what is wrong; while
+   a move runs it names it, and after one it says what it did. Each move
+   makes a small sound, made here with no sound files, which Sound, in a
+   game's options, turns off, remembered in this browser.
 
-   Save says which card the game will play, from carry.js; its list is the
-   game's cards and Start a new save where the console's cards can move.
-   The bar's seats say each controller connected, as Chrome's Gamepad
-   API has it, and where its buttons are set.
+   A game's saves are its cards, from carry.js: the one in use, those put
+   away and Start a new save where the console's cards can move. The
+   controllers are those connected, as Chrome's Gamepad API has them, and
+   where their buttons are set, from pads.js.
 
-   Play, the one way a game starts, lifts its cover into its tile as it
-   starts. A cover dragged onto its console
-   plays too, and a word under the pointer says what letting go will do. A
-   controller moves the focus through three areas, the consoles, the wall
-   and the game's pane, A to press, B to go back and Start to play,
-   a bumper to the next area, a trigger to the next console and the right
-   stick to scroll;
-   the arrow keys and Enter do the same. Show, over the wall, chooses which of the console's games
-   the wall shows, beside their count, and Sort the order they stand in.
+   Play is the one way a game starts, through this-mac.js's steps. A
+   controller's moves go to the view, and to what is open over it.
 
    ?game=<system>/<title>, from Search, chooses that game; with &details,
    from Problems, its panel opens.
@@ -52,20 +40,7 @@
   const R = window.Emu;
   const $ = id => document.getElementById(id);
   const { el, nameOf, cover } = R;
-  // The tiles leave their skeletons, or go where there is nothing to show.
-  const loaded = shown => { const lib = $('games-library'); lib.classList.remove('games-library--loading'); lib.removeAttribute('aria-busy'); lib.hidden = !shown; };
-  // The box shape of the console the page last opened on, kept in this
-  // browser, which skeleton.js gives the skeleton covers at the first paint,
-  // and how many playlists the account has, a skeleton row each there;
-  // how many facts About held for the game the page opened on and
-  // whether it had words, the skeleton lines About stands in; and 1 where the
-  // helper answers, so the emulator and the controllers stand in the
-  // skeleton, or 0 where there is no helper and neither.
-  const OPENS = 'emu-box';
-  const LISTS = 'emu-lists';
-  const ABOUT = 'emu-about';
-  const FOOT = 'emu-foot';
-  if (!R?.data) { loaded(false); R?.notice('Games needs a log-in to read the collection.'); return; }
+  if (!R?.data) { R?.view.none('Games needs a log-in to read the collection.', { bad: true }); return; }
 
   let games = [];
   let saves = [];
@@ -101,45 +76,18 @@
   // Play's state, which renderStart draws.
   let launch = null;
   let launchEnds = 0;
-  // THE PAGE'S FACE. A move tells the face in front what has changed, and the
-  // face draws it: `stood` once how the games stand on this Mac has, `coming`
-  // once only how far a download has come has, `launch` once Play's state
-  // has, with whether Play has just begun, `saying` once the page's words
-  // have, `players` once the controllers that are on or their status have,
-  // `saves` once what is known of the chosen game's saves has, `chosen`
-  // once what is known of the chosen game has, and `playing` once whether a
-  // game plays has. The Library is one face,
-  // `desk`, and a view of it, such as tv.js's, another: `inFront` puts a
-  // view's face in front, or the Library back with none. What a view's face
-  // does not draw, the Library draws for it, and whatever the Library draws
-  // again whole, a view in front is told of. A face with `move` takes the
+  // THE PAGE'S FACE is its view, library-view.js, which draws all of it and
+  // hands its face over as it opens. A move tells it what has changed:
+  // `stood` once how the games stand on this Mac has, `coming` once only
+  // how far a download has come has, `launch` once Play's state has,
+  // `saying` once the page's words have, `players` once the controllers
+  // that are on or their status have, `saves` once what is known of the
+  // chosen game's saves has, `chosen` once what is known of the chosen game
+  // has, `lists` once the playlists have, `found` once Search has chosen a
+  // game, and `playing` once whether a game plays has. Its `move` takes the
   // controller's moves where no menu or window is open.
-  const desk = {
-    // Nothing is drawn again under a held game or an open panel.
-    stood: () => { if (!panelOpen() && !drag?.on) render(); },
-    coming: () => showComing(),
-    launch: began => drawLaunch(began),
-    saying: () => drawSaying(),
-    // The hints say X and Y only where they open something, so they follow.
-    players: () => { renderPlayers(); renderHints(); },
-    saves: () => { writeSave(); fillSaves(); renderHints(); },
-    chosen: () => renderChosen(),
-    // The strip's words say a game plays.
-    playing: () => {},
-  };
-  let face = desk;
-  const toFace = (what, ...more) => (face[what] ?? desk[what])(...more);
-  // The Library back in front is drawn again whole, since it drew no game
-  // while a view was, with the focus on the chosen game's cover.
-  function inFront(other) {
-    face = other ?? desk;
-    if (face !== desk) { stopClip(); renderHints(); return; }
-    render();
-    drawSaying();
-    showChosen();
-    coverOf(game)?.focus({ preventScroll: true });
-  }
-  let spinner = null;
+  let face = null;
+  const toFace = (what, ...more) => face?.[what]?.(...more);
   // Whether a save is being moved, which holds Play until it is done.
   let moving = false;
 
@@ -191,7 +139,7 @@
   // each a name and its games, of any console, in the order they were put
   // in, which the wall keeps until Sort has another.
   let own = [];
-  // Whether they have been read; until then their skeleton rows stand.
+  // Whether they have been read.
   let listsRead = false;
   // Each playlist's own picture, uploaded, by the playlist's id: its bytes' SHA-1.
   let ownArt = new Map();
@@ -204,7 +152,6 @@
   const walled = () => (!playlist ? inOrder(chosen) : sortNow() === 'order' ? listOf(playlist) : listOf(playlist).sort(ORDERS[sortNow()]));
   // A console's first game, the one at the wall's top left.
   const firstOf = system => inOrder(system)[0];
-  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const list = words => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
 
   const SVG = 'http://www.w3.org/2000/svg';
@@ -252,7 +199,7 @@
     done: () => [784, 1047].forEach((f, i) => later(i * 80, () => tone(f, 0.12, 'sine', 0.06))),
   };
 
-  // Sound, ticked in the game's menu while the page's own sounds are on,
+  // Sound, ticked in a game's options while the page's own sounds are on,
   // kept in this browser.
   function setLoud(on) {
     loud = on;
@@ -260,7 +207,7 @@
     sfx.pick();
   }
   // FULL SCREEN OR A WINDOW, kept with the account, which Play hands the
-  // helper each time: Full screen, ticked in a game's menu, is full screen,
+  // helper each time: Full screen, ticked in a game's options, is full screen,
   // as every game starts until it is changed.
   let full = true;
   async function readFull() {
@@ -272,21 +219,6 @@
     try { await R.data.setPref('full_screen', full); } catch (error) { console.error(error); full = !on; sayNo('That did not save. Try again.'); }
   }
 
-  // A MENU ITEM, Design's: its label, whether it can be pressed, and, where
-  // `checked` is given, a box ticked while it is on.
-  function menuItem(menu, label, run, { off = false, danger = false, checked = null } = {}) {
-    const li = el('li', `rux--menu-item${danger ? ' rux--menu-item--danger' : ''}${off ? ' rux--menu-item--disabled' : ''}`);
-    li.setAttribute('role', checked === null ? 'menuitem' : 'menuitemcheckbox');
-    if (checked !== null) li.setAttribute('aria-checked', String(checked));
-    li.setAttribute('aria-haspopup', 'false');
-    li.tabIndex = off ? -1 : 0;
-    if (off) li.setAttribute('aria-disabled', 'true');
-    const tick = el('div', 'rux--menu-item__selection-icon');
-    if (checked) tick.append(iconOf('#i-checkmark'));
-    li.append(tick, el('div', 'rux--menu-item__icon'), el('div', 'rux--menu-item__label', label));
-    if (!off) li.addEventListener('click', () => { window.Rux.menu.close(menu); run(); });
-    return li;
-  }
   // An icon by its whole name, `#m-…`, so the sprite's scan finds it.
   const iconOf = href => {
     const svg = useOf(svgOf('', '0 0 32 32'), href.slice(1));
@@ -295,59 +227,18 @@
     svg.setAttribute('fill', 'currentColor');
     return svg;
   };
-  // A REDRAW keeps the pictures already shown, so a list drawn again never
-  // blinks them out while they load again: a cover takes the old cover's
-  // loaded art, or its name where it has none, by its game; any other picture takes the old one showing its file.
-  function redraw(parent, ...nodes) {
-    const covers = new Map([...parent.querySelectorAll('.games-cover[data-game]')].map(c => [c.dataset.game, c]));
-    const shown = new Map();
-    for (const img of parent.querySelectorAll('img')) if (!img.closest('.games-cover-art') && !shown.has(img.src)) shown.set(img.src, img);
-    for (const node of nodes) {
-      if (!(node instanceof Element)) continue;
-      for (const c of node.querySelectorAll('.games-cover[data-game]')) {
-        const was = covers.get(c.dataset.game);
-        const old = was?.querySelector('.games-cover-art > :is(img, .games-cover-title)');
-        if (!old || (old.matches('img') && !(old.complete && old.naturalWidth))) continue;
-        covers.delete(c.dataset.game);
-        c.querySelector('.games-cover-art > :is(img, .games-cover-title)')?.replaceWith(old);
-      }
-      for (const img of node.querySelectorAll('img')) {
-        if (img.closest('.games-cover-art')) continue;
-        const was = shown.get(img.src);
-        if (was) { shown.delete(img.src); img.replaceWith(was); }
-      }
-    }
-    // The focus goes on to what stands in its place.
-    const at = parent.contains(document.activeElement) ? document.activeElement.dataset : null;
-    parent.replaceChildren(...nodes);
-    if (!at) return;
-    const key = at.game ? `[data-game="${CSS.escape(at.game)}"]` : at.console ? `[data-console="${at.console}"]` : null;
-    if (key) parent.querySelector(key)?.focus({ preventScroll: true });
-  }
-  // THE STRIP AT REST says only what is wrong, as Carbon's icon indicators:
-  // "Update the helper" where the helper is older than this page needs or
-  // Supabase holds a newer one, how much room this
-  // Mac has free once it is under LOW, a failure where a current helper keeps
-  // no library, "Needs sync" once the server's nightly scan is more than
-  // STALE days old, one missed night's grace, and "Home server not
-  // answering" where it answers at neither its home address nor its public
-  // name, asked as the page opens, comes back into view, and every two
-  // minutes. Each opens Status.
+  // AT REST the page's line for words says only what is wrong, each a
+  // link to Status with the whole of it under the pointer: "Update the
+  // helper" where Supabase holds a newer one, a failure where a current
+  // helper keeps no library, how much room this Mac has free once it is
+  // under LOW, "Needs sync" once the server's nightly scan is more than
+  // STALE days old, one missed night's grace, and that the home server is
+  // not answering where it answers at neither its home address nor its
+  // public name, asked as the page opens, comes back into view, and every
+  // two minutes. A helper too old for the page is said over the game's
+  // buttons, by `noticeNow`.
   const LOW = 10e9;
   const STALE = 2;
-  const INDICATOR = { warn: ['rux--icon-indicator--caution-minor', '#i-warning--alt--filled'], bad: ['rux--icon-indicator--caution-major', '#i-warning--alt-inverted--filled'] };
-  function indicator(kind, text, cls = '', title = '') {
-    const li = el('li', `rux--icon-indicator ${cls}`.trim());
-    if (title) li.title = title;
-    const [status, icon] = INDICATOR[kind];
-    const svg = iconOf(icon);
-    svg.setAttribute('class', status);
-    const a = el('a', 'rux--link', text);
-    a.href = 'status.html';
-    li.append(svg, a);
-    return li;
-  }
-  let stripSaid = '';
   // What the helper last said of the home server, { home, public }, each
   // true, false or null where it has no such address; null where unasked or
   // from a helper too old to say.
@@ -356,113 +247,26 @@
   async function askServer() {
     if (!helper || !R.helper.server) return;
     server = await R.helper.server().catch(() => null);
-    renderStrip();
-    if (face !== desk) face.saying?.();
+    toFace('saying');
   }
   setInterval(() => { if (document.visibilityState === 'visible') askServer(); }, 120000);
-  function renderStrip() {
+  function atRest() {
+    if (!helper) return [];
     const old = R.helper.tooOld(helper.version);
     const behind = !old && newestHelper != null && Number(helper.version) < Number(newestHelper);
     const days = driveRow?.scanned_at ? (Date.now() - new Date(driveRow.scanned_at)) / 864e5 : null;
-    const facts = [
-      old ? ['bad', 'Update the helper', `Rux Emu Helper ${helper.version}, older than the ${R.helper.NEEDS} this page needs`] : null,
-      behind ? ['warn', 'Update the helper', `Rux Emu Helper ${helper.version}, ${newestHelper} is out`] : null,
-      !helper.library && !behind && !old ? ['bad', 'No library on this Mac'] : null,
-      free != null && free < LOW ? ['warn', `${R.size(free)} free`] : null,
-      days == null || days > STALE ? ['warn', 'Needs sync', days == null ? 'The server has never scanned' : `The server's scan is late: last scanned ${R.when(driveRow.scanned_at)}`] : null,
-      serverAway() ? ['warn', 'Home server not answering', 'Downloads wait until it answers, at home or from outside'] : null,
-    ].filter(Boolean);
-    // Drawn again only when what it says has changed.
-    const said = JSON.stringify(facts);
-    if (said === stripSaid) return;
-    stripSaid = said;
-    $('games-strip-facts').replaceChildren(...facts.map(([kind, text, title]) => indicator(kind, text, '', title)));
+    return [
+      behind ? ['Update the helper', `Rux Emu Helper ${helper.version}, ${newestHelper} is out`] : null,
+      !helper.library && !behind && !old ? ['No library on this Mac', '', true] : null,
+      free != null && free < LOW ? [`${R.size(free)} free`, ''] : null,
+      days == null || days > STALE ? ['Needs sync', days == null ? 'The server has never scanned' : `The server's scan is late: last scanned ${R.when(driveRow.scanned_at)}`] : null,
+      serverAway() ? ['The home server is not answering. Downloads wait until it does.', 'It answers neither at home nor from outside'] : null,
+    ].filter(Boolean).map(([words, whole, bad = false]) => ({ words, whole, bad }));
   }
-  // THE CONSOLES AND THE HANDHELDS, the page's first pane, each under its
-  // own label: a row a console with games, as a playlist's, its drawing in
-  // pixels from brand/consoles/ in the picture's square, or its name there
-  // where that does not load, beside its name, the chosen one pressed. One not set up is faded, and one being set up
-  // or removed fades on and off, here and in the chosen console's logo over
-  // its games, which shakes its head when the console refuses.
-  const kitOf = system => (system === chosen && !playlist ? $('games-console-logo') : null);
-  function renderConsoles() {
-    const tile = system => {
-      const state = stateOf(system);
-      const name = R.systemName(system);
-      const button = el('button', `games-list games-picker__console games-kit--${state}`);
-      button.type = 'button';
-      button.dataset.console = system;
-      button.title = BUSY[state]?.(system) ?? name;
-      const mark = el('span', 'games-list__icon');
-      const art = el('img', 'games-picker__art');
-      Object.assign(art, { src: `brand/consoles/${system}.png`, alt: '', decoding: 'async' });
-      art.addEventListener('error', () => art.replaceWith(el('span', 'games-picker__word', name)));
-      mark.append(art);
-      const main = el('span', 'games-row__main');
-      main.append(el('span', 'games-list__name', name));
-      if (state === 'away') main.append(el('span', 'rux--visually-hidden', ', not set up'));
-      button.append(mark, main);
-      button.addEventListener('click', () => choose(system));
-      const li = el('li');
-      li.append(button);
-      return li;
-    };
-    const hand = consoles().filter(system => R.HANDHELDS.has(system));
-    redraw($('games-consoles'), ...consoles().filter(system => !R.HANDHELDS.has(system)).map(tile));
-    redraw($('games-handhelds'), ...hand.map(tile));
-    $('games-handhelds-group').hidden = !hand.length;
-    renderConsole();
-  }
-  // How light a colour is, by WCAG's measure, which drawLogos uses to tell
-  // a dark theme from a light one.
+  // How light a colour is, by WCAG's measure, which tells a dark theme from
+  // a light one.
   const lightOf = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-  // The chosen console: its button pressed among the consoles, but while a
-  // playlist is chosen; at the start of the row over its games its logo, from
-  // brand/wordmarks/ where it has one, else its name; then its settings. A
-  // chosen playlist stands there in the console's place: its picture beside
-  // its name.
-  function renderConsole() {
-    if (!chosen) return;
-    const state = stateOf(chosen);
-    const name = R.systemName(chosen);
-    for (const b of $('games-picker').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(!playlist && b.dataset.console === chosen));
-    const label = $('games-console-logo');
-    const list = ownOf(playlist);
-    if (list) {
-      delete label.dataset.console;
-      label.className = 'games-console__logo';
-      label.title = '';
-      // Rename puts a field in the name's place, left standing while it is typed in.
-      if (naming !== list.id || !label.querySelector('.games-option__field')) {
-        const line = el('span', 'games-option');
-        const words = naming === list.id ? el('span', 'games-option__field') : el('span', 'games-option__name', list.name);
-        if (naming === list.id) words.append(field(listField(list, 'name')));
-        else words.title = list.name;
-        line.append(listPicture(list), words);
-        redraw(label, line);
-      }
-    } else {
-      label.dataset.console = chosen;
-      label.className = `games-console__logo${BUSY[state] ? ` games-kit--${state}` : ''}`;
-      label.title = BUSY[state]?.(chosen) ?? '';
-      const logo = wordmarkOf(chosen);
-      logo?.setAttribute('preserveAspectRatio', 'xMinYMid meet');
-      const line = el('span', 'games-option');
-      line.append(logo ?? el('span', 'games-option__name', name));
-      if (logo) line.append(el('span', 'rux--visually-hidden', name));
-      if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-      label.replaceChildren(line);
-    }
-    // The row's menu is a playlist's own, where it is the account's.
-    const more = $('games-wall-more');
-    more.hidden = !list;
-    more.title = `${list?.name ?? name}, options`;
-    more.setAttribute('aria-label', more.title);
-    more.setAttribute('aria-controls', 'games-list-menu');
-    renderEmulator();
-  }
-  $('games-wall-more').addEventListener('click', e => { if (ownOf(playlist)) openListMenu(ownOf(playlist), e.currentTarget); });
 
   // THE EMULATOR, in the row over the chosen console's games, where the
   // helper answers: Settings at the row's end, in a window, where Remove
@@ -474,7 +278,6 @@
   async function readApps() {
     const mac = helper ? await R.helper.mac() : null;
     apps = new Map((mac?.emulators ?? []).map(e => [e.emulator, e.app ?? null]));
-    renderEmulator();
     sayWindowState();
   }
   // How the chosen console's emulator stands over its wall: its name where
@@ -484,18 +287,6 @@
     const state = stateOf(chosen), emulator = emulatorOf(chosen), here = Boolean(helper) && !playlist;
     return { name: here && emulator ? emulator : null, busy: (here && { setting: 'Setting up…', keeping: 'Removing…' }[state]) || null, away: here && state === 'away',
       settings: `${emulator} settings`, setUp: `Set up the ${R.systemName(chosen)}` };
-  }
-  function renderEmulator() {
-    // Until the page opens on a console it is as skeleton.js left it.
-    if (!chosen) return;
-    const e = emulatorNow();
-    const says = $('games-emulator-state'), gear = $('games-emulator-settings'), setup = $('games-emulator-setup');
-    says.hidden = !e.busy;
-    says.textContent = e.busy ?? '';
-    gear.hidden = !e.name;
-    gear.disabled = Boolean(e.busy);
-    setup.hidden = !e.away;
-    for (const [button, words] of [[gear, e.settings], [setup, e.setUp]]) { button.title = words; button.setAttribute('aria-label', words); }
   }
   // A WINDOW OVER THE LIBRARY, which stays in use behind it: Design's
   // `frame-window`, in the middle of the page under the header each time it
@@ -544,7 +335,7 @@
       $(`games-emulator-panel-${tab}`).replaceChildren(stack);
     };
     let p;
-    try { p = (await R.emulatorProfile.read()).parts(emulator, async () => { await readMac(); await readApps(); render(); await fillWindow(); }, remove); } catch (error) {
+    try { p = (await R.emulatorProfile.read()).parts(emulator, async () => { await readMac(); await readApps(); refresh(); await fillWindow(); }, remove); } catch (error) {
       console.error(error);
       if (mine === windowRead) for (const tab of ['settings', 'version', 'files', 'about']) put(tab, el('p', 'rux--type-body-01', 'Games could not read this emulator. Close this and try again.'));
       return;
@@ -573,11 +364,9 @@
     fillWindow();
   }
   function closeWindow() {
-    const within = settingsWindow.contains(document.activeElement);
     windowRead += 1;
     shownEmulator = null;
     settingsWindow.hidden = true;
-    if (within) $('games-emulator-settings').focus();
   }
   function sayWindowState() {
     if (shownEmulator) $('games-emulator-window-state').replaceChildren(apps.get(shownEmulator) ? padIndicator('ok', 'Ready') : padIndicator('off', 'Not set up'));
@@ -589,8 +378,6 @@
     if (windowFits.matches) openWindow(emulator);
     else location.href = `emulators.html#${R.slug(emulator)}`;
   }
-  $('games-emulator-settings').addEventListener('click', openSettings);
-  $('games-emulator-setup').addEventListener('click', () => getConsole(chosen));
 
   // A console is always chosen, the first where none is yet.
   function keepShown() {
@@ -599,76 +386,9 @@
     game = firstOf(chosen);
   }
 
-  // THE WALL, the chosen console's games as covers, under the console's
-  // wordmark, or its name.
-  let marks = new Map();
-  fetch('brand/marks.svg').then(r => (r.ok ? r.text() : '')).then(text => {
-    marks = new Map([...new DOMParser().parseFromString(text, 'image/svg+xml').querySelectorAll('symbol')].map(s => [s.id, s]));
-    if (chosen) renderGames();
-  }).catch(error => console.error(error));
-  // The consoles whose logo brand/wordmarks/ holds in its own colours, its
-  // black parts drawn in the text colour so they show on every theme.
-  const WORDMARKS = ['nes', 'snes', 'n64', 'gc', 'wii', 'wiiu', 'switch', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'psx', 'ps2', 'xbox'];
-  let wordmarks = new Map();
-  Promise.all(WORDMARKS.map(system => fetch(`brand/wordmarks/${system}.svg`).then(r => (r.ok ? r.text() : ''))
-    .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {
-    wordmarks = new Map(all.filter(([, svg]) => svg.localName === 'svg'));
-    if (chosen) renderConsole();
-  }).catch(error => console.error(error));
-  // A console's logo, drawn in the text colour, with its width over its
-  // height, --games-mark-r, which app.css sizes it by; null where it has none.
-  function markOf(system) { return drawMark(marks.get(system)); }
-  // The chosen console's logo from brand/wordmarks/, else from brand/marks.svg.
-  function wordmarkOf(system) { return drawMark(wordmarks.get(system)) ?? markOf(system); }
-  function ratioOf(mark) {
-    const [, , w, h] = mark.getAttribute('viewBox').split(/\s+/).map(Number);
-    return Math.round((w / h) * 100) / 100;
-  }
-  function drawMark(mark) {
-    if (!mark) return null;
-    const svg = svgOf('games-mark', mark.getAttribute('viewBox'));
-    svg.style.setProperty('--games-mark-r', String(ratioOf(mark)));
-    svg.append(...[...mark.childNodes].map(n => document.importNode(n, true)));
-    return svg;
-  }
-  function coverItem(g) {
-    const li = el('li');
-    const s = stands(g);
-    const key = keyOf(g);
-    const away = helper && !isHere(g);
-    const b = el('button', `games-cover${away ? ' games-cover--away' : ''}`);
-    b.type = 'button';
-    b.dataset.game = key;
-    b.dataset.system = g.system;
-    b.title = nameOf(g);
-    // Where it is, and whether it is a favourite or finished, are read
-    // aloud; the cover shows its art alone.
-    const marks = [g.notes?.favourite && 'favorite', g.notes?.finished && 'finished'].filter(Boolean);
-    b.setAttribute('aria-label', [`${nameOf(g)}${away ? ', on the server' : helper ? ', on this Mac' : ''}`, ...marks].join(', '));
-    if (helper) b.setAttribute('aria-pressed', String(g === game));
-    const art = cover(g, 'games-cover-art');
-    // Its name, across its foot while it is under the pointer or has the
-    // focus; the button's label already says it aloud.
-    const name = el('span', 'games-cover__name', nameOf(g));
-    name.setAttribute('aria-hidden', 'true');
-    art.append(name);
-    if (waiting.has(key) || s.state === 'arriving') {
-      const veil = el('span', 'games-cover__veil');
-      veil.style.blockSize = waiting.has(key) ? '100%' : veilOf(s);
-      art.append(veil);
-    }
-    b.append(art);
-    b.addEventListener('click', () => { if (!helper) { openGame(g, b); return; } pick(g); openPane(); });
-    b.addEventListener('contextmenu', e => { if (!helper) return; e.preventDefault(); pick(g); openGameMenu(g, b); });
-    li.append(b);
-    return li;
-  }
-  const coverOf = g => $('games-games').querySelector(`.games-cover[data-game="${CSS.escape(keyOf(g))}"]`);
-  // SHOW, a row of Design's large selectable tags over the wall, one each way to
-  // show the chosen console's games, the one in use pressed. Every tag can
-  // be pressed, so the row is the same on every console, and one that shows
-  // no games says in the wall's place how one gets there. Another console
-  // shows all of its games again.
+  // SHOW, one each way to show the wall's games, the one in use `showing`.
+  // Every one can be chosen, so they are the same on every console, and one
+  // that shows no games says in the wall's place how one gets there.
   const SHOWS = [['all', 'All', () => true, ''],
     ['here', 'Installed', g => isHere(g), 'Nothing installed yet. Download a game to play it on this Mac.'],
     ['favourite', 'Favorites', g => Boolean(g.notes?.favourite), 'No favorites yet. Press the star beside a game\'s name to add one.']];
@@ -680,90 +400,13 @@
   function setShow(id) {
     if (id === showing) return;
     showing = id;
-    showAgain();
-  }
-  // The wall drawn again from its top, the chosen game in view.
-  function showAgain() {
-    renderGames();
-    $('games-games').parentElement.scrollTop = 0;
-    showChosen();
-  }
-  function renderShow(all) {
-    const row = $('games-shows');
-    // The tags stand once, and again where the helper comes or goes, and
-    // are changed where they stand, so the one pressed keeps the focus.
-    if (row.dataset.mac !== String(Boolean(helper))) row.replaceChildren(...showsNow().map(([id, words]) => {
-      const tag = el('button', 'rux--tag rux--tag--selectable rux--layout--size-lg');
-      tag.type = 'button';
-      tag.dataset.show = id;
-      const label = el('span');
-      label.append(el('span', 'rux--tag__label', words));
-      tag.append(label);
-      tag.addEventListener('click', () => setShow(id));
-      return tag;
-    }));
-    row.dataset.mac = String(Boolean(helper));
-    for (const tag of row.children) {
-      const on = tag.dataset.show === showing;
-      tag.classList.toggle('rux--tag--selectable-selected', on);
-      tag.setAttribute('aria-pressed', String(on));
-    }
-    $('games-next').hidden = !ownOf(playlist) || !helper || !all.length;
-    renderSort();
-  }
-  // PLAY NEXT, beside Sort in a playlist of the account's own where the
-  // helper answers: the first game in its order not finished, or its first.
-  // It plays the game where its move is Play, and leaves it chosen where it
-  // is not.
-  function goTo(g) {
-    if (!g) return;
-    pick(g);
-    showChosen();
-    if (nextOf(g)[0] === 'Play') $('games-chosen-go').click();
+    showFits();
   }
   const upNext = () => { const all = listOf(playlist); return all.find(g => !g.notes?.finished) ?? all[0]; };
-  $('games-next').addEventListener('click', () => goTo(upNext()));
-  // SORT, an icon at the row's end whose menu picks the order the wall
-  // stands in, the same for every console until it is changed; its name
-  // under the pointer says the order shown.
-  function renderSort() {
-    const words = sortsNow().find(([id]) => id === sortNow())[1];
-    const pick = $('games-sort-pick');
-    pick.title = `Sort: ${words}`;
-    pick.setAttribute('aria-label', pick.title);
-  }
-  function openSortMenu(trigger) {
-    const menu = $('games-sort-menu');
-    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const now = sortNow();
-    const group = el('ul');
-    group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', 'Sort');
-    group.append(...sortsNow().map(([id, words]) => {
-      const li = menuItem(menu, words, () => { if (id !== sortNow()) { sorting = id; showAgain(); } }, { checked: id === now });
-      li.setAttribute('role', 'menuitemradio');
-      return li;
-    }));
-    const radios = el('li', 'rux--menu-item-radio-group');
-    radios.setAttribute('role', 'none');
-    radios.append(group);
-    menu.replaceChildren(radios);
-    window.Rux.menu.open(menu, trigger);
-  }
-  $('games-sort-pick').addEventListener('click', e => openSortMenu(e.currentTarget));
-  // THE PLAYLISTS, over the consoles: a row each, its icon and its name,
-  // the chosen one pressed, each with its first
-  // game's picture, its own where one was uploaded; its menu, Rename, its
-  // line of words, its picture, and Delete, is the wall's while it is
-  // chosen. New, beside their label, puts a field at the rows' end; Rename
-  // puts one in the playlist's name over its covers, and its words one where
-  // they stand; Return or leaving a field keeps it and Escape drops it.
-  // Delete asks in a window first. The rows stand again only when what they
-  // are has changed, and are changed where they stand otherwise.
-  let naming = null, wording = null;
-  const warn = text => (helper ? sayNo(text) : R.notice(text));
+  // THE PLAYLISTS' SAVES: each is kept in Supabase first, and what the
+  // Library holds changed only once it is; one that fails is said.
   const saved = async (run, after) => {
-    try { await run(); } catch (error) { console.error(error); warn('That did not save. Try again.'); return; }
+    try { await run(); } catch (error) { console.error(error); sayNo('That did not save. Try again.'); return; }
     after();
   };
   // WHAT IS TYPED FOR A PLAYLIST, its name or its line of words, as
@@ -774,60 +417,21 @@
   const listTyped = (value, save, { label = 'Playlist name', max = 60, words = false } = {}) => ({ label, was: value, max, hint: '', keep: text => {
     const typed = text.trim();
     if (typed === value || (!typed && !words)) return false;
-    if (!words && own.some(p => p.name === typed)) { warn('A playlist has that name already.'); return true; }
+    if (!words && own.some(p => p.name === typed)) { sayNo('A playlist has that name already.'); return true; }
     return save(typed);
   } });
   const listField = (p, what) => (what === 'name' ? listTyped(p.name, typed => renameList(p, typed))
     : listTyped(p.words ?? '', words => wordList(p, words), { label: 'Playlist words', max: 200, words: true }));
-  // A field for it in the three panes, which stand again once it is kept.
-  function field(typing) {
-    const item = el('div', 'rux--form-item rux--text-input-wrapper');
-    const outer = el('div', 'rux--text-input__field-outer-wrapper');
-    const inner = el('div', 'rux--text-input__field-wrapper');
-    const input = el('input', 'rux--text-input rux--layout--size-md');
-    Object.assign(input, { type: 'text', autocomplete: 'off', maxLength: typing.max, value: typing.was });
-    input.setAttribute('aria-label', typing.label);
-    let over = false;
-    const end = kept => {
-      if (over) return;
-      over = true;
-      naming = wording = null;
-      if (!((kept && typing.keep(input.value)) instanceof Promise)) renderGames();
-    };
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') end(true);
-      else if (e.key === 'Escape') { e.stopPropagation(); end(false); }
-    });
-    input.addEventListener('blur', () => end(true));
-    inner.append(input);
-    outer.append(inner);
-    item.append(outer);
-    queueMicrotask(() => { input.focus(); input.select(); });
-    return item;
-  }
-  const newList = name => saved(async () => { own.push(await R.data.addPlaylist(name, own.length)); }, renderLists);
-  const renameList = (p, name) => saved(() => R.data.setPlaylist(p.id, { name }), () => { p.name = name; renderGames(); });
-  const wordList = (p, words) => saved(() => R.data.setPlaylist(p.id, { words: words || null }), () => { p.words = words || null; renderGames(); });
+  const newList = name => saved(async () => { own.push(await R.data.addPlaylist(name, own.length)); }, tellLists);
+  const renameList = (p, name) => saved(() => R.data.setPlaylist(p.id, { name }), () => { p.name = name; showFits(); });
+  const wordList = (p, words) => saved(() => R.data.setPlaylist(p.id, { words: words || null }), () => { p.words = words || null; showFits(); });
   // A playlist's picture is the game's it was given, while that game is in
   // it, else its first game's.
   const pictureOf = p => gamesIn(p).find(g => g.system === p.art_system && g.title === p.art_title) ?? gamesIn(p)[0];
   const pictureList = (p, g) => saved(() => R.data.setPlaylist(p.id, { art_system: g.system, art_title: g.title }),
-    () => { Object.assign(p, { art_system: g.system, art_title: g.title }); renderLists(); renderConsole(); });
+    () => { Object.assign(p, { art_system: g.system, art_title: g.title }); tellLists(); });
   const dropList = p => saved(async () => { if (ownArt.has(p.id)) await R.data.dropPlaylistArt(p.id); await R.data.dropPlaylist(p.id); },
-    () => { own = own.filter(o => o !== p); ownArt.delete(p.id); if (playlist === p.id) choose(chosen); else renderGames(); });
-  // Delete asks in its window, Cancel first under the keys, as Carbon's
-  // danger modal does; its Delete button holds what it asked about, a
-  // playlist or a save. The playlist shown, once deleted, gives way to its
-  // game's console.
-  let asked = null;
-  function askDelete(name, words, run) {
-    asked = run;
-    $('games-drop-h').textContent = `Delete ${name}?`;
-    $('games-drop-words').textContent = words;
-    window.Rux.modal.open('games-drop-modal');
-  }
-  $('games-drop-go').addEventListener('click', () => { const run = asked; asked = null; window.Rux.modal.close('games-drop-modal'); run?.(); });
-  $('games-drop-modal').addEventListener('rux:modal-closed', () => { asked = null; });
+    () => { own = own.filter(o => o !== p); ownArt.delete(p.id); if (playlist === p.id) choose(chosen); else showFits(); });
   // A PICTURE OF ONE'S OWN for a playlist, chosen from this Mac's files: it
   // is drawn no larger than 512px on its longer side and sent as a PNG, so
   // what is clear in it stays clear and a drawing's edges stay sharp, in
@@ -845,39 +449,32 @@
         const canvas = Object.assign(el('canvas'), { width: Math.round(picture.width * by), height: Math.round(picture.height * by) });
         canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
         bytes = await (await new Promise(done => canvas.toBlob(done, 'image/png'))).arrayBuffer();
-      } catch (error) { console.error(error); warn('That picture could not be read. Try another.'); return; }
+      } catch (error) { console.error(error); sayNo('That picture could not be read. Try another.'); return; }
       let sha1;
-      saved(async () => { sha1 = await R.data.putPlaylistArt(p.id, bytes); }, () => { ownArt.set(p.id, sha1); renderLists(); renderConsole(); });
+      saved(async () => { sha1 = await R.data.putPlaylistArt(p.id, bytes); }, () => { ownArt.set(p.id, sha1); tellLists(); });
     });
     pick.click();
   }
-  const dropArt = p => saved(() => R.data.dropPlaylistArt(p.id), () => { ownArt.delete(p.id); renderLists(); renderConsole(); });
-  $('games-list-new').addEventListener('click', () => { naming = 'new'; wording = null; renderLists(); });
-  // A PLAYLIST'S OPTIONS, one list for its menu and for a view's panel, in
-  // groups: Rename and its line of words, each put in a field here by `run`
-  // and typed in a view by `type`; its picture, uploaded from this Mac and,
-  // where it has one, removed; and Delete, which is asked first.
+  const dropArt = p => saved(() => R.data.dropPlaylistArt(p.id), () => { ownArt.delete(p.id); tellLists(); });
+  // A PLAYLIST'S OPTIONS, a list for the view's panel, in groups: Rename
+  // and its line of words, each typed, which `type` answers; its picture,
+  // uploaded from this Mac and, where it has one, removed; and Delete,
+  // which is asked first. The playlist shown, once deleted, gives way to
+  // its game's console.
   const listActs = p => [
-    { group: 'words', id: 'rename', words: 'Rename', run: () => { naming = p.id; wording = null; renderGames(); }, type: () => listField(p, 'name') },
-    { group: 'words', id: 'words', words: p.words ? 'Change its words' : 'Add a line of words', run: () => { wording = p.id; naming = null; renderGames(); }, type: () => listField(p, 'words') },
+    { group: 'words', id: 'rename', words: 'Rename', type: () => listField(p, 'name') },
+    { group: 'words', id: 'words', words: p.words ? 'Change its words' : 'Add a line of words', type: () => listField(p, 'words') },
     { group: 'picture', id: 'picture', words: ownArt.has(p.id) ? 'Change the picture' : 'Upload a picture', run: () => uploadArt(p) },
     ...(ownArt.has(p.id) ? [{ group: 'picture', id: 'no-picture', words: 'Remove the picture', run: () => dropArt(p) }] : []),
     { group: 'delete', id: 'delete', words: 'Delete', danger: true, ask: 'Its games stay in the library.', yes: 'Delete', run: () => dropList(p) },
   ];
-  function openListMenu(p, trigger) {
-    const menu = $('games-list-menu');
-    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    menu.setAttribute('aria-label', p.name);
-    menu.replaceChildren(...listActs(p).map(a => menuItem(menu, a.words, a.ask ? () => askDelete(p.name, a.ask, a.run) : a.run, { danger: a.danger })));
-    window.Rux.menu.open(menu, trigger);
-  }
   // A game put in a playlist, at its end, or taken out of it.
   function inList(p, g) {
     const at = p.games.findIndex(r => r.system === g.system && r.title === g.title);
     const position = Math.max(-1, ...p.games.map(r => r.position)) + 1;
     return saved(() => (at >= 0 ? R.data.dropFromPlaylist(p.id, g) : R.data.addToPlaylist(p.id, g, position)), () => {
       if (at >= 0) p.games.splice(at, 1); else p.games.push({ playlist: p.id, system: g.system, title: g.title, position });
-      renderGames();
+      showFits();
     });
   }
   // A game moved to another's place in its playlist, the rest closing up,
@@ -888,18 +485,17 @@
     const [row] = p.games.splice(at(g), 1);
     p.games.splice(before.findIndex(x => x.system === to.system && x.title === to.title), 0, row);
     p.games.forEach((r, i) => { r.position = i; });
-    // A view in front is told, since its wall stands in the same order.
-    const drawn = () => { renderGames(); if (face !== desk) face.stood?.(); };
+    // The view is told, since its wall stands in the same order.
+    const drawn = () => { showFits(); toFace('stood'); };
     drawn();
     R.data.orderPlaylist(p.games).catch(error => {
       console.error(error);
       p.games = before;
       before.forEach((r, i) => { r.position = i; });
       drawn();
-      warn('That did not save. Try again.');
+      sayNo('That did not save. Try again.');
     });
   }
-  let listsSaid = '';
   // A playlist's picture: its own where it has one, else its chosen game's
   // fan art or its first game's, else the list's icon.
   function listPicture(p) {
@@ -912,147 +508,32 @@
     } else if (first) mark.append(R.backdrop(first, () => mark.append(iconOf('#m-list')))); else mark.append(iconOf('#m-list'));
     return mark;
   }
-  // A new playlist's one option, its name, once the playlists are read:
-  // put in a field in the left pane, and typed in a view by `type`.
+  // A new playlist's one option, its name, once the playlists are read,
+  // typed in the view by `type`.
   const listNew = () => (listsRead ? [{ group: 'words', id: 'name', words: 'Name', type: () => listTyped('', newList) }] : []);
-  function newField() {
-    const li = el('li', 'games-lists__field');
-    li.append(field(listNew()[0].type()));
-    return li;
-  }
-  function renderLists() {
+  // The view is told once what it draws of the playlists has changed: one
+  // added or gone, a name, or a picture.
+  let listsSaid = '';
+  function tellLists() {
     if (!listsRead) return;
-    const rows = $('games-lists');
-    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))]), naming === 'new']);
-    if (said !== listsSaid) {
-      listsSaid = said;
-      try { localStorage.setItem(LISTS, own.length); } catch { /* the next load shows no playlist's skeleton */ }
-      rows.replaceChildren(...own.map(p => {
-        const id = p.id, words = p.name;
-        const li = el('li', 'games-lists__row');
-        const b = el('button', 'games-list');
-        b.type = 'button';
-        b.dataset.list = id;
-        const mark = listPicture(p);
-        const main = el('span', 'games-row__main');
-        main.append(el('span', 'games-list__name', words));
-        b.append(mark, main);
-        b.addEventListener('click', () => chooseList(id));
-        li.append(b);
-        return li;
-      }), ...(naming === 'new' ? [newField()] : []));
-      if (face !== desk) face.lists?.();
-    }
-    for (const b of $('games-picker').querySelectorAll('[data-list]')) b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
-    showChoice();
+    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))])]);
+    if (said === listsSaid) return;
+    listsSaid = said;
+    toFace('lists');
   }
-  // THE LIBRARY PANEL, under 56rem: the tile over the wall says what is
-  // chosen and opens Carbon's side panel from the left, the picker moved
-  // into it while it is open and back to its place once it has closed.
-  // It closes on Carbon's exit when a console or playlist is chosen, on its
-  // close button, its overlay or Escape, and at once where the window grows
-  // past 56rem, where the picker is a pane again. Its labels' sticky rows
-  // are Design's, told each time they change scroller.
-  const shelf = $('games-shelf');
-  const shelfFade = $('games-shelf-overlay');
-  const pickerHome = [$('games-picker').parentElement, $('games-picker').nextElementSibling];
-  function showChoice() {
-    const on = $('games-picker').querySelector('[data-console][aria-pressed="true"], [data-list][aria-pressed="true"]');
-    $('games-choice-name').textContent = $('games-games-h').textContent;
-    $('games-choice-icon').replaceChildren(...(on ? [...on.querySelector('.games-list__icon').children].map(n => n.cloneNode(true)) : []));
-  }
-  function openShelf() {
-    $('games-shelf-body').append($('games-picker'));
-    window.Rux?.frameSticky?.sync();
-    for (const n of [shelf, shelfFade]) { n.hidden = false; n.classList.remove('rux--side-panel--closing', 'rux--side-panel__overlay--closing'); }
-    shelf.classList.add('rux--side-panel--open');
-    $('games-choice').setAttribute('aria-expanded', 'true');
-    ($('games-picker').querySelector('[aria-pressed="true"]') ?? $('games-shelf-close')).focus({ preventScroll: true });
-    $('games-picker').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
-  }
-  function shutShelf(atOnce = false) {
-    if (shelf.hidden) return;
-    const held = shelf.contains(document.activeElement);
-    const done = () => {
-      for (const n of [shelf, shelfFade]) { n.hidden = true; n.classList.remove('rux--side-panel--open', 'rux--side-panel--closing', 'rux--side-panel__overlay--closing'); }
-      pickerHome[0].insertBefore($('games-picker'), pickerHome[1]);
-      window.Rux?.frameSticky?.sync();
-    };
-    $('games-choice').setAttribute('aria-expanded', 'false');
-    if (held) $('games-choice').focus({ preventScroll: true });
-    if (atOnce || calm()) { done(); return; }
-    shelf.classList.add('rux--side-panel--closing');
-    shelfFade.classList.add('rux--side-panel__overlay--closing');
-    const ended = e => { if (e.target === shelf) { shelf.removeEventListener('animationend', ended); done(); } };
-    shelf.addEventListener('animationend', ended);
-  }
-  $('games-choice').addEventListener('click', openShelf);
-  $('games-shelf-close').addEventListener('click', () => shutShelf());
-  shelfFade.addEventListener('click', () => shutShelf());
-  shelf.addEventListener('click', e => { if (e.target.closest('[data-console], [data-list]')) shutShelf(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') shutShelf(); });
-  matchMedia('(max-width: 55.98rem)').addEventListener('change', e => { if (!e.matches) shutShelf(true); });
+  // SHOW FITS THE WALL: another console or playlist shows all of its games
+  // again, and Installed gives way to All where no helper answers.
   let lastShown = null;
-  function renderGames() {
-    renderConsole();
-    renderLists();
-    $('games-games-h').textContent = playlist ? ownOf(playlist).name : R.systemName(chosen);
-    showChoice();
-    // A playlist's line of words stands over its covers, and the field for
-    // them in its place, left standing while it is typed in.
-    const line = $('games-games-words');
-    const list = ownOf(playlist);
-    const typing = line.previousElementSibling?.matches('.games-games__field') ? line.previousElementSibling : null;
-    if (typing && wording !== list?.id) typing.remove();
-    if (!typing && wording && wording === list?.id) {
-      const box = el('div', 'games-games__field');
-      box.append(field(listField(list, 'words')));
-      line.before(box);
-    }
-    line.textContent = list?.words ?? '';
-    line.hidden = !line.textContent || wording === list?.id;
-    const all = walled();
+  function showFits() {
+    tellLists();
     const at = playlist ? `list ${playlist}` : chosen;
-    const ul = $('games-games');
-    // Boxes much wider than they are tall go fewer across, and a playlist's
-    // covers, of every console's shape, each stand on a square.
-    ul.classList.toggle('games-games__list--wide', !playlist && R.BOX[chosen] > 1.2);
-    ul.classList.toggle('games-games__list--mixed', Boolean(playlist));
     if (lastShown !== at) showing = 'all';
     if (showing === 'here' && !helper) showing = 'all';
-    renderShow(all);
-    const empty = SHOWS.find(([id]) => id === showing)[3];
-    const shown = underShow(all);
-    // A wall with no games says how one gets there, where its covers would
-    // be: a playlist's how one is put in, a Show's how a game comes to it.
-    const none = $('games-games-none');
-    none.textContent = !shown.length ? (showing === 'all' && playlist ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : empty) : '';
-    none.hidden = !none.textContent;
-    redraw(ul, ...shown.map(coverItem));
-    oneStop();
-    if (lastShown !== at) {
-      ul.parentElement.scrollTop = 0;
-      if (lastShown && !calm()) ul.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, easing: 'cubic-bezier(0, 0, 0.38, 0.9)' });
-      lastShown = at;
-    }
+    lastShown = at;
   }
 
-  // How far a game arriving has come: how much of its cover its veil still
-  // hides, and the words on its button.
-  const veilOf = s => `${Math.round(100 - (s.total ? s.done / s.total : 0) * 100)}%`;
+  // How far a game arriving has come, as the words on its button.
   const comingOf = s => (s.total ? `Downloading ${Math.round(s.done / s.total * 100)}%` : 'Downloading…');
-  // Only that, and the room this Mac has free, follow while a game arrives:
-  // its veil and its button change in place, and nothing else is drawn again.
-  function showComing() {
-    renderStrip();
-    for (const g of playlist ? listOf(playlist) : gamesOf(chosen)) {
-      const s = stands(g);
-      if (s.state !== 'arriving') continue;
-      const veil = coverOf(g)?.querySelector('.games-cover__veil');
-      if (veil) veil.style.blockSize = veilOf(s);
-    }
-    renderGo();
-  }
 
   // CHOOSING. A console chosen chooses the game last chosen on it while the
   // page is open, where the wall still shows it, else its first game, the
@@ -1066,9 +547,8 @@
     const was = inOrder(system).find(x => keyOf(x) === lastOn.get(system));
     game = g ?? was ?? firstOf(system);
     lastOn.set(system, keyOf(game));
-    renderGames();
-    showChosen();
-    renderChosen();
+    showFits();
+    readChosen();
   }
   // A playlist chosen chooses its first game, and the chosen console is
   // that game's.
@@ -1077,109 +557,34 @@
     playlist = id;
     game = walled()[0] ?? game;
     chosen = game.system;
-    renderGames();
-    showChosen();
-    renderChosen();
-  }
-  // Where the wall scrolls alone, the chosen game in its view: the wall
-  // scrolls and the page does not, so a page taller than its window, as the
-  // tiles one over the other make it, still opens at its top.
-  function showChosen() {
-    const cover = helper ? coverOf(game) : null;
-    if (!cover) return;
-    const wall = $('games-games').parentElement;
-    // The wall's top is the foot of the row that stays there.
-    const c = cover.getBoundingClientRect(), w = wall.getBoundingClientRect();
-    const top = Math.max(w.top, wall.querySelector('.games-games__head').getBoundingClientRect().bottom);
-    if (c.top < top) wall.scrollTop -= top - c.top + 8;
-    else if (c.bottom > w.bottom) wall.scrollTop += c.bottom - w.bottom + 8;
-  }
-  // THE WALL IS ONE TAB STOP, the chosen game's cover, else the first: the
-  // arrow keys move over the rest, so Tab passes the wall in one press.
-  function oneStop() {
-    const covers = [...$('games-games').querySelectorAll('.games-cover')];
-    const stop = covers.find(b => game && b.dataset.game === keyOf(game)) ?? covers[0];
-    for (const b of covers) b.tabIndex = b === stop ? 0 : -1;
+    showFits();
+    readChosen();
   }
   // A game picked in a playlist brings its console with it.
   function pick(g) {
     game = g;
     lastOn.set(g.system, keyOf(g));
-    if (g.system !== chosen) { chosen = g.system; renderConsole(); }
-    for (const b of $('games-games').querySelectorAll('.games-cover')) b.setAttribute('aria-pressed', String(b.dataset.game === keyOf(g)));
-    oneStop();
-    renderChosen();
+    chosen = g.system;
+    readChosen();
   }
 
-  // THE CHOSEN GAME, in its pane: its fan art behind its logo and its
-  // cartridge or disc in its corner, the fan art faded where this Mac lacks
-  // it, and each fetched again only when the game changes, staying as
-  // it was until the next game's has loaded; under them its name in words
-  // over who made it. When it was last played, its
-  // genre, players, year and version are in About this game; under the
-  // picture is Play, the one next move.
+  // When the chosen game was last played and for how long, as its line says it.
   const playedOf = g => {
     if (!playedAt(g)) return 'Not played yet';
     const day = d => new Date(d).toDateString();
     const when = day(playedAt(g)) === day(Date.now()) ? 'Played today' : `Played ${R.date(playedAt(g))}`;
     return [when, forOf(g)].filter(Boolean).join(' · ');
   };
-  let artFor = null;
-  // A PICTURE OF THE CHOSEN GAME TAKES ITS PLACE ONCE IT HAS LOADED, so the
-  // tile is never empty between two games: `next` stands under what its
-  // place held, and each picture there before it fades out over it on
-  // Carbon's fast-02 productive exit, or goes at once where motion is
-  // reduced; anything else there, a name in words or a skeleton, goes at
-  // once. With no `next` the place is emptied the same way. A clip is the
-  // clip's own to take away.
-  function settle(place, next = null) {
-    const old = [...place.childNodes].filter(n => n !== next && n.localName !== 'video');
-    if (next) place.prepend(next);
-    for (const n of old) {
-      if (n.localName !== 'img' || calm()) { n.remove(); continue; }
-      if (getComputedStyle(n).position !== 'absolute') Object.assign(n.style, { position: 'absolute', inset: '0' });
-      n.animate({ opacity: 0 }, { duration: 110, easing: 'cubic-bezier(0.2, 0, 1, 0.9)' }).finished.then(() => n.remove(), () => n.remove());
-    }
-  }
-  // `next` settles in its place when it loads, and `none` runs where the
-  // game has no such picture, each only while the game is still the chosen one.
-  function showWhenLoaded(g, place, make, none) {
-    const next = make(() => { if (game === g) none(); });
-    next.addEventListener('load', () => { if (game === g && !next.isConnected) settle(place, next); }, { once: true });
-  }
-  // The chosen game's logo, which names it on its picture; a game with no
-  // logo has its name in words over the picture, on glass. On a dark theme,
-  // one whose words are lighter than its fill, the logo's black is drawn
-  // white, and drawn again when the theme changes. A logo is a name, so when the game
-  // changes the last one's fades out at once on Carbon's fast-02 productive
-  // exit, or goes at once where motion is reduced, and its place stands empty
-  // at its size until the new one loads, where the fan art behind stays until
-  // the next game's has loaded; a theme change keeps the logo until it is
-  // drawn again.
+  // Whether the theme is a dark one, whose words are lighter than its fill:
+  // on one a logo's black is drawn white.
   const darkNow = () => {
     const probe = el('span');
-    $('games-game').append(probe);
+    document.body.append(probe);
     const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
     const dark = lightOf(colourOf('var(--rux-text-primary)')) > lightOf(colourOf('var(--rux-layer-01)'));
     probe.remove();
     return dark;
   };
-  function drawLogos(changed = false) {
-    const g = game;
-    if (!g) return;
-    const dark = darkNow();
-    const place = $('games-chosen-logo');
-    const title = $('games-chosen-title');
-    if (changed) {
-      title.classList.remove('frame-translucent--over');
-      for (const old of place.querySelectorAll('img')) {
-        if (calm()) old.style.opacity = '0';
-        else old.animate({ opacity: 0 }, { duration: 110, easing: 'cubic-bezier(0.2, 0, 1, 0.9)', fill: 'forwards' });
-      }
-    }
-    showWhenLoaded(g, place, none => Object.assign(R.logo(g, none, dark), { alt: '' }), () => { settle(place); title.classList.add('frame-translucent--over'); });
-  }
-  new MutationObserver(() => drawLogos()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // A picture or clip for the game's picture, marked to be drawn with
   // square pixels, as a console's own screen is: always on a console whose
   // games are drawn in pixels, where a picture is often its screen made
@@ -1199,46 +604,24 @@
   const PIXEL_ART = new Set(['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'nds']);
   function pixelsWhenSmall(media, system) {
     const check = () => {
-      if (PIXEL_ART.has(system) && !media.hasAttribute('data-drawn')) { media.classList.add('games-chosen__pixels'); return; }
-      media.classList.toggle('games-chosen__pixels', scaleOf(media) > 1);
+      if (PIXEL_ART.has(system) && !media.hasAttribute('data-drawn')) { media.classList.add('games-view__pixels'); return; }
+      media.classList.toggle('games-view__pixels', scaleOf(media) > 1);
     };
     media.addEventListener(media.localName === 'video' ? 'loadedmetadata' : 'load', check);
     return media;
   }
-  // Each game's facts and description by its key, as the scan looked them up,
-  // read once after the page shows; until they are, the Library is marked
-  // as reading, and About keeps its loading shapes.
+  // Each game's facts and description by its key, as the scan looked them
+  // up, read once after the page shows.
   let info = new Map();
-  let infoRead = false;
-  // The game the page opened on, whose About skeleton.js shapes the next load's by.
-  let opened = null;
-  function renderChosen() {
+  // WHAT IS READ OF THE CHOSEN GAME where the helper answers, its saves, its
+  // patches and its console's controllers, is read as it is chosen, and the
+  // view told.
+  function readChosen() {
     if (!helper || !game) return;
-    const art = $('games-chosen-art');
-    // Its pictures and clip are fetched only while the Library is in front;
-    // what is read of it, its saves and controllers, a view draws from too.
-    if (face === desk && artFor !== game) {
-      artFor = game;
-      waitClip();
-      const g = game;
-      showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
-      drawLogos(true);
-      renderManual(g);
-      $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
-    }
-    writeFacts();
-    // Favorite, the owner's mark beside the game's name, its star filled
-    // while the game is one.
-    const fav = $('games-chosen-fav');
-    const loved = Boolean(game.notes?.favourite);
-    fav.hidden = !owner;
-    fav.setAttribute('aria-pressed', String(loved));
-    fav.querySelector('use').setAttribute('href', loved ? '#m-star-fill' : '#m-star');
-    renderSave();
-    renderPatches();
-    renderPad();
-    renderGo();
-    if (face !== desk) face.chosen?.();
+    readSaves();
+    patchesOf(game);
+    readPad();
+    toFace('chosen');
   }
   // THE VERSION, as About this game says it. On a console that downloads updates, the
   // update the server has and whether a newer one is out, the warning
@@ -1260,104 +643,8 @@
     return printing ? { text: printing } : null;
   }
 
-  // THE CLIP: after four seconds on a game, its gameplay clip, muted and
-  // looping, fades in over its fan art, fetched only then; another game, or
-  // the window or the game's pane hidden, stops it. Under reduced motion it never plays.
+  // How long a game is chosen before its gameplay clip plays.
   const CLIP_WAIT = 4000;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let clipTimer = 0;
-  let clipFor = null;
-  function stopClip() {
-    clearTimeout(clipTimer);
-    clipFor = null;
-    const art = $('games-chosen-art');
-    art.classList.remove('games-chosen__art--clip');
-    const video = art.querySelector('video');
-    if (!video) return;
-    video.pause();
-    URL.revokeObjectURL(video.src);
-    video.remove();
-  }
-  function waitClip() {
-    stopClip();
-    if (still.matches || document.hidden || !helper || !game || !paneShown()) return;
-    const g = game;
-    clipFor = g;
-    clipTimer = setTimeout(async () => {
-      const url = await R.clip(g).catch(error => { console.error(error); return null; });
-      if (!url) return;
-      if (clipFor !== g) { URL.revokeObjectURL(url); return; }
-      const video = el('video');
-      Object.assign(video, { muted: true, loop: true, playsInline: true, src: url });
-      video.setAttribute('aria-hidden', 'true');
-      pixelsWhenSmall(video, g.system);
-      video.addEventListener('playing', () => $('games-chosen-art').classList.add('games-chosen__art--clip'), { once: true });
-      $('games-chosen-art').append(video);
-      video.play().catch(() => { /* a clip Chrome will not play leaves the fan art */ });
-    }, CLIP_WAIT);
-  }
-  document.addEventListener('visibilitychange', waitClip);
-  still.addEventListener('change', waitClip);
-
-  // THE GAME'S PANE always shows where the three panes stand side by side,
-  // from 65.25rem. In a narrower window it is hidden until a game is
-  // chosen, and then stands over the wall's right side until its ✕ closes
-  // it. A question in the strip shows the pane until it is answered, since
-  // its answers are there.
-  const roomy = window.matchMedia('(min-width: 65.25rem)');
-  let paneOver = false;
-  let asking = false;
-  // THE PANE'S VIEW, as Spotify's Queue takes its pane: Saves stands in
-  // the game's place, shown by its button beside Play and closed
-  // by its ✕. A view open shows the pane wherever it was hidden, and the
-  // pane hidden again closes it.
-  let view = null;
-  // A view opened by a press takes the focus to its ✕, and gives it back to
-  // what opened it as it closes, where the focus was in it.
-  let viewFrom = null;
-  function showView(id) {
-    const at = document.activeElement;
-    const within = view && $(view).contains(at);
-    if (id && !view) viewFrom = at;
-    view = id;
-    $('games-game').classList.toggle('games-game--view', Boolean(view));
-    for (const v of ['games-saves', 'games-pads']) $(v).hidden = v !== view;
-    if (view === 'games-pads') fillPads();
-    for (const b of document.querySelectorAll('[data-view]')) {
-      const on = b.dataset.view === view;
-      b.setAttribute('aria-pressed', String(on));
-      b.classList.toggle('rux--btn--selected', on);
-    }
-    showPane();
-    if (id) $(id).querySelector('.games-view__close').focus();
-    else if (within && shown(viewFrom)) viewFrom.focus();
-  }
-  // Escape closes a view, from in it, or from the page where what had the
-  // focus is gone.
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && view && !e.defaultPrevented && (e.target === document.body || $(view).contains(e.target))) showView(null);
-  });
-  for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => showView(view === b.dataset.view ? null : b.dataset.view));
-  for (const b of document.querySelectorAll('.games-view__close')) b.addEventListener('click', () => showView(null));
-  const paneShown = () => asking || Boolean(view) || roomy.matches || paneOver;
-  function showPane() {
-    const shown = paneShown();
-    $('games-library').classList.toggle('games-library--no-game', !shown);
-    waitClip();
-    writeFacts();
-  }
-  function openPane() {
-    if (roomy.matches || paneOver) return;
-    paneOver = true;
-    showPane();
-  }
-  $('games-game-close').addEventListener('click', () => {
-    paneOver = false;
-    showView(null);
-    land(AREAS[1].own());
-  });
-  roomy.addEventListener('change', () => { paneOver = false; showPane(); });
-  showPane();
 
   // The one next move, its words and what it does, or null where it waits.
   function nextOf(g) {
@@ -1374,31 +661,12 @@
     if (state === 'keeping') return [BUSY[state](g.system)];
     return [s.state === 'failed' ? 'Try again' : s.done ? 'Resume download' : `Download ${R.size(g.size)}`, () => getGame(g)];
   }
-  function renderGo() {
-    const [words, run] = nextOf(game);
-    const b = $('games-chosen-go');
-    b.textContent = b.title = words;
-    b.disabled = !run || moving;
-    renderStart();
-  }
-  // PLAY'S CHECKLIST, Carbon's small modal while Play starts a game: a row
-  // for each of this-mac.js's steps in Carbon's inline loading, a dashed
-  // circle for one to come, the spinner for the one under way and the green
-  // tick for one done, or the caution where Play asks and the error where it
-  // stopped, with why in Carbon's inline notification and the answers in the
-  // footer. Once the game runs every row is ticked for a moment and the
-  // modal closes itself. Closed while Play goes on, Play's inline loading
-  // stands in the game's pane in the button's place and says the step under way.
-  // `launch` is the game starting: its key, name and emulator, the step at,
-  // how that step stands ('going', 'ask', 'failed' or 'done'), the words
-  // that stopped it, a notice's kind and the answers.
+  // PLAY'S STEPS, this-mac.js's, which the view lists while Play starts a
+  // game: each done, under way or to come, the one Play asks at or stopped
+  // at saying so, with why and the answers. `launch` is the game starting:
+  // its key, name and emulator, the step at, how that step stands ('going',
+  // 'ask', 'failed' or 'done'), the words that stopped it and the answers.
   const STEPS = () => R.thisMac.STEPS;
-  const STEP_ICON = { done: ['#i-checkmark--filled', 'rux--inline-loading__checkmark-container'], failed: ['#i-error--filled', 'rux--inline-loading--error'],
-    ask: ['#i-warning--alt-inverted--filled', 'rux--icon-indicator--caution-major'], wait: ['#i-circle-dash', ''] };
-  // A notice's class and icon by its kind.
-  const NOTE = { error: ['rux--inline-notification--error', '#m-error-fill'], warning: ['rux--inline-notification--warning', '#m-warning'],
-    info: ['rux--inline-notification--info', '#i-information--filled'] };
-  const SPINNER = '<div class="rux--loading rux--loading--small"><svg class="rux--loading__svg" viewBox="0 0 100 100"><circle class="rux--loading__background" cx="50%" cy="50%" r="42"></circle><circle class="rux--loading__stroke" cx="50%" cy="50%" r="42"></circle></svg></div>';
   // How a step stands against the step Play is at.
   const standing = (i, at) => (i < at.at ? 'done' : i > at.at ? 'wait' : at.state);
   // A step's words as it stands; one to come is said as it will be done.
@@ -1406,118 +674,36 @@
     if (step.id === 'saves' && at.anyway && how !== 'wait') return "Using this Mac's saves";
     return how === 'done' ? step.done(at.emulator) : how === 'going' ? `${step.going(at.emulator)}…` : step.going(at.emulator);
   }
-  function renderStart() {
-    // The pane, while the modal is closed or behind it.
-    const at = launch && launch.key === keyOf(game) ? launch : null;
-    $('games-chosen-go').hidden = Boolean(at);
-    $('games-chosen-starting').hidden = !at;
-    if (at) {
-      const step = STEPS()[at.at];
-      const words = at.state === 'done' ? 'Playing' : at.state === 'failed' ? 'Did not start' : at.state === 'ask' ? 'Waiting for you' : stepWords(step, 'going', at);
-      const spin = $('games-chosen-spin');
-      if (spin.dataset.shows !== at.state) {
-        spin.dataset.shows = at.state;
-        spinner ??= spin.firstElementChild;
-        if (at.state === 'going') { if (spinner) spin.replaceChildren(spinner); } else spin.replaceChildren(stepIcon(at.state));
-      }
-      $('games-chosen-step').textContent = words;
-      $('games-chosen-step').title = words;
-    }
-    // The modal.
-    if (!launch) return;
-    $('games-start-label').textContent = launch.state === 'done' ? 'Playing' : launch.state === 'failed' ? 'Did not start' : 'Starting';
-    $('games-start-h').textContent = launch.name;
-    const list = $('games-start-steps');
-    if (list.children.length !== STEPS().length) list.replaceChildren(...STEPS().map(() => el('li', 'rux--inline-loading games-start__step')));
-    STEPS().forEach((step, i) => {
-      const li = list.children[i];
-      const how = standing(i, launch);
-      li.className = `rux--inline-loading games-start__step games-start__step--${how}`;
-      if (li.dataset.how !== how) {
-        const was = li.dataset.how;
-        li.dataset.how = how;
-        const box = el('div', 'rux--inline-loading__animation');
-        if (how === 'going') box.innerHTML = SPINNER; else box.append(stepIcon(how));
-        li.replaceChildren(box, el('div', 'rux--inline-loading__text'));
-        // A tick arrives as a small expansion, Carbon's productive entrance
-        // over moderate-01, 150ms; nothing moves where motion is reduced.
-        if (how === 'done' && was && !calm()) box.firstChild.animate([{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'none', opacity: 1 }],
-          { duration: 150, easing: 'cubic-bezier(0, 0, 0.38, 0.9)' });
-      }
-      li.lastChild.textContent = stepWords(step, how, launch);
-    });
-    const note = $('games-start-note');
-    if (!launch.note) note.replaceChildren();
-    else {
-      const kind = launch.kind;
-      const [cls, href] = NOTE[kind];
-      const box = el('div', `rux--inline-notification rux--inline-notification--low-contrast rux--inline-notification--hide-close-button ${cls}`);
-      box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
-      const icon = iconOf(href);
-      icon.setAttribute('class', 'rux--inline-notification__icon');
-      icon.setAttribute('width', '20');
-      icon.setAttribute('height', '20');
-      const words = el('div', 'rux--inline-notification__text-wrapper');
-      words.append(el('div', 'rux--inline-notification__subtitle', launch.note));
-      const details = el('div', 'rux--inline-notification__details');
-      details.append(icon, words);
-      box.append(details);
-      note.replaceChildren(box);
-    }
-    const answers = $('games-start-answers');
-    answers.hidden = !launch.answers.length;
-    answers.replaceChildren(...launch.answers.map(([label, run], i, all) => {
-      const b = el('button', `rux--btn ${i === all.length - 1 ? 'rux--btn--primary' : 'rux--btn--secondary'}`, label);
-      b.type = 'button';
-      b.addEventListener('click', () => { if (run) run(); else endLaunch(); });
-      return b;
-    }));
-  }
-  // The Library's face of Play: its window opened as Play begins and closed
-  // once Play's state is let go, the checklist, and the pane's button or loading.
-  function drawLaunch(began) {
-    const modal = $('games-start-modal');
-    if (!launch && modal.classList.contains('is-visible')) window.Rux.modal.close('games-start-modal');
-    if (began) $('games-start-steps').replaceChildren();
-    renderGo();
-    if (began && !modal.classList.contains('is-visible')) window.Rux.modal.open('games-start-modal');
-  }
-  function stepIcon(how) {
-    const [href, cls] = STEP_ICON[how];
-    const svg = iconOf(href);
-    if (cls) svg.setAttribute('class', cls);
-    return svg;
-  }
   // Play begins: the checklist from its first step.
   function startLaunch(g, how) {
     clearTimeout(launchEnds);
     launch = { key: keyOf(g), name: nameOf(g), emulator: emulatorOf(g.system) ?? 'the emulator', at: 0, state: 'going',
-      note: '', kind: '', answers: [], anyway: Boolean(how.anyway) };
-    toFace('launch', true);
+      note: '', answers: [], anyway: Boolean(how.anyway) };
+    toFace('launch');
   }
   // The step Play is at, by its id, under way.
   function startStep(id) {
     const at = STEPS().findIndex(x => x.id === id);
     if (!launch || at < 0) return;
-    Object.assign(launch, { at, state: 'going', note: '', kind: '', answers: [] });
+    Object.assign(launch, { at, state: 'going', note: '', answers: [] });
     toFace('launch');
   }
   // Play waits on rux: the step under way asks, with the answers.
   function startAsk(note, answers) {
     if (!launch) return;
-    Object.assign(launch, { state: 'ask', note, kind: 'warning', answers });
+    Object.assign(launch, { state: 'ask', note, answers });
     toFace('launch');
   }
   // Play stopped at its step, saying why, with the answers or Close.
   function startFail(note, answers = []) {
     if (!launch) return;
-    Object.assign(launch, { state: 'failed', note, kind: 'error', answers: answers.length ? answers : [['Close']] });
+    Object.assign(launch, { state: 'failed', note, answers: answers.length ? answers : [['Close']] });
     toFace('launch');
   }
   // The game runs: every step ticked, and Play's state let go after `ms`.
   function startDone(note = '', ms = 1500) {
     if (!launch) return;
-    Object.assign(launch, { at: STEPS().length - 1, state: 'done', note, kind: 'info', answers: [] });
+    Object.assign(launch, { at: STEPS().length - 1, state: 'done', note, answers: [] });
     toFace('launch');
     launchEnds = setTimeout(endLaunch, ms);
   }
@@ -1530,10 +716,6 @@
     launch = null;
     toFace('launch');
   }
-  // Closing the window while Play goes on leaves the pane's loading; closing
-  // it once Play has asked, stopped or begun the game lets Play's state go.
-  $('games-start-modal').addEventListener('rux:modal-closed', () => { if (launch && launch.state !== 'going') endLaunch(); });
-  $('games-chosen-go').addEventListener('click', () => { const [, run] = nextOf(game); run?.(); });
   // RUX'S MARKS on a game, saved as each changes, the rest of its notes left
   // as they are. Played is the date Play keeps, so it is not asked.
   async function keepNotes(g, change) {
@@ -1551,28 +733,25 @@
     g.status = R.statusOf(g);
     return true;
   }
-  // A favourite leads its console's wall and is counted by Show, so the
-  // wall is drawn again.
   async function mark(g, key) {
     if (!await keepNotes(g, { [key]: !g.notes?.[key] })) return;
-    if (key === 'favourite') renderGames();
-    if (g === game) renderChosen();
+    if (g === game) readChosen();
   }
 
-  // A GAME'S OPTIONS, one list for its menu and for a view's panel, in
-  // groups: its patches, each on or off, its note beside it; Favorite and
-  // Finished, the owner's, and About this copy, which opens the panel on
-  // what the scan read of the game, with Manual where it is asked for, off
-  // where the scan kept none; the account's playlists, each on while the
-  // game is in it, and in a playlist of the account's own whether the game
-  // is its picture; what is for every game, Controllers, which opens the
-  // Controllers view, Sound, on while the page's own sounds are, and Full
-  // screen, the owner's, on while games open full screen; and, where any
-  // of the game is here, Remove from this Mac, with the words a view asks
-  // first. `opens` marks one that opens something of its own.
-  async function optionsOf(g, { from = null, manual = false } = {}) {
+  // A GAME'S OPTIONS, a list for the view's panel, in groups: its patches,
+  // each on or off, its note beside it; Favorite and Finished, the owner's,
+  // About this copy, which opens the panel on what the scan read of the
+  // game, and Manual, off where the scan kept none; the account's
+  // playlists, each on while the game is in it, and in a playlist of the
+  // account's own whether the game is its picture; where the helper
+  // answers, what is for every game played, Sound, on while the page's own
+  // sounds are, and Full screen, the owner's, on while games open full
+  // screen; and, where any of the game is here, Remove from this Mac, with
+  // the words it is asked with first. `opens` marks one that opens
+  // something of its own.
+  async function optionsOf(g) {
     const r = await patchesOf(g);
-    const has = manual && await R.keeps(g, 'manual').catch(() => false);
+    const has = await R.keeps(g, 'manual').catch(() => false);
     const n = g.notes ?? {};
     const s = stands(g);
     const list = ownOf(playlist);
@@ -1580,37 +759,18 @@
       ...(owner ? r?.patches ?? [] : []).map(p => ({ group: 'patches', id: `patch-${p.name}`, words: p.words, note: p.note, on: Boolean(r.chosen[p.name]), run: () => setPatch(g, r, p.name, !r.chosen[p.name]) })),
       ...(owner ? [{ group: 'marks', id: 'favourite', words: 'Favorite', on: Boolean(n.favourite), run: () => mark(g, 'favourite') },
         { group: 'marks', id: 'finished', words: 'Finished', on: Boolean(n.finished), run: () => mark(g, 'finished') }] : []),
-      { group: 'marks', id: 'about', words: 'About this copy', opens: true, run: () => openGame(g, from, { about: true }) },
-      ...(manual ? [{ group: 'marks', id: 'manual', words: 'Manual', note: has ? null : 'No manual for this game', off: !has, opens: true, run: () => openManual(g) }] : []),
+      { group: 'marks', id: 'about', words: 'About this copy', opens: true, run: () => openGame(g, { about: true }) },
+      { group: 'marks', id: 'manual', words: 'Manual', note: has ? null : 'No manual for this game', off: !has, opens: true, run: () => openManual(g) },
       ...own.map(p => ({ group: 'lists', id: `list-${p.id}`, words: `In ${p.name}`, on: p.games.some(row => row.system === g.system && row.title === g.title), run: () => inList(p, g) })),
       ...(list && listOf(playlist).includes(g) ? [{ group: 'lists', id: 'picture', words: `Picture of ${list.name}`, on: pictureOf(list) === g, run: () => pictureList(list, g) }] : []),
-      ...(padNow ? [{ group: 'every', id: 'pads', words: 'Controllers', opens: true, run: () => showView('games-pads') }] : []),
-      { group: 'every', id: 'sound', words: 'Sound', on: loud, run: () => setLoud(!loud) },
-      ...(owner ? [{ group: 'every', id: 'full', words: 'Full screen', on: full, run: () => setFull(!full) }] : []),
+      ...(helper ? [{ group: 'every', id: 'sound', words: 'Sound', on: loud, run: () => setLoud(!loud) }] : []),
+      ...(helper && owner ? [{ group: 'every', id: 'full', words: 'Full screen', on: full, run: () => setFull(!full) }] : []),
       ...(keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)
         ? [{ group: 'remove', id: 'remove', words: 'Remove from this Mac', off: moving, danger: true, ask: 'It can be downloaded again, and its saves are kept.', yes: 'Remove', run: () => removeGame(g) }] : []),
     ];
   }
-  // A GAME'S MENU, from Game settings in the chosen game's card or a
-  // right-click on its cover, which chooses it: the game's options, a line
-  // between its groups, what is for every game from Game settings alone.
-  async function openGameMenu(g, trigger, { settings = false } = {}) {
-    const menu = $('games-game-menu');
-    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const rows = (await optionsOf(g, { from: trigger })).filter(o => settings || o.group !== 'every');
-    const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
-    menu.setAttribute('aria-label', nameOf(g));
-    menu.replaceChildren(...rows.flatMap((o, at) => {
-      const item = menuItem(menu, o.words, o.run, { off: o.off, danger: o.danger, checked: o.on ?? null });
-      if (o.note) item.title = o.note;
-      return at && rows[at - 1].group !== o.group ? [divider(), item] : [item];
-    }));
-    window.Rux.menu.open(menu, trigger);
-  }
-  $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget, { settings: true }); });
-  $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
-  // MANUAL, beside Play: the chosen game's manual in a window over
-  // the Library, headed by the game's name, a page at a time, in Chrome's own
+  // MANUAL, from a game's options: its manual in a window over the
+  // Library, headed by the game's name, a page at a time, in Chrome's own
   // PDF viewer without its toolbar, which a button beside the close opens in
   // a tab of its own with it. The window is as tall as it has room for and
   // as wide as a page that tall, about 7 wide by 10 tall under its 3rem
@@ -1618,22 +778,12 @@
   // name would be cut. It keeps its game when another is chosen, and
   // Manual puts that one in it. Its address is let go when it closes or
   // takes another. The keys are the viewer's once a page of it is pressed,
-  // so Escape closes the window only from its head. Manual is greyed where
-  // the scan kept none, and while that is being asked.
+  // so Escape closes the window only from its head.
   const manualWindow = $('games-manual-window');
   const showManual = floating(manualWindow, {
     head: $('games-manual-head'), label: 'the manual', close: () => closeManual(),
     size: (room, rem) => ({ w: Math.max(22 * rem, (room - 3 * rem) * 0.7 + 1.5 * rem), h: room }),
   });
-  async function renderManual(g) {
-    const b = $('games-manual');
-    b.disabled = true;
-    b.title = 'Manual';
-    const has = await R.keeps(g, 'manual').catch(() => false);
-    if (g !== game) return;
-    b.disabled = !has;
-    b.title = has ? 'Manual' : 'No manual for this game';
-  }
   async function openManual(g) {
     say('Opening the manual…', { ms: LONG });
     const url = await R.manual(g).catch(error => { console.error(error); return null; });
@@ -1651,12 +801,9 @@
     frame.removeAttribute('src');
   }
   function closeManual() {
-    const within = manualWindow.contains(document.activeElement);
     manualWindow.hidden = true;
     dropManual();
-    if (within && shown($('games-manual'))) $('games-manual').focus();
   }
-  $('games-manual').addEventListener('click', () => { if (game) openManual(game); });
   $('games-manual-tab').addEventListener('click', () => {
     const url = $('games-manual-pdf').src.split('#')[0];
     if (url) window.open(url, '_blank', 'noopener');
@@ -1666,17 +813,13 @@
     try { await R.helper.remove(g); } catch (error) { sayNo(error.message); return; }
     say(`${nameOf(g)} is off this Mac. Its saves are kept.`);
     await look();
-    render();
+    refresh();
   }
 
-  // SAVE, Design's inline dropdown, as the console picker is: the field the
-  // save to play, its console's kind of save in pixels beside its name and
-  // when it was saved; its list every save of the game, the one in use
-  // ticked, then Start a new save. A save is called by rux's name for it,
-  // else Save and the first number none of the game's other saves has; it
-  // is renamed from the game's menu. The chosen console's cards are read
-  // from carry.js and kept half a minute, so going from game to game asks
-  // once.
+  // SAVES. A save is called by rux's name for it, else Save and the first
+  // number none of the game's other saves has. The chosen console's cards
+  // are read from carry.js and kept half a minute, so going from game to
+  // game asks once.
   let cards = { system: null, at: 0, read: null, error: false };
   let reading = 0;
   const states = n => (n ? `${n} save ${n === 1 ? 'state' : 'states'}` : '');
@@ -1691,10 +834,8 @@
     return `${whole(date)}, ${whole(d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}`;
   };
   const savedOf = c => [c.saved ? `Played\u00a0${minute(c.saved)}` : null, states(c.states)].filter(Boolean).join(' · ');
-  // The same as a save's row says it, short enough for one line of the pane;
-  // the whole is under the pointer.
+  // The same, short enough for one line of a save's row.
   const savedLine = c => [c.saved ? minute(c.saved) : null, c.states ? `${c.states} ${c.states === 1 ? 'state' : 'states'}` : null].filter(Boolean).join(' · ');
-  const wordOf = system => emulators?.systems?.[system]?.saveWord ?? 'Save';
   const saveName = (c, all) => {
     if (c.name) return c.name;
     for (let n = 1; ; n += 1) if (!all.some(o => o !== c && o.name === `Save ${n}`)) return `Save ${n}`;
@@ -1705,13 +846,6 @@
     const word = emulators?.systems?.[system]?.saveWord;
     return word ? `brand/saves/${word.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png` : null;
   };
-  const cardPic = system => {
-    const src = cardSrc(system);
-    if (!src) return null;
-    const img = el('img', 'games-save-pic');
-    Object.assign(img, { src, alt: '', decoding: 'async' });
-    return img;
-  };
   const mineOf = g => (cards.system === g.system ? cards.read?.games.get(g.title) : null) ?? { in: null, out: [], bin: [] };
   const allOf = mine => [mine.in, ...mine.out].filter(Boolean);
   // Where a console's cards cannot move, its files may not say which game
@@ -1721,62 +855,9 @@
     const last = saves.filter(s => s.system === g.system && s.game === g.title).map(s => s.saved_at ?? '').sort().at(-1);
     return last ? `Saved ${R.date(last)}` : `Save kept in ${emulatorOf(g.system)}`;
   };
-  // UNDER PLAY: what stands in the way of its move, that Download sets its
-  // console up too or why a download failed.
   // What stands between a game and its next move: its console to set up, or why its download stopped.
   const inWayOf = g => (stateOf(g.system) === 'away' && !isHere(g) ? `Download sets up the ${R.systemName(g.system)} too`
     : stands(g).state === 'failed' ? stands(g).error : '');
-  function writeFacts() {
-    if (!game) return;
-    const inWay = inWayOf(game);
-    const { facts, description } = info.get(keyOf(game)) ?? {};
-    $('games-go-note').textContent = inWay;
-    $('games-go-note').hidden = !inWay;
-    // ABOUT, in the game's pane: when it was last played and for how long
-    // in all, how many saves it has, its version, genre, year and players, a
-    // line each and only those there is something to say of, so a game never
-    // played and with no save says neither; under them the start of its
-    // description, where it has one; the rest is behind More, in the side
-    // panel.
-    const day = d => new Date(d).toDateString();
-    const kept = Math.max(allOf(mineOf(game)).length, saves.filter(s => s.system === game.system && s.game === game.title).length);
-    const lines = [
-      ['Last played', !playedAt(game) ? null : day(playedAt(game)) === day(Date.now()) ? 'Today' : R.date(playedAt(game))],
-      ['Time played', forOf(game)],
-      ['Saves', kept ? String(kept) : null],
-      ['Version', versionOf(game)?.text.replace(/^Version /, '')],
-      ['Genre', facts?.genre],
-      ['Year', facts?.year],
-      ['Players', facts?.players],
-    ].filter(([, value]) => value != null && value !== '');
-    $('games-about-list').replaceChildren(...lines.map(([label, value]) => {
-      const row = el('div', 'games-about__row');
-      row.append(el('dt', '', label), el('dd', '', String(value)));
-      return row;
-    }));
-    $('games-about-words').textContent = description ?? '';
-    $('games-about-words').hidden = !description;
-    if (infoRead && game === opened) try { localStorage.setItem(ABOUT, JSON.stringify([lines.length, Boolean(description)])); } catch { /* the next load shows About's usual shape */ }
-  }
-  $('games-about-more').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
-  // A save's row in Saves, as a controller's is in Controllers: its kind of
-  // save in pixels, or `icon` where the row is no save, in the row's 32px
-  // square, beside its name over rux's own note on it, where it has one,
-  // over what the row says of it, `full` that under the pointer.
-  function saveLine(name, note, { icon = null, own = null, trainer = null, full = note } = {}) {
-    const mark = el('span', 'games-slot__mark');
-    const drawn = icon ? null : cardPic(game.system);
-    const plain = iconOf(icon ?? '#m-save');
-    plain.setAttribute('class', 'games-slot__icon');
-    mark.append(drawn ?? plain);
-    const words = el('span', 'games-row__main games-save__words');
-    words.append(el('span', 'games-slot__player', name));
-    // A long note is cut to the row, and whole under the pointer.
-    if (own) words.append(Object.assign(el('span', 'games-save__note', own), { title: own }));
-    if (trainer) words.append(Object.assign(el('span', 'games-save__note', trainer), { title: trainer }));
-    if (note) words.append(Object.assign(el('span', 'games-save__note', note), { title: full }));
-    return [mark, words];
-  }
   // What Saves says of a game's save, its name and a note, and `off` where
   // it does not open: where there is no save to choose, while one is
   // moving, and where there is nothing to say of one, as for a console not
@@ -1794,27 +875,14 @@
     if (!mine.in) return said('New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play', moving || none);
     return said(saveName(mine.in, allOf(mine)), savedOf(mine.in), moving || none);
   }
-  // Saves stands under every game's logo, beside Manual, greyed where it
-  // does not open. The save's name and note are under the pointer and read
-  // aloud. Saves closes where there is nothing in it to choose, and stays
-  // open while a save it moved is moving.
-  function writeSave() {
-    const { name, note, off } = saveNow(game);
-    const go = $('games-save-go');
-    const words = [name, note].filter(Boolean).join(' · ');
-    go.disabled = off;
-    go.title = words ? `Saves: ${words}` : 'Saves';
-    go.setAttribute('aria-label', words ? `Saves, ${words}` : 'Saves');
-    if (off && !moving && view === 'games-saves') showView(null);
-  }
   // A game's saves, a row each, or null while its console's are not read:
   // the save in use, `on`, then those put away, then Start a new save, or
   // why none can change while the emulator is open, then Add a save from a
   // file, then those in the bin, with the day each goes. A row is its id,
   // name and note, the note whole as `full`, an icon in place of the
   // console's kind of save, `run` where pressing it does something, `off`
-  // where it cannot be pressed now, and `card` where it is a save with a
-  // menu.
+  // where it cannot be pressed now, and `card` where it is a save with
+  // options.
   function saveRows(g) {
     const { read } = cards;
     if (cards.system !== g.system || !read) return null;
@@ -1835,55 +903,10 @@
     for (const c of mine.bin) rows.push({ id: String(c.id), name: c.name, note: `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, icon: '#i-trash-can', card: c });
     return rows;
   }
-  // Saves' head names the game its saves are of, over `saveRows`. A save's
-  // row ends in its menu, which `saveMenu` fills and a press on the row
-  // opens too, so a save is changed only by Use this save in it.
-  function fillSaves() {
-    const g = game;
-    const list = $('games-saves-list');
-    $('games-saves-of').textContent = $('games-saves-of').title = nameOf(g);
-    const row = ({ id, name, note, on = false, off = false, icon = null, run = null, card = null, full = note }) => {
-      const li = el('li', 'games-slot');
-      li.dataset.save = id;
-      const box = el(run || card ? 'button' : 'span', 'games-slot__box');
-      if (card) { box.type = 'button'; box.setAttribute('aria-haspopup', 'true'); }
-      if (run) {
-        box.type = 'button';
-        box.disabled = off;
-        box.addEventListener('click', run);
-      }
-      box.append(...saveLine(name, note, { icon, own: card?.note, trainer: card ? trainerOf(g, card) : null, full }));
-      if (on) {
-        const tick = iconOf('#i-checkmark');
-        tick.setAttribute('class', 'games-slot__tick');
-        tick.setAttribute('aria-label', 'In use');
-        box.append(tick);
-      }
-      li.append(box);
-      if (card) {
-        const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-slot__more');
-        more.type = 'button';
-        more.title = `${name}, options`;
-        more.setAttribute('aria-label', more.title);
-        more.setAttribute('aria-haspopup', 'true');
-        more.setAttribute('aria-expanded', 'false');
-        more.setAttribute('aria-controls', 'games-save-menu');
-        more.toggleAttribute('data-rux-end', true);
-        const dots = iconOf('#i-overflow-menu--vertical');
-        dots.setAttribute('class', 'rux--btn__icon');
-        more.append(dots);
-        for (const b of [box, more]) b.addEventListener('click', () => saveMenu(g, card, more));
-        li.append(more);
-      }
-      return li;
-    };
-    list.replaceChildren(...(saveRows(g) ?? []).map(row));
-  }
   // A POKÉMON SAVE'S TRAINER, as its row says it: the trainer's name, the
   // badges earned and the party, read by the Pokémon page's engine, which
   // starts only once a Pokémon game's saves are shown. Each save file is
-  // read once by its fingerprint, and the rows are drawn again when it has
-  // been, unless a field is open in them.
+  // read once by its fingerprint, and the view told when it has been.
   const trainers = new Map();
   async function readTrainer(f) {
     const open = await R.pokemon.open(await R.data.fileBytes(f.sha1), f.path.split('/').pop());
@@ -1903,37 +926,35 @@
       readTrainer(f).catch(error => { console.error(error); return null; }).then(words => {
         trainers.set(f.sha1, words);
         if (!words || game !== g) return;
-        if (!$('games-saves-list').querySelector('.games-save__rename')) fillSaves();
-        if (face !== desk) face.saves?.();
+        toFace('saves');
       });
     }
     return trainers.get(f.sha1);
   }
-  // A SAVE'S MENU, from the end of its row: Use this save, for one put away,
-  // which puts it in for the game to play; Rename; Add a note, or Change
-  // the note, a line under its name; Duplicate, which
-  // copies it as a new save put away; Earlier copies, which the menu then
-  // lists; Download, its files as its emulator keeps them; and Delete, asked first, which puts
-  // it in the bin, where the server's nightly scan deletes it after 30
-  // days; the one in use is put away first, so its game starts a new save.
-  // One in the bin has Bring back alone. A move waits while
-  // another runs or the emulator is open, since each reads the save as it
-  // stands. `saveActs` is what the menu offers, in its order: each its
-  // words and what it runs here, `off` where it waits, `ask` the words it
-  // is asked with first, as Delete is, `type` where it is typed, which
-  // `saveField` answers, and `list` where it is chosen from a list, which
-  // `copiesOf` answers; a view of the Library draws those two itself.
+  // A SAVE'S OPTIONS: Use this save, for one put away, which puts it in
+  // for the game to play; Rename; Add a note, or Change the note, a line
+  // under its name; Duplicate, which copies it as a new save put away;
+  // Earlier copies, which are then listed; Download, its files as its
+  // emulator keeps them; and Delete, asked first, which puts it in the bin,
+  // where the server's nightly scan deletes it after 30 days; the one in
+  // use is put away first, so its game starts a new save. One in the bin
+  // has Bring back alone. A move waits while another runs or the emulator
+  // is open, since each reads the save as it stands. `saveActs` is what is
+  // offered, in its order: each its words and what it runs, `off` where it
+  // waits, `ask` the words it is asked with first, as Delete is, `type`
+  // where it is typed, which `saveField` answers, and `list` where it is
+  // chosen from a list, which `copiesOf` answers.
   const BIN_DAYS = 30;
-  function saveActs(g, c, trigger = null) {
+  function saveActs(g, c) {
     const name = c.binned ? c.name : saveName(c, allOf(mineOf(g)));
     const off = moving || cards.read?.running;
     if (c.binned) return [{ words: 'Bring back', off: moving, run: () => moveCard('Bringing the save back…', `${name} is back.`, () => R.carry.bin(g, c.id, false)) }];
     return [
       ...(c.in ? [] : [{ words: 'Use this save', off: off || !cards.read?.moves, run: () => moveCard('Putting the save in…', `${nameOf(g)} will play ${name}.`, () => R.carry.putIn(g, games, c.id)) }]),
-      { words: 'Rename', off: moving, run: () => editSave(g, c, 'name'), type: () => saveField(g, c, 'name') },
-      { words: c.note ? 'Change the note' : 'Add a note', off: moving, run: () => editSave(g, c, 'note'), type: () => saveField(g, c, 'note') },
+      { words: 'Rename', off: moving, type: () => saveField(g, c, 'name') },
+      { words: c.note ? 'Change the note' : 'Add a note', off: moving, type: () => saveField(g, c, 'note') },
       { words: 'Duplicate', off, run: () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)) },
-      { words: 'Earlier copies', off: moving, run: () => copiesMenu(g, c, name, trigger), list: () => copiesOf(g, c, name) },
+      { words: 'Earlier copies', off: moving, list: () => copiesOf(g, c, name) },
       { words: 'Download', off: moving, run: () => downloadSave(g, c, name) },
       c.in
         ? { words: 'Delete', off, ask: `${nameOf(g)} starts a new save when you play. This one waits in the bin for ${BIN_DAYS} days, then goes for good.`,
@@ -1942,26 +963,16 @@
           run: () => moveCard('Deleting the save…', `${name} is in the bin.`, () => R.carry.bin(g, c.id, true)) },
     ];
   }
-  function saveMenu(g, c, trigger) {
-    const menu = $('games-save-menu');
-    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const name = c.binned ? c.name : saveName(c, allOf(mineOf(g)));
-    menu.setAttribute('aria-label', name);
-    // What is asked first is the one that cannot be taken back, under a line of its own.
-    menu.replaceChildren(...saveActs(g, c, trigger).flatMap(({ words, run, off, ask }) => (ask
-      ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }), menuItem(menu, words, () => askDelete(name, ask, run), { off, danger: true })]
-      : [menuItem(menu, words, run, { off })])));
-    window.Rux.menu.open(menu, trigger);
-  }
-  // A game's saves as a view of the Library lists them, each save with what
-  // its menu offers: its own note and, for a Pokémon game, its trainer,
+  // A game's saves as the view lists them, each save with its options: its
+  // own note and, for a Pokémon game, its trainer,
   // apart from what the row says of it, and the icon that stands for a row
   // that is no save in use or put away.
   const rowsFor = g => (saveRows(g) ?? []).map(r => ({
     id: r.id, name: r.name, note: r.full ?? r.note, own: r.card?.note ?? '', trainer: (r.card && !r.card.binned && trainerOf(g, r.card)) || '', new: r.id === 'new', icon: r.icon ?? null,
     on: Boolean(r.on), off: Boolean(r.off), run: r.run ?? null, acts: r.card ? saveActs(g, r.card) : [],
   }));
-  async function renderSave(fresh = false) {
+  // What is known of the chosen game's saves, read again where it is stale.
+  async function readSaves(fresh = false) {
     toFace('saves');
     const g = game;
     if (!helper || !plays(g.system)) return;
@@ -1987,7 +998,7 @@
     });
     pick.click();
   }
-  // DOWNLOAD, from a save's menu: its one file as it is, or its files in a
+  // DOWNLOAD, from a save's options: its one file as it is, or its files in a
   // zip named for the game and the save, each where its emulator keeps it.
   async function downloadSave(g, c, name) {
     say('Getting the save…', { ms: LONG });
@@ -2023,8 +1034,8 @@
     const end = head(22, v => { v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, size, true); v.setUint32(16, at, true); });
     return new Blob([...parts, ...central, end]);
   }
-  // EARLIER COPIES, from a save's menu: the menu again, each copy Supabase
-  // keeps of the save from before, by when it was saved, to the minute.
+  // EARLIER COPIES, from a save's options: each copy Supabase keeps of the
+  // save from before, by when it was saved, to the minute.
   // Choosing one brings it back as a new save put away, named for the save
   // and that moment, so nothing is written over.
   // `copiesOf` is the list, each copy its words and what choosing it runs,
@@ -2035,16 +1046,7 @@
     return list.map(k => ({ words: minute(k.saved), off: moving, run: () => moveCard('Bringing the copy back…',
       `${name} as it was on ${minute(k.saved)} is a new save.`, () => R.carry.fromCopy(g, k.files, name, `from ${minute(k.saved)}`)) }));
   }
-  async function copiesMenu(g, c, name, trigger) {
-    const menu = $('games-save-menu');
-    const list = await copiesOf(g, c, name);
-    if (!list || !trigger.isConnected) return;
-    menu.setAttribute('aria-label', `Earlier copies of ${name}`);
-    menu.replaceChildren(...(list.length ? list.map(k => menuItem(menu, k.words, k.run, { off: k.off }))
-      : [menuItem(menu, 'No earlier copies', () => {}, { off: true })]));
-    window.Rux.menu.open(menu, trigger);
-  }
-  // Rename, or a note, from a save's menu. `saveField` is what is typed:
+  // Rename, or a note, from a save's options. `saveField` is what is typed:
   // its label, what stands in it now, how long it may be, the words in it
   // while it is empty, and `keep`, which keeps what was typed and answers
   // whether anything came of it. A name is never empty and no two saves
@@ -2065,39 +1067,10 @@
     };
     return { label: what === 'name' ? 'Name of this save' : 'Note on this save', was, max: what === 'name' ? 60 : 200, hint: what === 'note' ? 'A note on this save' : '', keep };
   }
-  // Here it is a field in the save's place, Return keeping what was typed
-  // and Escape or leaving it putting the save back.
-  function editSave(g, c, what) {
-    const typing = saveField(g, c, what);
-    const field = el('input', 'rux--text-input rux--layout--size-lg games-save__rename');
-    field.type = 'text';
-    field.maxLength = typing.max;
-    field.value = typing.was;
-    if (typing.hint) field.placeholder = typing.hint;
-    field.setAttribute('aria-label', typing.label);
-    const place = $('games-saves-list').querySelector(`[data-save="${c.in ? 'in' : c.id}"]`);
-    if (!place) return;
-    const shown = [...place.children];
-    for (const child of shown) child.hidden = true;
-    place.append(field);
-    let over = false;
-    const end = keep => {
-      if (over) return;
-      over = true;
-      const typed = field.value;
-      field.remove();
-      for (const child of shown) child.hidden = false;
-      if (!(keep && typing.keep(typed))) place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
-    };
-    field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
-    field.addEventListener('blur', () => end(false));
-    field.focus();
-    field.select();
-  }
   // PATCHES. The chosen game's widescreen and frame-rate patches, as its
   // emulator on this Mac lists them, read by patches.js when the game is
-  // chosen, for the game's menu: each one there ticked while on, and kept
-  // for the account when changed.
+  // chosen, for the game's options: each one there ticked while on, and
+  // kept for the account when changed.
   let patched = { key: null, read: null };
   let patching = 0;
   async function patchesOf(g) {
@@ -2108,7 +1081,6 @@
     if (turn === patching) patched = { key: keyOf(g), read };
     return read;
   }
-  function renderPatches() { patchesOf(game); }
   async function setPatch(g, r, name, on) {
     const next = { ...r.chosen, [name]: on };
     try {
@@ -2120,20 +1092,20 @@
   // A move on a card: said as it goes, Play held until it is done.
   async function moveCard(doing, done, run) {
     moving = true;
-    renderChosen();
+    readChosen();
     say(doing, { ms: LONG });
     try { await run(); sfx.done(); say(done); } catch (error) { console.error(error); sfx.no(); sayNo(error.message); }
     moving = false;
     cards.at = 0;
-    renderChosen();
+    readChosen();
   }
 
-  // THE CONTROLLER TILE: each controller this Mac sees through Chrome's
-  // Gamepad API, by the name rux gave it or its maker's name, the player it
-  // plays as, and whether the chosen console's emulator has that player set
-  // for it, read through pads.js; or none, with how to make one show, because Chrome shows one to
-  // a page only once a button on it is pressed. A controller's row opens its
-  // map: each physical button and what it does on that console.
+  // THE CONTROLLERS this Mac sees through Chrome's Gamepad API, each by the
+  // name rux gave it or its maker's name, the player it plays as, and
+  // whether the chosen console's emulator has that player set for it, read
+  // through pads.js. Chrome shows one to a page only once a button on it is
+  // pressed. A controller's Buttons window is its map: each physical button
+  // and what it does on that console.
   let padInfo = null;
   const padInfoNow = () => (padInfo ??= (R.data?.controllers() ?? Promise.resolve([]))
     .then(rows => new Map(rows.map(r => [r.id, { name: r.name, details: r.details ?? {} }]))).catch(() => new Map())
@@ -2205,8 +1177,8 @@
     }
     return rows;
   }
-  // A CONTROLLER'S OPTIONS, the owner's, one list for its menu and for a
-  // view's panel, in groups: Buttons, where it is on, Set up, where it is
+  // A CONTROLLER'S OPTIONS, the owner's, a list for the view's panel, in
+  // groups: Buttons, where it is on, Set up, where it is
   // on, and Rename; its place in the order, First to Fourth, the one it has
   // on; and Same as another, which joins a controller that gives another
   // model over a cable than over Bluetooth to its other row, or Its own
@@ -2217,12 +1189,12 @@
       padInfo = null;
       padReading = null;
       say(words);
-      renderPad();
+      readPad();
     };
     return [
       ...(r.open ? [{ group: 'top', id: 'buttons', words: 'Buttons', run: r.open }] : []),
       ...(r.now ? [{ group: 'top', id: 'setup', words: 'Set up', run: () => learnPad(r, r.now.c) }] : []),
-      { group: 'top', id: 'rename', words: 'Rename', run: () => renamePad(r, keep), type: () => padField(r, keep) },
+      { group: 'top', id: 'rename', words: 'Rename', type: () => padField(r, keep) },
       ...PLACES.map((name, i) => ({ group: 'place', id: `place-${i + 1}`, words: name, on: r.details.player === i + 1, run: async () => {
         try { await swapPlaces(r.id, r.details.player, i + 1); } catch (error) { sayNo(error.message); return; }
         await keep(r.name, { ...r.details, player: i + 1 }, `The ${r.name} is ${name.toLowerCase()} in the order.`);
@@ -2230,57 +1202,6 @@
       ...(r.details.sameAs ? [{ group: 'same', id: 'own', words: 'Its own controller', run: () => { const { sameAs, ...rest } = r.details; return keep(r.name, rest, `The ${r.name} is its own controller.`); } }]
         : r.others.map(o => ({ group: 'same', id: `same-${o.id}`, words: `Same as ${o.name}`, run: () => keep(r.name, { ...r.details, sameAs: o.id }, `The ${r.name} plays as the ${o.name}.`) }))),
     ];
-  }
-  // THE CONTROLLERS VIEW, in the game's pane as Saves is: every controller
-  // in the order of their places, each with its name, its place and the
-  // player it plays as now. One that is on opens its Buttons window; the
-  // owner's menu on each is its options, a line between their groups.
-  async function fillPads() {
-    const list = $('games-pads-list');
-    const rows = await padRows();
-    if (view !== 'games-pads') return;
-    list.replaceChildren(...rows.map(r => {
-      const li = el('li', 'games-slot');
-      li.dataset.pad = r.id;
-      const box = el(r.open ? 'button' : 'span', 'games-slot__box');
-      if (r.open) { box.type = 'button'; box.addEventListener('click', r.open); }
-      const mark = el('span', 'games-slot__mark');
-      const icon = iconOf('#i-game--console');
-      icon.setAttribute('class', 'games-slot__icon');
-      mark.append(icon);
-      const words = el('span', 'games-row__main games-save__words');
-      words.append(el('span', 'games-slot__player', r.name), el('span', 'games-save__note', r.said));
-      box.append(mark, words);
-      li.append(box);
-      if (owner) {
-        const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-slot__more');
-        more.type = 'button';
-        more.title = `${r.name}, options`;
-        more.setAttribute('aria-label', more.title);
-        more.setAttribute('aria-haspopup', 'true');
-        more.setAttribute('aria-expanded', 'false');
-        more.setAttribute('aria-controls', 'games-pad-menu');
-        more.toggleAttribute('data-rux-end', true);
-        const dots = iconOf('#i-overflow-menu--vertical');
-        dots.setAttribute('class', 'rux--btn__icon');
-        more.append(dots);
-        more.addEventListener('click', () => padMenu(r, more));
-        li.append(more);
-      }
-      return li;
-    }));
-    if (!rows.length) list.replaceChildren(el('li', 'games-slot games-pads__none', 'No controller yet. Turn one on and press a button.'));
-  }
-  function padMenu(r, trigger) {
-    const menu = $('games-pad-menu');
-    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    menu.setAttribute('aria-label', r.name);
-    const acts = padActs(r);
-    menu.replaceChildren(...acts.flatMap((a, at) => {
-      const item = menuItem(menu, a.words, a.run, { checked: a.on ?? null });
-      return at && acts[at - 1].group !== a.group ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }), item] : [item];
-    }));
-    window.Rux.menu.open(menu, trigger);
   }
   // SET UP asks for each of Chrome's standard buttons in turn, by where it is
   // on the controller, and keeps the button Chrome numbers for each in the
@@ -2391,7 +1312,7 @@
       window.Rux.modal.close('games-learn-modal');
       padInfo = null;
       say(`The ${r.name} is set up.`);
-      renderPad();
+      readPad();
     };
     const stop = () => {
       cancelAnimationFrame(frame);
@@ -2407,41 +1328,14 @@
   }
   // Rename: `padField` is what is typed, as `saveField` is for a save, its
   // `keep` answering with the name being kept, or false where nothing
-  // changed, and `renamePad` a field for it in the controller's row here,
-  // Return keeping what was typed and Escape or leaving it putting the row
-  // back.
+  // changed.
   const padField = (r, keep) => ({ label: 'Name of this controller', was: r.name, max: 60, hint: '', keep: text => {
     const typed = text.trim();
     return typed && typed !== r.name ? keep(typed, r.details, `Named ${typed}.`) : false;
   } });
-  function renamePad(r, keep) {
-    const place = $('games-pads-list').querySelector(`[data-pad="${CSS.escape(r.id)}"]`);
-    if (!place) return;
-    const typing = padField(r, keep);
-    const field = el('input', 'rux--text-input rux--layout--size-lg games-save__rename');
-    Object.assign(field, { type: 'text', maxLength: typing.max, value: typing.was });
-    field.setAttribute('aria-label', typing.label);
-    const shown = [...place.children];
-    for (const child of shown) child.hidden = true;
-    place.append(field);
-    let over = false;
-    const end = kept => {
-      if (over) return;
-      over = true;
-      const typed = field.value;
-      field.remove();
-      for (const child of shown) child.hidden = false;
-      if (!(kept && typing.keep(typed))) place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
-    };
-    field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
-    field.addEventListener('blur', () => end(false));
-    field.focus();
-    field.select();
-  }
   // A wireless controller's battery as the helper reads it, in words.
   const batteryOf = pad => (pad?.found?.battery == null ? '' : `Battery ${pad.found.battery}%${pad.found.charging ? ', charging' : ''}`);
-  // A player's status as Carbon's icon indicator, apart from the strip's,
-  // which are links to Status.
+  // A status as Carbon's icon indicator.
   function padIndicator(kind, text) {
     const line = el('span', 'rux--icon-indicator');
     const ICONS = { ok: ['#i-checkmark--filled', 'rux--icon-indicator--succeeded'], warn: ['#i-warning--alt--filled', 'rux--icon-indicator--caution-minor'],
@@ -2468,7 +1362,7 @@
     return ['warn', `Not set up for ${consoleName}`, null];
   }
   // A box's one word: Ready, where the emulator has the controller set up as
-  // the box's player, else Needs a fix, and why for the strip at Play. An emulator that counts
+  // the box's player, else Needs a fix, and why for the page's words at Play. An emulator that counts
   // controllers by place is Ready when that player's buttons are set, since
   // the order is made at Play.
   function padStatus(h, player, read, consoleName) {
@@ -2549,16 +1443,16 @@
     const controller = id === g.system ? null : id;
     if ((g.notes?.controller ?? null) !== controller && !await keepNotes(g, { controller })) return;
     padReading = null;
-    renderPad();
+    readPad();
     if (!padMapOn) return;
     const mode = R.pads.modeOf(g.system, g);
     const reads = await readPads(mode, await padsKnown());
     await openPadMap(padMapOn.pad, mode, reads[padMapOn.pad.family], padMapOn.place);
   });
-  // Each redraw is numbered, and one overtaken by a later, as when consoles
+  // Each read is numbered, and one overtaken by a later, as when consoles
   // are chosen quickly, draws nothing.
   let padTurn = 0;
-  async function renderPad() {
+  async function readPad() {
     // The panel needs the helper, which reads each emulator's controllers.
     if (!helper) { padNow = null; toFace('players'); return; }
     const turn = ++padTurn;
@@ -2566,12 +1460,11 @@
     if (!system) return;
     const { held, most } = await padBoxes(system);
     if (turn !== padTurn) return;
-    if (view === 'games-pads') fillPads();
     padNow = { system, places: held.slice(0, most), consoleName: padConsoleName(system) };
     toFace('players');
   }
   // Fix it: each [player, box] set up now in the console's emulator, and the
-  // tile read again. Says what stopped it; true when every one was set up.
+  // controllers read again. Says what stopped it; true when every one was set up.
   async function fixPads(system, fixes) {
     try {
       for (const [player, h] of fixes) {
@@ -2581,30 +1474,13 @@
       }
     } catch (error) { sayNo(error.message); return false; }
     padReading = null;
-    renderPad();
+    readPad();
     say(fixes.length > 1 ? 'Fixed.' : `The ${fixes[0][1].name} is ready as player ${fixes[0][0]}.`);
     return true;
   }
-  // THE CONTROLLERS, at the foot of the game's pane while one is on: each,
-  // its drawing lit by each press, by its player and Ready, Fix or New. It
-  // opens the controller's map, where Set up fixes it. renderPad
-  // hands over the boxes it reads, so the emulators are read once for both.
-  let padNow = null, playersTurn = 0;
-  // Each drawing in brand/controllers/, fetched once.
-  const drawings = new Map();
-  const drawing = name => {
-    if (!drawings.has(name)) drawings.set(name, fetch(`brand/controllers/${name}.svg`).then(r => (r.ok ? r.text() : '')).catch(() => ''));
-    return drawings.get(name);
-  };
-  // The controller in hand: its own drawing, else the plain one of its family.
-  async function handArt(h, map, system) {
-    const art = el('span', 'games-device__art');
-    const model = R.pads.modelOf(h.pad, (await padInfoNow()).get(h.pad.id)?.details);
-    const name = R.pads.MODELS[model]?.drawing;
-    art.innerHTML = (name && await drawing(name)) || R.pads.draw(h.pad.family, map, model, system);
-    return art;
-  }
-  const mapOf = h => (h.state?.[0] === 'ok' ? h.state[2].map : {});
+  // The chosen game's console as the emulators have it, read by `readPad`:
+  // the console, its name, and the box of each player with a controller on.
+  let padNow = null;
   // Each player with a controller on, for the chosen game's console: the
   // box `h`, its status in one word, Fix, New or Ready, and the kind of it,
   // the whole of it as `said`, and its battery in words where the helper
@@ -2617,116 +1493,9 @@
       said: [h.name, h.status.words, h.status.why].filter(Boolean).join(': ') + (battery ? `. ${battery}` : ''),
       battery, low: h.pad.found?.battery < 20 && !h.pad.found.charging };
   }).filter(Boolean);
-  async function renderPlayers() {
-    const box = $('games-players');
-    const turn = ++playersTurn;
-    if (!padNow) { box.hidden = true; return; }
-    const { system } = padNow;
-    const all = playersNow();
-    const known = await padInfoNow();
-    const rows = [];
-    for (const { player, h, kind, words, said, battery, low } of all) {
-      const li = el('li', 'games-device games-player');
-      li.dataset.pad = String(h.pad.index);
-      li.dataset.player = String(player);
-      li.dataset.model = R.pads.modelOf(h.pad, known.get(h.pad.id)?.details) ?? '';
-      // Its status is Ready, Fix or New, with a battery under a fifth, not
-      // charging.
-      const open = el('button', 'games-device__row');
-      open.type = 'button';
-      open.title = said;
-      open.addEventListener('click', () => openPadMap(h.pad, system, h.read, h.pad.place));
-      open.setAttribute('aria-label', `Player ${player}, ${said}`);
-      const name = el('span', 'games-device__name');
-      name.append(el('span', 'games-player__long', `Player ${player}`), el('span', 'games-player__short', `P${player}`));
-      const status = padIndicator(kind, '');
-      status.append(el('span', 'games-player__status', words));
-      const state = el('span', 'games-device__state');
-      state.append(status, el('span', 'games-player__said'));
-      if (low) {
-        const flat = iconOf('#i-battery--low');
-        flat.setAttribute('class', 'games-player__battery');
-        flat.removeAttribute('aria-hidden');
-        flat.setAttribute('role', 'img');
-        flat.setAttribute('aria-label', battery);
-        state.append(flat);
-      }
-      const who = el('span', 'games-device__who');
-      who.append(name, state);
-      const hand = await handArt(h, mapOf(h), system);
-      hand.classList.add('games-player__hand');
-      open.append(hand, who);
-      li.append(open);
-      rows.push(li);
-    }
-    if (turn !== playersTurn) return;
-    box.hidden = !rows.length;
-    $('games-players-list').replaceChildren(...rows);
-    // The plain drawing of a controller in hand is its map: the card shows
-    // its body alone, cropped to it, without the labels.
-    for (const svg of $('games-players-list').querySelectorAll('.games-player__hand > .games-padmap')) {
-      const b = svg.getBBox();
-      if (b.width) svg.setAttribute('viewBox', `${b.x - 4} ${b.y - 4} ${b.width + 8} ${b.height + 8}`);
-    }
-    playersWas.clear();
-    watchPlayers();
-  }
-  // Each press lights the card of the controller it came from, read once a
-  // frame while the panel shows and a controller is connected.
-  let playersFrame = 0;
-  const playersWas = new Map(), saysUntil = new WeakMap();
-  const DIRECTIONS = ['up', 'down', 'left', 'right'];
-  function watchPlayers() {
-    if (playersFrame) return;
-    const look = () => {
-      const pads = navigator.getGamepads?.() ?? [];
-      if ($('games-players').hidden || ![...pads].some(Boolean)) { playersFrame = 0; return; }
-      for (const li of $('games-players-list').querySelectorAll('.games-player[data-pad]')) lightPlayer(li, pads[Number(li.dataset.pad)]);
-      playersFrame = requestAnimationFrame(look);
-    };
-    playersFrame = requestAnimationFrame(look);
-  }
-  function lightPlayer(li, gp) {
-    const { system, places } = padNow;
-    const h = places[Number(li.dataset.player) - 1];
-    if (!h) return;
-    const { down, sticks } = R.pads.held(gp);
-    const key = `${down.join()}|${sticks.ls.concat(sticks.rs).map(v => v.toFixed(2)).join()}`;
-    const was = playersWas.get(li);
-    if (was?.key === key) return;
-    const before = was?.down ?? [];
-    playersWas.set(li, { key, down });
-    const map = mapOf(h);
-    // The controller in hand: each control as pressed, a stick moved as far
-    // as it is pushed.
-    const hand = li.querySelector('.games-player__hand');
-    if (hand) {
-      for (const n of hand.querySelectorAll('[data-control]')) {
-        const c = n.dataset.control;
-        if (c === 'ls' || c === 'rs') {
-          const [x, y] = sticks[c], reach = Number(n.dataset.reach) || 0;
-          n.style.transform = reach ? `translate(${(x * reach).toFixed(1)}px, ${(y * reach).toFixed(1)}px)` : '';
-          if (!reach) n.classList.toggle('is-down', down.includes(c));
-          continue;
-        }
-        n.classList.toggle('is-down', c === 'dpad' ? down.some(d => DIRECTIONS.includes(d)) : down.includes(c));
-      }
-    }
-    // What the press is on the console, for a moment in its badge's place.
-    const model = R.pads.MODELS[li.dataset.model];
-    const named = { ...R.pads.PRINTED[h.pad.family], ...(model?.printed ?? {}), up: 'D-pad up', down: 'D-pad down', left: 'D-pad left', right: 'D-pad right', ls: 'left stick', rs: 'right stick' };
-    const fresh = down.find(c => !before.includes(c));
-    if (!fresh) return;
-    const now = R.pads.lit(system, map, fresh);
-    li.querySelector('.games-player__said').textContent = `${named[fresh] ?? fresh} → ${now.length ? now.join(' and ') : 'nothing'}`;
-    li.classList.add('games-player--says');
-    clearTimeout(saysUntil.get(li));
-    saysUntil.set(li, setTimeout(() => li.classList.remove('games-player--says'), 1500));
-  }
-  window.addEventListener('gamepadconnected', watchPlayers);
-  for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { padReading = null; padReport = null; renderPad(); });
+  for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { padReading = null; padReport = null; readPad(); });
   // Buttons are changed in the emulator, so they are read again on coming back.
-  window.addEventListener('focus', () => { padReading = null; renderPad(); });
+  window.addEventListener('focus', () => { padReading = null; readPad(); });
   // A controller's map in its modal: its front, and for a model with back
   // buttons its back, each learnt by pressing it; and its name and model to
   // change, kept with the account.
@@ -2759,7 +1528,7 @@
       if (!pad.id || !R.data || !owner) return false;
       try { await R.data.setController(pad.id, mine.name, mine.details); } catch (error) { say(error.message, { bad: true }); return false; }
       padInfo = null;
-      renderPad();
+      readPad();
       return true;
     };
     const draw = () => {
@@ -2841,7 +1610,7 @@
       const reads = await readPads(system, await padsKnown());
       await openPadMap(pad, system, reads[pad.family], place);
       $('games-padmap-setup-note').textContent = message;
-      renderPad();
+      readPad();
     };
     // A layout written for a player: the controller as the helper reports
     // it, the emulator's files changed, the layout kept with the account
@@ -3002,30 +1771,17 @@
   // notice itself, with its move.
   const noticeNow = () => (!R.helper.onMac ? '' : !helper ? 'absent' : R.helper.tooOld(helper.version) ? `stale ${helper.version}` : '');
   const noticeBox = () => (helper ? R.helper.stale(helper.version) : R.helper.absent(look));
-  function render() {
-    const mac = Boolean(helper);
-    for (const id of ['games-strip', 'games-about']) $(id).hidden = !mac;
-    $('games-tv-go').hidden = false;
-    $('games-library').classList.toggle('games-library--mac', mac);
-    // A Mac at a desk with no helper answering, or one too old for this
-    // page, is told so over the library, with the move that brings one.
-    const absent = $('games-absent');
-    const why = noticeNow();
-    absent.hidden = !why;
-    if (absent.dataset.why !== why) {
-      absent.dataset.why = why;
-      absent.replaceChildren(...!why ? [] : [noticeBox()]);
-    }
-    if (mac) renderStrip();
+  // WHAT THE LIBRARY KEEPS IS PUT RIGHT, the chosen console, Show and what
+  // is read of the chosen game, and the view told the games stand anew.
+  function refresh() {
     keepShown();
-    renderConsoles();
-    renderGames();
-    renderChosen();
-    if (face !== desk) face.stood?.();
+    showFits();
+    readChosen();
+    toFace('stood');
   }
 
   // What the helper says of this Mac, read again; while a game arrives it is
-  // read every second, so its veil lifts.
+  // read every second, so its cover's bar fills.
   let again = 0;
   async function takeMac(mac) {
     helper = mac.helper;
@@ -3068,7 +1824,7 @@
   }
 
   // THE MOVES ----------------------------------------------------------------
-  // The strip says what a move is doing or did in place of this Mac's facts,
+  // The page's line for words says what a move is doing or did in place of this Mac's facts,
   // with a question's answers beside it, each [label, run]; it settles back to
   // the facts by itself. A move refused or failed says so with Carbon's
   // failed indicator, and a question with its caution.
@@ -3086,31 +1842,6 @@
     if (text && ms != null) saidFor = setTimeout(say, ms);
     else if (untold) { const told = untold; untold = null; say(told); }
   }
-  // The Library's face of the page's words: the strip.
-  function drawSaying() {
-    const { text, bad, answers, plain } = saying;
-    const words = $('games-said');
-    if (text && (bad || (answers.length && !plain))) {
-      const svg = iconOf(bad ? '#i-error--filled' : '#i-warning--alt-inverted--filled');
-      svg.setAttribute('class', bad ? 'rux--icon-indicator--failed' : 'rux--icon-indicator--caution-major');
-      words.className = 'rux--icon-indicator games-strip__words';
-      words.replaceChildren(svg, el('span', 'games-strip__words', text));
-    } else {
-      words.className = 'rux--type-body-compact-01 games-strip__words';
-      words.textContent = text;
-    }
-    $('games-strip').classList.toggle('games-strip--said', Boolean(text));
-    $('games-said-answers').replaceChildren(...answers.map(([label, run]) => {
-      const b = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', label);
-      b.type = 'button';
-      b.addEventListener('click', () => { say(); run?.(); });
-      return b;
-    }));
-    // A question shows the game's pane, where its answers are.
-    const was = paneShown();
-    asking = Boolean(text) && answers.length > 0;
-    if (paneShown() !== was) showPane(); else writeFacts();
-  }
   // What a game's saves say as they are carried, which may come long after
   // Play: it waits for a question's answer, or a long move's end, rather than
   // taking its place.
@@ -3126,7 +1857,7 @@
     if (thenPlay) wanted.add(keyOf(g));
     sfx.drop();
     await look();
-    render();
+    refresh();
   }
   // A DOWNLOAD STOPPED takes what has come of the game off this Mac, so it
   // asks first, the answer that keeps it first.
@@ -3137,7 +1868,7 @@
       wanted.delete(keyOf(g));
       say(`Stopped downloading ${nameOf(g)}.`);
       await look();
-      render();
+      refresh();
     }]] });
   }
   // A console set up, one setup a console, which every Download waiting on it shares.
@@ -3147,40 +1878,14 @@
     if (!setups.has(system)) setups.set(system, setUp(system).finally(() => setups.delete(system)));
     return setups.get(system);
   }
-  // A game whose console is not set up sets it up first, waiting under a veil.
+  // A game whose console is not set up sets it up first, and waits meanwhile.
   async function getGame(g, thenPlay = false) {
     if (!plays(g.system)) {
       waiting.add(keyOf(g));
-      render();
+      refresh();
       try { await getConsole(g.system); } finally { waiting.delete(keyOf(g)); }
     }
-    if (plays(g.system)) await download(g, thenPlay); else render();
-  }
-  // PLAY, the one way a game starts. With no controller on, or a connected
-  // one that needs a fix, it stops first, and its checklist offers Try again
-  // or Fix it, and Play anyway. An emulator
-  // that counts controllers by place has every controller after player 1's
-  // turned off before the game opens and on again once it has, so they
-  // connect in player order. Saves that cannot be brought stop it, and the
-  // PLAY LIFTS THE GAME'S COVER INTO ITS PANE, once, as Play is first
-  // pressed: a copy of the cover goes from its place in the wall to the
-  // middle of the chosen game's picture and fades as it arrives, a large move
-  // on Carbon's expressive standard curve over slow-01, 400ms. Nothing
-  // moves where motion is reduced, the cover is not in the wall or the
-  // game's pane is hidden.
-  function rise(g) {
-    const from = coverOf(g)?.querySelector('.games-cover-art');
-    if (!from || calm()) return;
-    const a = from.getBoundingClientRect(), b = $('games-chosen').getBoundingClientRect();
-    if (!b.width) return;
-    const copy = from.cloneNode(true);
-    copy.classList.add('games-rise');
-    Object.assign(copy.style, { left: `${a.left}px`, top: `${a.top}px`, inlineSize: `${a.width}px`, blockSize: `${a.height}px` });
-    document.body.append(copy);
-    const by = Math.min(b.width / a.width, b.height / a.height);
-    copy.animate([{ transform: 'none', opacity: 1 },
-      { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${by})`, opacity: 0 }],
-    { duration: 400, easing: 'cubic-bezier(0.4, 0.14, 0.3, 1)' }).finished.then(() => copy.remove(), () => copy.remove());
+    if (plays(g.system)) await download(g, thenPlay); else refresh();
   }
   // checklist asks: Try again, or Play anyway on this Mac's own saves. `how`
   // holds what rux already chose: { anyway, padsAnyway, orderAnyway }.
@@ -3188,7 +1893,6 @@
     if (starting) return;
     // A game played from the chosen playlist stays in it.
     if (g !== game) { if (playlist && listOf(playlist).includes(g)) pick(g); else choose(g.system, g); }
-    if (!Object.keys(how).length) rise(g);
     starting = keyOf(g);
     startLaunch(g, how);
     const at = launch;
@@ -3249,11 +1953,11 @@
     } finally {
       starting = null;
       cards.at = 0;
-      renderChosen();
+      readChosen();
     }
   }
   // WHILE A GAME PLAYS, its controllers play it and move nothing here, and
-  // the strip names it with Stop whenever nothing else is said. The helper
+  // the page names it with Stop whenever nothing else is said. The helper
   // is asked every three seconds, and it is let go once the emulator has
   // quit or, after Play, never showed. A game already playing when the page
   // opens is found the same way; a helper too old to say what plays is
@@ -3267,7 +1971,7 @@
     const g = gamePlaying(now);
     return g ? nameOf(g) : null;
   };
-  // While a game plays, the strip says how a controller quits it: the
+  // While a game plays, the page says how a controller quits it: the
   // helper's quit, Start held and Select pressed, named as the controller on
   // prints them.
   function quitWords() {
@@ -3303,7 +2007,7 @@
     clock.g.notes = { ...clock.g.notes, system: clock.g.system, title: clock.g.title, seconds_played: seconds };
     clock.written = Date.now();
     R.data.setPlayedFor(clock.g, seconds).catch(error => console.error(error));
-    if (clock.g === game) renderChosen();
+    if (clock.g === game) readChosen();
   }
   function tally(now) {
     const g = gamePlaying(now);
@@ -3395,26 +2099,15 @@
     }
     return true;
   }
-  // A console that will not have it now shakes its head and buzzes, and the strip says why.
-  function refuse(system, text) {
-    sfx.no();
-    sayNo(text);
-    const kit = kitOf(system);
-    if (!kit) return;
-    kit.classList.remove('games-kit--shakes');
-    void kit.offsetWidth;
-    kit.classList.add('games-kit--shakes');
-    later(500, () => kit.classList.remove('games-kit--shakes'));
-  }
   // REMOVING AN EMULATOR, asked for in its Settings window: its saves and
   // settings are kept in Supabase and checked, then the helper moves it to
   // the Trash, every console it plays saying so meanwhile. Where keeping
-  // fails nothing is removed. The strip says how it went, and the window
-  // why it did not, or the strip once that is closed.
+  // fails nothing is removed. The page's words say how it went, and the
+  // window why it did not, or the page once that is closed.
   async function remove(emulator) {
     const going = playedBy(emulator);
     for (const sys of going) keeping.add(sys);
-    render();
+    refresh();
     try {
       await R.carry.remove(emulator);
       sfx.unplug();
@@ -3425,7 +2118,7 @@
     } finally {
       for (const sys of going) keeping.delete(sys);
       await readMac();
-      render();
+      refresh();
     }
   }
   // SETTING UP installs its emulator from Supabase, then makes it ready with
@@ -3437,7 +2130,7 @@
     const coming = playedBy(emulator);
     for (const sys of coming) settingUp.add(sys);
     sfx.plug();
-    render();
+    refresh();
     say(`Setting up ${emulator}…`, { ms: LONG });
     let failed = null;
     try {
@@ -3448,7 +2141,7 @@
     } catch (error) { console.error(error); failed = error; }
     for (const sys of coming) settingUp.delete(sys);
     await readMac();
-    render();
+    refresh();
     if (shownEmulator === emulator) fillWindow();
     if (failed) { sayNo(failed.message); return; }
     sfx.done();
@@ -3462,8 +2155,7 @@
   // `dropOf` is the one answer to what letting a held game go will do, on
   // the console `system` or on `to`, another game of the wall: the word
   // shown and the move, or why not, or null where nothing would happen. So
-  // the word never disagrees with the drop. `intent` is that answer for
-  // what is under the pointer here, with the part that lights.
+  // the word never disagrees with the drop.
   function dropOf(g, { system, to }) {
     // On another game of a playlist of the account's own, in its own order
     // and showing all of it, the game takes that one's place.
@@ -3480,130 +2172,25 @@
     if (!keeps) return no('Update the helper to download', 'Update the helper to download.');
     return { word: state === 'on' ? 'Download and play' : 'Set up, download and play', run: () => getGame(g, true) };
   }
-  function intent(g, under) {
-    const place = under?.closest('#games-games .games-cover');
-    const to = place && games.find(x => keyOf(x) === place.dataset.game);
-    const move = to ? dropOf(g, { to }) : null;
-    if (move) return { ...move, kit: place };
-    const kit = under?.closest('[data-console]');
-    const it = kit && dropOf(g, { system: kit.dataset.console });
-    return it ? { ...it, kit } : null;
-  }
-  let drag = null;
-  const word = el('div', 'games-word');
-  word.hidden = true;
-  document.body.append(word);
-  function unlight() { for (const n of document.querySelectorAll('.games-lit, .games-no')) n.classList.remove('games-lit', 'games-no'); }
-  const underOf = e => document.elementFromPoint(e.clientX, e.clientY);
-  // A cover's picture is not dragged away as a file.
-  document.addEventListener('dragstart', e => { if (e.target.closest?.('.games-cover')) e.preventDefault(); });
-  document.addEventListener('pointerdown', e => {
-    const src = e.target.closest?.('#games-games .games-cover');
-    if (!src || e.button > 0 || e.pointerType !== 'mouse' || !helper) return;
-    const g = games.find(x => keyOf(x) === src.dataset.game);
-    if (g) drag = { g, src, x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
-  });
-  document.addEventListener('pointermove', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    if (!drag.on) {
-      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
-      drag.on = true;
-      sfx.pick();
-      const r = drag.src.getBoundingClientRect();
-      Object.assign(drag, { dx: drag.x - r.left, dy: drag.y - r.top, home: r });
-      // What is picked up is held as a copy under the pointer, half its size,
-      // so the console it is held over still shows.
-      const ghost = el('div', 'games-ghost');
-      ghost.style.transformOrigin = `${drag.dx}px ${drag.dy}px`;
-      const copy = drag.src.cloneNode(true);
-      Object.assign(copy.style, { position: 'static', transform: 'none', inlineSize: `${r.width}px`, blockSize: `${r.height}px` });
-      ghost.append(copy);
-      document.body.append(ghost);
-      drag.ghost = ghost;
-      drag.src.classList.add('games-held');
-    }
-    drag.ghost.style.transform = `translate(${e.clientX - drag.dx}px, ${e.clientY - drag.dy}px) rotate(-3deg) scale(.5)`;
-    const it = intent(drag.g, underOf(e));
-    unlight();
-    word.hidden = !it;
-    if (!it) return;
-    word.textContent = it.word;
-    word.classList.toggle('games-word--no', Boolean(it.no));
-    word.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - word.offsetWidth - 8)}px, ${e.clientY + 20}px)`;
-    it.kit.classList.add(it.no ? 'games-no' : 'games-lit');
-  });
-  // The hold over: the word and the lights gone.
-  function letGo() {
-    const d = drag;
-    drag = null;
-    word.hidden = true;
-    unlight();
-    return d;
-  }
-  // A drag that ended on its own cover would press it; that one click is swallowed.
-  let dragged = false;
-  document.addEventListener('click', e => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
-  document.addEventListener('pointerup', e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const d = letGo();
-    if (!d.on) return;
-    dragged = true;
-    setTimeout(() => { dragged = false; });
-    const it = intent(d.g, underOf(e));
-    const done = () => {
-      d.ghost.remove();
-      d.src.classList.remove('games-held');
-      if (it?.run) it.run(); else if (it) refuse(it.kit.dataset.console, it.says);
-    };
-    // A move that happens fades where it was dropped; any other flies back
-    // to where it came from. Both are Carbon's productive motion.
-    if (it?.run) { d.ghost.classList.add('games-ghost--gone'); setTimeout(done, 110); return; }
-    d.ghost.classList.add('games-ghost--back');
-    d.ghost.style.transform = `translate(${d.home.left}px, ${d.home.top}px)`;
-    setTimeout(done, 240);
-  });
-  document.addEventListener('pointercancel', () => {
-    if (!drag) return;
-    const d = letGo();
-    d.ghost?.remove();
-    d.src.classList.remove('games-held');
-  });
 
-  // THE SIDE PANEL, and what it was opened from, to come back to.
-  let opener = null;
-  const openGame = (g, from, { about = false } = {}) => {
-    opener = from;
-    R.gamePanel.open(g, { saves, onSaved: render, about, info: info.get(keyOf(g)), played: playedOf(g).replace(/^Played (.)/, (_, c) => c.toUpperCase()), version: versionOf(g)?.text, top: about ? [] : [cover(g, 'games-panel-art')],
+  // THE SIDE PANEL, on what the scan read of a game.
+  const openGame = (g, { about = false } = {}) => {
+    R.gamePanel.open(g, { saves, onSaved: refresh, about, info: info.get(keyOf(g)), played: playedOf(g).replace(/^Played (.)/, (_, c) => c.toUpperCase()), version: versionOf(g)?.text, top: about ? [] : [cover(g, 'games-panel-art')],
       mac: { focus: true, onChanged: readMac, play: helper ? () => { closeGame(); play(g); } : null } });
   };
   // The panel's own close and Escape, heard first, so the page shows what the
   // panel changed, such as a download or a favourite.
   function closeGame() {
     R.gamePanel.close();
-    render();
-    const back = opener?.dataset.game ? $('games-games').querySelector(`.games-cover[data-game="${CSS.escape(opener.dataset.game)}"]`) : opener;
-    back?.focus();
+    refresh();
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && panelOpen()) { e.stopImmediatePropagation(); closeGame(); } }, true);
   $('games-panel-close').addEventListener('click', e => { e.stopImmediatePropagation(); closeGame(); }, true);
 
-  // A CONTROLLER MOVES THE FOCUS in three areas, the keyboard's arrows
-  // too: the consoles and playlists, the wall with its head, and the
-  // game's pane. A move goes to the nearest place that way in the
-  // same area; past an area's edge left or right it goes to the next area's
-  // own place: the chosen console or playlist, the chosen game's cover, and
-  // where the focus last was in the game's pane, else Play. The focus ring
-  // always shows, as Chrome shows it for the keyboard.
-  const AREAS = [
-    { name: 'picker', places: '#games-picker button', own: () => $('games-picker').querySelector('button[aria-pressed="true"]') },
-    { name: 'wall', places: '#games-wall button', own: () => coverOf(game) ?? $('games-games').querySelector('.games-cover') },
-    { name: 'pane', places: '#games-game button', own: area => (last.pane && shown(last.pane) ? last.pane : shown($('games-chosen-go')) ? $('games-chosen-go') : placesIn(area)[0]) },
-  ];
-  const last = {};
+  // A CONTROLLER'S MOVES go to the view, and to what is open over it, where
+  // a move goes to the nearest place that way and the focus ring always
+  // shows, as Chrome shows it for the keyboard.
   const shown = n => n.isConnected && n.getClientRects().length > 0 && !n.disabled && !n.closest('[hidden], [inert]');
-  const placesIn = area => [...document.querySelectorAll(area.places)].filter(shown);
-  const areaOf = n => (n instanceof Element ? AREAS.find(a => n.matches(a.places)) : undefined);
-  document.addEventListener('focusin', e => { const a = areaOf(e.target); if (a) last[a.name] = e.target; });
   // The focus put somewhere, its ring showing and the place scrolled into view.
   // Chrome ignores a focus on the place that already has it, so that one is
   // let go first, for its ring to show.
@@ -3613,38 +2200,6 @@
     n.focus({ focusVisible: true, preventScroll: true });
     n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return n;
-  }
-  // The next area past an edge, or null where there is none that way.
-  function across(area, move) {
-    const panes = AREAS.filter(a => placesIn(a).length);
-    if (move === 'up' || move === 'down') return null;
-    const i = panes.indexOf(area) + (move === 'left' ? -1 : 1);
-    return panes[i] ?? null;
-  }
-  // A bumper goes to the area on its side, round from the game's pane to
-  // the consoles and back, landing on that area's own place.
-  function jump(area, way) {
-    const live = AREAS.filter(a => placesIn(a).length);
-    const next = live[(live.indexOf(area) + way + live.length) % live.length];
-    if (next) land(next.own(next) ?? placesIn(next)[0]);
-  }
-  // A trigger chooses the console before or after the chosen one, round the
-  // ends, from a playlist the first or last, and the focus stays on the wall.
-  function nextConsole(way) {
-    const all = [...$('games-picker').querySelectorAll('.games-picker__console')];
-    if (!all.length) return;
-    const at = all.findIndex(b => b.getAttribute('aria-pressed') === 'true');
-    const next = at < 0 ? all[way > 0 ? 0 : all.length - 1] : all[(at + way + all.length) % all.length];
-    next.click();
-    requestAnimationFrame(() => land(AREAS[1].own()));
-  }
-  function focusFrom(at, move) {
-    const area = areaOf(at);
-    if (!area) return land(AREAS[1].own());
-    const near = nearest(at, move, placesIn(area));
-    if (near) return land(near);
-    const next = across(area, move);
-    return next ? land(next.own(next) ?? placesIn(next)[0]) : null;
   }
   // The nearest of `places` from `at` in the way of `move`: left and right
   // keep to its row.
@@ -3675,28 +2230,6 @@
   }
   const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
   const press = n => { if (n?.matches('button, a[href], input[type="checkbox"], input[type="radio"], [role^="menuitem"]')) n.click(); };
-  // A presses what has the focus, and on the chosen game's cover plays it;
-  // a bumper goes to the next area and a trigger to the next console; X
-  // opens the chosen game's Saves and Y the Controllers, each closing its
-  // own again; the left stick pressed in goes to Show and Select makes the
-  // game a favourite or not; the right stick pressed in opens Find;
-  // B goes back, closing what is open, a view to what opened it, or else
-  // to the chosen game's cover;
-  // Start plays the chosen game. In a menu the moves are its own keys; in a
-  // window or the side panel they go between its places, and stay there
-  // until B. The first move only shows where the focus is. While a
-  // controller's map is open its presses light the console's own controller
-  // instead, so they move and close nothing.
-  // A view a button opens: Saves where the chosen game has a save to
-  // choose, the Controllers where one is on. The button closes its view
-  // too, and the focus shows where it went.
-  const viewOpens = id => (id === 'games-saves' ? !$('games-save-go').disabled : Boolean(padNow));
-  function toView(id) {
-    if (view !== id && !viewOpens(id)) return;
-    showView(view === id ? null : id);
-    const at = document.activeElement;
-    if (at && at !== document.body) land(at);
-  }
   R.onPad(move => {
     // A press while a map is open only lights its place, so the button that
     // goes back closes the map once it is held.
@@ -3705,42 +2238,24 @@
     if (!helper || !game || mapped) return;
     const at = document.activeElement;
     const over = layer();
-    if (!over && face.move) { face.move(move); return; }
-    if (move === 'r3') { if (!over) openFind(); return; }
-    if (over?.menu) {
+    if (!over) { toFace('move', move); return; }
+    if (over.menu) {
       const key = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', b: 'Escape' }[move];
       if (move === 'a') press(at);
       else if (key) (over.menu.contains(at) ? at : over.menu).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
       return;
     }
     // What B closed gives the focus back, its ring showing.
-    if (move === 'b' && over) {
+    if (move === 'b') {
       over.box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       requestAnimationFrame(() => { const back = document.activeElement; if (back && back !== document.body) land(back); });
       return;
     }
-    if (over) {
-      const places = [...over.box.querySelectorAll(FOCUSABLE)].filter(shown);
-      if (!over.box.contains(at) || at === over.box) { land(places[0]); return; }
-      if (!at.matches(':focus-visible')) { land(at); return; }
-      if (move === 'a') press(at);
-      else if (['up', 'down', 'left', 'right'].includes(move)) land(nearest(at, move, places));
-      return;
-    }
-    if (move === 'start') { if (!$('games-chosen-go').disabled) $('games-chosen-go').click(); return; }
-    if (move === 'lb' || move === 'rb') { jump(areaOf(at) ?? AREAS[1], move === 'rb' ? 1 : -1); return; }
-    if (move === 'lt' || move === 'rt') { nextConsole(move === 'rt' ? 1 : -1); return; }
-    if (move === 'l3') { land($('games-shows').querySelector('.rux--tag--selectable-selected') ?? $('games-shows').querySelector('button')); return; }
-    if (move === 'x' || move === 'y') { toView(move === 'x' ? 'games-saves' : 'games-pads'); return; }
-    if (move === 'select') { if (shown($('games-chosen-fav'))) $('games-chosen-fav').click(); return; }
-    if (!areaOf(at) || !at.matches(':focus-visible')) { land(areaOf(at) ? at : AREAS[1].own()); return; }
-    if (move === 'b') { if (view) { showView(null); land(viewFrom && viewFrom !== document.body && shown(viewFrom) ? viewFrom : $('games-save-go')); } else land(AREAS[1].own()); return; }
-    if (move === 'a') {
-      if (at.dataset.game && at.dataset.game === keyOf(game)) { if (!$('games-chosen-go').disabled) $('games-chosen-go').click(); }
-      else at.click();
-      return;
-    }
-    focusFrom(at, move);
+    const places = [...over.box.querySelectorAll(FOCUSABLE)].filter(shown);
+    if (!over.box.contains(at) || at === over.box) { land(places[0]); return; }
+    if (!at.matches(':focus-visible')) { land(at); return; }
+    if (move === 'a') press(at);
+    else if (['up', 'down', 'left', 'right'].includes(move)) land(nearest(at, move, places));
   });
   // FIND is the header's Search opened from a controller, with a keyboard of
   // A to Z and 0 to 9 under its field: each key types into it, so Search
@@ -3772,11 +2287,8 @@
     window.Rux.modal.open('games-search-modal', $('games-search-open'));
     setTimeout(() => land(keys.querySelector('.games-key')), 60);
   }
-  // THE HINTS say what a controller's buttons do where the focus is, each
-  // button drawn as the controller prints it, a stick pressed in as LS or
-  // RS, or a PlayStation's L3 or R3: while one is on and was the last thing used, until
-  // the pointer moves. X and Y are said only where they open something.
-  let padUsed = false;
+  // A CONTROLLER'S BUTTON as the one in use prints it, a stick pressed in
+  // as LS or RS, or a PlayStation's L3 or R3.
   // The buttons that are no face button, by the name pads.js prints each under.
   const ELSE = { lb: 'l', rb: 'r', lt: 'zl', rt: 'zr', select: 'minus', start: 'plus' };
   const glyph = move => {
@@ -3789,57 +2301,21 @@
     const at = { a: nintendo ? 'east' : 'south', b: nintendo ? 'south' : 'east', x: nintendo ? 'north' : 'west', y: nintendo ? 'west' : 'north' }[move];
     return R.pads.PRINTED[family][at];
   };
-  function renderHints() {
-    const bar = $('games-hints');
-    const on = face === desk && padUsed && helper && game && [...(navigator.getGamepads?.() ?? [])].some(Boolean);
-    bar.hidden = !on;
-    if (!on) return;
-    const at = document.activeElement;
-    const over = layer();
-    const go = $('games-chosen-go');
-    const onChosen = at?.dataset?.game && at.dataset.game === keyOf(game);
-    const hints = over ? [['a', 'Select'], ['b', 'Close']]
-      : [['a', onChosen ? (go.disabled ? 'Choose' : go.textContent.trim().replace(/\s+\d.*$/, '')) : at?.dataset?.game ? 'Choose' : 'Select'], ['b', 'Back'],
-        ...(viewOpens('games-saves') ? [['x', 'Saves']] : []), ...(viewOpens('games-pads') ? [['y', 'Controllers']] : []), ['l3', 'Show and sort']];
-    bar.replaceChildren(...hints.map(([move, words]) => {
-      const hint = el('span', 'games-hint');
-      hint.append(el('span', 'games-hint__key', glyph(move)), el('span', 'games-hint__words', words));
-      return hint;
-    }));
-  }
-  R.onPad(() => { padUsed = true; requestAnimationFrame(renderHints); });
-  document.addEventListener('focusin', () => { if (padUsed) renderHints(); });
-  document.addEventListener('pointermove', () => { if (padUsed) { padUsed = false; renderHints(); } });
-  for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, renderHints);
-  // THE RIGHT STICK scrolls what the focus is in: an open menu, window or
-  // side panel, else the area's own scroll, the wall's from
-  // nowhere. The focus stays where it is.
+  // THE RIGHT STICK scrolls what is open over the view, a menu, window or
+  // side panel, from where the focus is in it. The focus stays where it is.
   const scrolls = n => { const y = getComputedStyle(n).overflowY; return (y === 'auto' || y === 'scroll') && n.scrollHeight > n.clientHeight; };
-  function scrollerOf() {
+  function scrollerOf(inside) {
     const at = document.activeElement;
-    const over = layer();
-    const inside = over?.menu ?? over?.box;
-    const from = inside ? (inside.contains(at) ? at : inside) : areaOf(at) ? at : null;
-    for (let n = from; n && n !== document.body; n = n.parentElement) {
+    for (let n = inside.contains(at) ? at : inside; n && n !== document.body; n = n.parentElement) {
       if (scrolls(n)) return n;
       if (n === inside) break;
     }
-    if (inside) return [...inside.querySelectorAll('*')].find(scrolls) ?? null;
-    return document.querySelector('.games-games__scroll');
+    return [...inside.querySelectorAll('*')].find(scrolls) ?? null;
   }
   R.onScroll(by => {
-    if (!helper || $('games-padmap-modal')?.classList.contains('is-visible') || (face !== desk && !layer())) return;
-    scrollerOf()?.scrollBy({ top: by, behavior: 'instant' });
-  });
-  // THE KEYBOARD moves as a controller does wherever the focus is in one of
-  // the four areas, and Enter on the chosen game's cover is its next move,
-  // Play or Download.
-  document.addEventListener('keydown', e => {
-    const move = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
-    const at = e.target;
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || layer() || !areaOf(at)) return;
-    if (move) { e.preventDefault(); focusFrom(at, move); return; }
-    if (e.key === 'Enter' && helper && game && at.dataset.game === keyOf(game) && !$('games-chosen-go').disabled) { e.preventDefault(); $('games-chosen-go').click(); }
+    const over = layer();
+    if (!helper || !over || $('games-padmap-modal')?.classList.contains('is-visible')) return;
+    scrollerOf(over.menu ?? over.box)?.scrollBy({ top: by, behavior: 'instant' });
   });
 
   async function load() {
@@ -3850,22 +2326,17 @@
       newestHelper = R.installerOf(files, 'Rux Emu Helper')?.name.match(/-(\d+)-macOS/)?.[1] ?? null;
     } catch (error) {
       console.error(error);
-      loaded(false);
-      R.notice('Games could not read the collection. Try again.');
-      R.tv.failed('Games could not read the collection.');
+      R.view.failed('Games could not read the collection.');
       return;
     }
     // A game's status is what its panel shows of it.
     games = R.withNotes(rows, notes).map(g => ({ ...g, status: R.statusOf(g) }))
       .sort((a, b) => a.title.localeCompare(b.title));
     await takeMac(mac);
-    loaded(games.length > 0);
-    $('games-empty').hidden = games.length > 0;
-    if (!games.length) { R.tv.close(); return; }
+    if (!games.length) { R.view.none('No scan yet. The server scans every night.'); return; }
     Promise.all([R.data.playlists(), R.data.playlistArt()]).then(([read, art]) => { own = read; ownArt = art; }, error => console.error(error))
-      .then(() => { listsRead = true; renderLists(); });
-    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); infoRead = true; if (sortNow() === 'year') renderGames(); toFace('chosen'); }, error => console.error(error))
-      .then(() => $('games-library').classList.remove('games-library--reading'));
+      .then(() => { listsRead = true; tellLists(); });
+    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); toFace(sortNow() === 'year' ? 'stood' : 'chosen'); }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of
     // the top console, at its wall's top left, so the page opens in the same
     // place every time.
@@ -3880,45 +2351,40 @@
     }
     game = asked ?? firstOf(consoles()[0]);
     chosen = game.system;
-    opened = game;
-    try { localStorage.setItem(OPENS, R.BOX[chosen]); localStorage.setItem(FOOT, helper ? 1 : 0); } catch { /* the skeleton keeps the usual shape */ }
-    render();
-    showChosen();
-    // Games opens in the one layout, a link to a game's details with its panel over it.
-    R.tv.open();
+    refresh();
+    // A link to a game's details opens with its panel over the page.
+    R.view.open();
     if (helper) { watchPlay(); askServer(); readFull(); }
-    if (asked && details) openGame(asked, null);
+    if (asked && details) openGame(asked);
   }
 
   // A GAME SEARCH FOUND IS CHOSEN IN PLACE, by its key, as its link chooses
-  // it when the page is read: its console's wall with the game on it, and
-  // without the helper its panel. False before the games are read, and for
-  // a game they lack, so Search follows the link. Once Search's window has
-  // closed, the three panes have the focus on the game's cover.
+  // it when the page is read: its console's wall with the game on it. False
+  // before the games are read, and for a game they lack, so Search follows
+  // the link.
   R.found = key => {
     const g = games.find(x => keyOf(x) === key);
     if (!g) return false;
     choose(g.system, g);
-    if (face !== desk) face.found?.();
-    else $('games-search-modal').addEventListener('rux:modal-closed', () => { if (helper) coverOf(g)?.focus({ preventScroll: true }); else openGame(g, coverOf(g)); }, { once: true });
+    toFace('found');
     return true;
   };
 
   // The helper may be started or quit, an emulator installed or a download
   // ended, while the page is away: it is read again when the page is back, and
   // so are the saves a game just played may have changed.
-  window.addEventListener('focus', () => { if (!games.length) return; cards.at = 0; look().then(() => { if (helper && !panelOpen()) renderSave(); }); });
+  window.addEventListener('focus', () => { if (!games.length) return; cards.at = 0; look().then(() => { if (helper && !panelOpen()) readSaves(); }); });
   // The nightly scan may have saved while the page was away, so when it
-  // last did is read again too, and the strip redrawn.
+  // last did is read again too, and the view told.
   window.addEventListener('focus', async () => {
     askServer();
     const row = await R.data.lastScan().catch(() => driveRow);
     if (row?.scanned_at === driveRow?.scanned_at) return;
     driveRow = row;
-    if (helper) renderStrip();
+    toFace('saying');
   });
-  // WHAT THE LIBRARY HANDS A VIEW OF IT, which draws another face of the
-  // same page and calls nothing else: whether the owner is signed in; the
+  // WHAT THE LIBRARY HANDS ITS VIEW, which draws the page and calls nothing
+  // else: whether the owner is signed in; the
   // consoles with games, each with its name and how its emulator stands;
   // the playlists, each with its name, `listPicture` one's picture and
   // `list` the one chosen, or null while a console is; the chosen console
@@ -3933,20 +2399,20 @@
   // on or off for a game; each player with a controller on; and what Saves
   // says of a game, with how many saves it has, whether one is moving and
   // its console's kind of save as a picture, `saveRows` being its saves as
-  // a view lists them. For drawing a
+  // the view lists them. For drawing a
   // game: how it stands on this Mac, its one next move as words and what
   // does it, what is known about it, and whether the theme is dark, for its
   // logo. `said` is the page's words now; `key` a controller's button as
   // the one in use prints it; `pixels` marks a picture or clip to be drawn
-  // with square pixels where the pane would; `clipWait` is how long a game
+  // with square pixels where it is made larger; `clipWait` is how long a game
   // is chosen before its clip plays; `loud` whether Sound is on and `sound`
   // one of the page's sounds made, by its name; `helper` whether
-  // Rux Emu Helper answers. `front` puts the view's face in front, or the
-  // Library back.
+  // Rux Emu Helper answers. `front` is handed the view's face, which the
+  // Library tells what has changed.
   // For Download: whether a game waits on its console's setup, what stands
   // in its way, `stop`, which asks before a download stops, `answer`, which
   // gives the page's words their answer by its place, and `rest`, what is
-  // wrong while nothing else is said. For Play: `launch`, its checklist as
+  // wrong on this Mac while nothing else is said. For Play: `launch`, its steps as
   // it stands, each step with how it stands and its words, the words that
   // stopped it and its answers' labels; `answerPlay` an answer by its place;
   // `endPlay`, which lets Play's state go; and `playing`, the game that plays.
@@ -3958,13 +2424,13 @@
     loud: () => loud,
     sound: name => sfx[name]?.(),
     dark: darkNow,
-    front: inFront,
+    front: f => { face = f; },
     stands: g => stands(g),
     next: g => nextOf(g),
     about: g => ({ facts: info.get(keyOf(g))?.facts ?? null, words: info.get(keyOf(g))?.description ?? '', played: playedOf(g) }),
     said: () => saying,
     answer: i => { const run = saying.answers[i]?.[1]; say(); run?.(); },
-    rest: () => (serverAway() ? 'The home server is not answering. Downloads wait until it does.' : ''),
+    rest: atRest,
     waits: g => waiting.has(keyOf(g)),
     note: inWayOf,
     stop: askStop,
@@ -3995,7 +2461,7 @@
     games: () => underShow(walled()),
     shows: () => showsNow().map(([id, words, , none]) => ({ id, words, none, on: id === showing })),
     show: setShow,
-    // Every controller as the Controllers view lists it, with how it stands
+    // Every controller as the Controllers panel lists it, with how it stands
     // for the chosen game's console where it plays, and its options: Buttons
     // and, where it needs a fix, Fix it, for anyone, the rest the owner's.
     // `padsFor` is that console's name.
@@ -4007,11 +2473,10 @@
         acts: [...acts.filter(a => a.id === 'buttons'), ...fix, ...acts.filter(a => a.id !== 'buttons')] };
     }),
     padsFor: () => padNow?.consoleName ?? '',
-    // Controllers is a view's own button, and what is set for every game is for where games play.
-    options: g => optionsOf(g, { manual: true }).then(rows => rows.filter(o => o.id !== 'pads' && (helper || o.group !== 'every'))),
+    options: optionsOf,
     over: () => Boolean(layer()),
     sorts: () => sortsNow().map(([id, words]) => ({ id, words, on: id === sortNow() })),
-    sort: id => { if (id !== sortNow()) { sorting = id; showAgain(); } },
+    sort: id => { sorting = id; },
     emulator: emulatorNow,
     setUp: () => getConsole(chosen),
     settings: openSettings,

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   tv.js — the Library in one layout, the face Games opens in
+   library-view.js — the Library's page, one layout on every window
    --------------------------------------------------------------------------
    One page for a controller and a pointer alike. The playlists and the
    consoles stand in a row across the top. Under it the chosen game fills
@@ -19,14 +19,12 @@
    and A, and while the game plays the screen says so and how to quit.
 
    It draws only what `R.library` hands it and changes nothing itself: the
-   Library chooses, plays and downloads, and tells this face what changed.
-   Games opens in it on every window. Where no helper answers, as on a
-   phone, an iPad or a Mac whose helper is not running, the game has only
-   its options, and a Mac is told so over the game's buttons with the move
-   that starts one. B on the wall's first row goes to the three panes, and
-   the button over their wall comes back. It stands under the site's header while the
-   pointer or the keyboard is in use, and fills the window, over the
-   header, while a controller is.
+   Library chooses, plays and downloads, and tells this view what changed.
+   Where no helper answers, as on a phone, an iPad or a Mac whose helper is
+   not running, the game has only its options, and a Mac is told so over
+   the game's buttons with the move that starts one. It stands under the
+   site's header while the pointer or the keyboard is in use, and fills the
+   window, over the header, while a controller is.
 
    The arrows choose a cover, and the page scrolls so it shows: to its top
    for a cover in the first row, else past the game. Up from the first row
@@ -56,7 +54,7 @@
   const R = window.Emu;
   const $ = id => document.getElementById(id);
   const { el, nameOf } = R;
-  const root = $('games-tv');
+  const root = $('main-content');
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keyOf = g => `${g.system}/${g.title}`;
   // The Library's hand, once the view is open, and whether it is.
@@ -69,16 +67,11 @@
   let topAt = 0;
   let headAt = null;
   let banded = false;
-  const page = $('games-tv-page');
+  const page = $('games-view-page');
 
-  // The three panes stand still behind the view, so the focus stays in it,
-  // and the site's header too while a controller is in use, when the view
-  // is over it.
-  function stand(shown) {
-    root.hidden = !shown;
-    $('main-content').inert = shown;
-    document.querySelector('.rux--header').inert = shown && byPad;
-  }
+  // The site's header stands still while a controller is in use, when the
+  // view is over it.
+  const heads = () => { document.querySelector('.rux--header').inert = byPad; };
 
   // The wall's games, under Show and in Sort's order.
   const games = () => L.games();
@@ -96,14 +89,14 @@
   let byPad = false;
   let pointing = true;
   const padOn = () => [...(navigator.getGamepads?.() ?? [])].some(Boolean);
-  const cap = move => el('span', 'games-tv__key', byPad && padOn() ? L.key(move) : TYPED[move]);
+  const cap = move => el('span', 'games-view__key', byPad && padOn() ? L.key(move) : TYPED[move]);
   function used(what) {
     if ((what === 'pad') === byPad && (what === 'pointer') === pointing) return;
     byPad = what === 'pad';
     pointing = what === 'pointer';
-    root.classList.toggle('games-tv--pad', byPad);
-    root.classList.toggle('games-tv--point', pointing);
-    stand(true);
+    root.classList.toggle('games-view--pad', byPad);
+    root.classList.toggle('games-view--point', pointing);
+    heads();
     scrolled();
     said.acts = '';
     drawActs();
@@ -124,14 +117,14 @@
   function drawPlaces() {
     const all = places();
     const key = JSON.stringify(all);
-    const row = $('games-tv-places');
+    const row = $('games-view-places');
     if (key !== said.places) {
       said.places = key;
       row.replaceChildren(...all.map((p, i) => {
         // New playlist, after the last playlist, stands apart from the first console.
-        const li = el('li', p.make ? 'games-tv__place-last' : '');
+        const li = el('li', p.make ? 'games-view__place-last' : '');
         const away = p.state === 'away';
-        const b = el('button', `games-tv__place${away ? ' games-tv__place--away' : ''}`);
+        const b = el('button', `games-view__place${away ? ' games-view__place--away' : ''}`);
         b.type = 'button';
         b.tabIndex = -1;
         b.setAttribute('aria-label', `${p.name}${away ? ', not set up' : ''}`);
@@ -139,18 +132,18 @@
         else if (p.make) { const mark = el('span', 'games-list__icon'); mark.append(iconOf('#i-add', '')); b.append(mark); }
         else {
           b.dataset.console = p.id;
-          const art = el('img', 'games-tv__place-art');
+          const art = el('img', 'games-view__place-art');
           Object.assign(art, { src: `brand/consoles/${p.id}.png`, alt: '', decoding: 'async' });
-          art.addEventListener('error', () => { art.remove(); b.classList.add('games-tv__place--word'); });
+          art.addEventListener('error', () => { art.remove(); b.classList.add('games-view__place--word'); });
           b.append(art);
         }
-        b.append(el('span', 'games-tv__place-name', p.name));
+        b.append(el('span', 'games-view__place-name', p.name));
         b.addEventListener('click', () => { back(); toPlace(p, true); });
         li.append(b);
         return li;
       }));
     }
-    root.classList.toggle('games-tv--top', zone !== 'wall');
+    root.classList.toggle('games-view--top', zone !== 'wall');
     let shows = null;
     [...row.children].forEach((li, i) => {
       const at = zone === 'top' && i === topAt;
@@ -169,15 +162,15 @@
   // How far each download has come, on its covers in place.
   function drawComing() {
     const all = new Map(games().map(g => [keyOf(g), g]));
-    for (const b of root.querySelectorAll('.games-tv__cover')) {
-      const fill = b.querySelector('.games-tv__bar-fill');
+    for (const b of root.querySelectorAll('.games-view__cover')) {
+      const fill = b.querySelector('.games-view__bar-fill');
       const g = all.get(b.dataset.game);
       if (fill && g) fill.style.inlineSize = fillOf(L.stands(g));
     }
   }
   function coverItem(g) {
     const li = el('li');
-    const b = el('button', 'games-tv__cover');
+    const b = el('button', 'games-view__cover');
     b.type = 'button';
     b.tabIndex = -1;
     b.dataset.game = keyOf(g);
@@ -189,9 +182,9 @@
     // A bar along its foot fills as it downloads, empty while its console is set up first.
     const s = L.stands(g);
     if (s.state === 'arriving' || L.waits(g)) {
-      const fill = el('span', 'games-tv__bar-fill');
+      const fill = el('span', 'games-view__bar-fill');
       fill.style.inlineSize = fillOf(s);
-      const bar = el('span', 'games-tv__bar');
+      const bar = el('span', 'games-view__bar');
       bar.append(fill);
       art.append(bar);
     }
@@ -212,7 +205,7 @@
   function drawWall() {
     const g = L.game();
     const all = games();
-    const grid = $('games-tv-grid');
+    const grid = $('games-view-grid');
     const key = all.map(x => `${keyOf(x)} ${L.stands(x).state} ${L.waits(x)} ${Boolean(x.notes?.favourite)}`).join('\n');
     if (key !== said.wall) {
       said.wall = key;
@@ -221,11 +214,11 @@
     for (const b of grid.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.game === keyOf(g)));
     const show = L.shows().find(s => s.on);
     const list = L.lists().find(p => p.id === L.list());
-    $('games-tv-head-name').textContent = list ? list.name : L.consoles().find(c => c.id === L.chosen())?.name ?? '';
-    $('games-tv-head-words').textContent = list?.words ?? '';
-    $('games-tv-head-words').hidden = !list?.words;
-    $('games-tv-count').textContent = [show.id !== 'all' ? show.words : '', all.length ? `${all.length} game${all.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
-    const none = $('games-tv-none');
+    $('games-view-head-name').textContent = list ? list.name : L.consoles().find(c => c.id === L.chosen())?.name ?? '';
+    $('games-view-head-words').textContent = list?.words ?? '';
+    $('games-view-head-words').hidden = !list?.words;
+    $('games-view-count').textContent = [show.id !== 'all' ? show.words : '', all.length ? `${all.length} game${all.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+    const none = $('games-view-none');
     // No favourites: the Library's words name its star, so the view names its own button.
     none.textContent = all.length ? '' : show.id !== 'favourite' ? show.none
       : `No favorites yet.${!L.owner() ? '' : pointing ? " Favorite in a game's options makes it one." : ` Press ${byPad && padOn() ? L.key('select') : TYPED.select} on a game to make it one.`}`;
@@ -260,14 +253,14 @@
     const key = JSON.stringify([busy, parts, at]);
     if (key === said.head) return;
     said.head = key;
-    $('games-tv-tools').replaceChildren(...(busy ? [el('span', 'games-tv__tools-said', busy)] : []), ...parts.map(p => {
-      const b = el('button', `games-tv__tool${p.icon ? ' games-tv__tool--icon' : ''}${p.id === at ? ' is-at' : ''}`);
+    $('games-view-tools').replaceChildren(...(busy ? [el('span', 'games-view__tools-said', busy)] : []), ...parts.map(p => {
+      const b = el('button', `games-view__tool${p.icon ? ' games-view__tool--icon' : ''}${p.id === at ? ' is-at' : ''}`);
       b.type = 'button';
       b.tabIndex = -1;
       b.disabled = Boolean(p.off);
       if (p.on !== undefined) b.setAttribute('aria-pressed', String(p.on));
       if (p.label) { b.title = p.label; b.setAttribute('aria-label', p.label); }
-      b.append(p.icon ? iconOf(p.icon, 'games-tv__tool-icon') : el('span', '', p.words));
+      b.append(p.icon ? iconOf(p.icon, 'games-view__tool-icon') : el('span', '', p.words));
       // A pointer's press leaves the page where it stands.
       b.addEventListener('click', () => p.run(true));
       return b;
@@ -315,10 +308,10 @@
     if (words === 'Play') run?.();
   }
   // The chosen game's cover on the wall, and whether it is under the first row.
-  const coverAt = () => $('games-tv-grid').querySelector('[aria-pressed="true"]')?.parentElement ?? null;
+  const coverAt = () => $('games-view-grid').querySelector('[aria-pressed="true"]')?.parentElement ?? null;
   const low = () => { const at = coverAt(); return Boolean(at) && at.offsetTop > at.parentElement.firstElementChild.offsetTop; };
   // How far the page scrolls before the wall's head meets the band.
-  const past = () => $('games-tv-hero').offsetHeight - $('games-tv-places').offsetHeight - $('games-tv-band').offsetHeight;
+  const past = () => $('games-view-hero').offsetHeight - $('games-view-places').offsetHeight - $('games-view-band').offsetHeight;
   // THE PAGE SCROLLED SO THE CHOSEN COVER SHOWS: to its top for a cover in
   // the first row, where the game stands whole, else past the game, so the
   // band stands for it, and from there only as far as the cover needs. The
@@ -330,8 +323,8 @@
       const r = at.getBoundingClientRect();
       const top = r.top - page.getBoundingClientRect().top + page.scrollTop;
       const gap = r.height * 0.12;
-      const head = $('games-tv-places').offsetHeight + $('games-tv-band').offsetHeight;
-      const least = Math.max(past(), top + r.height + gap + $('games-tv-foot').offsetHeight - page.clientHeight);
+      const head = $('games-view-places').offsetHeight + $('games-view-band').offsetHeight;
+      const least = Math.max(past(), top + r.height + gap + $('games-view-foot').offsetHeight - page.clientHeight);
       to = Math.min(Math.max(page.scrollTop, least), top - head - gap);
     }
     if (Math.abs(to - page.scrollTop) < 1) return;
@@ -340,12 +333,12 @@
   // Past the game's own actions the band is in, and the clip waits.
   function scrolled() {
     if (!on) return;
-    root.classList.toggle('games-tv--scrolled', page.scrollTop > 1);
-    const now = page.scrollTop > past() - $('games-tv-band').offsetHeight;
+    root.classList.toggle('games-view--scrolled', page.scrollTop > 1);
+    const now = page.scrollTop > past() - $('games-view-band').offsetHeight;
     if (now === banded) return;
     banded = now;
-    root.classList.toggle('games-tv--band', banded);
-    $('games-tv-band').inert = !banded;
+    root.classList.toggle('games-view--band', banded);
+    $('games-view-band').inert = !banded;
     if (banded) stopClip(); else if (shown && !stage && !panel && !opts && !ctl) waitClip(shown);
   }
   page.addEventListener('scroll', scrolled, { passive: true });
@@ -362,7 +355,7 @@
   }
   function onWall(move) {
     const all = games();
-    const items = [...$('games-tv-grid').children];
+    const items = [...$('games-view-grid').children];
     const at = all.indexOf(L.game());
     if (at < 0) { if (move === 'up') toHead(); else if (all.length) pick(all[0]); return; }
     if (move === 'left' || move === 'right') { const to = all[at + (move === 'right' ? 1 : -1)]; if (to) pick(to); return; }
@@ -398,10 +391,10 @@
   }
   // A picture waits in its place, unseen, so it is measured there when it loads.
   function wait(place, img, g, cls) {
-    img.className = `${cls} games-tv__waiting`;
+    img.className = `${cls} games-view__waiting`;
     img.addEventListener('load', () => {
       if (shown !== g) { img.remove(); return; }
-      img.classList.remove('games-tv__waiting');
+      img.classList.remove('games-view__waiting');
       settle(place, img);
     }, { once: true });
     place.append(img);
@@ -417,8 +410,8 @@
   let clipTimer = 0;
   function stopClip() {
     clearTimeout(clipTimer);
-    const screen = $('games-tv-screen');
-    screen.classList.remove('games-tv__screen--clip');
+    const screen = $('games-view-screen');
+    screen.classList.remove('games-view__screen--clip');
     const video = screen.querySelector('video');
     if (!video) return;
     video.pause();
@@ -431,45 +424,45 @@
       const url = await R.clip(g).catch(error => { console.error(error); return null; });
       if (!url) return;
       if (shown !== g || !on) { URL.revokeObjectURL(url); return; }
-      const video = L.pixels(el('video', 'games-tv__shot'), g.system);
+      const video = L.pixels(el('video', 'games-view__shot'), g.system);
       Object.assign(video, { loop: true, playsInline: true, muted: !L.loud(), src: url });
-      video.addEventListener('playing', () => $('games-tv-screen').classList.add('games-tv__screen--clip'), { once: true });
-      $('games-tv-screen').append(video);
+      video.addEventListener('playing', () => $('games-view-screen').classList.add('games-view__screen--clip'), { once: true });
+      $('games-view-screen').append(video);
       // Chrome plays a clip with sound only once the page has been pressed.
       video.play().catch(() => { video.muted = true; return video.play(); }).catch(() => { /* a clip Chrome will not play leaves the screenshot */ });
     }, L.clipWait);
   }
   function drawLogo() {
     const g = L.game();
-    const place = $('games-tv-name');
-    const words = () => { if (shown === g) place.replaceChildren(el('span', 'games-tv__title', nameOf(g))); };
+    const place = $('games-view-name');
+    const words = () => { if (shown === g) place.replaceChildren(el('span', 'games-view__title', nameOf(g))); };
     const logo = R.logo(g, words, L.dark());
-    logo.className = 'games-tv__logo';
+    logo.className = 'games-view__logo';
     logo.addEventListener('load', () => {
       if (shown !== g) return;
       place.replaceChildren(logo);
       // The band's is the same picture, in place of the name in words.
-      $('games-tv-band-name').replaceChildren(Object.assign(logo.cloneNode(), { className: 'games-tv__band-logo', alt: nameOf(g) }));
+      $('games-view-band-name').replaceChildren(Object.assign(logo.cloneNode(), { className: 'games-view__band-logo', alt: nameOf(g) }));
     }, { once: true });
   }
   function drawGame() {
     const g = L.game();
     const { facts, words, played } = L.about(g);
-    $('games-tv-facts').textContent = [facts?.genre, facts?.year, R.playersOf(facts)].filter(Boolean).join(' · ');
-    $('games-tv-words').textContent = words;
-    $('games-tv-played').textContent = played;
-    $('games-tv-band-facts').textContent = $('games-tv-facts').textContent;
+    $('games-view-facts').textContent = [facts?.genre, facts?.year, R.playersOf(facts)].filter(Boolean).join(' · ');
+    $('games-view-words').textContent = words;
+    $('games-view-played').textContent = played;
+    $('games-view-band-facts').textContent = $('games-view-facts').textContent;
     if (shown === g) return;
     shown = g;
-    $('games-tv-name').replaceChildren();
-    $('games-tv-band-name').replaceChildren(el('span', 'games-tv__band-title', nameOf(g)));
-    $('games-tv-band-cover').replaceChildren(R.cover(g, 'games-cover-art'));
+    $('games-view-name').replaceChildren();
+    $('games-view-band-name').replaceChildren(el('span', 'games-view__band-title', nameOf(g)));
+    $('games-view-band-cover').replaceChildren(R.cover(g, 'games-cover-art'));
     drawLogo();
-    const back = $('games-tv-back');
-    wait(back, L.pixels(R.backdrop(g, () => { if (shown === g) settle(back); }), g.system), g, 'games-tv__art');
+    const back = $('games-view-back');
+    wait(back, L.pixels(R.backdrop(g, () => { if (shown === g) settle(back); }), g.system), g, 'games-view__art');
     stopClip();
-    const screen = $('games-tv-screen');
-    wait(screen, L.pixels(R.screen(g, () => { if (shown === g) settle(screen); }), g.system), g, 'games-tv__shot');
+    const screen = $('games-view-screen');
+    wait(screen, L.pixels(R.screen(g, () => { if (shown === g) settle(screen); }), g.system), g, 'games-view__shot');
     waitClip(g);
   }
   // A logo's black is drawn white on a dark theme, so it is drawn again when the theme changes.
@@ -490,8 +483,8 @@
     const why = L.notice();
     if (why !== noticed) {
       noticed = why;
-      $('games-tv-notice').replaceChildren(...(why ? [L.noticeBox()] : []));
-      $('games-tv-notice').hidden = !why;
+      $('games-view-notice').replaceChildren(...(why ? [L.noticeBox()] : []));
+      $('games-view-notice').hidden = !why;
     }
     const [words, run] = L.next(g);
     const saves = mac ? L.saves(g) : null;
@@ -505,27 +498,28 @@
     if (key === said.acts) return;
     said.acts = key;
     const made = () => [...all.map(([move, label, off, kind]) => {
-      const b = el('button', `games-tv__act${kind === 'main' ? ' games-tv__act--main' : ''}`);
+      const b = el('button', `games-view__act${kind === 'main' ? ' games-view__act--main' : ''}`);
       b.type = 'button';
       b.tabIndex = -1;
       b.disabled = off;
       b.append(cap(move));
       // Options is its icon, named for what it opens.
-      if (kind === 'more') { b.setAttribute('aria-label', label); b.title = label; b.append(iconOf('#i-overflow-menu--vertical', 'games-tv__act-icon')); }
+      if (kind === 'more') { b.setAttribute('aria-label', label); b.title = label; b.append(iconOf('#i-overflow-menu--vertical', 'games-view__act-icon')); }
       else {
-        if (kind && kind !== 'main') b.append(el('span', `games-tv__dot games-tv__dot--${kind}`));
-        b.append(el('span', 'games-tv__act-words', label));
+        if (kind && kind !== 'main') b.append(el('span', `games-view__dot games-view__dot--${kind}`));
+        b.append(el('span', 'games-view__act-words', label));
       }
       b.addEventListener('click', () => { back(); go(move); });
       return b;
-    }), el('span', 'games-tv__act-note', note)];
-    $('games-tv-acts').replaceChildren(...made());
-    $('games-tv-band-acts').replaceChildren(...made());
+    }), el('span', 'games-view__act-note', note)];
+    $('games-view-acts').replaceChildren(...made());
+    $('games-view-band-acts').replaceChildren(...made());
   }
 
   // THE LINE FOR WORDS, the page's own: what a move is doing, what it did
   // or why it failed, with its answers to press, and while nothing is said,
-  // what is wrong at rest. A question is answered with left, right and A,
+  // what is wrong at rest, each a link to Status with the whole of it under
+  // the pointer. A question is answered with left, right and A,
   // its first answer chosen, which B gives too. While a game opens or
   // plays, the words that say so are the screen's own.
   const asked = () => { const s = L.said(); return Boolean(s.text) && s.answers.length > 0 && !s.plain; };
@@ -533,19 +527,23 @@
   function drawSaid() {
     const { text, bad, answers, plain } = L.said();
     const hush = Boolean(stage) && plain && answers.length > 0;
-    const words = hush ? '' : text || L.rest();
+    const rest = hush || text ? [] : L.rest();
     if (!asked()) said.asked = '';
     else if (said.asked !== text) { said.asked = text; askAt = 0; }
-    const box = $('games-tv-said');
-    box.classList.toggle('games-tv__said--bad', Boolean(text) && bad);
-    box.replaceChildren(...(!words ? [] : [el('span', 'games-tv__said-words', words), ...(hush ? [] : answers).map(([label], i) => {
-      const b = el('button', 'games-tv__answer', label);
+    const box = $('games-view-said');
+    box.classList.toggle('games-view__said--bad', Boolean(text) && bad);
+    box.replaceChildren(...(!text || hush ? [] : [el('span', 'games-view__said-words', text), ...answers.map(([label], i) => {
+      const b = el('button', 'games-view__answer', label);
       b.type = 'button';
       b.tabIndex = -1;
       if (asked()) b.setAttribute('aria-pressed', String(i === askAt));
       b.addEventListener('click', () => L.answer(i));
       return b;
-    })]));
+    })]), ...rest.map(fact => {
+      const a = Object.assign(el('a', `games-view__rest${fact.bad ? ' games-view__rest--bad' : ''}`, fact.words), { href: 'status.html', tabIndex: -1 });
+      if (fact.whole) a.title = fact.whole;
+      return a;
+    }));
   }
   // One of a row or a list chosen with an arrow, by its place, with a
   // click where there was one to go to.
@@ -583,7 +581,7 @@
     return svg;
   }
   // A step under way turns, as Carbon's small loading does.
-  const markOf = how => (how === 'going' ? el('span', 'games-tv__step-mark games-tv__step-mark--going') : iconOf(STEP_MARK[how], `games-tv__step-mark games-tv__step-mark--${how}`));
+  const markOf = how => (how === 'going' ? el('span', 'games-view__step-mark games-view__step-mark--going') : iconOf(STEP_MARK[how], `games-view__step-mark games-view__step-mark--${how}`));
   // What is over the view: Play's checklist, `at`, or the game playing, `now`.
   let stage = null;
   // How Play stands once it waits on an answer, when B closes it.
@@ -595,12 +593,12 @@
     const now = at ? null : L.playing();
     const was = stage;
     stage = at || now ? { at, now } : null;
-    $('games-tv-play').hidden = !stage;
+    $('games-view-play').hidden = !stage;
     if (!stage) {
       if (!was) return;
       playFor = null;
       said.play = said.answers = '';
-      $('games-tv-play-back').replaceChildren();
+      $('games-view-play-back').replaceChildren();
       drawSaid();
       drawHints();
       if (shown) waitClip(shown);
@@ -610,11 +608,11 @@
     const g = at ? L.game() : now.game;
     if (g !== playFor) {
       playFor = g;
-      const back = $('games-tv-play-back');
+      const back = $('games-view-play-back');
       back.replaceChildren();
       if (g) {
         const img = L.pixels(R.titleScreen(g), g.system);
-        img.classList.add('games-tv__play-art');
+        img.classList.add('games-view__play-art');
         back.append(img);
       }
     }
@@ -623,16 +621,16 @@
     if (key !== said.play) {
       said.play = key;
       if (JSON.stringify(answers) !== said.answers) { said.answers = JSON.stringify(answers); answerAt = answers.length - 1; }
-      $('games-tv-play-label').textContent = !at || at.state === 'done' ? 'Playing' : at.state === 'failed' ? 'Did not start' : 'Starting';
-      $('games-tv-play-name').textContent = at ? at.name : now.name;
-      $('games-tv-steps').replaceChildren(...(at ? at.steps : []).map(({ how, words }) => {
-        const li = el('li', `games-tv__step games-tv__step--${how}`);
+      $('games-view-play-label').textContent = !at || at.state === 'done' ? 'Playing' : at.state === 'failed' ? 'Did not start' : 'Starting';
+      $('games-view-play-name').textContent = at ? at.name : now.name;
+      $('games-view-steps').replaceChildren(...(at ? at.steps : []).map(({ how, words }) => {
+        const li = el('li', `games-view__step games-view__step--${how}`);
         li.append(markOf(how), el('span', '', words));
         return li;
       }));
-      $('games-tv-play-note').textContent = at ? at.note : now.quit;
-      $('games-tv-play-answers').replaceChildren(...answers.map((label, i) => {
-        const b = el('button', 'games-tv__answer games-tv__answer--play');
+      $('games-view-play-note').textContent = at ? at.note : now.quit;
+      $('games-view-play-answers').replaceChildren(...answers.map((label, i) => {
+        const b = el('button', 'games-view__answer games-view__answer--play');
         b.type = 'button';
         b.tabIndex = -1;
         // Stop is the keyboard's and the pointer's: a controller plays the game.
@@ -642,7 +640,7 @@
         return b;
       }));
     }
-    if (at) [...$('games-tv-play-answers').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === answerAt)));
+    if (at) [...$('games-view-play-answers').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === answerAt)));
     drawSaid();
     drawHints();
   }
@@ -676,8 +674,8 @@
   }
   const typingOf = was => ({ typed: was, whole: true, caps: true, at: [0, 0] });
   function typeBox(typing, edit, tell, kind = '') {
-    const box = el('div', `games-tv__row-ask${kind ? ` games-tv__row-ask--${kind}` : ''}`);
-    const field = el('input', 'rux--text-input rux--layout--size-lg games-tv__row-field');
+    const box = el('div', `games-view__row-ask${kind ? ` games-view__row-ask--${kind}` : ''}`);
+    const field = el('input', 'rux--text-input rux--layout--size-lg games-view__row-field');
     Object.assign(field, { type: 'text', maxLength: typing.max, value: edit.typed, placeholder: typing.hint });
     field.setAttribute('aria-label', typing.label);
     field.addEventListener('input', () => Object.assign(edit, { typed: field.value, whole: false, caps: !field.value }));
@@ -688,19 +686,19 @@
       used('keys');
       tell(e.key === 'Enter' ? 'keep' : 'b');
     });
-    const keys = el('div', 'games-tv__letters');
+    const keys = el('div', 'games-view__letters');
     keys.setAttribute('aria-hidden', 'true');
     board().forEach((row, r) => keys.append(...row.map((k, i) => el('span',
-      `games-tv__letter${k.w > 1 ? ` games-tv__letter--${k.w}` : ''}${r === edit.at[0] && i === edit.at[1] ? ' is-at' : ''}${k.id === 'shift' && edit.caps ? ' is-on' : ''}`,
+      `games-view__letter${k.w > 1 ? ` games-view__letter--${k.w}` : ''}${r === edit.at[0] && i === edit.at[1] ? ' is-at' : ''}${k.id === 'shift' && edit.caps ? ' is-on' : ''}`,
       k.words ?? (edit.caps ? k.id : k.id.toLowerCase())))));
-    const answers = el('div', 'games-tv__row-answers games-tv__row-answers--typed');
+    const answers = el('div', 'games-view__row-answers games-view__row-answers--typed');
     answers.append(...[['Keep', 'keep'], ['Cancel', 'b']].map(([label, move]) => {
-      const b = el('button', 'games-tv__answer', label);
+      const b = el('button', 'games-view__answer', label);
       Object.assign(b, { type: 'button', tabIndex: -1 });
       b.addEventListener('click', () => { used('pointer'); tell(move); });
       return b;
     }));
-    box.append(el('p', 'games-tv__row-asks', typing.label), field, keys, answers);
+    box.append(el('p', 'games-view__row-asks', typing.label), field, keys, answers);
     return box;
   }
   // What a move does to what is typed: `keep` and `b` end it, and are a
@@ -742,7 +740,7 @@
   // chosen until a letter is typed. One that goes while it is typed in, or
   // whose panel closes, gives the keys back to the view.
   function tendField(list, edit, typedIn) {
-    const field = list.querySelector('.games-tv__row-field');
+    const field = list.querySelector('.games-view__row-field');
     if (!field || !edit) { if (typedIn) root.focus({ preventScroll: true }); return; }
     field.focus({ preventScroll: true });
     if (edit.whole) field.select(); else field.setSelectionRange(field.value.length, field.value.length);
@@ -785,24 +783,24 @@
       drawHints();
       if (shown) waitClip(shown);
     }
-    $('games-tv-saves').hidden = !panel;
-    const typed = $('games-tv-saves-list').contains(document.activeElement);
-    if (!panel) { tendField($('games-tv-saves-list'), null, typed); return; }
-    $('games-tv-saves-of').textContent = nameOf(g);
+    $('games-view-saves').hidden = !panel;
+    const typed = $('games-view-saves-list').contains(document.activeElement);
+    if (!panel) { tendField($('games-view-saves-list'), null, typed); return; }
+    $('games-view-saves-of').textContent = nameOf(g);
     const { rows, at } = savesAt();
     const press = change => () => { used('pointer'); Object.assign(panel, change); onSaves('a'); };
-    $('games-tv-saves-list').replaceChildren(...rows.map(r => {
-      const li = el('li', `games-tv__row${r === at ? ' is-at' : ''}`);
-      const box = el(pressable(r) ? 'button' : 'div', 'games-tv__row-go');
+    $('games-view-saves-list').replaceChildren(...rows.map(r => {
+      const li = el('li', `games-view__row${r === at ? ' is-at' : ''}`);
+      const box = el(pressable(r) ? 'button' : 'div', 'games-view__row-go');
       if (pressable(r)) {
         Object.assign(box, { type: 'button', tabIndex: -1 });
         box.addEventListener('click', press({ at: r.id, act: -1, ask: false, edit: null, copies: null }));
       }
-      const mark = r.icon ? iconOf(r.icon, 'games-tv__row-mark') : saves.pic ? Object.assign(el('img', 'games-tv__row-mark'), { src: saves.pic, alt: '', decoding: 'async' }) : el('span', 'games-tv__row-mark');
-      const name = el('span', 'games-tv__row-name', r.name);
-      if (r.on) name.append(el('span', 'games-tv__row-tag', 'In use'));
-      const words = el('span', 'games-tv__row-words');
-      words.append(name, ...[r.own, r.trainer, r.note].filter(Boolean).map(line => el('span', 'games-tv__row-note', line)));
+      const mark = r.icon ? iconOf(r.icon, 'games-view__row-mark') : saves.pic ? Object.assign(el('img', 'games-view__row-mark'), { src: saves.pic, alt: '', decoding: 'async' }) : el('span', 'games-view__row-mark');
+      const name = el('span', 'games-view__row-name', r.name);
+      if (r.on) name.append(el('span', 'games-view__row-tag', 'In use'));
+      const words = el('span', 'games-view__row-words');
+      words.append(name, ...[r.own, r.trainer, r.note].filter(Boolean).map(line => el('span', 'games-view__row-note', line)));
       box.append(mark, words);
       li.append(box);
       if (r !== at || panel.act < 0) return li;
@@ -810,11 +808,11 @@
       if (panel.edit) { li.append(typeBox(act.type(), panel.edit, onSaves)); return li; }
       if (panel.copies) {
         const { rows: copies, at: on } = panel.copies;
-        if (!copies?.length) { li.append(el('p', 'games-tv__row-none', copies ? 'No earlier copies' : 'Reading its earlier copies…')); return li; }
-        const list = el('ol', 'games-tv__row-acts');
+        if (!copies?.length) { li.append(el('p', 'games-view__row-none', copies ? 'No earlier copies' : 'Reading its earlier copies…')); return li; }
+        const list = el('ol', 'games-view__row-acts');
         list.setAttribute('aria-label', `Earlier copies of ${r.name}`);
         list.append(...copies.map((k, i) => {
-          const b = el('button', `games-tv__row-act${i === on ? ' is-at' : ''}`, k.words);
+          const b = el('button', `games-view__row-act${i === on ? ' is-at' : ''}`, k.words);
           Object.assign(b, { type: 'button', tabIndex: -1 });
           if (k.off) b.setAttribute('aria-disabled', 'true');
           b.addEventListener('click', press({ copies: { rows: copies, at: i } }));
@@ -826,23 +824,23 @@
         return li;
       }
       if (panel.ask) {
-        const ask = el('div', 'games-tv__row-ask');
+        const ask = el('div', 'games-view__row-ask');
         ask.setAttribute('role', 'alert');
-        const answers = el('div', 'games-tv__row-answers');
+        const answers = el('div', 'games-view__row-answers');
         answers.append(...['Keep it', 'Delete'].map((label, i) => {
-          const b = el('button', 'games-tv__answer', label);
+          const b = el('button', 'games-view__answer', label);
           Object.assign(b, { type: 'button', tabIndex: -1 });
           b.setAttribute('aria-pressed', String(panel.yes === Boolean(i)));
           b.addEventListener('click', press({ yes: Boolean(i) }));
           return b;
         }));
-        ask.append(el('p', 'games-tv__row-asks', `Delete ${r.name}? ${act.ask}`), answers);
+        ask.append(el('p', 'games-view__row-asks', `Delete ${r.name}? ${act.ask}`), answers);
         li.append(ask);
         return li;
       }
-      const list = el('ol', 'games-tv__row-acts');
+      const list = el('ol', 'games-view__row-acts');
       list.append(...r.acts.map((a, i) => {
-        const b = el('button', `games-tv__row-act${a === act ? ' is-at' : ''}${a.ask ? ' games-tv__row-act--danger' : ''}`, a.words);
+        const b = el('button', `games-view__row-act${a === act ? ' is-at' : ''}${a.ask ? ' games-view__row-act--danger' : ''}`, a.words);
         Object.assign(b, { type: 'button', tabIndex: -1 });
         if (a.off) b.setAttribute('aria-disabled', 'true');
         b.addEventListener('click', press({ act: i }));
@@ -853,8 +851,8 @@
       li.append(list);
       return li;
     }));
-    $('games-tv-saves-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
-    tendField($('games-tv-saves-list'), panel.edit, typed);
+    $('games-view-saves-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
+    tendField($('games-view-saves-list'), panel.edit, typed);
   }
   function openSaves() {
     if (L.saves(L.game()).off) return;
@@ -871,7 +869,7 @@
     drawHints();
     if (shown) waitClip(shown);
   }
-  for (const id of ['games-tv-saves-shade', 'games-tv-saves-close']) $(id).addEventListener('click', () => { if (panel) closeSaves(); });
+  for (const id of ['games-view-saves-shade', 'games-view-saves-close']) $(id).addEventListener('click', () => { if (panel) closeSaves(); });
   function onSaves(move) {
     const { can, at } = savesAt();
     const again = change => { Object.assign(panel, change); drawSaves(); drawHints(); };
@@ -947,47 +945,47 @@
     return at;
   }
   function drawControllers() {
-    $('games-tv-pads').hidden = !ctl;
-    const typedIn = $('games-tv-pads-list').contains(document.activeElement);
-    if (!ctl) { tendField($('games-tv-pads-list'), null, typedIn); return; }
-    $('games-tv-pads-of').textContent = L.padsFor();
+    $('games-view-pads').hidden = !ctl;
+    const typedIn = $('games-view-pads-list').contains(document.activeElement);
+    if (!ctl) { tendField($('games-view-pads-list'), null, typedIn); return; }
+    $('games-view-pads-of').textContent = L.padsFor();
     const at = controllerAt();
     const press = change => () => { used('pointer'); Object.assign(ctl, change); onControllers('a'); };
     const rows = ctl.rows.map(r => {
-      const li = el('li', `games-tv__row${r === at ? ' is-at' : ''}`);
-      const box = el(r.acts.length ? 'button' : 'div', 'games-tv__row-go');
+      const li = el('li', `games-view__row${r === at ? ' is-at' : ''}`);
+      const box = el(r.acts.length ? 'button' : 'div', 'games-view__row-go');
       if (r.acts.length) {
         Object.assign(box, { type: 'button', tabIndex: -1 });
         box.addEventListener('click', press({ at: r.id, act: null, edit: null }));
       }
-      const words = el('span', 'games-tv__row-words');
-      words.append(el('span', 'games-tv__row-name', r.name), el('span', 'games-tv__row-note', r.said));
+      const words = el('span', 'games-view__row-words');
+      words.append(el('span', 'games-view__row-name', r.name), el('span', 'games-view__row-note', r.said));
       if (r.status) {
-        const state = el('span', 'games-tv__row-note games-tv__row-state');
-        state.append(el('span', `games-tv__dot games-tv__dot--${r.kind}`), [r.status, r.why].filter(Boolean).join(': '));
+        const state = el('span', 'games-view__row-note games-view__row-state');
+        state.append(el('span', `games-view__dot games-view__dot--${r.kind}`), [r.status, r.why].filter(Boolean).join(': '));
         words.append(state);
       }
-      box.append(iconOf('#i-game--console', 'games-tv__row-mark'), words);
+      box.append(iconOf('#i-game--console', 'games-view__row-mark'), words);
       li.append(box);
       if (r !== at || !ctl.act) return li;
       if (ctl.edit) { li.append(typeBox(r.acts.find(a => a.id === ctl.act).type(), ctl.edit, onControllers)); return li; }
-      const list = el('ol', 'games-tv__row-acts');
+      const list = el('ol', 'games-view__row-acts');
       list.append(...r.acts.map((a, i) => {
-        const b = el('button', `games-tv__row-act${a.id === ctl.act ? ' is-at' : ''}`, a.words);
+        const b = el('button', `games-view__row-act${a.id === ctl.act ? ' is-at' : ''}`, a.words);
         Object.assign(b, { type: 'button', tabIndex: -1 });
         if (a.on !== undefined) { b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(a.on)); }
-        if (a.on) b.append(iconOf('#i-checkmark', 'games-tv__row-tick'));
+        if (a.on) b.append(iconOf('#i-checkmark', 'games-view__row-tick'));
         b.addEventListener('click', press({ act: a.id }));
-        const item = el('li', i && r.acts[i - 1].group !== a.group ? 'games-tv__row-gap' : '');
+        const item = el('li', i && r.acts[i - 1].group !== a.group ? 'games-view__row-gap' : '');
         item.append(b);
         return item;
       }));
       li.append(list);
       return li;
     });
-    $('games-tv-pads-list').replaceChildren(...(rows.length || !ctl.read ? rows : [el('li', 'games-tv__row-none', 'No controller yet. Turn one on and press a button.')]));
-    $('games-tv-pads-list').querySelector('.games-tv__row-act.is-at, .is-at')?.scrollIntoView({ block: 'nearest' });
-    tendField($('games-tv-pads-list'), ctl.edit, typedIn);
+    $('games-view-pads-list').replaceChildren(...(rows.length || !ctl.read ? rows : [el('li', 'games-view__row-none', 'No controller yet. Turn one on and press a button.')]));
+    $('games-view-pads-list').querySelector('.games-view__row-act.is-at, .is-at')?.scrollIntoView({ block: 'nearest' });
+    tendField($('games-view-pads-list'), ctl.edit, typedIn);
   }
   function openControllers() {
     L.sound('pick');
@@ -1005,7 +1003,7 @@
     drawHints();
     if (shown) waitClip(shown);
   }
-  for (const id of ['games-tv-pads-shade', 'games-tv-pads-close']) $(id).addEventListener('click', () => { if (ctl) closeControllers(); });
+  for (const id of ['games-view-pads-shade', 'games-view-pads-close']) $(id).addEventListener('click', () => { if (ctl) closeControllers(); });
   function onControllers(move) {
     const at = controllerAt();
     const again = change => { Object.assign(ctl, change); drawControllers(); drawHints(); };
@@ -1065,44 +1063,44 @@
     return at;
   }
   function drawOptions() {
-    $('games-tv-options').hidden = !opts;
-    const typedIn = $('games-tv-options-list').contains(document.activeElement);
-    if (!opts) { tendField($('games-tv-options-list'), null, typedIn); return; }
-    $('games-tv-options-label').textContent = opts.make ? 'Playlists' : 'Options';
-    $('games-tv-options-of').textContent = opts.make ? 'New playlist' : opts.list ? L.lists().find(p => p.id === opts.list)?.name ?? '' : nameOf(L.game());
+    $('games-view-options').hidden = !opts;
+    const typedIn = $('games-view-options-list').contains(document.activeElement);
+    if (!opts) { tendField($('games-view-options-list'), null, typedIn); return; }
+    $('games-view-options-label').textContent = opts.make ? 'Playlists' : 'Options';
+    $('games-view-options-of').textContent = opts.make ? 'New playlist' : opts.list ? L.lists().find(p => p.id === opts.list)?.name ?? '' : nameOf(L.game());
     const at = optionAt();
     const press = change => () => { used('pointer'); Object.assign(opts, change); onOptions('a'); };
-    $('games-tv-options-list').replaceChildren(...opts.rows.map((o, i) => {
-      const li = el('li', `games-tv__opt${o === at ? ' is-at' : ''}${o.danger ? ' games-tv__opt--danger' : ''}${i && opts.rows[i - 1].group !== o.group ? ' games-tv__opt--first' : ''}`);
-      const b = el('button', 'games-tv__opt-go');
+    $('games-view-options-list').replaceChildren(...opts.rows.map((o, i) => {
+      const li = el('li', `games-view__opt${o === at ? ' is-at' : ''}${o.danger ? ' games-view__opt--danger' : ''}${i && opts.rows[i - 1].group !== o.group ? ' games-view__opt--first' : ''}`);
+      const b = el('button', 'games-view__opt-go');
       Object.assign(b, { type: 'button', tabIndex: -1 });
       if (o.off) b.setAttribute('aria-disabled', 'true');
       if (o.on !== undefined) { b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(o.on)); }
-      const tick = el('span', `games-tv__opt-tick${o.on === undefined ? '' : ` games-tv__opt-tick--box${o.on ? ' games-tv__opt-tick--on' : ''}`}`);
-      if (o.on) tick.append(iconOf('#i-checkmark', 'games-tv__opt-check'));
-      const words = el('span', 'games-tv__opt-words');
-      words.append(el('span', 'games-tv__opt-name', o.words), ...(o.note ? [el('span', 'games-tv__opt-note', o.note)] : []));
+      const tick = el('span', `games-view__opt-tick${o.on === undefined ? '' : ` games-view__opt-tick--box${o.on ? ' games-view__opt-tick--on' : ''}`}`);
+      if (o.on) tick.append(iconOf('#i-checkmark', 'games-view__opt-check'));
+      const words = el('span', 'games-view__opt-words');
+      words.append(el('span', 'games-view__opt-name', o.words), ...(o.note ? [el('span', 'games-view__opt-note', o.note)] : []));
       b.append(tick, words);
       b.addEventListener('click', press({ at: o.id, ask: false, edit: null }));
       li.append(b);
       if (o === at && opts.edit) { li.append(typeBox(o.type(), opts.edit, onOptions, 'opt')); return li; }
       if (o !== at || !opts.ask) return li;
-      const ask = el('div', 'games-tv__opt-ask');
+      const ask = el('div', 'games-view__opt-ask');
       ask.setAttribute('role', 'alert');
-      const answers = el('div', 'games-tv__opt-answers');
+      const answers = el('div', 'games-view__opt-answers');
       answers.append(...['Keep it', o.yes].map((label, yes) => {
-        const answer = el('button', 'games-tv__answer', label);
+        const answer = el('button', 'games-view__answer', label);
         Object.assign(answer, { type: 'button', tabIndex: -1 });
         answer.setAttribute('aria-pressed', String(opts.yes === Boolean(yes)));
         answer.addEventListener('click', press({ yes: Boolean(yes) }));
         return answer;
       }));
-      ask.append(el('p', 'games-tv__opt-note', o.ask), answers);
+      ask.append(el('p', 'games-view__opt-note', o.ask), answers);
       li.append(ask);
       return li;
     }));
-    $('games-tv-options-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
-    tendField($('games-tv-options-list'), opts.edit, typedIn);
+    $('games-view-options-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
+    tendField($('games-view-options-list'), opts.edit, typedIn);
   }
   function openOptions(list = null, make = false) {
     L.sound('pick');
@@ -1120,7 +1118,7 @@
     drawHints();
     if (shown) waitClip(shown);
   }
-  for (const id of ['games-tv-options-shade', 'games-tv-options-close']) $(id).addEventListener('click', () => { if (opts) closeOptions(); });
+  for (const id of ['games-view-options-shade', 'games-view-options-close']) $(id).addEventListener('click', () => { if (opts) closeOptions(); });
   // A row pressed: what it does, and then the page as it stands, the panel's rows read again while it is open.
   async function runOption(o) {
     if (o.opens || o.ask) closeOptions(true);
@@ -1164,20 +1162,9 @@
 
   // THE HINTS, what the other buttons do here, each one pressed as its
   // button is; Favorite is the owner's. The pointer presses the parts
-  // themselves, so its one hint is the move no part has, the way to the
-  // three panes.
+  // themselves, so it has no hints.
   function drawHints() {
-    if (pointing) {
-      const b = el('button', 'games-tv__hint-go');
-      b.type = 'button';
-      b.tabIndex = -1;
-      b.append(el('span', 'games-tv__hint-words', 'Old layout'));
-      b.addEventListener('click', close);
-      const hint = el('span', 'games-tv__hint');
-      hint.append(b);
-      $('games-tv-hints').replaceChildren(...(stage || panel || opts || ctl || asked() ? [] : [hint]));
-      return;
-    }
+    if (pointing) { $('games-view-hints').replaceChildren(); return; }
     const g = L.game();
     const both = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], lettered() ? 'Letter' : 'Page'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
       ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : []), [['start'], 'Options'], ...(byPad ? [[['r3'], 'Search']] : [])];
@@ -1192,21 +1179,21 @@
       : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
       : stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
       : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
-        : zone !== 'wall' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, [['b'], low() ? 'Top' : 'Old layout']];
-    $('games-tv-hints').replaceChildren(...hints.map(([moves, words]) => {
-      const hint = el('span', 'games-tv__hint');
+        : zone !== 'wall' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, ...(low() ? [[['b'], 'Top']] : [])];
+    $('games-view-hints').replaceChildren(...hints.map(([moves, words]) => {
+      const hint = el('span', 'games-view__hint');
       const one = moves.length === 1;
       hint.append(...moves.map((move, i) => {
-        const b = el('button', 'games-tv__hint-go');
+        const b = el('button', 'games-view__hint-go');
         b.type = 'button';
         b.tabIndex = -1;
         b.append(cap(move));
-        if (one) b.append(el('span', 'games-tv__hint-words', words));
+        if (one) b.append(el('span', 'games-view__hint-words', words));
         else b.setAttribute('aria-label', `${words} ${i ? 'after' : 'before'}`);
         b.addEventListener('click', () => go(move));
         return b;
       }));
-      if (!one) hint.append(el('span', 'games-tv__hint-words', words));
+      if (!one) hint.append(el('span', 'games-view__hint-words', words));
       return hint;
     }));
   }
@@ -1248,7 +1235,7 @@
     const at = all.indexOf(L.game());
     if (at < 0) return;
     if (!lettered()) {
-      const items = [...$('games-tv-grid').children];
+      const items = [...$('games-view-grid').children];
       const across = items.filter(li => li.offsetTop === items[0].offsetTop).length;
       const far = Math.max(0, Math.min(all.length - 1, at + (after ? 3 : -3) * across));
       if (far !== at) pick(all[far]);
@@ -1312,9 +1299,8 @@
       const [, run] = L.next(g);
       if (run) run(); else if (L.stands(g).state === 'arriving') L.stop(g);
     } else if (move === 'b') {
-      L.sound('drop');
-      // From a lower row, back to the wall's top and its first game; from there, to the three panes.
-      if (low()) pick(games()[0], { quiet: true }); else close();
+      // From a lower row, back to the wall's top and its first game.
+      if (low()) { L.sound('drop'); pick(games()[0], { quiet: true }); }
     } else if (move === 'lt' || move === 'rt') {
       const all = L.consoles();
       toPlace(all[(all.findIndex(c => c.id === L.chosen()) + (move === 'rt' ? 1 : -1) + all.length) % all.length]);
@@ -1337,18 +1323,18 @@
   // What letting go here will do, with the part that lights.
   function dropAt(g, e) {
     const under = document.elementFromPoint(e.clientX, e.clientY);
-    const cover = under?.closest('#games-tv-grid .games-tv__cover');
+    const cover = under?.closest('#games-view-grid .games-view__cover');
     const to = cover && games().find(x => keyOf(x) === cover.dataset.game);
     const swap = to ? L.drop(g, { to }) : null;
     if (swap) return { ...swap, lit: cover };
-    const place = under?.closest('#games-tv-places [data-console]');
+    const place = under?.closest('#games-view-places [data-console]');
     const it = place && L.drop(g, { system: place.dataset.console });
     return it ? { ...it, lit: place } : null;
   }
   // A cover's picture is not dragged away as a file.
-  root.addEventListener('dragstart', e => { if (e.target.closest?.('.games-tv__cover')) e.preventDefault(); });
+  root.addEventListener('dragstart', e => { if (e.target.closest?.('.games-view__cover')) e.preventDefault(); });
   root.addEventListener('pointerdown', e => {
-    const src = e.target.closest?.('#games-tv-grid .games-tv__cover');
+    const src = e.target.closest?.('#games-view-grid .games-view__cover');
     if (!on || !src || e.button > 0 || e.pointerType !== 'mouse' || stage || panel || opts || ctl) return;
     const g = games().find(x => keyOf(x) === src.dataset.game);
     if (g) held = { g, src, x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
@@ -1391,7 +1377,7 @@
     unlight();
     return d;
   }
-  // The held cover put back with no move, as where the pointer is lost or the view closes.
+  // The held cover put back with no move, as where the pointer is lost.
   function unhold() {
     if (!held) return;
     const d = letGo();
@@ -1507,19 +1493,16 @@
     move: move => { const woke = !byPad && Boolean(panel?.edit ?? ctl?.edit ?? opts?.edit); used('pad'); if (!woke) go(move); },
   };
 
-  // OPENING AND CLOSING.
+  // THE GAMES ARE READ, and the view draws them.
   function open() {
     L = R.library;
     on = true;
     byPad = padOn();
     pointing = !byPad;
-    stand(true);
+    heads();
     L.front(face);
-    Object.assign(said, { places: '', wall: '', head: '', acts: '', play: '', answers: '', asked: '' });
-    shown = null;
-    zone = 'wall';
-    root.classList.toggle('games-tv--pad', byPad);
-    root.classList.toggle('games-tv--point', pointing);
+    root.classList.toggle('games-view--pad', byPad);
+    root.classList.toggle('games-view--point', pointing);
     drawPlaces();
     drawWall();
     drawGame();
@@ -1531,46 +1514,19 @@
     scrolled();
     root.focus({ preventScroll: true });
   }
-  function close() {
-    const was = on;
-    on = false;
-    stand(false);
-    unhold();
-    if (!was) return;
-    zone = 'wall';
-    banded = false;
-    root.classList.remove('games-tv--top', 'games-tv--band', 'games-tv--scrolled');
-    page.scrollTop = 0;
-    stage = null;
-    playFor = null;
-    panel = null;
-    opts = null;
-    ctl = null;
-    $('games-tv-pads').hidden = true;
-    $('games-tv-saves').hidden = true;
-    $('games-tv-options').hidden = true;
-    $('games-tv-play').hidden = true;
-    $('games-tv-play-back').replaceChildren();
-    stopClip();
-    shown = null;
-    $('games-tv-back').replaceChildren();
-    $('games-tv-screen').replaceChildren();
-    $('games-tv-band-cover').replaceChildren();
-    L.front(null);
+  // THERE ARE NO GAMES TO DRAW: the page's line for words says why in the
+  // page's middle, in place of its loading shapes, as a failure where `bad`,
+  // and with Try again where reading them failed.
+  function none(text, { bad = false, again = false } = {}) {
+    for (const shape of root.querySelectorAll('.games-view__skel-line, .games-view__skel-name')) shape.remove();
+    root.classList.add('games-view--none');
+    const retry = el('button', 'games-view__answer', 'Try again');
+    retry.type = 'button';
+    retry.addEventListener('click', () => location.reload());
+    $('games-view-said').replaceChildren(el('span', 'games-view__said-words', text), ...(again ? [retry] : []));
+    $('games-view-said').classList.toggle('games-view__said--bad', bad);
+    if (again) retry.focus();
   }
-  // The games could not be read: the view's shape says so, with Try again.
-  function failed(text) {
-    if (root.hidden) return;
-    const again = el('button', 'games-tv__answer', 'Try again');
-    again.type = 'button';
-    again.addEventListener('click', () => location.reload());
-    $('games-tv-said').replaceChildren(el('span', 'games-tv__said-words', text), again);
-    $('games-tv-said').classList.add('games-tv__said--bad');
-    again.focus();
-  }
-  $('games-tv-go').addEventListener('click', open);
-  // At the page's start the view's shape stands until the Library has read the games.
-  stand(true);
 
-  R.tv = { open, close, failed };
+  R.view = { open, none, failed: text => none(text, { bad: true, again: true }) };
 })();

@@ -22,11 +22,10 @@
 <script src="/design/js/theme.js"></script>
 </head>
 <body>
-<!-- The Library, Games' front page, drawn by library.js: the chosen
-     console's games as a wall of covers under its logo, which opens the list
-     of consoles, and over them the chosen game with its save and Play, and
-     the controller. games/README.md says what it does. The shell is
-     templates/app-shell.html. -->
+<!-- The Library, Games' front page: the playlists and consoles in a row,
+     the chosen game over its fan art, and under it the chosen console's
+     games as a wall of covers. games/README.md says what it does. The shell
+     is templates/app-shell.html. -->
 
 <!-- SPRITE:BEGIN — generated, do not edit. `npm run build` rewrites this
      block from design/assets/icons.svg. -->
@@ -51,16 +50,11 @@
 <symbol id="i-overflow-menu--vertical" viewBox="0 0 32 32"><circle cx="16" cy="8" r="2"/><circle cx="16" cy="16" r="2"/><circle cx="16" cy="24" r="2"/></symbol>
 <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 12H14V13H2z" style="fill:var(--rux-icon-path-1)"/><path d="M2 9H14V10H2z" style="fill:var(--rux-icon-path-2)"/><path d="M2 6H14V7H2z"/><path d="M2 3H14V4H2z"/></symbol>
 <symbol id="i-user--avatar" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M5,13.2v-1.5c0-0.9,0.6-1.6,1.5-1.7h3c0.9,0.1,1.5,0.8,1.5,1.7v1.5	C9.1,14.3,6.9,14.3,5,13.2L5,13.2z M12,12l0-0.8c0-0.9-1.1-2.1-2.5-2.2h-3C5.1,9.1,4,10.3,4,11.7l0,0.5v0.3c-2.5-2.2-2.7-6-0.5-8.5	s6-2.7,8.5-0.5s2.7,6,0.5,8.5c-0.1,0.2-0.3,0.3-0.5,0.5V12z" style="fill:var(--rux-icon-path-1)"/><path d="M8,3C6.6,3,5.5,4.1,5.5,5.5S6.6,8,8,8s2.5-1.1,2.5-2.5S9.4,3,8,3z M8,7C7.2,7,6.5,6.3,6.5,5.5S7.2,4,8,4s1.5,0.7,1.5,1.5	S8.8,7,8,7z" style="fill:var(--rux-icon-path-2)"/></symbol>
-<symbol id="i-arrows--vertical" viewBox="0 0 32 32"><path d="M27.6 20.6 24 24.2 24 4 22 4 22 24.2 18.4 20.6 17 22 23 28 29 22z" style="fill:var(--rux-icon-path-1)"/><path d="M9 4 3 10 4.4 11.4 8 7.8 8 28 10 28 10 7.8 13.6 11.4 15 10z" style="fill:var(--rux-icon-path-2)"/></symbol>
 <symbol id="i-trash-can" viewBox="0 0 32 32"><path d="M12 12H14V24H12z" style="fill:var(--rux-icon-path-1)"/><path d="M18 12H20V24H18z" style="fill:var(--rux-icon-path-2)"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><path d="M12 2H20V4H12z"/></symbol>
 <symbol id="i-warning--alt-inverted--filled" viewBox="0 0 32 32"><path fill="none" d="M16,20a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,20Zm-1.125-5h2.25V6h-2.25Z" data-icon-path="inner-path" style="fill:var(--rux-icon-path-1,var(--rux-icon-inner,none));opacity:1"/><path d="M27.3494,4H4.6506l-.0019.0034L15.998,25.8286h.004L27.3513,4.0034ZM14.875,6h2.25v9h-2.25ZM16,20a1.5,1.5,0,1,1,1.5-1.5A1.5,1.5,0,0,1,16,20Z" style="fill:var(--rux-icon-path-2)"/><path d="M29.855,2.481a1.001,1.001,0,0,1,.0322.98l-13,25a1,1,0,0,1-1.7744,0l-13-25A1,1,0,0,1,3,2H29A1.0007,1.0007,0,0,1,29.855,2.481ZM4.6487,4.0033,15.998,25.8286h.004L27.3513,4.0033,27.3493,4H4.6507Z"/></symbol>
-<symbol id="i-maximize" viewBox="0 0 16 16"><path d="M6 15 6 14 2.7 14 7 9.7 6.3 9 2 13.3 2 10 1 10 1 15z" style="fill:var(--rux-icon-path-1)"/><path d="M10 1 10 2 13.3 2 9 6.3 9.7 7 14 2.7 14 6 15 6 15 1z" style="fill:var(--rux-icon-path-2)"/></symbol>
 <symbol id="i-game--console" viewBox="0 0 32 32"><path d="M7.51,26a5.48,5.48,0,0,1-1.44-.19A5.6,5.6,0,0,1,2.19,19l2.33-8.84A5.54,5.54,0,0,1,7.11,6.73a5.43,5.43,0,0,1,4.15-.54A5.52,5.52,0,0,1,14.7,9h2.6a5.49,5.49,0,0,1,3.44-2.81,5.43,5.43,0,0,1,4.15.54,5.57,5.57,0,0,1,2.59,3.41L29.81,19a5.6,5.6,0,0,1-3.89,6.83,5.43,5.43,0,0,1-4.15-.54,5.54,5.54,0,0,1-2.59-3.41L19,21H13l-.23.86a5.54,5.54,0,0,1-2.59,3.41A5.46,5.46,0,0,1,7.51,26ZM9.83,8a3.49,3.49,0,0,0-1.72.46,3.6,3.6,0,0,0-1.66,2.19L4.12,19.49A3.6,3.6,0,0,0,6.6,23.88a3.43,3.43,0,0,0,2.62-.34,3.54,3.54,0,0,0,1.66-2.19L11.5,19h9l.61,2.35a3.58,3.58,0,0,0,1.66,2.19,3.46,3.46,0,0,0,2.63.34,3.58,3.58,0,0,0,2.47-4.39l-2.33-8.84a3.55,3.55,0,0,0-1.65-2.19,3.46,3.46,0,0,0-2.63-.34,3.55,3.55,0,0,0-2.37,2.22l-.24.66h-5.3l-.24-.66a3.56,3.56,0,0,0-2.38-2.22A3.48,3.48,0,0,0,9.83,8Z" style="fill:var(--rux-icon-path-1)"/><path d="M10,16a2,2,0,1,1,2-2A2,2,0,0,1,10,16Zm0-2Z" style="fill:var(--rux-icon-path-2)"/><circle cx="22" cy="12" r="1"/><circle cx="22" cy="16" r="1"/><circle cx="20" cy="14" r="1"/><circle cx="24" cy="14" r="1"/></symbol>
-<symbol id="i-battery--low" viewBox="0 0 32 32"><path d="M24,24H6a2.0023,2.0023,0,0,1-2-2V10A2.002,2.002,0,0,1,6,8H24a2.0023,2.0023,0,0,1,2,2v1h1a2.0023,2.0023,0,0,1,2,2v6a2.0027,2.0027,0,0,1-2,2H26v1A2.0027,2.0027,0,0,1,24,24ZM6,10V22H24V19h3V13H24V10Z" style="fill:var(--rux-icon-path-1)"/><path d="M5 15H13V17H5z" transform="rotate(90 9 16)" style="fill:var(--rux-icon-path-2)"/></symbol>
-<symbol id="m-menu_book" viewBox="0 -960 960 960"><path d="M248-300q53.57 0 104.28 12.5Q403-275 452-250v-427q-45-30-97.62-46.5Q301.76-740 248-740q-38 0-74.5 9.5T100-707v434q31-14 70.5-20.5T248-300Zm264 50q50-25 98-37.5T712-300q38 0 78.5 6t69.5 16v-429q-34-17-71.82-25-37.82-8-76.18-8-54 0-104.5 16.5T512-677v427Zm-30 90q-51-38-111-58.5T248-239q-52 0-112.5 20.5T40-176v-572q42-24 98.12-38 56.12-14 109.88-14 63 0 122.5 17T482-731q51-35 109.5-52T712-800q53.76 0 109.88 14.5T920-748v572q-34-23-95-43t-113-20q-63 0-121 21t-109 58ZM276-495Zm284-79v-48q33-14 67.5-21t72.5-7q26 0 51 4t49 10v44q-24-9-48.5-13.5T700-610q-38 0-73 9.5T560-574Zm0 220v-49q33-13.5 67.5-20.25T700-430q26 0 51 4t49 10v44q-24-9-48.5-13.5T700-390q-38 0-73 9t-67 27Zm0-110v-48q33-14 67.5-21t72.5-7q26 0 51 4t49 10v44q-24-9-48.5-13.5T700-500q-38 0-73 9.5T560-464Z"/></symbol>
 <symbol id="m-warning" viewBox="0 -960 960 960"><path d="m40-120 440-760 440 760H40Zm104-60h672L480-760 144-180Zm361.5-65.68q8.5-8.67 8.5-21.5 0-12.82-8.68-21.32-8.67-8.5-21.5-8.5-12.82 0-21.32 8.68-8.5 8.67-8.5 21.5 0 12.82 8.68 21.32 8.67 8.5 21.5 8.5 12.82 0 21.32-8.68ZM454-348h60v-224h-60v224Zm26-122Z"/></symbol>
 <symbol id="m-close" viewBox="0 -960 960 960"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></symbol>
-<symbol id="m-error-fill" viewBox="0 -960 960 960"><path d="M503.5-289.48q9.5-9.48 9.5-23.5t-9.48-23.52q-9.48-9.5-23.5-9.5t-23.52 9.48q-9.5 9.48-9.5 23.5t9.48 23.52q9.48 9.5 23.5 9.5t23.52-9.48ZM453-433h60v-253h-60v253Zm27.27 353q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Z"/></symbol>
 <symbol id="m-grid_view" viewBox="0 -960 960 960"><path d="M120-510v-330h330v330H120Zm0 390v-330h330v330H120Zm390-390v-330h330v330H510Zm0 390v-330h330v330H510ZM180-570h210v-210H180v210Zm390 0h210v-210H570v210Zm0 390h210v-210H570v210Zm-390 0h210v-210H180v210Zm390-390Zm0 180Zm-180 0Zm0-180Z"/></symbol>
 <symbol id="m-info" viewBox="0 -960 960 960"><path d="M453-280h60v-240h-60v240Zm50.5-323.2q9.5-9.2 9.5-22.8 0-14.45-9.48-24.22-9.48-9.78-23.5-9.78t-23.52 9.78Q447-640.45 447-626q0 13.6 9.48 22.8 9.48 9.2 23.5 9.2t23.52-9.2ZM480.27-80q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></symbol>
 <symbol id="m-open_in_new" viewBox="0 -960 960 960"><path d="M120-120v-720h339v60H180v600h600v-279h60v339H120Zm262-219-42-43 398-398H519v-60h321v321h-60v-218L382-339Z"/></symbol>
@@ -69,14 +63,8 @@
 <symbol id="m-pets" viewBox="0 -960 960 960"><path d="M169.86-485Q132-485 106-511.14t-26-64Q80-613 106.14-639t64-26Q208-665 234-638.86t26 64Q260-537 233.86-511t-64 26ZM291-681.14q-26-26.14-26-64T291.14-809q26.14-26 64-26T419-808.86q26 26.14 26 64T418.86-681q-26.14 26-64 26T291-681.14Zm250 0q-26-26.14-26-64T541.14-809q26.14-26 64-26T669-808.86q26 26.14 26 64T668.86-681q-26.14 26-64 26T541-681.14ZM789.86-485Q752-485 726-511.14t-26-64Q700-613 726.14-639t64-26Q828-665 854-638.86t26 64Q880-537 853.86-511t-64 26ZM266-75q-42 0-69-31.53-27-31.52-27-74.47 0-42 25.5-74.5T250-318q22-22 41-46.5t36-50.5q29-44 65-82t88-38q52 0 88.5 38t65.5 83q17 26 35.5 50t40.5 46q29 30 54.5 62.5T790-181q0 42.95-27 74.47Q736-75 694-75q-54 0-107-9t-107-9q-54 0-107 9t-107 9Z"/></symbol>
 <symbol id="m-save" viewBox="0 -960 960 960"><path d="M840-683v563H120v-720h563l157 157Zm-60 27L656-780H180v600h600v-476ZM553.5-275.26q30.5-30.27 30.5-73.5 0-43.24-30.26-73.74-30.27-30.5-73.5-30.5-43.24 0-73.74 30.26-30.5 30.27-30.5 73.5 0 43.24 30.26 73.74 30.27 30.5 73.5 30.5 43.24 0 73.74-30.26ZM233-584h358v-143H233v143Zm-53-72v476-600 124Z"/></symbol>
 <symbol id="m-settings" viewBox="0 -960 960 960"><path d="m388-80-20-126q-19-7-40-19t-37-25l-118 54-93-164 108-79q-2-9-2.5-20.5T185-480q0-9 .5-20.5T188-521L80-600l93-164 118 54q16-13 37-25t40-18l20-127h184l20 126q19 7 40.5 18.5T669-710l118-54 93 164-108 77q2 10 2.5 21.5t.5 21.5q0 10-.5 21t-2.5 21l108 78-93 164-118-54q-16 13-36.5 25.5T592-206L572-80H388Zm48-60h88l14-112q33-8 62.5-25t53.5-41l106 46 40-72-94-69q4-17 6.5-33.5T715-480q0-17-2-33.5t-7-33.5l94-69-40-72-106 46q-23-26-52-43.5T538-708l-14-112h-88l-14 112q-34 7-63.5 24T306-642l-106-46-40 72 94 69q-4 17-6.5 33.5T245-480q0 17 2.5 33.5T254-413l-94 69 40 72 106-46q24 24 53.5 41t62.5 25l14 112Zm44-210q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38Zm0-130Z"/></symbol>
-<symbol id="m-star" viewBox="0 -960 960 960"><path d="m323-245 157-94 157 95-42-178 138-120-182-16-71-168-71 167-182 16 138 120-42 178Zm-90 125 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Zm247-355Z"/></symbol>
-<symbol id="m-star-fill" viewBox="0 -960 960 960"><path d="m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z"/></symbol>
 </svg>
 <!-- SPRITE:END -->
-<!-- The ink the console's logo is drawn in over its games: every part of
-     the drawing filled with the theme's text colour, which app.css gives
-     the flood. -->
-<svg class="games-defs" aria-hidden="true" focusable="false"><filter id="games-ink" color-interpolation-filters="sRGB"><feFlood class="games-ink"/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>
 
 <header class="rux--header" data-theme="g110" aria-label="Ruxio Games">
   <a class="rux--skip-to-content" href="#main-content">Skip to main content</a>
@@ -175,313 +163,86 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content games-main">
-  <div class="rux--css-grid rux--css-grid--full-width">
-    <div class="rux--css-grid-column rux--col-span-100">
-      <div class="rux--stack-vertical rux--stack-scale-6">
-        <h1 class="rux--visually-hidden" id="games-title">Library</h1>
-        <div id="games-error" hidden>
-          <div class="rux--inline-notification rux--inline-notification--error" role="alert">
-            <div class="rux--inline-notification__details">
-              <svg class="rux--inline-notification__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-error-fill"/></svg>
-              <div class="rux--inline-notification__text-wrapper"><div class="rux--inline-notification__title"></div></div>
-            </div>
-          </div>
+<!-- The Library, drawn by library-view.js from what library.js hands it. Its shapes
+     stand until the games are read. -->
+<main class="games-view" id="main-content" aria-label="Library" tabindex="-1">
+  <div class="games-view__page" id="games-view-page">
+    <div class="games-view__pin">
+      <div class="games-view__band" id="games-view-band">
+        <span class="games-view__band-cover" id="games-view-band-cover" aria-hidden="true"></span>
+        <div class="games-view__band-game">
+          <p class="games-view__band-name" id="games-view-band-name"></p>
+          <p class="games-view__band-facts" id="games-view-band-facts"></p>
         </div>
-        <div id="games-absent" hidden></div>
-        <div id="games-empty" hidden>
-          <p>No scan yet. The server scans every night.</p>
-        </div>
-
-        <!-- The Library, from library.js: three tiles, standing from the
-             first paint with Carbon's skeletons in them until library.js has
-             read the collection and this Mac. -->
-        <div class="games-library games-library--mac games-library--loading games-library--reading" id="games-library" aria-busy="true">
-          <!-- The body: three panes. The consoles; the chosen game over the
-               chosen console's games; and the chosen console. -->
-          <div class="games-body">
-            <!-- Under 56rem the consoles and playlists are the Library
-                 panel's, and this tile over the games, the chosen one's
-                 picture and name, opens it. -->
-            <button type="button" class="rux--tile rux--tile--clickable games-choice" id="games-choice" aria-expanded="false" aria-controls="games-shelf">
-              <span class="games-list__icon" id="games-choice-icon"></span>
-              <span class="games-choice__name" id="games-choice-name"></span>
-              <svg class="games-choice__open" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
-            </button>
-            <!-- What to play from: the account's playlists, then the
-                 consoles and the handhelds, a row each, its drawing in
-                 pixels beside its name, the chosen one pressed. -->
-            <nav class="games-picker" id="games-picker" aria-label="Playlists, consoles and handhelds">
-              <!-- The account's playlists, a row each, its picture and
-                   name; New, a plus, makes one. -->
-              <section class="games-picker__group" aria-labelledby="games-lists-h">
-              <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-pane__move" id="games-list-new" aria-label="New playlist" title="New playlist"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></button></div>
-              <ul class="games-lists" role="list" id="games-lists" aria-labelledby="games-lists-h"></ul>
-              </section>
-              <section class="games-picker__group" aria-labelledby="games-picker-h">
-              <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-picker-h">Consoles</h2></div>
-              <ul class="games-picker__list" role="list" id="games-consoles" aria-labelledby="games-picker-h">
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-              </ul>
-              </section>
-              <section class="games-picker__group" id="games-handhelds-group" aria-labelledby="games-handhelds-h">
-              <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-handhelds-h">Handhelds</h2></div>
-              <ul class="games-picker__list" role="list" id="games-handhelds" aria-labelledby="games-handhelds-h">
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-                <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
-              </ul>
-              </section>
-            </nav>
-            <!-- The chosen game: a row at its top, staying as the pane
-                 scrolls, with Favorite and Game settings, and its name in
-                 words once the pane has scrolled or where it has no logo;
-                 behind it its fan art, tall, framed where the owner
-                 dragged it, and its logo on the picture's foot; Play, the
-                 one next move, with Saves and Manual beside it; About; then
-                 at the foot the strip, the page's one place for words, and
-                 the controllers that are on. Under 65.25rem it stands over
-                 the wall, opened by choosing a game and closed by its ✕. -->
-            <div class="games-game" id="games-game" role="group" aria-labelledby="games-chosen-name">
-              <div class="games-game__title frame-sticky frame-translucent" id="games-chosen-title">
-                <h2 class="games-game__name" id="games-chosen-name"></h2>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
-                <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__settings" id="games-chosen-settings" data-rux-end aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="games-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__close" id="games-game-close" aria-label="Close the game's pane" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button>
-              </div>
-              <div class="games-chosen" id="games-chosen">
-                <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"><span class="rux--skeleton__placeholder games-skel-screen" aria-hidden="true"></span></div></div>
-                <div class="games-chosen__logo" id="games-chosen-logo"><span class="rux--skeleton__placeholder games-skel-logo" aria-hidden="true"></span></div>
-              </div>
-              <!-- Play, the one next move; beside it Saves, which shows its
-                   view in the game's place, and Manual; and under them what
-                   stands in Play's way. While Play starts a game, Carbon's
-                   inline loading stands in the button's place: the step under
-                   way, then Playing or why it did not start. -->
-              <div class="games-game__bar">
-                <div class="games-game__go">
-                  <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--word" aria-hidden="true"></span>
-                  <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="games-chosen-go">Play</button>
-                  <div class="rux--inline-loading games-game__starting" id="games-chosen-starting" role="status" aria-live="polite" hidden>
-                    <div class="rux--inline-loading__animation" id="games-chosen-spin"><div class="rux--loading rux--loading--small"><svg class="rux--loading__svg" viewBox="0 0 100 100"><circle class="rux--loading__background" cx="50%" cy="50%" r="42"></circle><circle class="rux--loading__stroke" cx="50%" cy="50%" r="42"></circle></svg></div></div>
-                    <div class="rux--inline-loading__text games-game__step" id="games-chosen-step"></div>
-                  </div>
-                </div>
-                <div class="games-game__moves" id="games-moves">
-                  <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-save-go" disabled data-view="games-saves" aria-label="Saves" title="Saves" aria-pressed="false" aria-controls="games-saves"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
-                  <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-manual" disabled aria-label="Manual" title="Manual"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-menu_book"/></svg></button>
-                </div>
-                <p class="games-game__note" id="games-go-note" hidden></p>
-              </div>
-              <!-- About: a few of the game's facts, a line each, and More,
-                   which opens the rest in the side panel. -->
-              <section class="games-about" id="games-about" aria-labelledby="games-about-h">
-                <div class="games-pane__head"><h2 class="games-pane__label" id="games-about-h">About</h2></div>
-                <dl class="games-about__list" id="games-about-list"></dl>
-                <p class="games-about__words" id="games-about-words" hidden></p>
-                <span class="rux--skeleton__text games-skel-line" aria-hidden="true"></span>
-                <span class="rux--skeleton__text games-skel-line" aria-hidden="true"></span>
-                <span class="rux--skeleton__text games-skel-line" aria-hidden="true"></span>
-                <span class="rux--skeleton__text games-skel-line games-skel-line--words" aria-hidden="true"></span>
-                <span class="rux--skeleton__text games-skel-line games-skel-line--words" aria-hidden="true"></span>
-                <span class="rux--skeleton__text games-skel-line games-skel-line--words" aria-hidden="true"></span>
-                <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-about__more" id="games-about-more">More</button>
-              </section>
-              <!-- Saves, opened by its button in the game's place and closed
-                   by its ✕: the save in use, those put away and Start a new
-                   save. -->
-              <section class="games-view" id="games-saves" aria-labelledby="games-saves-h" hidden>
-                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-saves-h">Saves</h2><span class="games-view__of" id="games-saves-of"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Saves" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-                <ul class="games-pad__list" role="list" id="games-saves-list"></ul>
-              </section>
-              <!-- Every controller the account keeps, on or off, from Game
-                   settings. -->
-              <section class="games-view" id="games-pads" aria-labelledby="games-pads-h" hidden>
-                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-pads-h">Controllers</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Controllers" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-                <ul class="games-pad__list" role="list" id="games-pads-list"></ul>
-              </section>
-              <!-- The pane's foot: the strip, then the controllers that are
-                   on, a player each. -->
-              <div class="games-game__foot">
-                <div class="games-strip" id="games-strip" hidden>
-                  <ul class="games-strip__facts" role="list" id="games-strip-facts" aria-label="This Mac"></ul>
-                  <div class="games-strip__said">
-                    <p class="games-strip__words" role="status" id="games-said"></p>
-                    <div class="games-strip__answers" id="games-said-answers"></div>
-                  </div>
-                </div>
-                <section class="games-players" id="games-players" aria-label="Controllers" hidden>
-                  <ul class="games-devices" role="list" id="games-players-list"></ul>
-                </section>
-              </div>
-            </div>
-            <section class="games-games" id="games-wall" aria-labelledby="games-games-h">
-              <h2 class="rux--visually-hidden" id="games-games-h">Games</h2>
-              <div class="games-games__scroll">
-                <!-- Over the covers, one row that stays as they scroll: the
-                     chosen console's logo, or the chosen playlist's picture
-                     beside its name; what comes next, Play next in a playlist
-                     or Set up for a console not set up; Show, which of the
-                     games the wall shows; Sort, the order they stand in; and
-                     at the end the emulator's Settings, or the playlist's own
-                     menu. library.js fills them. -->
-                <div class="games-games__head frame-sticky frame-translucent">
-                  <div class="games-console__logo" id="games-console-logo"><span class="rux--skeleton__text games-skel-title" aria-hidden="true"></span></div>
-                  <div class="games-games__next">
-                    <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-next" hidden>Play next</button>
-                    <span class="games-games__state" id="games-emulator-state" role="status" hidden></span>
-                    <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-emulator-setup" hidden>Set up</button>
-                  </div>
-                  <div class="games-show" role="group" aria-label="Show" id="games-shows"><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span></div>
-                  <div class="games-games__end">
-                    <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
-                    <span class="games-skel-pick games-skel-pick--tool" id="games-emulator-skel" aria-hidden="true" hidden><span class="rux--icon--skeleton"></span></span>
-                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-tv-go" id="games-tv-go" hidden data-rux-end aria-label="New layout" title="New layout"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-maximize"/></svg></button>
-                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-sort-pick" data-rux-end aria-label="Sort" title="Sort" aria-haspopup="true" aria-expanded="false" aria-controls="games-sort-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
-                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-emulator-settings" hidden data-rux-end aria-label="Settings" title="Settings"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
-                    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-games__more" id="games-wall-more" data-rux-end aria-label="Options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-list-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
-                  </div>
-                </div>
-                <p class="games-games__words" id="games-games-words" hidden></p>
-                <p class="games-games__words" id="games-games-none" hidden></p>
-                <ul class="games-games__list" role="list" id="games-games" aria-labelledby="games-games-h">
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                  <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
-                </ul>
-              </div>
-              <!-- Over the wall's foot, what a controller's buttons do here, while
-                   one is in use. library.js fills them. -->
-              <div class="games-hints" id="games-hints" hidden></div>
-              <script src="skeleton.js"></script>
-            </section>
-          </div>
-        </div>
+        <div class="games-view__acts" id="games-view-band-acts"></div>
       </div>
     </div>
+    <div class="games-view__hero" id="games-view-hero">
+      <div class="games-view__back" id="games-view-back" aria-hidden="true"></div>
+      <div class="games-view__shade" aria-hidden="true"></div>
+      <div class="games-view__game">
+        <p class="games-view__facts" id="games-view-facts"><span class="rux--skeleton__text games-view__skel-line" aria-hidden="true"></span></p>
+        <h1 class="games-view__name" id="games-view-name"><span class="rux--skeleton__placeholder games-view__skel-name" aria-hidden="true"></span></h1>
+        <p class="games-view__words" id="games-view-words"><span class="rux--skeleton__text games-view__skel-line" aria-hidden="true"></span><span class="rux--skeleton__text games-view__skel-line" aria-hidden="true"></span></p>
+        <p class="games-view__played" id="games-view-played"></p>
+        <div class="games-view__notice" id="games-view-notice" hidden></div>
+        <div class="games-view__acts" id="games-view-acts"></div>
+      </div>
+      <div class="games-view__screen" id="games-view-screen" aria-hidden="true"></div>
+    </div>
+    <div class="games-view__wall">
+      <div class="games-view__head">
+        <h2 class="games-view__head-name" id="games-view-head-name"></h2>
+        <p class="games-view__count" id="games-view-count"></p>
+        <div class="games-view__tools" id="games-view-tools"></div>
+      </div>
+      <p class="games-view__head-words" id="games-view-head-words" hidden></p>
+      <ul class="games-view__grid" role="list" id="games-view-grid" aria-label="Games"></ul>
+      <p class="games-view__none" id="games-view-none" hidden></p>
+    </div>
   </div>
+  <ul class="games-view__places" role="list" id="games-view-places" aria-label="Playlists and consoles"></ul>
+  <div class="games-view__foot" id="games-view-foot" aria-hidden="true"></div>
+  <div class="games-view__side" id="games-view-saves" hidden>
+    <button class="games-view__side-shade" id="games-view-saves-shade" type="button" tabindex="-1" aria-label="Close Saves"></button>
+    <div class="games-view__side-in" role="dialog" aria-labelledby="games-view-saves-of">
+      <button class="games-view__side-close" id="games-view-saves-close" type="button" tabindex="-1" aria-label="Close" title="Close"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#m-close"/></svg></button>
+      <p class="games-view__side-label">Saves</p>
+      <h2 class="games-view__side-of" id="games-view-saves-of"></h2>
+      <ul class="games-view__side-list" id="games-view-saves-list"></ul>
+    </div>
+  </div>
+  <div class="games-view__side" id="games-view-pads" hidden>
+    <button class="games-view__side-shade" id="games-view-pads-shade" type="button" tabindex="-1" aria-label="Close Controllers"></button>
+    <div class="games-view__side-in" role="dialog" aria-labelledby="games-view-pads-of">
+      <button class="games-view__side-close" id="games-view-pads-close" type="button" tabindex="-1" aria-label="Close" title="Close"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#m-close"/></svg></button>
+      <p class="games-view__side-label">Controllers</p>
+      <h2 class="games-view__side-of" id="games-view-pads-of"></h2>
+      <ul class="games-view__side-list" id="games-view-pads-list"></ul>
+    </div>
+  </div>
+  <div class="games-view__side" id="games-view-options" hidden>
+    <button class="games-view__side-shade" id="games-view-options-shade" type="button" tabindex="-1" aria-label="Close Options"></button>
+    <div class="games-view__side-in" role="dialog" aria-labelledby="games-view-options-of">
+      <button class="games-view__side-close" id="games-view-options-close" type="button" tabindex="-1" aria-label="Close" title="Close"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#m-close"/></svg></button>
+      <p class="games-view__side-label" id="games-view-options-label">Options</p>
+      <h2 class="games-view__side-of" id="games-view-options-of"></h2>
+      <ul class="games-view__side-list" id="games-view-options-list"></ul>
+    </div>
+  </div>
+  <div class="games-view__play" id="games-view-play" hidden>
+    <div class="games-view__play-back" id="games-view-play-back" aria-hidden="true"></div>
+    <div class="games-view__play-in">
+      <p class="games-view__play-label" id="games-view-play-label"></p>
+      <h2 class="games-view__play-name" id="games-view-play-name"></h2>
+      <ol class="games-view__steps" role="list" id="games-view-steps"></ol>
+      <p class="games-view__play-note" id="games-view-play-note" role="status"></p>
+      <div class="games-view__play-answers" id="games-view-play-answers"></div>
+    </div>
+  </div>
+  <div class="games-view__said" id="games-view-said" role="status"></div>
+  <div class="games-view__hints" id="games-view-hints"></div>
 </main>
-<!-- The Library in one layout, from tv.js, the face Games opens in. Its
-     shapes stand until the games are read. -->
-<section class="games-tv" id="games-tv" aria-label="Library" tabindex="-1" hidden>
-  <div class="games-tv__page" id="games-tv-page">
-    <div class="games-tv__pin">
-      <div class="games-tv__band" id="games-tv-band">
-        <span class="games-tv__band-cover" id="games-tv-band-cover" aria-hidden="true"></span>
-        <div class="games-tv__band-game">
-          <p class="games-tv__band-name" id="games-tv-band-name"></p>
-          <p class="games-tv__band-facts" id="games-tv-band-facts"></p>
-        </div>
-        <div class="games-tv__acts" id="games-tv-band-acts"></div>
-      </div>
-    </div>
-    <div class="games-tv__hero" id="games-tv-hero">
-      <div class="games-tv__back" id="games-tv-back" aria-hidden="true"></div>
-      <div class="games-tv__shade" aria-hidden="true"></div>
-      <div class="games-tv__game">
-        <p class="games-tv__facts" id="games-tv-facts"><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span></p>
-        <h1 class="games-tv__name" id="games-tv-name"><span class="rux--skeleton__placeholder games-tv__skel-name" aria-hidden="true"></span></h1>
-        <p class="games-tv__words" id="games-tv-words"><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span></p>
-        <p class="games-tv__played" id="games-tv-played"></p>
-        <div class="games-tv__notice" id="games-tv-notice" hidden></div>
-        <div class="games-tv__acts" id="games-tv-acts"></div>
-      </div>
-      <div class="games-tv__screen" id="games-tv-screen" aria-hidden="true"></div>
-    </div>
-    <div class="games-tv__wall">
-      <div class="games-tv__head">
-        <h2 class="games-tv__head-name" id="games-tv-head-name"></h2>
-        <p class="games-tv__count" id="games-tv-count"></p>
-        <div class="games-tv__tools" id="games-tv-tools"></div>
-      </div>
-      <p class="games-tv__head-words" id="games-tv-head-words" hidden></p>
-      <ul class="games-tv__grid" role="list" id="games-tv-grid" aria-label="Games"></ul>
-      <p class="games-tv__none" id="games-tv-none" hidden></p>
-    </div>
-  </div>
-  <ul class="games-tv__places" role="list" id="games-tv-places" aria-label="Playlists and consoles"></ul>
-  <div class="games-tv__foot" id="games-tv-foot" aria-hidden="true"></div>
-  <div class="games-tv__side" id="games-tv-saves" hidden>
-    <button class="games-tv__side-shade" id="games-tv-saves-shade" type="button" tabindex="-1" aria-label="Close Saves"></button>
-    <div class="games-tv__side-in" role="dialog" aria-labelledby="games-tv-saves-of">
-      <button class="games-tv__side-close" id="games-tv-saves-close" type="button" tabindex="-1" aria-label="Close" title="Close"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#m-close"/></svg></button>
-      <p class="games-tv__side-label">Saves</p>
-      <h2 class="games-tv__side-of" id="games-tv-saves-of"></h2>
-      <ul class="games-tv__side-list" id="games-tv-saves-list"></ul>
-    </div>
-  </div>
-  <div class="games-tv__side" id="games-tv-pads" hidden>
-    <button class="games-tv__side-shade" id="games-tv-pads-shade" type="button" tabindex="-1" aria-label="Close Controllers"></button>
-    <div class="games-tv__side-in" role="dialog" aria-labelledby="games-tv-pads-of">
-      <button class="games-tv__side-close" id="games-tv-pads-close" type="button" tabindex="-1" aria-label="Close" title="Close"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#m-close"/></svg></button>
-      <p class="games-tv__side-label">Controllers</p>
-      <h2 class="games-tv__side-of" id="games-tv-pads-of"></h2>
-      <ul class="games-tv__side-list" id="games-tv-pads-list"></ul>
-    </div>
-  </div>
-  <div class="games-tv__side" id="games-tv-options" hidden>
-    <button class="games-tv__side-shade" id="games-tv-options-shade" type="button" tabindex="-1" aria-label="Close Options"></button>
-    <div class="games-tv__side-in" role="dialog" aria-labelledby="games-tv-options-of">
-      <button class="games-tv__side-close" id="games-tv-options-close" type="button" tabindex="-1" aria-label="Close" title="Close"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#m-close"/></svg></button>
-      <p class="games-tv__side-label" id="games-tv-options-label">Options</p>
-      <h2 class="games-tv__side-of" id="games-tv-options-of"></h2>
-      <ul class="games-tv__side-list" id="games-tv-options-list"></ul>
-    </div>
-  </div>
-  <div class="games-tv__play" id="games-tv-play" hidden>
-    <div class="games-tv__play-back" id="games-tv-play-back" aria-hidden="true"></div>
-    <div class="games-tv__play-in">
-      <p class="games-tv__play-label" id="games-tv-play-label"></p>
-      <h2 class="games-tv__play-name" id="games-tv-play-name"></h2>
-      <ol class="games-tv__steps" role="list" id="games-tv-steps"></ol>
-      <p class="games-tv__play-note" id="games-tv-play-note" role="status"></p>
-      <div class="games-tv__play-answers" id="games-tv-play-answers"></div>
-    </div>
-  </div>
-  <div class="games-tv__said" id="games-tv-said" role="status"></div>
-  <div class="games-tv__hints" id="games-tv-hints"></div>
-</section>
 <!-- One emulator's settings in Design's `frame-window` over the Library,
      which stays in use behind it: its head, whose name and status are the
      emulator's, its tabs, and what each holds, which library.js fills from
@@ -509,7 +270,7 @@
     </div>
   </div>
 </div>
-<!-- A game's manual, from Manual in its pane, in a window as the settings
+<!-- A game's manual, from Manual in its options, in a window as the settings
      are: the PDF the scan kept, shown by Chrome's own viewer. -->
 <div class="games-window frame-window" id="games-manual-window" role="dialog" aria-labelledby="games-manual-h" hidden>
   <div class="games-window__pane">
@@ -523,17 +284,7 @@
     <iframe class="games-manual__pdf" id="games-manual-pdf" title="Manual"></iframe>
   </div>
 </div>
-<!-- The chosen console's menu, from its emulator's card at the wall's
-     foot, filled and opened by library.js. -->
-<ul id="games-sort-menu" class="rux--menu rux--menu--with-selectable-items rux--layer-two" role="menu" aria-label="Sort" tabindex="-1"></ul>
-<!-- A game's menu, from Game settings in the chosen game's card or a
-     right-click on its cover, filled and opened by library.js. -->
-<ul id="games-game-menu" class="rux--menu rux--menu--with-selectable-items rux--layer-two" role="menu" aria-label="Game" tabindex="-1"></ul>
-<ul id="games-list-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Playlist" tabindex="-1"></ul>
-<!-- A save's menu, from the end of its row in Saves, filled by library.js. -->
-<ul id="games-save-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Save" tabindex="-1"></ul>
-<ul id="games-pad-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Controller" tabindex="-1"></ul>
-<!-- Set up, from a controller's menu in Controllers: each button asked for
+<!-- Set up, from a controller's options in Controllers: each button asked for
      in turn, filled by library.js. -->
 <div class="rux--layer-one rux--modal" id="games-learn-modal" role="presentation">
   <div role="dialog" aria-modal="true" aria-labelledby="games-learn-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
@@ -555,46 +306,6 @@
       <button type="button" class="rux--btn rux--btn--secondary" id="games-learn-skip">It has none</button>
       <button type="button" class="rux--btn rux--btn--primary" id="games-learn-done" disabled>Done</button>
     </div>
-  </div>
-</div>
-<!-- Delete, from a playlist's or a save's menu: Carbon's danger modal, which
-     asks before it goes. library.js names it in the heading and the words. -->
-<div class="rux--layer-one rux--modal" id="games-drop-modal" role="presentation">
-  <div role="dialog" aria-modal="true" aria-labelledby="games-drop-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
-    <div class="rux--modal-header">
-      <h2 class="rux--modal-header__heading" id="games-drop-h">Delete playlist?</h2>
-      <div class="rux--modal-close-button">
-        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
-          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="rux--modal-content"><p id="games-drop-words">Its games stay in the library.</p></div>
-    <div class="rux--modal-footer">
-      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close autofocus>Cancel</button>
-      <button type="button" class="rux--btn rux--btn--danger" id="games-drop-go">Delete</button>
-    </div>
-  </div>
-</div>
-<!-- Play's checklist, from library.js: what Play is doing for the game,
-     a row for each step that ticks as it is done, and what stopped it, with
-     the answers, where it did. -->
-<div class="rux--layer-one rux--modal" id="games-start-modal" role="presentation">
-  <div role="dialog" aria-modal="true" aria-labelledby="games-start-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
-    <div class="rux--modal-header">
-      <p class="rux--modal-header__label" id="games-start-label">Starting</p>
-      <h2 class="rux--modal-header__heading" id="games-start-h"></h2>
-      <div class="rux--modal-close-button">
-        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
-          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="rux--modal-content">
-      <ul class="games-start__steps" role="list" id="games-start-steps" aria-live="polite"></ul>
-      <div class="games-start__note" id="games-start-note"></div>
-    </div>
-    <div class="rux--modal-footer games-start__answers" id="games-start-answers" hidden></div>
   </div>
 </div>
 <!-- Search, from the header's button: any game by its title, from search.js. -->
@@ -736,20 +447,6 @@
   </div>
 </div>
 
-<!-- The Library, under 56rem: Carbon's side panel from the left, which
-     library.js fills with the consoles and playlists while it is open. -->
-<aside class="rux--side-panel rux--side-panel--left-placement rux--side-panel--md" id="games-shelf" aria-labelledby="games-shelf-title" hidden>
-  <div class="rux--side-panel__header rux--side-panel__header--has-title rux--side-panel__header--no-title-animation">
-    <div class="rux--side-panel__title rux--side-panel__title--no-label"><h2 class="rux--side-panel__title-text" id="games-shelf-title">Library</h2></div>
-    <div class="rux--side-panel__decorator-and-close">
-      <button type="button" class="rux--side-panel__close-button rux--btn rux--btn--primary rux--btn--icon-only rux--btn--md" id="games-shelf-close" aria-label="Close">
-        <svg class="rux--side-panel--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="rux--side-panel__inner-content rux--side-panel--scrolls games-shelf" id="games-shelf-body"></div>
-</aside>
-<div class="rux--side-panel__overlay" id="games-shelf-overlay" hidden></div>
 
 <!-- The game opened, from game-panel.js: Carbon's side panel over the page.
      overrides.css hides it with [hidden] and lets it fill a phone. -->
@@ -778,9 +475,7 @@
 <script src="/design/js/ui-shell.js"></script>
 <script src="/design/js/dismiss.js"></script>
 <script src="/design/js/modal.js"></script>
-<script src="/design/js/content-switcher.js"></script>
 <script src="/design/js/profile.js"></script>
-<script src="/design/js/frame-sticky.js"></script>
 <script src="/design/js/frame-window.js"></script>
 <script src="/design/js/tabs.js"></script>
 <script src="/switcher.js"></script>
@@ -800,7 +495,7 @@
 <script src="pads.js"></script>
 <script src="pokemon/engine.js"></script>
 <script src="emulator-profile.js"></script>
-<script src="tv.js"></script>
+<script src="library-view.js"></script>
 <script src="library.js"></script>
 </body>
 </html>

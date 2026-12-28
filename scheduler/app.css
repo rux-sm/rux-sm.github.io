@@ -389,12 +389,15 @@
    rows alone, since a timeline ends where the scroll does. */
 .scheduler-frame { timeline-scope: --scheduler-strip; }
 .scheduler-frame > .scheduler-week--scroll { scroll-timeline: --scheduler-strip inline; }
+/* The height of the two bands, the board's and the roster's: Carbon's md, the
+   toolbar's own over them where a theme gives that no more. */
+:root { --scheduler-band-h: 2.5rem; }
 .scheduler-band {
   position: relative;
   flex: none;
   display: flex;
   box-sizing: border-box;
-  block-size: 2rem;
+  block-size: var(--scheduler-band-h);
   overflow: clip;
   background: var(--scheduler-band-surface);
   --frame-sticky-fill: var(--scheduler-band-surface);
@@ -402,6 +405,9 @@
 }
 .scheduler-band > .scheduler-corner { position: relative; flex: none; z-index: 1; }
 .scheduler-band :is(.scheduler-corner, .scheduler-day) { block-size: 100%; border-block: 0; }
+/* A Sort names its order. Its column's name is in it too, for a theme that
+   heads the column with it in place of a title over it. */
+.scheduler-sort__name { display: none; }
 /* The column's Sort and ⋮ stand flush in the corner, the rail's Sort's way,
    one at each end. */
 .scheduler-band > .scheduler-corner { align-items: stretch; justify-content: space-between; gap: 0; padding-inline: 0; }
@@ -438,7 +444,7 @@
   }
 }
 /* BOTH BANDS ARE GLASS OVER WHAT SCROLLS UNDER THEM. Each stands outside its
-   scroller, as above, and over the scroller's top 2rem, its own height, which
+   scroller, as above, and over as much of the scroller's top as its own height, which
    the scroller keeps clear with padding: the first row starts below the band
    and a row scrolled up passes under it. That padding is the scroll padding
    too, so a row revealed or settled stands clear of the band as before. Once
@@ -449,11 +455,11 @@
    from that surface rather than from nothing. */
 .scheduler-avail__days { background: var(--scheduler-band-surface); }
 .scheduler-frame > .scheduler-band,
-.scheduler-aside > .scheduler-avail__days { margin-block-end: -2rem; }
+.scheduler-aside > .scheduler-avail__days { margin-block-end: calc(-1 * var(--scheduler-band-h)); }
 .scheduler-frame > .scheduler-week--scroll,
 .scheduler-aside > .scheduler-week--avail {
-  padding-block-start: 2rem;
-  scroll-padding-block-start: 2rem;
+  padding-block-start: var(--scheduler-band-h);
+  scroll-padding-block-start: var(--scheduler-band-h);
 }
 :is(.scheduler-band, .scheduler-avail__days).frame-translucent { --frame-translucent-color: var(--scheduler-band-surface); }
 :is(.scheduler-band, .scheduler-avail__days).frame-translucent[data-stuck] > * { --scheduler-band-surface: transparent; }
@@ -3218,11 +3224,12 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   min-inline-size: 0;
 }
 
-/* The trip editor's box, and each document panel's. Over the board it is
-   Design's `frame-window`, which places and sizes it, and the panel fills it;
+/* The trip editor's box, each document panel's and a record's. Over the
+   board it is Design's `frame-window`, which places and sizes it, and the panel fills it;
    on a narrow board or a phone's it has no box of its own, and the panel comes
    in front of the board. */
-:is(.scheduler-trip, .scheduler-viewer):not(.frame-window, [hidden]) { display: contents; }
+:is(.scheduler-trip, .scheduler-viewer):not(.frame-window, [hidden]),
+.scheduler-page .scheduler-record-window:not(.frame-window, [hidden]) { display: contents; }
 
 /* Each document panel's box: a stored file's, the forms list's and the
    calculator's, Design's `frame-window` over the board as the trip editor's
@@ -3659,12 +3666,11 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 .scheduler-toolbar__strip > .rux--btn { flex-shrink: 0; }
 /* 40px region heads on a desktop, Carbon's md token as the toolbar and the
-   driver panel's head and their controls ask for it, a step over the 32px day
-   and tab bands beneath them. On a phone they take the 48px token instead, so
+   driver panel's head and their controls ask for it, the day bands'
+   height and a step over the 32px tab band. On a phone they take the 48px token instead, so
    every button in them is finger-sized; Carbon's table toolbar resizes its
-   controls the same way, by redefining the token in its scope. The day headers
-   there stay 32px, because nothing in them is tapped. The trip editor's head
-   does the same in overrides.css. */
+   controls the same way, by redefining the token in its scope. The trip
+   editor's head does the same in overrides.css. */
 @media (max-width: 41.98rem) {
   .scheduler-toolbar,
   .scheduler-aside__head {
@@ -4253,15 +4259,15 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    as a trip's shortcuts do, because the card is fixed beside the tile and
    would otherwise sit under the board. */
 .scheduler-avail__name:has(.rux--popover--open) { z-index: 6; }
-/* The header row, on the header band's accent. Its 2rem is explicit so it
-   matches the board's day band whatever the row height. */
+/* The header row, on the header band's accent, as tall as the board's day
+   band whatever the row height. */
 .scheduler-avail__days > .scheduler-avail__day {
-  /* The band's 2rem holds its rules, level with the board's band, and its
+  /* The band's height holds its rules, level with the board's band, and its
      line is what they leave, so a label is centred between them, level with
      the board's day names and with today's letter. */
   box-sizing: border-box;
-  block-size: 2rem;
-  line-height: calc(2rem - 2 * var(--scheduler-band-rule-w));
+  block-size: var(--scheduler-band-h);
+  line-height: calc(var(--scheduler-band-h) - 2 * var(--scheduler-band-rule-w));
   background: var(--scheduler-band-surface);
   /* Carbon's table header type, set on the row so the Sort button's label
      and the day letters share it; overrides.css gives it to the button. */
@@ -5809,19 +5815,19 @@ html[data-scheduler-takeover] {
     transition: flex-basis 240ms cubic-bezier(.2, 0, .38, .9);
   }
 }
-/* A window over the board fades in and out, over moderate-01, 150ms, on the
-   productive entrance and exit curves, with less motion asked for too. It does
+/* A window over the board, or a record's over its list, fades in and out,
+   over moderate-01, 150ms, on the productive entrance and exit curves, with less motion asked for too. It does
    not slide: it is not attached to a side. Opacity alone, since a transform
    would place what is fixed inside it against it. */
-.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window {
+:is(.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]), .scheduler-records) .frame-window {
   transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
 }
-.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window[hidden] {
+:is(.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]), .scheduler-records) .frame-window[hidden] {
   opacity: 0;
   transition-timing-function: cubic-bezier(.2, 0, 1, .9);
 }
 @starting-style {
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window { opacity: 0; }
+  :is(.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]), .scheduler-records) .frame-window { opacity: 0; }
 }
 /* In front of the board a list's pane slides in over the
    scrim as a left-placed side panel does, the scrim fading up under it, by
@@ -6050,7 +6056,7 @@ html[data-scheduler-takeover] {
    do, 16px over its heading. */
 .scheduler-send__part + .scheduler-send__part::before {
   content: "";
-  margin-inline: calc(-1 * var(--rux-spacing-05));
+  margin-inline: calc(-1 * var(--scheduler-panel-side));
   margin-block-end: var(--rux-spacing-02);
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }
@@ -6662,8 +6668,9 @@ html[data-scheduler-takeover] {
    record's form, each laid out as docs/plans/site-page-pair.md decides. Every
    rule here is shared, so the pages cannot drift; what one page has and the others do not follows
    under its own heading. Views, notices and buttons are shown and hidden with
-   `hidden`, which a Carbon class's own `display` would otherwise beat. */
-.scheduler-pair-page [hidden] { display: none; }
+   `hidden`, which a Carbon class's own `display` would otherwise beat. A
+   record keeps the page's rules in its window over the board. */
+:is(.scheduler-pair-page, .scheduler-record) [hidden] { display: none; }
 /* The grid column that lets the table scroll inside its own box, and the
    page's 2rem inset from md up, are Carbon classes' boxes, so they are in
    overrides.css. */
@@ -6859,8 +6866,9 @@ html[data-scheduler-takeover] {
   .scheduler-pair-checks { grid-template-columns: minmax(0, 1fr); }
   .scheduler-pair-grid__wide { grid-column: auto; }
 }
-/* The record panel is 30rem beside the list, so its rows are pairs, as the
-   trip editor's fields are, and a wide field takes its row alone. On a phone
+/* The record panel is 30rem beside the list, and a driver's or a vehicle's window the trip
+   editor's 24rem, so its rows are pairs, as the trip editor's fields are, and
+   a wide field takes its row alone. On a phone
    it is one column, as every form is. */
 @media (min-width: 42rem) {
   .scheduler-record :is(.scheduler-pair-grid, .scheduler-pair-checks) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -7166,12 +7174,12 @@ html[data-scheduler-takeover] {
   min-inline-size: 0;
 }
 .scheduler-record:not([hidden]) { display: flex; }
-/* From md up the column is the panel's 30rem, Carbon's md, 16px from the
-   list: the panel's own width is a clamp up to 100%, which a column sized by
+/* From md up the column of a record beside its list is the panel's 30rem,
+   Carbon's md, 16px from the list: the panel's own width is a clamp up to 100%, which a column sized by
    its content would read as the content's widest line. Below md the panel
    stands fixed over the list and the column holds nothing. */
 @media (min-width: 42rem) {
-  .scheduler-record:not([hidden]) { inline-size: 30rem; margin-inline-start: var(--rux-spacing-05); }
+  .scheduler-record:not(.scheduler-record-window, [hidden]) { inline-size: 30rem; margin-inline-start: var(--rux-spacing-05); }
 }
 
 /* ── Partners only ── A phone shows the partner and its papers; whether it
@@ -7669,10 +7677,9 @@ html[data-scheduler-takeover] {
   line-height: var(--rux-heading-compact-02-line-height);
   letter-spacing: var(--rux-heading-compact-02-letter-spacing);
 }
-/* A LIST'S TOOLBAR, Trip prep's and the to do list's: a band 2rem tall, the roster's
-   Priority row's and the trip editor's tab bar's, on their surface and their
-   glass once tiles pass under it; a worded dropdown at its start, 2rem,
-   Carbon's sm, and on the to do list a worded button at its end. A button at
+/* A LIST'S TOOLBAR, Trip prep's and the to do list's: a band 2rem tall, the
+   trip editor's tab bar's height, on the day band's surface and its glass
+   once tiles pass under it; a worded dropdown at its start, 2rem, Carbon's sm, and on the to do list a worded button at its end. A button at
    either end stands flush to the pane's side, as the roster's Sort does, its
    own inset putting its words 16px in. */
 .scheduler-pane-tools {

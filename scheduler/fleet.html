@@ -23,7 +23,7 @@
 </head>
 <body>
 <!-- Every bus, and one bus's details, read from and saved to the database by
-     fleet.js. The shell is the Drivers page's. -->
+     fleet.js and bus-record.js. The shell is the Drivers page's. -->
 
 <!-- SPRITE:BEGIN — generated, do not edit. `npm run build` rewrites this
      block from design/assets/icons.svg. -->
@@ -430,10 +430,11 @@
   </div>
 
   <!-- ── One bus ─────────────────────────────────────────────────────
-       The record panel, the trip editor's panel standing as a column beside
-       the list: fleet.html?id=<bus id> opens a bus in it and
-       fleet.html?new a new one. -->
-  <div class="scheduler-record" id="scheduler-bus-column" hidden>
+       The record, a window over the list as the trip editor is over the
+       board: fleet.html?id=<bus id> opens a bus in it and fleet.html?new a
+       new one. record-window.js brings this column and the page's dialogs to
+       the board, which opens a bus in the same window. -->
+  <div class="scheduler-record scheduler-record-window" id="scheduler-bus-column" hidden>
   <aside class="rux--side-panel rux--side-panel--md rux--side-panel--condensed-actions" id="scheduler-bus" aria-labelledby="scheduler-bus-h" hidden>
     <div class="rux--side-panel__header rux--side-panel__header--has-title rux--side-panel__header--no-title-animation">
       <div class="rux--side-panel__title">
@@ -915,7 +916,10 @@
 <script src="bus-head.js"></script>
 <script src="screens.js"></script>
 <script src="inspection-items.js"></script>
+<script src="/design/js/frame-window.js"></script>
 <script src="/design/js/frame-sticky.js"></script>
+<script src="windows.js"></script>
+<script src="bus-record.js"></script>
 <script src="fleet.js"></script>
 <script src="place-bar.js"></script>
 </body>

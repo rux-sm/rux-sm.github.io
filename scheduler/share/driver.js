@@ -44,8 +44,8 @@
    nothing again.
 
    Two pages load this. The public page takes the token from its address.
-   The staff page, the Trips tab of a driver's record on drivers.html,
-   marks its body data-driver="staff" and draws the same screens through
+   The office's, the Page tab of a driver's record, on drivers.html and on
+   the board, has the staff frame `.scheduler-leg-staff` round the screens and draws them through
    `SchedulerDriverPage` below, with Accept and Decline disabled, because
    staff answer from the trip; driver-send.js makes the driver's link.
    ========================================================================== */
@@ -53,7 +53,7 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const staffPage = document.body.dataset.driver === 'staff';
+  const staffPage = !!document.querySelector('.scheduler-leg-staff');
   const client = window.Rux?.account?.client;
   const phone = value => window.SchedulerPhone?.format(value) ?? String(value ?? '');
 

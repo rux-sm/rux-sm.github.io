@@ -26,12 +26,14 @@
    History link, and the staff gate at start-up.
 
    THE RECORD PANEL. A record list's record opens in a side panel beside the
-   list, as a trip opens beside the board. `records({ load, dirty, save,
+   list, or in a window over it. `records({ load, dirty, save,
    reload })` keeps which record it holds in the address, `?id=` or `?new`,
    so a link opens it and Back closes it; marks that record's row; and asks
    before unsaved changes are closed or swapped for another record. `load(id)`
    fills the panel, `null` for a new record, and answers whether there was
-   one to show. `$`, `el` and `svgUse` build the rest,
+   one to show. A page that is not the record's own list, the board, passes
+   `addressed: false`, and the panel leaves its address, its title and its
+   links alone. `shown(open)` hears the panel open, change and close. `$`, `el` and `svgUse` build the rest,
    and `textField`, `selectField`, `dateRange` and `dialogError` a dialog's fields.
    ========================================================================== */
 (() => {
@@ -321,8 +323,13 @@
 
     /* The notice over the list, Carbon's inline notification shown with a
        kind and hidden with none, says what the list is; the result of
-       something just done, a save, a photo or a copy, is a toast. */
+       something just done, a save, a photo or a copy, is a toast, as a
+       notice is on a page with no list. */
     const say = (kind, title, text) => {
+      if (!$(id(`${list}-notice`))) {
+        if (kind) result(kind, title);
+        return;
+      }
       $(id(`${list}-notice`)).hidden = !kind;
       if (!kind) return;
       $(id(`${list}-notice-box`)).className = NOTE[kind].cls;
@@ -570,7 +577,7 @@
     /* The record panel, `#scheduler-<one>` in its column
        `#scheduler-<one>-column`. `shown` is the record it holds: undefined
        while it is closed, null for a new record, else the record's id. */
-    function records({ load, dirty, save, reload, read, others = [] }) {
+    function records({ load, dirty, save, reload, read, others = [], addressed = true, shown: heard = () => {} }) {
       let shown;
 
       /* ON A PHONE A SAVED RECORD OPENS READ FIRST, where the page gives
@@ -636,20 +643,36 @@
           say('info', `That ${one} is not in the list`, `Pick a ${one} from the list.`);
           target = undefined;
           push = false;
-          history.replaceState(null, '', address(undefined));
+          if (addressed) history.replaceState(null, '', address(undefined));
         }
         shown = target;
         if (isOpen()) reading(target !== null);
         $(id(`${one}-column`)).hidden = !isOpen();
         $(id(one)).hidden = !isOpen();
-        if (!isOpen()) document.title = listTitle;
-        if (push) history.pushState(null, '', address(target));
-        // A screen the record was opened from gives way to it, and comes back with Back.
-        window.SchedulerScreen?.sync();
+        if (addressed) {
+          if (!isOpen()) document.title = listTitle;
+          if (push) history.pushState(null, '', address(target));
+          // A screen the record was opened from gives way to it, and comes back with Back.
+          window.SchedulerScreen?.sync();
+        }
         mark();
+        heard(isOpen());
       }
       const go = target => keeper.ask(() => show(target));
       openRecord = go;
+
+      $(id(`${one}-close`))?.addEventListener('click', () => go(undefined));
+      const panel = {
+        ...keeper,
+        isOpen,
+        open: go,
+        // Closed with what is typed in it dropped, its page having asked.
+        shut: () => show(undefined, { push: false }),
+      };
+      if (!addressed) {
+        $(id(`${one}-cancel`))?.addEventListener('click', e => { e.preventDefault(); go(undefined); });
+        return { ...panel, saved: recordId => { shown = recordId; } };
+      }
 
       // A link to this page's list or a record, a row's name, New or Cancel,
       // changes what the panel holds rather than loading the page again. Any
@@ -674,7 +697,6 @@
         if (target != null && rows?.contains(a) && window.SchedulerScreen?.open(one, target, a)) return;
         go(target);
       }, true);
-      $(id(`${one}-close`))?.addEventListener('click', () => go(undefined));
 
       // Back and Forward move the panel; with changes unsaved the address is
       // put back while the question is asked.
@@ -690,9 +712,7 @@
       });
 
       return {
-        ...keeper,
-        isOpen,
-        open: go,
+        ...panel,
         // The panel's first record, from the address the page was opened at.
         begin: () => show(sought(location.search), { push: false }),
         // A new record just saved: the panel now holds it.

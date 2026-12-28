@@ -309,6 +309,9 @@
 
   // Days out saved from a bus's screen are read back as any change to them is.
   document.addEventListener('scheduler:away-saved', e => liveSoon({ table: e.detail?.kind === 'driver' ? 'driver_time_off' : 'bus_out_of_service' }));
+  // So is a driver or a vehicle saved in its window.
+  document.addEventListener('scheduler:driver-saved', () => { liveSoon({ table: 'drivers' }); liveSoon({ table: 'driver_time_off' }); });
+  document.addEventListener('scheduler:bus-saved', () => { liveSoon({ table: 'buses' }); liveSoon({ table: 'bus_out_of_service' }); });
 
   // Carbon's small loading spinner, the inline loading's and the file item's.
   function loadingSpinner(extra = '') {
@@ -2272,8 +2275,9 @@
     if (focused !== document.activeElement && gridEl.contains(focused)) focused.focus({ preventScroll: true });
     const button = document.getElementById('scheduler-fleet-sort');
     document.getElementById('scheduler-fleet-sort-text').textContent = fleetPicks.size ? `${fitting.size} match` : 'Newest';
+    button.toggleAttribute('data-matching', fleetPicks.size > 0);
     button.setAttribute('aria-label', fleetPicks.size
-      ? `${fitting.size} ${vehicleNoun(fitting.size)} match and stand first. Change the order` : 'Sorted newest first. Change the order');
+      ? `Fleet, ${fitting.size} ${vehicleNoun(fitting.size)} match and stand first. Change the order` : 'Fleet, sorted newest first. Change the order');
   }
   // How long a row takes to open or close, as app.css draws it.
   const ROW_MOTION_MS = 220;
@@ -13448,7 +13452,7 @@
     const name = e.target.closest('.scheduler-avail__name[data-driver-id]');
     if (!name || e.target.closest('.rux--popover')) return;
     window.getSelection?.()?.removeAllRanges();
-    follow(`drivers.html?id=${encodeURIComponent(name.dataset.driverId)}`);
+    openDriver(name.dataset.driverId);
   });
   // Enter and Space press the tile's button; Escape on a tile puts a picked driver down.
   availGrid?.addEventListener('keydown', e => {
@@ -13459,11 +13463,10 @@
 
   /* A NAME'S MENU, from a right-click, the menu key or a finger's hold, the
      most used first: Pick out trips dims every trip but the driver's; Send
-     trips opens the Driver view; Add time off opens the time
+     trips opens the driver's record on its Trips tab; Add time off opens the time
      off dialog; Call and Text reach the driver as a trip's Contacts do,
      shown only with a number; Open driver opens the driver's record, as a
-     double-click on the name does. Both leave the board in this tab, which
-     comes back to its place. Placed and opened as the bar's menu is. */
+     double-click on the name does. Placed and opened as the bar's menu is. */
   const driverMenu = document.getElementById('scheduler-driver-menu');
   let driverMenuFor = null;
   let heldName = false;
@@ -13474,6 +13477,15 @@
     const a = Object.assign(document.createElement('a'), { href });
     if (away) { a.target = '_blank'; a.rel = 'noopener'; }
     a.click();
+  };
+  /* A driver's record and a vehicle's open in their windows over the board,
+     record-window.js's; a phone's board, which has no windows, goes to the
+     Drivers or the Fleet page. */
+  const openDriver = (id, tab = null) => {
+    if (!window.SchedulerRecordWindow?.open('driver', id, tab)) follow(`drivers.html?id=${encodeURIComponent(id)}${tab ? `#${tab}` : ''}`);
+  };
+  const openBus = id => {
+    if (!window.SchedulerRecordWindow?.open('bus', id)) follow(`fleet.html?id=${encodeURIComponent(id)}`);
   };
   /* The conversation the board opens to text a driver, as driver-text.js
      reads their texting link: WhatsApp on any board, Google Messages only on
@@ -13544,9 +13556,8 @@
     const { id, driver } = driverMenuFor;
     window.Rux?.menu?.close?.(driverMenu);
     driverMenu.hidden = true;
-    const ref = encodeURIComponent(driver.id);
-    if (item.id === 'scheduler-driver-menu-send') follow(`drivers.html?id=${ref}#send`);
-    else if (item.id === 'scheduler-driver-menu-open') follow(`drivers.html?id=${ref}`);
+    if (item.id === 'scheduler-driver-menu-send') openDriver(driver.id, 'send');
+    else if (item.id === 'scheduler-driver-menu-open') openDriver(driver.id);
     else if (item.id === 'scheduler-driver-menu-call') follow(`tel:${dial(driver.phone)}`);
     else if (item.id === 'scheduler-driver-menu-text') {
       const to = textLinkOf(driver);
@@ -13615,7 +13626,7 @@
     const head = busHeadOf(e.target);
     if (!head) return;
     window.getSelection?.()?.removeAllRanges();
-    follow(`fleet.html?id=${encodeURIComponent(head.dataset.busId)}`);
+    openBus(head.dataset.busId);
   });
   busMenu?.addEventListener('click', e => {
     const item = e.target.closest('.rux--menu-item');
@@ -13623,7 +13634,7 @@
     window.Rux?.menu?.close?.(busMenu);
     busMenu.hidden = true;
     const ref = encodeURIComponent(busMenuFor);
-    if (item.id === 'scheduler-bus-menu-open') follow(`fleet.html?id=${ref}`);
+    if (item.id === 'scheduler-bus-menu-open') openBus(busMenuFor);
     else if (item.id === 'scheduler-bus-menu-map') location.href = `live.html?show=${ref}`;
     else if (item.id === 'scheduler-bus-menu-away') {
       addAway('bus', busMenuFor, panelIndex.buses?.get(busMenuFor)?.number ?? `this ${vehicleNoun(1)}`);
@@ -13870,9 +13881,12 @@
        to edge in the pane, in the order the corner's Sort says. */
     const head = availBand;
     head.textContent = '';
-    // The corner holds Sort, a ghost button naming the order, which opens its menu.
+    // The corner holds Sort, a ghost button naming the order, or in Rux 100 the column, which opens its menu.
     const corner = el('div', 'scheduler-avail__day scheduler-avail__day--head');
-    const sortButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', RAIL_SORTS[view.railSort]);
+    const sortButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm');
+    const sortLabel = el('span');
+    sortLabel.append(el('span', 'scheduler-sort__name', 'Drivers'), el('span', 'scheduler-sort__order', RAIL_SORTS[view.railSort]));
+    sortButton.appendChild(sortLabel);
     sortButton.type = 'button';
     sortButton.id = 'scheduler-rail-sort';
     sortButton.setAttribute('aria-haspopup', 'true');
@@ -15060,6 +15074,7 @@
      of the strip's days, wide enough to read a week's bars by. A board that
      cannot show those three days, `isNarrow`, has no rail either, and its
      days are fitted to its width by app.js. */
+  const { remPx, toPx, panelWidth, floatingWindow, windowMiddle, floatingWindows, WINDOW_CLEAR } = window.SchedulerWindows;
   const weekMin = () => (schEl ? toPx(getComputedStyle(schEl).getPropertyValue('--scheduler-week-min')) : 0);
   const boardEl = document.querySelector('.scheduler-board');
   /* What a phone is to the board, whose week week-views.js draws: a window
@@ -15085,16 +15100,11 @@
   let viewers = {};
   const prepPane = document.getElementById('scheduler-prep-panel');
   const waitingPane = document.getElementById('scheduler-waiting-panel');
+  // The driver's window and the vehicle's, each empty until record-window.js first opens it.
+  const driverEl = document.getElementById('scheduler-driver-column');
+  const busEl = document.getElementById('scheduler-bus-column');
 
-  const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  const toPx = raw => {
-    const n = parseFloat(raw);
-    if (!Number.isFinite(n)) return 0;
-    return String(raw).trim().endsWith('rem') ? n * remPx() : n;
-  };
-  /* A panel's width, from the token app.css gives it. A document panel's is
-     read off the panel, whose size is its own. */
-  const panelWidth = name => toPx(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+  // A document panel's width is read off the panel, whose size is its own.
   const ownWidth = (el, name) => (el ? toPx(getComputedStyle(el).getPropertyValue(name).trim()) : 0);
 
   /* EVERY PANEL OF THE BOARD: its name, its box, whether it is open, its
@@ -15102,7 +15112,7 @@
      list it put away comes back as it was left, and whether something typed
      in it would be lost. The board never closes the trip editor, nor the
      rail, which is no panel but the board's own. */
-  const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
+  const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', driver: 'the driver', get bus() { return `the ${vehicleNoun(1)}`; }, editor: 'the trip editor' };
   /* A list's form holds something typed once a field of it has changed, which
      the form is marked with, and it goes with the form. */
   const typedIn = pane => !!pane?.querySelector('.scheduler-to-do__form[data-typed]');
@@ -15113,12 +15123,16 @@
   }
   const listPanel = (name, key, el) => ({ name, el, kind: 'list', list: key, open: !!el && !el.hidden, dirty: () => typedIn(el),
     close: () => window.SchedulerToDoList?.close(key), reopen: () => window.SchedulerToDoList?.reopen(key) });
+  const recordPanel = (name, el, record) => ({ name, el, kind: 'record', open: !!el && !el.hidden,
+    close: () => record()?.panel.shut(), dirty: () => !!record()?.dirty(), leave: () => record()?.panel.open(undefined) });
   const panels = () => [
     listPanel('to-do', 'tasks', toDoPane),
     listPanel('prep', 'prep', prepPane),
     listPanel('waiting', 'waiting', waitingPane),
     ...Object.values(viewers).map(v => ({ name: v.key, el: v.el, kind: 'page', open: !!v.el && !v.el.hidden,
       close: () => v.close(false), dirty: () => v.dirty })),
+    recordPanel('driver', driverEl, () => window.SchedulerDriverRecord),
+    recordPanel('bus', busEl, () => window.SchedulerBusRecord),
     { name: 'editor', el: tripEl, kind: 'editor', open: !!tripEl && !tripEl.hidden },
   ];
   // The rail's width, its week shut or open, with the gap beside it; none on a board that has no rail.
@@ -15174,7 +15188,7 @@
     button.dataset.glyphOff ??= use.getAttribute('href');
     use.setAttribute('href', on ? button.dataset.glyphOn : button.dataset.glyphOff);
   }
-  window.SchedulerPanels = { room: makeRoom, press: pressToggle };
+  window.SchedulerPanels = { room: makeRoom, press: pressToggle, place: placeRoom, listOf, recordPlace, phone: phoneBoard };
 
   /* THE TOOLBAR IS TIGHT where its controls do not all fit at their full
      size: `Today` and New trip then give way to their rows in the ⋮, and the
@@ -15244,7 +15258,7 @@
     // On a narrow board the one opened last is in front of the board.
     const front = overlay && openOrder.length ? openOrder.at(-1) : null;
     frontPanel = front;
-    const shown = front && viewers[front] ? 'viewer' : front === 'prep' || front === 'waiting' ? 'to-do' : front;
+    const shown = front && viewers[front] ? 'viewer' : front === 'prep' || front === 'waiting' ? 'to-do' : front === 'driver' || front === 'bus' ? 'record' : front;
     if (shown) pageEl.setAttribute('data-takeover', shown);
     else pageEl.removeAttribute('data-takeover');
     // Said on the root too, for app.css's rules on the page's frame: read
@@ -15266,6 +15280,7 @@
        the board rather than the room, because the drivers' week opening never
        makes the week itself a different week. */
     const compact = phoneBoard.matches;
+    if (driverEl?.hidden && busEl?.hidden) recordBeside = false;
     for (const w of floatingWindows) w.float(!overlay);
     const kind = compact ? 'compact' : overlay ? 'narrow' : null;
     if (kind !== pageEl.getAttribute('data-board')) {
@@ -15301,57 +15316,9 @@
     new ResizeObserver(() => placeRoom()).observe(boardEl);
   }
   /* ── The windows over the board ────────────────────────────────────────────
-     Design's `frame-window` on every panel's box, wherever
-     the board is not narrow; on a narrow one each comes in front of the board.
-     A window opens where `at` says, over every other;
-     moved or sized, it stays so until it is closed, and one not moved keeps
-     its place as the board changes under it. What it holds may ask for
-     another width, by `fit`; `sized` hears the width a person gives it, and
-     `reset` that it goes back to its own place. */
-  const WINDOW_CLEAR = 32;
-  const floatingWindows = [];
-  function floatingWindow(el, headClass, label, at, { sized = null, reset = null } = {}) {
-    const head = el?.querySelector(headClass);
-    const win = head && window.Rux?.frameWindow?.attach(el, {
-      head,
-      label,
-      min: { w: 20 * remPx(), h: 20 * remPx() },
-      moved: to => {
-        put = to;
-        if (to.w !== wide) { wide = to.w; sized?.(wide); }
-      },
-      reset: () => { reset?.(); place(); },
-    });
-    if (!win) return null;
-    // Where the person left it, or none while it stands in its own place.
-    let put = null;
-    let wide = 0;
-    let shown = false;
-    const draw = to => { wide = win.held(to).w; win.place(to); };
-    const place = () => { put = null; draw(at()); };
-    // Asked whenever the board is laid out: one just opened goes to its own place, over the rest.
-    const sync = () => {
-      const on = !el.hidden && el.classList.contains('frame-window');
-      if (on && !shown) { place(); win.raise(); } else if (on && !put) place();
-      shown = on;
-    };
-    const fit = () => {
-      if (shown && put) draw(put = { ...put, w: at().w });
-      else sync();
-    };
-    const float = on => { el.classList.toggle('frame-window', on); sync(); };
-    const made = { el, float, sync, fit };
-    floatingWindows.push(made);
-    return made;
-  }
-  /* The editor's place is the middle of the page under the header, 32px clear
-     of the header and the window's foot at least, as Carbon's modal stands. */
-  function editorMiddle() {
-    const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
-    const w = panelWidth('--scheduler-window-w');
-    const h = Math.min(panelWidth('--scheduler-window-h'), window.innerHeight - top - 2 * WINDOW_CLEAR);
-    return { x: (document.documentElement.clientWidth - w) / 2, y: top + (window.innerHeight - top - h) / 2, w, h };
-  }
+     windows.js's, on every panel's box, wherever the board is not narrow; on
+     a narrow one each comes in front of the board. The editor's place is the
+     middle of the page. */
   /* A list's is the end of the days, 16px in from the drivers, or from the
      board's end with no rail, and 16px under the day names, near the buttons
      that open it: over the last days in view and clear of the buses, today and
@@ -15370,19 +15337,28 @@
      page is longer than a list. */
   function besideEditor(el, paged) {
     const rem = remPx();
-    const editor = editorMiddle();
+    const editor = windowMiddle();
     const w = ownWidth(el, '--scheduler-viewer-w');
     const heads = (bandEl?.querySelector('.scheduler-corner') ?? frameEl).getBoundingClientRect();
     const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
     const tall = paged ? { y: top + WINDOW_CLEAR, h: window.innerHeight - top - 2 * WINDOW_CLEAR } : { y: editor.y, h: editor.h };
     return { x: Math.max(heads.right + rem, editor.x - rem - w), w, ...tall };
   }
-  floatingWindow(tripEl, '.rux--side-panel__header', 'the trip editor', editorMiddle);
+  /* A record's is the editor's own, and beside it, 16px from it on its right,
+     where a trip is open or opens while the record is, so both are read. It
+     stays there once the trip closes. */
+  let recordBeside = false;
+  function recordPlace() {
+    const place = windowMiddle();
+    if (tripEl && !tripEl.hidden) recordBeside = true;
+    if (!recordBeside) return place;
+    const rem = remPx();
+    return { ...place, x: Math.min(place.x + place.w + rem, document.documentElement.clientWidth - rem - place.w) };
+  }
+  floatingWindow(tripEl, '.rux--side-panel__header', 'the trip editor', windowMiddle);
   floatingWindow(toDoPane, '.scheduler-aside__head', 'the to do list', daysEnd);
   floatingWindow(prepPane, '.scheduler-aside__head', 'Trip prep', daysEnd);
   floatingWindow(waitingPane, '.scheduler-aside__head', 'Waiting', daysEnd);
-  // The board's width is watched, and this is its height.
-  window.addEventListener('resize', () => { for (const w of floatingWindows) w.sync(); });
 
   /* THE DRIVERS' WEEK OPENING OR CLOSING, app.css's 240ms push, is marked on
      the page as `data-pushing` while it runs, so the rail cuts its week at
@@ -17949,7 +17925,7 @@
     window.Rux?.menu?.close?.(seatMenu);
     seatMenu.hidden = true;
     const bar = findBar(ref);
-    if (item.id === 'scheduler-seat-menu-open') follow(`drivers.html?id=${encodeURIComponent(driverId)}`);
+    if (item.id === 'scheduler-seat-menu-open') openDriver(driverId);
     else if (item.id === 'scheduler-seat-menu-call') follow(`tel:${dial(driver.phone)}`);
     else if (item.id === 'scheduler-seat-menu-text') {
       const to = chatOf(driver);
@@ -20722,7 +20698,7 @@
       if (p.phone || p.chat) continue;
       toAdd.push({ label: `Add number for ${p.name}`, run: p.customer
         ? () => { closeContacts(); openSelected(); }
-        : goTo(`drivers.html?id=${encodeURIComponent(p.driverId)}`) });
+        : () => { closeContacts(); openDriver(p.driverId); } });
     }
     const options = groups.filter(g => g.length).flatMap((g, i) => g.map((it, j) => {
       const li = el('li', i && !j ? 'rux--overflow-menu-options__option rux--overflow-menu--divider' : 'rux--overflow-menu-options__option');
@@ -21362,12 +21338,13 @@
     else if (frontPanel === 'to-do') window.SchedulerToDoList?.shut('tasks');
     else if (frontPanel === 'prep') window.SchedulerToDoList?.shut('prep');
     else if (frontPanel === 'waiting') window.SchedulerToDoList?.shut('waiting');
-    else viewers[frontPanel]?.close();
+    else if (frontPanel in viewers) viewers[frontPanel].close();
+    else panels().find(p => p.name === frontPanel)?.leave();
     return true;
   }
   document.getElementById('scheduler-scrim')?.addEventListener('click', () => leaveFront());
-  /* Escape acts where focus is. Inside the itinerary panel or a list it closes
-     that; inside the editor it closes the editor; on the board it clears a
+  /* Escape acts where focus is. Inside the itinerary panel, a list or a record
+     it closes that; inside the editor it closes the editor; on the board it clears a
      selection first. An open dialog keeps the key for itself, and so does
      anything that already took it -- a list or date picker closing, a combo
      box clearing -- so one press does one thing. */
@@ -21391,6 +21368,12 @@
     if (inViewer) {
       e.preventDefault();
       inViewer.close();
+      return;
+    }
+    const inRecord = panels().find(p => p.kind === 'record' && p.open && p.el.contains(document.activeElement));
+    if (inRecord) {
+      e.preventDefault();
+      inRecord.leave();
       return;
     }
     const inEditor = !!tripEl?.contains(document.activeElement) || panelEl.contains(document.activeElement);

@@ -13,8 +13,8 @@
                                    signed, and its drivers under To sign,
                                    Ends soon, Signed and Not asked, each with
                                    their switch
-     drivers.html?id=<id>          a driver's Documents tab: every form with
-                                   its switch, for an active driver
+     a driver's record, Documents  every form with its switch, for an active
+                                   driver, on the Drivers page and the board
 
    A form stands one of four ways for a driver:
 
@@ -37,9 +37,10 @@
   const { $, el, svgUse, toggle } = window.SchedulerPair;
   const Text = window.SchedulerDriverText;
   const params = new URLSearchParams(location.search);
-  const formId = params.get('form');
-  // A driver's own page, or one being made, which draws once it is saved.
-  const onProfile = params.has('id') || params.has('new');
+  // The form's own view, the Drivers page's; the board's address names other forms.
+  const formId = $('scheduler-form') ? params.get('form') : null;
+  // The Drivers page has Forms to sign; the board has a driver's record alone.
+  const listed = !formId && !!$('scheduler-forms-list');
 
   let client = null;
   let drivers = [];      // active drivers, by name
@@ -340,12 +341,16 @@
       return row;
     }));
   }
-  $('scheduler-forms-send-all').setAttribute('data-rux-open', 'scheduler-forms-send');
-  $('scheduler-forms-send-all').addEventListener('click', () => openSend(drivers.filter(d => owedBy(d).length)));
-  $('scheduler-form-send').setAttribute('data-rux-open', 'scheduler-forms-send');
+  $('scheduler-forms-send-all')?.setAttribute('data-rux-open', 'scheduler-forms-send');
+  $('scheduler-forms-send-all')?.addEventListener('click', () => openSend(drivers.filter(d => owedBy(d).length)));
+  $('scheduler-form-send')?.setAttribute('data-rux-open', 'scheduler-forms-send');
 
   // -- loading ------------------------------------------------------------------------
-  const draw = () => (formId ? drawForm() : onProfile ? drawProfile() : drawList());
+  function draw() {
+    if (formId) { drawForm(); return; }
+    if (listed) drawList();
+    drawProfile();
+  }
   async function load() {
     const [overview, people, current, flagged] = await Promise.all([
       client.rpc('get_driver_forms_overview'),
@@ -363,8 +368,8 @@
     draw();
   }
 
-  /* A driver's page says which driver it has read, when it loads and after
-     each save, since a save can make a driver or set one Inactive. */
+  /* The record says which driver it holds, when it loads and after each
+     save, since a save can make a driver or set one Inactive. */
   document.addEventListener('scheduler:driver-loaded', e => {
     profile = e.detail;
     if (client) load().catch(() => {});
@@ -376,12 +381,12 @@
     try { if (!(await account.staffProfile())) return; } catch { return; }
     client = account.client;
     Text.init(client);
-    // A driver's page waits for its driver; the list and a form read now.
-    if (onProfile && !profile) return;
+    // A record opening waits for its driver; the list and a form read now.
+    if (!profile && (params.has('id') || !(listed || formId))) return;
     try {
       await load();
       // The breadcrumb of a form's view comes back to the forms it was opened from.
-      if (!formId && !onProfile && location.hash === '#forms') showForms(true, false);
+      if (listed && location.hash === '#forms') showForms(true, false);
     } catch {
       // The Forms to sign button stays hidden, and the list says what failed; a form's own view says so itself.
       if (formId) report("The form didn't load. Reload the page to try again.");

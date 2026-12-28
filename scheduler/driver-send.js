@@ -10,7 +10,7 @@
    record's Page tab by share/driver.js, redraws after each save, so staff
    read what the driver will read.
 
-   drivers.js says which driver the record holds, when it loads and after
+   driver-record.js says which driver the record holds, when it loads and after
    each save, and the Trips and Page tabs read that driver's trips and link
    when one is next open; drivers.html?id=<id>#send
    opens the record on this tab, as the board's Send trips does. It also
@@ -451,7 +451,7 @@
     stale = false;
     open();
   };
-  /* drivers.js says which driver the record holds, when it loads and after
+  /* driver-record.js says which driver the record holds, when it loads and after
      each save. A save can change the name and the language the message is
      written in, or set the driver Inactive, so the tabs read again. */
   document.addEventListener('scheduler:driver-loaded', e => {

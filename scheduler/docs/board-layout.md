@@ -60,9 +60,10 @@ something needs doing:
 
 ## The day band
 
-32px, above the week and outside what scrolls, so a pull at the board's top
+40px, Carbon's md, the toolbar's height where a theme makes that no taller, above
+the week and outside what scrolls, so a pull at the board's top
 or foot bounces the rows and the band holds still. Over it in the toolbar,
-Fleet starts over the tiles' words, 16px in, or 24px in Rux 100, as Drivers does on the rail, and the
+Fleet starts over the tiles' words, 16px in, as Drivers does on the rail, and the
 date's button stands flush on the bus column's edge, its glyph over the trips' words, or 8px past it in
 a theme whose buttons stand apart; a phone has no Fleet. Where the buttons
 stand edge to edge a 1px divider, the line beside the buses in its colour,
@@ -71,13 +72,21 @@ The band's corner stands over the bus column and its days follow the strip sidew
 scroll by a scroll timeline. It holds the days near the view, three weeks
 either side, drawn again as the view nears where they end. Today is a
 24px pill round its weekday and number, centred in the band's height;
-Rux 100 marks the date alone instead. In Rux 100 the line beside
-the buses runs through the band, and none runs between the band and the
-toolbar but on a phone. The driver list's band
+Rux 100 marks the date alone instead. The driver list's band
 stands above its list the same way, its today a 24px circle round the letter,
 20px in Rux 100, as tall as the pill round the board's date there. Sort, in
 its corner, is in the letters' type, and every word in it stands level with
 the board's day names.
+
+**In Rux 100 from 672px up the board is one toolbar over one row of column
+names.** The toolbar runs the page's width, over the drivers too, the
+date's glyph 24px in and the ⋮ at the window's edge. A 1px line parts it from
+the bands, and the lines beside the buses and the drivers start there and run
+to the board's foot. Fleet and Drivers are in the bands' corners, 24px in over
+the tiles' words, and are the Sort of their columns: the menu ticks the order,
+and a filtered fleet's count, `2 match`, stands in label-01 beside Fleet. A
+day's name starts over its trips' words. The rail's chevron ends the drivers'
+corner, under the ⋮ while the week is shut.
 
 A scroll stops where the hand leaves it, between rows and days. Once the
 board has stood still for a second it glides to the nearest of each: the

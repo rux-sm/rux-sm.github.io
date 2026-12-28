@@ -563,7 +563,7 @@
   :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title {
     padding-block: var(--scheduler-head-inset);
   }
-  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-trip .rux--side-panel .rux--side-panel__decorator-and-close {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-trip, .scheduler-record-window) .rux--side-panel .rux--side-panel__decorator-and-close {
     margin-inline-end: calc(var(--scheduler-head-inset) - var(--scheduler-panel-side));
   }
   /* The document panel's head is one line that Carbon's buttons lie over, not
@@ -619,7 +619,7 @@
   [data-theme^="apple-"] .scheduler-page .scheduler-toolbar .scheduler-weekbtn:hover {
     background-color: var(--rux-button-secondary-hover);
   }
-  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel .rux--btn--md.rux--side-panel__close-button {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-trip, .scheduler-viewer, .scheduler-record-window) .rux--side-panel .rux--btn--md.rux--side-panel__close-button {
     block-size: var(--rux-layout-size-height-md);
     inline-size: var(--rux-layout-size-height-md);
     border-radius: var(--frame-radius-control);
@@ -627,7 +627,7 @@
   /* apple-light's are capsules, as every button beside them in a head is:
      Design keeps a panel's close and back buttons out of its capsule rule
      because there they fill a corner, and here they stand clear of it. */
-  [data-theme^="apple-"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel .rux--btn--md.rux--side-panel__close-button,
+  [data-theme^="apple-"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record-window) .rux--side-panel .rux--btn--md.rux--side-panel__close-button,
   [data-theme^="apple-"] .scheduler-viewer .rux--side-panel .rux--btn.rux--side-panel__navigation-back-button,
   [data-theme^="apple-"] .scheduler-viewer .scheduler-viewer__pick {
     border-radius: 999px;
@@ -636,14 +636,14 @@
      line up with the fields above them, on the panel's side inset
      (overrides.css). geist-dark keeps Design's 12px on every side, its one
      inset for a bar of buttons. */
-  [data-theme="ant-dark"] #scheduler-panel .rux--action-set {
+  [data-theme="ant-dark"] :is(#scheduler-panel, #scheduler-driver, #scheduler-bus) .rux--action-set {
     padding-inline: var(--scheduler-panel-side);
   }
-  /* The viewer and the editor each fill their own
-     window, neither the panel Design floats under the header, which
+  /* The viewer and the editors each fill their own
+     window, none the panel Design floats under the header, which
      geist-dark shortens by its taller header; each keeps its
      box's whole height. */
-  [data-theme="geist-dark"] .scheduler-page .rux--side-panel {
+  [data-theme="geist-dark"] :is(.scheduler-page, .scheduler-record-window) .rux--side-panel {
     block-size: 100%;
   }
 }
@@ -653,21 +653,21 @@
 :is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table td :is(.scheduler-bus-type, .scheduler-bus-equipment-marks) {
   margin-block: -1px;
 }
-/* Ant's tab is 46px (Design's rux-overrides.css), so the editor's tab
+/* Ant's tab is 46px (Design's rux-overrides.css), so an editor's tab
    strip, which overrides.css sizes from the control height, takes the tab's
    height in its place. */
-[data-theme="ant-dark"] #scheduler-panel-switch .rux--tabs {
+[data-theme="ant-dark"] :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs) .rux--tabs {
   block-size: 2.875rem;
 }
 /* GEIST'S, ANT'S AND APPLE'S TABS ARE AS WIDE AS THEIR WORDS in Design, 24px
-   and 32px apart. The editor's five keep the equal shares overrides.css deals
+   and 32px apart. The editors' five keep the equal shares overrides.css deals
    them instead, so all five stay in view on a phone, and a tab scrolled out
    of sight is one nobody opens. The gap and the list's inset Design gives these themes
    are taken back, so each share is a fifth. */
-:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-switch .rux--tabs__nav-link {
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs) .rux--tabs__nav-link {
   margin-inline-start: 0;
 }
-:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-switch .rux--tab--list {
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs) .rux--tab--list {
   padding-inline-start: 0;
 }
 /* A button's inset is 9px and its border here, where Carbon's is 15px, so
@@ -857,6 +857,69 @@
   [data-theme="rux-100"] .scheduler-page .scheduler-frame { border: 0; }
   [data-theme="rux-100"] .scheduler-page .scheduler-aside { --scheduler-pane-edges: 1px; border-block: 0; border-inline-end: 0; }
 }
+/* RUX 100'S BOARD IS ONE TOOLBAR OVER ONE ROW OF COLUMN NAMES, as a table's
+   is: the toolbar runs the page's width, over the drivers too, and under its
+   line Fleet, the days and Drivers head their columns. Fleet and Drivers are
+   their columns' Sort, whose menu ticks the order, with a count beside Fleet
+   while a pick narrows it. The toolbar is out of the week's flow, so the
+   week and the drivers each keep its height clear at their top, and the
+   drivers' week opening moves nothing in it. The date's glyph stands over
+   Fleet's word. A phone's week has its own bar and no columns to name. */
+@media (min-width: 42rem) {
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar {
+    position: absolute;
+    inset-inline: 0;
+    /* From its own place in the frame, up over the room kept for it. */
+    margin-block-start: calc(-1 * var(--rux-layout-size-height-md));
+  }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-weekbtn { padding-inline-start: var(--scheduler-pane-side); }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-frame, .scheduler-aside) { padding-block-start: var(--rux-layout-size-height-md); }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar__fleet, .scheduler-aside > .scheduler-aside__head > .scheduler-aside__title) { display: none; }
+  /* The rail's chevron ends the names' column, as the ⋮ ends the buses', on
+     the row its Sort is in, and under the toolbar's ⋮ while the week is shut.
+     It is drawn back over the band by its margins and not placed, because a
+     placed rail would lie over the toolbar's buttons and take their presses. */
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside {
+    /* Its line starts at the toolbar's foot, as the one beside the buses does. */
+    border-image: linear-gradient(transparent var(--rux-layout-size-height-md), var(--rux-border-subtle-01) var(--rux-layout-size-height-md)) 0 0 0 1;
+  }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside > .scheduler-aside__head {
+    --rux-layout-size-height-md: calc(var(--scheduler-band-h) - 2 * var(--scheduler-band-rule-w));
+    z-index: 5;
+    flex: none;
+    align-self: flex-start;
+    margin-block: var(--scheduler-band-rule-w) calc(var(--scheduler-band-rule-w) - var(--scheduler-band-h));
+    margin-inline-start: calc(var(--scheduler-rail-w) - 2.5rem - 1px);
+    min-inline-size: 0;
+    padding: 0;
+    background: none;
+  }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside > .scheduler-aside__head > .rux--btn { inline-size: 2.5rem; }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside[data-week] > .scheduler-aside__head { margin-inline-start: calc(var(--scheduler-rail-w) - var(--scheduler-surface-inset) - 2rem - 1px); }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside[data-week] > .scheduler-aside__head > .rux--btn { inline-size: 2rem; }
+  /* Each column's name starts over what the column holds: a day's over its
+     trips' words. */
+  [data-theme="rux-100"] .scheduler-band__strip .scheduler-day { justify-content: flex-start; }
+  [data-theme="rux-100"] .scheduler-sort__name { display: inline; }
+  [data-theme="rux-100"] .scheduler-sort__order { display: none; }
+  /* Drivers before the rail is first drawn, where its Sort will stand. */
+  [data-theme="rux-100"] .scheduler-avail__day--head > .scheduler-sort__name {
+    align-self: center;
+    padding-inline-start: var(--scheduler-pane-side);
+    color: var(--rux-text-primary);
+    font-weight: var(--rux-heading-compact-01-font-weight);
+  }
+  /* The count and its arrows fit the column beside the ⋮, so the button ends
+     at them. */
+  [data-theme="rux-100"] .scheduler-corner > .rux--btn[data-matching] { padding-inline-end: 0; }
+  [data-theme="rux-100"] [data-matching] .scheduler-sort__order {
+    display: inline;
+    margin-inline-start: var(--rux-spacing-02);
+    color: var(--rux-text-secondary);
+    font-size: var(--rux-label-01-font-size);
+    font-weight: var(--rux-label-01-font-weight);
+  }
+}
 /* The Apple themes' regions are a fill on the page, so each is told apart by
    that fill. Their day band is the region's own surface over a rule, as
    geist-dark's is. On apple-light a soft lift takes the place of the dark
@@ -875,6 +938,7 @@
 /* A panel brought in front of the board floats, and takes this theme's lift
    in place of the hard shadow Carbon casts. */
 [data-theme^="apple-"] .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
+[data-theme^="apple-"] .scheduler-page[data-takeover="record"] .scheduler-record-window .rux--side-panel,
 [data-theme^="apple-"] .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel,
 [data-theme^="apple-"] .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
   box-shadow: var(--scheduler-lift);
@@ -885,14 +949,16 @@
    one. Every box here is sized from its border, so the 1px comes out of the
    panel's width. */
 [data-theme="apple-dark"] .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
+[data-theme="apple-dark"] .scheduler-page[data-takeover="record"] .scheduler-record-window .rux--side-panel,
 [data-theme="apple-dark"] .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel,
 [data-theme="apple-dark"] .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
   border: 1px solid var(--rux-border-subtle-02);
 }
 /* One record's form is a region of its page, as the list it came from is:
    its fill on the page, on the surface's corner, 16px under the tab strip, its
-   fields 24px in as the trip editor's are. */
-[data-theme^="apple-"] .scheduler-pair-page .rux--tab-content {
+   fields 24px in as the trip editor's are. A driver's and a vehicle's window
+   has that inset and that fill of its own. */
+[data-theme^="apple-"] .scheduler-pair-page .rux--tab-content:not(.scheduler-record-window *) {
   margin-block-start: var(--rux-spacing-05);
   padding: var(--rux-spacing-06);
   background: var(--rux-layer);
@@ -1194,17 +1260,8 @@
   --frame-edge-surface-width: 1px;
   --frame-edge-surface: var(--frame-edge-surface-width) solid var(--rux-border-subtle-01);
 }
-/* THE TOOLBAR AND THE DAY NAMES ARE ONE HEAD, as Drivers and its Sort are, so
-   no line runs between them: the band keeps its line at its foot, where the
-   rows pass under it, and the room of the one over it, so its words stand
-   where the band's height centres them. A phone keeps the line, its toolbar
-   being taller than the pointer's. */
-@media (min-width: 42rem) {
-  [data-theme="rux-100"] .scheduler-band { border-block-start: 0; padding-block-start: var(--scheduler-band-rule-w); }
-  [data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day { border-block-start-color: transparent; }
-}
 /* Its panels are the board's sheet too, the to-do list, the trip editor,
-   the document panel and a record beside its list, parted by the same line, and what is raised in
+   the document panel and a record, parted by the same line, and what is raised in
    them stands as a trip does on the board. A row's hover and selection in
    them are the page's own washes, which show on any dark surface. */
 [data-theme="rux-100"] :is(.scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, .scheduler-record .rux--side-panel) {
@@ -1218,7 +1275,7 @@
   --scheduler-band-surface: var(--scheduler-region);
   --scheduler-band-rule-w: 1px;
 }
-[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel { border: 1px solid var(--rux-border-subtle-01); }
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record-window) .rux--side-panel { border: 1px solid var(--rux-border-subtle-01); }
 /* EVERY PANEL'S SIDES ARE THE TRIP EDITOR'S 24px here, a document's, the
    forms list's, the calculator's and a record's: the title, what is under it
    and the buttons' words stand on one edge. The forms list and the calculator
@@ -1252,11 +1309,11 @@
    either side of it, so it runs from the header's line to the window's foot
    and its far edge is the window's. */
 @media (min-width: 42rem) {
-  [data-theme="rux-100"] .scheduler-record:not([hidden]) {
+  [data-theme="rux-100"] .scheduler-record:not(.scheduler-record-window, [hidden]) {
     margin-block: calc(-1 * var(--frame-header-gap, var(--rux-spacing-05))) calc(-1 * var(--rux-spacing-07));
     margin-inline-end: calc(-1 * var(--rux-spacing-05));
   }
-  [data-theme="rux-100"] .scheduler-record > .rux--side-panel { border: 0; border-inline-start: 1px solid var(--rux-border-subtle-01); }
+  [data-theme="rux-100"] .scheduler-record:not(.scheduler-record-window) > .rux--side-panel { border: 0; border-inline-start: 1px solid var(--rux-border-subtle-01); }
 }
 /* The Forms list is print.html framed in the document panel, its own page,
    so it takes the panel's sheet, and its rows stand on it as the panel's;
@@ -1354,7 +1411,7 @@
   [data-theme="rux-100"] .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) ~ .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) { border-block-start: 1px solid var(--rux-border-subtle-01); }
 }
 /* The line beside the buses runs through the day band too, so it is one line
-   from the toolbar's divider to the board's foot. */
+   from the toolbar's foot to the board's. */
 [data-theme="rux-100"] .scheduler-band > .scheduler-corner::after {
   content: "";
   position: absolute;
@@ -1363,9 +1420,6 @@
   inline-size: 1px;
   background: var(--scheduler-head-line);
   pointer-events: none;
-}
-@media (min-width: 42rem) {
-  [data-theme="rux-100"] .scheduler-band > .scheduler-corner::after { inset-block-start: calc(-1 * var(--scheduler-band-rule-w)); }
 }
 /* A PANEL'S TILES ARE THE SAME CARD: a tile in the trip editor, the
    document panel or a record is the raised surface inside the board's line with the

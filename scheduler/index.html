@@ -487,9 +487,10 @@
                  render() in data.js replaces all of it. -->
             <div class="scheduler-band scheduler-band--skeleton frame-sticky frame-translucent" id="scheduler-band" data-frame-sticky-for="scheduler-week">
               <!-- The corner over the buses holds their Sort, which names the
-                   order, and the column's own ⋮. render() keeps it. -->
+                   order, or in Rux 100 the column, and the column's own ⋮.
+                   render() keeps it. -->
               <div class="scheduler-corner">
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-fleet-sort" aria-haspopup="menu" aria-expanded="false" aria-label="Sorted newest first. Change the order"><span id="scheduler-fleet-sort-text">Newest</span><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-fleet-sort" aria-haspopup="menu" aria-expanded="false" aria-label="Fleet, sorted newest first. Change the order"><span><span class="scheduler-sort__name">Fleet</span><span class="scheduler-sort__order" id="scheduler-fleet-sort-text">Newest</span></span><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--sm rux--layout--size-sm" id="scheduler-fleet-more" aria-haspopup="menu" aria-expanded="false" aria-label="Fleet column options"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
               </div>
               <div class="scheduler-band__strip"><div class="scheduler-days">
@@ -631,7 +632,7 @@
                 <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg>
               </button>
             </div>
-            <div class="scheduler-avail__days frame-sticky frame-translucent" id="scheduler-avail-days" data-frame-sticky-for="scheduler-avail"><div class="scheduler-avail__day scheduler-avail__day--head"></div></div>
+            <div class="scheduler-avail__days frame-sticky frame-translucent" id="scheduler-avail-days" data-frame-sticky-for="scheduler-avail"><div class="scheduler-avail__day scheduler-avail__day--head"><span class="scheduler-sort__name">Drivers</span></div></div>
             <div class="scheduler-week scheduler-week--avail" id="scheduler-avail" role="region" aria-label="Drivers" aria-busy="true">
               <div class="scheduler-grid scheduler-avail__grid" id="scheduler-avail-grid">
                 <div class="scheduler-avail__row"><div class="scheduler-avail__name"><span class="rux--skeleton__text scheduler-skeleton-who"></span></div></div>
@@ -884,6 +885,11 @@
       </div>
     </aside>
           </div>
+          <!-- A driver's record and a vehicle's, each a window over the board
+               as the trip editor's is. They are drivers.html's and fleet.html's
+               own, which record-window.js brings in when one is first opened. -->
+          <div class="scheduler-record scheduler-record-window" id="scheduler-driver-column" hidden></div>
+          <div class="scheduler-record scheduler-record-window" id="scheduler-bus-column" hidden></div>
         </div>
 
       </div>
@@ -2417,8 +2423,10 @@
 <script src="week-views.js"></script>
 <script src="/design/js/frame-window.js"></script>
 <script src="/design/js/frame-sticky.js"></script>
+<script src="windows.js"></script>
 <script src="customer-names.js"></script>
 <script src="data.js"></script>
+<script src="record-window.js"></script>
 <script src="to-do.js"></script>
 <script src="availability.js"></script>
 <script src="waiting.js"></script>

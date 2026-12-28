@@ -79,7 +79,7 @@ None open.
   `scheduler/tools/check-to-do.mjs`'s sample trips and §3 of
   `scheduler/docs/booking.md` in the same commit.
 - [ ] Move the licence and medical card rule, `expiry` in
-  `scheduler/drivers.js`, into a module the Drivers page and Today both
+  `scheduler/driver-record.js`, into a module the Drivers page and Today both
   load, its words unchanged.
 - [ ] Add a metric row that reflows, four across at lg, two at md and one at
   sm, to `design/templates/dashboard-page.html` with invented content, from

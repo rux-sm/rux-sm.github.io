@@ -12,11 +12,15 @@
 .rux--side-panel .rux--tab-content { padding-inline: 0; }
 
 /* A page pair's tab panels line up with the page title rather than inset
-   16px from it, and open 32px under the tab strip. */
-.scheduler-pair-page .rux--tab-content {
+   16px from it, and open 32px under the tab strip, on the page and in a
+   record's window over the board. */
+:is(.scheduler-pair-page, .scheduler-record) .rux--tab-content {
   padding-inline: 0;
   padding-block: var(--rux-spacing-07) 0;
 }
+/* A record's tab is its own layer, as the trip editor's form is, so a date
+   field's raised icon passes under the tab strip's glass. */
+.scheduler-record .rux--tab-content { isolation: isolate; }
 
 /* `.rux--text-area` sets no width, so inside its flex wrapper it sits at the
    browser's default `cols` width; in a panel or a modal it grows to fill the
@@ -69,13 +73,13 @@
 }
 }
 
-/* The trip editor and a document panel each fill their window, Design's
+/* The trip editor, a document panel and a record each fill their window, Design's
    `frame-window`, whose hidden box hides it, so it fades out with it whole. A
    file opened larger has left the window. It floats over the board, so it
    takes an edge in every theme, the board under it being its own colour in
    some, and the theme's lift. */
 @media (min-width: 42rem) {
-  :is(.scheduler-trip, .scheduler-viewer).frame-window > .rux--side-panel:not(.rux--side-panel--has-overlay, [popover]) {
+  :is(.scheduler-trip, .scheduler-viewer, .scheduler-record-window).frame-window > .rux--side-panel:not(.rux--side-panel--has-overlay, [popover]) {
     display: grid;
     inline-size: 100%;
     max-inline-size: none;
@@ -94,12 +98,13 @@
    them and keep the curve the theme gives them, and so the board it covers is
    still visible around it. It keeps its own width where that fits inside the
    inset and takes what the inset leaves where it does not. On a phone the
-   editor alone is a sheet instead, as Carbon's side panel is at `sm`: a 16px
+   two editors are sheets instead, as Carbon's side panel is at `sm`: a 16px
    strip of board beside a form is nothing to read, only a seam.
 
    Carbon's two-class specificity, and then some, to beat the `position: static`
    a panel is given above. */
 .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
+.scheduler-page[data-takeover="record"] .scheduler-record-window .rux--side-panel,
 .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel {
   position: fixed;
   /* Design's gap under the bar, and clear of the phone's home bar. */
@@ -113,10 +118,11 @@
   box-shadow: 0 2px 6px var(--rux-shadow);
   transition: none;
 }
-/* The editor docks to the right and a document to the left. Both insets are
+/* The trip editor and a record dock to the right and a document to the left. Both insets are
    named, not one: a panel given a width and both edges would take the start edge and
    ignore the other. */
-.scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel {
+.scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
+.scheduler-page[data-takeover="record"] .scheduler-record-window .rux--side-panel {
   inset-inline: auto var(--rux-spacing-05);
   inline-size: min(var(--scheduler-editor-w), calc(100% - 2 * var(--rux-spacing-05)));
   max-inline-size: none;
@@ -130,7 +136,8 @@
    keyframes, which start when the page is marked as having it in front, as
    app.css's panels coming and going says. */
 @media (prefers-reduced-motion: no-preference) {
-  .scheduler-page[data-takeover="editor"]:not([data-motion="off"]) .scheduler-trip .rux--side-panel {
+  .scheduler-page[data-takeover="editor"]:not([data-motion="off"]) .scheduler-trip .rux--side-panel,
+  .scheduler-page[data-takeover="record"]:not([data-motion="off"]) .scheduler-record-window .rux--side-panel {
     animation: side-panel-entrance-right 150ms cubic-bezier(0, 0, .38, .9) both;
   }
   .scheduler-page[data-takeover="viewer"]:not([data-motion="off"]) .scheduler-viewer .rux--side-panel {
@@ -139,6 +146,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .scheduler-page[data-takeover="editor"]:not([data-motion="off"]) .scheduler-trip .rux--side-panel,
+  .scheduler-page[data-takeover="record"]:not([data-motion="off"]) .scheduler-record-window .rux--side-panel,
   .scheduler-page[data-takeover="viewer"]:not([data-motion="off"]) .scheduler-viewer .rux--side-panel {
     animation: side-panel-entrance-reduced 150ms cubic-bezier(0, 0, .38, .9) both;
   }
@@ -149,18 +157,20 @@
    stand full-width over whichever panel was asked for last. It is still open,
    and comes back the moment the one in front closes. */
 .scheduler-page[data-takeover]:not([data-takeover="editor"]) .scheduler-trip .rux--side-panel,
+.scheduler-page[data-takeover]:not([data-takeover="record"]) .scheduler-record-window .rux--side-panel,
 .scheduler-page[data-takeover]:not([data-takeover="viewer"]) .scheduler-viewer .rux--side-panel {
   display: none;
 }
 /* Below md there is nothing beside a panel to leave room for. The document
-   panel takes all the inset leaves rather than its own width; the editor
+   panel takes all the inset leaves rather than its own width; an editor
    fills the window under the header, square, down to the home bar, with no
    shadow, there being nothing beside it to float over. */
 @media (max-width: 41.98rem) {
   .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel {
     inline-size: calc(100% - 2 * var(--rux-spacing-05));
   }
-  .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel {
+  .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
+  .scheduler-page[data-takeover="record"] .scheduler-record-window .rux--side-panel {
     inset: var(--frame-header, 3rem) 0 0;
     inline-size: auto;
     padding-block-end: var(--scheduler-safe-bottom);
@@ -362,15 +372,18 @@
    row, and a hidden one leaves an empty row rather than taking the content's
    height. */
 #scheduler-panel { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
-/* THE EDITOR'S SIDES ARE 24px, a step over Carbon's 16px, the same on both,
+/* THE EDITOR'S SIDES ARE 24px, and a driver's and a vehicle's with them, a step over
+   Carbon's 16px, the same on both,
    for its title, its fields and its buttons' words alike. A scrollbar that
    floats widens to 16px under a pointer, and stands 8px clear of the fields.
    A phone keeps the 16px, its width being short and a finger never widening
    the bar. */
 @media (min-width: 42rem), (any-hover: hover) {
-  #scheduler-panel { --scheduler-panel-side: var(--rux-spacing-06); }
+  :is(#scheduler-panel, #scheduler-driver, #scheduler-bus) { --scheduler-panel-side: var(--rux-spacing-06); }
 }
-#scheduler-panel > .rux--side-panel__header { grid-row: 1; padding-inline: var(--scheduler-panel-side); }
+#scheduler-panel > .rux--side-panel__header { grid-row: 1; }
+:is(#scheduler-panel, #scheduler-driver, #scheduler-bus) > .rux--side-panel__header { padding-inline: var(--scheduler-panel-side); }
+:is(#scheduler-driver, #scheduler-bus) > .rux--side-panel__inner-content { padding-inline: var(--scheduler-panel-side); }
 #scheduler-presence-note { grid-row: 2; }
 #scheduler-panel-switch { grid-area: 3 / 1; z-index: 1; }
 /* The form starts in the tab bar's row, under it, so what scrolls up passes
@@ -741,7 +754,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    Drivers page's Forms to sign table does under its tabs. Settings and the
    Quote calculator shrink the same way. */
 :is(.scheduler-pair-page, .scheduler-quote-page) .rux--css-grid-column,
-:is(.scheduler-pair-page, .scheduler-quote-page) .rux--stack-vertical > * { min-inline-size: 0; }
+:is(.scheduler-pair-page, .scheduler-record, .scheduler-quote-page) .rux--stack-vertical > * { min-inline-size: 0; }
 /* A record list fills the window under the header, as the board does: the
    list and the record panel start level, the list's rows scrolling in their
    own box under its band, which carries the page's title, and the panel
@@ -775,8 +788,8 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   min-block-size: 0;
   overflow: auto;
 }
-/* The column heads are the board's day band: 2rem, Carbon's sm row, on the
-   band's surface, turning to Design's glass once rows scroll under them, as
+/* The column heads are 2rem, Carbon's sm row, on the board's day band's
+   surface, turning to Design's glass once rows scroll under them, as
    the day band does. Design's frame-sticky on the head keeps it at the top
    of the rows' box. The scrolling box in the selector meets the dense themes'
    own head height in rux-overrides.css at its specificity, after it. */
@@ -832,16 +845,26 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
     inline-size: 100%;
   }
 }
-/* It comes in as Carbon's side panel does, sliding its --panel-transform in
+/* A record's row keeps room at its end for its actions as wide as they are:
+   Carbon lays them over the row and keeps 4rem, one icon's, where these are
+   two buttons in words, which a long line would run under. */
+.scheduler-record .rux--contained-list-item--with-action { display: flex; }
+.scheduler-record .rux--contained-list-item--with-action .rux--contained-list-item__content {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  padding-inline-end: var(--rux-spacing-03);
+}
+.scheduler-record .rux--contained-list-item__action { position: static; flex: none; }
+/* Beside its list it comes in as Carbon's side panel does, sliding its --panel-transform in
    and fading up over 150ms on the productive entrance curve, from Carbon's own
    starting style; with less motion asked for it only fades. */
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
-  .scheduler-record > .rux--side-panel {
+  .scheduler-record:not(.scheduler-record-window) > .rux--side-panel {
     transition: opacity 150ms cubic-bezier(0, 0, .38, .9), transform 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
   }
 }
 @media (min-width: 42rem) and (prefers-reduced-motion: reduce) {
-  .scheduler-record > .rux--side-panel {
+  .scheduler-record:not(.scheduler-record-window) > .rux--side-panel {
     transform: none;
     transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
   }
@@ -1015,13 +1038,19 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    neighbours draw in. */
 :is(.scheduler-toolbar, .scheduler-band, .scheduler-avail__days, .scheduler-pane-tools) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
 /* Sort heads the names' column, so it is the band's height between its
-   rules, which a theme that rules the band takes from Carbon's 32px, and its
+   rules, which a theme that rules the band takes from it, and its
    label is in the column headings' type, the day letters' beside it. Its
    size is set where Carbon reads it, so the button's padding follows. */
 :is(.scheduler-avail__day--head, .scheduler-band > .scheduler-corner) > .rux--btn {
-  --rux-layout-size-height-local: calc(2rem - 2 * var(--scheduler-band-rule-w));
+  --rux-layout-size-height-local: calc(var(--scheduler-band-h) - 2 * var(--scheduler-band-rule-w));
   font-weight: var(--rux-heading-compact-01-font-weight);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+}
+/* The ⋮ beside the fleet's Sort is Carbon's sm across, so its dots end the
+   tiles' column and a count has room in the Sort. */
+.scheduler-band > .scheduler-corner > .rux--btn--icon-only {
+  min-inline-size: 0;
+  inline-size: calc(2rem - 2 * var(--scheduler-band-rule-w));
 }
 
 /* Carbon spaces a checkbox for a single column: the first after a label

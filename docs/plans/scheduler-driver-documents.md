@@ -43,7 +43,7 @@ What is built is in `scheduler/docs/screen-inventory.md` and
   columns they read now. Either date can only be typed while no paper of
   its kind is on file, and then says it came from the paper.
 - **A paper is ending soon from 30 days before its `ends_on`,** the
-  `WARN_DAYS` that `document-status.js` and `drivers.js` already use. The
+  `WARN_DAYS` that `document-status.js` and `driver-record.js` already use. The
   licence and medical card warn on the driver list, Needs attention and a
   trip through the dates the papers set; every other paper warns on the
   driver's Documents tab.

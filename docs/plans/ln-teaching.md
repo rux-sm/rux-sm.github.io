@@ -67,6 +67,12 @@ different skills, and a consultant is paid for the second.
   earlier topic already.
 - **Atlas's learning plans decide what is studied in each area;** the course
   file only puts the resulting topics in order.
+- **The basics come before SIC:** checking inventory, shipping from stock,
+  purchase to receipt, a warehouse transfer and a production order. TPOP leans
+  on all of them and their guides are verified, so each needs only its words,
+  lab and questions.
+- **Every topic has one picture,** drawn the way atlas's maps are drawn,
+  starting with TPOP's two warehouses.
 
 ### The coverage report
 
@@ -112,12 +118,7 @@ reminders by email or phone, and a topic the reader writes on the page.
 
 ## Questions
 
-- **Do the basics become topics before SIC?** The plan's answer is yes:
-  checking inventory, shipping from stock, purchase to receipt, a warehouse
-  transfer and a production order. TPOP leans on all of them, and their guides
-  are already verified, so each needs only its words, lab and questions.
-- **Is one picture a topic worth its cost?** The plan's answer is yes, drawn
-  the way atlas's maps are drawn, starting with TPOP's two warehouses.
+None open.
 
 ## Tasks
 

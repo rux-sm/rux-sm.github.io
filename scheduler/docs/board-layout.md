@@ -81,12 +81,12 @@ the board's day names.
 **In Rux 100 from 672px up the board is one toolbar over one row of column
 names.** The toolbar runs the page's width inside its 16px, over the drivers
 too, the date's glyph over Fleet and the ⋮ at the drivers' far edge. Its
-buttons are 40px, 8px apart, each in a 1px line of the panels' grey. 16px under
+buttons are 40px, 8px apart, each in a 1px border of the panels' grey. 16px under
 it each panel's own line is the top of its band, and the line beside the buses
 runs from there to the panel's foot. Fleet and Drivers are in the bands' corners, 24px in over
-the tiles' words, and are the Sort of their columns: the menu ticks the order,
-and a filtered fleet's count, `2 match`, stands in label-01 beside Fleet. A
-day's name starts over its trips' words. The rail's chevron ends the drivers'
+the tiles' words, names alone: their orders and Show equipment are submenus of
+the toolbar's ⋮, and a filtered fleet's count, `2 match`, stands in label-01
+beside Fleet. A day's name starts over its trips' words. The rail's chevron ends the drivers'
 corner, under the ⋮ while the week is shut.
 
 A scroll stops where the hand leaves it, between rows and days. Once the

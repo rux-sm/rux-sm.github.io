@@ -405,8 +405,8 @@
 }
 .scheduler-band > .scheduler-corner { position: relative; flex: none; z-index: 1; }
 .scheduler-band :is(.scheduler-corner, .scheduler-day) { block-size: 100%; border-block: 0; }
-/* A Sort names its order. Its column's name is in it too, for a theme that
-   heads the column with it in place of a title over it. */
+/* A Sort names its order. Its column's name stands beside it, for a theme that
+   heads the column with that in place of a title over it and a Sort. */
 .scheduler-sort__name { display: none; }
 /* The column's Sort and ⋮ stand flush in the corner, the rail's Sort's way,
    one at each end. */

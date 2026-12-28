@@ -2274,8 +2274,9 @@
     // A row that moved drops the focus it held.
     if (focused !== document.activeElement && gridEl.contains(focused)) focused.focus({ preventScroll: true });
     const button = document.getElementById('scheduler-fleet-sort');
-    document.getElementById('scheduler-fleet-sort-text').textContent = fleetPicks.size ? `${fitting.size} match` : 'Newest';
-    button.toggleAttribute('data-matching', fleetPicks.size > 0);
+    const count = fleetPicks.size ? `${fitting.size} match` : '';
+    document.getElementById('scheduler-fleet-sort-text').textContent = count || 'Newest';
+    document.getElementById('scheduler-fleet-count').textContent = count;
     button.setAttribute('aria-label', fleetPicks.size
       ? `Fleet, ${fitting.size} ${vehicleNoun(fitting.size)} match and stand first. Change the order` : 'Fleet, sorted newest first. Change the order');
   }
@@ -13879,13 +13880,13 @@
     /* The column header, in the band above the pane, then every driver, edge
        to edge in the pane, in the order the corner's Sort says. */
     const head = availBand;
+    // Sort is drawn again, so the focus it held goes to the new one.
+    const held = head.contains(document.activeElement) ? document.activeElement.id : '';
     head.textContent = '';
-    // The corner holds Sort, a ghost button naming the order, or in Rux 100 the column, which opens its menu.
+    // The corner holds Sort, a ghost button naming the order, which opens its menu, or in Rux 100 the column's name.
     const corner = el('div', 'scheduler-avail__day scheduler-avail__day--head');
     const sortButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm');
-    const sortLabel = el('span');
-    sortLabel.append(el('span', 'scheduler-sort__name', 'Drivers'), el('span', 'scheduler-sort__order', RAIL_SORTS[view.railSort]));
-    sortButton.appendChild(sortLabel);
+    sortButton.appendChild(el('span', '', RAIL_SORTS[view.railSort]));
     sortButton.type = 'button';
     sortButton.id = 'scheduler-rail-sort';
     sortButton.setAttribute('aria-haspopup', 'true');
@@ -13894,8 +13895,9 @@
     const sortIcon = svgUse('#i-arrows--vertical', '16', '0 0 32 32');
     sortIcon.classList.add('rux--btn__icon');
     sortButton.appendChild(sortIcon);
-    corner.appendChild(sortButton);
+    corner.append(el('span', 'scheduler-sort__name', 'Drivers'), sortButton);
     head.appendChild(corner);
+    if (held) document.getElementById(held)?.focus({ preventScroll: true });
     for (let i = first; i < first + count; i++) {
       const d = addDays(weekStart, i);
       /* One letter, taken from the locale's own `short` weekday, for the
@@ -15513,7 +15515,7 @@
     window.SchedulerWeek.confirmedHue(view.grayConfirmed ? 'gray' : 'blue');
     // Activity: what the page loads and holds, in the header.
     window.SchedulerActivity?.show(view.activity);
-    for (const item of viewMenu?.querySelectorAll('[role="menuitemcheckbox"], [role="menuitemradio"]') || []) {
+    for (const item of viewMenu?.querySelectorAll('[data-view], [data-motion], [data-week-start]') || []) {
       const key = item.dataset.view;
       const on = item.dataset.motion ? view.motion === item.dataset.motion
         : item.dataset.weekStart ? view.weekStart === item.dataset.weekStart
@@ -15532,6 +15534,7 @@
     if (!viewMenu) return;
     // A second press closes it, as every overflow button's does.
     if (window.Rux?.menu?.isOpen?.(viewMenu)) { window.Rux.menu.close(viewMenu); return; }
+    dressColumnRows();
     const r = viewTrigger.getBoundingClientRect();
     popMenuAt(viewMenu, { clientX: r.left, clientY: r.bottom }, viewTrigger, { end: true });
     viewTrigger.setAttribute('aria-expanded', 'true');
@@ -15568,27 +15571,61 @@
     if (key === 'grayConfirmed') drawHeld();
   });
 
-  /* The Fleet column's Sort and ⋮ open their menus under the corner as the
-     rail's does. A pick sorts at once and shuts the menu, as every menu's
-     does, and the board goes to its top, where the matches are. */
+  /* THE COLUMNS' OPTIONS. The Fleet column's Sort and ⋮ open their menus under
+     the corner as the rail's Sort does, and where the theme draws none of the
+     three, the toolbar's ⋮ holds their rows in a submenu a column. A pick
+     sorts at once and shuts the menu, as every menu's does. */
   const tickItem = (item, on) => {
     item.setAttribute('aria-checked', String(on));
     item.querySelector('.rux--menu-item__selection-icon')?.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
   };
-  const fleetMenus = [
-    ['scheduler-fleet-sort', 'scheduler-fleet-sort-menu', menu => {
-      const most = window.SchedulerFleetSort.mostSeats(stripRows.filter(r => r.bus).map(r => r.bus));
-      for (const item of menu.querySelectorAll('[data-fleet-pick]')) tickItem(item, fleetPicks.has(item.dataset.fleetPick));
-      tickItem(menu.querySelector('[data-fleet-newest]'), !fleetPicks.size);
-      menu.querySelector('[data-fleet-pick="seats"] .rux--menu-item__label').textContent = most ? `${most} seats` : 'Most seats';
-    }],
-    ['scheduler-fleet-more', 'scheduler-fleet-more-menu', menu => tickItem(menu.querySelector('[data-fleet-equipment]'), view.equipment)],
+  function tickFleetMenu(menu) {
+    const most = window.SchedulerFleetSort.mostSeats(stripRows.filter(r => r.bus).map(r => r.bus));
+    for (const item of menu.querySelectorAll('.rux--menu-item')) {
+      const pick = item.dataset.fleetPick;
+      tickItem(item, item.hasAttribute('data-fleet-equipment') ? view.equipment : pick ? fleetPicks.has(pick) : !fleetPicks.size);
+      if (pick === 'seats') item.querySelector('.rux--menu-item__label').textContent = most ? `${most} seats` : 'Most seats';
+    }
+  }
+  // A pick takes the board to its top, where the matches are.
+  function pickFleet(e) {
+    const item = e.target.closest('.rux--menu-item');
+    if (!item) return;
+    if (item.hasAttribute('data-fleet-equipment')) {
+      view.equipment = !view.equipment;
+      applyView();
+      saveView('equipment');
+      return;
+    }
+    const pick = item.dataset.fleetPick;
+    if (!pick) fleetPicks.clear();
+    else if (!fleetPicks.delete(pick)) fleetPicks.add(pick);
+    sortFleet();
+    schEl.scrollTo({ top: 0, behavior: boardStill() ? 'instant' : 'smooth' });
+  }
+  // The rail's order is one at a time; a pick saves the view and draws the rail again in it.
+  function tickRailMenu(menu) {
+    for (const item of menu.querySelectorAll('[data-rail-sort]')) tickItem(item, item.dataset.railSort === view.railSort);
+  }
+  function pickRail(e) {
+    const order = e.target.closest('[data-rail-sort]')?.dataset.railSort;
+    if (!order || order === view.railSort) return;
+    view.railSort = order;
+    saveView('railSort');
+    drawRoster(true);
+  }
+  const columnMenus = [
+    ['scheduler-fleet-sort', 'scheduler-fleet-sort-menu', tickFleetMenu, pickFleet],
+    ['scheduler-fleet-more', 'scheduler-fleet-more-menu', tickFleetMenu, pickFleet],
+    ['scheduler-rail-sort', 'scheduler-rail-sort-menu', tickRailMenu, pickRail],
   ];
-  for (const [triggerId, menuId, dress] of fleetMenus) {
-    const trigger = document.getElementById(triggerId);
+  for (const [triggerId, menuId, dress, press] of columnMenus) {
     const menu = document.getElementById(menuId);
-    if (!trigger || !menu) continue;
-    trigger.addEventListener('click', () => {
+    if (!menu) continue;
+    // The rail draws its Sort afresh, so a press is heard on the page.
+    document.addEventListener('click', e => {
+      const trigger = e.target.closest(`#${triggerId}`);
+      if (!trigger) return;
       if (window.Rux?.menu?.isOpen?.(menu)) { window.Rux.menu.close(menu); return; }
       dress(menu);
       const r = trigger.getBoundingClientRect();
@@ -15596,57 +15633,44 @@
       trigger.setAttribute('aria-expanded', 'true');
     });
     menu.addEventListener('click', e => {
-      const item = e.target.closest('.rux--menu-item');
-      if (!item) return;
-      if (item.hasAttribute('data-fleet-equipment')) {
-        view.equipment = !view.equipment;
-        applyView();
-        saveView('equipment');
-      } else {
-        const pick = item.dataset.fleetPick;
-        if (!pick) fleetPicks.clear();
-        else if (!fleetPicks.delete(pick)) fleetPicks.add(pick);
-        sortFleet();
-        schEl.scrollTo({ top: 0, behavior: boardStill() ? 'instant' : 'smooth' });
-      }
+      if (!e.target.closest('.rux--menu-item')) return;
+      // Shut first, so the focus is back on Sort when the rail draws it again.
+      window.Rux?.menu?.close?.(menu, { restoreFocus: true });
+      press(e);
     });
     menu.addEventListener('rux:menu-closed', () => {
       menu.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
+      document.getElementById(triggerId)?.setAttribute('aria-expanded', 'false');
     });
   }
 
-  /* The rail's Sort opens its menu under the corner, joined to it as the ⋮'s
-     is, a radio item an order; a pick saves the view and draws the rail
-     again in that order. */
-  const railSortMenu = document.getElementById('scheduler-rail-sort-menu');
-  document.addEventListener('click', e => {
-    const trigger = e.target.closest('#scheduler-rail-sort');
-    if (!trigger || !railSortMenu) return;
-    if (window.Rux?.menu?.isOpen?.(railSortMenu)) { window.Rux.menu.close(railSortMenu); return; }
-    for (const item of railSortMenu.querySelectorAll('[data-rail-sort]')) {
-      const on = item.dataset.railSort === view.railSort;
-      item.setAttribute('aria-checked', String(on));
-      item.querySelector('.rux--menu-item__selection-icon')?.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
+  // The toolbar's ⋮ takes a column's rows from the menus its buttons would open.
+  const columnRows = [
+    ['scheduler-menu-fleet', ['scheduler-fleet-sort', 'scheduler-fleet-more'], tickFleetMenu, pickFleet],
+    ['scheduler-menu-drivers', ['scheduler-rail-sort'], tickRailMenu, pickRail],
+  ].map(([rowId, triggerIds, dress, press]) => {
+    const row = document.getElementById(rowId);
+    const list = row?.querySelector('.rux--menu');
+    if (!list) return null;
+    triggerIds.forEach((id, i) => {
+      if (i) {
+        const rule = el('li', 'rux--menu-item-divider');
+        rule.setAttribute('role', 'separator');
+        list.append(rule);
+      }
+      list.append(...[...document.getElementById(`${id}-menu`).children].map(item => item.cloneNode(true)));
+    });
+    list.addEventListener('click', press);
+    return { row, list, dress, trigger: triggerIds[0] };
+  }).filter(Boolean);
+  function dressColumnRows() {
+    for (const { row, list, dress, trigger } of columnRows) {
+      // A column that is on screen with no Sort of its own.
+      const button = document.getElementById(trigger);
+      row.hidden = !button?.parentElement.checkVisibility() || button.checkVisibility();
+      dress(list);
     }
-    const r = trigger.getBoundingClientRect();
-    popMenuAt(railSortMenu, { clientX: r.left, clientY: r.bottom }, trigger);
-    trigger.setAttribute('aria-expanded', 'true');
-  });
-  railSortMenu?.addEventListener('click', e => {
-    const item = e.target.closest('[data-rail-sort]');
-    if (!item) return;
-    window.Rux?.menu?.close?.(railSortMenu);
-    if (item.dataset.railSort === view.railSort) return;
-    view.railSort = item.dataset.railSort;
-    saveView('railSort');
-    drawRoster(true);
-  });
-  railSortMenu?.addEventListener('rux:menu-closed', () => {
-    railSortMenu.hidden = true;
-    const trigger = document.getElementById('scheduler-rail-sort');
-    trigger?.setAttribute('aria-expanded', 'false');
-  });
+  }
 
   // A submenu's closing bubbles here too, and leaves the ⋮'s menu open.
   viewMenu?.addEventListener('rux:menu-closed', e => {

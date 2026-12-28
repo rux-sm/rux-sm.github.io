@@ -487,10 +487,11 @@
                  render() in data.js replaces all of it. -->
             <div class="scheduler-band scheduler-band--skeleton frame-sticky frame-translucent" id="scheduler-band" data-frame-sticky-for="scheduler-week">
               <!-- The corner over the buses holds their Sort, which names the
-                   order, or in Rux 100 the column, and the column's own ⋮.
-                   render() keeps it. -->
+                   order, and the column's own ⋮, or in Rux 100 the column's name
+                   alone. render() keeps it. -->
               <div class="scheduler-corner">
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-fleet-sort" aria-haspopup="menu" aria-expanded="false" aria-label="Fleet, sorted newest first. Change the order"><span><span class="scheduler-sort__name">Fleet</span><span class="scheduler-sort__order" id="scheduler-fleet-sort-text">Newest</span></span><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
+                <span class="scheduler-sort__name">Fleet <span class="scheduler-sort__count" id="scheduler-fleet-count"></span></span>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-fleet-sort" aria-haspopup="menu" aria-expanded="false" aria-label="Fleet, sorted newest first. Change the order"><span id="scheduler-fleet-sort-text">Newest</span><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--sm rux--layout--size-sm" id="scheduler-fleet-more" aria-haspopup="menu" aria-expanded="false" aria-label="Fleet column options"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
               </div>
               <div class="scheduler-band__strip"><div class="scheduler-days">
@@ -1043,6 +1044,23 @@
       <div class="rux--menu-item__label">Confirmed trips in gray</div>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
+    <!-- The two columns' orders and what the fleet shows, where the theme heads
+         them with no Sort or ⋮ of their own; data.js fills each from those
+         buttons' menus. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="0" aria-haspopup="true" aria-expanded="false" id="scheduler-menu-fleet" hidden>
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__icon"></div>
+      <div class="rux--menu-item__label">Fleet</div>
+      <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
+      <ul class="rux--menu rux--menu--sm rux--menu--with-selectable-items" role="menu" aria-label="Fleet" tabindex="-1"></ul>
+    </li>
+    <li class="rux--menu-item" role="menuitem" tabindex="0" aria-haspopup="true" aria-expanded="false" id="scheduler-menu-drivers" hidden>
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__icon"></div>
+      <div class="rux--menu-item__label">Drivers</div>
+      <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
+      <ul class="rux--menu rux--menu--sm rux--menu--with-selectable-items" role="menu" aria-label="Drivers" tabindex="-1"></ul>
+    </li>
     <!-- Two settings with a few choices each, each in a submenu of its own
          as Carbon groups a choice, so its name is said once: the week's first
          day, where Today starts each week on today's weekday, and how much a

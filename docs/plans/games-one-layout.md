@@ -64,7 +64,8 @@ until it holds everything the panes do, and deletes the panes.
   the game's options.
 - **The wall is under the game:** its head with the console's name, how
   many games, Show, Sort and the console's Set up and settings, then every
-  cover. A game this Mac lacks is marked as the Library marks it.
+  cover. Sort says the order the wall stands in and a press turns it to
+  the next. A game this Mac lacks is marked as the Library marks it.
 - **Scrolling the wall leaves the game as a band** under the top row: its
   cover, logo, facts and the same four buttons, so Play is never off
   screen.
@@ -118,8 +119,9 @@ pane goes where this table puts the pane's parts.
 - **Start opens the game's options,** as a console's own menu button
   does; today it plays, which A does.
 - **A trigger chooses the console before or after, a bumper the next
-  letter,** the left stick pressed in turns Show, Select makes a favorite,
-  and the right stick scrolls.
+  letter,** or three rows on where the wall is not A to Z; the left stick
+  pressed in turns Show, Select makes a favorite, and the right stick
+  scrolls.
 - **B goes back a step:** it closes what is open, and on the wall goes to
   its top.
 - **The right stick pressed in opens Search with the Library's keyboard,**
@@ -205,10 +207,8 @@ None open.
 - [ ] The pointer on the view: a press chooses and two play, the wheel
       scrolls, a cover drags onto its console, and the hints and letters
       show only for a controller.
-- [ ] The wall's head on the view: Show, Sort, Play next, Set up, the
-      emulator's Settings and a playlist's ⋮, each reached by a
-      controller, and the covers in Sort's order, a playlist's in its
-      own, where the view stands them A to Z.
+- [ ] A playlist's ⋮ in the wall's head on the view: Rename, its words,
+      its picture and Delete, with the keyboard for names.
 - [ ] The game's options as a panel: everything Game settings ⋮, About
       this copy and Manual hold.
 - [ ] The Saves panel's remaining actions: Rename, its note, Earlier

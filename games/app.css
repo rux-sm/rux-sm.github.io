@@ -805,6 +805,9 @@ button.games-slot__box:disabled:hover { background: transparent; }
 @starting-style { .games-window { opacity: 0; } }
 .games-window__pane { block-size: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--rux-layer-01); border: 1px solid var(--rux-border-subtle-01); border-radius: var(--frame-radius-surface, 0px); box-shadow: 0 2px 6px var(--rux-shadow); }
 .games-window--front { z-index: 1003; }
+/* Over the Library in one layout, which is over the header while a controller is in use. */
+.games-tv:not([hidden]) ~ .games-window { z-index: 8600; }
+.games-tv:not([hidden]) ~ .games-window--front { z-index: 8601; }
 .games-window .games-pane__label { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-window__state { flex: none; margin-inline-start: auto; }
 .games-window__moves { flex: none; display: flex; }
@@ -960,12 +963,21 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__head { display: flex; align-items: baseline; gap: calc(1.5 * var(--games-tv-u)); box-sizing: border-box; block-size: calc(5 * var(--games-tv-u)); padding-block-start: calc(1 * var(--games-tv-u)); }
 .games-tv .games-tv__head-name { font-size: calc(2.25 * var(--games-tv-u)); line-height: 1.2; font-weight: 600; }
 .games-tv__count { color: var(--rux-text-secondary); }
+/* The head's end: Play next, Set up, Show's three, Sort and the emulator's settings, the one the arrows are on ringed. */
+.games-tv__tools { align-self: center; margin-inline-start: auto; display: flex; align-items: center; gap: calc(0.75 * var(--games-tv-u)); white-space: nowrap; }
+.games-tv__tools-said { color: var(--rux-text-secondary); margin-inline-end: calc(0.75 * var(--games-tv-u)); }
+.games-tv .games-tv__tool { display: flex; align-items: center; justify-content: center; block-size: calc(3 * var(--games-tv-u)); padding-inline: calc(1.25 * var(--games-tv-u)); border-radius: calc(1.5 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
+.games-tv .games-tv__tool--icon { inline-size: calc(3 * var(--games-tv-u)); padding: 0; }
+.games-tv .games-tv__tool[aria-pressed="true"] { background: var(--rux-text-primary); color: var(--rux-background); }
+.games-tv .games-tv__tool:disabled { opacity: .45; cursor: default; }
+.games-tv__tool.is-at { outline: calc(0.25 * var(--games-tv-u)) solid var(--rux-text-primary); outline-offset: calc(0.25 * var(--games-tv-u)); }
+.games-tv__tool-icon { inline-size: calc(1.625 * var(--games-tv-u)); block-size: calc(1.625 * var(--games-tv-u)); fill: currentColor; }
 .games-tv__grid { display: flex; flex-wrap: wrap; gap: calc(1.5 * var(--games-tv-u)); }
 .games-tv__cover { display: block; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-tv__cover .games-cover-art { block-size: calc(12.5 * var(--games-tv-u)); inline-size: calc(12.5 * var(--games-tv-u) * var(--games-box, .75)); aspect-ratio: auto; border-radius: calc(0.375 * var(--games-tv-u)); box-shadow: 0 calc(0.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
 .games-tv__cover[aria-pressed="true"] { transform: scale(1.06); }
 .games-tv__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.2 * var(--games-tv-u)) var(--rux-background), 0 0 0 calc(0.4 * var(--games-tv-u)) var(--rux-text-primary), 0 calc(0.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
-/* While the arrows are in the top row, the chosen cover's ring is the quiet one. */
+/* While the arrows are in the top row or the wall's head, the chosen cover's ring is the quiet one. */
 .games-tv--top .games-tv__cover[aria-pressed="true"] { transform: none; }
 .games-tv--top .games-tv__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.2 * var(--games-tv-u)) var(--rux-background), 0 0 0 calc(0.4 * var(--games-tv-u)) var(--rux-text-secondary), 0 calc(0.5 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) var(--rux-shadow); }
 .games-tv__none { padding-block: calc(2 * var(--games-tv-u)); color: var(--rux-text-secondary); }

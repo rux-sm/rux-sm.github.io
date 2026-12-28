@@ -477,18 +477,25 @@
     renderEmulator();
     sayWindowState();
   }
+  // How the chosen console's emulator stands over its wall: its name where
+  // its settings can be opened, what it is busy with, whether Set up is
+  // offered, and what the two buttons say. A playlist's wall has none.
+  function emulatorNow() {
+    const state = stateOf(chosen), emulator = emulatorOf(chosen), here = Boolean(helper) && !playlist;
+    return { name: here && emulator ? emulator : null, busy: (here && { setting: 'Setting up…', keeping: 'Removing…' }[state]) || null, away: here && state === 'away',
+      settings: `${emulator} settings`, setUp: `Set up the ${R.systemName(chosen)}` };
+  }
   function renderEmulator() {
     // Until the page opens on a console it is as skeleton.js left it.
     if (!chosen) return;
-    const state = stateOf(chosen), emulator = emulatorOf(chosen), here = Boolean(helper) && !playlist;
-    const busy = here ? { setting: 'Setting up…', keeping: 'Removing…' }[state] : null;
+    const e = emulatorNow();
     const says = $('games-emulator-state'), gear = $('games-emulator-settings'), setup = $('games-emulator-setup');
-    says.hidden = !busy;
-    says.textContent = busy ?? '';
-    gear.hidden = !here || !emulator;
-    gear.disabled = Boolean(busy);
-    setup.hidden = !here || state !== 'away';
-    for (const [button, words] of [[gear, `${emulator} settings`], [setup, `Set up the ${R.systemName(chosen)}`]]) { button.title = words; button.setAttribute('aria-label', words); }
+    says.hidden = !e.busy;
+    says.textContent = e.busy ?? '';
+    gear.hidden = !e.name;
+    gear.disabled = Boolean(e.busy);
+    setup.hidden = !e.away;
+    for (const [button, words] of [[gear, e.settings], [setup, e.setUp]]) { button.title = words; button.setAttribute('aria-label', words); }
   }
   // A WINDOW OVER THE LIBRARY, which stays in use behind it: Design's
   // `frame-window`, in the middle of the page under the header each time it
@@ -577,11 +584,12 @@
   }
   $('games-emulator-window-close').addEventListener('click', closeWindow);
   settingsWindow.addEventListener('rux:tab-selected', () => { $('games-emulator-window-body').scrollTop = 0; });
-  $('games-emulator-settings').addEventListener('click', () => {
+  function openSettings() {
     const emulator = emulatorOf(chosen);
     if (windowFits.matches) openWindow(emulator);
     else location.href = `emulators.html#${R.slug(emulator)}`;
-  });
+  }
+  $('games-emulator-settings').addEventListener('click', openSettings);
   $('games-emulator-setup').addEventListener('click', () => getConsole(chosen));
 
   // A console is always chosen, the first where none is yet.
@@ -713,10 +721,8 @@
     showChosen();
     if (nextOf(g)[0] === 'Play') $('games-chosen-go').click();
   }
-  $('games-next').addEventListener('click', () => {
-    const all = listOf(playlist);
-    goTo(all.find(g => !g.notes?.finished) ?? all[0]);
-  });
+  const upNext = () => { const all = listOf(playlist); return all.find(g => !g.notes?.finished) ?? all[0]; };
+  $('games-next').addEventListener('click', () => goTo(upNext()));
   // SORT, an icon at the row's end whose menu picks the order the wall
   // stands in, the same for every console until it is changed; its name
   // under the pointer says the order shown.
@@ -3789,7 +3795,10 @@
   // the playlists, each with its name, `listPicture` one's picture and
   // `list` the one chosen, or null while a console is; the chosen console
   // and game, and choosing a console, a playlist or a game; the wall's
-  // games under Show; the Shows, the chosen one `on`, and choosing one; Favorite
+  // games under Show and in Sort's order; the Shows, the chosen one `on`,
+  // and choosing one; the orders Sort offers, alike; how the chosen
+  // console's emulator stands, with Set up and its settings; the game Play
+  // next goes to, in a playlist; Favorite
   // on or off for a game; each player with a controller on; and what Saves
   // says of a game, with how many saves it has, whether one is moving and
   // its console's kind of save as a picture, `saveRows` being its saves as
@@ -3847,6 +3856,12 @@
     games: () => underShow(walled()),
     shows: () => showsNow().map(([id, words, , none]) => ({ id, words, none, on: id === showing })),
     show: setShow,
+    sorts: () => sortsNow().map(([id, words]) => ({ id, words, on: id === sortNow() })),
+    sort: id => { if (id !== sortNow()) { sorting = id; showAgain(); } },
+    emulator: emulatorNow,
+    setUp: () => getConsole(chosen),
+    settings: openSettings,
+    upNext: () => (ownOf(playlist) && helper ? upNext() ?? null : null),
     favourite: g => mark(g, 'favourite'),
     players: playersNow,
     saves: g => ({ ...saveNow(g), count: allOf(mineOf(g)).length, moving, pic: cardSrc(g.system) }),

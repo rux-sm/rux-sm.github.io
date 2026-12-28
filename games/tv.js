@@ -54,11 +54,12 @@
   // The Library's hand, once the view is open, and whether it is.
   let L = null;
   let on = false;
-  // Where the arrows are, on the wall's covers or in the top row, and there
-  // the place they are on; and whether the page is scrolled past the game,
-  // so the band stands for it.
+  // Where the arrows are: on the wall's covers, in the wall's head, on the
+  // part `headAt` names, or in the top row, on the place `topAt` counts to;
+  // and whether the page is scrolled past the game, so the band stands for it.
   let zone = 'wall';
   let topAt = 0;
+  let headAt = null;
   let banded = false;
   const page = $('games-tv-page');
 
@@ -75,8 +76,8 @@
   // which library.js keeps: the view's shape stands at the start only then.
   const helped = () => { try { return localStorage.getItem('emu-foot') > 0; } catch { return false; } };
 
-  // A-Z by name, which the next letter needs, whatever order the wall stands in.
-  const games = () => [...L.games()].sort((a, b) => nameOf(a).localeCompare(nameOf(b), undefined, { numeric: true, sensitivity: 'base' }));
+  // The wall's games, under Show and in Sort's order.
+  const games = () => L.games();
 
   // THE KEYS. A controller's button is drawn as the controller in use
   // prints it, and as the keyboard's key for the same move while the
@@ -106,7 +107,7 @@
   // not set up for is faded. It is drawn again only where its places or how
   // they stand have changed, and scrolled sideways so the one the arrows
   // are on, else the chosen one, shows.
-  const said = { places: '', wall: '', acts: '', play: '', answers: '', asked: '' };
+  const said = { places: '', wall: '', head: '', acts: '', play: '', answers: '', asked: '' };
   const places = () => [...L.lists().map(p => ({ ...p, list: true })), ...L.consoles()];
   const isNow = p => (p.list ? p.id === L.list() : !L.list() && p.id === L.chosen());
   function drawPlaces() {
@@ -131,12 +132,12 @@
           b.append(art);
         }
         b.append(el('span', 'games-tv__place-name', p.name));
-        b.addEventListener('click', () => { zone = 'wall'; toPlace(p, true); });
+        b.addEventListener('click', () => { back(); toPlace(p, true); });
         li.append(b);
         return li;
       }));
     }
-    root.classList.toggle('games-tv--top', zone === 'top');
+    root.classList.toggle('games-tv--top', zone !== 'wall');
     let shows = null;
     [...row.children].forEach((li, i) => {
       const at = zone === 'top' && i === topAt;
@@ -182,7 +183,7 @@
     }
     b.append(art);
     // A pointer's press chooses a cover where the page stands, and on the chosen one is its next move.
-    b.addEventListener('click', () => { zone = 'wall'; if (g === L.game()) go('a'); else pick(g, { still: true }); });
+    b.addEventListener('click', () => { back(); if (g === L.game()) go('a'); else pick(g, { still: true }); });
     li.append(b);
     return li;
   }
@@ -209,6 +210,86 @@
     none.textContent = all.length ? '' : show.id !== 'favourite' ? show.none
       : `No favorites yet.${L.owner() ? ` Press ${byPad && padOn() ? L.key('select') : TYPED.select} on a game to make it one.` : ''}`;
     none.hidden = all.length > 0;
+    drawHead();
+  }
+  // THE WALL'S HEAD, at its end: in a playlist Play next, which goes to its
+  // first game not finished and plays it where it can; what the console's
+  // emulator is busy with, and Set up where the console is not set up;
+  // Show's three, the chosen one filled; Sort, which says the order the
+  // wall stands in and turns to the next it offers; and the emulator's
+  // settings, which open its window. Each is pressed by the pointer, and
+  // by A where the arrows are on it.
+  function headParts() {
+    const e = L.emulator();
+    const next = L.upNext();
+    const sort = L.sorts().find(o => o.on);
+    return { busy: e.busy ?? '', parts: [
+      ...(next ? [{ id: 'next', words: 'Play next', run: () => playNext(next) }] : []),
+      ...(e.away ? [{ id: 'setup', words: 'Set up', label: e.setUp, run: () => { L.sound('pick'); L.setUp(); } }] : []),
+      ...L.shows().map(o => ({ id: `show-${o.id}`, words: o.words, on: o.on, run: still => toShow(o.id, still) })),
+      { id: 'sort', words: `Sort: ${sort.words}`, run: still => sortOn(still) },
+      ...(e.name ? [{ id: 'settings', icon: '#m-settings', label: e.settings, off: Boolean(e.busy), run: () => { L.sound('pick'); L.settings(); } }] : []),
+    ] };
+  }
+  function drawHead() {
+    const { busy, parts } = headParts();
+    const at = zone === 'head' ? (parts.find(p => p.id === headAt) ?? parts[0]).id : null;
+    const key = JSON.stringify([busy, parts, at]);
+    if (key === said.head) return;
+    said.head = key;
+    $('games-tv-tools').replaceChildren(...(busy ? [el('span', 'games-tv__tools-said', busy)] : []), ...parts.map(p => {
+      const b = el('button', `games-tv__tool${p.icon ? ' games-tv__tool--icon' : ''}${p.id === at ? ' is-at' : ''}`);
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.disabled = Boolean(p.off);
+      if (p.on !== undefined) b.setAttribute('aria-pressed', String(p.on));
+      if (p.label) { b.title = p.label; b.setAttribute('aria-label', p.label); }
+      b.append(p.icon ? iconOf(p.icon, 'games-tv__tool-icon') : el('span', '', p.words));
+      // A pointer's press leaves the page where it stands.
+      b.addEventListener('click', () => p.run(true));
+      return b;
+    }));
+  }
+  // In the wall's head: left and right move over its parts, A presses the
+  // one the arrows are on, up goes to the top row, and down or B back to
+  // the covers.
+  function toHead(quiet = false) {
+    if (!quiet) L.sound('pick');
+    zone = 'head';
+    headAt = headParts().parts.find(p => p.on)?.id ?? null;
+    drawPlaces();
+    drawHead();
+    drawHints();
+  }
+  function toWall() {
+    L.sound('drop');
+    zone = 'wall';
+    drawPlaces();
+    drawHead();
+    follow();
+    drawHints();
+  }
+  function onHead(move) {
+    const { parts } = headParts();
+    const at = Math.max(0, parts.findIndex(p => p.id === headAt));
+    if (move === 'left' || move === 'right') turn(at, parts.length, move, to => { headAt = parts[to].id; drawHead(); });
+    else if (move === 'a') { if (parts[at].off) L.sound('no'); else parts[at].run(false); }
+    else if (move === 'up') toTop();
+    else if (move === 'down' || move === 'b') toWall();
+  }
+  // A pointer's press on a cover, a place or an action puts the arrows back on the covers.
+  function back() {
+    if (zone === 'wall') return;
+    zone = 'wall';
+    drawPlaces();
+    drawHead();
+  }
+  // Play next: the game chosen, and played where its move is Play.
+  function playNext(g) {
+    back();
+    pick(g);
+    const [words, run] = L.next(g);
+    if (words === 'Play') run?.();
   }
   // The chosen game's cover on the wall, and whether it is under the first row.
   const coverAt = () => $('games-tv-grid').querySelector('[aria-pressed="true"]')?.parentElement ?? null;
@@ -246,23 +327,25 @@
   }
   page.addEventListener('scroll', scrolled, { passive: true });
   // An arrow on the wall: the cover before or after, or the one nearest
-  // above or below; up from the first row goes to the top row.
+  // above or below; up from the first row goes to the wall's head, and up
+  // from there to the top row.
   function toTop() {
     L.sound('pick');
     zone = 'top';
     topAt = Math.max(0, places().findIndex(isNow));
     drawPlaces();
+    drawHead();
     drawHints();
   }
   function onWall(move) {
     const all = games();
     const items = [...$('games-tv-grid').children];
     const at = all.indexOf(L.game());
-    if (at < 0) { if (move === 'up') toTop(); else if (all.length) pick(all[0]); return; }
+    if (at < 0) { if (move === 'up') toHead(); else if (all.length) pick(all[0]); return; }
     if (move === 'left' || move === 'right') { const to = all[at + (move === 'right' ? 1 : -1)]; if (to) pick(to); return; }
     const tops = [...new Set(items.map(li => li.offsetTop))].sort((a, b) => a - b);
     const row = tops.indexOf(items[at].offsetTop) + (move === 'down' ? 1 : -1);
-    if (row < 0) { toTop(); return; }
+    if (row < 0) { toHead(); return; }
     if (row >= tops.length) return;
     const middle = li => li.offsetLeft + li.offsetWidth / 2;
     let to = -1;
@@ -270,12 +353,13 @@
     pick(all[to]);
   }
   // In the top row: left and right move over its places, A chooses the one
-  // the arrows are on, and down or B goes back to the covers.
+  // the arrows are on, down goes to the wall's head and B back to the covers.
   function onTop(move) {
     const all = places();
     if (move === 'left' || move === 'right') turn(topAt, all.length, move, to => { topAt = to; drawPlaces(); });
-    else if (move === 'a') { zone = 'wall'; toPlace(all[topAt]); drawPlaces(); drawHints(); }
-    else if (move === 'down' || move === 'b') { L.sound('drop'); zone = 'wall'; drawPlaces(); drawHints(); }
+    else if (move === 'a') { zone = 'wall'; toPlace(all[topAt]); drawPlaces(); drawHead(); drawHints(); }
+    else if (move === 'down') toHead(true);
+    else if (move === 'b') toWall();
   }
 
   // A PICTURE TAKES ITS PLACE ONCE IT HAS LOADED, over the one before it,
@@ -394,7 +478,7 @@
       b.append(cap(move));
       if (kind && kind !== 'main') b.append(el('span', `games-tv__dot games-tv__dot--${kind}`));
       b.append(el('span', 'games-tv__act-words', label));
-      b.addEventListener('click', () => { zone = 'wall'; go(move); });
+      b.addEventListener('click', () => { back(); go(move); });
       return b;
     }), el('span', 'games-tv__act-note', note)];
     $('games-tv-acts').replaceChildren(...made());
@@ -654,7 +738,7 @@
   // button is; Favorite is the owner's.
   function drawHints() {
     const g = L.game();
-    const both = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], 'Letter'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
+    const both = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], lettered() ? 'Letter' : 'Page'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
       ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : [])];
     const at = stage && L.launch();
     const save = !stage && panel ? savesAt().at : null;
@@ -662,7 +746,7 @@
       : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
       : stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
       : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
-        : zone === 'top' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, [['b'], low() ? 'Top' : 'Old layout']];
+        : zone !== 'wall' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, [['b'], low() ? 'Top' : 'Old layout']];
     $('games-tv-hints').replaceChildren(...hints.map(([moves, words]) => {
       const hint = el('span', 'games-tv__hint');
       const one = moves.length === 1;
@@ -706,13 +790,23 @@
     drawActs();
     drawHints();
   }
+  // Whether the wall stands A to Z, so a bumper can go by the letter.
+  const lettered = () => L.sorts().some(o => o.on && o.id === 'name');
   // The first game of the letter after, or before: of the chosen game's own
-  // letter where it is not that letter's first.
+  // letter where it is not that letter's first. In another order a bumper
+  // goes three rows of covers on, or back.
   function letter(after) {
     const all = games();
-    const of = x => nameOf(x).charAt(0).toUpperCase();
+    const of = x => x.title.charAt(0).toUpperCase();
     const at = all.indexOf(L.game());
     if (at < 0) return;
+    if (!lettered()) {
+      const items = [...$('games-tv-grid').children];
+      const across = items.filter(li => li.offsetTop === items[0].offsetTop).length;
+      const far = Math.max(0, Math.min(all.length - 1, at + (after ? 3 : -3) * across));
+      if (far !== at) pick(all[far]);
+      return;
+    }
     let to = at;
     if (after) { while (to < all.length - 1 && of(all[to]) === of(all[at])) to += 1; if (of(all[to]) === of(all[at])) return; }
     else {
@@ -721,17 +815,29 @@
     }
     if (to !== at) pick(all[to]);
   }
-  // Show turned to the next, and where the chosen game is not in it, its first game chosen.
-  function show() {
-    const all = L.shows();
+  // Show turned to one of its three, and where the chosen game is not in
+  // it, its first game chosen; the left stick turns it to the next. The
+  // page follows the chosen cover but for a pointer's press, or while the
+  // arrows are in the wall's head.
+  function toShow(id, still = false) {
     L.sound('pick');
-    L.show(all[(all.findIndex(s => s.on) + 1) % all.length].id);
+    L.show(id);
     const now = games();
     if (now.length && !now.includes(L.game())) L.pick(now[0]);
     drawWall();
-    follow(true);
+    if (zone === 'wall' && !still) follow(true);
     drawGame();
     drawActs();
+    drawHints();
+  }
+  const show = () => { const all = L.shows(); toShow(all[(all.findIndex(o => o.on) + 1) % all.length].id); };
+  // Sort turned to the next order it offers.
+  function sortOn(still = false) {
+    const all = L.sorts();
+    L.sound('pick');
+    L.sort(all[(all.findIndex(o => o.on) + 1) % all.length].id);
+    drawWall();
+    if (zone === 'wall' && !still) follow(true);
     drawHints();
   }
   async function favourite() {
@@ -754,6 +860,7 @@
     else if (panel) onSaves(move);
     else if (asked()) onAsked(move);
     else if (zone === 'top') onTop(move);
+    else if (zone === 'head') onHead(move);
     else if (['left', 'right', 'up', 'down'].includes(move)) onWall(move);
     else if (move === 'a' || move === 'start') {
       const [, run] = L.next(g);
@@ -801,7 +908,8 @@
     saying: () => { drawSaid(); drawHints(); },
     players: () => drawActs(),
     saves: () => { drawActs(); drawSaves(); if (panel) drawHints(); },
-    chosen: () => { drawGame(); drawActs(); },
+    // What is known of the games may move them, where the wall stands by year.
+    chosen: () => { drawWall(); drawGame(); drawActs(); },
     launch: () => { drawPlay(); drawActs(); },
     playing: () => drawPlay(),
     move: move => { usePad(true); go(move); },
@@ -816,7 +924,7 @@
     byPad = padOn();
     stand(true);
     L.front(face);
-    Object.assign(said, { places: '', wall: '', acts: '', play: '', answers: '', asked: '' });
+    Object.assign(said, { places: '', wall: '', head: '', acts: '', play: '', answers: '', asked: '' });
     shown = null;
     zone = 'wall';
     root.classList.toggle('games-tv--pad', byPad);

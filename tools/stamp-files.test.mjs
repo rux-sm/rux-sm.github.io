@@ -16,10 +16,9 @@ const site = {
   'app.css': 'a{}',
   'icon.svg': '<svg/>',
 };
-const dates = new Map(Object.keys(site).map((file, i) => [file, 100 + i]));
-const run = (files, options = {}) => {
-  const { done, problems } = stampSite({ files: Object.keys(files), read: file => Buffer.from(files[file]), dates, ...options });
-  return { problems, text: file => done.get(file)?.bytes?.toString() ?? files[file], hash: file => done.get(file)?.hash, date: file => done.get(file)?.date };
+const run = files => {
+  const { done, problems } = stampSite({ files: Object.keys(files), read: file => Buffer.from(files[file]) });
+  return { problems, text: file => done.get(file)?.bytes?.toString() ?? files[file], hash: file => done.get(file)?.hash };
 };
 const before = run(site);
 const after = run({ ...site, 'app/part.js': 'part(2)' });
@@ -35,8 +34,6 @@ const cases = [
   ['the engine is stamped where it is loaded and left inside', count(before.text('shared.js')) === 1 && before.text('engine/_framework/start.js') === site['engine/_framework/start.js']],
   ['a changed file changes what loads it, up to the page', ['app/part.js', 'app/app.js', 'index.html', 'app/index.html'].every(f => before.hash(f) !== after.hash(f))],
   ['and nothing else', ['shared.js', 'app.css', 'app/list.json'].every(f => before.hash(f) === after.hash(f))],
-  ['a page is dated by the newest file under it', before.date('index.html') === dates.get('app.css') && before.date('app/part.js') === dates.get('app/part.js')],
-  ['a stamped file is never older than the floor, and one not stamped keeps its date', run(site, { floor: 500 }).date('index.html') === 500 && run(site, { floor: 500 }).date('app.css') === dates.get('app.css')],
   ['a page that loads a missing file is a problem', run({ ...site, 'index.html': '<script src="gone.js"></script>' }).problems.length === 1],
   ['two scripts that load each other are a problem', run({ ...site, 'app/part.js': "load('app.js')" }).problems.length > 0],
 ];

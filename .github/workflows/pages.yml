@@ -60,11 +60,8 @@ jobs:
     steps:
       # A fresh checkout: no node_modules, no build scratch. The site is the
       # tracked files with a stamp on each address a page loads a script or a
-      # style by, written to _site; the whole history is fetched because the
-      # tool dates each file by its last change.
+      # style by, written to _site.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: '22'

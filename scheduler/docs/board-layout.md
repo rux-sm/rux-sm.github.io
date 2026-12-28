@@ -63,10 +63,10 @@ something needs doing:
 32px, above the week and outside what scrolls, so a pull at the board's top
 or foot bounces the rows and the band holds still. Over it in the toolbar,
 Fleet starts over the tiles' words, 16px in, or 24px in Rux 100, as Drivers does on the rail, and the
-month's button stands flush on the bus column's edge, its name over the trips' words, or 8px past it in
+date's button stands flush on the bus column's edge, its glyph over the trips' words, or 8px past it in
 a theme whose buttons stand apart; a phone has no Fleet. Where the buttons
 stand edge to edge a 1px divider, the line beside the buses in its colour,
-parts Fleet and every button from the next, at both ends of the bar.
+parts Fleet from the date, and space alone parts the date's buttons from the board's.
 The band's corner stands over the bus column and its days follow the strip sideways, tied to the week's
 scroll by a scroll timeline. It holds the days near the view, three weeks
 either side, drawn again as the view nears where they end. Today is a

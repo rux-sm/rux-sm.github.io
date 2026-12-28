@@ -98,8 +98,8 @@ in `share/` are out of it.
 - **A finger scrolls By bus across the days as the Mac's board scrolls,**
   smoothly, coming to rest on a day and on a row, because rux asked for the
   board's scroll by touch. A swipe across By day moves it a week, and a phone
-  has no week arrows, which fit only in Today's place: Today and the month's
-  list move either view without a gesture.
+  has no week arrows, which fit only in Today's place: Today and the date's
+  calendar move either view without a gesture.
 - **The To do list's and Trip prep's buttons are off a phone's toolbar,**
   because their panes stand beside the board; To do comes back as its page
   in More.

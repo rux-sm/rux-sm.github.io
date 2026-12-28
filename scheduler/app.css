@@ -3446,10 +3446,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 #scheduler-week-picker[data-attached] .rux--date-picker__calendar { box-shadow: 0 2px 6px var(--rux-shadow); }
 .scheduler-toolbar__weekrow {
   /* One width for every month, so moving through them moves nothing: the
-     month's button and the calendar's, the month's as wide as its widest
-     name (see `.scheduler-weekbtn__name`), and never squeezed below it. The
-     calendar hangs from its button wider than the row, as the ⋮'s menu
-     does from the ⋮. */
+     button is as wide as its widest name (see `.scheduler-weekbtn__name`),
+     and never squeezed below it. The calendar hangs from it wider than the
+     row, as the ⋮'s menu does from the ⋮. */
   flex: none;
   /* Its minimum follows the toolbar's size token, or it would hold the row
      taller than the controls. */
@@ -3458,13 +3457,11 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   position: relative;
 }
 /* The calendar hangs off the foot of the picker's own root, which holds
-   nothing seen, so the root lies on the foot of the calendar's button, the
-   row's last. */
+   nothing seen, so the root lies on the foot of the button, as wide as it. */
 #scheduler-week-picker {
   position: absolute;
   inset-block-end: 0;
-  inset-inline-end: 0;
-  inline-size: var(--rux-layout-size-height-md);
+  inset-inline: 0;
 }
 /* Loading replaces the label inside its existing box, so controls never shift. */
 .scheduler-week-loading {
@@ -3475,23 +3472,18 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   overflow: hidden;
   pointer-events: none;
 }
-/* The month with its year and the calendar's button, side by side at the row's
-   height, the toolbar's own gap between them in a theme that parts its buttons. */
-.scheduler-toolbar__when { display: flex; align-items: stretch; gap: var(--scheduler-head-gap, 0px); }
 
 .scheduler-toolbar__range {
   font-variant-numeric: tabular-nums;
   flex: none;
   margin: 0;
 }
-/* The calendar's button, a heading that is also a trigger, and the month
-   with its year, a list's. Carbon ships no such control, so it is the app's
-   own and every value is a --rux-* token. Its type is
-   `rux--type-heading-compact-02`, which `.scheduler-toolbar__range` carries
-   and the row gives the list's button. */
-.scheduler-toolbar__when { font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-variant-numeric: tabular-nums; }
+/* The date's button, a heading that is also a trigger: the calendar's glyph,
+   then the month with its year. Carbon ships no such control, so it is the
+   app's own and every value is a --rux-* token. Its type is
+   `rux--type-heading-compact-02`, which `.scheduler-toolbar__range` carries. */
 .scheduler-weekbtn {
-  /* Its inset and its glyph's gap; the month dial's box is the inset's too. */
+  /* Its inset and its glyph's gap, which the month dial's box takes in too. */
   --scheduler-weekbtn-inset: var(--rux-spacing-05);
   --scheduler-weekbtn-gap: var(--rux-spacing-03);
   display: flex;
@@ -3517,13 +3509,6 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 @supports (min-inline-size: calc-size(max-content, round(up, size, 1px))) {
   .scheduler-weekbtn { min-inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
-/* The calendar's is a square at the toolbar's height, its glyph centred,
-   as an icon-only button is. */
-.scheduler-weekbtn--calendar {
-  inline-size: var(--rux-layout-size-height-md);
-  padding-inline: 0;
-  justify-content: center;
-}
 /* Carbon's own ghost-button feedback, by token rather than by borrowing the
    class: `--rux-background-hover` is what a ghost button takes on hover and
    `--rux-focus` is the 2px inset ring every control on this page draws. */
@@ -3532,7 +3517,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   outline: 2px solid var(--rux-focus);
   outline-offset: -2px;
 }
-/* While its calendar is open the calendar's button stands over it, so the
+/* While its calendar is open the button stands over it, so the
    calendar's shadow does not fall across the button's foot. */
 .scheduler-weekbtn[aria-expanded="true"] {
   position: relative;
@@ -3548,28 +3533,21 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    stacked in it, written in the page and again by data.js's
    `sizeMonthNames` for the year in view, all hidden but the one in view,
    so the cell is its widest month's width, and a screen reader hears only
-   the one shown. Each name sits at the cell's start, after the button's
-   inset, as a field's value does. */
+   the one shown. Each name sits at the cell's start, after the glyph. */
 .scheduler-weekbtn__long,
 .scheduler-weekbtn__short { display: grid; justify-items: start; }
 .scheduler-weekbtn__name { grid-area: 1 / 1; }
 .scheduler-weekbtn__sizer { visibility: hidden; }
 .scheduler-weekbtn__short { display: none; }
-/* The long name is never narrower than the month list's widest row less
-   the button's insets, which data.js measures as `--scheduler-month-list`,
-   so the list hangs from the button at its width. The short name is the
-   narrow toolbar's, a phone's among them, where the list grows past it
-   instead. */
-.scheduler-weekbtn--month .scheduler-weekbtn__long { min-inline-size: calc(var(--scheduler-month-list, 0px) - 2 * var(--scheduler-weekbtn-inset)); }
-/* 45rem is where the room runs out in Carbon's own themes, whose buttons
-   touch: there Fleet takes 145px, the week 210px, the controls after it
-   271px, and New trip and the ⋮ 80px, 706px in all. A theme with larger
-   buttons or gaps between them needs up to 767px, and its toolbar turns tight sooner, as
+/* 40rem is where the room runs out in Carbon's own themes, whose buttons
+   touch: there Fleet takes 145px, the date 181px, the controls after it
+   231px, and New trip and the ⋮ 80px, 637px in all. A theme with larger
+   buttons or gaps between them needs up to 708px, and its toolbar turns tight sooner, as
    data.js's `fitToolbar` measures, rather than have a width of its own here.
    Below it the month is as wide as its short name. The toolbar is asked, not
    the window, because the roster and the panels beside the schedule are
    what take the room and a window's width cannot see them. */
-@container scheduler-toolbar (max-width: 45rem) {
+@container scheduler-toolbar (max-width: 40rem) {
   .scheduler-weekbtn__short { display: grid; }
   .scheduler-weekbtn__long {
     position: absolute;
@@ -3579,7 +3557,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
     white-space: nowrap;
   }
 }
-/* THE MONTH DIAL, data.js's: every month the list holds in a row, one the
+/* THE MONTH DIAL, data.js's: every month of the years it holds in a row, one the
    name's width, scrolled sideways over the name shown, so a swipe, a
    trackpad's or a finger's, or a shift-wheel's notch turns the month one
    at a time: data.js counts each swipe as one step and scrolls it, since
@@ -3590,25 +3568,15 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    alone, so a screen reader still hears the button's name, and the dial is
    hidden from a screen reader. A press on it is the button's.
 
-   ITS SLIDE. The dial's box is the button's own, the name's cell its
-   padding box, so a month slides out of the button as the next slides in
-   and nothing beside the button is covered. At rest it is clipped at the
-   name's edges, where the next month's first letter would show; while it
-   turns, data.js's `data-turning`, the clip opens to the button's edges
-   and each end fades out across the inset. Opening is 150ms on the
-   productive entrance curve, and shutting the same on its exit curve.
-
-   ITS MONTHS' PLACE. At rest each month sits at the cell's start, as the
-   name under it does; while the dial turns, gliding or under a finger,
-   each stands in the middle of its cell, so the month passing through the slot is centred in it, and it
-   goes back to the start once the dial is still. A pointer
-   resting on the button centres it too, where a screen has hover, so the
-   move a swipe makes shows before the swipe. The move is
-   `--scheduler-dial-centre`, 0 at the start and 1 in the middle, a
-   month's names translated by that share of the room its cell has left
-   over, which each month measures as a container. It is Carbon's short
-   move, 150ms on the productive standard curve. */
-@property --scheduler-dial-centre { syntax: '<number>'; inherits: true; initial-value: 0; }
+   ITS SLIDE. The dial's box runs from the glyph to the button's end, the
+   name's cell its padding box, so a month slides out at one as the next
+   slides in at the other and nothing beside the name is covered. At rest it
+   is clipped at the name's edges, where the next month's first letter would
+   show; while it turns, data.js's `data-turning`, the clip opens to the
+   box's edges and each end fades out across the room it has there. Opening
+   is 150ms on the productive entrance curve, and shutting the same on its
+   exit curve. Every month sits at its cell's start, turning or still, so the
+   month in view stays beside the glyph. */
 @property --scheduler-dial-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --scheduler-dial-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --scheduler-dial-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
@@ -3616,15 +3584,15 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-weekbtn__names > * { grid-area: 1 / 1; }
 .scheduler-weekbtn[data-dial] .scheduler-weekbtn__name:not(.scheduler-weekbtn__sizer) { clip-path: inset(50%); }
 .scheduler-monthdial {
-  --scheduler-dial-l: var(--scheduler-weekbtn-inset);
+  --scheduler-dial-l: var(--scheduler-weekbtn-gap);
   --scheduler-dial-r: var(--scheduler-weekbtn-inset);
   --scheduler-dial-fade: 0px;
   position: relative;
   justify-self: stretch;
   contain: inline-size;
   display: flex;
-  margin-inline: calc(-1 * var(--scheduler-weekbtn-inset));
-  padding-inline: var(--scheduler-weekbtn-inset);
+  margin-inline: calc(-1 * var(--scheduler-weekbtn-gap)) calc(-1 * var(--scheduler-weekbtn-inset));
+  padding-inline: var(--scheduler-weekbtn-gap) var(--scheduler-weekbtn-inset);
   /* Only data.js scrolls it, a month a swipe; a finger's sideways drag
      comes to it as pointer events. */
   overflow: hidden;
@@ -3632,32 +3600,26 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   clip-path: inset(0 var(--scheduler-dial-r) 0 var(--scheduler-dial-l));
   mask: linear-gradient(to right,
     transparent var(--scheduler-dial-l),
-    #000 calc(var(--scheduler-dial-l) + var(--scheduler-dial-fade)),
+    #000 calc(var(--scheduler-dial-l) + min(var(--scheduler-dial-fade), var(--scheduler-weekbtn-gap))),
     #000 calc(100% - var(--scheduler-dial-r) - var(--scheduler-dial-fade)),
     transparent calc(100% - var(--scheduler-dial-r)));
 }
 .scheduler-weekbtn[data-turning] .scheduler-monthdial {
-  --scheduler-dial-centre: 1;
   --scheduler-dial-l: 0px;
   --scheduler-dial-r: 0px;
   --scheduler-dial-fade: var(--scheduler-weekbtn-inset);
-}
-@media (hover: hover) {
-  .scheduler-weekbtn[data-dial]:hover .scheduler-monthdial { --scheduler-dial-centre: 1; }
 }
 .scheduler-monthdial:empty { display: none; }
 .scheduler-monthdial__month {
   flex: 0 0 100%;
   overflow: hidden;
   text-align: start;
-  container-type: inline-size;
 }
-.scheduler-monthdial__month > * { translate: calc((100cqi - 100%) / 2 * var(--scheduler-dial-centre)); }
 @media (prefers-reduced-motion: no-preference) {
   .scheduler-page:not([data-motion="off"]) .scheduler-monthdial {
-    transition: --scheduler-dial-l 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-r 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-fade 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-centre 150ms cubic-bezier(0.2, 0, 0.38, 0.9);
+    transition: --scheduler-dial-l 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-r 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-fade 150ms cubic-bezier(0.2, 0, 1, 0.9);
   }
-  .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-turning] .scheduler-monthdial { transition-timing-function: cubic-bezier(0, 0, 0.38, 0.9), cubic-bezier(0, 0, 0.38, 0.9), cubic-bezier(0, 0, 0.38, 0.9), cubic-bezier(0.2, 0, 0.38, 0.9); }
+  .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-turning] .scheduler-monthdial { transition-timing-function: cubic-bezier(0, 0, 0.38, 0.9); }
 }
 /* ITS FALLOFF. The month in the name's cell stands in full ink, and each
    month further from it fainter, and smaller where motion is allowed, as a
@@ -3690,13 +3652,12 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    where the toolbar is narrow. */
 .scheduler-monthdial__long { display: inline-block; }
 .scheduler-monthdial__short { display: none; }
-@container scheduler-toolbar (max-width: 45rem) {
+@container scheduler-toolbar (max-width: 40rem) {
   .scheduler-monthdial__short { display: inline-block; }
   .scheduler-monthdial__long { display: none; }
 }
-/* Everything before this sits left, everything after it right. It is the
-   bar's whole height for the divider on its end, before the right buttons. */
-.scheduler-toolbar__spacer { flex: 1; align-self: stretch; }
+/* Everything before this sits left, everything after it right. */
+.scheduler-toolbar__spacer { flex: 1; }
 /* The controls between the week and the menu, as one row: the toolbar's own
    row carried on, so nothing about them changes where they fit. Where they do
    not, on a phone and beside open panels, the row scrolls sideways under a
@@ -4806,12 +4767,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    data.js turns it on from the whole board's width, panels and all, not
    from the room they leave the week, so opening a panel never turns it on. */
 /* ITS TOP IS THE MONTH AND TODAY, as the iPhone's Calendar names the
-   month: the calendar's button gives way, and the month takes its short
-   name, as on any narrow toolbar, so the controls beside it fit a phone,
+   month: the month takes its short name, as on any narrow toolbar, so the controls beside it fit a phone,
    and a finger moves the week. New trip
    is the header's, where a thumb finds it, beside search, which is the
    header's everywhere. */
-.scheduler-page[data-board="compact"] .scheduler-toolbar__range { display: none; }
 :root:not([data-scheduler-board="compact"]) .scheduler-header-phone { display: none; }
 /* OVER TRIPS THE WEEK, data.js's `drawWeekStrip`: seven days sharing the
    width on the toolbar's own surface, each its weekday's letter at the
@@ -5746,10 +5705,6 @@ button.scheduler-wk__head {
    that stood in for it goes. */
 .scheduler-page[data-board="compact"] .scheduler-toolbar__step { display: none; }
 :root[data-scheduler-board="compact"] .scheduler-menu-item--sm-only { display: none; }
-/* Cancelled trips is a row of the menu on the compact board, where a
-   phone's toolbar has no room for its button, and the button everywhere
-   else. */
-.scheduler-page[data-board="compact"] .scheduler-toolbar__cancelled { display: none; }
 /* A phone's week has two views, which two toggles pick in the place the To
    do list's and Trip prep's buttons leave: those two lists are panes beside
    the board, which a phone has no room for. The To do page, More's first,
@@ -5757,15 +5712,14 @@ button.scheduler-wk__head {
 .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__view { display: none; }
 .scheduler-page[data-board="compact"] .scheduler-toolbar__list,
 :root[data-scheduler-board="compact"] #scheduler-menu-waiting { display: none; }
-:root:not([data-scheduler-board="compact"]) .scheduler-menu-item--compact-only { display: none; }
 /* New trip is the menu's first row on a tight toolbar, where the week
    label needs the 40px; on a phone's compact board it is the header's. */
 .scheduler-toolbar[data-room="tight"] .scheduler-toolbar__new,
 .scheduler-page[data-board="compact"] .scheduler-toolbar__new { display: none; }
 :root:is(:not([data-scheduler-room="tight"]), [data-scheduler-board="compact"]) .scheduler-menu-item--new { display: none; }
-/* In the same state, and on the compact board, the calendar's, the month's
-   and the year's buttons give up two steps of inset, as the insets come down
-   from 16px to 8px and the glyph's gap from 12px to 4px, so "Nov" and "2026"
+/* In the same state, and on the compact board, the date's button gives up
+   its room, as the insets come down from 16px to 8px and the glyph's gap
+   from 8px to 4px, so "Nov" and "2026"
    leave a 402px phone room for Today beside them. */
 :is(.scheduler-toolbar[data-room="tight"], .scheduler-page[data-board="compact"]) .scheduler-weekbtn {
   --scheduler-weekbtn-inset: var(--rux-spacing-03);

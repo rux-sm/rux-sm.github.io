@@ -106,13 +106,12 @@
   // The day band, above the week and outside what scrolls, so a pull at the board's top moves the rows under it.
   const bandEl = document.getElementById('scheduler-band');
   const statusEl = document.getElementById('scheduler-status');
-  // `rangeEl` is the calendar's button, and `rangeTextEl` the hidden span
-  // inside it that `setRange` writes with the week in view, because
-  // textContent on the button would delete its glyph. The month's button
-  // beside it carries the spans it writes the month and year in.
+  // `rangeEl` is the date's button, which opens the calendar. `setRange`
+  // writes the month and year in view in its two names, and the week in view
+  // in `rangeTextEl`, hidden but heard, because textContent on the button
+  // would delete its glyph.
   const rangeEl = document.getElementById('scheduler-range');
   const rangeTextEl = document.getElementById('scheduler-range-text') || rangeEl;
-  const monthBtn = document.getElementById('scheduler-month');
   const monthLongEl = document.getElementById('scheduler-month-long');
   const monthShortEl = document.getElementById('scheduler-month-short');
   // The day the month and year are named from, the middle one in view.
@@ -783,8 +782,8 @@
   }
   function setRange(weekStart, weekEnd, { quiet = false } = {}) {
     if (!rangeEl) return;
-    /* The days in view, "Sep 7 – Sep 13, 2026", heard as the calendar
-       button's name and the board's title; the day header shows each day. */
+    /* The days in view, "Sep 7 – Sep 13, 2026", heard after the month in
+       the button's name and the board's title; the day header shows each day. */
     const fmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
     setText(rangeTextEl, `${fmt.format(weekStart)} – ${fmt.format(weekEnd)}, ${weekEnd.getFullYear()}`);
     /* The month and the year are the middle day's on screen, the month
@@ -2107,7 +2106,7 @@
 
   /* THE CANCELLED TRIPS' BAND over their row: its name, how many trips are
      in the days on screen, which `markCancelled` writes, and the button that
-     hides the row, as the toolbar's Cancelled does. */
+     hides the row, as the ⋮'s Cancelled does. */
   function cancelledBand() {
     const band = el('div', 'scheduler-cancelled-band');
     band.setAttribute('role', 'group');
@@ -15723,25 +15722,18 @@
     } catch { /* no storage: kept for this page only */ }
   }
 
-  /* CANCELLED, the toolbar's toggle for the row of cancelled trips under No
-     bus, pressed while the row shows, and on the compact board the ⋮'s row,
-     whose words say what a press does. Like every toggle in the bar it starts
-     off on each load and is not kept with the view. Turning it on reads the
+  /* CANCELLED, the ⋮'s row for the row of cancelled trips under No bus, whose
+     words say what a press does. Like every toggle in the bar it starts off
+     on each load and is not kept with the view. Turning it on reads the
      cancelled trips with the week, so the board is drawn afresh. */
-  const cancelledToggle = document.getElementById('scheduler-cancelled-toggle');
   const cancelledRow = document.getElementById('scheduler-menu-cancelled');
-  const drawCancelledToggle = () => {
-    pressToggle(cancelledToggle, showCancelled);
-    const label = cancelledRow?.querySelector('.rux--menu-item__label');
-    if (label) label.textContent = showCancelled ? 'Hide cancelled trips' : 'Show cancelled trips';
-  };
   function setShowCancelled(on) {
     showCancelled = on;
-    drawCancelledToggle();
+    const label = cancelledRow?.querySelector('.rux--menu-item__label');
+    if (label) label.textContent = on ? 'Hide cancelled trips' : 'Show cancelled trips';
     stripData = null;
     show();
   }
-  cancelledToggle?.addEventListener('click', () => setShowCancelled(!showCancelled));
   cancelledRow?.addEventListener('click', () => { closeViewMenu(); setShowCancelled(!showCancelled); });
 
   const viewMenu = document.getElementById('scheduler-view-menu');
@@ -15785,8 +15777,8 @@
     window.Rux?.schedule?.fit?.();
   }
 
-  /* The ⋮ and the month's list each join the menu they open, as Design's
-     js/menu.js joins any menu hung flush under its button. */
+  /* The ⋮ joins the menu it opens, as Design's js/menu.js joins any menu hung
+     flush under its button. */
 
   viewTrigger?.addEventListener('click', () => {
     if (!viewMenu) return;
@@ -16461,9 +16453,8 @@
   /* The placing alone, which a menu that grows after it opens asks for again.
      `matchWidth` gives a list of values at least its trigger's width, as
      Design's list box gives a dropdown its field's, past Carbon's 18rem cap on
-     a menu, and lets it grow past a trigger narrower than its rows, as the
-     month's button is on a phone, where a fixed width cut every month's
-     name short.
+     a menu, and lets it grow past a trigger narrower than its rows, where
+     a fixed width would cut them short.
      Every menu placed here opens over a Layer 01 surface, the board, the
      roster, the toolbar or a panel, so it takes Carbon's 02 set, a layer
      above what it opens on, as Carbon's layering puts a menu; placed in the
@@ -22699,9 +22690,9 @@
     }
   }
 
-  /* Moves the board so `start` is the first day in view: a month's pick, its
-     first day. The same view is not drawn again; a strip's is the one
-     scrolled to. */
+  /* Moves the board so `start` is the first day in view, a month's first
+     when a swipe or a key steps the month. The same view is not drawn again;
+     a strip's is the one scrolled to. */
   function goToDay(start) {
     stopStripScroll();
     if (shown && iso(start) === iso(stripStart ? cursor : shown)) return;
@@ -22709,18 +22700,18 @@
     cursor = start;
     show();
   }
-  // The years the month list and the dial hold round a year in view: from the first the scheduler holds to two years ahead.
+  // The years the month dial holds round a year in view: from the first the scheduler holds to two years ahead.
   function monthYears(at) {
     return [Math.min(FIRST_YEAR, at), Math.max(new Date().getFullYear() + 2, at)];
   }
   /* ── The month dial ──
-     Every month the list holds, in a row over the month's name, one the
-     name's width, which only this script scrolls. Each swipe sideways on
+     Every month of the years `monthYears` gives, in a row over the month's
+     name, one the name's width, which only this script scrolls. Each swipe sideways on
      it, a trackpad's, a shift-wheel's notch or a finger's, is one step of
      a month, however far or hard it goes, through `stepMonths`, as M held
      with ← or → is: the browser's own scroll and snap would carry a hard
-     swipe past the next month. The board goes to that month's first day,
-     as a pick from the list does; the button's press still opens the list.
+     swipe past the next month. The board goes to that month's first day;
+     the button's press still opens the calendar.
      The board turns it back: every label `setRange` writes places it on
      the month in view, gliding by the browser's smooth scroll, as the
      board's own scroll does (design/docs/motion.md), and at once with
@@ -22728,8 +22719,8 @@
      Y held with ← or → steps a year the same way.
 
      While it glides or a finger drags it, `data-turning` on the button says
-     so until it rests; app.css slides the months inside the button's own
-     box, centred, and fades them out at its edges. */
+     so until it rests; app.css slides the months between the button's glyph
+     and its end and fades them out at both. */
   // `dialAim` is where a glide is going, so a label written again on the way does not start it over; `dialHand` is a finger on it.
   let dialHand = false, dialAim = null;
   /* `keyMonth` is the month a swipe or a key last asked for, which the next
@@ -22751,7 +22742,7 @@
   };
   /* Moves the board `by` months from the month in view, or from the one the
      keys last asked for while the board is on its way, to its first day,
-     within the months the list holds; the dial turns to it before the
+     within the months the dial holds; the dial turns to it before the
      board moves. */
   const dialMonth = () => keyMonth ?? monthIndex(viewDay);
   function stepMonths(by) {
@@ -22799,7 +22790,7 @@
         el('span', 'scheduler-monthdial__short', d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' })));
       return item;
     }));
-    monthBtn.toggleAttribute('data-dial', true);
+    rangeEl.toggleAttribute('data-dial', true);
   }
   function placeDial({ glide = true } = {}) {
     if (!dialReady || !monthDial || !viewDay || dialHand) return;
@@ -22821,13 +22812,13 @@
     const left = (v - dialFrom) * w;
     if (Math.abs(monthDial.scrollLeft - left) < 1) {
       // Already there, with no scroll to rest from: a drag that came back, or a board that did not move.
-      if (!dialHand && dialAim == null) monthBtn.removeAttribute('data-turning');
+      if (!dialHand && dialAim == null) rangeEl.removeAttribute('data-turning');
       return;
     }
     if (glide && dialAim === left) return;
     const smooth = glide && !boardStill();
     dialAim = smooth ? left : null;
-    monthBtn.toggleAttribute('data-turning', smooth);
+    rangeEl.toggleAttribute('data-turning', smooth);
     monthDial.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
   }
   /* ONE SWIPE, ONE MONTH. A swipe on a trackpad is a run of wheel events,
@@ -22899,7 +22890,7 @@
       dialHand = true;
       dialAim = null;
       monthDial.setPointerCapture(e.pointerId);
-      monthBtn.toggleAttribute('data-turning', true);
+      rangeEl.toggleAttribute('data-turning', true);
     }
     const dt = e.timeStamp - drag.t;
     if (dt > 0) drag.vx = (e.clientX - drag.px) / dt;
@@ -22921,7 +22912,7 @@
     if (dir) stepMonths(dir);
     else turnDial(dialMonth());
   }
-  if (monthDial && monthBtn) {
+  if (monthDial && rangeEl) {
     monthDial.addEventListener('wheel', dialWheel, { passive: false });
     monthDial.addEventListener('pointerdown', dialDown);
     monthDial.addEventListener('pointermove', dialMove);
@@ -22937,7 +22928,7 @@
     monthDial.addEventListener('scrollend', () => {
       if (dialHand) return;
       dialAim = null;
-      monthBtn.removeAttribute('data-turning');
+      rangeEl.removeAttribute('data-turning');
       forgetKeyMonthSoon();
     });
     // A name's cell that changes width, long to short or a theme's type, puts the dial back on its month at once.
@@ -22955,11 +22946,11 @@
   /* ── The week picker ───────────────────────────────────────────────────────
      The week label opens the picker through `data-rux-open`. The picker is
      built here, like the trip editor's date fields, from `DP_CONTAINER.single`
-     and `calendarBody()`, with no label and no icon because the week label is
-     its trigger.
+     and `calendarBody()`, with no label and no icon because the week label,
+     which has both, is its trigger.
 
      The root sits inside the week row, holding only a hidden input, and
-     app.css lays it on the foot of the calendar's button. date-picker.js
+     app.css lays it on the foot of the week label's button. date-picker.js
      positions the calendar below the root and does not portal it, so the
      calendar drops from its button. */
   const weekRow = document.getElementById('scheduler-weekrow');
@@ -22990,99 +22981,6 @@
       const day = isoOrNull(weekInput.value);
       if (day) goToWeekOf(parseISO(day));
     });
-
-    /* THE MONTH, one list beside the calendar of every month of every year
-       held, each with its year in the item's shortcut column so the years
-       stand in a line. A pick moves the board to the month's first day
-       itself, the first day in view, whatever weekday it falls on; the
-       arrows step a week on from it. The years run from
-       the first the scheduler holds trips in to two years ahead, and an item's
-       value counts months, so it finds its day alone. */
-    const monthMenu = document.getElementById('scheduler-month-menu');
-    const choice = (month, year, value, on) => {
-      const item = el('li', 'rux--menu-item');
-      item.setAttribute('role', 'menuitemradio');
-      item.setAttribute('aria-checked', String(on));
-      item.tabIndex = -1;
-      item.dataset.value = String(value);
-      const slot = el('div', 'rux--menu-item__selection-icon');
-      if (on) slot.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
-      item.append(slot, el('div', 'rux--menu-item__label', month), el('div', 'rux--menu-item__shortcut', String(year)));
-      return item;
-    };
-    const months = () => {
-      const at = viewDay.getFullYear();
-      const items = [];
-      const [from, to] = monthYears(at);
-      for (let y = from; y <= to; y++) {
-        // Carbon's divider parts one year from the next, so the turn of the year shows.
-        if (y > from) {
-          const rule = el('li', 'rux--menu-item-divider');
-          rule.setAttribute('role', 'separator');
-          items.push(rule);
-        }
-        for (let m = 0; m < 12; m++) {
-          items.push(choice(new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long' }), y, y * 12 + m, y === at && m === viewDay.getMonth()));
-        }
-      }
-      return items;
-    };
-    /* The list hangs from the button at the button's width, as Carbon's
-       dropdown does from its field: the button's long name is never
-       narrower than the list's widest row less the button's insets,
-       measured in the list itself, shut, where `placeMenu` puts it, so the
-       theme's type and the years held decide it. app.css reads it as
-       `--scheduler-month-list`. It is measured again when the dial is built
-       for other years, the theme changes or a font arrives, and stands
-       still while the list is open. */
-    const fitMonthButton = () => {
-      if (!viewDay || !monthMenu.hidden) return;
-      monthMenu.replaceChildren(...months());
-      monthMenu.classList.add('rux--layer-two');
-      pageEl?.appendChild(monthMenu);
-      Object.assign(monthMenu.style, { position: 'absolute', visibility: 'hidden', minInlineSize: '', maxInlineSize: 'none' });
-      monthMenu.hidden = false;
-      const w = `${Math.ceil(monthMenu.getBoundingClientRect().width)}px`;
-      monthMenu.hidden = true;
-      monthMenu.style.visibility = '';
-      if (monthBtn.style.getPropertyValue('--scheduler-month-list') !== w) monthBtn.style.setProperty('--scheduler-month-list', w);
-    };
-    if (monthMenu && monthDial) {
-      new MutationObserver(fitMonthButton).observe(monthDial, { childList: true });
-      new MutationObserver(fitMonthButton).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      document.fonts?.addEventListener?.('loadingdone', fitMonthButton);
-      fitMonthButton();
-    }
-    const lists = [[monthBtn, monthMenu, months, v => new Date(Math.floor(v / 12), v % 12, 1)]];
-    for (const [btn, menu, items, dayOf] of lists) {
-      if (!btn || !menu) continue;
-      btn.addEventListener('click', () => {
-        // A second press closes it, as the ⋮'s does.
-        if (window.Rux?.menu?.isOpen?.(menu)) { window.Rux.menu.close(menu); return; }
-        if (!viewDay) return;
-        menu.replaceChildren(...items());
-        const r = btn.getBoundingClientRect();
-        popMenuAt(menu, { clientX: r.left, clientY: r.bottom }, btn, { matchWidth: true });
-        btn.setAttribute('aria-expanded', 'true');
-        /* The list opens with the month in view at its top, the months
-           before it a scroll up and those after it below, the list alone
-           moving: focus goes to it once the menu has put it on its first. */
-        const on = menu.querySelector('[aria-checked="true"]');
-        if (on) queueMicrotask(() => {
-          on.focus({ preventScroll: true });
-          menu.scrollTop = on.offsetTop - parseFloat(getComputedStyle(menu).paddingBlockStart);
-        });
-      });
-      // The month in view picked again goes to its first day too.
-      menu.addEventListener('click', e => {
-        const item = e.target.closest('[role="menuitemradio"]');
-        if (item) goToDay(dayOf(Number(item.dataset.value)));
-      });
-      menu.addEventListener('rux:menu-closed', () => {
-        menu.hidden = true;
-        btn.setAttribute('aria-expanded', 'false');
-      });
-    }
 
     window.Rux?.datePicker?.init?.(weekRow);
 

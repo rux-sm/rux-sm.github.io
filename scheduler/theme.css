@@ -548,7 +548,7 @@
 [data-theme="geist-dark"] { --scheduler-head-inset: var(--rux-spacing-05); --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme="ant-dark"] { --scheduler-head-inset: 8px; --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme^="apple-"] { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
-/* The themes whose toolbar buttons stand apart need no divider between them. */
+/* The themes whose toolbar buttons stand apart need no divider beside Fleet. */
 :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) { --scheduler-toolbar-rule-w: 0px; }
 @media (min-width: 42rem) {
   :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-toolbar {
@@ -1073,16 +1073,14 @@
   --rux-layer: var(--r100-raised);
   box-shadow: 0 0 0 1px var(--r100-line), 0 2px 6px var(--rux-shadow);
 }
-/* The week's calendar hangs from the calendar's button and the month's
-   list from the month's, as the ⋮'s menu does from the ⋮: the button takes
-   the surface's outline and shadow up its sides and over its top, stopping
-   at its foot, and stands over the surface's top, so one line goes round the
-   two, in place of the button's own divider. The calendar is wider than its button, so it hangs 1px lower, its
-   own top line along the toolbar's foot, and a strip the button's
-   width in the button's surface covers that line under the button; only
-   its shadow stops there. */
+/* The week's calendar hangs from the date's button as the ⋮'s menu does from
+   the ⋮: the button takes the surface's outline and shadow up its sides and
+   over its top, stopping at its foot, and stands over the surface's top, so
+   one line goes round the two. The calendar is wider than its button, so it
+   hangs 1px lower, its own top line along the toolbar's foot, and a strip
+   the button's width in the button's surface covers that line under the
+   button; only its shadow stops there. */
 [data-theme="rux-100"] .scheduler-weekbtn[aria-expanded="true"] {
-  --scheduler-toolbar-rule-w: 0px;
   box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow);
   clip-path: inset(-6px -6px 0 -6px);
 }
@@ -1091,14 +1089,14 @@
   clip-path: inset(-1px -6px -6px -6px);
 }
 [data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar-container { margin-block-start: 1px; }
-[data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar-container::after {
+[data-theme="rux-100"] #scheduler-week-picker:has(.rux--date-picker__calendar-container)::after {
   position: absolute;
+  z-index: 100000;
   content: "";
-  inset-block-start: -1px;
-  inset-inline-start: 0;
-  inline-size: var(--rux-layout-size-height-md);
+  inset-block-start: 100%;
+  inset-inline: 0;
   block-size: 1px;
-  background-color: var(--scheduler-region);
+  background-color: var(--r100-raised);
 }
 
 /* The footer's grey and ink outside a bar; a bar sets its footer to its own

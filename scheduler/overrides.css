@@ -1018,13 +1018,13 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 .scheduler-toolbar > .rux--btn:last-child,
 .scheduler-aside__head > .rux--btn:last-child { border-start-end-radius: var(--scheduler-inner-radius); }
 
-/* A DIVIDER PARTS EVERY TWO THINGS IN THE BOARD'S TOOLBAR, where its buttons
-   stand edge to edge: Fleet, each button and the space between the two ends
-   draw one on their last pixel, and the ⋮, at the bar's end, draws none. It is
-   the line beside the buses, 1px in the same colour, and a background, so it
-   takes no room and a focus ring paints over it. theme.css gives a theme that
-   sets its buttons apart no width for one, and a phone's bar has none. */
-.scheduler-page:not([data-board="compact"]) .scheduler-toolbar :is(.scheduler-toolbar__fleet, .scheduler-weekbtn, .scheduler-toolbar__spacer, .rux--btn:not(.scheduler-toolbar__more)) {
+/* A DIVIDER PARTS FLEET FROM THE WEEK IN THE BOARD'S TOOLBAR, on Fleet's last
+   pixel, and nothing parts the buttons, which read as two groups, the date's
+   and the board's, by the space between them. It is the line beside the
+   buses, 1px in the same colour, carried up through the bar, and a
+   background, so it takes no room. theme.css gives a theme that sets its
+   buttons apart no width for one, and a phone's bar has no Fleet. */
+.scheduler-toolbar__fleet {
   background-image: linear-gradient(var(--scheduler-head-line, var(--rux-layer-accent-01)) 0 0);
   background-origin: border-box;
   background-position: 100% 0;

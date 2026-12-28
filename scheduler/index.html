@@ -406,30 +406,25 @@
           <div class="scheduler-toolbar">
             <!-- Fleet stands over the buses, as Drivers does over the rail. -->
             <span class="scheduler-toolbar__fleet">Fleet</span>
-            <!-- The week follows, over the days: the month and the year in
-                 view, then the calendar. data.js builds the calendar,
-                 appends it to this row and sets data-rux-open on its button,
-                 so the markup names no id that only script creates. -->
+            <!-- The week follows, over the days: one button, the calendar's glyph
+                 before the month and the year in view. data.js builds the
+                 calendar, appends it to this row and sets data-rux-open on the
+                 button, so the markup names no id that only script creates. -->
             <div class="scheduler-toolbar__weekrow" id="scheduler-weekrow">
-              <div class="scheduler-toolbar__when">
-              <!-- The month in view with its year, a list of every month held
-                   a pick from moves the board to; data.js writes it and
-                   builds the list. Every month is hidden under it here, so
-                   the button has its width before any script runs, and
-                   data.js writes them again in the year in view. Over the
-                   name stands the month dial, data.js's, which a swipe
-                   sideways turns a month at a time, as its tooltip says. -->
-              <button type="button" class="scheduler-weekbtn scheduler-weekbtn--month" id="scheduler-month" aria-haspopup="menu" aria-expanded="false" title="Swipe sideways, or hold M and press ← or →, to change the month"><span class="rux--visually-hidden">Month, </span><span class="scheduler-weekbtn__names"><span class="scheduler-weekbtn__long"><span class="scheduler-weekbtn__name" id="scheduler-month-long">&nbsp;</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">January 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">February 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">March 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">April 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">May 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">June 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">July 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">August 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">September 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">October 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">November 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">December 2026</span></span><span class="scheduler-weekbtn__short" aria-hidden="true"><span class="scheduler-weekbtn__name" id="scheduler-month-short"></span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Jan 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Feb 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Mar 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Apr 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">May 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Jun 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Jul 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Aug 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Sep 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Oct 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Nov 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Dec 2026</span></span><span class="scheduler-monthdial" id="scheduler-month-dial" aria-hidden="true"></span></span></button>
               <h2 class="scheduler-toolbar__range rux--type-heading-compact-02">
                 <!-- A heading that is also a trigger, which Carbon has no
                      component for, so it is this app's own with only --rux-*
-                     tokens. It shows the calendar's glyph, and its accessible
-                     name is the week in view, the board's title, because
-                     js/date-picker.js needs the trigger to carry the value its
-                     hidden input holds. -->
-                <button type="button" class="scheduler-weekbtn scheduler-weekbtn--calendar" id="scheduler-range" aria-haspopup="dialog" aria-expanded="false"><span class="rux--visually-hidden" id="scheduler-range-text">&nbsp;</span><svg class="scheduler-weekbtn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-calendar"/></svg></button>
+                     tokens. data.js writes the month, and after it, for a
+                     screen reader, the week in view, the board's title,
+                     because js/date-picker.js needs the trigger to carry the
+                     value its hidden input holds. Every month is hidden under
+                     the name here, so the button has its width before any
+                     script runs, and data.js writes them again in the year in
+                     view. Over the name stands the month dial, data.js's,
+                     which a swipe sideways turns a month at a time, as its
+                     tooltip says. -->
+                <button type="button" class="scheduler-weekbtn" id="scheduler-range" aria-haspopup="dialog" aria-expanded="false" title="Open the calendar. Swipe sideways, or hold M and press ← or →, to change the month"><svg class="scheduler-weekbtn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-calendar"/></svg><span class="scheduler-weekbtn__names"><span class="scheduler-weekbtn__long"><span class="scheduler-weekbtn__name" id="scheduler-month-long">&nbsp;</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">January 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">February 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">March 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">April 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">May 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">June 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">July 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">August 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">September 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">October 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">November 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">December 2026</span></span><span class="scheduler-weekbtn__short" aria-hidden="true"><span class="scheduler-weekbtn__name" id="scheduler-month-short"></span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Jan 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Feb 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Mar 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Apr 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">May 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Jun 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Jul 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Aug 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Sep 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Oct 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Nov 2026</span><span class="scheduler-weekbtn__name scheduler-weekbtn__sizer">Dec 2026</span></span><span class="scheduler-monthdial" id="scheduler-month-dial" aria-hidden="true"></span></span><span class="rux--visually-hidden">, <span id="scheduler-range-text">&nbsp;</span></span></button>
               </h2>
-              </div>
               <div id="scheduler-week-loading" class="scheduler-week-loading" role="status" aria-live="polite"></div>
             </div>
             <!-- The controls between the week and the menu are one row, which
@@ -465,11 +460,6 @@
                  them. A phone has neither, in app.css. -->
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-toolbar__list" id="scheduler-tasks-toggle" aria-pressed="false" data-glyph-on="#i-checkmark--filled" aria-controls="scheduler-to-do-panel" aria-label="To do list" title="To do list"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-checkmark--outline"/></svg></button>
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-toolbar__list" id="scheduler-prep-toggle" aria-pressed="false" data-glyph-on="#i-task--complete" aria-controls="scheduler-prep-panel" aria-label="Trip prep" title="Trip prep"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-task--complete"/></svg></button>
-            <!-- Cancelled shows and hides the row of cancelled trips under No
-                 bus, pressed while the row shows; data.js reads the trips. On
-                 a phone's compact board it is a row of the ⋮ instead, where
-                 the toolbar has no room for it. -->
-            <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-toolbar__cancelled" id="scheduler-cancelled-toggle" aria-pressed="false" data-glyph-on="#i-misuse" aria-label="Cancelled trips" title="Cancelled trips"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-misuse--outline"/></svg></button>
             </div>
           <!-- New trip is a + like the buttons before it, its name on its
                tooltip, and the overflow menu's first row where the bar has no
@@ -909,9 +899,6 @@
        framed form says it has: every envelope on the trip, one of them ticked. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items scheduler-viewer-copies" id="scheduler-viewer-copies" role="menu" tabindex="-1" hidden></ul>
 
-  <!-- The toolbar's month and year lists, filled by data.js each time one
-       opens, the one in view ticked. -->
-  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items scheduler-long-menu" id="scheduler-month-menu" role="menu" tabindex="-1" aria-label="Month" hidden></ul>
 
   <!-- Trip prep's day, opened from its toolbar, filled by departures-panel.js: the days to prep for, then each day of the week ahead. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-departures-day-menu" role="menu" aria-label="Day" tabindex="-1" hidden></ul>
@@ -1028,9 +1015,9 @@
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-calendar"/></svg></div>
       <div class="rux--menu-item__label">Today</div>
     </li>
-    <!-- Cancelled trips shows here only on the compact board, where its
-         toolbar button hides; its words say what a press does. -->
-    <li class="rux--menu-item scheduler-menu-item--compact-only" role="menuitem" tabindex="0" id="scheduler-menu-cancelled">
+    <!-- Cancelled shows and hides the row of cancelled trips under No bus;
+         its words say what a press does, and data.js reads the trips. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-cancelled">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-misuse--outline"/></svg></div>
       <div class="rux--menu-item__label">Show cancelled trips</div>

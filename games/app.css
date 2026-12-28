@@ -955,7 +955,8 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__dot--ok { border-color: var(--rux-support-success); background: var(--rux-support-success); }
 .games-tv__dot--warn { border-color: var(--rux-support-warning); background: var(--rux-support-warning); }
 .games-tv__act-note { color: var(--rux-text-secondary); }
-.games-tv__game .games-tv__acts { margin-block-start: calc(2 * var(--games-tv-u)); }
+/* Under the game a note that does not fit beside the actions goes under them, whole. */
+.games-tv__game .games-tv__acts { margin-block-start: calc(2 * var(--games-tv-u)); flex-wrap: wrap; row-gap: calc(1 * var(--games-tv-u)); }
 /* A download's bar along its cover's foot, filling as the Library's veil lifts, a second a step. */
 .games-tv__bar { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: calc(.5 * var(--games-tv-u)); background: color-mix(in srgb, var(--rux-background) 70%, transparent); }
 .games-tv__bar-fill { display: block; block-size: 100%; background: var(--rux-interactive); transition: inline-size 1000ms linear; }

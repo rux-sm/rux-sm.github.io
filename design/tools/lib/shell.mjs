@@ -94,9 +94,8 @@ export const PAGES = [
 // storage holds on load, and adds an option for each saved custom theme.
 const THEME_NAMES = [
   ['white', 'White'], ['g10', 'Gray 10'], ['g90', 'Gray 90'], ['g100', 'Gray 100'], ['g110', 'Gray 110'],
-  ['geist-dark', 'Geist dark'], ['ant-dark', 'Ant dark'], ['spotify-dark', 'Spotify dark'],
-  ['apple-light', 'Apple light'], ['apple-dark', 'Apple dark'],
-  ['rux-dark', 'Rux dark'], ['rux-100', 'Rux 100'], ['pixel-dark', 'Pixel dark'],
+  ['geist-dark', 'Geist dark'], ['ant-dark', 'Ant dark'],
+  ['apple-light', 'Apple light'], ['apple-dark', 'Apple dark'], ['rux-100', 'Rux 100'],
 ];
 
 const themeOptions = () => THEME_NAMES.map(([value, label]) =>

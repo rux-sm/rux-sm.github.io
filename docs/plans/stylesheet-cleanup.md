@@ -40,7 +40,7 @@ does not repeat its tasks.
   and the header's frame lines are.
 - **A theme list is written out where it is used,** since CSS cannot
   name a selector list; a value used more than once is a custom property
-  on the theme's own rule, as `--pixel-dark-cut` is.
+  on the theme's own rule.
 - **`rux-overrides.css` keeps its order.** Moving its rules only for
   tidiness risks changing which rule wins on hover or focus.
 

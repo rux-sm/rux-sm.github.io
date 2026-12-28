@@ -34,8 +34,7 @@ The world map:
 - **A part shows once one of its rifts is published,** on its placeholder if
   its picture is not drawn yet. Over the highest part shown lies one band of
   fog, and the map ends there, so with one rank published it is one screen.
-- **A square is 4px, double the font's pixel,** as every big picture in
-  pixel-dark is, so the map is 360px wide and a phone 360px wide or more
+- **A square is 4px,** so the map is 360px wide and a phone 360px wide or more
   shows it whole; a narrower one takes 3px.
 - **A part's two rifts stand at two spots its template fixes,** so the
   picture is drawn round them. A spot moves by changing its two numbers.

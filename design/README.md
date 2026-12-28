@@ -13,7 +13,6 @@ The repository's `AGENTS.md` is the policy. Open work is in the site's
 and a push to `main` deploys it with every app after CI runs the full check.
 
 **Every app links `/design/` live** from the same repository, with no copy.
-Pixel dark uses square toggles, stepped thumbs, inset blue content-switcher selections and square slider handles.
 
 **Carbon stays installed** in `node_modules` while components are still being
 admitted.
@@ -64,15 +63,15 @@ The table is generated on every `npm run verify`. Do not edit it by hand.
 | | |
 |---|---|
 | Components | **82 / 87 compiled** in 85 `@use` lines — `data-table` is four of them — and `docs/inventory.md` decides all 87, which `check-inventory` fails if it stops |
-| Themes | 4 — white, g10, g90, g100 — plus `geist-dark`, `ant-dark`, `spotify-dark`, `apple-light`, `apple-dark`, `rux-dark` and `pixel-dark`, token override blocks in `css/rux-theme.css`, not a compile |
+| Themes | 4 — white, g10, g90, g100 — plus `geist-dark`, `ant-dark`, `apple-light`, `apple-dark`, `rux-100` and `g110`, token override blocks in `css/rux-theme.css`, not a compile |
 | Tokens · classes | **882** `--rux-*` defined, 9 more read through a fallback · **1,944** `.rux--*` |
 | Kitchen sink | **73** sections · **1,127** classes with `templates/` and `js/` |
 | Class coverage | **1,066 / 1,520 (70%)** — ratcheted in `data/coverage.json` |
 | Spacing scale | 13 `--rux-spacing-*` tokens, demoed in the `spacing` section |
 | Markup provenance | **84 `rendered-dom` · 6 `source` · 0 `inferred`** across 90 files |
 | Icons | 438 symbols in a 157.4 KB sprite — 65 referenced, 373 nothing points at |
-| Size | 1119.2 KB raw · 1007.4 KB min · **104 KB gzipped** |
-| Behaviour JS | **27** modules · **94 KB gzipped** · 311.4 KB raw, 57% of it comment · 133.5 KB of code |
+| Size | 1119.0 KB raw · 1007.2 KB min · **104 KB gzipped** |
+| Behaviour JS | **27** modules · **94 KB gzipped** · 310.0 KB raw, 57% of it comment · 133.0 KB of code |
 
 **Every figure above is generated** by `tools/build-readme.mjs` from
 `tools/lib/stats.mjs`, rewritten on every `npm run verify`, and CI fails if the
@@ -107,7 +106,7 @@ than measurements and live with their reasoning in `tools/build.mjs`.
 | `brand/` | `favicon.svg`, the mark on a 16 grid, and `icon.svg`, the app tile icon; swap a file and every page follows |
 | `tools/` | every build and check script; `serve.mjs` serves, and from the repository root serves the whole site |
 | `tools/lib/gates.mjs` | the gate registry: what each gate catches and is blind to |
-| `docs/*.md` | `verbs.md` the routine · `choices.md` what an app may choose · `verifying-templates.md` · `composing-pages.md` how to assemble a page · `checking-a-page.md` how to check the one you built · `carbon-website.md` what IBM's pattern guidance is good for · `motion.md` Carbon's curves and durations, which everything that moves uses · `screen-reader-pass.md` · `inventory.md` every component's disposition · `builder-coverage.md` the builder's catalogue · `agent-tooling.md` the maintenance instruments · `geist-token-map.md` geist-dark's colours beside Geist's own · `rux-dark-token-map.md` every rux-dark colour and where it comes from |
+| `docs/*.md` | `verbs.md` the routine · `choices.md` what an app may choose · `verifying-templates.md` · `composing-pages.md` how to assemble a page · `checking-a-page.md` how to check the one you built · `carbon-website.md` what IBM's pattern guidance is good for · `motion.md` Carbon's curves and durations, which everything that moves uses · `screen-reader-pass.md` · `inventory.md` every component's disposition · `builder-coverage.md` the builder's catalogue · `agent-tooling.md` the maintenance instruments · `geist-token-map.md` geist-dark's colours beside Geist's own |
 | `data/*.json` | the Carbon captures and expected results the gates compare against — `carbon-*.json`, `coverage.json`, `inventory.json`, `token-values.json`. Written by `tools/extract/` and the build; controls, never hand-edited |
 | `LICENSE` · `NOTICE` | Apache-2.0; `NOTICE` names each artefact carrying Carbon-derived material |
 | `carbon-website/` | gitignored quarry of Carbon's docs; read from, never shipped |

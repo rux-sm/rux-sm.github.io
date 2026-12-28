@@ -19,7 +19,7 @@ const CORE = [
   'theme.css', 'overrides.css', 'app.css', 'manifest.json', 'brand/favicon.svg', 'brand/star.svg',
   '/funnel.js', '/account.js', '/switcher.js', '/switcher.json',
   '/design/css/rux.css', '/design/css/rux-theme.css', '/design/css/rux-overrides.css', '/design/css/rux-game.css',
-  '/design/assets/fonts/plex.css', '/design/assets/fonts/Silkscreen-Regular-Latin1.woff2',
+  '/design/assets/fonts/plex.css',
   '/design/assets/fonts/IBMPlexSans-Regular-Latin1.woff2', '/design/assets/fonts/IBMPlexSans-SemiBold-Latin1.woff2',
   ...['overlay', 'popover', 'menu', 'form-controls', 'dismiss', 'modal', 'ui-shell', 'profile', 'content-switcher', 'tile', 'custom-themes', 'theme']
     .map(name => `/design/js/${name}.js`),

@@ -278,8 +278,8 @@
   /* THE ICONS rux draws, in art/source/icons.aseprite, twelve squares a
      side with a 1 for each square drawn, which tools/build-art.mjs writes
      here. Each takes the place of the Carbon icon a game key, a place or a
-     Pixelator key names, at 2px a square in its words' colour, as every
-     pixel in pixel-dark is 2px; an icon not drawn yet is ROUGH's draft. */
+     Pixelator key names, at 2px a square in its words' colour; an icon
+     not drawn yet is ROUGH's draft. */
   const ICONS = {
     'back': ['............', '.......11...', '......111...', '.....111....', '....111.....', '...111......', '...111......', '....111.....', '.....111....', '......111...', '.......11...', '............'].join(''),
     'me': ['............', '....1111....', '...111111...', '...111111...', '...111111...', '...111111...', '....1111....', '.....11.....', '..11111111..', '.1111111111.', '.1111111111.', '............'].join(''),
@@ -461,8 +461,8 @@
 
      app.css sizes it. The board is told how wide its widest row's numbers
      are, as `--units`, in ems, a digit being .75, or .625 for a 1, a number
-     of two digits .125 less, its digits drawn a pixel closer, and the gap
-     between two numbers .5, as Silkscreen draws them, and how many its
+     of two digits .125 less, and the gap between two numbers .5, the most
+     room a face's digits take, and how many its
      longest column has, as `--count`, and app.css draws every number at the
      one size that fits both, and gives the game's numbers just that room. A
      number of two digits is marked `is-wide`: in a row its digits close up,
@@ -901,8 +901,22 @@
   // thousands of elements, each laid out again as the page settled.
   // The colours are read from the page once, all together, since reading
   // one while tiles are being added makes the browser lay the page out
-  // again each time; Pixels keeps one theme, so they do not change.
+  // again each time. They are the theme's, so a change of theme reads them
+  // again and paints every picture again, `retone` below: `painted` is the
+  // pictures still alive, held weakly, `arts` what each was drawn from, and
+  // `daub` draws one.
   let tones = null;
+  const painted = new Set(), arts = new WeakMap();
+  const daub = el => {
+    const [squares, colours] = arts.get(el), n = el.width, ctx = el.getContext('2d');
+    ctx.fillStyle = tone('--rux-layer-01');
+    ctx.fillRect(0, 0, n, n);
+    [...squares].forEach((c, i) => {
+      if (!colours && c !== '1') return;
+      ctx.fillStyle = colours ? tone(INK.get(colours[i])?.variable) : tone('--rux-text-primary');
+      ctx.fillRect(i % n, Math.floor(i / n), 1, 1);
+    });
+  };
   const tone = name => {
     if (!tones) {
       const page = getComputedStyle(document.documentElement);
@@ -914,14 +928,10 @@
     const n = Math.sqrt(squares.length), el = document.createElement('canvas');
     el.width = el.height = n;
     el.style.setProperty('--size', n);
-    const ctx = el.getContext('2d');
-    ctx.fillStyle = tone('--rux-layer-01');
-    ctx.fillRect(0, 0, n, n);
-    [...squares].forEach((c, i) => {
-      if (!colours && c !== '1') return;
-      ctx.fillStyle = colours ? tone(INK.get(colours[i])?.variable) : tone('--rux-text-primary');
-      ctx.fillRect(i % n, Math.floor(i / n), 1, 1);
-    });
+    arts.set(el, [squares, colours]);
+    daub(el);
+    if (painted.size % 512 === 511) for (const ref of painted) if (!ref.deref()) painted.delete(ref);
+    painted.add(new WeakRef(el));
     return el;
   };
   const art = (puzzle, solved) => {
@@ -1185,7 +1195,9 @@
      `navigator.standalone` and the others by the window they are in.
      Android draws its bar in theme-color, kept here as the page's colour
      through every change of theme, since a game has no header; an iPhone
-     draws its bar in the page's colour by itself. */
+     draws its bar in the page's colour by itself. A change of theme also
+     paints the pictures again in its colours, and tells the Pixelator,
+     which listens for `pixels:theme`, to do the same. */
   const iphone = 'standalone' in navigator;
   const installed = iphone ? navigator.standalone === true : matchMedia('(display-mode: standalone)').matches;
   // An iPhone blurs the page's top under its status bar there, so Design's
@@ -1197,7 +1209,16 @@
     if (meta && meta.content !== colour) meta.content = colour;
   };
   tint();
-  new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+  const dress = () => document.documentElement.dataset.theme + document.documentElement.getAttribute('style');
+  let dressed = dress();
+  const retone = () => {
+    if (dress() === dressed) return;
+    dressed = dress();
+    tones = null;
+    for (const ref of painted) { const el = ref.deref(); el ? daub(el) : painted.delete(ref); }
+    dispatchEvent(new Event('pixels:theme'));
+  };
+  new MutationObserver(() => { tint(); retone(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
 
   /* THE PLACES every player has, Play, Create and Me: a bar along the foot
      of a phone, on the pages that carry it, and from 66rem the header's

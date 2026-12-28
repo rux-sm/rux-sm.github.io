@@ -9,8 +9,8 @@
    Friends page; How to play, the Sound and Relaxed switches, Add to home
    screen where the browser can, and the way to Rux Home. THE OWNER'S LIST
    comes last: Players, which opens their page. Each is Carbon's contained
-   list. Me has no Theme, because Pixels is always in pixel-dark, which every
-   page sets with `data-theme-lock`. The rifts a player makes are on Create.
+   list. The theme is the account's, picked in the header's panel on a wide
+   screen or in any other app. The rifts a player makes are on Create.
    ========================================================================== */
 (() => {
   'use strict';

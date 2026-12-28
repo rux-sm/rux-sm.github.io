@@ -37,7 +37,7 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 | Number keys | `/`, 1 to 9 opens the tile that shows that number; the numbers show where there is a keyboard | not while typing, nor while a panel is open | `app.js` |
 | Account | every app's header, right; opens the account panel | — | `account.js`, `../design/js/profile.js` |
 | Profile | the account panel | a log-in | `account.js` |
-| Theme | the account panel's select, thirteen themes and any saved custom ones; the last one picked, on any app or device, is the one every app opens in | not on a page that locks its theme, as Pixels does | `../design/js/profile.js`, `../design/js/theme.js`, `account.js` |
+| Theme | the account panel's select, ten themes and any saved custom ones; the last one picked, on any app or device, is the one every app opens in | a wide screen in Pixels, which has no header on a phone | `../design/js/profile.js`, `../design/js/theme.js`, `account.js` |
 | Log out | the account panel | a log-in | `../design/js/profile.js`, `account.js` |
 | Applications | the account panel's list, the current app marked | another app to show | `switcher.js` |
 

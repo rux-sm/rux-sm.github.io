@@ -36,7 +36,11 @@ The saved theme is in `localStorage['rux.profile']` and follows rux's
 account into every app, so a test never writes it. To see another theme
 through the real load path, shadow `Storage.prototype.getItem` so the theme
 key returns the profile with `theme` changed, call `Rux.theme.apply()`, and
-put `getItem` back. Shadow `setItem` for that key as well while the stand-in
+put `getItem` back in the same step. Put the stand-in up only once the
+account's picture is on the Account button: `account.js` reads the profile
+when the account's row arrives, before it draws that picture, and a stand-in
+up at that moment is given to the row as a pick, which the next page then
+saves as the theme. Shadow `setItem` for that key as well while the stand-in
 is up, because `account.js` pushes a profile it is handed to the account.
 Read `document.documentElement.dataset.theme` first:
 rux or another session may have switched it mid-task.

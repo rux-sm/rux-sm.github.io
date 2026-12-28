@@ -77,12 +77,12 @@ expanded, fixed. One thing is a choice and five are not:
   as it passes, and its line is #262626, a step softer than Carbon's.
 - The mark: it is the brand, not a choice.
 
-## Theme — thirteen, all offered, one the default
+## Theme — ten, all offered, one the default
 
-`white`, `g10`, `g90`, `g100` from Carbon, and the nine blocks in
-`css/rux-theme.css`: `g110`, `geist-dark`, `ant-dark`, `spotify-dark`,
-`apple-light`, `apple-dark`, `rux-dark`, `rux-100` and `pixel-dark`, each the
-same theme in every app. Every page offers all thirteen, and any theme saved
+`white`, `g10`, `g90`, `g100` from Carbon, and the six blocks in
+`css/rux-theme.css`: `g110`, `geist-dark`, `ant-dark`, `apple-light`,
+`apple-dark` and `rux-100`, each the
+same theme in every app. Every page offers all ten, and any theme saved
 in the Theme Creator, in its account panel and a visitor's choice wins; what a project chooses is
 the DEFAULT, on `<html>`. Suggestion: `white` or `g10` for a page read at
 length, `g10` when cards should stand off the page, `g90` or `g100` for a

@@ -70,7 +70,7 @@ The band's corner stands over the bus column and its days follow the strip sidew
 scroll by a scroll timeline. It holds the days near the view, three weeks
 either side, drawn again as the view nears where they end. Today is a
 24px pill round its weekday and number, centred in the band's height;
-Rux dark and Rux 100 mark the date alone instead. In Rux 100 the line beside
+Rux 100 marks the date alone instead. In Rux 100 the line beside
 the buses runs through the band. The driver list's band
 stands above its list the same way, its today a 24px circle round the letter,
 20px in Rux 100, as tall as the pill round the board's date there. Sort, in

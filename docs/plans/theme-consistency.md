@@ -29,16 +29,15 @@ them by the same rule in every theme, and no app re-sets one.
 - **A token placed on one part stays,** such as a menu's layer, a control's
   height or a tile's padding, because Carbon places its own tokens on a
   part the same way and the theme's values do not move.
-- **A fixed colour stays where no token names what it is:** Pixel dark's
-  black outline and lips, a shadow's black, and the account picture's
-  twelve colours.
+- **A fixed colour stays where no token names what it is:** a shadow's
+  black and the account picture's twelve colours.
 - **The Scheduler's own theme rules are read last,** part by part, because
   the board is its own component and most of them colour it.
 
 ## Questions
 
 - **Is Ant dark finished or cut back?** It restyles 46 kinds of part, with
-  no rule for a table or a toggle, where Geist dark, Apple and Rux dark
+  no rule for a table or a toggle, where Geist dark and Apple
   restyle 74 to 82. Suggested: finish it as a whole look.
 
 ## Tasks

@@ -496,8 +496,8 @@
 /* TODAY IS A 24PX MARK in the day bands, the board's a pill round the weekday
    and its number and the roster's a circle round its letter, on the theme's
    brand fill in its on-colour words: Carbon's blue 60 under white at 5 to 1,
-   and every other theme's brand under its own words at 4.5 or more; Rux dark
-   and Rux 100 mark it their own way in theme.css. It stands 4px clear
+   and every other theme's brand under its own words at 4.5 or more; Rux 100
+   marks it its own way in theme.css. It stands 4px clear
    of the band's edges, 3px of its rules where a theme draws them, on the
    day's own surface. Forced colours drop the
    fill and draw the outline. data.js also sets `aria-current="date"` on the
@@ -2333,9 +2333,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    wrap, cannot push the map and the line under it past the tile's padding. */
 .scheduler-card__live-map { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rux-spacing-03); }
 .scheduler-card__live-map-box { block-size: 12rem; background: var(--rux-layer-01); }
-/* The two links are secondary buttons, the outlined one in rux-dark as the
-   editor's Cancel trip is, side by side in equal halves of the tile, each
-   word centred. */
+/* The two links are secondary buttons, side by side in equal halves of the
+   tile, each word centred. */
 /* Its buttons share the tile's width, two to a row at most, so a third
    wraps rather than squeezing its words out of the tile. */
 .scheduler-card__live-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(6rem, calc(50% - var(--rux-spacing-03))), 1fr)); gap: var(--rux-spacing-03); }
@@ -8754,7 +8753,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 
 
 /* THE COMPANY'S LOGO, ESCAMILLA without TOUR BUSES, is 16px tall on
-   Carbon's bar of edge-to-edge 48px squares, rux-dark's among them;
+   Carbon's bar of edge-to-edge 48px squares;
    theme.css raises it in geist-dark. The file's own aspect sets its width.
    On a phone too narrow for the whole bar it is what gives way, the drawing
    scaled down from its left edge, so the buttons stay on the screen. */

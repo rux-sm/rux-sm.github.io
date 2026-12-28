@@ -114,12 +114,12 @@
   const list = () => readRaw();
   const get = id => readRaw().find(t => t.id === id) ?? null;
 
-  // Reserved: the four compiled themes, and
-  // `geist-dark`/`ant-dark`/`spotify-dark` — widened from Phase 14's
+  // Reserved: the four compiled themes, and the six css/rux-theme.css
+  // adds — widened from Phase 14's
   // export-only RESERVED set, since a saved, persistent, cross-app
   // theme shadowing a shipped theme is worth closing now that saving
   // means more than exporting a snippet.
-  const RESERVED = new Set(['white', 'g10', 'g90', 'g100', 'g110', 'geist-dark', 'rux-dark', 'rux-100', 'ant-dark', 'spotify-dark', 'apple-light', 'apple-dark', 'pixel-dark']);
+  const RESERVED = new Set(['white', 'g10', 'g90', 'g100', 'g110', 'geist-dark', 'rux-100', 'ant-dark', 'apple-light', 'apple-dark']);
 
   // Same id + same kind: update in place. Same id + different kind, or a
   // reserved name: refused. Nothing here is "ownership" — this is one local

@@ -490,7 +490,7 @@
 
     /* THE SHARED CARD: 600 by 720, the page's dark, the picture at a whole
        number of pixels a square in the middle of its top, then the name and
-       the time and Pixels under it in the pixel font. */
+       the time and Pixels under it in the page's own face. */
     const share = async (p, secs) => {
       const W0 = 600, H0 = 720, n = p.width, px = Math.floor(504 / n), side = px * n;
       const c = document.createElement('canvas');
@@ -502,13 +502,13 @@
       ctx.fillRect(0, 0, W0, H0);
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(art(p, true), (W0 - side) / 2, 48, side, side);
-      try { await document.fonts.load('32px Silkscreen'); } catch { /* the browser's own font */ }
+      const face = getComputedStyle(document.body).fontFamily;
       ctx.textAlign = 'center';
       ctx.fillStyle = page.getPropertyValue('--rux-text-primary').trim() || '#f4f4f4';
-      ctx.font = '32px Silkscreen, monospace';
+      ctx.font = `32px ${face}`;
       ctx.fillText(p.name.toUpperCase(), W0 / 2, 48 + side + 64);
       ctx.fillStyle = page.getPropertyValue('--rux-text-secondary').trim() || '#c6c6c6';
-      ctx.font = '16px Silkscreen, monospace';
+      ctx.font = `16px ${face}`;
       ctx.fillText(`${time(secs)} · PIXELS`, W0 / 2, 48 + side + 100);
       const blob = await new Promise(done => c.toBlob(done, 'image/png'));
       const file = new File([blob], `${p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`, { type: 'image/png' });

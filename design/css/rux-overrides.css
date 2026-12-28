@@ -11,7 +11,7 @@
   that renders wrong in Carbon or on these pages. Then what a theme changes
   beyond its tokens, under its [data-theme] selector: the rounded themes'
   corners, filled fields and quieter rings, then each theme's own, from
-  Geist's and Spotify's to Apple's and pixel-dark's.
+  Geist's to Apple's.
 
   RULES. Selectors use classes css/rux.css compiles; check-classes fails on one
   it does not, because a class Carbon never wrote is markup no capture backs.
@@ -520,18 +520,18 @@ a.rux--header__name,
    `text-inverse`: dark initials on a dark fill, as low as 1.8 to 1. These are
    Carbon's dark set, copied, and they read at 5.4 to 1 or better under each
    dark theme's `text-inverse`. */
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-1-cyan { background-color: #1192e8; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-2-gray { background-color: #8d8d8d; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-3-green { background-color: #24a148; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-4-magenta { background-color: #ee5396; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-5-purple { background-color: #a56eff; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-6-teal { background-color: #009d9a; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-7-cyan { background-color: #82cfff; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-8-gray { background-color: #c6c6c6; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-9-green { background-color: #6fdc8c; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-10-magenta { background-color: #ffafd2; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-11-purple { background-color: #d4bbff; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-12-teal { background-color: #3ddbd9; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-1-cyan { background-color: #1192e8; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-2-gray { background-color: #8d8d8d; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-3-green { background-color: #24a148; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-4-magenta { background-color: #ee5396; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-5-purple { background-color: #a56eff; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-6-teal { background-color: #009d9a; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-7-cyan { background-color: #82cfff; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-8-gray { background-color: #c6c6c6; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-9-green { background-color: #6fdc8c; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-10-magenta { background-color: #ffafd2; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-11-purple { background-color: #d4bbff; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-12-teal { background-color: #3ddbd9; }
 /* Rux 100's avatars are Geist's hues: the 900 for the first six and the
    1000 for the second, as Carbon's second six are its lighter, under the
    dark text-inverse. */
@@ -547,22 +547,6 @@ a.rux--header__name,
 [data-theme="rux-100"] .rux--user-avatar--order-10-magenta { background-color: var(--geist-pink-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-11-purple { background-color: var(--geist-purple-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-12-teal { background-color: var(--geist-teal-1000); }
-/* rux-dark's avatars are its palette: the first six take each hue's ink,
-   0.75, and the second six its hover step,
-   0.82, Carbon's two sets in the same order. The greys are its neutral grey at
-   those two lightnesses. Black initials read at 9 to 1 or better on every one. */
-[data-theme="rux-dark"] .rux--user-avatar--order-1-cyan { background-color: oklch(0.75 0.177 225); }
-[data-theme="rux-dark"] .rux--user-avatar--order-2-gray { background-color: oklch(0.75 0 0); }
-[data-theme="rux-dark"] .rux--user-avatar--order-3-green { background-color: oklch(0.75 0.2 150); }
-[data-theme="rux-dark"] .rux--user-avatar--order-4-magenta { background-color: oklch(0.75 0.2 350); }
-[data-theme="rux-dark"] .rux--user-avatar--order-5-purple { background-color: oklch(0.75 0.157 300); }
-[data-theme="rux-dark"] .rux--user-avatar--order-6-teal { background-color: oklch(0.75 0.17 185); }
-[data-theme="rux-dark"] .rux--user-avatar--order-7-cyan { background-color: oklch(0.82 0.125 225); }
-[data-theme="rux-dark"] .rux--user-avatar--order-8-gray { background-color: oklch(0.82 0 0); }
-[data-theme="rux-dark"] .rux--user-avatar--order-9-green { background-color: oklch(0.82 0.2 150); }
-[data-theme="rux-dark"] .rux--user-avatar--order-10-magenta { background-color: oklch(0.82 0.15 350); }
-[data-theme="rux-dark"] .rux--user-avatar--order-11-purple { background-color: oklch(0.82 0.111 300); }
-[data-theme="rux-dark"] .rux--user-avatar--order-12-teal { background-color: oklch(0.82 0.186 185); }
 
 /* A SELECTED WORDED BUTTON TAKES THE SELECTED FILL. Carbon fills a pressed
    icon-only button with the selected background and leaves a worded one as
@@ -600,40 +584,36 @@ a.rux--header__name,
    the numbers are written once. A theme joins by being added to the list; one
    wanting different numbers gets its own block rather than a second copy of
    this. Every other theme keeps Carbon's square controls. Focus and invalid
-   states are outlines in Carbon, so they still show without the underline.
-   RUX-DARK JOINS EVERY CORNER RULE with its corners at 0, so its controls,
-   tags, surfaces, cards, panels and tables are square, as its mark is; round
-   stays round only where the roundness is the meaning: the account picture,
-   a radio, a toggle, a slider's thumb and a status dot or count. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--btn,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--text-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--text-area,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--select-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--date-picker__input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--number input[type=number],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--number input[type=text],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--search-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--list-box,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--dropdown {
+   states are outlines in Carbon, so they still show without the underline. */
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--btn,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--text-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--text-area,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--select-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker__input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--number input[type=number],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--number input[type=text],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--search-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--list-box,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dropdown {
   border-radius: var(--frame-radius-control);
 }
 /* FIELDS WITH NO UNDERLINE. Carbon marks a field with the strong border
    under it; these themes draw it as its filled box alone, the rounded themes
-   and rux-dark as their own systems do, and Gray 110 as a quieter Gray 100. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--text-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--text-area,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--select-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--date-picker__input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number input[type=number],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number input[type=text],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--search-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--list-box,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--dropdown {
+   as their own systems do, and Gray 110 as a quieter Gray 100. */
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--text-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--text-area,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--select-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--date-picker__input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number input[type=number],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number input[type=text],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--search-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--list-box,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--dropdown {
   border-block-end-color: transparent;
 }
 /* A number's stepper draws the same line under the pointer, as an inset
    shadow, so that goes too. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number__control-btn:hover {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number__control-btn:hover {
   box-shadow: none;
 }
 /* GRAY 110'S SHELL is Carbon's, its 48px squares flush to the window's
@@ -695,32 +675,29 @@ a.rux--header__name,
 .rux--header[data-theme="g110"] .rux--header-panel#rux-account-panel {
   background-color: var(--frame-float);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--tile,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--file__drop-container,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--list-box__menu,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--menu,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--date-picker__calendar,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--popover-content,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--inline-notification,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--toast-notification,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--actionable-notification {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tile,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--file__drop-container,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--list-box__menu,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--menu,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker__calendar,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--popover-content,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification {
   border-radius: var(--frame-radius-card);
-}
-[data-theme="rux-dark"] .rux--card {
-  border-radius: 0;
 }
 /* A LOW-CONTRAST NOTIFICATION KEEPS ONE EDGE. Carbon draws its edge as a
    square ::before laid over the box; a theme that rings and rounds the box
    itself already has that edge, so the square one doubled it and stood out of
    every rounded corner. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before {
   content: none;
 }
 /* Ant's tag is a 4px rectangle. Geist has no square badge at all -- its Badge
    and its Pill are both fully round, at the same 24px height Carbon's tag
    already has -- so a 4px corner here squares a pill Carbon drew correctly and
    Geist keeps the one it was given. */
-:is([data-theme="ant-dark"], [data-theme="rux-dark"]) .rux--tag {
+[data-theme="ant-dark"] .rux--tag {
   border-radius: var(--frame-radius-small);
 }
 /* THE TWO BIGGEST SURFACES TAKE A BIGGER CURVE. Both themes scale a radius
@@ -729,8 +706,8 @@ a.rux--header__name,
    boxes on the page -- the panel is the full height of the window -- so 8px
    reads tighter on them than on a tile. 12px is the next step up, and an
    app's pane, such as the scheduler's week, takes the same corner. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--side-panel,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--modal-container {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-container {
   border-radius: var(--frame-radius-surface);
 }
 
@@ -743,19 +720,8 @@ a.rux--header__name,
    Disabled is excluded by name because Carbon's disabled rule carries the same
    specificity and this file loads after it; `danger--ghost` is its own class
    and keeps its red. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--btn--ghost:not(:disabled):not(.rux--btn--disabled) {
+[data-theme="geist-dark"] .rux--btn--ghost:not(:disabled):not(.rux--btn--disabled) {
   color: var(--rux-text-primary, #161616);
-}
-/* RUX-DARK DRAWS A BARE BUTTON'S EDGE UNDER THE POINTER. A ghost button and
-   a header button rest bare, and hovering one rings its 1px border in
-   border-strong-01, the line a field and an outlined button carry, 4.1 to 1
-   on the page, where the faint hover fill alone reached 1.2. Keyboard focus
-   keeps its own ring on that border, and a disabled button takes none. */
-@media (any-hover: hover) {
-  [data-theme="rux-dark"] .rux--btn--ghost:hover:not(:disabled):not(.rux--btn--disabled):not(:focus-visible),
-  :is([data-theme="rux-dark"] .rux--header, .rux--header[data-theme="rux-dark"]) .rux--header__action:hover:not(:has(.rux--user-avatar), :focus-visible) {
-    border-color: var(--rux-border-strong-01);
-  }
 }
 
 /* A FILLED BUTTON'S LABEL IS DARK ONLY WHERE THE FILL IS THE BRAND'S. Carbon
@@ -769,23 +735,15 @@ a.rux--header__name,
    hover and active fills so the white holds 4.5:1 in every state. Each is named here rather
    than the token moving, because moving it would blacken nothing and whiten
    four things that are right. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"]) .rux--btn--secondary:hover:not(:disabled):not(.rux--btn--disabled),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"]) .rux--btn--secondary:focus-visible:not(:disabled):not(.rux--btn--disabled) {
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled),
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:hover:not(:disabled):not(.rux--btn--disabled),
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:focus-visible:not(:disabled):not(.rux--btn--disabled) {
   color: var(--rux-text-primary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--btn--danger:not(:disabled):not(.rux--btn--disabled),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--btn--danger:hover:not(:disabled):not(.rux--btn--disabled),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--menu-item--danger:not(.rux--menu-item--disabled):is(:hover, :focus-visible) {
+[data-theme="geist-dark"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled),
+[data-theme="geist-dark"] .rux--btn--danger:hover:not(:disabled):not(.rux--btn--disabled),
+[data-theme="geist-dark"] .rux--menu-item--danger:not(.rux--menu-item--disabled):is(:hover, :focus-visible) {
   color: #ffffff;
-}
-/* Spotify's text-on-color is black for the same reason, a light green brand,
-   and its secondary fill is a dark grey, so that button is labelled in the
-   page's own text as well. */
-[data-theme="spotify-dark"] .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled),
-[data-theme="spotify-dark"] .rux--btn--secondary:hover:not(:disabled):not(.rux--btn--disabled),
-[data-theme="spotify-dark"] .rux--btn--secondary:focus-visible:not(:disabled):not(.rux--btn--disabled) {
-  color: var(--rux-text-primary, #161616);
 }
 /* The ring that makes the outline. Carbon already draws a 1px border on the
    secondary button and leaves it transparent, so only its colour is named.
@@ -796,19 +754,10 @@ a.rux--header__name,
 :is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-subtle-02);
 }
-/* rux-dark rings its outlined buttons, Secondary and Tertiary, as it rings a
-   field, in border-strong-01, 4.1 to 1 on the page, because the ring is the
-   whole of their shape. Every other button it rings -- a ghost button in a
-   bar, an icon button, a close -- keeps the quiet line, because its icon or
-   its place already says it is one, and a row of strong rings reads as a
-   fence. */
-[data-theme="rux-dark"] .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled) {
-  border-color: var(--rux-border-strong-01);
-}
 /* Under keyboard focus the border is the focus colour again, as Carbon has it:
    the border is the outer half of its 2px ring, and the rule above outranks
    Carbon's own, which left this button a 1px ring beside every other's 2px. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled):focus-visible {
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled):focus-visible {
   border-color: var(--rux-button-focus-color, var(--rux-focus));
 }
 /* THE TERTIARY BUTTON IS THAT SAME OUTLINE. Carbon rings it in the brand
@@ -818,28 +767,28 @@ a.rux--header__name,
    in the page's own text, measured on its Button page -- so the tertiary
    takes the secondary's ring, label and fills in every state. Focus keeps
    Carbon's inset ring and gives up its fill, which would put the label's own
-   colour behind it. Rux dark and Gray 110 ring it in the strong border, the
-   grey their fields' edges are drawn in, as a white ring on their black page
-   read as an empty field. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
+   colour behind it. Gray 110 rings it in the strong border, the grey its
+   fields' edges are drawn in, as a white ring on its black page read as an
+   empty field. */
+:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-subtle-02);
   color: var(--rux-text-primary, #161616);
 }
-:is([data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
+[data-theme="g110"] .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-strong-01);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):hover {
+:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):hover {
   background-color: var(--rux-button-secondary-hover);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):focus-visible {
+:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):focus-visible {
   border-color: var(--rux-button-focus-color, var(--rux-focus));
   background-color: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
+:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
   border-color: var(--rux-border-subtle-02);
   background-color: var(--rux-button-secondary-active);
 }
-:is([data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
+[data-theme="g110"] .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
   border-color: var(--rux-border-strong-01);
 }
 
@@ -859,7 +808,7 @@ a.rux--header__name,
    secondary button -- so the tag takes the same line this theme already gives
    that button. The content switcher keeps the bright ring: it is a control
    that says which of several views is showing, and the line is what says it. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--tag--selectable {
+[data-theme="geist-dark"] .rux--tag--selectable {
   border-color: var(--rux-border-subtle-02);
 }
 
@@ -887,32 +836,32 @@ a.rux--header__name,
    with a 1px top, so the ring joins the menu to the field above it. Ant-dark's
    menu is a detached rounded box, so that option wears the outline every other
    option wears, which follows the corner it sits in. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--combo-box .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before {
   content: none;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--combo-box .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted {
   outline-color: var(--rux-focus, #0f62fe);
 }
 /* The field keeps its 2px focus ring while an option is active. Carbon thins
    it to 1px so the field and the menu read as one box; ant-dark's are two
    rounded boxes, and a thin ring only reads as the field losing focus. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) .rux--combo-box--input--focus.rux--text-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--list-box--expanded .rux--list-box__field--wrapper:has(button[aria-activedescendant]:not([aria-activedescendant=""])),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--combo-box.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) .rux--combo-box--input--focus.rux--text-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--list-box--expanded .rux--list-box__field--wrapper:has(button[aria-activedescendant]:not([aria-activedescendant=""])),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) {
   outline-offset: -2px;
   outline-width: 2px;
 }
 /* A date range reads as one box, the way Ant's range picker does: its two
    inputs keep Carbon's 1px seam and square the corners that meet there. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker--range .rux--date-picker-container--from .rux--date-picker__input {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker--range .rux--date-picker-container--from .rux--date-picker__input {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker--range .rux--date-picker-container--to .rux--date-picker__input {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker--range .rux--date-picker-container--to .rux--date-picker__input {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
@@ -928,7 +877,7 @@ a.rux--header__name,
    4px, so the picked day is a rounded square and not a block. The days
    between a range's two ends keep their square band, which the two ends
    close. apple-light draws its days its own way, with its other shapes. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--date-picker--next .rux--date-picker__day:not(.inRange) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"]) .rux--date-picker--next .rux--date-picker__day:not(.inRange) {
   border-radius: var(--frame-radius-small);
 }
 /* The two arrows that change the month take no fill under the pointer,
@@ -938,22 +887,22 @@ a.rux--header__name,
    to Geist's gray 700 and to Ant's white at 45%. Geist's arrow is a circle,
    filled only while pressed; Ant's has no shape of its own, so its focus
    ring takes the 4px its days have. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--date-picker--next .rux--date-picker__month-nav:hover {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"]) .rux--date-picker--next .rux--date-picker__month-nav:hover {
   background-color: transparent;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--date-picker--next .rux--date-picker__month-nav svg {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"]) .rux--date-picker--next .rux--date-picker__month-nav svg {
   fill: var(--rux-icon-secondary);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--date-picker--next .rux--date-picker__month-nav:is(:hover, :focus-visible) svg {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"]) .rux--date-picker--next .rux--date-picker__month-nav:is(:hover, :focus-visible) svg {
   fill: var(--rux-icon-primary);
 }
-:is([data-theme="ant-dark"], [data-theme="rux-dark"]) .rux--date-picker--next .rux--date-picker__month-nav {
+[data-theme="ant-dark"] .rux--date-picker--next .rux--date-picker__month-nav {
   border-radius: var(--frame-radius-small);
 }
 [data-theme="geist-dark"] .rux--date-picker--next .rux--date-picker__month-nav {
   border-radius: 50%;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--date-picker--next .rux--date-picker__month-nav:active {
+[data-theme="geist-dark"] .rux--date-picker--next .rux--date-picker__month-nav:active {
   background-color: var(--rux-layer-active);
 }
 /* ANT-DARK'S TABLE IS THE OTHER ANSWER, and it was measured too, on Ant's own
@@ -972,19 +921,15 @@ a.rux--header__name,
    sits on the page's own black (js/theme.js leaves it there), so the line under
    it is its only edge, and it takes border-subtle-01 -- the 14% white Geist
    draws between every region -- rather than the fainter step Carbon gives a
-   header outside any layer. Rux-dark's header is parted the same way, because
-   both themes rule the page as Geist's site does. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--header,
-.rux--header:is([data-theme="geist-dark"], [data-theme="rux-dark"]) {
+   header outside any layer. */
+[data-theme="geist-dark"] .rux--header,
+.rux--header[data-theme="geist-dark"] {
   border-block-end-color: var(--rux-border-subtle-01);
 }
 /* GEIST-DARK'S HEADER IS GEIST'S, measured on its own site: 16px on every
    side of 32px controls, then the 1px line, so the bar is 65px and the name
    stands 24px in. The bar keeps Carbon's parts: its icons become 32px buttons,
    8px apart, on 6px corners, and the name starts 8px past the bar's 16px.
-   RUX-DARK'S IS CARBON'S UI SHELL as Carbon draws it, 48px of edge-to-edge
-   48px squares with no inset, as its board's heads are, so none of this is
-   its.
    Everything Carbon places under the header -- the page's content, the side
    nav and its overlay, the header's panels and a side panel -- moves down
    with it. */
@@ -1038,24 +983,6 @@ a.rux--header__name,
 :is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) .rux--header__action .rux--badge-indicator--count {
   margin-block-start: -0.375rem;
   margin-inline-end: -0.5rem;
-}
-/* RUX-DARK'S BADGES ARE ONE SET with the scheduler's alert discs: a disc 16px
-   high that widens only for a second figure, its black figure 11px semibold
-   in tabular figures and centred, on the palette's ink. The fill is Carbon's
-   own, support-error, which here is the red ink the error text is drawn in,
-   so there is one red on a screen; the figure holds 8.1 to 1 on it. */
-[data-theme="rux-dark"] .rux--badge-indicator--count {
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 1rem;
-  block-size: 1rem;
-  padding: 0 var(--rux-spacing-02);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1rem;
-  letter-spacing: 0;
 }
 /* The name is 16px, as Geist sets its own beside its mark: Carbon's 14px is
    sized for its 48px bar and reads small in a bar this tall. The weights stay
@@ -1139,107 +1066,7 @@ a.rux--header__name,
   :where(:root:not([data-frame~="wide"])) .rux--side-nav ~ .rux--content { box-sizing: border-box; max-inline-size: 76.25rem; margin-inline: auto; }
 }
 :root[data-frame~="fill"] { --frame-wide: 100vw; }
-/* SPOTIFY'S BAR IS ITS BLACK PAGE, as its own player's is, so no line parts
-   the two; js/theme.js leaves the bar on the page's background. */
-[data-theme="spotify-dark"] .rux--header { border-block-end-color: transparent; }
-/* SPOTIFY'S SHAPE BESIDE THE ROUNDED THEMES'. Its control corner is a pill,
-   which rounds a button and the search field whole, as its player does; a
-   field that holds typing is a small-cornered box there, and a menu's row
-   takes the 6px its rows and covers have. */
-[data-theme="spotify-dark"] :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input, .rux--number input[type=number], .rux--number input[type=text], .rux--list-box, .rux--dropdown) {
-  border-radius: var(--frame-radius-small);
-}
-[data-theme="spotify-dark"] :is(.rux--menu-item, .rux--overflow-menu-options__option, .rux--overflow-menu-options__btn, .rux--list-box__menu-item) {
-  border-radius: var(--frame-radius-item);
-}
-/* A menu, a list and a calendar float one layer up, on the #1f1f1f Spotify's
-   menus are, by Carbon's own layer-two values, so its rows' hover and
-   selected fills climb with it. */
-[data-theme="spotify-dark"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
-  --rux-layer: var(--rux-layer-02);
-  --rux-layer-active: var(--rux-layer-active-02);
-  --rux-layer-hover: var(--rux-layer-hover-02);
-  --rux-layer-selected: var(--rux-layer-selected-02);
-  --rux-layer-selected-hover: var(--rux-layer-selected-hover-02);
-}
-/* A quiet button rests in the secondary ink, label and icon, and turns to
-   the page's text under the pointer or focus, as Spotify's do; its icon
-   reads the secondary icon colour by the same token Carbon fills it with. */
-[data-theme="spotify-dark"] .rux--btn--ghost:not(:disabled, .rux--btn--disabled, :hover, :focus-visible) {
-  --rux-icon-primary: var(--rux-icon-secondary);
-  color: var(--rux-text-secondary);
-}
-/* SPOTIFY'S TOOLTIP IS A DARK LABEL, measured in its player: white 14px
-   words on #282828, here its #2a2a2a layer, 4px above and below and 8px at
-   the sides, 4px corners and a soft shadow, where Carbon's is the inverse
-   white. What it holds is written for Carbon's inverse surface, so there
-   the inverse inks are the page's own, which read on this dark layer. A
-   dialog stands on the same layer, by Carbon's own layer values, so what it
-   holds climbs from there. */
-[data-theme="spotify-dark"] .rux--popover--high-contrast .rux--popover {
-  --rux-popover-background-color: var(--rux-layer-03);
-  --rux-popover-text-color: var(--rux-text-primary);
-  --rux-background-inverse: var(--rux-layer-03);
-  --rux-background-inverse-hover: var(--rux-layer-hover-03);
-  --rux-text-inverse: var(--rux-text-primary);
-  --rux-icon-inverse: var(--rux-icon-primary);
-  --rux-border-inverse: var(--rux-border-strong-03);
-  --rux-focus-inverse: var(--rux-focus);
-  --rux-link-inverse: var(--rux-link-primary);
-  --rux-link-inverse-hover: var(--rux-link-primary-hover);
-  --rux-link-inverse-active: var(--rux-text-primary);
-  --rux-link-inverse-visited: var(--rux-link-visited);
-  --rux-support-error-inverse: var(--rux-support-error);
-  --rux-support-info-inverse: var(--rux-support-info);
-  --rux-support-success-inverse: var(--rux-support-success);
-  --rux-support-warning-inverse: var(--rux-support-warning);
-}
-[data-theme="spotify-dark"] .rux--tooltip-content {
-  border-radius: var(--frame-radius-small);
-  padding: var(--rux-spacing-02) var(--rux-spacing-03);
-  box-shadow: 0 16px 24px rgb(0 0 0 / 0.3), 0 6px 8px rgb(0 0 0 / 0.2);
-}
-[data-theme="spotify-dark"] .rux--modal-container {
-  --rux-layer: var(--rux-layer-03);
-  --rux-layer-active: var(--rux-layer-active-03);
-  --rux-layer-hover: var(--rux-layer-hover-03);
-  --rux-layer-selected: var(--rux-layer-selected-03);
-  --rux-layer-selected-hover: var(--rux-layer-selected-hover-03);
-}
-/* SPOTIFY'S FILTERS ARE CHIPS: a set of filters is separate round chips 8px
-   apart, each at the chip's 10% white, and the chosen one is the white
-   Carbon already fills it with, under the inverse text. */
-[data-theme="spotify-dark"] .rux--content-switcher {
-  justify-content: flex-start;
-  gap: var(--rux-spacing-03);
-  outline: 0;
-}
-[data-theme="spotify-dark"] .rux--content-switcher-btn,
-[data-theme="spotify-dark"] .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:first-child,
-[data-theme="spotify-dark"] .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:last-child,
-[data-theme="spotify-dark"] .rux--content-switcher--icon-only .rux--content-switcher-popover__wrapper .rux--content-switcher-btn {
-  border: 0;
-  border-radius: var(--frame-radius-control);
-  box-shadow: none;
-}
 /* A chip is as wide as its word, where Carbon shares the row out. */
-[data-theme="spotify-dark"] .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn {
-  flex: none;
-  inline-size: auto;
-  padding-inline: var(--rux-spacing-04);
-}
-[data-theme="spotify-dark"] .rux--content-switcher-btn:not(:disabled) {
-  background-color: var(--rux-content-switcher-background);
-}
-[data-theme="spotify-dark"] .rux--content-switcher-btn:hover:not(.rux--content-switcher--selected, :disabled) {
-  background-color: var(--rux-content-switcher-background-hover);
-}
-[data-theme="spotify-dark"] .rux--content-switcher-btn::before {
-  display: none;
-}
-:is([data-theme="spotify-dark"], [data-theme="rux-dark"]) .rux--content-switcher-btn::after {
-  border-radius: var(--frame-radius-control);
-}
 @media (min-width: 42rem) {
   .rux--header { padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px); }
   :where(:root[data-frame~="wide"]) .rux--content { padding-inline: var(--rux-spacing-05); }
@@ -1256,7 +1083,7 @@ a.rux--header__name,
   .rux--content { padding-inline: var(--rux-spacing-05); }
   .rux--content:where(:has(> .rux--css-grid)) { padding-inline: 0; }
 }
-/* GEIST'S NAV IS RULED TOO, AND SO ARE BOTH DARK THEMES'. The header's
+/* GEIST'S NAV IS RULED TOO. The header's
    hairline also parts a side nav standing open beside the content from the
    content (one that opens over the page has its own edges). A documentation
    page's nav line also runs up through the header beside the name, as
@@ -1264,11 +1091,11 @@ a.rux--header__name,
    the header and the nav start at the same edge, so the line is 16rem into
    the header's own background. */
 @media (min-width: 66rem) {
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav--ux:not(.rux--side-nav--hidden) {
+  [data-theme="geist-dark"] .rux--side-nav--ux:not(.rux--side-nav--hidden) {
     border-inline-end: 1px solid var(--rux-border-subtle-01);
   }
-  :where(:root[data-nav="open"]:not([data-frame~="wide"])):is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--header,
-  :where(:root[data-nav="open"]:not([data-frame~="wide"])) .rux--header:is([data-theme="geist-dark"], [data-theme="rux-dark"]) {
+  :where(:root[data-nav="open"]:not([data-frame~="wide"]))[data-theme="geist-dark"] .rux--header,
+  :where(:root[data-nav="open"]:not([data-frame~="wide"])) .rux--header[data-theme="geist-dark"] {
     background-image: linear-gradient(to right,
       transparent calc(16rem - 1px),
       var(--rux-border-subtle-01) calc(16rem - 1px) 16rem,
@@ -1307,52 +1134,23 @@ a.rux--header__name,
 [data-theme="geist-dark"] .rux--number :is(input[type=number], input[type=text]) {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-01);
 }
-/* RUX-DARK FILLS A FIELD AND RINGS IT IN THE CONTROL GREY. The field tokens
-   lift it above the surface it sits on, and its ring is border-strong-01, the
-   outlined button's, 4.1 to 1 on the page and 3.4 in a raised panel, so its
-   edge meets the 3 to 1 a control's shape needs, which the quiet box line, at
-   1.8, did not. A disabled field keeps half the fill and loses the line; a
-   read-only one keeps the line and loses the fill. */
-[data-theme="rux-dark"] :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input, .rux--search-input, .rux--list-box, .rux--dropdown),
-[data-theme="rux-dark"] .rux--number :is(input[type=number], input[type=text]) {
-  box-shadow: inset 0 0 0 1px var(--rux-border-strong-01);
-}
 /* A DISABLED FIELD IS THE ONE THAT LIFTS OFF ITS SURFACE: #1a1a1a with its
    value in #8f8f8f inside the same ring, measured on Geist's Input, Select
    and Textarea pages. Carbon keeps the enabled fill and dims the value to a
    quarter, which here left a disabled field looking like an empty one. The
    two colours are the disabled button's, so the theme has one disabled look;
    an empty one's placeholder keeps Carbon's dimmer text, as Geist's does. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input):disabled,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--search-input[disabled],
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--number :is(input[type=number], input[type=text]):disabled,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--list-box--disabled, .rux--dropdown--disabled),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--list-box--disabled, .rux--dropdown--disabled):hover {
+[data-theme="geist-dark"] :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input):disabled,
+[data-theme="geist-dark"] .rux--search-input[disabled],
+[data-theme="geist-dark"] .rux--number :is(input[type=number], input[type=text]):disabled,
+[data-theme="geist-dark"] :is(.rux--list-box--disabled, .rux--dropdown--disabled),
+[data-theme="geist-dark"] :is(.rux--list-box--disabled, .rux--dropdown--disabled):hover {
   background-color: var(--rux-button-disabled);
   color: var(--rux-text-on-color-disabled);
   -webkit-text-fill-color: var(--rux-text-on-color-disabled);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--list-box--disabled, .rux--dropdown--disabled) .rux--list-box__label {
+[data-theme="geist-dark"] :is(.rux--list-box--disabled, .rux--dropdown--disabled) .rux--list-box__label {
   color: var(--rux-text-on-color-disabled);
-}
-/* RUX-DARK'S DISABLED FIELD STEPS BACK FROM AN ENABLED ONE: its fill at half
-   strength over the surface, no ring, and its words in the ink at 25%,
-   Carbon's disabled text. The shared rule above lifts it to the disabled
-   button's grey, which here is lighter than an enabled field's fill and put
-   the disabled field forward; and its #8f8f8f words read stronger than an
-   empty field's placeholder, the ink at 40%. */
-[data-theme="rux-dark"] :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input):disabled,
-[data-theme="rux-dark"] .rux--search-input[disabled],
-[data-theme="rux-dark"] .rux--number :is(input[type=number], input[type=text]):disabled,
-[data-theme="rux-dark"] :is(.rux--list-box--disabled, .rux--dropdown--disabled),
-[data-theme="rux-dark"] :is(.rux--list-box--disabled, .rux--dropdown--disabled):hover {
-  box-shadow: none;
-  background-color: color-mix(in srgb, var(--rux-field) 50%, transparent);
-  color: var(--rux-text-disabled);
-  -webkit-text-fill-color: var(--rux-text-disabled);
-}
-[data-theme="rux-dark"] :is(.rux--list-box--disabled, .rux--dropdown--disabled) .rux--list-box__label {
-  color: var(--rux-text-disabled);
 }
 /* GEIST'S CHECKBOX AND RADIO REST IN A GREY RING AND FILL WHEN CHOSEN,
    measured on its Checkbox and Radio pages: a 16px box with 4px corners and a
@@ -1362,11 +1160,11 @@ a.rux--header__name,
    the radio at 18px. border-strong-03 is the nearest line this theme has. The
    theme's name adds no weight here, so Carbon's own chosen, disabled, invalid
    and read-only rules still outrank these, as they outrank its resting rule. */
-:where([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--checkbox-label::before {
+:where([data-theme="geist-dark"]) .rux--checkbox-label::before {
   border-color: var(--rux-border-strong-03);
   border-radius: var(--frame-radius-small);
 }
-:where([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--radio-button__appearance {
+:where([data-theme="geist-dark"]) .rux--radio-button__appearance {
   border-color: var(--rux-border-strong-03);
   block-size: 1rem;
   inline-size: 1rem;
@@ -1381,76 +1179,31 @@ a.rux--header__name,
 :where([data-theme="geist-dark"]) .rux--toggle__switch--checked {
   background-color: var(--rux-support-info-inverse);
 }
-:where([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--toggle__switch::before {
+:where([data-theme="geist-dark"]) .rux--toggle__switch::before {
   background-color: var(--rux-icon-primary);
 }
 :where([data-theme="geist-dark"]) .rux--toggle__check {
   fill: var(--rux-support-info-inverse);
 }
-/* rux-dark's thumb is the same light one while off, and its on toggle is
-   the ink with a black thumb, as its links and focus are black and white. */
-:where([data-theme="rux-dark"]) .rux--toggle__switch--checked {
-  background-color: var(--rux-background-inverse);
-}
-:where([data-theme="rux-dark"]) .rux--toggle__switch--checked::before {
-  background-color: var(--rux-icon-inverse);
-}
-:where([data-theme="rux-dark"]) .rux--toggle__check {
-  fill: var(--rux-background-inverse);
-}
-/* A rux-dark link is the ink, as the words around it are, so it is told
-   apart by a line under it: the strong border at rest, and under the pointer
-   the ink at 2px, since the theme has one ink and the link cannot brighten. */
-[data-theme="rux-dark"] .rux--link {
-  text-decoration: underline;
-  text-decoration-color: var(--rux-border-strong-01);
-  text-underline-offset: 3px;
-}
-[data-theme="rux-dark"] .rux--link:hover {
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 2px;
-}
-/* A heading that is a link needs no line to be found, and a line under large
-   type is heavy, so it carries one only under the pointer. */
-[data-theme="rux-dark"] :is(h1, h2, h3, h4, h5, h6) .rux--link {
-  text-decoration-line: none;
-}
-[data-theme="rux-dark"] :is(h1, h2, h3, h4, h5, h6) .rux--link:hover {
-  text-decoration-line: underline;
-}
-/* RUX-DARK SETS A FIGURE IN PLEX MONO, so a number lines up with the one
-   beside it: a metric tile's figure. Every label -- a field's, a toggle's, a
-   tag's word and the one over a tile's figure -- stays in the sans, in the
-   case it was written in, because a word reads faster in it than in mono
-   capitals; the tile's label takes the secondary grey at 12px. */
-[data-theme="rux-dark"] .rux--tile > .rux--type-heading-04 {
-  font-family: 'IBM Plex Mono', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', monospace;
-  letter-spacing: 0;
-}
-[data-theme="rux-dark"] .rux--tile > p:has(+ .rux--type-heading-04) {
-  font-size: 0.75rem;
-  line-height: 1rem;
-  color: var(--rux-text-secondary);
-}
 /* GEIST'S BREADCRUMB IS GREY, NOT A ROW OF LINKS, measured on its Breadcrumbs
    page: each step and the mark between them #a1a1a1, which is text-secondary
    here. A step lifts to the text colour under the pointer, and the current
    page keeps the text colour Carbon gives it. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item:not(.rux--breadcrumb-item--current) .rux--link,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item:not(.rux--breadcrumb-item--current) .rux--link:visited {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item:not(.rux--breadcrumb-item--current) .rux--link,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item:not(.rux--breadcrumb-item--current) .rux--link:visited {
   color: var(--rux-text-secondary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item:not(.rux--breadcrumb-item--current) .rux--link:hover,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item:not(.rux--breadcrumb-item--current) .rux--link:visited:hover {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item:not(.rux--breadcrumb-item--current) .rux--link:hover,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item:not(.rux--breadcrumb-item--current) .rux--link:visited:hover {
   color: var(--rux-text-primary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item::after {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--breadcrumb-item::after {
   color: var(--rux-text-secondary);
 }
 /* GEIST'S TOOLTIP IS A SMALL LIGHT LABEL, measured on its Tooltip page: 13px
    text with 6px above and below and 8px at the sides. Carbon sets 14px text
    in 2px and 16px. The light fill and the 8px corners were already Geist's. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tooltip-content {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tooltip-content {
   padding: 6px var(--rux-spacing-03);
   font-size: 0.8125rem;
 }
@@ -1460,14 +1213,14 @@ a.rux--header__name,
    shares, where this theme's menus are 12px. A tooltip is the smaller
    material and keeps 8px, and a tab tip keeps the square corners that join it
    to its tab. */
-:is([data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--popover-container:not(.rux--popover--tab-tip) .rux--popover-content:not(.rux--tooltip-content) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--popover-container:not(.rux--popover--tab-tip) .rux--popover-content:not(.rux--tooltip-content) {
   border-radius: var(--frame-radius-float);
 }
 /* GEIST'S SPINNER IS GREY, measured on its Spinner page at #8f8f8f, where
    Carbon draws its ring in the brand colour, here the page's brightest.
    icon-secondary is the nearest this theme has. Geist's is a ring of twelve
    fading bars; Carbon's turning arc is kept. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--loading__stroke {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--loading__stroke {
   stroke: var(--rux-icon-secondary);
 }
 /* GEIST'S DEFAULT CONTROL IS 36px, measured on its Button and Input pages:
@@ -1480,8 +1233,8 @@ a.rux--header__name,
    picker's field and the number input's field fix their own 40 and take the md
    size with the fields beside them. Buttons that set their own height keep it: the header's actions, the
    page-number buttons of the pagination nav and the dialog's 64px footer. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--popover-content, .rux--table-toolbar) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]),
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--popover-content, .rux--table-toolbar) {
   --rux-layout-size-height-md: 2.25rem;
 }
 /* ANT'S DEFAULT CONTROL IS 32px, measured on its Button, Input and DatePicker
@@ -1500,11 +1253,11 @@ a.rux--header__name,
    height. The six sizes are named rather than matched by a fragment of the
    class, which would have the browser restyle everything under any element
    whose classes change. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn:not(.rux--layout--size-xs, .rux--layout--size-sm, .rux--layout--size-md, .rux--layout--size-lg, .rux--layout--size-xl, .rux--layout--size-2xl):not(:is(.rux--layout--size-xs, .rux--layout--size-sm, .rux--layout--size-md, .rux--layout--size-lg, .rux--layout--size-xl, .rux--layout--size-2xl) *) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--btn:not(.rux--layout--size-xs, .rux--layout--size-sm, .rux--layout--size-md, .rux--layout--size-lg, .rux--layout--size-xl, .rux--layout--size-2xl):not(:is(.rux--layout--size-xs, .rux--layout--size-sm, .rux--layout--size-md, .rux--layout--size-lg, .rux--layout--size-xl, .rux--layout--size-2xl) *) {
   --rux-layout-size-height: var(--rux-layout-size-height-md);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker__input:not(.rux--date-picker__input--lg, .rux--date-picker__input--sm),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number:not(.rux--number--lg, .rux--number--sm) :is(input[type=number], input[type=text]) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker__input:not(.rux--date-picker__input--lg, .rux--date-picker__input--sm),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--number:not(.rux--number--lg, .rux--number--sm) :is(input[type=number], input[type=text]) {
   block-size: var(--rux-layout-size-height-md);
 }
 /* GEIST'S TYPE, measured on its Typography page in dark mode. The face is
@@ -1544,7 +1297,7 @@ a.rux--header__name,
 [data-theme="geist-dark"] :is(.rux--btn, .rux--tag, .rux--data-table thead) {
   font-weight: 500;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table :is(th, .rux--table-sort) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table :is(th, .rux--table-sort) {
   color: var(--rux-text-secondary);
 }
 /* GEIST'S SPACING INSIDE A CONTROL, measured on its own pages. Carbon's
@@ -1554,7 +1307,7 @@ a.rux--header__name,
      at the end for an icon whether or not there is one; here an icon follows
      its label 8px after it, in the same 10px. Carbon's button carries a 1px
      border inside its padding, so each side is a pixel less. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--btn:not(.rux--btn--icon-only) {
+[data-theme="geist-dark"] .rux--btn:not(.rux--btn--icon-only) {
   padding-inline: 9px;
   justify-content: center;
   text-align: center;
@@ -1563,7 +1316,7 @@ a.rux--header__name,
    trailing padding the rule above takes back, so left there it sits on the
    words. It is centred on the button: the label's line is 18px and the icon
    16, so at the top of that line it sits a pixel high. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn:not(.rux--btn--icon-only) .rux--btn__icon {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--btn:not(.rux--btn--icon-only) .rux--btn__icon {
   position: static;
   align-self: center;
   margin-block-start: 0;
@@ -1590,11 +1343,11 @@ a.rux--header__name,
      it keeps Carbon's 0; `:where` keeps the rule at the specificity it had.
      Ant's Input page gives the same 12px, 11px inside a 1px border, so
      ant-dark shares the rule. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input, .rux--list-box__field:not(:where(.rux--combo-box) *)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number :is(input[type=number], input[type=text]) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input, .rux--list-box__field:not(:where(.rux--combo-box) *)),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--number :is(input[type=number], input[type=text]) {
   padding-inline-start: 12px;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--select__arrow, .rux--date-picker__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--select__arrow, .rux--date-picker__icon) {
   inset-inline-end: 12px;
 }
 /* - Tabs sit 24px apart, each only as wide as its label, so the line under
@@ -1605,29 +1358,29 @@ a.rux--header__name,
      padding, which the button sits in. The list is inset so the first label
      stays where Carbon's 16px padding put it. Contained and vertical tabs are
      boxes and keep Carbon's spacing. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tab--list {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tab--list {
   padding-inline-start: 14px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-item--close--hidden {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-item--close--hidden {
   display: none;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-link {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-link {
   flex: none;
   padding-inline-start: 2px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-link:not(:has(+ .rux--tabs__nav-item--close)) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-link:not(:has(+ .rux--tabs__nav-item--close)) {
   padding-inline-end: 2px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-link:not(:first-child) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-link:not(:first-child) {
   margin-inline-start: 24px;
 }
 /*   The row takes one hairline under all its tabs, as Geist's does, and a tab
      draws its own line only when chosen, or hovered, so the rule is not
      broken into a grey stroke under each label. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tab--list {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tab--list {
   box-shadow: inset 0 -1px 0 var(--rux-border-subtle-01);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-link:not(.rux--tabs__nav-item--selected, :hover) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-link:not(.rux--tabs__nav-item--selected, :hover) {
   border-block-end-color: transparent;
 }
 /*   The chosen tab is told apart by its line and its ink, not its weight:
@@ -1635,7 +1388,7 @@ a.rux--header__name,
      the others' #a1a1a1, so choosing one never changes its width. Carbon
      sets the chosen tab in its heading type, whose tracking these themes
      set apart, so the tracking is the body's too, the other tabs' own. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-item--selected {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tabs:not(.rux--tabs--contained, .rux--tabs--vertical) .rux--tabs__nav-item--selected {
   font-weight: 400;
   letter-spacing: var(--rux-body-compact-01-letter-spacing);
 }
@@ -1685,25 +1438,25 @@ a.rux--header__name,
      a column's words start under the search field's edge and end under the
      last button's. A sortable header's button carries the padding in place
      of its cell. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table :is(td, th) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table :is(td, th) {
   padding-inline: 8px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table :is(td, th):first-child {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table :is(td, th):first-child {
   padding-inline-start: var(--rux-spacing-04);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table :is(td, th):last-child {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table :is(td, th):last-child {
   padding-inline-end: var(--rux-spacing-04);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table th:has(> .rux--table-sort) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table th:has(> .rux--table-sort) {
   padding-inline: 0;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table .rux--table-sort {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table .rux--table-sort {
   padding-inline: 8px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table th:first-child > .rux--table-sort {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table th:first-child > .rux--table-sort {
   padding-inline-start: var(--rux-spacing-04);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table th:last-child > .rux--table-sort {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table th:last-child > .rux--table-sort {
   padding-inline-end: var(--rux-spacing-04);
 }
 /*   In a sortable table Carbon leaves a header that does not sort no padding
@@ -1711,7 +1464,7 @@ a.rux--header__name,
      own 16px. Here that cell keeps its 8px, so the label gives its own up:
      with both, a column that does not sort was headed 16px to the right of
      its values. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table.rux--data-table--sort th > .rux--table-header-label {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table.rux--data-table--sort th > .rux--table-header-label {
   padding-inline: 0;
 }
 /* - A row is 40px and the header row 36px, measured on Geist's Table page,
@@ -1721,19 +1474,19 @@ a.rux--header__name,
      not; a table that names another size keeps it. In a sortable table
      Carbon holds every header cell and each sort button at 48px itself, so
      both are named too. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) tbody tr {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) tbody tr {
   block-size: 2.5rem;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) tbody :is(td, th) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) tbody :is(td, th) {
   padding-block: 10px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) thead tr {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) thead tr {
   block-size: 2.25rem;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) thead th {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) thead th {
   block-size: 2.25rem;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) th .rux--table-sort__flex {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table:not(.rux--data-table--xs, .rux--data-table--sm, .rux--data-table--md, .rux--data-table--xl) th .rux--table-sort__flex {
   min-block-size: 2.25rem;
 }
 /*   A tag or a small avatar in a cell takes one line's room, so a row that
@@ -1742,23 +1495,23 @@ a.rux--header__name,
      line, 3px above and below, and the 20px small tag 1px. It sits at the
      line's top rather than on its baseline, where the room under a baseline
      made the line 20px and the row a third of a pixel over. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table td :is(.rux--tag, .rux--user-avatar--sm) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table td :is(.rux--tag, .rux--user-avatar--sm) {
   margin-block: -3px;
   vertical-align: top;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table td :is(.rux--tag--sm, .rux--tag.rux--layout--size-sm) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table td :is(.rux--tag--sm, .rux--tag.rux--layout--size-sm) {
   margin-block: -1px;
 }
 /* - The small tag is 20px, Geist's small badge, where Carbon's is 18px. The
      24px default is already Geist's. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--tag--sm, .rux--tag.rux--layout--size-sm) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--tag--sm, .rux--tag.rux--layout--size-sm) {
   min-block-size: 1.25rem;
 }
 /* - A menu's items are 36px at every menu size, with their text 8px in, so
      inside the menu's 6px they start 14px from its edge, as on Geist's Menu
      page. That covers Carbon's menu, a dropdown's or combo box's options and
      the overflow menu. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--menu .rux--menu-item {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--menu .rux--menu-item {
   block-size: 2.25rem;
   padding-inline: 8px;
 }
@@ -1767,36 +1520,26 @@ a.rux--header__name,
      hover pill is what marks the pointed one here. Only Carbon's menu was
      measured, so only it moves. One class under the danger item's hover
      rule, which keeps its white on red. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--menu-item:not(.rux--menu-item--disabled) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--menu-item:not(.rux--menu-item--disabled) {
   color: var(--rux-text-primary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--list-box__menu-item, .rux--overflow-menu-options__option) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--list-box__menu-item, .rux--overflow-menu-options__option) {
   --rux-layout-size-height-local: 2.25rem;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--list-box__menu-item__option {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--list-box__menu-item__option {
   margin-inline: 8px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--overflow-menu-options__btn {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--overflow-menu-options__btn {
   padding-inline: 8px;
 }
 /* - A dialog's title and body sit 20px from its edges. The header keeps
      Carbon's 48px at the end for the close button. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-header {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-header {
   padding-block-start: 20px;
   padding-inline-start: 20px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-content {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-content {
   padding: 20px;
-}
-/* Rux Dark holds a dialog's title and body 24px in, the inset its side
-   panels give what they hold, so a dialog and a panel share one margin; its
-   buttons and its close keep the 12px every bar's buttons keep. */
-[data-theme="rux-dark"] .rux--modal-header {
-  padding-block-start: 24px;
-  padding-inline-start: 24px;
-}
-[data-theme="rux-dark"] .rux--modal-content {
-  padding: 24px;
 }
 /* GEIST'S SELECTION BAR IS NOT A BRAND SLAB. Every other theme fills this bar
    with its brand colour and gets a blue, purple or green band; geist-dark's brand
@@ -1804,7 +1547,7 @@ a.rux--header__name,
    thing on screen. It takes the selected surface instead -- still a state, and
    the same step the roster's day tint uses -- inside the hairline every box
    of Geist's has. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--batch-actions {
+[data-theme="geist-dark"] .rux--batch-actions {
   background-color: var(--rux-layer-selected-01);
   color: var(--rux-text-primary);
   border: 1px solid var(--rux-border-subtle-01);
@@ -1812,12 +1555,12 @@ a.rux--header__name,
 /* The count and the actions are brand-coloured too, so that they disappear
    into a brand bar. On the quiet bar they have to stop being boxes of their
    own, or the strip reads as three patches rather than one band. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--batch-actions .rux--batch-summary,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--batch-actions .rux--btn--primary {
+[data-theme="geist-dark"] .rux--batch-actions .rux--batch-summary,
+[data-theme="geist-dark"] .rux--batch-actions .rux--btn--primary {
   background-color: transparent;
   color: var(--rux-text-primary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--batch-actions .rux--btn--primary:hover {
+[data-theme="geist-dark"] .rux--batch-actions .rux--btn--primary:hover {
   background-color: var(--rux-layer-selected-hover-01);
 }
 /* The brand is the inverse surface's own colour as well, so a primary
@@ -1825,7 +1568,7 @@ a.rux--header__name,
    primary, as a link on that surface takes Geist's light mode: the surface's
    ink under the surface's colour, Geist's #383838 under the pointer and a
    step lighter under a press. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--toggletip-content .rux--btn--primary {
+[data-theme="geist-dark"] .rux--toggletip-content .rux--btn--primary {
   --rux-button-primary: var(--rux-text-inverse);
   --rux-button-primary-hover: #383838;
   --rux-button-primary-active: #525252;
@@ -1834,14 +1577,14 @@ a.rux--header__name,
 }
 /* Their icons follow the words. Carbon fills them with the on-colour icon,
    for a brand bar; here that is black, on a bar that is no longer the brand. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--batch-actions .rux--action-list .rux--btn .rux--btn__icon {
+[data-theme="geist-dark"] .rux--batch-actions .rux--action-list .rux--btn .rux--btn__icon {
   fill: currentColor;
 }
 /* A DISABLED SEARCH KEEPS ITS MAGNIFIER. Carbon fills it with the disabled
    on-colour icon, which in these two themes is a faint black, for their light
    brand; the field it sits on is dark, so it takes the disabled icon colour
    every other disabled field's icon has. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="spotify-dark"]) .rux--search--disabled svg {
+[data-theme="geist-dark"] .rux--search--disabled svg {
   fill: var(--rux-icon-disabled);
 }
 /* GEIST OUTLINES A TABLE. Measured on Geist's own Table page: the table
@@ -1856,18 +1599,12 @@ a.rux--header__name,
    clips, so a filled toolbar takes the corners with it.
    Carbon's 2px above the box's first child goes: under it the toolbar's
    controls stood 14px from the top and 12px from every other edge. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table-container {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table-container {
   padding-block-start: 0;
   background: var(--rux-layer-01);
   border: 1px solid var(--rux-border-subtle-01);
   border-radius: var(--frame-radius-card);
   overflow: hidden;
-}
-/* A plain rux-dark table needs no box: its fill, its header's rule and the
-   rules between rows hold it. One with its own toolbar or a pager under it
-   keeps the box, which holds those controls together. */
-[data-theme="rux-dark"] .rux--data-table-container:not(:has(.rux--table-toolbar)):not(:has(+ .rux--pagination)) {
-  border-color: transparent;
 }
 /* Inside the box, the header takes no fill and carries one rule under it, as
    Geist's does on the same page; Carbon's filled header inside a bordered box
@@ -1878,15 +1615,15 @@ a.rux--header__name,
    row. Both were drawn and looked at. It steps down to the faintest border
    instead -- present enough to track a row, quiet enough to leave the box the
    only edge anyone reads. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table thead,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table th {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table thead,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table th {
   background-color: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table thead tr {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table thead tr {
   border-block-end: 1px solid var(--rux-border-subtle-01);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table td,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table tbody th {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table td,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table tbody th {
   border-block-end-color: var(--rux-border-subtle-00);
 }
 /* Carbon gives every cell a top border in the layer's colour, and where
@@ -1894,11 +1631,11 @@ a.rux--header__name,
    the header's rule; the cells drop it. The last row draws no rule, on its
    cells or on the row itself as a phone's stacked list draws it, because the
    box's own edge closes it and the two stood 1px apart as a double line. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table :is(td, tbody th) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table :is(td, tbody th) {
   border-block-start: 0;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--data-table tbody tr:last-child,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--data-table tbody tr:last-child :is(td, th) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--data-table tbody tr:last-child,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--data-table tbody tr:last-child :is(td, th) {
   border-block-end: 0;
 }
 /* A sortable header is a button, and Carbon fills the button rather than the
@@ -1906,11 +1643,11 @@ a.rux--header__name,
    sortable column and a lighter one behind the sorted column, beside plain
    columns in the box's own surface. The buttons take no fill either; a hovered
    one lifts to the hover layer, and the arrow alone says which column sorts. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--table-sort,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--table-sort.rux--table-sort--active {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--table-sort,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--table-sort.rux--table-sort--active {
   background: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--table-sort:hover {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--table-sort:hover {
   background: var(--rux-layer-hover-01);
 }
 /* THE TOOLBAR SITS INSIDE THE BOX, as Geist's own controls sit inside a card:
@@ -1920,12 +1657,12 @@ a.rux--header__name,
    search field's ring and the buttons' corners no longer lie on the box's
    outline, doubling its line and meeting its 8px corners with their 6px
    ones. The toolbar takes the box's surface rather than a fill of its own. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--table-toolbar {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--table-toolbar {
   block-size: auto;
   padding: var(--rux-spacing-04);
   background-color: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--toolbar-content {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--toolbar-content {
   gap: var(--rux-spacing-03);
 }
 /* THE SELECTION BAR STANDS WHERE THE CONTROLS IT COVERS STAND: 12px from the
@@ -1933,7 +1670,7 @@ a.rux--header__name,
    toolbar's lower edge at the controls' height, which in a 60px toolbar left
    24px of empty bar above a square band. It clips, because the count and
    each action carry the band's fill as boxes of their own. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--table-toolbar .rux--batch-actions {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table-container .rux--table-toolbar .rux--batch-actions {
   overflow: hidden;
   border-radius: var(--frame-radius-control);
   inset-block-end: var(--rux-spacing-04);
@@ -1966,7 +1703,7 @@ a.rux--header__name,
    ring on the 1px border a ghost button already carries, as Geist's Modal
    footer rings Cancel and Previous beside its filled Submit. Under keyboard
    focus that border is the focus ring's, so the rule steps aside. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--table-toolbar .rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):not(:focus-visible) {
+[data-theme="geist-dark"] .rux--table-toolbar .rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):not(:focus-visible) {
   border-color: var(--rux-border-subtle-02);
 }
 /* A TABLE'S FOOT IS BUILT AS ITS TOOLBAR IS, in every rounded theme. Carbon's
@@ -1982,39 +1719,39 @@ a.rux--header__name,
    halves and not the bar, which is the container Carbon's width queries
    measure: padding there hides the page select 24px sooner. The count then
    starts under the first column's words. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination {
   gap: var(--rux-spacing-03);
   border-block-start: 0;
   inline-size: 100%;
   min-block-size: calc(var(--rux-layout-size-height-local) + 2 * var(--rux-spacing-04));
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination :is(.rux--pagination__left, .rux--pagination__right) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination :is(.rux--pagination__left, .rux--pagination__right) {
   gap: var(--rux-spacing-03);
   padding: 0;
   border: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__left {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__left {
   padding-inline-start: var(--rux-spacing-04);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__right {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__right {
   padding-inline-end: var(--rux-spacing-04);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination :is(.rux--pagination__left, .rux--pagination__right) .rux--pagination__text {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination :is(.rux--pagination__left, .rux--pagination__right) .rux--pagination__text {
   margin-inline: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__control-buttons {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__control-buttons {
   gap: var(--rux-spacing-03);
   margin-inline-start: var(--rux-spacing-03);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--select--inline .rux--select-input {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination .rux--select--inline .rux--select-input {
   block-size: var(--rux-layout-size-height-local);
   padding-inline: 12px 2.25rem;
   border-inline-end: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--select__arrow {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination .rux--select__arrow {
   transform: translate(0, -50%);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__button {
   border: 0;
   border-radius: var(--frame-radius-control);
 }
@@ -2035,20 +1772,20 @@ a.rux--header__name,
    arrows are what a plain button is in the toolbar: outlined, with the same
    quiet ring. A disabled one keeps it under the pointer, where Carbon swaps
    the border's colour. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--pagination .rux--pagination__button,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--pagination .rux--pagination__button:is(:disabled, .rux--pagination__button--no-index):hover {
+[data-theme="geist-dark"] .rux--pagination .rux--pagination__button,
+[data-theme="geist-dark"] .rux--pagination .rux--pagination__button:is(:disabled, .rux--pagination__button--no-index):hover {
   border: 1px solid var(--rux-border-subtle-02);
 }
 /* A bar that follows a table's box, or the wrapper that holds the box last,
    closes it: the box's two lower corners square off where they meet. Geist's
    box is an outline, so the bar there carries the outline round its other
    three sides, on the box's 8px. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table-container:has(+ .rux--pagination),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :has(+ .rux--pagination) > .rux--data-table-container:last-child {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table-container:has(+ .rux--pagination),
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :has(+ .rux--pagination) > .rux--data-table-container:last-child {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--data-table-container, :has(> .rux--data-table-container:last-child)) + .rux--pagination {
+[data-theme="geist-dark"] :is(.rux--data-table-container, :has(> .rux--data-table-container:last-child)) + .rux--pagination {
   border: 1px solid var(--rux-border-subtle-01);
   border-block-start: 0;
   border-end-start-radius: var(--frame-radius-card);
@@ -2061,16 +1798,16 @@ a.rux--header__name,
    switcher instead draws an inverse outline round the group and fills the
    chosen option with the inverse colour, which in this theme is a white frame
    with a white slab in it. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher {
   block-size: auto;
   padding: var(--rux-spacing-02);
   border-radius: var(--frame-radius-control);
   outline: 0;
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-01);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:first-child,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:last-child {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:first-child,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:last-child {
   block-size: 28px;
   padding-block: 0;
   padding-inline: var(--rux-spacing-04);
@@ -2079,27 +1816,27 @@ a.rux--header__name,
   box-shadow: none;
   color: var(--rux-text-secondary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher-btn::before {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher-btn::before {
   display: none;
 }
 /* The hovered and chosen options name the end options too, so they outweigh
    the secondary grey the rule above gives `:first-child` and `:last-child`. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher-btn:hover:not(.rux--content-switcher--selected) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher-btn:hover:not(.rux--content-switcher--selected) {
   background-color: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:hover:not(.rux--content-switcher--selected):is(:first-child, :last-child, :nth-child(n)),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn.rux--content-switcher--selected:is(:first-child, :last-child, :nth-child(n)) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:hover:not(.rux--content-switcher--selected):is(:first-child, :last-child, :nth-child(n)),
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn.rux--content-switcher--selected:is(:first-child, :last-child, :nth-child(n)) {
   color: var(--rux-text-primary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher-btn.rux--content-switcher--selected::after {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher-btn.rux--content-switcher--selected::after {
   border-radius: var(--frame-radius-small);
   background-color: var(--rux-layer-hover-01);
 }
 /* An icon-only option keeps Carbon's square size and loses the same lines: the
    group's ring is already drawn by the box. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn:first-child,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn:last-child {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn:first-child,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn:last-child {
   border-block: 0;
   border-radius: var(--frame-radius-small);
   box-shadow: none;
@@ -2107,11 +1844,11 @@ a.rux--header__name,
 /* An icon-only option is the same two greys as a worded one. Carbon fills the
    chosen icon with the inverse colour, for the inverse slab it draws under it;
    on this theme's grey pill that is a black icon on near-black. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn:not([disabled]) svg {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn:not([disabled]) svg {
   fill: var(--rux-icon-secondary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn:not([disabled]):hover svg,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn.rux--content-switcher--selected:not([disabled]) svg {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn:not([disabled]):hover svg,
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--content-switcher--icon-only .rux--content-switcher-btn.rux--content-switcher--selected:not([disabled]) svg {
   fill: var(--rux-icon-primary);
 }
 /* ANT'S SEGMENTED CONTROL, measured on its Segmented page in dark: a track
@@ -2195,59 +1932,8 @@ a.rux--header__name,
    shape at all. They take the modal's own
    treatment, at the border level that matches the layer they sit on, as an
    inset ring so nothing moves. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--tile, .rux--popover-content, .rux--list-box__menu, .rux--menu, .rux--overflow-menu-options, .rux--date-picker__calendar) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--tile, .rux--popover-content, .rux--list-box__menu, .rux--menu, .rux--overflow-menu-options, .rux--date-picker__calendar) {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02);
-}
-/* RUX-DARK'S TILE STANDS ON ITS FILL where it can: on the page it takes the
-   ladder's step above the layer, layer-02, and no ring, since that step parts
-   it from the page. Inside a raised surface -- a modal, a side panel, a tile,
-   a layer zone -- no further step reads, so it keeps its layer and the ring.
-   A selected tile's ink ring is its border and stands either way. */
-[data-theme="rux-dark"] .rux--tile {
-  background-color: var(--rux-layer-02);
-  box-shadow: none;
-}
-[data-theme="rux-dark"] :is(.rux--modal-container, .rux--side-panel, .rux--layer-two, .rux--layer-three, .rux--tile) .rux--tile {
-  background-color: var(--rux-layer);
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02);
-}
-/* RUX-DARK CASTS A SHADOW ONLY UNDER WHAT FLOATS: a menu, a list's menu, the
-   calendar, a popover, a dialog and a toast take the soft shadow the
-   scheduler's trip card already casts, so lifting off the page means one
-   thing. A drop shadow, so it follows a popover's caret and leaves the ring
-   above it alone; a tooltip is too small to lift. Tiles, panels and a
-   selected row stay flat. A menu and a dialog take it as a box shadow
-   instead, because a filter makes its box the frame a `fixed` surface inside
-   it is placed in, and threw a submenu, or a menu in a dialog, off the screen. */
-[data-theme="rux-dark"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar, .rux--popover-content:not(.rux--tooltip-content), .rux--toast-notification, .rux--actionable-notification--toast) {
-  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.5));
-}
-/* RUX-DARK'S MENU IS THE NEAREST THING ON THE PAGE, so it is the lightest:
-   on layer-01 it was darker than the scheduler's grey trip bars, layer-03,
-   that it opens over, and read as a hole in the board. It takes the accent
-   step above them, its hover and press a step each above that, and its ring
-   and rules the press step, so they still show on the lighter fill. Its
-   shadow is two, a tight one at the edge and a deep wide one, since a dark
-   page hides a soft shadow. Its box is its fill, since its placement and not
-   a clear band leaves its space, so the shadow is cast from every edge. */
-[data-theme="rux-dark"] .rux--menu {
-  --rux-layer: var(--rux-layer-accent-02);
-  --rux-layer-hover: var(--rux-layer-accent-hover-02);
-  --rux-layer-active: var(--rux-layer-accent-active-01);
-  --rux-border-subtle: var(--rux-layer-accent-active-01);
-  box-shadow: inset 0 0 0 1px var(--rux-layer-accent-active-01), 0 2px 6px rgb(0 0 0 / 0.5), 0 12px 32px -4px rgb(0 0 0 / 0.7);
-}
-/* Its calendar floats as its menus do, so it takes the menu's fill, hover and
-   ring; its drop shadow is the filter above, which the calendar's clear band
-   leaves room for. */
-[data-theme="rux-dark"] .rux--date-picker__calendar {
-  --rux-layer: var(--rux-layer-accent-02);
-  --rux-layer-hover: var(--rux-layer-accent-hover-02);
-  --rux-layer-active: var(--rux-layer-accent-active-01);
-  box-shadow: inset 0 0 0 1px var(--rux-layer-accent-active-01);
-}
-[data-theme="rux-dark"] .rux--modal-container {
-  box-shadow: 0 10px 14px rgb(0 0 0 / 0.5);
 }
 /* GEIST'S MENU HOLDS ITS ITEMS OFF ITS EDGE, measured on its Menu page: 6px of
    padding inside a 12px corner, and each item a 6px pill, so the corners nest.
@@ -2255,28 +1941,23 @@ a.rux--header__name,
    item's fill over the ring on both sides and squared the focus outline against
    the rounded box. The outline follows the item's corner. The overflow menu is
    the same surface and takes the same answer. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) :is(.rux--menu, .rux--overflow-menu-options) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--menu, .rux--overflow-menu-options) {
   padding: 6px;
   border-radius: var(--frame-radius-float);
 }
-/* rux-dark's menu and its items are square, as every corner is. */
-[data-theme="rux-dark"] :is(.rux--menu, .rux--overflow-menu-options) {
-  padding: 4px;
-
-}
-:is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) :is(.rux--menu-item, .rux--overflow-menu-options__option, .rux--overflow-menu-options__btn) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--menu-item, .rux--overflow-menu-options__option, .rux--overflow-menu-options__btn) {
   border-radius: var(--frame-radius-control);
 }
 /* An overflow menu's divider is a straight line between two options, 4px
    clear of each, as the menu's own divider is. Carbon draws it as the top
    border of the option under it, and on that option's 6px corner the line
    bends down at both ends. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--overflow-menu--divider {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--overflow-menu--divider {
   position: relative;
   border-block-start: 0;
   margin-block-start: 9px;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--overflow-menu--divider::before {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--overflow-menu--divider::before {
   position: absolute;
   border-block-start: 1px solid var(--rux-border-subtle);
   content: "";
@@ -2287,18 +1968,14 @@ a.rux--header__name,
    answer. Its options also carry Carbon's rule between them, which Geist's
    lists do not draw; the pill a hovered or chosen option takes is what parts
    them. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--list-box__menu {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--list-box__menu {
   padding: 6px;
   border-radius: var(--frame-radius-float);
 }
-[data-theme="rux-dark"] .rux--list-box__menu {
-  padding: 4px;
-
-}
-:is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--list-box__menu-item {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--list-box__menu-item {
   border-radius: var(--frame-radius-control);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--list-box__menu-item__option {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--list-box__menu-item__option {
   border-block-start-color: transparent;
 }
 /* A SIDE NAV'S AND A SWITCHER'S ROWS ARE PILLS TOO, as Geist's documentation
@@ -2314,74 +1991,52 @@ a.rux--header__name,
    44px, as every side-nav row is above. The switcher's item is Carbon's
    fixed 32px, so it gives way to the row and its gap, and its link centres
    its words as the nav's links do. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
+[data-theme="geist-dark"] :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
   block-size: 2.5rem;
   min-block-size: 2.5rem;
   margin: 1px 8px;
   padding-inline: 8px;
 }
 @media (pointer: coarse) {
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
+  [data-theme="geist-dark"] :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
     block-size: 2.75rem;
     min-block-size: 2.75rem;
   }
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--switcher__item-link {
+[data-theme="geist-dark"] .rux--switcher__item-link {
   display: flex;
   align-items: center;
   padding-block: 0;
 }
-:is([data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"]) :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
+[data-theme="geist-dark"] :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
   border-radius: var(--frame-radius-item);
 }
-/* rux-dark squares the pill, and its chosen row is the selected grey with
-   the ink's words set bold: it says where you are without the white fill,
-   which is kept for the page's main action. Hovering it steps to the
-   selected hover, and its focus ring is the theme's own. */
-[data-theme="rux-dark"] :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current, .rux--side-nav a.rux--header__menu-item[aria-current=page], .rux--side-nav .rux--header__menu-item--current, .rux--side-nav__item--active .rux--side-nav__submenu[aria-expanded=false], .rux--switcher__item-link--selected) {
-  background-color: var(--rux-layer-selected-01);
-  color: var(--rux-text-primary);
-  font-weight: 600;
-}
-[data-theme="rux-dark"] :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current, .rux--side-nav a.rux--header__menu-item[aria-current=page], .rux--side-nav .rux--header__menu-item--current, .rux--side-nav__item--active .rux--side-nav__submenu[aria-expanded=false], .rux--switcher__item-link--selected):hover {
-  background-color: var(--rux-layer-selected-hover-01);
-  color: var(--rux-text-primary);
-}
-[data-theme="rux-dark"] :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current, .rux--side-nav a.rux--header__menu-item[aria-current=page], .rux--side-nav .rux--header__menu-item--current, .rux--side-nav__item--active .rux--side-nav__submenu[aria-expanded=false], .rux--switcher__item-link--selected) :is(span, .rux--side-nav__submenu-title, .rux--text-truncate-end) {
-  color: var(--rux-text-primary);
-}
-[data-theme="rux-dark"] :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current, .rux--side-nav__item--active .rux--side-nav__submenu[aria-expanded=false]) .rux--side-nav__icon > svg {
-  fill: var(--rux-icon-primary);
-}
-[data-theme="rux-dark"] :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current, .rux--side-nav a.rux--header__menu-item[aria-current=page], .rux--side-nav .rux--header__menu-item--current, .rux--side-nav__item--active .rux--side-nav__submenu[aria-expanded=false], .rux--switcher__item-link--selected):focus-visible {
-  outline-color: var(--rux-focus);
-}
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav__submenu {
+[data-theme="geist-dark"] .rux--side-nav__submenu {
   inline-size: calc(100% - 1rem);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav__menu a.rux--side-nav__link {
+[data-theme="geist-dark"] .rux--side-nav__menu a.rux--side-nav__link {
   padding-inline-start: 1.5rem;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav__item.rux--side-nav__item--icon a.rux--side-nav__link {
+[data-theme="geist-dark"] .rux--side-nav__item.rux--side-nav__item--icon a.rux--side-nav__link {
   padding-inline-start: 4rem;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--switcher__item {
+[data-theme="geist-dark"] .rux--switcher__item {
   block-size: auto;
 }
 /* A submenu's item holds its link's margins, as Carbon's top-level item
    does by clipping, so nested rows stand 2px apart too rather than 1. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav__menu-item {
+[data-theme="geist-dark"] .rux--side-nav__menu-item {
   display: flow-root;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current, .rux--side-nav__item--active .rux--side-nav__submenu[aria-expanded=false])::before {
+[data-theme="geist-dark"] :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current, .rux--side-nav__item--active .rux--side-nav__submenu[aria-expanded=false])::before {
   content: none;
 }
 /* Carbon also fills the whole hovered item behind its link, which drew the
    edge-to-edge band around the pill. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav__item:not(.rux--side-nav__item--active):hover {
+[data-theme="geist-dark"] .rux--side-nav__item:not(.rux--side-nav__item--active):hover {
   background-color: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav :is(a.rux--header__menu-item[aria-current=page], .rux--header__menu-item--current)::after {
+[data-theme="geist-dark"] .rux--side-nav :is(a.rux--header__menu-item[aria-current=page], .rux--header__menu-item--current)::after {
   content: none;
 }
 /* THE ROWS' WORDS ARE REGULAR, AND ONLY THE CHOSEN ROW'S ARE BRIGHT, as on
@@ -2390,17 +2045,17 @@ a.rux--header__name,
    its fill and keeps its grey. Carbon sets every row semibold, the chosen one
    too, and brightens a row's words under the pointer. The account panel's
    theme label is written as its rows are, so it is regular with them. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav :is(a.rux--side-nav__link, .rux--side-nav__submenu) > span,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--header-panel > .rux--switcher .rux--select--inline .rux--label {
+[data-theme="geist-dark"] :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link),
+[data-theme="geist-dark"] .rux--side-nav :is(a.rux--side-nav__link, .rux--side-nav__submenu) > span,
+[data-theme="geist-dark"] .rux--header-panel > .rux--switcher .rux--select--inline .rux--label {
   font-weight: 400;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav a.rux--side-nav__link:not([aria-current=page], .rux--side-nav__link--current):hover > span,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav__item:not(.rux--side-nav__item--active) > .rux--side-nav__submenu:hover,
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--switcher__item-link:is(:hover, :active):not(.rux--switcher__item-link--selected) {
+[data-theme="geist-dark"] .rux--side-nav a.rux--side-nav__link:not([aria-current=page], .rux--side-nav__link--current):hover > span,
+[data-theme="geist-dark"] .rux--side-nav__item:not(.rux--side-nav__item--active) > .rux--side-nav__submenu:hover,
+[data-theme="geist-dark"] .rux--switcher__item-link:is(:hover, :active):not(.rux--switcher__item-link--selected) {
   color: var(--rux-text-secondary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-nav :is(a.rux--header__menu-item[aria-current=page], .rux--header__menu-item--current) .rux--text-truncate-end {
+[data-theme="geist-dark"] .rux--side-nav :is(a.rux--header__menu-item[aria-current=page], .rux--header__menu-item--current) .rux--text-truncate-end {
   color: var(--rux-text-primary);
 }
 /* A FLOATING THEME'S LISTS STAND 8px OFF WHAT OPENS THEM, the space the
@@ -2408,7 +2063,7 @@ a.rux--header__name,
    menu, an overflow menu, a dropdown's or combo box's list and a date
    picker's calendar open 8px below their button or field, or 8px above it,
    and a submenu 8px to the right of its menu or the left, in ant-dark,
-   geist-dark, rux-dark and the Apple themes; Carbon lays them against it, and
+   geist-dark and the Apple themes; Carbon lays them against it, and
    Carbon's square themes keep that.
 
    A MENU'S PLACEMENT LEAVES THE SPACE: `--float-gap`, which Design's
@@ -2421,10 +2076,10 @@ a.rux--header__name,
    in on every side, so it falls from the fill and not from the band;
    ant-dark's falls on its black page, where it shows nowhere. Carbon's tab
    joining an overflow menu to its trigger would fill the band, so it goes. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) {
   --float-gap: 8px;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   border-block: 8px solid transparent;
   background-clip: padding-box;
 }
@@ -2432,30 +2087,14 @@ a.rux--header__name,
   border-radius: 12px / 20px;
 }
 :is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker__calendar,
-[data-theme="ant-dark"] :is(.rux--list-box__menu, .rux--date-picker__calendar),
-[data-theme="spotify-dark"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+[data-theme="ant-dark"] :is(.rux--list-box__menu, .rux--date-picker__calendar) {
   border-radius: 8px / 16px;
 }
 [data-theme^="apple-"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), 0 8px 24px -8px var(--rux-shadow);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--overflow-menu-options:not(.rux--breadcrumb-menu-options)::after {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--overflow-menu-options:not(.rux--breadcrumb-menu-options)::after {
   display: none;
-}
-/* RUX-DARK'S MENU KEEPS ONE COLUMN BEFORE ITS LABELS, for a check or an
-   icon. Carbon keeps a column for each when a menu has both, so in a menu of
-   commands with icons over choices with checks every label stood 60px in,
-   behind two columns of which each row used one. Here a row's check and icon
-   share the first column, and every label starts 36px in, as in a menu with
-   only one of them. A menu with a choice that carries an icon, as a colour
-   with its swatch, keeps Carbon's two. */
-[data-theme="rux-dark"] .rux--menu--with-icons.rux--menu--with-selectable-items:not(:has(> .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty), > * > ul > .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty))) > .rux--menu-item,
-[data-theme="rux-dark"] .rux--menu--with-icons.rux--menu--with-selectable-items:not(:has(> .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty), > * > ul > .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty))) > * > ul > .rux--menu-item {
-  grid-template-columns: 1rem 1fr max-content;
-}
-[data-theme="rux-dark"] .rux--menu--with-icons.rux--menu--with-selectable-items:not(:has(> .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty), > * > ul > .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty))) > .rux--menu-item > :is(.rux--menu-item__selection-icon, .rux--menu-item__icon),
-[data-theme="rux-dark"] .rux--menu--with-icons.rux--menu--with-selectable-items:not(:has(> .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty), > * > ul > .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty))) > * > ul > .rux--menu-item > :is(.rux--menu-item__selection-icon, .rux--menu-item__icon) {
-  grid-area: 1 / 1;
 }
 /* The side panel is a pane, so it wears the theme's edge for one,
    `--frame-edge-surface` (css/rux-theme.css), as a real border rather than a
@@ -2476,7 +2115,7 @@ a.rux--header__name,
    carries a line, so the absence reads as the one thing someone forgot. The
    line is Carbon's own divider, shown at rest: a border as well drew two where
    Carbon already draws one. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-panel .rux--side-panel__header::before {
+[data-theme="geist-dark"] .rux--side-panel .rux--side-panel__header::before {
   opacity: 1;
 }
 /* Gray 110 draws that divider in the accent layer, the fill of a contained
@@ -2513,9 +2152,9 @@ a.rux--header__name,
    bar down one side, which on a dark page is the brightest thing on screen. The four tints are the
    notification-background tokens, set per theme in rux-theme.css; the borders
    and the glyphs are the support colours each theme already carries. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification {
   border: 1px solid transparent;
   color: var(--rux-text-primary);
 }
@@ -2523,75 +2162,75 @@ a.rux--header__name,
    caption and a close button of its own -- and each names Carbon's inverse ink
    rather than inheriting the card's, so on a tinted card they draw in black.
    The container's colour above is what the title reads by. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification__subtitle,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification__caption,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification__subtitle,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification__caption {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification__subtitle,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification__caption,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification__subtitle,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification__caption {
   color: var(--rux-text-primary);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification a {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification a {
   color: var(--rux-link-primary);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification .rux--inline-notification__close-icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification .rux--inline-notification__close-icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification .rux--toast-notification__close-icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification .rux--actionable-notification__close-icon {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification .rux--inline-notification__close-icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification .rux--inline-notification__close-icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification .rux--toast-notification__close-icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification .rux--actionable-notification__close-icon {
   fill: var(--rux-icon-primary);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--error,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--error,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--error {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--error,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--error,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--error {
   background: var(--rux-notification-background-error);
   border-color: var(--rux-support-error);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--error .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--error .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--error :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--error .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--error .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--error :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
   fill: var(--rux-support-error);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--success,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--success,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--success {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--success,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--success,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--success {
   background: var(--rux-notification-background-success);
   border-color: var(--rux-support-success);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--success .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--success .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--success :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--success .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--success .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--success :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
   fill: var(--rux-support-success);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info-square,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info-square,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info-square {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--info,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--info-square,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--info,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--info-square,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info-square {
   background: var(--rux-notification-background-info);
   border-color: var(--rux-support-info);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info-square .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info-square .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info-square :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--info .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--info-square .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--info .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--info-square .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info-square :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
   fill: var(--rux-support-info);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning-alt,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning-alt,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning-alt {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning-alt,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning-alt,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning-alt {
   background: var(--rux-notification-background-warning);
   border-color: var(--rux-support-warning);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning-alt .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning-alt .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning-alt :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning-alt .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning-alt .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning-alt :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
   fill: var(--rux-support-warning);
 }
 /* GEIST'S NOTE IS QUIETER THAN ANT'S ALERT, measured on its Note page: 6px
@@ -2602,43 +2241,41 @@ a.rux--header__name,
    tint at 4.72 to 1 at worst, the error's. A toast's and an actionable
    notification's subtitle and caption name their own ink, so they are named
    here too. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--inline-notification, .rux--toast-notification, .rux--actionable-notification) {
+[data-theme="geist-dark"] :is(.rux--inline-notification, .rux--toast-notification, .rux--actionable-notification) {
   border-radius: var(--frame-radius-control);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--error, .rux--toast-notification--error, .rux--actionable-notification--error) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--error, .rux--toast-notification--error, .rux--actionable-notification--error) {
   border-color: color-mix(in srgb, var(--rux-support-error) 30%, var(--rux-notification-background-error));
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--inline-notification--error, .rux--toast-notification--error, .rux--actionable-notification--error),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--toast-notification--error, .rux--actionable-notification--error) :is(.rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
+[data-theme="geist-dark"] :is(.rux--inline-notification--error, .rux--toast-notification--error, .rux--actionable-notification--error),
+[data-theme="geist-dark"] :is(.rux--toast-notification--error, .rux--actionable-notification--error) :is(.rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
   color: var(--rux-support-error);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--success, .rux--toast-notification--success, .rux--actionable-notification--success) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--success, .rux--toast-notification--success, .rux--actionable-notification--success) {
   border-color: color-mix(in srgb, var(--rux-support-success) 30%, var(--rux-notification-background-success));
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--inline-notification--success, .rux--toast-notification--success, .rux--actionable-notification--success),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--toast-notification--success, .rux--actionable-notification--success) :is(.rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
+[data-theme="geist-dark"] :is(.rux--inline-notification--success, .rux--toast-notification--success, .rux--actionable-notification--success),
+[data-theme="geist-dark"] :is(.rux--toast-notification--success, .rux--actionable-notification--success) :is(.rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
   color: var(--rux-support-success);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--info, .rux--inline-notification--info-square, .rux--toast-notification--info, .rux--toast-notification--info-square, .rux--actionable-notification--info, .rux--actionable-notification--info-square) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--info, .rux--inline-notification--info-square, .rux--toast-notification--info, .rux--toast-notification--info-square, .rux--actionable-notification--info, .rux--actionable-notification--info-square) {
   border-color: color-mix(in srgb, var(--rux-support-info) 30%, var(--rux-notification-background-info));
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--inline-notification--info, .rux--inline-notification--info-square, .rux--toast-notification--info, .rux--toast-notification--info-square, .rux--actionable-notification--info, .rux--actionable-notification--info-square),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--toast-notification--info, .rux--toast-notification--info-square, .rux--actionable-notification--info, .rux--actionable-notification--info-square) :is(.rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
+[data-theme="geist-dark"] :is(.rux--inline-notification--info, .rux--inline-notification--info-square, .rux--toast-notification--info, .rux--toast-notification--info-square, .rux--actionable-notification--info, .rux--actionable-notification--info-square),
+[data-theme="geist-dark"] :is(.rux--toast-notification--info, .rux--toast-notification--info-square, .rux--actionable-notification--info, .rux--actionable-notification--info-square) :is(.rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
   color: var(--rux-support-info);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--warning, .rux--inline-notification--warning-alt, .rux--toast-notification--warning, .rux--toast-notification--warning-alt, .rux--actionable-notification--warning, .rux--actionable-notification--warning-alt) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--warning, .rux--inline-notification--warning-alt, .rux--toast-notification--warning, .rux--toast-notification--warning-alt, .rux--actionable-notification--warning, .rux--actionable-notification--warning-alt) {
   border-color: color-mix(in srgb, var(--rux-support-warning) 30%, var(--rux-notification-background-warning));
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--inline-notification--warning, .rux--inline-notification--warning-alt, .rux--toast-notification--warning, .rux--toast-notification--warning-alt, .rux--actionable-notification--warning, .rux--actionable-notification--warning-alt),
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--toast-notification--warning, .rux--toast-notification--warning-alt, .rux--actionable-notification--warning, .rux--actionable-notification--warning-alt) :is(.rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
+[data-theme="geist-dark"] :is(.rux--inline-notification--warning, .rux--inline-notification--warning-alt, .rux--toast-notification--warning, .rux--toast-notification--warning-alt, .rux--actionable-notification--warning, .rux--actionable-notification--warning-alt),
+[data-theme="geist-dark"] :is(.rux--toast-notification--warning, .rux--toast-notification--warning-alt, .rux--actionable-notification--warning, .rux--actionable-notification--warning-alt) :is(.rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
   color: var(--rux-support-warning);
 }
 /* A notification's action is each system's own small button, not Carbon's
    link-coloured text. Geist's Note page puts a small solid button in the
-   note, its primary fill under dark text; Rux Dark outlines it in the note's
-   own hue, in the rules after these; Ant's Alert page puts a small text
-   button in the alert's own ink, which Spotify dark shares so its action is
-   never its green, with the hover and pressed fills of
+   note, its primary fill under dark text; Ant's Alert page puts a small text
+   button in the alert's own ink, with the hover and pressed fills of
    `colorBgTextHover` and `colorBgTextActive`, which are this theme's
    background-hover and background-active. On a tint, the ring is the page's
    focus colour rather than Carbon's inverse one. */
@@ -2650,7 +2287,7 @@ a.rux--header__name,
    needs no room. A solid button there touches the border, so it stands in
    from the end by the 8px it already keeps above and below. A toast lays its
    button under its words and keeps Carbon's own. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--actionable-notification:not(.rux--actionable-notification--toast) .rux--actionable-notification__action-button.rux--btn--ghost {
+[data-theme="geist-dark"] .rux--actionable-notification:not(.rux--actionable-notification--toast) .rux--actionable-notification__action-button.rux--btn--ghost {
   margin-inline-end: var(--rux-spacing-03);
 }
 [data-theme="geist-dark"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):hover {
@@ -2659,50 +2296,28 @@ a.rux--header__name,
 [data-theme="geist-dark"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):active {
   background-color: var(--rux-button-primary-active);
 }
-/* RUX DARK OUTLINES A NOTIFICATION'S ACTION IN THE NOTIFICATION'S OWN HUE:
-   its ring and its words take the colour the notice's words already are,
-   the ring at 45% of it over the tint, so the notice reads as one object and
-   its button does not outshout its words. Pressed, it fills with a wash of
-   that hue. A toast's tertiary action is drawn the same as an inline
-   notice's ghost one, and its focus ring is the border, as Rux Dark's
-   other rings are. */
-[data-theme="rux-dark"] .rux--actionable-notification .rux--actionable-notification__action-button:is(.rux--btn--ghost, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled) {
-  border-color: color-mix(in srgb, currentColor 45%, transparent);
-  background-color: transparent;
-  color: inherit;
-}
-[data-theme="rux-dark"] .rux--actionable-notification .rux--actionable-notification__action-button:is(.rux--btn--ghost, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled):hover {
-  background-color: color-mix(in srgb, currentColor 14%, transparent);
-}
-[data-theme="rux-dark"] .rux--actionable-notification .rux--actionable-notification__action-button:is(.rux--btn--ghost, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled):active {
-  background-color: color-mix(in srgb, currentColor 24%, transparent);
-}
-[data-theme="rux-dark"] .rux--actionable-notification .rux--actionable-notification__action-button:is(.rux--btn--ghost, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled):focus-visible {
-  border-color: var(--rux-focus);
-  box-shadow: inset 0 0 0 1px var(--rux-focus);
-}
-:is([data-theme="ant-dark"], [data-theme="spotify-dark"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled) {
+[data-theme="ant-dark"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled) {
   color: var(--rux-text-primary);
 }
-:is([data-theme="ant-dark"], [data-theme="spotify-dark"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):hover {
+[data-theme="ant-dark"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):hover {
   background-color: var(--rux-background-hover);
 }
-:is([data-theme="ant-dark"], [data-theme="spotify-dark"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):active {
+[data-theme="ant-dark"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):active {
   background-color: var(--rux-background-active);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:focus-visible {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:focus-visible {
   outline-color: var(--rux-focus);
 }
 /* A button that fills its bar edge to edge is that bar's edge, so it stays
    square, and where it sits in a rounded corner it takes that corner's
    curve: the header's actions, the side panel's back and close buttons and
    action row, and a modal's close and footer. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header__action,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-panel__navigation-back-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--side-panel__close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--header__action,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__navigation-back-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__close-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-close-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn {
   border-radius: 0;
 }
 /* A close button in a rounded corner takes that corner's curve, so neither its
@@ -2710,98 +2325,16 @@ a.rux--header__name,
    side panel's back button, in the corner opposite, takes that one. A
    notification's sits in the top corner only; it is 48px tall in a taller
    surface, so its lower corners stay square. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--side-panel__close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-close-button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__close-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-close-button {
   border-start-end-radius: var(--frame-radius-surface);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--side-panel__navigation-back-button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__navigation-back-button {
   border-start-start-radius: var(--frame-radius-surface);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--inline-notification__close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--toast-notification__close-button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification__close-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification__close-button {
   border-start-end-radius: 8px;
-}
-/* RUX-DARK'S MODAL AND DIALOG KEEP THEIR CLOSE BUTTON CLEAR OF THE CORNER
-   AND RING IT. It stands 12px in at the theme's 36px control size, square
-   as its other buttons are, in the border a button has, so it
-   fills the 48px Carbon keeps for it at the header's end and the title
-   starts where it did. The border is the 1px the other rings are, so the
-   focus ring, which is that border, takes an inset line to stay Carbon's
-   2px. */
-[data-theme="rux-dark"] :is(.rux--modal-close-button, .rux--dialog__header-controls) {
-  inset-block-start: var(--rux-spacing-04);
-  inset-inline-end: var(--rux-spacing-04);
-  border-radius: 0;
-}
-[data-theme="rux-dark"] :is(.rux--modal-close, .rux--dialog__close) {
-  padding: 7px;
-  border: 1px solid var(--rux-border-subtle-02);
-  border-radius: 0;
-  block-size: 2.25rem;
-  inline-size: 2.25rem;
-}
-[data-theme="rux-dark"] :is(.rux--modal-close, .rux--dialog__close):focus-visible {
-  border-color: var(--rux-focus);
-  box-shadow: inset 0 0 0 1px var(--rux-focus);
-}
-/* ITS SIDE PANEL'S CLOSE BUTTON STANDS THE SAME 12px CLEAR, RINGED, and is
-   32px whichever size class a page gives it, which leaves 4px before the
-   48px the title keeps clear at its end. Carbon sizes the button by three
-   classes, so these rules name the panel and the button's two. */
-[data-theme="rux-dark"] .rux--side-panel__decorator-and-close {
-  inset-block-start: var(--rux-spacing-04);
-  inset-inline-end: var(--rux-spacing-04);
-}
-[data-theme="rux-dark"] .rux--side-panel .rux--btn.rux--side-panel__close-button {
-  border-radius: 0;
-  block-size: 2rem;
-  inline-size: 2rem;
-}
-[data-theme="rux-dark"] .rux--side-panel .rux--btn.rux--side-panel__close-button:not(:focus) {
-  border-color: var(--rux-border-subtle-02);
-}
-/* ON A TOUCH SCREEN BOTH CLOSE BUTTONS ARE 44px, 4px in, so each still ends
-   inside the 48px its title keeps clear. */
-@media (pointer: coarse) {
-  [data-theme="rux-dark"] :is(.rux--modal-close-button, .rux--dialog__header-controls),
-  [data-theme="rux-dark"] .rux--side-panel__decorator-and-close {
-    inset-block-start: var(--rux-spacing-02);
-    inset-inline-end: var(--rux-spacing-02);
-  }
-  [data-theme="rux-dark"] :is(.rux--modal-close, .rux--dialog__close),
-  [data-theme="rux-dark"] .rux--side-panel .rux--btn.rux--side-panel__close-button {
-    block-size: 2.75rem;
-    inline-size: 2.75rem;
-  }
-}
-/* A NOTIFICATION'S IS A RINGED 32px BUTTON 8px IN ON EVERY SIDE, which is
-   the 48px square Carbon gives it, so the words beside it wrap where they
-   did. A toast keeps the free margin that sets its button at the far end.
-   The ring and the cross are the notification's hue, as its action is, and
-   a press washes it with that hue. Carbon draws the focus ring as an
-   outline inside the button, so the border takes the focus colour with it. */
-[data-theme="rux-dark"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button) {
-  margin: var(--rux-spacing-03);
-  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-  color: inherit;
-  border-radius: 0;
-  block-size: 2rem;
-  inline-size: 2rem;
-  min-block-size: 2rem;
-  min-inline-size: 2rem;
-  max-inline-size: 2rem;
-}
-[data-theme="rux-dark"] .rux--toast-notification__close-button {
-  margin-inline-start: auto;
-}
-[data-theme="rux-dark"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button):focus-visible {
-  border-color: var(--rux-focus);
-}
-[data-theme="rux-dark"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button):hover {
-  background-color: color-mix(in srgb, currentColor 14%, transparent);
-}
-[data-theme="rux-dark"] :is(.rux--inline-notification, .rux--toast-notification, .rux--actionable-notification) :is(.rux--inline-notification__close-icon, .rux--toast-notification__close-icon, .rux--actionable-notification__close-icon) {
-  fill: currentColor;
 }
 /* A GUIDE BANNER AND A COACHMARK ARE SURFACES WITH AN INK OF THEIR OWN, a
    colour or the inverse of the page, where the grey ring would read as dirt:
@@ -2813,96 +2346,22 @@ a.rux--header__name,
    handle a floating coachmark is dragged by is a grip, not a button to
    ring. Carbon holds the tagline's border clear and its button at the far
    end with `!important`, so those two declarations answer in kind. */
-/* THE GUIDE BANNER AND THE COACHMARK'S TAGLINE ARE RUX'S BLUE AND PURPLE.
-   Carbon paints both as a gradient from blue 80 to purple 70 and gives the
-   banner g100's tokens and its own blues and purples by value; rux-dark's
-   block in rux-theme.css reaches the banner too, and these take the
-   palette's blue and purple containers, inks and fill in their place. */
-[data-theme="rux-dark"] :is(.rux--guidebanner, .rux--coachmark-tagline) {
-  background: linear-gradient(90deg, var(--rux-tag-background-blue) 0%, var(--rux-tag-background-purple) 100%);
-  background-color: var(--rux-tag-background-blue);
-}
-[data-theme="rux-dark"] .rux--coachmark-tagline::before {
-  background: linear-gradient(90deg, var(--rux-tag-hover-blue) 0%, var(--rux-tag-hover-purple) 100%);
-}
-/* Carbon rounds small parts of its own: the inline AI label, the AI
-   skeleton's icon, text and placeholder, the AI toggletip's action row and
-   its button, the coachmark's tagline with its hover fill, a switcher
-   option's fill, the copy button's note and a tag's close button. rux-dark
-   squares them as it squares every corner. */
-[data-theme="rux-dark"] :is(.rux--ai-label__button--inline, .rux--ai-label__button--inline::before, .rux--skeleton__icon--ai, .rux--skeleton__text--ai, .rux--skeleton__placeholder--ai, .rux--tag__close-icon),
-[data-theme="rux-dark"] .rux--toggletip-content .rux--ai-label-actions,
-[data-theme="rux-dark"] .rux--ai-label .rux--ai-label-actions .rux--btn--primary,
-[data-theme="rux-dark"] .rux--copy-btn .rux--copy-btn__feedback {
-  border-radius: 0;
-}
-[data-theme="rux-dark"] :is(.rux--coachmark-tagline, .rux--coachmark-tagline::before) {
-  border-radius: 0;
-}
-[data-theme="rux-dark"] .rux--guidebanner__navigation {
-  border-block-start-color: var(--rux-tag-border-purple);
-}
-/* The banner is the blue container, on which the link's ink holds only 4.25
-   to 1, so its links take the ink's hover step and the blue words on hover. */
-[data-theme="rux-dark"] .rux--guidebanner__carousel :is(.rux--btn--ghost, .rux--guidebanner__element-link, .rux--guidebanner__element-link:visited) {
-  color: var(--rux-link-secondary);
-}
-[data-theme="rux-dark"] .rux--guidebanner__carousel .rux--guidebanner__element-link:is(:active, :hover) {
-  color: var(--rux-tag-color-blue);
-}
-[data-theme="rux-dark"] .rux--guidebanner__carousel .rux--btn--ghost:is(:active, :hover) {
-  background-color: oklch(0.59 0.2 300);
-}
-[data-theme="rux-dark"] .rux--guidebanner__close-button {
-  inset-block-start: var(--rux-spacing-03);
-  inset-inline-end: var(--rux-spacing-03);
-}
-[data-theme="rux-dark"] .rux--guidebanner__close-button .rux--btn {
-  padding-block-start: 0;
-}
-[data-theme="rux-dark"] .rux--guidebanner__close-button .rux--btn:not(:focus) {
-  border-color: color-mix(in srgb, currentColor 30%, transparent);
-}
-[data-theme="rux-dark"] .rux--coachmark--content-header .rux--btn--icon-only:not(.rux--coachmark--content-header--drag-icon) {
-  margin: var(--rux-spacing-02);
-  block-size: 1.5rem;
-  inline-size: 1.5rem;
-  min-block-size: 1.5rem;
-}
-[data-theme="rux-dark"] .rux--coachmark--content-header .rux--btn--icon-only:not(.rux--coachmark--content-header--drag-icon, :focus) {
-  border-color: color-mix(in srgb, var(--rux-icon-inverse) 30%, transparent);
-}
-[data-theme="rux-dark"] .rux--coachmark-tagline--close-btn-container {
-  display: grid;
-  place-items: center;
-  align-self: center;
-}
-[data-theme="rux-dark"] .rux--coachmark-tagline--close-btn {
-  margin-inline-start: 0 !important;
-  border-radius: 0;
-  block-size: 1.5rem;
-  inline-size: 1.5rem;
-  min-block-size: 1.5rem;
-}
-[data-theme="rux-dark"] .rux--coachmark-tagline--close-btn:not(:focus-visible) {
-  border-color: color-mix(in srgb, currentColor 30%, transparent) !important;
-}
 /* The side panel's header and action row paint their own fill over the
    panel's corners, so they take its curve too. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--side-panel__header {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__header {
   border-start-start-radius: var(--frame-radius-surface);
   border-start-end-radius: var(--frame-radius-surface);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--side-panel__actions-container {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__actions-container {
   border-end-start-radius: var(--frame-radius-surface);
   border-end-end-radius: var(--frame-radius-surface);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--action-set__action-button:first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--modal-footer .rux--btn:first-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set__action-button:first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:first-child {
   border-end-start-radius: var(--frame-radius-surface);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--action-set__action-button:last-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--modal-footer .rux--btn:last-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set__action-button:last-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:last-child {
   border-end-end-radius: var(--frame-radius-surface);
 }
 
@@ -2915,8 +2374,7 @@ a.rux--header__name,
    and the action to the end, 12px from every edge. Ant's Modal page gathers
    its buttons at the end of a transparent footer, 8px apart, at the control's
    own height. Both themes take the gathered arrangement for every surface,
-   and geist-dark Geist's 12px; rux-dark keeps 16px, the inset its tiles,
-   fields and panel head stand in, so a footer lines up with them. The two rounded themes
+   and geist-dark Geist's 12px. The two rounded themes
    leave; every other theme keeps the band, so the rules above stand and the
    corner is taken back here rather than the selector list being written twice.
    The Dialog primitive's footer is the same band under another name and ends
@@ -2928,9 +2386,9 @@ a.rux--header__name,
    the footer out as a grid instead leaves every one of them inert, because
    `flex` means nothing to a grid item, and a column track takes its button's
    own width. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
@@ -2951,10 +2409,10 @@ a.rux--header__name,
    footer button's block to push its label to the top of a 64px block. A side
    panel names its own button twice to set that height, so this names the panel
    to meet it rather than doubling a class. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-panel .rux--side-panel__actions-container .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel .rux--side-panel__actions-container .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn {
   align-items: center;
   /* `btn-set` hands a button the whole bar, which is the band's idea of a
      button; in a column that takes the free space it would fill that too. */
@@ -2965,28 +2423,28 @@ a.rux--header__name,
 }
 /* The corner comes back on the two buttons the rules above lend the surface's
    own, which name a child and so outrank a plain radius here. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--action-set .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--action-set .rux--action-set__action-button:first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--action-set .rux--action-set__action-button:last-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--modal-footer .rux--btn,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--modal-footer .rux--btn:first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--modal-footer .rux--btn:last-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button:first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button:last-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:last-child {
   border-radius: var(--frame-radius-control);
 }
 /* Carbon pads a footer button's trailing edge for an icon and its leading edge
    for a ghost; at its own width either reads as a label pushed off centre. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button--ghost,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:not(.rux--skeleton),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn:not(.rux--skeleton) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button--ghost,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:not(.rux--skeleton),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn:not(.rux--skeleton) {
   padding-inline: var(--rux-spacing-05);
 }
 /* An icon in a footer button follows its label rather than covering it.
    Carbon places the icon absolutely in the trailing padding the rule above
    takes back, so at the button's own width it would sit on the words. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button .rux--btn__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn .rux--btn__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn .rux--btn__icon {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button .rux--btn__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn .rux--btn__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn .rux--btn__icon {
   position: static;
   margin-block-start: 0;
   margin-inline-start: var(--rux-spacing-03);
@@ -2996,25 +2454,25 @@ a.rux--header__name,
    Save never crosses it. Two sit together at the end. The first
    column takes the free space and its button sits at the column's start,
    because a grid packed to the end leaves no space for an auto margin. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) {
   grid-template-columns: 1fr;
   grid-auto-columns: max-content;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)) > :first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)) > :first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) > :first-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)) > :first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)) > :first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) > :first-child {
   justify-self: start;
 }
 /* A button set on a page is the same buttons, the same 8px apart. Carbon
    joins a set edge to edge and rules a 1px line between two square buttons;
    rounded ones touching read as one broken shape, and the line has nothing
    left to divide. Stacked on a phone the gap runs down instead. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn-set {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--btn-set {
   gap: var(--rux-spacing-03);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn-set .rux--btn:not(:focus-visible) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--btn-set .rux--btn:not(:focus-visible) {
   box-shadow: none;
 }
 
@@ -3502,246 +2960,10 @@ a.rux--header__name,
 }
 
 
-/* PIXEL-DARK, THE GAMES' THEME: its words in Silkscreen and every edge
-   drawn a pixel at a time. css/rux-theme.css holds its colours and its
-   type tokens.
-   - The face is Silkscreen, which js/theme.js loads for this theme alone,
-     for headings, keys, names and numbers, the code face too; a sentence,
-     a paragraph or a notification's words, is in IBM Plex Sans, as the
-     best pixel games keep pixel letters for what is glanced at and a plain
-     face for what is read. It is drawn on an 8-pixel grid with one
-     weight, so every style is 400 with no tracking, and nothing is made
-     bold or slanted by the browser.
-   - It has two sizes, as a pixel-art game's words do, so a letter's pixel
-     is one size on the page: 16px, where each of its pixels is 2 CSS
-     pixels, for every style Carbon sets at 16px or less, and 32px, exactly
-     double, for every heading above that, on lines of 24px and 40px,
-     written 1.5 and 1.25 because Carbon multiplies a line by the size. Both
-     are whole multiples of the 8-pixel grid, so a pixel is a whole number
-     of screen pixels on every screen.
-   - Edges are chunky: a 2px black outline, one of the font's pixels, drawn
-     as an inset shadow in place of the border, so a fill never shows round it, and on what is pressed a dark lip
-     6px deep along the bottom that a press sinks 3px into. A field is a
-     well: the outline and a dark lip along its top. A corner is rounded as
-     a pixel artist rounds one: its 2px square is cut away by a clip-path of
-     square steps, and a 2px black square painted inside it, so the outline
-     turns the corner one pixel in.
-   - Movement steps: a change happens in two steps, not a fade. */
-[data-theme="pixel-dark"] {
-  --pixel-dark-font: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
-  --pixel-dark-cut: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
-  font-family: var(--pixel-dark-font);
-  font-synthesis: none;
-  -webkit-font-smoothing: none;
-  text-rendering: optimizeSpeed;
-}
-[data-theme="pixel-dark"] body,
-[data-theme="pixel-dark"] :is(input[type=number], input[type=text].rux--number, .rux--number input, .rux--content-switcher-btn, .rux--snippet .rux--popover-container, .rux--snippet-btn--expand, .rux--type-sans, .rux--date-picker__input, .rux--time-picker__input-field, code, .rux--type-mono) {
-  font-family: var(--pixel-dark-font);
-}
-[data-theme="pixel-dark"] * {
-  font-style: normal;
-  transition-timing-function: steps(2, end);
-}
-/* Raised: a button that is filled, a tile, a dialog, a notification and a
-   menu. */
-[data-theme="pixel-dark"] :is(.rux--btn--primary, .rux--btn--secondary, .rux--btn--tertiary, .rux--btn--danger, .rux--tile, .rux--modal-container, .rux--inline-notification, .rux--toast-notification, .rux--actionable-notification, .rux--overflow-menu-options, .rux--popover-content, .rux--content-switcher-btn.rux--content-switcher--selected, .rux--tabs--contained .rux--tabs__nav-item--selected) {
-  border-width: 0;
-  border-radius: 0;
-  clip-path: var(--pixel-dark-cut);
-  background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000);
-  background-position: 2px 2px, right 2px top 2px, left 2px bottom 2px, right 2px bottom 2px;
-  background-repeat: no-repeat;
-  background-size: 2px 2px;
-  box-shadow: inset 0 0 0 2px #000000, inset 0 -6px 0 rgba(0, 0, 0, 0.45);
-}
-[data-theme="pixel-dark"] :is(.rux--btn--primary, .rux--btn--secondary, .rux--btn--tertiary, .rux--btn--danger):focus {
-  box-shadow: inset 0 0 0 2px var(--rux-focus), inset 0 0 0 4px #000000, inset 0 -6px 0 rgba(0, 0, 0, 0.45);
-}
-[data-theme="pixel-dark"] :is(.rux--btn--primary, .rux--btn--secondary, .rux--btn--tertiary, .rux--btn--danger):active {
-  transform: translateY(3px);
-  box-shadow: inset 0 0 0 2px #000000, inset 0 -3px 0 rgba(0, 0, 0, 0.45);
-}
-/* One height for every button and every field, 48px, Carbon's large size
-   and a whole step of the font's grid, so a field and the button beside it
-   line up and every control is the same target for a thumb. A page's
-   smaller size class is overruled here. */
-[data-theme="pixel-dark"] :is(.rux--btn, .rux--text-input, .rux--select-input, .rux--search-input, .rux--number input[type=number], .rux--number input[type=text], .rux--date-picker__input, .rux--time-picker__input-field, .rux--list-box) {
-  --rux-layout-size-height: var(--rux-layout-size-height-lg);
-}
-/* A button's words are in its middle both ways, as a game's are, where
-   Carbon starts them at the left and leaves room on the right for an
-   icon; a button with an icon keeps that room. On a raised button the
-   middle is the face's, above its 6px lip, so the words sit 6px higher
-   than the box's middle. Every button's words are 16px on a 24px line. */
-[data-theme="pixel-dark"] .rux--btn:not(.rux--btn--icon-only) {
-  justify-content: center;
-  padding-inline: 1rem;
-  text-align: center;
-}
-[data-theme="pixel-dark"] .rux--btn:not(.rux--btn--icon-only):has(> .rux--btn__icon) {
-  padding-inline-end: calc(var(--rux-layout-density-padding-inline-local) + 1rem + .5rem);
-}
-[data-theme="pixel-dark"] :is(.rux--btn--primary, .rux--btn--secondary, .rux--btn--tertiary, .rux--btn--danger):not(.rux--btn--icon-only) {
-  padding-block: calc((var(--rux-layout-size-height-local) - 6px - 24px) / 2) calc((var(--rux-layout-size-height-local) + 6px - 24px) / 2);
-}
-/* An outlined button has no fill in Carbon, and with an edge and a lip that
-   reads as a hole, so it takes the secondary button's face under its blue
-   words until it is hovered or pressed, when Carbon fills it. */
-[data-theme="pixel-dark"] .rux--btn--tertiary:not(:hover, :active, :disabled) {
-  background-color: var(--rux-button-secondary);
-}
-/* A tag is a small raised plate, with no lip. */
-[data-theme="pixel-dark"] .rux--tag {
-  border-radius: 0;
-  clip-path: var(--pixel-dark-cut);
-  background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000);
-  background-position: 2px 2px, right 2px top 2px, left 2px bottom 2px, right 2px bottom 2px;
-  background-repeat: no-repeat;
-  background-size: 2px 2px;
-  box-shadow: inset 0 0 0 2px #000000;
-}
-/* Sunken: every field, and a progress bar's track. */
-[data-theme="pixel-dark"] :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--search-input, .rux--number input[type=number], .rux--number input[type=text], .rux--date-picker__input, .rux--time-picker__input-field, .rux--list-box__field, .rux--progress-bar__track) {
-  border: 0;
-  border-radius: 0;
-  clip-path: var(--pixel-dark-cut);
-  background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000);
-  background-position: 2px 2px, right 2px top 2px, left 2px bottom 2px, right 2px bottom 2px;
-  background-repeat: no-repeat;
-  background-size: 2px 2px;
-  box-shadow: inset 0 0 0 2px #000000, inset 0 4px 0 rgba(0, 0, 0, 0.45);
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-theme="pixel-dark"] :is(.rux--btn--primary, .rux--btn--secondary, .rux--btn--tertiary, .rux--btn--danger):active { transform: none; }
-}
 
-/* A recessed frame holds pixel keys. Selection uses the theme's blue
-   surface and an inset edge, with a separate ring for keyboard focus. */
-[data-theme="pixel-dark"] .rux--content-switcher {
-  block-size: auto;
-  padding: 4px;
-  gap: 4px;
-  border-radius: 0;
-  outline: none;
-  background: var(--rux-field-01);
-  box-shadow: inset 0 0 0 2px var(--rux-border-subtle-01);
-}
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn:is(:first-child, :last-child, :nth-child(n)) {
-  justify-content: center;
-  min-block-size: var(--rux-layout-size-height-local);
-  border: 0;
-  border-radius: 0;
-  background: var(--rux-layer-01);
-  color: var(--rux-text-secondary);
-  clip-path: none;
-  box-shadow: inset 0 -3px 0 var(--rux-background);
-}
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn::before,
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn::after {
-  display: none;
-}
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn:hover:not(:disabled) {
-  background: var(--rux-layer-hover-01);
-  color: var(--rux-text-primary);
-}
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn.rux--content-switcher--selected,
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn.rux--content-switcher--selected:hover:not(:disabled) {
-  background: var(--rux-layer-selected-01);
-  color: var(--rux-link-primary);
-  box-shadow: inset 0 0 0 2px var(--rux-border-interactive), inset 0 4px 0 var(--rux-background);
-}
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn:focus-visible {
-  outline: 2px solid var(--rux-focus);
-  outline-offset: -4px;
-}
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn:disabled {
-  color: var(--rux-text-disabled);
-  background: var(--rux-layer-01);
-  box-shadow: inset 0 0 0 1px var(--rux-border-disabled);
-}
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn.rux--content-switcher--selected:disabled {
-  background: var(--rux-layer-selected-disabled);
-}
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn svg,
-[data-theme="pixel-dark"] .rux--content-switcher .rux--content-switcher-btn.rux--content-switcher--selected svg { fill: currentColor; }
 
-/* Slider handles use the same square geometry as the toggle thumb. */
-[data-theme="pixel-dark"] .rux--slider__thumb { border-radius: 0; }
 
-/* THE SWITCH IS A KEY IN A SLOT. The track is 56 by 28, its corners cut a
-   pixel in, with the theme's 2px black edge and a dark band along its top
-   that sinks it; dark when off, green when on. In the part the thumb leaves
-   open it shows a grey ring when off and a white bar when on, so the state
-   reads without colour. The thumb is a raised key the switch's full height,
-   which covers the track's edge at its end, so one black line runs round
-   everything: a light line under its top, a dark lip along its bottom, grey
-   when off and white when on. It jumps across, with no slide. The small
-   switch is the same at 32 by 16, with no ring or bar, which it has no room
-   for. The keyboard's ring is square, 2px outside the edge. */
-[data-theme="pixel-dark"] .rux--toggle__switch {
-  inline-size: 56px;
-  block-size: 28px;
-  border-radius: 0;
-  clip-path: var(--pixel-dark-cut);
-  background: var(--rux-field-01) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4' shape-rendering='crispEdges'%3E%3Cpath fill='%236f6f6f' d='M0 0h4v1H0zM0 3h4v1H0zM0 1h1v2H0zM3 1h1v2H3z'/%3E%3C/svg%3E") no-repeat 38px 12px / 8px 8px;
-  box-shadow: inset 0 0 0 2px #000000, inset 0 6px 0 rgba(0, 0, 0, 0.4);
-  transition: none;
-}
-[data-theme="pixel-dark"] .rux--toggle__switch--checked {
-  background: var(--rux-support-success) linear-gradient(#f4f4f4, #f4f4f4) no-repeat 14px 11px / 2px 10px;
-  box-shadow: inset 0 0 0 2px #000000, inset 0 6px 0 rgba(0, 0, 0, 0.3);
-}
-[data-theme="pixel-dark"] .rux--toggle__switch::before {
-  inline-size: 28px;
-  block-size: 28px;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  border-radius: 0;
-  clip-path: var(--pixel-dark-cut);
-  background: #8d8d8d;
-  box-shadow: inset 0 0 0 2px #000000, inset 0 4px 0 rgba(255, 255, 255, 0.35), inset 0 -6px 0 rgba(0, 0, 0, 0.45);
-  transition: none;
-}
-[data-theme="pixel-dark"] .rux--toggle__switch--checked::before {
-  background: #f4f4f4;
-  box-shadow: inset 0 0 0 2px #000000, inset 0 4px 0 #ffffff, inset 0 -6px 0 rgba(0, 0, 0, 0.3);
-  transform: translateX(28px);
-}
-[data-theme="pixel-dark"] .rux--toggle__appearance--sm .rux--toggle__switch { inline-size: 32px; block-size: 16px; background-image: none; box-shadow: inset 0 0 0 2px #000000, inset 0 4px 0 rgba(0, 0, 0, 0.4); }
-[data-theme="pixel-dark"] .rux--toggle__appearance--sm .rux--toggle__switch::before { inline-size: 16px; block-size: 16px; box-shadow: inset 0 0 0 2px #000000, inset 0 -3px 0 rgba(0, 0, 0, 0.45); }
-[data-theme="pixel-dark"] .rux--toggle__appearance--sm .rux--toggle__switch--checked::before { transform: translateX(16px); }
-[data-theme="pixel-dark"] .rux--toggle__check { display: none; }
-[data-theme="pixel-dark"] .rux--toggle__switch::after { display: none; }
-[data-theme="pixel-dark"] .rux--toggle--readonly .rux--toggle__switch { box-shadow: none; }
-[data-theme="pixel-dark"] .rux--toggle--skeleton .rux--toggle__skeleton-circle { border-radius: 0; }
-[data-theme="pixel-dark"] .rux--toggle__button:focus-visible + .rux--toggle__label .rux--toggle__switch { clip-path: none; outline: 2px solid var(--rux-focus); outline-offset: 2px; }
-[data-theme="pixel-dark"] .rux--toggle--disabled .rux--toggle__switch { background: var(--rux-field-01); opacity: 0.5; }
-[data-theme="pixel-dark"] .rux--toggle--readonly .rux--toggle__switch { background-color: transparent; }
 
-/* SENTENCES IN PLEX. A paragraph and a notification's or a modal's words
-   are in IBM Plex Sans at 16px on 24px, smoothed as a plain face is. A
-   paragraph that is a label marks itself `rux--type-mono`, which stays in
-   Silkscreen. */
-[data-theme="pixel-dark"] :is(p, .rux--inline-notification__subtitle, .rux--toast-notification__subtitle, .rux--actionable-notification__subtitle, .rux--form__helper-text, .rux--form-requirement):not(.rux--type-mono) {
-  font-family: 'IBM Plex Sans', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  -webkit-font-smoothing: auto;
-  text-rendering: auto;
-}
-/* AN ERROR IS DARK, on the raised grey with the theme's edge and lip, a red
-   band 8px wide down its left and the icon red, where Carbon's notification
-   is a light box. */
-[data-theme="pixel-dark"] .rux--inline-notification--error {
-  background-color: var(--rux-layer-01);
-  color: var(--rux-text-primary);
-  box-shadow: inset 0 0 0 2px #000000, inset 8px 0 0 var(--rux-support-error), inset 0 -6px 0 rgba(0, 0, 0, 0.45);
-}
-[data-theme="pixel-dark"] .rux--inline-notification--error::before { display: none; }
-[data-theme="pixel-dark"] .rux--inline-notification--error .rux--inline-notification__title { color: var(--rux-text-primary); }
-[data-theme="pixel-dark"] .rux--inline-notification--error .rux--inline-notification__subtitle { color: var(--rux-text-secondary); }
-[data-theme="pixel-dark"] .rux--inline-notification--error .rux--inline-notification__icon { fill: var(--rux-support-error); }
 
 /* THE MENUS THE HEADER OPENS ARE AS TALL AS WHAT THEY HOLD. The nav behind
    the hamburger and the account's panel are each a menu under the button
@@ -3749,7 +2971,7 @@ a.rux--header__name,
    drawers the window's full height. Under a theme whose menus are square,
    Carbon's four among them, it stays on the bar as Carbon's header panel
    does, with a line under its last row. A theme whose menus round and float
-   -- ant-dark, geist-dark, rux-dark and the Apple pair -- floats it 8px clear
+   -- ant-dark, geist-dark and the Apple pair -- floats it 8px clear
    of the bar and of the window's edge, on its menus' corner and with the
    ring or shadow they carry; the Apple themes' shadow is with their other
    panels. It dims nothing, since a press outside already closes it. It
@@ -3767,13 +2989,13 @@ a.rux--header__name,
   .rux--side-nav.rux--side-nav--hidden { padding-block: var(--rux-spacing-03); }
   .rux--side-nav.rux--side-nav--hidden .rux--side-nav__items { padding-block-start: 0; }
   .rux--side-nav__overlay:has(~ .rux--side-nav--hidden) { display: none; }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     max-block-size: calc(100dvh - 4rem);
     border: 0;
     border-radius: var(--frame-radius-float);
     inset-block-start: 3.5rem;
   }
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"]) :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
+  [data-theme="geist-dark"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     max-block-size: calc(100dvh - 5rem - 1px);
     box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02);
     inset-block-start: calc(4.5rem + 1px);
@@ -3781,11 +3003,11 @@ a.rux--header__name,
   [data-theme="ant-dark"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     box-shadow: 0 2px 6px var(--rux-shadow);
   }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: var(--rux-spacing-03); }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header-panel { inset-inline-end: var(--rux-spacing-03); }
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: var(--rux-spacing-03); }
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--header-panel { inset-inline-end: var(--rux-spacing-03); }
   /* A panel that floats clear of its button keeps no line or shadow on the
      button. */
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header__action.rux--header__action--active {
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--header__action.rux--header__action--active {
     background-image: none;
     box-shadow: none;
     clip-path: none;

@@ -52,8 +52,7 @@ first paint is the final layout and nothing moves once the scripts load.
   size or centre it; a script may round a size to whole pixels, which moves
   nothing a person can see.
 - **The scheduler opts into wide and keeps no framing of its own.** Its days
-  share the frame down to their minimum, in every theme, rux-dark's 167px
-  among them, and two panels that do not fit beside the week take the
+  share the frame down to their minimum, in every theme, and two panels that do not fit beside the week take the
   board's existing rule, the list over the week beside the editor.
 
 ## Questions

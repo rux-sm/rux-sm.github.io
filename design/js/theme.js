@@ -21,8 +21,8 @@
    background on the theme's `layer-01`, the raised surface a tile uses, so
    the bar still stands off the page instead of running into it. Geist is the
    exception: its header is the page's own black, parted by a hairline, so
-   geist-dark keeps the page's background, and rux-dark with it. rux-100
-   keeps it too, its page being one flat sheet parted by lines. A header
+   geist-dark keeps the page's background. rux-100 keeps it too, its page
+   being one flat sheet parted by lines. A header
    with no `data-theme` of its own — the kitchen sink's specimens, inside a
    themed sandbox — is left to its sandbox.
 
@@ -67,12 +67,12 @@
   // found from it, so a page at any depth asks for the same two files.
   const HERE = document.currentScript?.src;
   const NAME = /^[a-z][a-z0-9-]*$/;
-  // Carbon's four compiled themes, then the nine css/rux-theme.css adds.
+  // Carbon's four compiled themes, then the six css/rux-theme.css adds.
   const CARBON = new Set(['white', 'g10', 'g90', 'g100']);
   // The theme a page ships in its markup, and the one a preference that
   // names nothing falls back to.
   const DEFAULT = 'g110';
-  const KNOWN = new Set([...CARBON, 'geist-dark', 'rux-dark', 'rux-100', 'g110', 'ant-dark', 'spotify-dark', 'apple-light', 'apple-dark', 'pixel-dark']);
+  const KNOWN = new Set([...CARBON, 'geist-dark', 'rux-100', 'g110', 'ant-dark', 'apple-light', 'apple-dark']);
   // The shell's zone, and the side nav sits inside it, so one element themes
   // both. The attribute is part of the selector on purpose — see the head.
   const SHELL = '.rux--header[data-theme]';
@@ -129,14 +129,13 @@
   // above them the bar takes the theme's raised surface — `layer-01`, what a
   // tile is drawn on — rather than the page's own background, which would
   // leave the bar and the page one 1px border apart. Geist draws its header on
-  // the page's own surface and parts it with a line, so a geist-dark bar, a
-  // rux-dark one, or a saved theme built on either, is left on the page's
-  // background, and so is rux-100's, whose page is one flat sheet,
-  // spotify-dark's, whose bar is its black page with no line under it, and
-  // g110's, whose bar is black glass over its page with a line under it. Set
+  // the page's own surface and parts it with a line, so a geist-dark bar,
+  // or a saved theme built on it, is left on the page's background, and so
+  // is rux-100's, whose page is one flat sheet, and g110's, whose bar is
+  // black glass over its page with a line under it. Set
   // inline because a saved theme writes its own `background` inline too, and this has
   // to beat it; clearOverrides() takes it off again on the next apply().
-  const FLAT = new Set(['geist-dark', 'rux-dark', 'rux-100', 'spotify-dark', 'g110']);
+  const FLAT = new Set(['geist-dark', 'rux-100', 'g110']);
   const dressShell = (el, name, custom) => {
     wear(el, name, custom);
     if ((custom || !CARBON.has(name)) && !FLAT.has(el.dataset.theme)) el.style.setProperty('--rux-background', 'var(--rux-layer-01)');
@@ -146,8 +145,8 @@
   // words in Geist Sans (css/rux-overrides.css names the family), and no page
   // links a stylesheet for it: this file already runs in the head of every
   // page before the first paint and already knows the theme, so it writes the
-  // two faces and preloads the one every page uses. Every theme but these two
-  // asks for nothing; rux-dark wears Plex, as Carbon's own themes do. The face is `swap`, where Plex's is `optional`: someone who
+  // two faces and preloads the one every page uses. Every other theme asks
+  // for nothing and wears Plex. The face is `swap`, where Plex's is `optional`: someone who
   // picks this theme in the account panel sees it arrive on that page, and
   // the preload keeps every later page from painting in Plex first. Geist
   // Sans is one variable file covering the 400, 500 and 600 the theme uses.
@@ -164,18 +163,11 @@
   // through to Plex and then the machine's own face, as it does in Plex.
   // Geist is OFL-1.1 and names no reserved font name, so a cut file keeps the
   // name; LICENSE-Geist.txt sits beside them.
-  //
-  // SILKSCREEN, FOR PIXEL-DARK, the same way. Google Fonts' own,
-  // github.com/google/fonts ofl/silkscreen/Silkscreen-Regular.ttf, cut to the
-  // same range with the same command. It is drawn on an 8-pixel grid in
-  // capitals and has one weight; LICENSE-Silkscreen.txt sits beside it, and
-  // it too names no reserved font name.
   const FACES = {
     'geist-dark': [
       ['Geist', '100 900', 'Geist-Variable-Latin1.woff2'],
       ['Geist Mono', '400', 'GeistMono-Regular-Latin1.woff2'],
     ],
-    'pixel-dark': [['Silkscreen', '400', 'Silkscreen-Regular-Latin1.woff2']],
   };
   const dressFaces = () => {
     const theme = document.documentElement.dataset.theme, faces = FACES[theme];
@@ -198,15 +190,6 @@
   const resolve = () => {
     const html = document.documentElement;
     const shells = document.querySelectorAll(SHELL);
-    // A PAGE MAY LOCK ITS THEME with `data-theme-lock` on <html>, as a game
-    // does. It wears that theme whatever the saved one is, and the saved one
-    // is left as it is for every other app.
-    const lock = html.dataset.themeLock;
-    if (lock && KNOWN.has(lock)) {
-      wear(html, lock);
-      for (const el of shells) dressShell(el, CARBON.has(lock) ? 'g100' : lock);
-      return lock;
-    }
     const t = read()?.theme;
     if (typeof t !== 'string' || !NAME.test(t)) {
       // No preference: both elements stay on the themes their markup names,

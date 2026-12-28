@@ -31,7 +31,7 @@ change it, and fairies; four numbers; then a list: Friends, with how many, which
 How to play, the Sound and Relaxed, no hearts
 switches, Add to home screen and the way to Rux Home. The owner's list, Owner, follows: Players. `friends.html` is the friend
 link and the friends, each with a menu to remove them. Every page is one phone-wide column on every
-screen, in Design's `pixel-dark`, locked. The places, Play, Create and Me, are the header's links from
+screen, in the theme the account keeps. The places, Play, Create and Me, are the header's links from
 66rem and a bar along the foot below that, each with its word, but for a puzzle being played or drawn.
 `docs/profiles.md` has profiles, friends and who gets a rift.
 

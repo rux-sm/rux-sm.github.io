@@ -32,9 +32,7 @@
 [data-theme="g110"],
 [data-theme="rux-100"],
 [data-theme="geist-dark"],
-[data-theme="rux-dark"],
 [data-theme="ant-dark"],
-[data-theme="spotify-dark"],
 [data-theme="apple-dark"] {
   --scheduler-on-warning: var(--rux-text-inverse);
   --scheduler-mark-blank: var(--rux-text-primary);
@@ -54,9 +52,7 @@
 [data-theme="g110"],
 [data-theme="rux-100"],
 [data-theme="geist-dark"],
-[data-theme="rux-dark"],
 [data-theme="ant-dark"],
-[data-theme="spotify-dark"],
 [data-theme="apple-dark"] {
   --scheduler-glow: 70%;
   --scheduler-road-scan: var(--rux-text-secondary);
@@ -111,7 +107,7 @@
   --scheduler-tile-on: var(--rux-layer-accent-02);
   --scheduler-tile-on-hover: var(--rux-layer-accent-hover-02);
 }
-:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) {
+[data-theme="ant-dark"] {
   --scheduler-tile-on: var(--rux-layer-accent-03);
   --scheduler-tile-on-hover: var(--rux-layer-accent-hover-03);
 }
@@ -139,10 +135,6 @@
 [data-theme] {
   --scheduler-today-fill: var(--rux-background-brand);
   --scheduler-today-ink: var(--rux-text-on-color);
-}
-[data-theme="rux-dark"] {
-  --scheduler-today-fill: var(--rux-text-primary);
-  --scheduler-today-ink: var(--rux-background);
 }
 [data-theme="rux-100"] {
   --scheduler-today-fill: var(--rux-text-primary);
@@ -187,10 +179,6 @@
 /* White's and g10's red 60 sinks into the black outline of a red sign on a
    green card, 3.6 to 1, so its fill there is Carbon's red 50, 5.4. */
 :is([data-theme="white"], [data-theme="g10"]) :is(.scheduler-row-head, .scheduler-avail__name) { --scheduler-fill-critical: var(--rux-red-50); }
-/* pixel-dark's tile greys are lighter than Ant's, under whose orange 6 its
-   status orange falls to 4.2 to 1, so a low tank there takes Carbon's dark
-   status orange, orange 40, which holds 4.5 on every layer. */
-[data-theme="pixel-dark"] .scheduler-row-head { --scheduler-fuel-low: var(--rux-orange-40); }
 /* Gray 90's bus tile is its Layer 02, a mid grey no 40 holds
    4.5 to 1 on, so a low tank, a moving speed and a critical tank there take
    Carbon's orange 30, green 30 and red 30, and a dimmed word its full ink. */
@@ -213,7 +201,6 @@
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-avail__name[data-on-job] { --scheduler-head-low: var(--rux-yellow-70); --scheduler-head-critical: var(--rux-red-70); }
 [data-theme="g90"] .scheduler-avail__name,
 :is([data-theme="g100"], [data-theme="rux-100"]) .scheduler-avail__name[data-on-job] { --scheduler-head-critical: var(--rux-red-30); }
-[data-theme="rux-dark"] .scheduler-avail__name[data-on-job] { --scheduler-head-critical: var(--rux-red-40); }
 [data-theme="rux-100"] .scheduler-avail__name[data-on-job] { --scheduler-head-low: var(--rux-yellow-20); }
 [data-theme="apple-dark"] .scheduler-avail__name[data-on-job] { --scheduler-head-critical: var(--rux-red-20); }
 [data-theme="g90"] .scheduler-avail__name[data-on-job] { --scheduler-head-low: var(--rux-yellow-10); --scheduler-head-critical: var(--rux-red-10); }
@@ -231,21 +218,6 @@
 }
 [data-theme="geist-dark"] { --scheduler-mark-done: var(--rux-text-primary); }
 
-/* The toolbar's badge and card warnings use the same semantic inks as driver status. */
-[data-theme="rux-dark"] .scheduler-toolbar .rux--btn > .rux--badge-indicator { background: var(--scheduler-mark-warning); }
-[data-theme="rux-dark"] .scheduler-card :is(.scheduler-card__asks, .scheduler-card__warn) > svg { color: var(--scheduler-mark-warning); }
-[data-theme="rux-dark"] .scheduler-card .scheduler-card__error > svg { color: var(--scheduler-mark-error); }
-/* rux-dark's standard trip is a raised grey, layer-02, a solid tile on the
-   board's page colour with no edge, the fill Notes' tiles and the panels'
-   tiles take, so a tile is one grey wherever it stands, and colour on its
-   board marks only a trip that is not confirmed or one someone gave a
-   colour, and any edge a bar wears means something. */
-[data-theme="rux-dark"] .scheduler-bar--blue {
-  --scheduler-bg: var(--rux-layer-02);
-  --scheduler-fg: var(--rux-text-primary);
-  --scheduler-hover: var(--rux-layer-hover-02);
-  --scheduler-border: var(--rux-border-subtle-01);
-}
 /* THE BAR'S QUIET STEP, app.css's `--scheduler-quiet`, in a theme whose bar
    inks stand nearer their fills than Carbon's: the most each of its colours
    allows at 4.5 to 1, measured on its bars. Pixel Dark paints Ant Dark's
@@ -253,23 +225,10 @@
    under 5 to 1 at full ink, so they have no quiet step. */
 [data-theme="rux-100"] { --scheduler-quiet: .94; }
 [data-theme="geist-dark"] { --scheduler-quiet: .94; }
-:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) { --scheduler-quiet: .92; }
-:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) .scheduler-bar--green { --scheduler-quiet: 1; }
+[data-theme="ant-dark"] { --scheduler-quiet: .92; }
+[data-theme="ant-dark"] .scheduler-bar--green { --scheduler-quiet: 1; }
 [data-theme="apple-light"] { --scheduler-quiet: 1; }
 [data-theme="apple-dark"] { --scheduler-quiet: .98; }
-/* Its trip not yet confirmed is red's deep step, 0.34, at 95% of the chroma
-   Display P3 holds there, so it stays rich on a P3 screen while standing
-   back from the board, and its hover is a step lighter at the same strength. */
-[data-theme="rux-dark"] .scheduler-bar--red {
-  --scheduler-bg: oklch(0.34 0.148 25);
-  --scheduler-hover: oklch(0.38 0.165 25);
-}
-/* The colours the office picks take each hue's deep step too, so a picked
-   colour never outshines a trip not yet confirmed, and the placeholder takes
-   amber's, with the theme's other bars further down. */
-[data-theme="rux-dark"] .scheduler-bar--purple { --scheduler-bg: oklch(0.34 0.179 300); --scheduler-hover: oklch(0.38 0.2 300); }
-[data-theme="rux-dark"] .scheduler-bar--green { --scheduler-bg: oklch(0.34 0.124 150); --scheduler-hover: oklch(0.38 0.139 150); }
-[data-theme="rux-dark"] .scheduler-bar--teal { --scheduler-bg: oklch(0.34 0.077 185); --scheduler-hover: oklch(0.38 0.086 185); }
 /* THE WORDS OF A BAR'S NEWEST UPDATE take the colour of its age: new, in its
    first week, or older. They are 12px text, which needs 4.5 to 1 where a
    glyph gets by on 3, so each theme sets them a step past its marks, away
@@ -277,18 +236,15 @@
    bar's ink.
 
    White and g10 take Carbon's 70 steps, the ink their bars are written in,
-   5.8 to 1 at the least. The Carbon dark themes and spotify-dark, whose bars
-   are Carbon's too, take green 30, the warning itself and red 30, 4.5 to 1 on
-   every bar. apple-light darkens Apple's increased-contrast green, orange and
+   5.8 to 1 at the least. The Carbon dark themes take green 30, the warning
+   itself and red 30, 4.5 to 1 on every bar. apple-light darkens Apple's increased-contrast green, orange and
    red to 4.9 to 1; its support colours are the vivid ones, which are for a
    filled mark and not for words. apple-dark takes Apple's increased-contrast
    dark green, orange and red, each lightened to make 4.7 to 1 on its
    brightest bar, the amber.
    Geist's green and amber marks are already its text steps, and its red is
-   lifted a tenth toward white to clear the teal bar. rux-dark's green and
-   amber marks read as words on all its deep containers, 5.2 to 1 at the
-   least, and its red is lifted to make 4.9 on the green bar. Ant's bars, which
-   ant-dark and pixel-dark both paint, are bright enough that white itself
+   lifted a tenth toward white to clear the teal bar. Ant's bars are bright
+   enough that white itself
    holds only 4.5 to 5.2 on four of them, so their words take the palest
    tints that still show a hue, 4.7 to 1 or more on the blue and red bars,
    and on the green bar, where white itself is 4.55, the bar's own ink. */
@@ -301,8 +257,7 @@
 }
 [data-theme="g90"],
 [data-theme="g100"],
-[data-theme="g110"],
-[data-theme="spotify-dark"] {
+[data-theme="g110"] {
   --scheduler-age-new: var(--rux-green-30);
   --scheduler-age-week: var(--rux-support-warning);
   --scheduler-age-old: var(--rux-red-30);
@@ -330,18 +285,12 @@
 /* Rux-dark's update in its first two days is the bar's own ink, as a settled
    trip's is: a follow-up answered lately is routine, and the board's colour
    is kept for one going stale, amber in its first week and red after. */
-[data-theme="rux-dark"] {
-  --scheduler-age-new: currentColor;
-  --scheduler-age-week: var(--scheduler-mark-warning);
-  --scheduler-age-old: oklch(0.85 0.11 25);
-}
-[data-theme="ant-dark"],
-[data-theme="pixel-dark"] {
+[data-theme="ant-dark"] {
   --scheduler-age-new: #effbe6;
   --scheduler-age-week: #fff8db;
   --scheduler-age-old: #fff0ef;
 }
-:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) .scheduler-bar--green {
+[data-theme="ant-dark"] .scheduler-bar--green {
   --scheduler-age-new: currentColor;
   --scheduler-age-week: currentColor;
   --scheduler-age-old: currentColor;
@@ -362,27 +311,25 @@
   --scheduler-amber-hover: oklch(92% 0.07 95);
   --scheduler-amber-border: var(--rux-yellow-40);
 }
-/* g90, g100 and spotify-dark paint a trip in its tag's grade 70 under its
+/* g90 and g100 paint a trip in its tag's grade 70 under its
    grade 20 words, hovering to grade 70's hover inside a grade 50 edge, and so
    the placeholder is yellow's, but for its words, grade 10, since grade 20
    falls to 4.35 to 1 on the hover: they hold 7.1 to 1, 5.3 hovered, and
    every status mark 3.3 at the least, as on a blue trip. */
 [data-theme="g90"],
 [data-theme="g100"],
-[data-theme="g110"],
-[data-theme="spotify-dark"] {
+[data-theme="g110"] {
   --scheduler-amber-bg: var(--rux-yellow-70);
   --scheduler-amber-fg: var(--rux-yellow-10);
   --scheduler-amber-hover: var(--rux-yellow-70-hover);
   --scheduler-amber-border: var(--rux-yellow-50);
 }
-/* ant-dark's and pixel-dark's trips are Ant's solid tags under white words,
+/* ant-dark's trips are Ant's solid tags under white words,
    each hue at the first of its dark 6, 5 and 4 steps where white holds 4.5 to
    1, hovering a step deeper, its edge its fill. Gold's 6 and 5 hold 2.5 and
    3.9, so the placeholder is gold 4, where white holds 6.4 and every status
    mark 3.4, hovering to gold 3. */
-[data-theme="ant-dark"],
-[data-theme="pixel-dark"] {
+[data-theme="ant-dark"] {
   --scheduler-amber-bg: #7c5914;
   --scheduler-amber-fg: #ffffff;
   --scheduler-amber-hover: #594214;
@@ -485,42 +432,6 @@
   --scheduler-band-surface: var(--rux-background);
   border: 1px solid var(--rux-border-subtle-01);
 }
-/* RUX-DARK'S BOARD IS THE PAGE, as GitHub's panes are: the schedule, the
-   roster, the panes, the trip editor and the document panel all take the
-   page's colour, parted only by their lines, and everything raised inside them
-   stands where Carbon puts it on the page, so a tile is layer-02, as a trip
-   bar and Notes' tiles are, and its fields field-03. The card that opens
-   over a trip keeps the raised surface, which parts it from the board. */
-[data-theme="rux-dark"] .scheduler-frame {
-  --rux-layer: var(--rux-background);
-  --scheduler-band-surface: var(--rux-background);
-}
-/* A field in a list's open tile is set into it, a step above the page and two
-   below the tile's hover, field-01, rather than Carbon's field-03, which
-   stands lighter than the tile holding it. Its hover is field-01's own. */
-[data-theme="rux-dark"] .scheduler-to-do--pane .rux--layer-three {
-  --rux-field: var(--rux-field-01);
-  --rux-field-hover: var(--rux-field-hover-01);
-}
-[data-theme="rux-dark"] :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel) {
-  --rux-layer: var(--rux-background);
-  --rux-layer-active: var(--rux-background-active);
-  --rux-layer-hover: var(--rux-background-hover);
-  --rux-layer-selected: var(--rux-background-selected);
-  --rux-layer-selected-hover: var(--rux-background-selected-hover);
-  --scheduler-band-surface: var(--rux-background);
-}
-/* Carbon paints a side panel's body, head and foot with layer-01 by name
-   rather than through `--rux-layer`, so they are pointed at it here. */
-[data-theme="rux-dark"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel,
-[data-theme="rux-dark"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
-  background-color: var(--rux-layer);
-}
-/* The Forms list is print.html framed in the document panel, its own page, so
-   it takes the panel's page colour, and its rows stand on it as the panel's;
-   the calculator, quote.html framed, takes it too. */
-[data-theme="rux-dark"]:not([data-rux-standalone]) .scheduler-print,
-[data-theme="rux-dark"].scheduler-quote-framed body { background: var(--rux-background); }
 /* Carbon's notification holds that fill inside a 1px edge of its colour at
    30%, and so does the bar, in its own ink, because the fill alone is as light
    as the board. */
@@ -567,31 +478,29 @@
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--purple    { --scheduler-tail: var(--rux-purple-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--red       { --scheduler-tail: var(--rux-red-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--amber     { --scheduler-tail: var(--rux-yellow-20); }
-:is([data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--gray      { --scheduler-tail: var(--rux-gray-80); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--blue      { --scheduler-tail: var(--rux-blue-70); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--teal      { --scheduler-tail: var(--rux-teal-80); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--green     { --scheduler-tail: var(--rux-green-70); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--purple    { --scheduler-tail: var(--rux-purple-80); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--red       { --scheduler-tail: var(--rux-red-70); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--amber     { --scheduler-tail: var(--rux-yellow-80); }
+:is([data-theme="g100"], [data-theme="g110"]) .scheduler-bar--gray      { --scheduler-tail: var(--rux-gray-80); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--blue      { --scheduler-tail: var(--rux-blue-70); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--teal      { --scheduler-tail: var(--rux-teal-80); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--green     { --scheduler-tail: var(--rux-green-70); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--purple    { --scheduler-tail: var(--rux-purple-80); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--red       { --scheduler-tail: var(--rux-red-70); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--amber     { --scheduler-tail: var(--rux-yellow-80); }
 /* A DARK CARBON THEME'S BLUE, RED AND GREEN TRIPS ARE STEP 60, the
    palette's brightest that holds white words at 4.5 to 1 and one lightness
    across the three hues, so no colour outshines another, with white words
    at their full ink and Carbon's own hover for that step. A trip that is
-   back keeps the back trip's inks, as every other hue's does. Spotify's
-   on-colour ink is black, 4.2 to 1 on a 60, so its words there are the
-   white the other three's on-colour ink is. A phone's bar has the same words. */
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) :is(.scheduler-bar, .scheduler-wk__bar):is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
+   back keeps the back trip's inks, as every other hue's does. A phone's bar
+   has the same words. */
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) :is(.scheduler-bar, .scheduler-wk__bar):is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
   --scheduler-fg: var(--rux-text-on-color);
   --scheduler-quiet: 1;
 }
-[data-theme="spotify-dark"] :is(.scheduler-bar, .scheduler-wk__bar):is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) { --scheduler-fg: var(--rux-white); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--blue      { --scheduler-bg: var(--rux-blue-60); --scheduler-hover: var(--rux-blue-60-hover); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--red       { --scheduler-bg: var(--rux-red-60); --scheduler-hover: var(--rux-red-60-hover); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--green     { --scheduler-bg: var(--rux-green-60); --scheduler-hover: var(--rux-green-60-hover); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--blue      { --scheduler-bg: var(--rux-blue-60); --scheduler-hover: var(--rux-blue-60-hover); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--red       { --scheduler-bg: var(--rux-red-60); --scheduler-hover: var(--rux-red-60-hover); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--green     { --scheduler-bg: var(--rux-green-60); --scheduler-hover: var(--rux-green-60-hover); }
 /* There a trip in progress, its head the status green, Green 40, has the
    next step it skips, Green 60, for its tail. */
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--rux-green-60); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--rux-green-60); }
 /* RUX 100'S ROAD GREEN IS GEIST'S SOLID FILL, green 700, since its status
    green is the 900 Geist keeps for words. A trip in progress wears it on
    today's day alone, its tail the green 200 a tinted trip is filled with,
@@ -602,11 +511,6 @@
    theme fills its bars with a tint that is too near the page to be seen
    there, so the band is the ink the bar's words are in. */
 :is([data-theme="white"], [data-theme="g10"], [data-theme="geist-dark"], [data-theme="apple-light"], [data-theme="apple-dark"], [data-theme="rux-100"]) .scheduler-wk__trip:not([data-out]) > .scheduler-wk__pip { background: var(--scheduler-fg); }
-/* Rux dark's words are near white in every colour, so its band is the bar's own fill, lighter. */
-[data-theme="rux-dark"] .scheduler-wk__trip:not([data-out]) > .scheduler-wk__pip { background: oklch(from var(--scheduler-bg) 0.65 c h); }
-/* The pixel type is drawn on a 16px grid and breaks up at any other size, so
-   a phone's bar has its two lines at that size. */
-[data-theme="pixel-dark"] :is(.scheduler-wk__label, .scheduler-wk__crew) { font-size: 16px; line-height: 20px; }
 /* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
    its palette pairs with it, which keeps the words on it over 4.5 to 1:
    Carbon's Green 60 hover in the light themes and Green 40 hover in the
@@ -614,27 +518,16 @@
    none, its green an eighth of the way to its page, away from its black
    words. A theme not named takes app.css's eighth of the words' ink. */
 :is([data-theme="white"], [data-theme="g10"]) { --scheduler-road-hover: var(--rux-green-60-hover); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) { --scheduler-road-hover: var(--rux-green-40-hover); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) { --scheduler-road-hover: var(--rux-green-40-hover); }
 [data-theme="rux-100"] { --scheduler-road-hover: var(--geist-green-800); }
 [data-theme="apple-light"] { --scheduler-road-hover: color-mix(in srgb, var(--rux-status-green), var(--rux-background) 12%); }
 /* Ant's trips hover a step deeper and apple-light's to the full tag tint,
-   so in ant-dark, pixel-dark and apple-light the hover is the next step
+   so in ant-dark and apple-light the hover is the next step
    down. apple-dark's hues are 40% on black and step 4 points, so its tail
    is 36%; geist-dark's step two points of lightness, so its tail is 25%. */
-:is([data-theme="ant-dark"], [data-theme="pixel-dark"], [data-theme="apple-light"]) .scheduler-bar { --scheduler-tail: var(--scheduler-hover); }
+:is([data-theme="ant-dark"], [data-theme="apple-light"]) .scheduler-bar { --scheduler-tail: var(--scheduler-hover); }
 [data-theme="apple-dark"] .scheduler-bar { --scheduler-tail: color-mix(in srgb, var(--scheduler-bg) 90%, #000); }
 [data-theme="geist-dark"] .scheduler-bar { --scheduler-tail: oklch(from var(--scheduler-bg) calc(l - 0.02) c h); }
-/* rux-dark's hues step 0.04 of lightness at 95% of the chroma Display P3
-   holds there, so the tail is 0.30; its tag greys step down its layers'
-   ladder. Its standard trip, the raised tile, is one step above the board,
-   so its step down would lose the trip's end in the board, and it is one
-   tone, as a trip that is back is. */
-[data-theme="rux-dark"] .scheduler-bar--gray      { --scheduler-tail: var(--rux-tag-background-cool-gray); }
-[data-theme="rux-dark"] .scheduler-bar--red       { --scheduler-tail: oklch(0.30 0.130 25); }
-[data-theme="rux-dark"] .scheduler-bar--purple    { --scheduler-tail: oklch(0.30 0.158 300); }
-[data-theme="rux-dark"] .scheduler-bar--green     { --scheduler-tail: oklch(0.30 0.110 150); }
-[data-theme="rux-dark"] .scheduler-bar--teal      { --scheduler-tail: oklch(0.30 0.068 185); }
-[data-theme="rux-dark"] .scheduler-bar--amber     { --scheduler-tail: oklch(0.30 0.069 75); }
 /* Rux 100's trips are each hue's Geist 100, the scale's darkest, so it
    has no step down and its bars are one tone. */
 
@@ -653,44 +546,24 @@
    so it is named. The roster's head keeps its full height where the grid
    under it wants more room than the pane has. */
 [data-theme="geist-dark"] { --scheduler-head-inset: var(--rux-spacing-05); --scheduler-head-gap: var(--rux-spacing-03); }
-/* RUX-DARK'S HEADS ARE CARBON'S TOOLBAR, flush as its board is: no inset and
-   no gap, each head the 48px lg height, its buttons that tall and square
-   against its edges and parted by Carbon's rule, the close button in the
-   corner, so the four heads read as one band over the board. */
-[data-theme="rux-dark"] { --scheduler-head-inset: 0px; --scheduler-head-gap: 0px; }
-@media (min-width: 42rem) {
-  [data-theme="rux-dark"] .scheduler-page :is(.scheduler-toolbar, .scheduler-aside__head, .rux--side-panel__header) {
-    --rux-layout-size-height-md: var(--rux-layout-size-height-lg);
-  }
-  [data-theme="rux-dark"] .scheduler-page .rux--side-panel .rux--btn.rux--side-panel__close-button:not(:focus) {
-    border-color: transparent;
-  }
-  /* Every head is 48px with its rule under it: the toolbar's is the day
-     band's top and a list pane's its own border. Carbon draws a side panel's
-     divider inside its head's last pixel, so the editor's and the document
-     panel's heads take one more, and their rule meets the others. */
-  [data-theme="rux-dark"] .scheduler-page :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title {
-    min-block-size: calc(var(--rux-layout-size-height-lg) + 1px);
-  }
-}
 [data-theme="ant-dark"] { --scheduler-head-inset: 8px; --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme^="apple-"] { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
 /* The themes whose toolbar buttons stand apart need no divider between them. */
 :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) { --scheduler-toolbar-rule-w: 0px; }
 @media (min-width: 42rem) {
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-toolbar {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-toolbar {
     padding: var(--scheduler-head-inset);
     gap: var(--scheduler-head-gap);
   }
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-aside__head {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-aside__head {
     flex: none;
     padding-block: var(--scheduler-head-inset);
     padding-inline-end: var(--scheduler-head-inset);
   }
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title {
     padding-block: var(--scheduler-head-inset);
   }
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-trip .rux--side-panel .rux--side-panel__decorator-and-close {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-trip .rux--side-panel .rux--side-panel__decorator-and-close {
     margin-inline-end: calc(var(--scheduler-head-inset) - var(--rux-spacing-05));
   }
   /* The document panel's head is one line that Carbon's buttons lie over, not
@@ -698,37 +571,28 @@
      head is given it, and the buttons are moved in from its corner. Its title
      stays 16px in, over what the panel holds; the way back starts on the
      inset, and a title that lists is a button 8px wider than its name. */
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-viewer .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-viewer .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title {
     min-block-size: calc(var(--rux-layout-size-height-md) + 2 * var(--scheduler-head-inset));
     padding-block: var(--scheduler-head-inset);
   }
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-viewer .rux--side-panel .rux--side-panel__decorator-and-close {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-viewer .rux--side-panel .rux--side-panel__decorator-and-close {
     inset-block-start: var(--scheduler-head-inset);
     inset-inline-end: var(--scheduler-head-inset);
     block-size: var(--rux-layout-size-height-md);
   }
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-viewer .scheduler-viewer__pick {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-viewer .scheduler-viewer__pick {
     margin-inline-start: calc(-1 * var(--rux-spacing-03));
     padding-inline: var(--rux-spacing-03);
     border-radius: 6px;
   }
-  [data-theme="rux-dark"] .scheduler-viewer .scheduler-viewer__pick {
-    border-radius: 0;
-  }
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-viewer .rux--side-panel .rux--btn.rux--side-panel__navigation-back-button {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-viewer .rux--side-panel .rux--btn.rux--side-panel__navigation-back-button {
     margin-inline-start: calc(var(--scheduler-head-inset) - var(--rux-spacing-05));
     block-size: var(--rux-layout-size-height-md);
     inline-size: var(--rux-layout-size-height-md);
     border-radius: 6px;
   }
-  [data-theme="rux-dark"] .scheduler-viewer .rux--side-panel .rux--btn.rux--side-panel__navigation-back-button {
-    border-radius: 0;
-  }
   :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-page :is(.scheduler-toolbar, .scheduler-aside__head) :is(.rux--btn, .scheduler-weekbtn) {
     border-radius: 6px;
-  }
-  [data-theme="rux-dark"] .scheduler-page :is(.scheduler-toolbar, .scheduler-aside__head) :is(.rux--btn, .scheduler-weekbtn) {
-    border-radius: 0;
   }
   /* Geist's bar buttons are its outlined button: the quiet ring Design gives
      the secondary button, on the 1px border a ghost button already carries,
@@ -755,7 +619,7 @@
   [data-theme^="apple-"] .scheduler-page .scheduler-toolbar .scheduler-weekbtn:hover {
     background-color: var(--rux-button-secondary-hover);
   }
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel .rux--btn--md.rux--side-panel__close-button {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel .rux--btn--md.rux--side-panel__close-button {
     block-size: var(--rux-layout-size-height-md);
     inline-size: var(--rux-layout-size-height-md);
     border-radius: var(--frame-radius-control);
@@ -777,16 +641,16 @@
   }
   /* The viewer is a column of the board here and the editor fills its own
      window, neither the panel Design floats under the header, which
-     geist-dark and rux-dark shorten by their taller header; each keeps its
+     geist-dark shortens by its taller header; each keeps its
      box's whole height. */
-  :is([data-theme="geist-dark"], [data-theme="rux-dark"]) .scheduler-page .rux--side-panel {
+  [data-theme="geist-dark"] .scheduler-page .rux--side-panel {
     block-size: 100%;
   }
 }
 /* The Fleet list's type and equipment marks are 20px in a cell that fits an
    18px line, so in geist-dark each gives up 1px above and below and the row
    stays Design's 40px, as Design's rule does for a tag in a cell. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table td :is(.scheduler-bus-type, .scheduler-bus-equipment-marks) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--data-table td :is(.scheduler-bus-type, .scheduler-bus-equipment-marks) {
   margin-block: -1px;
 }
 /* Ant's tab is 46px (Design's rux-overrides.css), so the editor's tab
@@ -800,15 +664,15 @@
    them instead, so all five stay in view on a phone, and a tab scrolled out
    of sight is one nobody opens. The gap and the list's inset Design gives these themes
    are taken back, so each share is a fifth. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-switch .rux--tabs__nav-link {
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-switch .rux--tabs__nav-link {
   margin-inline-start: 0;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-switch .rux--tab--list {
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-switch .rux--tab--list {
   padding-inline-start: 0;
 }
 /* A button's inset is 9px and its border here, where Carbon's is 15px, so
    the card's Add takes back 10px and its word still ends where the ages do. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .scheduler-card__action {
+[data-theme="geist-dark"] .scheduler-card__action {
   margin-inline-end: -10px;
 }
 /* GEIST'S BARS ARE ITS SUBTLE BADGE, which Geist asks for on a dense surface:
@@ -824,24 +688,10 @@
   --scheduler-amber-hover: oklch(29% 0.0835 64.78);
   --scheduler-amber-border: oklch(77.21% 0.1991 64.28);
 }
-/* RUX-DARK'S BARS ARE ITS TAGS, from app.css, so every hue sits on its
-   palette's steps: the container under its pale words, the container's hover
-   step on hover, and the ink on a run-on edge. The placeholder takes amber's
-   steps the same way: its container amber's deep step, 0.34 at 95% of the
-   chroma Display P3 holds there, as the colours the office picks take
-   theirs, a step lighter on hover, under amber's pale step and inside its
-   status colour, so its words hold 9.3 to 1 and every status mark 4.6. */
-[data-theme="rux-dark"] {
-  --scheduler-amber-bg: oklch(0.34 0.078 75);
-  --scheduler-amber-fg: oklch(0.92 0.05 75);
-  --scheduler-amber-hover: oklch(0.38 0.088 75);
-  --scheduler-amber-border: var(--rux-status-yellow);
-}
 /* The panels' tiles are solid too, the editor's and the document panel's,
    parted from the panel by their fill alone: Design rings a tile inside a
    layer, and here the panel is the page's colour, which the tile's step
    already clears. */
-[data-theme="rux-dark"] :is(.scheduler-trip, .scheduler-viewer) .rux--tile { box-shadow: none; }
 [data-theme="geist-dark"] .scheduler-bar--red {
   --scheduler-bg: var(--rux-tag-background-red); --scheduler-hover: var(--rux-tag-hover-red);
   --scheduler-fg: var(--rux-tag-color-red); --scheduler-border: var(--rux-tag-color-red);
@@ -887,24 +737,15 @@
 [data-theme="white"],
 [data-theme="g10"],
 [data-theme="apple-light"] { --scheduler-rest-tight-ink: var(--rux-yellow-80); }
-[data-theme="ant-dark"],
-[data-theme="pixel-dark"] { --scheduler-rest-tight-ink: var(--rux-yellow-10); }
-/* rux-dark's short-rest yellow, which the yard tile below fills with. */
-[data-theme="rux-dark"] {
-  --scheduler-rest-tone: var(--rux-yellow-40);
-}
+[data-theme="ant-dark"] { --scheduler-rest-tight-ink: var(--rux-yellow-10); }
 /* The time at the yard is drawn as the roster's marks are: a solid tile with
    no edge, grey for a normal gap and the short rest's yellow, in dark text,
    for a short one. */
-:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-yard {
+[data-theme="rux-100"] .scheduler-yard {
   border-color: transparent;
   background: var(--rux-layer-03);
 }
-[data-theme="rux-dark"] .scheduler-yard--short {
-  background: var(--scheduler-rest-tone);
-  color: var(--rux-gray-100);
-}
-:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-yard--short .scheduler-yard__hours { color: inherit; }
+[data-theme="rux-100"] .scheduler-yard--short .scheduler-yard__hours { color: inherit; }
 /* Rux 100 dims the one-line board's state dot when the engine is off or
    unheard from. The state and the fuel beside it stay in secondary text,
    the faintest a word reads at 4.5 to 1. */
@@ -993,61 +834,25 @@
   --rux-skeleton-background: transparent;
   --rux-skeleton-element: var(--rux-layer-accent-hover-01);
 }
-[data-theme="geist-dark"],
-[data-theme="rux-dark"] {
+[data-theme="geist-dark"] {
   --scheduler-band-surface: var(--rux-layer);
   --scheduler-band-rule-w: 1px;
 }
 /* A theme that rules its day band draws the line beside the buses, and the
    toolbar's dividers, in the colour of the band's rules. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.scheduler-frame, .scheduler-week--scroll) {
+:is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.scheduler-frame, .scheduler-week--scroll) {
   --scheduler-head-line: var(--rux-border-subtle-01);
-}
-/* RUX-DARK'S BOARD IS ONE SHEET UNDER THE HEADER, as GitHub lays out its
-   panes: no page around it and no gutter between its regions, which meet on a
-   single line. The header's own rule is the regions' top and the window their
-   foot, so each draws only its sides, and each sits 1px over the one before
-   it so two sides make one line. A phone's safe areas still hold the board
-   clear of the cutout and the home bar. A panel brought in front of the board
-   is a card and keeps its whole edge, so the panels' rules stop at a takeover
-   and below md, where they are fixed over the board. The board's page names
-   itself on its `<main>`: read from there with `:has()`, it would have
-   Chrome work the whole page's style out again for every bar drawn. */
-[data-theme="rux-dark"] .rux--content.scheduler-board-page {
-  padding: 0 var(--scheduler-safe-right) var(--scheduler-safe-bottom) var(--scheduler-safe-left);
-}
-/* In a frame with edges the sheet fills the frame, its outer sides lying on
-   the frame's two lines, so the page around it is the frame's margin alone. */
-@media (min-width: 42rem) {
-  [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .rux--content.scheduler-board-page {
-    padding-inline: max(var(--rux-spacing-05), var(--scheduler-safe-left)) max(var(--rux-spacing-05), var(--scheduler-safe-right));
-  }
-  [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .rux--content.scheduler-board-page > .rux--css-grid--full-width { --rux-grid-margin: 0; }
-  [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .scheduler-board { margin-inline: -1px; }
 }
 /* Rux 100's regions meet on one line the same way, inside the page's margin
    and with their own top and foot, and its board gives back the 1px the
    first of them is drawn over by. */
-:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-page { --scheduler-board-gap: 0px; }
+[data-theme="rux-100"] .scheduler-page { --scheduler-board-gap: 0px; }
 [data-theme="rux-100"] .scheduler-board { padding-inline-start: 1px; }
-:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-frame { margin-inline-start: -1px; }
-[data-theme="rux-dark"] .scheduler-frame { border-block: 0; }
+[data-theme="rux-100"] .scheduler-frame { margin-inline-start: -1px; }
 @media (min-width: 42rem) {
-  [data-theme="rux-dark"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-viewer .rux--side-panel) {
-    border-block: 0;
-  }
-  :is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-viewer) {
+  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-viewer) {
     margin-inline-start: -1px;
   }
-}
-/* EVERY RUX-DARK PANEL OPENS 22rem WIDE, the trip editor's width: the lists,
-   Forms, the quote calculator and a stored file at its smallest, so any
-   panel opening or closing moves the week's edge the same distance. The
-   rail, one of them and the week's least width fit a laptop's 77rem board,
-   since this theme sets no gap between its regions. */
-:root[data-theme="rux-dark"] {
-  --scheduler-list-w: 22rem;
-  --scheduler-viewer-sm-w: 22rem;
 }
 /* The Apple themes' regions are a fill on the page, so each is told apart by
    that fill. Their day band is the region's own surface over a rule, as
@@ -1171,28 +976,20 @@
    surface's, a bar's marks a small one. A track's and a meter's ends are
    round wherever the theme rounds at all, and square where it is square. */
 :root { --scheduler-meter-radius: clamp(0px, var(--frame-radius-small, 0px) * 1000, 100vmax); }
-/* rux-dark squares this app's pills too: a bar's tags and seats, a Trip prep need and the
-   live meters. A dot, a ring and a numbered or counting badge stay round. */
-[data-theme="rux-dark"] :is(.scheduler-bar__tag, .scheduler-bar [data-menu-opener], .scheduler-departures__need, .scheduler-card__live-meter) {
-  border-radius: 0;
-}
 
 /* CALL, TEXT AND MAP WEAR THE SECONDARY BUTTON'S COLOURS (app.css), and three
    themes label that button in the page's own text where Carbon uses
-   text-on-color: Geist and Spotify set text-on-color to black for a light
+   text-on-color: Geist sets text-on-color to black for a light
    brand, and apple-light's secondary fill is a pale grey. Geist's secondary
    fill is the page behind a ring, so the square takes that ring. The rounded
    themes give it their corner, as they give every other button. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .scheduler-call-button {
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .scheduler-call-button {
   color: var(--rux-text-primary);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .scheduler-call-button:not(:focus-visible) {
+[data-theme="geist-dark"] .scheduler-call-button:not(:focus-visible) {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02);
 }
 :is([data-theme="geist-dark"], [data-theme="ant-dark"]) .scheduler-call-button { border-radius: 6px; }
-[data-theme="rux-dark"] .scheduler-call-button {
-  border-radius: 0;
-}
 [data-theme^="apple-"] .scheduler-call-button { border-radius: 10px; }
 
 /* THE CONTACT LIST'S MENU STANDS BESIDE THE CLOSE BUTTON AS ITS TWIN on the
@@ -1202,11 +999,11 @@
    the corner for Carbon's. Its hover is the close button's, and open it
    keeps that fill: Carbon turns an open one into a tab joined to its list by
    a strip, and here the list is a rounded menu that floats 4px under it. */
-:is([data-theme^="apple-"], [data-theme="rux-dark"]) .scheduler-contacts__menu {
+[data-theme^="apple-"] .scheduler-contacts__menu {
   inset-block-start: var(--rux-spacing-04);
   inset-inline-end: calc(var(--rux-spacing-04) + 2.25rem + var(--rux-spacing-03));
 }
-:is([data-theme^="apple-"], [data-theme="rux-dark"]) .scheduler-contacts__menu .rux--overflow-menu {
+[data-theme^="apple-"] .scheduler-contacts__menu .rux--overflow-menu {
   block-size: 2.25rem;
   inline-size: 2.25rem;
   min-block-size: 2.25rem;
@@ -1217,81 +1014,37 @@
     background-color: var(--rux-layer-hover);
   }
 }
-:is([data-theme^="apple-"], [data-theme="rux-dark"]) .scheduler-contacts__menu .rux--overflow-menu.rux--overflow-menu--open {
+[data-theme^="apple-"] .scheduler-contacts__menu .rux--overflow-menu.rux--overflow-menu--open {
   background-color: var(--rux-layer-hover);
   box-shadow: none;
 }
-:is([data-theme^="apple-"], [data-theme="rux-dark"]) .scheduler-contacts__menu .rux--overflow-menu-options {
+[data-theme^="apple-"] .scheduler-contacts__menu .rux--overflow-menu-options {
   margin-block-start: var(--rux-spacing-02);
 }
-:is([data-theme^="apple-"], [data-theme="rux-dark"]) .scheduler-contacts__menu .rux--overflow-menu-options::after {
+[data-theme^="apple-"] .scheduler-contacts__menu .rux--overflow-menu-options::after {
   content: none;
-}
-/* On rux-dark the menu is the close button's twin too: Design rings that
-   theme's close as a 36px button with 6px corners 12px clear of the corner,
-   so the menu's button is the same ringed button 8px before it, and open
-   it keeps a fill and floats its list 4px under it, by the rules above that
-   name this theme: Carbon's strip would cover the ring's lower
-   edge. Its focus ring is Carbon's outline, drawn inside the border, so the
-   border takes the focus colour with it. */
-[data-theme="rux-dark"] .scheduler-contacts__menu .rux--overflow-menu {
-  border: 1px solid var(--rux-border-subtle-02);
-  border-radius: 0;
-}
-[data-theme="rux-dark"] .scheduler-contacts__menu .rux--overflow-menu:focus-visible {
-  border-color: var(--rux-focus);
-}
-/* On a phone a panel's head buttons are Carbon's squares against the
-   corner, in rux-dark too. Design stands that theme's close button 12px
-   clear at 32px and rings it, so here it is put back beside the squares it
-   sits with: in the corner, their size, square, no ring. */
-@media (max-width: 41.98rem) {
-  [data-theme="rux-dark"] .scheduler-page .rux--side-panel .rux--side-panel__decorator-and-close {
-    inset-block-start: 0;
-    inset-inline-end: 0;
-  }
-  [data-theme="rux-dark"] .scheduler-page .rux--side-panel .rux--btn.rux--side-panel__close-button {
-    border-radius: 0;
-    block-size: var(--rux-layout-size-height-lg);
-    inline-size: var(--rux-layout-size-height-lg);
-  }
-  [data-theme="rux-dark"] .scheduler-page .rux--side-panel .rux--btn.rux--side-panel__close-button:not(:focus) {
-    border-color: transparent;
-  }
 }
 /* A row's buttons stand 8px apart in the rounded themes, as Design holds
    their footer buttons and button sets: Carbon's 1px is the seam between two
    squares, and between two rounded buttons it reads as one control split in
    half. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-contact__actions, .scheduler-contact__tasks) {
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-contact__actions, .scheduler-contact__tasks) {
   column-gap: var(--rux-spacing-03);
 }
 
-/* RUX-DARK MARKS TODAY IN ITS OWN INK, not in a colour: colour is a trip's
+/* RUX 100 MARKS TODAY IN ITS OWN INK, not in a colour: colour is a trip's
    status here, red time off and amber an alert, so today's date sits in a
    block of the primary text with the page's black on it, as a primary button
    does, its weekday staying grey, and the roster's letter in a square of the
    same. Its column keeps its day's stripe, so the pattern runs unbroken
    through it. */
-:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-day--today .scheduler-day__date {
+[data-theme="rux-100"] .scheduler-day--today .scheduler-day__date {
   padding-inline: 0;
   outline: 0;
   background: none;
   color: inherit;
 }
-[data-theme="rux-dark"] .scheduler-day--today .scheduler-day__num {
-  padding-inline: var(--rux-spacing-03);
-  border-radius: 0;
-  background: var(--scheduler-today-fill);
-  color: var(--scheduler-today-ink);
-  line-height: 1.5rem;
-}
-:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-avail__days > .scheduler-avail__day--today { background: var(--scheduler-band-surface); }
-[data-theme="rux-dark"] .scheduler-avail__day--today .scheduler-avail__letter {
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
-  border-radius: 0;
-}
+[data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day--today { background: var(--scheduler-band-surface); }
 /* Rux 100's menus and calendars are its raised surface in its line, from
    Design. An open ⋮ or Sort and the open week's name
    join the menu and the calendar they open in it, so they take that sheet
@@ -1370,10 +1123,10 @@
    colour. It is set once on the page, so nothing derived from it can drift
    to another step. Carbon's own status tokens, red 50, blue 50, green 40
    and yellow 30, are lifted where they fall short, on the trips and the
-   lighter menus alike: the grade 70 trips of g90, g100 and spotify-dark,
+   lighter menus alike: the grade 70 trips of g90 and g100,
    the tags' own grade, and g90's Gray 70 menus would hold the 50s at 2.3, so
    they take Carbon's blue 40 and red 40, 3.2 to 1 at the least, level with
-   green 40; ant-dark's and pixel-dark's
+   green 40; ant-dark's
    brighter 6 grades take Ant's gray 4, green 3, blue 2 and red 2, 3.2 to 1
    at the least, on the green trip; apple-dark takes Apple's
    increased-contrast blue, 3.9 on its cyan trip where its blue would hold 3.0, and
@@ -1381,10 +1134,8 @@
    tag words, 3.3 on its red trip where Apple's own reds hold 2.9 at best;
    apple-light's pale blue takes Apple's dark green, 3.9 where its green
    would hold 2.0; white's and g10's pale trips take Carbon's green 60, 3.8 on
-   the grey trip where green 50 would hold 2.5; and rux-dark's grey takes Gray 30,
-   as Carbon's dark themes do below, 5.1 on its grey trip where Gray 50
-   would hold 2.6. */
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) {
+   the grey trip where green 50 would hold 2.5. */
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) {
   --rux-status-blue: var(--rux-blue-40);
   --rux-status-red: var(--rux-red-40);
 }
@@ -1392,8 +1143,8 @@
    the grey of the menus' and panels' other icons, so having no status yet
    reads at an ordinary icon's weight and the coloured ones stand out from
    it; Carbon's Gray 50 would hold it at 3.4 to 1, Gray 30 at 6.6 at the least. */
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) { --rux-status-gray: var(--rux-gray-30); }
-:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) {
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) { --rux-status-gray: var(--rux-gray-30); }
+[data-theme="ant-dark"] {
   --rux-status-gray: #d9d9d9;
   --rux-status-green: #b7eb8f;
   --rux-status-blue: #bae0ff;
@@ -1405,7 +1156,6 @@
 }
 [data-theme="apple-light"] { --rux-status-green: #248a3d; }
 :is([data-theme="white"], [data-theme="g10"]) { --rux-status-green: var(--rux-green-60); }
-[data-theme="rux-dark"] { --rux-status-gray: var(--rux-gray-30); }
 @media (hover: hover) {
   [data-theme] .scheduler-bar:hover:not([aria-current="true"]) { --scheduler-footer: oklch(from var(--scheduler-footer-base) calc(l + 0.06) c h); }
   [data-theme] .scheduler-week--static .scheduler-bar:hover { --scheduler-footer: var(--scheduler-footer-base); }
@@ -1471,7 +1221,7 @@
 [data-theme="rux-100"].scheduler-quote-framed body { background: var(--scheduler-region); }
 /* The calculator's total bar is the panel's foot, solid since the sections
    scroll under it, in the panel's own colour, the page's in both themes. */
-:is([data-theme="rux-dark"], [data-theme="rux-100"]).scheduler-quote-framed .scheduler-quote-bar { background: var(--rux-background); }
+[data-theme="rux-100"].scheduler-quote-framed .scheduler-quote-bar { background: var(--rux-background); }
 /* Its fields are dark as the trip editor's are, Geist's: the raised
    surface inside their own ring, where Carbon's layer-two field grey all
    but hid the ring. The calculator is its own page, out of reach of the
@@ -1716,7 +1466,7 @@
    header, so the lines never touch it. overrides.css takes Carbon's margin
    off every other page grid. */
 @media (min-width: 42rem) {
-  :where(:root:not([data-frame~="fill"]):is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"])) .rux--content > .rux--css-grid--full-width { --rux-grid-margin: var(--rux-spacing-05); }
+  :where(:root:not([data-frame~="fill"]):is([data-theme="geist-dark"], [data-theme="rux-100"])) .rux--content > .rux--css-grid--full-width { --rux-grid-margin: var(--rux-spacing-05); }
 }
 /* The company's logo is 20px tall where the header's buttons stand inset
    from the bar's edges, as geist-dark's 32px buttons do; app.css sets the
@@ -1728,7 +1478,7 @@
    Carbon's four. */
 [data-theme="g110"] .scheduler-team.rux--header-panel { background-color: var(--frame-float); }
 
-/* A LIST'S BAND. Geist-dark and rux-dark part the band's controls 8px apart,
+/* A LIST'S BAND. Geist-dark parts the band's controls 8px apart,
    so the row count keeps no margin of its own there, where the other
    themes' band has no gap and needs it. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .scheduler-table-note { margin-inline-end: 0; }
+[data-theme="geist-dark"] .scheduler-table-note { margin-inline-end: 0; }

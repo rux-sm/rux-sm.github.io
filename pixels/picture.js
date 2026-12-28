@@ -207,6 +207,8 @@
       return el;
     }));
   };
+  // A change of theme draws the frame and both pictures again in its colours.
+  addEventListener('pixels:theme', () => { if (picture) show(); });
   let queued = false;
   const later = () => {
     if (queued) return;

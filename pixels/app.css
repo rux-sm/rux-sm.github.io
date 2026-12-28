@@ -10,10 +10,10 @@
    the keys' gaps 6px. They are pixels and not rems because they
    are a drawing's measures, not text's.
 
-   A NUMBER IS SHARP only at a size whose every pixel of Silkscreen, an
-   eighth of the size, is a whole number of the screen's: so the sizes a
-   number may take are `--pixels-clue-step` apart, 8px on a screen of one
-   pixel to the CSS pixel, 4px on one of two, and 8/3px on one of three. */
+   A NUMBER'S SIZE STEPS WITH THE SCREEN'S PIXELS: the sizes a number may
+   take are `--pixels-clue-step` apart, 8px on a screen of one pixel to the
+   CSS pixel, 4px on one of two, and 8/3px on one of three, so every size
+   is a whole number of the screen's pixels. */
 :root { --pixels-thumb: 30px; --pixels-clue-step: 8px; }
 /* THE HEADER'S HEIGHT, which the game and the maker leave out of the
    window's: the theme's bar, Design's `--frame-header`, from 66rem, once
@@ -81,8 +81,7 @@
   cursor: pointer;
 }
 /* A stronger line round the edge, and inside it a warm one after every fifth
-   square, so squares are counted in fives. Every line is 2px, one of the
-   font's pixels, as every edge in pixel-dark is. */
+   square, so squares are counted in fives. Every line is 2px. */
 .pixels-cell.is-west { border-inline-start: 2px solid var(--guide); }
 .pixels-cell.is-north { border-block-start: 2px solid var(--guide); }
 .pixels-cell.is-east { border-inline-end-color: var(--guide); }
@@ -116,19 +115,18 @@
    eye keeps to its line.
 
    THEY ALWAYS FIT, ALL AT ONE SIZE. app.js gives the board `--units`, how
-   wide its widest row's numbers are in ems, a digit being .75 and a gap .5
-   in Silkscreen, or .625 for a 1, and .125 less for a number of two digits,
-   and `--count`, how many numbers its longest column has.
-   TWO NUMBERS NEVER READ AS ONE. The gap between two numbers is four of
-   Silkscreen's pixels, and a number of two digits, which app.js marks
-   `is-wide`, closes its digits up by one, in a row and in a column, so 14
-   is a block and 1 4, or 14 beside 13, is two. Silkscreen alone draws a pixel of space each side of a digit; a
-   plain font sets its digits close already.
+   wide its widest row's numbers are in ems, a digit being .75 and a gap
+   .5, or .625 for a 1, and .125 less for a number of two digits, the most
+   room a face's digits take, and `--count`, how many numbers its longest
+   column has.
+   TWO NUMBERS NEVER READ AS ONE. The gap between two numbers is half an
+   em, wider than the space between a number's own digits, so 14 is a
+   block and 1 4, or 14 beside 13, is two.
    Every number is drawn at `--clue`, which the game sets, or else 16px, or
    the size a square's height holds, or the size at which that row fits the
    room across and that column the room down, whichever is least, taken
    down to a sharp size, 8px at least. A column's number of two digits,
-   1.25em of ink in Silkscreen, which app.js marks `is-wide`, is a sharp
+   which app.js marks `is-wide` and which may take 1.25em, is a sharp
    size smaller where a square is too narrow for it. A hair is added before
    each rounding, so a size that is a whole number of steps, worked out in
    fractions, is not taken a step down. */
@@ -151,7 +149,6 @@
   gap: 0;
   padding: 2px 0;
 }
-[data-theme="pixel-dark"] .pixels-clue > .is-wide { letter-spacing: -.125em; margin-inline-end: .125em; }
 .pixels-clue--col > .is-wide { font-size: max(8px, round(down, min(var(--clue-fit), (var(--cell) - 2px) / 1.25) + .01px, var(--pixels-clue-step))); }
 .pixels-clue.is-band { background: linear-gradient(to left, var(--rux-layer-accent-01), transparent); }
 .pixels-clue--col.is-band { background: linear-gradient(to top, var(--rux-layer-accent-01), transparent); }
@@ -428,8 +425,7 @@
    does. */
 /* THE LOGO, in the middle at the top of the front page: the pixel star of
    brand/star.svg, which is drawn to be a mask, in the warm colour, and
-   beside it the name at Silkscreen's heading size. The star is 4px a
-   square, the heading's own pixel. */
+   beside it the name at 32px. The star is 4px a square. */
 .pixels-logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; font-size: 32px; font-weight: 400; line-height: 40px; }
 .pixels-logo-mark { flex: none; inline-size: 64px; block-size: 64px; background: var(--rux-support-caution-major); -webkit-mask: url(brand/star.svg) center / 64px no-repeat; mask: url(brand/star.svg) center / 64px no-repeat; }
 /* A RIFT'S TILE, on the front page and under a solved puzzle: its picture

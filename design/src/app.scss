@@ -190,7 +190,7 @@
 // revision of 2026-09-01 reversed it: the goal is a complete Carbon foundation,
 // and a consumer picks a theme by setting `data-theme`, never by rebuilding.
 // The cost accepted is the one the old comment named: check-rendered now
-// sweeps seven themes, not two.
+// sweeps every theme, not two.
 //
 // Order is Carbon's, light to dark. `:root` is white so a page with no
 // attribute renders; the other three answer `data-theme`. rux's own themes
@@ -199,7 +199,7 @@
 // dark theme leaves unsaid is Carbon's dark value and never white's light
 // one. Only their names are here; their values stay out of the build, so
 // `git diff css/rux.css` stays empty when one changes.
-$dark-themes: "geist-dark", "rux-dark", "rux-100", "g110", "ant-dark", "spotify-dark", "apple-dark", "pixel-dark";
+$dark-themes: "geist-dark", "rux-100", "g110", "ant-dark", "apple-dark";
 :root                  { @include theme.theme(themes.$white); }
 [data-theme="g10"]     { @include theme.theme(themes.$g10);   }
 [data-theme="g90"]     { @include theme.theme(themes.$g90);   }

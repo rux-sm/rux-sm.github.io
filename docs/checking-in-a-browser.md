@@ -36,7 +36,9 @@ The saved theme is in `localStorage['rux.profile']` and follows rux's
 account into every app, so a test never writes it. To see another theme
 through the real load path, shadow `Storage.prototype.getItem` so the theme
 key returns the profile with `theme` changed, call `Rux.theme.apply()`, and
-put `getItem` back. Read `document.documentElement.dataset.theme` first:
+put `getItem` back. Shadow `setItem` for that key as well while the stand-in
+is up, because `account.js` pushes a profile it is handed to the account.
+Read `document.documentElement.dataset.theme` first:
 rux or another session may have switched it mid-task.
 
 The same goes for any per-person setting a page keeps in that origin's

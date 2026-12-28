@@ -37,7 +37,7 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 | Number keys | `/`, 1 to 9 opens the tile that shows that number; the numbers show where there is a keyboard | not while typing, nor while a panel is open | `app.js` |
 | Account | every app's header, right; opens the account panel | — | `account.js`, `../design/js/profile.js` |
 | Profile | the account panel | a log-in | `account.js` |
-| Theme | the account panel's select, thirteen themes and any saved custom ones | not on a page that locks its theme, as Pixels does | `../design/js/profile.js`, `../design/js/theme.js` |
+| Theme | the account panel's select, thirteen themes and any saved custom ones; the last one picked, on any app or device, is the one every app opens in | not on a page that locks its theme, as Pixels does | `../design/js/profile.js`, `../design/js/theme.js`, `account.js` |
 | Log out | the account panel | a log-in | `../design/js/profile.js`, `account.js` |
 | Applications | the account panel's list, the current app marked | another app to show | `switcher.js` |
 
@@ -77,5 +77,7 @@ open to anyone, and so does `/d/`, the short link a driver is texted, which
 ## Settings kept in the browser
 
 `rux.profile` holds the name and theme and follows the account;
+`rux.profile.agreed` holds the theme this browser and each account's saved
+copy last had in common, so a page can tell which of the two changed;
 `rux.custom-themes` holds the themes made in Design's theme creator. Each
 project's log-in is kept under its own `sb-…-auth-token`.

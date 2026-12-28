@@ -18,7 +18,8 @@
    with the backend down. A cloud layer, when a page has one, talks to it
    through window.Rux.profile and never to the storage directly:
      get()            the profile as stored
-     set(patch)       merge, store, apply the theme, re-render, notify
+     set(patch)       merge, store, apply the theme, re-render, notify; the
+                      profile is stamped now, or with the patch's `updated`
      onChange(fn)     called after every set() with the new profile
      onSignIn(fn)     reveals the sign-in button and binds fn to it
      rows(items)      an app's own rows in the header's panel, over Profile
@@ -144,7 +145,9 @@
     for (const r of getRadios()) r.checked = r.value === current;
   };
   const set = patch => {
-    const next = { ...get(), ...patch, updated: new Date().toISOString() };
+    // A profile taken from elsewhere says when it was made; a change made
+    // here is made now.
+    const next = { ...get(), ...patch, updated: patch.updated ?? new Date().toISOString() };
     write(next);
     theme.apply();
     render(next);

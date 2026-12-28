@@ -12,8 +12,9 @@
 
    WITH A LOGIN, staff or not, the account panel says who is logged in and
    offers Profile, which opens the Account page, and Log out, and the name
-   and theme sync to platform.profiles, cloud first on load and local edits
-   pushed up after, debounced. Which pages any
+   and theme sync to platform.profiles: on load the name is the cloud's and
+   the theme is whichever side changed last, and local edits are pushed up
+   after, debounced. Which pages any
    account opens is /funnel.js's, and which apps the switcher lists is
    /switcher.js's.
 
@@ -292,6 +293,27 @@
     staffProfile,
   };
 
+  /* THE THEME THIS BROWSER AND AN ACCOUNT'S ROW LAST HAD IN COMMON, kept under
+     its own key so it outlives the page, by project and account id: one
+     person can have the same id in both projects, and each has its own row. */
+  const AGREED_KEY = 'rux.profile.agreed';
+  const agreedAll = () => { try { return JSON.parse(localStorage.getItem(AGREED_KEY) || '{}') ?? {}; } catch { return {}; } };
+  const agreed = {
+    get: uid => agreedAll()[`${project.name}/${uid}`],
+    set: (uid, theme) => {
+      try { localStorage.setItem(AGREED_KEY, JSON.stringify({ ...agreedAll(), [`${project.name}/${uid}`]: theme ?? null })); } catch { /* storage refused: the next load decides by time */ }
+    },
+  };
+  // Which side's theme stands: 'cloud', 'here', or 'same' when they match.
+  const themeFrom = (here, row, was) => {
+    if (row.theme == null) return 'here';
+    if (here.theme == null) return 'cloud';
+    if (row.theme === here.theme) return 'same';
+    if (row.theme === was) return 'here';
+    if (here.theme === was) return 'cloud';
+    return Date.parse(row.updated_at) > Date.parse(here.updated) ? 'cloud' : 'here';
+  };
+
   const panel = document.getElementById('rux-account-panel');
   const panelButton = panel?.querySelector('#rux-profile-sign-in');
   // The one account panel lists its rows. A page not yet moved onto it has the
@@ -386,14 +408,37 @@
       if (panelButton.tagName === 'A') panelButton.setAttribute('href', project.login);
     }
 
+    /* THE NAME IS THE CLOUD'S. THE THEME IS WHICHEVER SIDE CHANGED LAST. This
+       browser keeps one theme for every app, and each of the two projects
+       keeps its own row for the person, so a theme picked on a page of one
+       project is news to the other's row: taking the row's theme at every
+       load put the old theme back. `agreed` is the theme this browser and
+       this account's row last had in common, so a difference says which side
+       moved: the row alone, and the browser takes it; the browser alone, and
+       the row is given it. With both moved, or nothing agreed yet, the later
+       of the two wins, the row's time against the profile's, which is why a
+       theme taken from the row keeps the row's time. */
     const uid = session.user.id;
     try {
-      const { data: row } = await profiles().select('display_name, theme').eq('id', uid).maybeSingle();
-      const patch = {};
-      if (row?.display_name != null) patch.name = row.display_name;
-      if (row?.theme != null) patch.theme = row.theme;
-      if (Object.keys(patch).length) profile.set(patch);
-      if (!row) await startProfile(session.user);
+      const { data: row } = await profiles().select('display_name, theme, updated_at').eq('id', uid).maybeSingle();
+      if (!row) {
+        await startProfile(session.user);
+        agreed.set(uid, profile.get().theme);
+      } else {
+        const here = profile.get();
+        const from = themeFrom(here, row, agreed.get(uid));
+        const patch = {};
+        if (row.display_name != null && row.display_name !== here.name) patch.name = row.display_name;
+        if (from === 'cloud') patch.theme = row.theme;
+        if (Object.keys(patch).length) {
+          profile.set({ ...patch, updated: from === 'cloud' ? row.updated_at : here.updated ?? row.updated_at });
+        }
+        if (from === 'here' && here.theme != null) {
+          const { error } = await profiles().update({ theme: here.theme }).eq('id', uid);
+          if (error) throw error;
+        }
+        agreed.set(uid, from === 'cloud' ? row.theme : here.theme);
+      }
     } catch { /* platform unreachable: the local profile stands */ }
 
     /* The header's Account action shows the person, at Carbon's 32px
@@ -418,7 +463,7 @@
       clearTimeout(timer);
       timer = setTimeout(() => {
         profiles().update({ display_name: p.name ?? null, theme: p.theme ?? null }).eq('id', uid)
-          .then(() => {}, () => {});
+          .then(({ error }) => { if (!error) agreed.set(uid, p.theme); }, () => {});
       }, 500);
     });
   };

@@ -82,6 +82,11 @@ never changes leaves only the topic to learn.
 - **It saves on Next and when the reader leaves a box,** and says Saved, or
   says plainly that it could not save and keeps the words on the screen.
 
+### What a topic must be first
+
+[ln-teaching.md](ln-teaching.md) decides when a topic is ready to teach, the
+order of topics, and what comes after the first one.
+
 ### Left out
 
 Reminders by email or phone, a topic made by the reader on the page, printing,
@@ -95,6 +100,3 @@ None open.
 
 - [ ] rux studies TPOP with it, and the steps are changed by what got in the
       way before a second topic is written.
-- [ ] Write the next topics, one at a time: SIC, order planning (MRP), the time
-      fence, then backflush. SIC and backflush need an idea page and a guide
-      first, because each has only a task.

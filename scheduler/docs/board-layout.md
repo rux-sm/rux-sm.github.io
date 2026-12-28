@@ -50,8 +50,8 @@ something needs doing:
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's pill | Carbon's small tag, its row's 18px, square; its press takes the same 18px and 4px past either side |
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in its trip's green edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 16px from the day band and its panel's edges, its words 24px in, so the rail is 178px with its panel's two lines, 458px with its week out; on a phone it keeps the 8px; an open card keeps the pointer's grey and that line, with no other ring |
-| A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose page is the sheet's own colour, they meet with no gap and no line, two kinds' cards 32px apart, or on a phone on one 1px line, a card 8px from it. One with no row open takes no room |
+| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in its trip's edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 16px from the day band and its panel's edges, its words 24px in, so the rail is 178px with its panel's two lines, 458px with its week out; an open card keeps the pointer's grey and that line, with no other ring |
+| A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose page is the sheet's own colour, they meet with no gap and no line, two kinds' cards 32px apart. One with no row open takes no room |
 | The board | 16px of page round it, and between it and the drivers; in Rux 100 from 672px up the week, its toolbar with it, and the drivers are two square panels, each in its own 1px line, while a record page's panel meets the window's edges with one line beside its list |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
 | A bus row | a lane for each stacked trip, the bar and 4px above and below it; 96px for one, 192px for two |
@@ -107,7 +107,8 @@ that spans days is a one-day bar's width in its colour under its words, its
 head, on its first day, or on today while its bus is out, and its palette's
 next darker step either side, its tail, so the head lines up with the
 one-day bars above and below it. A trip that is back has a head and
-tail of Carbon's greys instead, as `screen-inventory.md` says. LATENESS is
+tail of Carbon's greys instead, or in Rux 100 the bus tile's one
+grey and line, as `screen-inventory.md` says. LATENESS is
 words after the times, in yellow semibold, after the destination on a
 phone's bar: `· 12m late` while the bus is more than 10 minutes late to the
 spot, and `· Not out 12m` while it is still at the yard more than 10
@@ -117,7 +118,7 @@ once Samsara has seen the bus leave the yard, more than a quarter mile
 from it inside the leg's span, road.js's `seenOut`, the bar is green,
 whatever its own colour, its head the road green its bus's card
 wears with its words, the theme's status green, or in Rux 100 Geist's
-solid green 700 over a tail of the tinted trip's green 200, the card green by the same rule in any week the
+solid green 700 over a tail of the tinted trip's green 100, in one green 900 edge, the card green by the same rule in any week the
 board shows, today's bar drawn or not, an empty seat and its lateness in that card's dark
 ink, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
 a bus still in the yard keeps the bar's own colour whatever the clock

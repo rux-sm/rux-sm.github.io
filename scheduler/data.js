@@ -22834,13 +22834,19 @@
      its fingers' and then its glide's after they lift, which can go on for a
      second; a mouse's notch is one event. Once the run has gone DIAL_STEP_PX
      one way it steps a month, and the rest of the run steps nothing. A run
-     ends at a pause of DIAL_RUN_GAP_MS, at a turn the other way, or at a
-     fresh push in a fading glide: once the deltas have fallen DIAL_FADE
-     times running, one DIAL_PUSH times the least since, and 4px more, is new
-     fingers, since a glide only fades. A wheel turned up and down without
-     shift is the page's and passes by. */
-  const DIAL_STEP_PX = 24, DIAL_RUN_GAP_MS = 150, DIAL_FADE = 4, DIAL_PUSH = 2;
-  const run = { sum: 0, spent: false, at: -Infinity, last: 0, falls: 0, least: Infinity };
+     ends at a pause of DIAL_RUN_GAP_MS, at DIAL_STEP_PX gone back the other
+     way, or at a fresh push in a fading glide, which only fingers can speed
+     up: DIAL_PUSH times the slowest it has been and DIAL_PUSH_MIN more.
+     The browser joins the events a busy page has not taken yet into one, so
+     an event's size says how busy the page was, and the glide is judged by
+     its speed over DIAL_SPAN_MS or more. Fingers slow and speed up within
+     one swipe, and leave the pad with a jolt, so no push counts for
+     DIAL_HOLD_MS after a step. A wheel turned up and down without shift is
+     the page's and passes by. */
+  const DIAL_STEP_PX = 24, DIAL_RUN_GAP_MS = 150, DIAL_HOLD_MS = 250;
+  const DIAL_SPAN_MS = 24, DIAL_PUSH = 2, DIAL_PUSH_MIN = 0.3; // the last in px per ms
+  const newRun = { sum: 0, way: 0, back: 0, stepped: 0, px: 0, ms: 0, slowest: Infinity };
+  const run = { ...newRun, at: -Infinity };
   function dialWheel(e) {
     const across = Math.abs(e.deltaX) >= Math.abs(e.deltaY);
     if (!across && !e.shiftKey) return;
@@ -22848,20 +22854,29 @@
     e.preventDefault();
     if (!raw) return;
     const d = e.deltaMode === 1 ? raw * 16 : e.deltaMode === 2 ? raw * (dialWidth() || 100) : raw;
-    const size = Math.abs(d);
-    const fresh = e.timeStamp - run.at > DIAL_RUN_GAP_MS
-      || (run.sum && Math.sign(d) !== Math.sign(run.sum))
-      || (run.falls >= DIAL_FADE && size >= run.least * DIAL_PUSH && size - run.least >= 4);
-    if (fresh) Object.assign(run, { sum: 0, spent: false, falls: 0, least: Infinity });
-    else if (size < run.last) { run.falls++; run.least = Math.min(run.least, size); }
-    // Fingers still speeding up have not begun to glide: the falls start over.
-    else if (run.falls < DIAL_FADE && size > run.last * 1.05) Object.assign(run, { falls: 0, least: Infinity });
+    const gap = e.timeStamp - run.at;
     run.at = e.timeStamp;
-    run.last = size;
+    if (gap > DIAL_RUN_GAP_MS) Object.assign(run, newRun);
+    else if (run.way) {
+      // The month is stepped: only a turn back or a fresh push starts another run, with what it has gone so far.
+      run.back = Math.sign(d) === run.way ? 0 : run.back + d;
+      run.px += d * run.way;
+      run.ms += gap;
+      if (Math.abs(run.back) >= DIAL_STEP_PX) Object.assign(run, newRun, { sum: run.back - d });
+      else {
+        if (run.ms < DIAL_SPAN_MS) return;
+        const { px, ms, way } = run, speed = Math.max(0, px / ms);
+        run.px = run.ms = 0;
+        if (e.timeStamp - run.stepped < DIAL_HOLD_MS) { run.slowest = speed; return; }
+        if (speed < run.slowest * DIAL_PUSH || speed - run.slowest < DIAL_PUSH_MIN) { run.slowest = Math.min(run.slowest, speed); return; }
+        Object.assign(run, newRun, { sum: px * way - d });
+      }
+    }
     run.sum += d;
-    if (run.spent || Math.abs(run.sum) < DIAL_STEP_PX) return;
-    run.spent = true;
-    stepMonths(Math.sign(run.sum));
+    if (Math.abs(run.sum) < DIAL_STEP_PX) return;
+    run.way = Math.sign(run.sum);
+    run.stepped = e.timeStamp;
+    stepMonths(run.way);
   }
   /* A finger drags the dial, at most a month either way, and on lifting
      steps a month if it went a quarter of one or was flicked, else the dial

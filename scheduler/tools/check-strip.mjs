@@ -12,7 +12,8 @@
 // in view paints stands on whole pixels, and whether every driver rail row
 // is 60px with its tile 52px, two of those lines and that 8px, while the
 // rail's week is shut, or 40px, Carbon's md row, with its tile 32px while
-// it is open, 4px clear.
+// it is open, 4px clear. Last, whether a swipe on the month turns one month,
+// however busy the page, and two swipes two.
 // Needs Chrome on this Mac, or `CHROME` naming one; says so and passes
 // when there is none, since the whole check runs where Chrome may not be.
 import { existsSync } from 'node:fs';
@@ -259,6 +260,35 @@ const VIEWS = `(async () => {
   return out;
 })()`;
 
+/* What runs in the page for the month: swipes on it as wheel events stamped
+   with a trackpad's own times, a finger's push and then its glide, joined by
+   threes and twos as the browser joins them for a busy page. Says how many
+   months each lot of swipes turned. */
+const MONTH = `(async () => {
+  const dial = document.getElementById('scheduler-month-dial'), name = document.getElementById('scheduler-month-long');
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const at = () => { const d = new Date('1 ' + name.textContent); return d.getFullYear() * 12 + d.getMonth(); };
+  const glide = (from, n) => Array.from({ length: n }, (_, i) => Math.max(1, Math.round(from * 0.965 ** i)));
+  const one = [1, 2, 4, 7, 11, 15, 18, 19, 17, ...glide(17, 120)];
+  // Fingers that slow before they lift, whose glide then starts faster than they left.
+  const jolt = [1, 3, 7, 12, 16, 17, 14, 11, 8, 6, 5, ...glide(13, 110)];
+  const joined = list => { const out = []; for (let i = 0, k = 0; i < list.length; k++) { const n = [1, 1, 1, 1, 1, 1, 3, 2][k % 8]; const part = list.slice(i, i + n); out.push([part.length * 8, part.reduce((a, b) => a + b, 0)]); i += n; } return out; };
+  const alone = list => list.map(d => [8, d]);
+  const send = (list, way, from) => { let t = from; for (const [ms, d] of list) { t += ms; const e = new WheelEvent('wheel', { deltaX: d * way, bubbles: true, cancelable: true }); Object.defineProperty(e, 'timeStamp', { value: t }); dial.dispatchEvent(e); } return t; };
+  const out = [];
+  // Each lot goes the other way from the last, so the board stays among its trips.
+  let clock = performance.now(), way = 1;
+  for (const [what, want, lots] of [['a swipe', 1, [alone(one)]], ['a swipe on a busy page', 1, [joined(one)]], ['a swipe that lifts with a jolt', 1, [alone(jolt)]], ['two swipes, the second in the first\\'s glide', 2, [joined(one.slice(0, 50)), joined(one)]]]) {
+    const from = at();
+    clock += 5000;
+    for (const list of lots) clock = send(list, way, clock) + 40;
+    await wait(1500);
+    out.push({ what, want, got: (at() - from) * way });
+    way = -way;
+  }
+  return out;
+})()`;
+
 async function main() {
   const chrome = CHROMES.find(p => existsSync(p));
   if (!chrome) { ok('strip', 'skipped: no Chrome here (set CHROME to one) to grow the strip in'); return; }
@@ -309,6 +339,7 @@ async function main() {
     if (Math.abs(off) >= 1) await swipe(there, Math.sign(off) * 25, Math.floor(Math.abs(off) / 25), Math.sign(off) * (Math.abs(off) % 25));
     const second = await run('window.__strip.snap()');
     const views = await run(VIEWS);
+    const months = await run(MONTH);
     const seconds = ((Date.now() - t0) / 1000).toFixed(1);
     const r = compare('on two weeks and back four', first, second);
     let bad = false;
@@ -327,6 +358,9 @@ async function main() {
       if (bad.length) { fail('tile', `${v.lines} line${v.lines > 1 ? 's' : ''}: ${bad.length} off the grid or off whole pixels`); for (const w of bad.slice(0, 6)) console.log(`          ${w}`); }
       else ok('tile', `${v.lines} line${v.lines > 1 ? 's' : ''}: ${v.heads} rows of ${v.height}px and their bars on the grid, ${v.painted} painted boxes in the heads and the ${v.inView} bars in view on whole pixels${v.rail ? `, ${v.rail} driver rows at their sizes` : ''}`);
     }
+    const wrong = months.filter(m => m.got !== m.want);
+    for (const m of wrong) fail('month', `${m.what} turned ${m.got} months, not ${m.want}`);
+    if (!wrong.length) ok('month', `${months.length} lots of swipes on the month, busy pages and quick pairs among them, each turned a month a swipe`);
     const noise = errors.filter(e => e && !/Samsara|presence|turnstile|favicon/i.test(e));
     if (noise.length) { fail('strip', `${noise.length} page errors`); for (const e of noise.slice(0, 6)) console.log(`          ${e}`); }
     if (!bad && !noise.length) ok('strip', `scrolled by the browser and drawn whole in ${seconds}s; frames while scrolling, headless: p50 ${frames.p50}ms, p90 ${frames.p90}ms, worst ${frames.max}ms of ${frames.n}`);

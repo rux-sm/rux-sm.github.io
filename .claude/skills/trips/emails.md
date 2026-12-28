@@ -37,7 +37,7 @@ the new text and replace this file with it.
 - **Quote:** a friendly line that the quote they asked for is attached, personal to their trip, answering any question in their email and inviting questions. Do not state the amount, which the quote shows, unless rux gives a price fact such as a matched price.
 - **Lower price:** only a confirmed discount; ask for their budget if they want one.
 - **PO:** thank them, name the buses and dates, and say the buses are held while it goes through.
-- **Follow-up:** one or two sentences, any urgency stated as fact.
+- **Follow-up:** one or two sentences, any urgency stated as fact. On a quote gone quiet, three: "Following up to check if you still need the bus for" the trip and its date; if they do, what to send and by when; "If it's no longer needed, please let us know so we can remove it from our schedule", because a plain question with an easy no gets an answer either way.
 - **Payment:** polite and direct, asking for the check number.
 - **Cancellation:** confirm which trip and date; no fees unless asked.
 

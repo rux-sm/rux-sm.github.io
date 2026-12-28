@@ -1,0 +1,231 @@
+---
+type: plan
+---
+
+# Plan: Games in one layout
+
+## Goal
+
+The Library is one layout that a pointer and a controller use alike, on
+the MacBook's own screen and on a TV: the consoles across the top, the
+chosen game large over its fan art, and the console's every game under it.
+Nothing is switched to go from the desk to the couch.
+
+The Library today has two looks: three panes with small words for a
+pointer, and a TV screen, `games/tv.js`, that a controller opens from it.
+This plan grows the TV screen until it holds everything the three panes
+do, makes it the page, and deletes the panes.
+
+## Decisions
+
+### How it is built
+
+- **The view becomes the page.** `games/tv.js` already draws from what
+  `games/library.js` hands it as `R.library`, so it grows into the one
+  layout while the three panes stay the page, and takes their place in one
+  step once nothing is left in them.
+- **`games/library.js` stays the one owner of what is chosen and what is
+  done.** Play, Download, saves and the controllers' status are its own,
+  and the layout calls nothing else.
+- **One face is left at the end.** `toFace` and `desk` in
+  `games/library.js` exist for two looks, so they go with the panes.
+- **The word TV goes with the second look.** `games/tv.js` becomes
+  `games/library-view.js` and its `games-tv` classes `games-view`, in the
+  step that makes it the page.
+- **Its sizes follow the window,** its smallest words 24px on a 1080p TV,
+  down to a floor of 1rem, under which the wall loses columns instead.
+- **A narrow window gets the same layout:** under 56rem the screen beside
+  the game goes, the buttons wrap and the top row scrolls.
+- **A Mac with no helper, a phone and an iPad get the same layout** with
+  no Play, Saves or controller button, as the Library shows them less
+  today.
+- **What moves follows Carbon's motion,** and nothing moves under reduced
+  motion.
+- **Words over the fan art stand on a shade of the theme's own
+  background,** so they read in a light theme and a dark one.
+
+### The screen
+
+- **The top row holds the pages' menu, the playlists, the consoles and
+  Search.** A console is its drawing from `games/brand/consoles/` and a
+  playlist its picture, each with its name while it is chosen or under the
+  pointer, so every one fits. A console this Mac is not set up for is
+  faded.
+- **The chosen game fills the top of the page over its fan art:** its
+  facts, its logo, its description, when it was last played and its
+  buttons at the left, and at the right a screen that shows its screenshot
+  at once and its clip after a moment.
+- **Four buttons stand under the game:** Play or Download with its size,
+  Saves with how many, the controller with Ready or Needs a fix, and ⋮ for
+  the game's options.
+- **The wall is under the game:** its head with the console's name, how
+  many games, Show, Sort and the console's Set up and settings, then every
+  cover. A game this Mac lacks is marked as the Library marks it.
+- **Scrolling the wall leaves the game as a band** under the top row: its
+  cover, logo, facts and the same four buttons, so Play is never off
+  screen.
+- **Everything else opens as a panel at the right,** over the page: Saves,
+  the controllers and the game's options. The pages' menu opens at the
+  left.
+- **One line at the foot is the page's place for words:** what is wrong at
+  rest, a move's name while it runs, and what it did or why it failed.
+- **A controller in use brings the hints at the foot and a letter on each
+  button; the pointer takes them away.** Nothing else on the page differs
+  between the two.
+- **Before the games are read the page shows the shape of itself,** and
+  where they cannot be read it says so with Try again.
+
+### What moves where
+
+| Today | In the one layout |
+| :--- | :--- |
+| Consoles and Handhelds, the left pane | the top row, after the playlists |
+| Playlists and New playlist, the left pane | the top row, first, New playlist after the last |
+| A playlist's ⋮ | the wall's head, over a playlist |
+| The Library panel under 56rem | gone, since the top row scrolls |
+| Show, Sort, Play next, Set up, the emulator's Settings gear | the wall's head, as now |
+| The emulator's Settings window | as now |
+| The TV button and `?tv` | gone; `?tv` opens the Library |
+| A cover | a press chooses it, two play it; right-click opens the game's options |
+| Dragging a cover | onto its console in the top row, or within a playlist |
+| The game's pane, the right pane | the chosen game over the wall, and the band |
+| The game's pane over the wall in a narrow window | gone, since the game is always there |
+| Play, Download | the first button under the game |
+| Saves | the second button; a panel with every save action |
+| The controller panel at the pane's foot | the third button, its status |
+| The Controllers view | the Controllers panel |
+| Favorite | the game's options, Select, and a heart on the cover |
+| Game settings ⋮ | the game's options: patches, Favorite, Finished, In a playlist, Sound, Full screen, About this copy, Manual, Remove from this Mac |
+| Manual | the game's options; its window as now |
+| About, More | the facts and description on the game; the rest in About this copy |
+| The side panel | About this copy, in the game's options |
+| The strip at the pane's foot | the line for words |
+| The starting checklist window | Play's screen, its steps over the game's title screen |
+| The site's header: pages, Search, account, app switcher | the top row: ☰ holds the pages, the account and the app switcher; Search stands at its end |
+
+What `emu-game-tile.md` and `games-library-polish.md` add to the game's
+pane goes where this table puts the pane's parts.
+
+### The buttons
+
+- **The arrows choose a cover, and A plays the chosen game.** Up from the
+  first row of covers goes to the wall's head, and up again to the top
+  row, so a controller reaches Sort, the console's settings, the pages'
+  menu and Search.
+- **X opens Saves and Y the controllers,** each closing its own again.
+- **Start opens the game's options,** as a console's own menu button
+  does; today it plays, which A does.
+- **A trigger chooses the console before or after, a bumper the next
+  letter,** the left stick pressed in turns Show, Select makes a favorite,
+  and the right stick scrolls.
+- **B goes back a step:** it closes what is open, and on the wall goes to
+  its top.
+- **The right stick pressed in opens Search with the Library's keyboard,**
+  A to Z and 0 to 9. The same keyboard types a save's name and note and a
+  playlist's name, so nothing needs a real one.
+- **The first controller Chrome lists moves the page,** and the hints name
+  its buttons as that controller prints them.
+- **A move makes one of the Library's small sounds:** its click where it
+  chose something and its thud where it went back.
+
+### Play and Download
+
+- **Download goes on while rux browses,** several at once. A bar fills
+  along each cover and the first button counts it. Pressing it again asks
+  before it stops, Keep downloading first, because stopping removes what
+  has come.
+- **A download says where it stands in the Library's words:** Resume
+  download, Try again, Sign in to download, Update the helper to download,
+  and that downloads wait while the home server is away.
+- **A console not set up is set up by the same press,** and the words
+  under the game say that Download sets it up too.
+- **Play shows its steps over the game's title screen,** in the Library's
+  words. Each question, such as Try again, Fix it or Play anyway, is
+  answered with the controller or the pointer.
+- **While the game plays the page says so and how to quit,** with Stop,
+  and the controller moves nothing.
+- **When the game quits the page is in front and has the controller
+  again, with no click.** Where macOS does not bring the browser back,
+  `games/helper/main.swift` does. The buttons held to quit the game count
+  as no press.
+- **Where the helper stops answering the page says so and offers Start.**
+
+### Saves
+
+- **Saves is a panel at the right.** It lists the game's saves, the one in
+  use marked, with Start a new save first, and under each its last play,
+  its note and, for a Pokémon game, its trainer, badges and party. It
+  opens on the save in use, so a second press starts nothing.
+- **A save offers everything its menu does today:** Use this save, Rename,
+  its note, Duplicate, Earlier copies, Download and Delete, and the panel
+  ends with Add a save from a file and the bin's Bring back. Delete is
+  asked first with Keep it chosen, and says the save stays in the bin for
+  30 days.
+- **What the Library says about saves it says here:** quit the game first,
+  deleting the save in use starts a new one, and a console that keeps its
+  saves in the emulator opens no panel.
+
+### Controllers
+
+- **The panel shows every controller kept, on or off,** each with its
+  player, Ready, Needs a fix or New, and its battery.
+- **One that is on opens the console's buttons.** The console's own
+  controller is drawn as the map draws it, each press lighting its button,
+  beside a list of the console's buttons with the controller's own for
+  each. Where it needs a fix it says why and offers Set up.
+- **A controller's own options are in its row:** Set up, Rename, First to
+  Fourth, and Same as another or Its own controller.
+- **A press in the panel only lights its place,** so B is held to close
+  it.
+
+### Who sees what
+
+- **A member sees what the owner set and changes none of it,** as in the
+  Library: no Favorite, so no Select hint, and no Set up. Saves are each
+  account's own.
+
+### What this plan leaves alone
+
+- **The other pages:** Pokémon, Collection, Problems, Status, Saves and
+  Emulators keep their layouts and the site's header.
+- **The emulator's Settings window, the manual's window and a map's own
+  screen** keep their shapes.
+
+A mock of the layout with made-up games is
+`design/m/games-one-layout.html`, an uncommitted page on rux's Mac.
+
+## Questions
+
+1. The Library's top row takes the place of the site's header, and the
+   other Games pages keep the header. Should they get the top row too?
+
+## Tasks
+
+- [ ] Reshape the view to the one layout: the top row with playlists and
+      consoles, the chosen game, the wall under it with its head, and the
+      band, still opened by the TV button.
+- [ ] The pointer on the view: a press chooses and two play, the wheel
+      scrolls, a cover drags onto its console, and the hints and letters
+      show only for a controller.
+- [ ] The wall's head on the view: Show, Sort, Play next, Set up, the
+      emulator's Settings and a playlist's ⋮, each reached by a
+      controller.
+- [ ] The game's options as a panel: everything Game settings ⋮, About
+      this copy and Manual hold.
+- [ ] The Saves panel's remaining actions: Rename, its note, Earlier
+      copies, Download, Add a save from a file and Bring back.
+- [ ] The Controllers panel: each controller with its status, the
+      console's buttons lit by presses, why one needs a fix, Set up, and
+      a controller's own options.
+- [ ] Search in the top row, and the Library's keyboard for a save's name
+      and note and a playlist's name.
+- [ ] The pages' menu in the top row, with the account and the app
+      switcher.
+- [ ] What a member sees, a Mac with no helper, a narrow window, a phone
+      and an iPad.
+- [ ] Make the view the page: delete the three panes, the TV button, the
+      second face and what `?tv` does, rename `games/tv.js` and its
+      classes, and bring `games/README.md` and
+      `games/docs/feature-map.md` to it.
+- [ ] Delete the mocks, `design/m/tv-layouts.html` and
+      `design/m/games-one-layout.html`, and their pictures.

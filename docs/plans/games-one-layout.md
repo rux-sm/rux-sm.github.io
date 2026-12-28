@@ -11,10 +11,9 @@ the MacBook's own screen and on a TV: the consoles across the top, the
 chosen game large over its fan art, and the console's every game under it.
 Nothing is switched to go from the desk to the couch.
 
-Games opens in that layout, `games/tv.js`, where the helper answers and
-the window is wide. The three panes it grew out of are still behind it,
-one press away, for what the layout lacks. This plan grows the layout
-until it holds everything the panes do, and deletes the panes.
+Games opens in that layout, `games/tv.js`, on every window. The three
+panes it grew out of are still behind it, one press away, and this plan
+deletes them.
 
 ## Decisions
 
@@ -36,10 +35,15 @@ until it holds everything the panes do, and deletes the panes.
 - **Its sizes follow the window,** its smallest words 24px on a 1080p TV,
   down to a floor of 1rem, under which the wall loses columns instead.
 - **A narrow window gets the same layout:** under 56rem the screen beside
-  the game goes, the buttons wrap and the top row scrolls.
+  the game goes, the buttons wrap, the top row scrolls, the band keeps
+  the game's next move and its options, and the wall's tools go under its
+  name. Under 42rem the wall is three covers across.
 - **A Mac with no helper, a phone and an iPad get the same layout** with
-  no Play, Saves or controller button, as the Library shows them less
-  today.
+  no Play, Saves or controller button, and no setting that is for where
+  games play. A Mac at a desk is told its helper is not running, or is
+  too old, over the game's buttons, with the move that brings one.
+- **A panel has a Close while the pointer is in use,** since a panel that
+  fills a phone leaves no shade to press.
 - **What moves follows Carbon's motion,** and nothing moves under reduced
   motion.
 - **Words over the fan art stand on a shade of the theme's own
@@ -209,21 +213,14 @@ pane goes where this table puts the pane's parts.
 - **The emulator's Settings window, the manual's window and a map's own
   screen** keep their shapes.
 
-A mock of the layout with made-up games is
-`design/m/games-one-layout.html`, an uncommitted page on rux's Mac.
-
 ## Questions
 
 None open.
 
 ## Tasks
 
-- [ ] What a member sees, a Mac with no helper, a narrow window, a phone
-      and an iPad.
 - [ ] Make the view the page: delete the three panes, the button over
       their wall, Old layout at the view's foot and the second face, rename
       `games/tv.js` and its
       classes, and bring `games/README.md` and
       `games/docs/feature-map.md` to it.
-- [ ] Delete the mocks, `design/m/tv-layouts.html` and
-      `design/m/games-one-layout.html`, and their pictures.

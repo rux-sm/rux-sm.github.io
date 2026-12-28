@@ -20,10 +20,11 @@
 
    It draws only what `R.library` hands it and changes nothing itself: the
    Library chooses, plays and downloads, and tells this face what changed.
-   Games opens in it where the helper answers and the window is as wide as
-   the Library's three panes, 65.25rem. B on the wall's first row goes to
-   the three panes, which hold what this layout lacks yet, and the button
-   over their wall comes back. It stands under the site's header while the
+   Games opens in it on every window. Where no helper answers, as on a
+   phone, an iPad or a Mac whose helper is not running, the game has only
+   its options, and a Mac is told so over the game's buttons with the move
+   that starts one. B on the wall's first row goes to the three panes, and
+   the button over their wall comes back. It stands under the site's header while the
    pointer or the keyboard is in use, and fills the window, over the
    header, while a controller is.
 
@@ -56,7 +57,6 @@
   const $ = id => document.getElementById(id);
   const { el, nameOf } = R;
   const root = $('games-tv');
-  const roomy = matchMedia('(min-width: 65.25rem)');
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const keyOf = g => `${g.system}/${g.title}`;
   // The Library's hand, once the view is open, and whether it is.
@@ -79,10 +79,6 @@
     $('main-content').inert = shown;
     document.querySelector('.rux--header').inert = shown && byPad;
   }
-  const wanted = () => roomy.matches;
-  // Whether the helper answered when Games was last open in this browser,
-  // which library.js keeps: the view's shape stands at the start only then.
-  const helped = () => { try { return localStorage.getItem('emu-foot') > 0; } catch { return false; } };
 
   // The wall's games, under Show and in Sort's order.
   const games = () => L.games();
@@ -185,9 +181,10 @@
     b.type = 'button';
     b.tabIndex = -1;
     b.dataset.game = keyOf(g);
+    // Where a game is, is known only where the helper answers.
     const here = ['held', 'arriving'].includes(L.stands(g).state);
     const marks = [g.notes?.favourite && 'favorite', g.notes?.finished && 'finished'].filter(Boolean);
-    b.setAttribute('aria-label', [`${nameOf(g)}, ${here ? 'on this Mac' : 'on the server'}`, ...marks].join(', '));
+    b.setAttribute('aria-label', [L.helper() ? `${nameOf(g)}, ${here ? 'on this Mac' : 'on the server'}` : nameOf(g), ...marks].join(', '));
     const art = R.cover(g, 'games-cover-art');
     // A bar along its foot fills as it downloads, empty while its console is set up first.
     const s = L.stands(g);
@@ -483,17 +480,27 @@
   // Download with its size; Saves with how many, greyed where there is none
   // to choose; and the controllers, Ready or Needs a fix, greyed where none
   // is on. They are drawn again only where one has changed, so a press is
-  // never lost to a download's count.
+  // never lost to a download's count. Where no helper answers the game has
+  // only its options, and over them a Mac at a desk is told why, with the
+  // move that brings a helper.
+  let noticed = null;
   function drawActs() {
     const g = L.game();
+    const mac = L.helper();
+    const why = L.notice();
+    if (why !== noticed) {
+      noticed = why;
+      $('games-tv-notice').replaceChildren(...(why ? [L.noticeBox()] : []));
+      $('games-tv-notice').hidden = !why;
+    }
     const [words, run] = L.next(g);
-    const saves = L.saves(g);
-    const players = L.players();
+    const saves = mac ? L.saves(g) : null;
+    const players = mac ? L.players() : [];
     const pads = !players.length ? ['off', 'No controller'] : players.some(p => p.words === 'Fix') ? ['warn', 'Needs a fix'] : ['ok', 'Ready'];
     // A on a game that is coming stops it, after asking.
     const coming = L.stands(g).state === 'arriving';
     const note = L.note(g);
-    const all = [['a', words, !run && !coming, 'main'], ['x', saves.count ? `Saves · ${saves.count}` : 'Saves', saves.off, ''], ['y', pads[1], false, pads[0]], ['start', 'Options', false, 'more']];
+    const all = [...(mac ? [['a', words, !run && !coming, 'main'], ['x', saves.count ? `Saves · ${saves.count}` : 'Saves', saves.off, ''], ['y', pads[1], false, pads[0]]] : []), ['start', 'Options', false, 'more']];
     const key = JSON.stringify([all, note, byPad && padOn() && L.key('a')]);
     if (key === said.acts) return;
     said.acts = key;
@@ -864,7 +871,7 @@
     drawHints();
     if (shown) waitClip(shown);
   }
-  $('games-tv-saves-shade').addEventListener('click', () => { if (panel) closeSaves(); });
+  for (const id of ['games-tv-saves-shade', 'games-tv-saves-close']) $(id).addEventListener('click', () => { if (panel) closeSaves(); });
   function onSaves(move) {
     const { can, at } = savesAt();
     const again = change => { Object.assign(panel, change); drawSaves(); drawHints(); };
@@ -998,7 +1005,7 @@
     drawHints();
     if (shown) waitClip(shown);
   }
-  $('games-tv-pads-shade').addEventListener('click', () => { if (ctl) closeControllers(); });
+  for (const id of ['games-tv-pads-shade', 'games-tv-pads-close']) $(id).addEventListener('click', () => { if (ctl) closeControllers(); });
   function onControllers(move) {
     const at = controllerAt();
     const again = change => { Object.assign(ctl, change); drawControllers(); drawHints(); };
@@ -1113,7 +1120,7 @@
     drawHints();
     if (shown) waitClip(shown);
   }
-  $('games-tv-options-shade').addEventListener('click', () => { if (opts) closeOptions(); });
+  for (const id of ['games-tv-options-shade', 'games-tv-options-close']) $(id).addEventListener('click', () => { if (opts) closeOptions(); });
   // A row pressed: what it does, and then the page as it stands, the panel's rows read again while it is open.
   async function runOption(o) {
     if (o.opens || o.ask) closeOptions(true);
@@ -1314,8 +1321,8 @@
     } else if (move === 'lb' || move === 'rb') letter(move === 'rb');
     else if (move === 'l3') show();
     else if (move === 'select') { if (L.owner()) favourite(); }
-    else if (move === 'x') openSaves();
-    else if (move === 'y') openControllers();
+    else if (move === 'x') { if (L.helper()) openSaves(); }
+    else if (move === 'y') { if (L.helper()) openControllers(); }
   }
   // THE DRAG, with the mouse. A cover let go on its own console in the top
   // row plays, or downloads and then plays, and one let go on another cover
@@ -1458,8 +1465,14 @@
 
   // THE FACE the Library tells.
   const face = {
-    // Without the helper there is no view.
-    stood: () => { if (!L.helper()) { close(); return; } drawPlaces(); drawWall(); drawActs(); },
+    // A helper that stops answering takes what needs it away.
+    stood: () => {
+      if (!L.helper()) { if (panel) closeSaves(); if (ctl) closeControllers(); }
+      drawPlaces();
+      drawWall();
+      drawActs();
+      drawHints();
+    },
     // A playlist's picture is drawn again with its row, and its name with
     // the wall; one that is gone closes its options.
     lists: () => {
@@ -1494,11 +1507,9 @@
     move: move => { const woke = !byPad && Boolean(panel?.edit ?? ctl?.edit ?? opts?.edit); used('pad'); if (!woke) go(move); },
   };
 
-  // OPENING AND CLOSING. The view opens only where it is offered, and a
-  // window made narrower than that closes it.
+  // OPENING AND CLOSING.
   function open() {
     L = R.library;
-    if (!L.helper() || !roomy.matches) { close(); return; }
     on = true;
     byPad = padOn();
     pointing = !byPad;
@@ -1557,10 +1568,9 @@
     $('games-tv-said').classList.add('games-tv__said--bad');
     again.focus();
   }
-  roomy.addEventListener('change', () => { if (on && !roomy.matches) close(); });
   $('games-tv-go').addEventListener('click', open);
   // At the page's start the view's shape stands until the Library has read the games.
-  if (wanted() && helped()) stand(true);
+  stand(true);
 
-  R.tv = { wanted, open, close, failed };
+  R.tv = { open, close, failed };
 })();

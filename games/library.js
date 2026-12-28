@@ -1361,6 +1361,8 @@
 
   // The one next move, its words and what it does, or null where it waits.
   function nextOf(g) {
+    // With no helper answering there is no move.
+    if (!helper) return [''];
     const s = stands(g);
     const state = stateOf(g.system);
     if (starting === keyOf(g)) return ['Starting…'];
@@ -2995,20 +2997,24 @@
     requestAnimationFrame(watch);
   }
 
+  // What a Mac at a desk is told of its helper: '' where one answers that
+  // is new enough, and on anything that is no such Mac; `noticeBox` is the
+  // notice itself, with its move.
+  const noticeNow = () => (!R.helper.onMac ? '' : !helper ? 'absent' : R.helper.tooOld(helper.version) ? `stale ${helper.version}` : '');
+  const noticeBox = () => (helper ? R.helper.stale(helper.version) : R.helper.absent(look));
   function render() {
     const mac = Boolean(helper);
     for (const id of ['games-strip', 'games-about']) $(id).hidden = !mac;
-    // The one layout needs the helper, as the game's pane does.
-    $('games-tv-go').hidden = !mac;
+    $('games-tv-go').hidden = false;
     $('games-library').classList.toggle('games-library--mac', mac);
     // A Mac at a desk with no helper answering, or one too old for this
     // page, is told so over the library, with the move that brings one.
     const absent = $('games-absent');
-    const why = !R.helper.onMac ? '' : !mac ? 'absent' : R.helper.tooOld(helper.version) ? `stale ${helper.version}` : '';
+    const why = noticeNow();
     absent.hidden = !why;
     if (absent.dataset.why !== why) {
       absent.dataset.why = why;
-      absent.replaceChildren(...!why ? [] : why === 'absent' ? [R.helper.absent(look)] : [R.helper.stale(helper.version)]);
+      absent.replaceChildren(...!why ? [] : [noticeBox()]);
     }
     if (mac) renderStrip();
     keepShown();
@@ -3878,10 +3884,10 @@
     try { localStorage.setItem(OPENS, R.BOX[chosen]); localStorage.setItem(FOOT, helper ? 1 : 0); } catch { /* the skeleton keeps the usual shape */ }
     render();
     showChosen();
-    // Games opens in the one layout, but for a link to a game's details, which the three panes hold.
-    if (R.tv.wanted()) { if (helper && !(asked && details)) R.tv.open(); else R.tv.close(); }
+    // Games opens in the one layout, a link to a game's details with its panel over it.
+    R.tv.open();
     if (helper) { watchPlay(); askServer(); readFull(); }
-    if (asked && (details || !helper)) openGame(asked, coverOf(asked));
+    if (asked && details) openGame(asked, null);
   }
 
   // A GAME SEARCH FOUND IS CHOSEN IN PLACE, by its key, as its link chooses
@@ -3947,6 +3953,8 @@
   R.library = {
     owner: () => owner,
     helper: () => Boolean(helper),
+    notice: noticeNow,
+    noticeBox,
     loud: () => loud,
     sound: name => sfx[name]?.(),
     dark: darkNow,
@@ -3999,8 +4007,8 @@
         acts: [...acts.filter(a => a.id === 'buttons'), ...fix, ...acts.filter(a => a.id !== 'buttons')] };
     }),
     padsFor: () => padNow?.consoleName ?? '',
-    // Controllers is a view's own button.
-    options: g => optionsOf(g, { manual: true }).then(rows => rows.filter(o => o.id !== 'pads')),
+    // Controllers is a view's own button, and what is set for every game is for where games play.
+    options: g => optionsOf(g, { manual: true }).then(rows => rows.filter(o => o.id !== 'pads' && (helper || o.group !== 'every'))),
     over: () => Boolean(layer()),
     sorts: () => sortsNow().map(([id, words]) => ({ id, words, on: id === sortNow() })),
     sort: id => { if (id !== sortNow()) { sorting = id; showAgain(); } },

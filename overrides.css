@@ -9,20 +9,34 @@
    `:where()`, so each stays at Carbon's own specificity and a theme's rule
    for a tile still wins.
 
-   THE TILES are Carbon's, at Carbon's size and padding: as many to a row as
-   fit at 16rem or wider, sharing the row's width, 8px apart on a phone and
-   16px from 42rem. A tile is three parts on one line: the icon, the name,
-   which takes the room, and the key. */
+   THE TILES are Carbon's, at Carbon's size and padding, in a list 44rem
+   wide at most that stands in the page's middle: two to a row where two
+   fit at 16rem or wider and one on a phone, sharing the row's width, 8px
+   apart on a phone and 16px from 42rem. A tile is three parts on one line:
+   the icon, the name, which takes the room, and the key.
+   FROM 42rem THE LIST STARTS WHERE EIGHT TILES STAND IN THE WINDOW'S MIDDLE,
+   half the window less 15rem under the page's top: half the 19rem those
+   four rows take, the 5rem of header and page padding above the list, and
+   half a rem to sit a little high. It is a start and not a centring, so
+   the first tile stays where it is while a search narrows the list, and a
+   window too short for it starts the list at the top. */
+/* The margins are written on the element's own name, because Carbon's reset
+   clears margins by element name and `:where()` alone weighs less than it. */
+:is(ul, p):where(#app-list, #app-none) {
+  box-sizing: border-box;
+  inline-size: min(44rem, 100%);
+  margin-inline: auto;
+}
 :where(#app-list) {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: var(--rux-spacing-03);
-  margin: 0;
   padding: 0;
   list-style: none;
 }
 @media (min-width: 42rem) {
   :where(#app-list) { gap: var(--rux-spacing-05); }
+  ul:where(#app-list) { margin-block-start: max(0px, 50dvh - 15rem); }
 }
 :where(#app-list) .rux--tile--clickable {
   display: grid;
@@ -69,6 +83,6 @@
   :where(#app-list) kbd { display: grid; }
 }
 
-/* The line that says nothing matches, in the secondary text, a tile's gap
-   under the emptied list. */
-:where(#app-none) { margin: 0; color: var(--rux-text-secondary); }
+/* The line that says nothing matches, in the secondary text, where the
+   first tile stood. */
+:where(#app-none) { color: var(--rux-text-secondary); }

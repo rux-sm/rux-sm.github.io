@@ -4108,7 +4108,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 #scheduler-panel-body .rux--tab-content > :not([hidden]) ~ .scheduler-panel-section::before {
   content: "";
   display: block;
-  margin-inline: calc(-1 * var(--rux-spacing-05));
+  margin-inline: calc(-1 * var(--rux-spacing-05)) calc(-1 * var(--scheduler-panel-end));
   margin-block-end: var(--rux-spacing-05);
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }

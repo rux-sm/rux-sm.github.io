@@ -416,9 +416,23 @@
    would be placed in a second. The form is its own layer, so a field's
    raised part, such as a date's calendar, stays under the bar's glass. */
 #scheduler-panel-body {
+  --scheduler-panel-end: var(--rux-spacing-05);
   grid-area: 3 / 1 / 5;
   isolation: isolate;
   scroll-padding-block-start: var(--scheduler-switch-size, 0px);
+  /* A tab too short to scroll keeps the room of a bar that is always shown,
+     so the fields stand on one edge from tab to tab. */
+  scrollbar-gutter: stable;
+}
+/* A scrollbar that floats takes no room, and under a pointer it widens to
+   16px, all of Carbon's padding, so the fields end 24px in, 8px clear of it.
+   One that is always shown stands outside the padding, which stays 16px. A
+   finger never widens the bar, so a phone keeps the 16px too. */
+@media (any-hover: hover) {
+  #scheduler-panel-body {
+    --scheduler-panel-end: max(var(--rux-spacing-05), var(--rux-spacing-06) - var(--scheduler-scrollbar-w));
+    padding-inline-end: var(--scheduler-panel-end);
+  }
 }
 #scheduler-panel-body::before {
   content: "";

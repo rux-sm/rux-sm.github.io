@@ -82,6 +82,14 @@
    surface: the scheduler's find-a-trip window closes on Escape with a query typed.
    NOT VERIFIED: the open width, which that page's tab was not in front to animate.
 
+   THE PASSWORD FIELD'S BUTTON verified live 2026-12-28 on
+   https://react.carbondesignsystem.com/iframe.html?id=components-passwordinput--default
+   A press turns the input to text, its glyph to the struck-out eye and its tooltip to
+   Hide password, keeps focus on the button, and a second press puts all three back.
+   THE SECOND GLYPH AND WORDS ARE THE PAGE'S, in `data-rux-shown-icon` and
+   `data-rux-shown-label` on the button, so the page names its icon whole and its
+   sprite carries it.
+
    NOT VERIFIED: the indeterminate checkbox. `data-rux-indeterminate` is this project's
    own attribute -- `indeterminate` is a DOM property with no HTML form, so there is no
    Carbon markup to compare it against.
@@ -133,6 +141,24 @@
     // either one must hear this the same way it hears the keyboard.
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  /* ── password field: its button shows what was typed, and hides it again ── */
+  function setPasswordShown(button, shown) {
+    const field = button.closest('.rux--text-input__field-wrapper');
+    const input = field?.querySelector('.rux--password-input');
+    if (!input || input.disabled) return;
+    const use = button.querySelector('use');
+    const data = button.dataset;
+    // What the markup shipped is the hidden state's, kept the first time.
+    data.ruxHiddenLabel ??= button.getAttribute('aria-label') ?? '';
+    if (use) data.ruxHiddenIcon ??= use.getAttribute('href');
+    input.type = shown ? 'text' : 'password';
+    const label = shown ? (data.ruxShownLabel ?? 'Hide password') : data.ruxHiddenLabel;
+    button.setAttribute('aria-label', label);
+    const tip = field.querySelector('.rux--tooltip-content');
+    if (tip) tip.textContent = label;
+    if (use && data.ruxShownIcon) use.setAttribute('href', shown ? data.ruxShownIcon : data.ruxHiddenIcon);
   }
 
   /* ── fluid focus ───────────────────────────────────────────────────────── */
@@ -256,6 +282,13 @@
     const stepper = event.target.closest('.rux--number__control-btn');
     if (stepper) { step(stepper); return; }
 
+    const reveal = event.target.closest('.rux--text-input--password__visibility__toggle');
+    if (reveal) {
+      const input = reveal.closest('.rux--text-input__field-wrapper')?.querySelector('.rux--password-input');
+      setPasswordShown(reveal, input?.type === 'password');
+      return;
+    }
+
     const edit = event.target.closest('.rux--edit-in-place__btn-edit');
     if (edit) {
       editInPlace(edit)?.querySelector('.rux--edit-in-place__text-input')?.focus();
@@ -304,5 +337,6 @@
     toggle: (root, on) => setToggle(root, on ?? root.querySelector('.rux--toggle__button')?.getAttribute('aria-checked') !== 'true'),
     step,
     syncSearch,
+    showPassword: setPasswordShown,
   };
 })();

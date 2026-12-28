@@ -3,9 +3,9 @@
    --------------------------------------------------------------------------
    An address opened without a log-in comes to its project's log-in page,
    with ?next=<address>; account.js logs in to that project. The page's own
-   markup says its way in: a Google button, or a form for a username and
-   password. Google comes back to this page, with the log-in or the reason
-   there is none in the address.
+   markup says its ways in: a form for a username and password, and a Google
+   button where it has one. Google comes back to this page, with the log-in or
+   the reason there is none in the address.
    After logging in, the account goes to that address when its access opens
    it, and otherwise to its landing: Home, or its one app when it has only one.
    window.Rux.access, from /funnel.js, decides both. Only a path on this site
@@ -16,6 +16,12 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const google = $('login-google');
+  const form = $('login-form');
+  const username = $('login-username');
+  const password = $('login-password');
+  const submit = $('login-submit');
+  // One log-in at a time: while either way runs, both buttons are off.
+  const busy = on => { submit.disabled = on; if (google) google.disabled = on; };
   const say = text => { $('login-error-text').textContent = text || ''; $('login-error').hidden = !text; };
   const access = window.Rux?.access;
   const account = window.Rux?.account;
@@ -40,7 +46,7 @@
   // A local preview has no account layer, except the cloud preview on :8641.
   if (!account?.signIn || !access) {
     say('This preview has no log-in. Open http://localhost:8641/, the cloud preview, to log in.');
-    (google ?? $('login-submit')).disabled = true;
+    busy(true);
     return;
   }
 
@@ -54,28 +60,25 @@
     } else if (new URLSearchParams(location.hash.slice(1)).has('error')) {
       say("Google didn't log you in. Try again.");
     }
-  } catch { /* the way in stands */ }
+  } catch { /* the ways in stand */ }
 
   if (google) {
     google.addEventListener('click', async () => {
-      google.disabled = true;
+      busy(true);
       say('');
       const back = `${location.origin}${location.pathname}${next ? `?next=${encodeURIComponent(next)}` : ''}`;
       const problem = await account.signInWithGoogle(back).catch(() => "Can't log in right now. Try again.");
-      if (problem) { say(problem); google.disabled = false; }
+      if (problem) { say(problem); busy(false); }
     });
-    // Back from Google can show this page as it was left, its button off.
-    window.addEventListener('pageshow', () => { google.disabled = false; });
-    return;
+    // Back from Google can show this page as it was left, its buttons off.
+    window.addEventListener('pageshow', () => busy(false));
+  } else {
+    username.focus();
   }
 
-  const username = $('login-username');
-  const password = $('login-password');
-  const submit = $('login-submit');
-  username.focus();
-  $('login-form').addEventListener('submit', async event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    submit.disabled = true;
+    busy(true);
     say('');
     try {
       const problem = await account.signIn(username.value, password.value, $('login-captcha'));
@@ -85,7 +88,7 @@
     } catch {
       say("Can't log in right now. Try again.");
     } finally {
-      submit.disabled = false;
+      busy(false);
     }
   });
 })();

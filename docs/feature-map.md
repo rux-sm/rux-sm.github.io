@@ -43,12 +43,14 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 
 ## Log in
 
-`/login/` has Continue with Google alone, which goes to Google and comes back
-to the page. Someone's first Google log-in makes their account, which opens
-nothing until the owner ticks an app under Access. `/scheduler/login/` has
-Username, Password and Log in alone, with a Turnstile check that shows only
-when Cloudflare asks for a press; a username is turned into an address on
-`staff.invalid`.
+`/login/` is a card with Username, Password and Log in, then Continue with
+Google, which goes to Google and comes back to the page. Someone's first Google
+log-in makes their account; one with a password is made in the Supabase
+dashboard. Either opens nothing until the owner ticks an app under Access.
+`/scheduler/login/` has Username, Password and Log in alone. A password log-in
+carries a Turnstile check that shows only when Cloudflare asks for a press; a
+username is turned into an address on `staff.invalid`, and a full email address
+is used as typed. The eye in `/login/`'s Password shows what was typed.
 After a log-in the page goes to `?next=` if the account may open it, else
 to its landing: `/`, or its one app. An account with no app is told so and
 logged out at once.

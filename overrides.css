@@ -86,3 +86,56 @@
 /* The line that says nothing matches, in the secondary text, where the
    first tile stood. */
 :where(#app-none) { color: var(--rux-text-secondary); }
+
+/* THE LOG-IN PAGE: one card, Carbon's tile, 26rem wide at most in the page's
+   middle, with a hairline round it, and About and Privacy under it. As the
+   tiles above do, it starts from the window's middle, half the window less
+   19rem under the page's top, so an error that opens in it moves nothing over
+   it, and a window too short starts it at the top. Its margins are on the
+   element's own name, as the tiles' are. */
+div:where(#login-card) {
+  display: grid;
+  gap: var(--rux-spacing-05);
+  inline-size: min(26rem, 100%);
+  margin-inline: auto;
+  margin-block-start: max(0px, 50dvh - 19rem);
+}
+:where(#login-card) .rux--tile { padding: var(--rux-spacing-06); border: 1px solid var(--rux-border-subtle-01); }
+@media (min-width: 42rem) {
+  :where(#login-card) .rux--tile { padding: var(--rux-spacing-07); }
+}
+:where(#login-form) { display: grid; gap: var(--rux-spacing-06); background: none; }
+:where(#login-form) > h1 { text-align: center; }
+:where(#login-form) .rux--inline-notification { max-inline-size: none; margin: 0; }
+/* The two ways in are one width, their words in the middle. */
+:where(#login-form) .rux--btn:where(#login-submit, #login-google) {
+  inline-size: 100%;
+  max-inline-size: none;
+  justify-content: center;
+  padding-inline: var(--rux-spacing-05);
+}
+/* "or continue with", between two hairlines. */
+:where(#login-or) {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--rux-spacing-05);
+  color: var(--rux-text-secondary);
+}
+:where(#login-or)::before,
+:where(#login-or)::after { content: ""; block-size: 1px; background: var(--rux-border-subtle-02); }
+:where(#login-links) { display: flex; justify-content: center; gap: var(--rux-spacing-06); }
+
+/* GOOGLE'S BUTTON WEARS GOOGLE'S COLOURS, its light button on a light theme
+   and its dark one on a dark, so they are not tokens; the id outweighs what a
+   theme says of a tertiary button. Its shape and its focus stay the theme's. */
+#login-google { gap: .625rem; }
+/* The 20px G is taller than the words' line, and must not make the button taller
+   than Log in. */
+#login-google > svg { flex: none; margin-block: -1px; }
+#login-google:not(:disabled) {
+  background: light-dark(#fff, #131314);
+  border-color: light-dark(#747775, #8e918f);
+  color: light-dark(#1f1f1f, #e3e3e3);
+}
+#login-google:not(:disabled):hover { background: light-dark(#f2f2f2, #1f1f20); }

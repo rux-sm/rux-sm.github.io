@@ -7,7 +7,7 @@
    project's log-in page uses. On ruxio-scheduler a staff account is a
    Supabase user linked to a row in public.profiles, which my_staff_profile()
    returns; ruxio-apps has no staff, and its accounts log in with
-   Google alone. There is no anonymous session. Without a login, as in a
+   Google or with a username and password. There is no anonymous session. Without a login, as in a
    local preview, these pages use the profile this browser keeps.
 
    WITH A LOGIN, staff or not, the account panel says who is logged in and
@@ -133,7 +133,7 @@
     return error ? "Can't log in right now. Try again." : null;
   };
 
-  // The Scheduler's log-in form: resolves null once an account with access is
+  // A log-in page's form: resolves null once an account with access is
   // logged in, or a sentence to show.
   const signIn = async (username, password, captchaHost) => {
     const email = usernameToEmail(username);
@@ -147,6 +147,7 @@
         ? "That username and password don't match."
         : "Can't log in right now. Try again.";
     }
+    if (!scheduler) await startProfile(data.user).catch(() => {});
     return admit(data.user);
   };
 

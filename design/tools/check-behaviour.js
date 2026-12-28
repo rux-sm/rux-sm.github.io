@@ -784,6 +784,21 @@
     }
   })();
 
+  // ── form-controls: the password field's button ────────────────────────────
+  (() => {
+    const button = fixture('#text-input').querySelector('.rux--text-input--password__visibility__toggle');
+    const input = button?.closest('.rux--text-input__field-wrapper')?.querySelector('input');
+    if (!button || !input) return skip('form-controls', 'the password button shows and hides', 'no password field on this page');
+    const state = () => `${input.type}, ${button.getAttribute('aria-label')}, ${button.querySelector('use')?.getAttribute('href')}`;
+    const start = state();
+    click(button);
+    const shown = state();
+    click(button);
+    record('form-controls', 'the password button shows and hides',
+      shown === 'text, Hide password, #i-view--off' && state() === start && start.startsWith('password,'),
+      `${start} -> ${shown} -> ${state()}`);
+  })();
+
   // ── list-box: the dropdown its consumers are built from ───────────────────
   (() => {
     const trigger = fixture('#dropdown').querySelector('button[role="combobox"]');

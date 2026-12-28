@@ -129,9 +129,13 @@ pane goes where this table puts the pane's parts.
   scrolls.
 - **B goes back a step:** it closes what is open, and on the wall goes to
   its top.
-- **The right stick pressed in opens Search with the Library's keyboard,**
-  A to Z and 0 to 9. The same keyboard types a save's name and note and a
-  playlist's name, so nothing needs a real one.
+- **The right stick pressed in opens Search with the Library's keys,**
+  A to Z and 0 to 9, as large as the layout. The same letters type a
+  name: a save's, its note, a controller's and a playlist's, so nothing
+  needs a real keyboard.
+- **A name typed by a controller follows a console's keyboard:** A types
+  the key the stick is on, X takes a letter off, Y is a space, Start
+  keeps it and B puts it back. The first letter is a capital.
 - **The first controller Chrome lists moves the page,** and the hints name
   its buttons as that controller prints them.
 - **A move makes one of the Library's small sounds:** its click where it
@@ -170,10 +174,9 @@ pane goes where this table puts the pane's parts.
   ends with Add a save from a file and the bin's Bring back. Delete is
   asked first with Keep it chosen, and says the save stays in the bin for
   30 days.
-- **Rename and its note are a field under the save,** typed on the Mac's
-  keyboard: Return or A keeps what was typed, Esc or B puts it back.
-  Earlier copies is a list under the save, and Add a save from a file
-  opens this Mac's own file window.
+- **Rename and its note are a field under the save,** with the keys
+  under it for a controller. Earlier copies is a list under the save,
+  and Add a save from a file opens this Mac's own file window.
 - **What the Library says about saves it says here:** quit the game first,
   deleting the save in use starts a new one, and a console that keeps its
   saves in the emulator opens no panel.
@@ -183,9 +186,9 @@ pane goes where this table puts the pane's parts.
 - **The panel shows every controller kept, on or off,** each with its
   place, its player, its battery, and Ready, New, or Needs a fix and why.
 - **A controller's own options are in its row:** Buttons, Fix it where it
-  needs one, First to Fourth, and Same as another or Its own controller.
-  Rename joins them with the keyboard for names, and Set up once a
-  controller alone can skip a button it lacks and keep what it learnt.
+  needs one, Rename, First to Fourth, and Same as another or Its own
+  controller. Set up joins them once a controller alone can skip a
+  button it lacks and keep what it learnt.
 - **Buttons opens the map's own window,** where each press lights the
   console's button it is, so B is held to close it.
 
@@ -215,9 +218,7 @@ None open.
       its picture and Delete, with the keyboard for names.
 - [ ] A controller's Set up in the Controllers panel: a button it lacks
       skipped and what it learnt kept with no pointer.
-- [ ] Search for a controller, opened by the right stick pressed in, and
-      the Library's keyboard for a save's name and note, a playlist's
-      name and a controller's name.
+- [ ] A game found by Search chosen in place, with no page read again.
 - [ ] What a member sees, a Mac with no helper, a narrow window, a phone
       and an iPad.
 - [ ] Make the view the page: delete the three panes, the button over

@@ -2204,7 +2204,7 @@
     return [
       ...(r.open ? [{ group: 'top', id: 'buttons', words: 'Buttons', run: r.open }] : []),
       ...(r.now ? [{ group: 'top', id: 'setup', words: 'Set up', desk: true, run: () => learnPad(r, r.now.c) }] : []),
-      { group: 'top', id: 'rename', words: 'Rename', desk: true, run: () => renamePad(r, keep) },
+      { group: 'top', id: 'rename', words: 'Rename', run: () => renamePad(r, keep), type: () => padField(r, keep) },
       ...PLACES.map((name, i) => ({ group: 'place', id: `place-${i + 1}`, words: name, on: r.details.player === i + 1, run: async () => {
         try { await swapPlaces(r.id, r.details.player, i + 1); } catch (error) { sayNo(error.message); return; }
         await keep(r.name, { ...r.details, player: i + 1 }, `The ${r.name} is ${name.toLowerCase()} in the order.`);
@@ -2361,14 +2361,22 @@
     if (!modal.classList.contains('is-visible')) window.Rux.modal.open('games-learn-modal');
     frame = requestAnimationFrame(listen);
   }
-  // Rename: a field in the controller's row, Return keeping what was typed
-  // and Escape or leaving it putting the row back.
+  // Rename: `padField` is what is typed, as `saveField` is for a save, its
+  // `keep` answering with the name being kept, or false where nothing
+  // changed, and `renamePad` a field for it in the controller's row here,
+  // Return keeping what was typed and Escape or leaving it putting the row
+  // back.
+  const padField = (r, keep) => ({ label: 'Name of this controller', was: r.name, max: 60, hint: '', keep: text => {
+    const typed = text.trim();
+    return typed && typed !== r.name ? keep(typed, r.details, `Named ${typed}.`) : false;
+  } });
   function renamePad(r, keep) {
     const place = $('games-pads-list').querySelector(`[data-pad="${CSS.escape(r.id)}"]`);
     if (!place) return;
+    const typing = padField(r, keep);
     const field = el('input', 'rux--text-input rux--layout--size-lg games-save__rename');
-    Object.assign(field, { type: 'text', maxLength: 60, value: r.name });
-    field.setAttribute('aria-label', 'Name of this controller');
+    Object.assign(field, { type: 'text', maxLength: typing.max, value: typing.was });
+    field.setAttribute('aria-label', typing.label);
     const shown = [...place.children];
     for (const child of shown) child.hidden = true;
     place.append(field);
@@ -2376,11 +2384,10 @@
     const end = kept => {
       if (over) return;
       over = true;
-      const typed = field.value.trim();
+      const typed = field.value;
       field.remove();
       for (const child of shown) child.hidden = false;
-      if (kept && typed && typed !== r.name) keep(typed, r.details, `Named ${typed}.`);
-      else place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
+      if (!(kept && typing.keep(typed))) place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
     };
     field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
     field.addEventListener('blur', () => end(false));
@@ -3718,8 +3725,8 @@
     setTimeout(() => land(keys.querySelector('.games-key')), 60);
   }
   // THE HINTS say what a controller's buttons do where the focus is, each
-  // button drawn as the controller prints it, the left stick as LS or a
-  // PlayStation's L3: while one is on and was the last thing used, until
+  // button drawn as the controller prints it, a stick pressed in as LS or
+  // RS, or a PlayStation's L3 or R3: while one is on and was the last thing used, until
   // the pointer moves. X and Y are said only where they open something.
   let padUsed = false;
   // The buttons that are no face button, by the name pads.js prints each under.
@@ -3729,6 +3736,7 @@
     const { family } = R.pads.of(pad);
     const nintendo = family === 'nintendo';
     if (move === 'l3') return family === 'ps' ? 'L3' : 'LS';
+    if (move === 'r3') return family === 'ps' ? 'R3' : 'RS';
     if (move in ELSE) return R.pads.PRINTED[family][ELSE[move]];
     const at = { a: nintendo ? 'east' : 'south', b: nintendo ? 'south' : 'east', x: nintendo ? 'north' : 'west', y: nintendo ? 'west' : 'north' }[move];
     return R.pads.PRINTED[family][at];
@@ -3902,6 +3910,10 @@
     endPlay: endLaunch,
     playing: playingOf,
     key: glyph,
+    // Search, with its keyboard under the field, for a controller.
+    find: openFind,
+    // The letters and numbers a keyboard on screen holds, in their order.
+    letters: KEYS,
     pixels: pixelsWhenSmall,
     clipWait: CLIP_WAIT,
     consoles: () => consoles().map(id => ({ id, name: R.systemName(id), state: stateOf(id) })),
@@ -3919,8 +3931,7 @@
     // Every controller as the Controllers view lists it, with how it stands
     // for the chosen game's console where it plays, and its options: Buttons
     // and, where it needs a fix, Fix it, for anyone, the rest the owner's;
-    // Set up and Rename are the three panes' alone. `padsFor` is that
-    // console's name.
+    // Set up is the three panes' alone. `padsFor` is that console's name.
     pads: async () => (await padRows()).map(r => {
       const p = playersNow().find(x => x.h.pad.id === r.id);
       const fix = p?.h.status.fix ? [{ group: 'top', id: 'fix', words: 'Fix it', run: () => fixPads(padNow.system, [[p.player, p.h]]) }] : [];

@@ -429,7 +429,7 @@
             </div>
             <!-- The controls between the week and the menu are one row, which
                  scrolls sideways where the toolbar has no room for them all:
-                 on a phone, and where the panels beside the week leave it
+                 on a phone, and where the drivers' week leaves it
                  narrow. The week before the row and the menu and New trip
                  after it hold still, so the week's calendar, which hangs
                  under its button, is never cut by the scroll. -->
@@ -811,11 +811,11 @@
       </div>
     </aside>
           </div>
-          <!-- The document panel, a column left of the board from Carbon's xlg
-               breakpoint up. data.js opens it on any of a trip's files and
-               frames the file, with its type in Carbon's label line above the
-               destination; narrower, it opens the file in a new tab instead. data.js
-               orders it left of the week among the open panels. -->
+          <!-- The document panel, a window over the board beside the trip
+               editor's. data.js opens it on any of a trip's files and
+               frames the file, its type and the trip's number in its head, and
+               places it; on a narrow board it comes in front. Forms and the
+               quote calculator are copies of it. -->
           <div class="scheduler-viewer" id="scheduler-viewer" hidden>
     <aside class="rux--side-panel rux--side-panel--sm rux--side-panel--left-placement" id="scheduler-viewer-panel" aria-label="Document">
       <!-- THE HEAD SAYS WHICH DOCUMENT, in one line. Where it is one of
@@ -966,8 +966,8 @@
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></div>
       <div class="rux--menu-item__label">New trip</div>
     </li>
-    <!-- Waiting opens its window over the board, Forms and the quote
-         calculator each their own panel left of the week, and they live here rather than in the toolbar because
+    <!-- Waiting, Forms and the quote calculator each open their own window
+         over the board, and they live here rather than in the toolbar because
          they are seldom used. Waiting is the board's third list, which
          to-do-list.js works; Forms and the calculator open on the selected
          trip, the editor's, or none, and data.js makes their panels. -->
@@ -2415,7 +2415,6 @@
 <script src="away.js"></script>
 <script src="screens.js"></script>
 <script src="week-views.js"></script>
-<script src="/design/js/frame-resize.js"></script>
 <script src="/design/js/frame-window.js"></script>
 <script src="/design/js/frame-sticky.js"></script>
 <script src="customer-names.js"></script>

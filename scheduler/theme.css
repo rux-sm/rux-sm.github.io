@@ -639,7 +639,7 @@
   [data-theme="ant-dark"] #scheduler-panel .rux--action-set {
     padding-inline: var(--scheduler-panel-side);
   }
-  /* The viewer is a column of the board here and the editor fills its own
+  /* The viewer and the editor each fill their own
      window, neither the panel Design floats under the header, which
      geist-dark shortens by its taller header; each keeps its
      box's whole height. */
@@ -855,9 +855,7 @@
     padding: 0 var(--scheduler-safe-right) var(--scheduler-safe-bottom) var(--scheduler-safe-left);
   }
   [data-theme="rux-100"] .scheduler-page .scheduler-frame { border: 0; }
-  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-aside { --scheduler-pane-edges: 1px; }
-  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-aside { border-block: 0; border-inline-end: 0; }
-  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-viewer:not([data-expanded]) .rux--side-panel { border-block: 0; border-inline-start: 0; }
+  [data-theme="rux-100"] .scheduler-page .scheduler-aside { --scheduler-pane-edges: 1px; border-block: 0; border-inline-end: 0; }
 }
 /* The Apple themes' regions are a fill on the page, so each is told apart by
    that fill. Their day band is the region's own surface over a rule, as
@@ -870,17 +868,14 @@
 [data-theme="apple-light"] { --scheduler-lift: 0 8px 24px rgb(0 0 0 / .16); }
 /* Rux 100's lift is its own shadow token, Geist's backdrop black. */
 [data-theme="rux-100"] { --scheduler-lift: 0 10px 28px var(--rux-shadow); }
-/* The document panel is a region of this board like the schedule and the
-   roster, so it is told apart the same way: Design gives every side panel in
-   this theme a line, for a panel that slides over a page of its own colour,
-   and here the grey page already shows its shape. The editor's window floats
-   over the board and keeps the line. */
+/* Design gives every side panel in these themes a line, for a panel that
+   slides over a page of its own colour; here the grey page already shows a
+   panel's shape. A window floats over the board and keeps the line. */
 [data-theme^="apple-"] .scheduler-page :not(.frame-window) > .rux--side-panel { border: 0; }
 /* A panel brought in front of the board floats, and takes this theme's lift
    in place of the hard shadow Carbon casts. */
 [data-theme^="apple-"] .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
 [data-theme^="apple-"] .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel,
-[data-theme^="apple-"] .scheduler-page[data-takeover="roster"] .scheduler-aside,
 [data-theme^="apple-"] .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
   box-shadow: var(--scheduler-lift);
 }
@@ -891,7 +886,6 @@
    panel's width. */
 [data-theme="apple-dark"] .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
 [data-theme="apple-dark"] .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel,
-[data-theme="apple-dark"] .scheduler-page[data-takeover="roster"] .scheduler-aside,
 [data-theme="apple-dark"] .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
   border: 1px solid var(--rux-border-subtle-02);
 }
@@ -1176,7 +1170,7 @@
    so is the header over them.
    Unassigned, a darker tint of the board elsewhere, is the same sheet, its
    italic No bus saying what the row is. */
-[data-theme="rux-100"] :is(.rux--header, .scheduler-frame, .scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, #scheduler-view-menu, #scheduler-panel-menu),
+[data-theme="rux-100"] :is(.rux--header, .scheduler-frame, .scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, .scheduler-record .rux--side-panel, #scheduler-view-menu, #scheduler-panel-menu),
 [data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print {
   --rux-border-subtle-01: var(--r100-line);
   --scheduler-region: var(--r100-page);
@@ -1209,21 +1203,60 @@
   [data-theme="rux-100"] .scheduler-band { border-block-start: 0; padding-block-start: var(--scheduler-band-rule-w); }
   [data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day { border-block-start-color: transparent; }
 }
-/* Its panels are the board's sheet too, the to-do list, the trip editor
-   and the document panel, parted by the same line, and what is raised in
+/* Its panels are the board's sheet too, the to-do list, the trip editor,
+   the document panel and a record beside its list, parted by the same line, and what is raised in
    them stands as a trip does on the board. A row's hover and selection in
    them are the page's own washes, which show on any dark surface. */
-[data-theme="rux-100"] :is(.scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel) {
+[data-theme="rux-100"] :is(.scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, .scheduler-record .rux--side-panel) {
   --rux-layer-active: var(--rux-background-active);
   --rux-layer-hover: var(--rux-background-hover);
   --rux-layer-selected: var(--rux-background-selected);
   --rux-layer-selected-hover: var(--rux-background-selected-hover);
 }
-[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel {
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel {
   --rux-layer: var(--scheduler-region);
   --scheduler-band-surface: var(--scheduler-region);
   --scheduler-band-rule-w: 1px;
-  border: 1px solid var(--rux-border-subtle-01);
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel { border: 1px solid var(--rux-border-subtle-01); }
+/* EVERY PANEL'S SIDES ARE THE TRIP EDITOR'S 24px here, a document's, the
+   forms list's, the calculator's and a record's: the title, what is under it
+   and the buttons' words stand on one edge. The forms list and the calculator
+   are pages of their own in a frame, so each is given the inset too. A phone
+   keeps the 16px, as the editor does. */
+@media (min-width: 42rem), (any-hover: hover) {
+  [data-theme="rux-100"] :is(.scheduler-viewer, .scheduler-record),
+  [data-theme="rux-100"].scheduler-quote-framed,
+  [data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print { --scheduler-panel-side: var(--rux-spacing-06); }
+  [data-theme="rux-100"] :is(.scheduler-viewer, .scheduler-record) .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title { padding-inline-start: var(--scheduler-panel-side); }
+  [data-theme="rux-100"] .scheduler-record .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title { padding-inline-end: var(--scheduler-panel-side); }
+  [data-theme="rux-100"] .scheduler-record .rux--side-panel__inner-content { padding-inline: var(--scheduler-panel-side); }
+  [data-theme="rux-100"] .scheduler-record .rux--action-set .rux--btn { padding-inline-start: calc(var(--scheduler-panel-side) - 1px); }
+  /* The way back puts its arrow on that edge, and a title that lists is lit
+     from the head's own. */
+  [data-theme="rux-100"] .scheduler-viewer .rux--side-panel .rux--btn.rux--side-panel__navigation-back-button { margin-inline-start: calc((1rem - var(--rux-layout-size-height-md)) / 2); }
+  [data-theme="rux-100"] .scheduler-viewer .rux--side-panel__header:not(.rux--side-panel__header--on-detail-step) .scheduler-viewer__pick {
+    margin-inline-start: calc(-1 * var(--scheduler-panel-side));
+    padding-inline-start: var(--scheduler-panel-side);
+  }
+  /* The toolbar's first words start there too, and its last icon stands under
+     the close button's, which is 8px wider than it. */
+  [data-theme="rux-100"] .scheduler-viewer__toolbar { padding-inline-end: var(--rux-spacing-02); }
+  [data-theme="rux-100"] .scheduler-viewer__toolbar > :is(.scheduler-print__pick, .scheduler-print__cell--label):first-child { padding-inline-start: var(--scheduler-panel-side); }
+}
+/* A document's title and its toolbar read as one heading, so the line stands
+   under the two and not between them. */
+[data-theme="rux-100"] .scheduler-viewer .rux--side-panel:has(.scheduler-viewer__toolbar:not([hidden])) .rux--side-panel__header::before { display: none; }
+[data-theme="rux-100"] .scheduler-viewer__toolbar { border-block-end: 1px solid var(--rux-border-subtle-01); }
+/* A RECORD IS PARTED FROM ITS LIST BY ONE LINE, the page's own colour on
+   either side of it, so it runs from the header's line to the window's foot
+   and its far edge is the window's. */
+@media (min-width: 42rem) {
+  [data-theme="rux-100"] .scheduler-record:not([hidden]) {
+    margin-block: calc(-1 * var(--frame-header-gap, var(--rux-spacing-05))) calc(-1 * var(--rux-spacing-07));
+    margin-inline-end: calc(-1 * var(--rux-spacing-05));
+  }
+  [data-theme="rux-100"] .scheduler-record > .rux--side-panel { border: 0; border-inline-start: 1px solid var(--rux-border-subtle-01); }
 }
 /* The Forms list is print.html framed in the document panel, its own page,
    so it takes the panel's sheet, and its rows stand on it as the panel's;
@@ -1243,8 +1276,8 @@
 }
 /* Carbon paints a side panel's body, head and foot with layer-01 by name
    rather than through `--rux-layer`, so they are pointed at it here. */
-[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel,
-[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel,
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
   background-color: var(--rux-layer);
 }
 
@@ -1334,13 +1367,13 @@
 @media (min-width: 42rem) {
   [data-theme="rux-100"] .scheduler-band > .scheduler-corner::after { inset-block-start: calc(-1 * var(--scheduler-band-rule-w)); }
 }
-/* A PANEL'S TILES ARE THE SAME CARD: a tile in the trip editor or the
-   document panel is the raised surface inside the board's line with the
+/* A PANEL'S TILES ARE THE SAME CARD: a tile in the trip editor, the
+   document panel or a record is the raised surface inside the board's line with the
    same hover, and a field in a task's form is dark as Geist's
    are, the same surface inside its own ring, which holds 3 to 1 where the
    fill alone would not. Menus keep their own grey and edge, so one that
    opens over a tile still stands off it. */
-[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--tile {
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile {
   --rux-layer: var(--scheduler-raised);
   --rux-layer-hover: var(--scheduler-raised-hover);
   background-color: var(--rux-layer);

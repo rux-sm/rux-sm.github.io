@@ -1,7 +1,7 @@
 /* ==========================================================================
    Rux Scheduler — A PAGE'S BACK, ON A PHONE
    --------------------------------------------------------------------------
-   Forms and the Quote calculator are panels beside the week on a computer,
+   Forms and the Quote calculator are windows over the board on a computer,
    where the panel's head and its close are the way back. Standing alone on
    a phone they have neither, so each page carries `.scheduler-back` over its
    title, which app.css shows below md alone.

@@ -102,14 +102,6 @@
     }
     if (avail && avail.style.maxBlockSize) avail.style.removeProperty('max-block-size');
 
-    /* The document panels get a definite `block-size`, not
-       a cap: the side panel inside each resolves `block-size: 100%` against
-       this box, and a percentage against a parent with only a maximum resolves
-       to auto, which leaves the form unscrollable and the Save bar unpinned.
-       Shut or not, as the roster's, so a column closing keeps its height. */
-    for (const column of document.querySelectorAll('.scheduler-viewer')) {
-      if (column.style.blockSize !== panelNext) column.style.blockSize = panelNext;
-    }
   }
 
   // The day a trip is drawn on, in pixels, as the board was last fitted:
@@ -118,7 +110,7 @@
 
   /* THE STRIP'S DAYS NEVER CHANGE WIDTH beside the week. The board is a strip of days whose
      width, and the bus column's, app.css fixes, so a window resized or a
-     panel opened beside the week only changes how much of the strip is in
+     drivers' week opened beside it only changes how much of the strip is in
      view, and moves no trip. Nothing is written on the week: a custom
      property set there is inherited by every element on the board, and
      restyling them all cost about 40ms a time, which made each change of
@@ -200,14 +192,13 @@
     // window did not cause; and `Rux.schedule.fit`, which data.js calls after
     // a render that changes what sits above the grid, such as the status
     // notification.
-    /* While a panel's column opens or closes beside the week, data.js's
+    /* While the drivers' week opens or closes, data.js's
        `data-pushing`, the sizes are on their way and none is fitted: data.js
-       calls `fit` once the column has stopped, which the panel's first frame
-       has already been given its height by. */
+       calls `fit` once the rail has stopped. */
     const watch = new ResizeObserver(() => { if (!page?.hasAttribute('data-pushing')) fit(); });
     watch.observe(sch);
     if (sch.parentElement) watch.observe(sch.parentElement);
-    // A panel opening or closing beside the week changes the shell a fixed
+    // The rail's week opening or closing changes the shell a fixed
     // day width holds the board to, without the week's own size changing.
     for (const panel of sch.closest('.scheduler-board')?.children ?? []) watch.observe(panel);
     window.addEventListener('resize', fit);

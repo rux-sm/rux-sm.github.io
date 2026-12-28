@@ -41,14 +41,14 @@
 
 /* The roster, the lists' windows and the Forms and Quote
    calculator panels open at Carbon's `sm`, 20rem, since what they hold reads
-   the same narrower, and the week keeps the difference: the roster is a table
+   the same narrower: the roster is a table
    edge to edge, a name beside a week of 32px squares. The document viewer
    opens at 24rem. The trip editor's window opens at 24rem, and in front of
    a narrow board it is 22rem, between Carbon's `sm` and `md`, with Destination, Type and each contact's name and phone on rows of
    their own, the narrowest at which the dates and the passenger and bus
-   counts still stand two to a row. The viewer's size button takes it to `md`, `lg` and `xl`, since its width is
+   counts still stand two to a row. A document's window is sized by hand, since its width is
    the document's zoom: a letter page in 20rem renders 11pt text at under 6px.
-   `placeRoom` in data.js prices the panels by reading these back off them, so
+   data.js reads these back to place the windows and to price the rail, so
    the arithmetic and the layout cannot drift. The rail's two widths are
    sums, so they are registered as lengths and read back in pixels; the
    others are plain lengths already. */
@@ -72,12 +72,12 @@
   --scheduler-scrollbar-w: 0px;
   --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + var(--scheduler-scrollbar-w));
   --scheduler-rail-week-w: calc(var(--scheduler-rail-w) - var(--scheduler-surface-inset) + 7 * var(--rux-layout-size-height-md) + var(--scheduler-week-start) + var(--scheduler-week-end));
-  /* The document viewer; opened larger it leaves its column for a window
+  /* The document viewer; opened larger it leaves its window for one
      centred over the page (see `.scheduler-viewer[data-expanded]`). */
   --scheduler-viewer-sm-w: 24rem;
   --scheduler-viewer-w: var(--scheduler-viewer-sm-w);
   /* A form on paper wider than the envelope, such as Letter, opens at 36rem,
-     where its 11pt text renders near 8px; a width dragged to replaces it. */
+     where its 11pt text renders near 8px; the width its window is given replaces it. */
   --scheduler-viewer-page-w: 36rem;
   /* The trip editor in front of a narrow board, and its window over any
      other, until it is sized. */
@@ -223,7 +223,7 @@
   }
 }
 /* The board fills the Scheduler's frame, the window, and shows as many of
-   the strip's days as fit, so a panel opening beside the week leaves fewer of
+   the strip's days as fit, so the drivers' week opening leaves fewer of
    them in view and no edge of the page moves. */
 /* THE STRIP is a row of days far wider than the pane, which the browser
    scrolls both ways, a trackpad's gesture and data.js's smooth scroll alike.
@@ -253,7 +253,7 @@
      scrolls past them runs on over it, to the line and to the pane's edge. */
   --scheduler-days-edge: var(--scheduler-gap-clear);
   /* A DAY ON THE STRIP IS 240PX AND THE BUS COLUMN THE TILE'S 144PX, a day
-     less on a narrow board, which app.js fits to its window, whatever the window or the panels beside the week, so a
+     less on a narrow board, which app.js fits to its window, whatever the window or the drivers' week beside it, so a
      change of width shows more of the strip or less and moves no trip. 240px
      holds a destination and both times on one line. The
      tile's card stands 8px from the line on its column's far edge. */
@@ -3151,11 +3151,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    line's width, so the curve of the head and the week meets the line's inner
    curve and no sliver of the page shows between them at the corners. */
 :root { --scheduler-inner-radius: max(0px, calc(var(--frame-radius-surface, 0px) - var(--frame-edge-surface-width, 0px))); }
-/* The schedule gives way to the panels beside it, down to 19.5rem: the width the
+/* The schedule gives way to the drivers' week beside it, down to 19.5rem: the width the
    tight toolbar below is measured to read at, so the week never goes narrower
    than its own controls. It spends its days to get there and scrolls to fewer
-   of them; a week that cannot keep even this is one the panels no longer sit
-   beside, and data.js puts the newest of them in front of the board instead.
+   of them.
    `--scheduler-room` is what data.js measured as actually free, so the minimum
    is kept wherever it fits and never pushes the board off the page where it
    does not. Without script the frame shrinks as it always did. Registered
@@ -3219,42 +3218,25 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   min-inline-size: 0;
 }
 
-/* The trip editor's box. Over the board it is Design's `frame-window`, which
-   places and sizes it, and the panel fills it; on a narrow board or a phone's
-   it has no box of its own, and the panel comes in front of the board. */
-.scheduler-trip:not(.frame-window, [hidden]) { display: contents; }
+/* The trip editor's box, and each document panel's. Over the board it is
+   Design's `frame-window`, which places and sizes it, and the panel fills it;
+   on a narrow board or a phone's it has no box of its own, and the panel comes
+   in front of the board. */
+:is(.scheduler-trip, .scheduler-viewer):not(.frame-window, [hidden]) { display: contents; }
 
-/* Each document panel's column: a stored file's, the forms list's and the
-   calculator's. The file's column hands its 24rem to the panel through
-   Carbon's own custom-size property, since that is wider than Carbon's
-   20rem `sm`. The forms list and the calculator have columns of their own at
-   the lists' 20rem, Carbon's `sm`, with no expand button. Each never shrinks, and app.js gives it a
-   definite height, and data.js orders it left of the week among the open
-   panels. */
+/* Each document panel's box: a stored file's, the forms list's and the
+   calculator's, Design's `frame-window` over the board as the trip editor's
+   is, beside which data.js places it, at 24rem for a file and the lists'
+   20rem for the forms list and the calculator, which have no expand button. */
 .scheduler-viewer--list { --scheduler-viewer-w: var(--scheduler-list-w); }
-.scheduler-viewer {
-  --rux-side-panel-modified-size: var(--scheduler-viewer-w);
-  flex: 0 0 var(--scheduler-viewer-w);
-  min-inline-size: var(--scheduler-viewer-w);
-  max-inline-size: 100%;
-  block-size: max(24rem, calc(100dvh - 15rem));
-}
-/* The handle that drags a document or a form wider is Design's,
-   `frame-resize`, in the 16px past the column's end: the gap the board
-   leaves between its regions, or the next region's edge in a theme whose
-   regions meet; data.js shows it only on a page worth reading. In a
-   window over the page, in front of the board, or below md the width is not
-   the column's, so it is not drawn. */
-.scheduler-viewer { position: relative; }
-.scheduler-viewer[data-expanded] .scheduler-viewer__resize,
-.scheduler-page[data-takeover] .scheduler-viewer__resize { display: none; }
+.scheduler-viewer { --rux-side-panel-modified-size: var(--scheduler-viewer-w); }
 /* A STORED FILE OPENED LARGER stands in a window centred over the page, as
    Carbon's modal stands, a letter page's reading width and the window's
    height less 32px each side, and the whole screen on a phone. data.js makes
    the panel the browser's popover, so it is drawn in the top layer, over the
    header and clear of the board; the page under it is dimmed with Carbon's
    overlay. The browser's own popover box, its border, padding and fitted
-   size, gives way to the panel's. The column keeps its width beside the week. */
+   size, gives way to the panel's. The panel's own window keeps its place. */
 .scheduler-viewer[data-expanded] > .rux--side-panel:popover-open {
   inset: 0;
   margin: auto;
@@ -3348,11 +3330,6 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    for the row ending in an ellipsis, and the row's line of text takes the
    room after the picks. */
 .scheduler-viewer__toolbar > [data-viewer-form].scheduler-print__pick { flex: 0 1 auto; min-inline-size: 0; }
-/* A pick's menu may run past the panel onto the board, so while one is open
-   the panel stands over the board's own layers, its sticky days and bus
-   column up to 5, where Carbon's moving panel would otherwise hold the menu
-   under them. */
-.scheduler-viewer:has(.scheduler-print__menu.rux--menu--open) { z-index: 6; }
 .scheduler-viewer__toolbar > .rux--select { inline-size: 14rem; }
 
 /* WHICH DOCUMENT AT ONE END, WHAT TO DO WITH IT AT THE OTHER, the way the
@@ -3372,7 +3349,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   flex: 1 1 0;
   align-self: center;
   min-inline-size: 0;
-  padding-inline: var(--rux-spacing-05) var(--rux-spacing-04);
+  padding-inline: var(--scheduler-panel-side) var(--rux-spacing-04);
   overflow: hidden;
   color: var(--rux-text-secondary);
   font-size: var(--rux-body-compact-01-font-size);
@@ -3385,7 +3362,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The wait or the failure, inset as the panel's content is. */
 .scheduler-viewer__status {
   flex: none;
-  padding: var(--rux-spacing-05);
+  padding: var(--rux-spacing-05) var(--scheduler-panel-side);
 }
 .scheduler-viewer__status[hidden] { display: none; }
 .scheduler-viewer__frame[hidden] { display: none; }
@@ -3660,7 +3637,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-toolbar__spacer { flex: 1; }
 /* The controls between the week and the menu, as one row: the toolbar's own
    row carried on, so nothing about them changes where they fit. Where they do
-   not, on a phone and beside open panels, the row scrolls sideways under a
+   not, on a phone and beside the drivers' week, the row scrolls sideways under a
    finger or a wheel and shows no bar of its own, while the week before it and
    the menu after it hold still. A control keeps its size, so the room the row
    lacks is scrolled to and never squeezed out of a button. The padding, and
@@ -4164,7 +4141,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-page { --scheduler-board-gap: var(--rux-spacing-05); position: relative; }
 
 /* Where the days stop at their width and leave the window spare, the row
-   stands centred in it, the open panels with the week, as a framed page's
+   stands centred in it, the drivers with the week, as a framed page's
    content is; with no spare width there is nothing to centre and the row
    fills the window as it did. */
 .scheduler-board { display: flex; align-items: flex-start; justify-content: center; gap: var(--scheduler-board-gap); min-inline-size: 0; }
@@ -4174,8 +4151,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    the window `--scheduler-week-min` and the page's 16px gutters fill. */
 @media (max-width: 56.54rem) { .scheduler-aside { display: none; } }
 /* THE DRIVER RAIL stands right of the week, next to it, as the page's own
-   order has it, the trip editor right of it and every other open panel left
-   of the week: the drivers' tiles alone, `--scheduler-rail-w`, or with
+   order has it: the drivers' tiles alone, `--scheduler-rail-w`, or with
    its week open `--scheduler-rail-week-w`, which data.js prices the room by.
    `--scheduler-pane-w` is its width to the rules that move a pane. */
 .scheduler-aside {
@@ -5727,38 +5703,26 @@ button.scheduler-wk__head {
 }
 
 /* ══ A panel in front of the board ═════════════════════════════════════════
-   A panel either sits beside the week or takes the screen; there is no state
-   in between, because a panel drawn over a week that still claims its full
-   width covers the toolbar's controls and the bus column, which are the two
-   things the week cannot be read without. `placeRoom` names the one in front
-   on the page, and it names only ever one.
+   On a board too narrow for windows over it a panel takes the screen, because
+   a window there would cover the toolbar's controls and the bus column, which
+   are the two things the week cannot be read without. `placeRoom` names the
+   one in front on the page, and it names only ever one.
 
    In front, a panel is docked to its own side at its own width, under the
    shell's header and down to the foot of the window, with the scrim below
-   parting it from the board. Its wrapper gives its width up, so the board
-   behind lays out as though the panel had closed and comes back whole the
-   moment it does. Square in the rounded themes too: every corner meets the
-   header or an edge of the window, and a rounded corner wants a page behind
-   it. Below md it fills the width, there being nothing beside it to leave
-   room for. */
-.scheduler-page[data-takeover] .scheduler-viewer {
-  flex: 0 0 0;
-  min-inline-size: 0;
-  inline-size: 0;
-  block-size: auto;
-}
-/* And the roster and a list's pane leave altogether, having no wrapper to
-   collapse; a list in its window stays, over the panel in front. */
-.scheduler-page[data-takeover]:not([data-takeover="roster"]) .scheduler-aside,
-.scheduler-page[data-takeover]:not([data-takeover="to-do"]) .scheduler-to-do--pane:not(.frame-window) {
+   parting it from the board. Square in the rounded themes too: every corner
+   meets the header or an edge of the window, and a rounded corner wants a
+   page behind it. Below md it fills the width, there being nothing beside it
+   to leave room for. */
+/* A list open behind the one in front is not drawn. */
+.scheduler-page[data-takeover]:not([data-takeover="to-do"]) .scheduler-to-do--pane {
   display: none;
 }
-/* Those two hold Carbon side panels, which overrides.css brings forward. The
-   roster and the lists' pane have no Carbon component under them, so their own
-   rules do the same by hand, to the same card in the same place. Each keeps
-   the edge and the corners it already has, because inset from the window they
-   have a page behind them again. */
-.scheduler-page[data-takeover="roster"] .scheduler-aside,
+/* The editor and the document panels hold Carbon side panels, which
+   overrides.css brings forward. A list's pane has no Carbon component under
+   it, so its own rules do the same by hand, to the same card in the same place. It keeps
+   the edge and the corners it already has, because inset from the window it
+   has a page behind it again. */
 .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
   position: fixed;
   inset-block: calc(var(--frame-header, 3rem) + var(--frame-header-gap, var(--rux-spacing-05)))
@@ -5766,24 +5730,17 @@ button.scheduler-wk__head {
   inset-inline: var(--rux-spacing-05) auto;
   inline-size: min(var(--scheduler-pane-w), calc(100% - 2 * var(--rux-spacing-05)));
   block-size: auto;
-  flex: 0 0 0;
   z-index: 1001;
-  display: block;
-  overflow-y: auto;
   overscroll-behavior: none;
   background: var(--rux-layer);
   box-shadow: 0 2px 6px var(--rux-shadow);
 }
-/* Each keeps its column there: the lists' pane's list scrolls under its
-   head, and the roster's drivers under its head and its day band. */
-.scheduler-page[data-takeover="roster"] .scheduler-aside,
-.scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane { display: flex; overflow: hidden; }
 /* the to do list and Trip prep are both the lists' pane to the rules above, which the board
    names `to-do` whichever is in front, so the one shut stays shut rather than
    standing over the other. */
 .scheduler-page[data-takeover] .scheduler-to-do--pane[hidden] { display: none; }
-/* The dim behind it. Carbon's overlay belongs to its side panel and the roster
-   is not one, so the board's own scrim covers all three: it says the week is
+/* The dim behind it. Carbon's overlay belongs to its side panel and a list's
+   pane is not one, so the board's own scrim covers them all: it says the week is
    set aside rather than there to be read, and a press on it leaves the panel.
    1000 sits over the board and the docked shortcut bar and under the panel in
    front at 1001; the shell's header stays above both, as it does on a phone. */
@@ -5795,21 +5752,8 @@ button.scheduler-wk__head {
   z-index: 1000;
   background: var(--rux-overlay);
 }
-/* While the trip editor is open, a panel with no room beside the week comes
-   in front of it and the editor's window stands over both, in use: data.js
-   marks the page `data-cover` as well as naming the panel in front. */
-
 @media (max-width: 41.98rem) {
-  /* Nothing is laid out beside the week here, so the wrapper gives up its
-     width whether or not its panel is the one in front. */
-  .scheduler-viewer {
-    flex: 0 0 0;
-    min-inline-size: 0;
-    inline-size: 0;
-    block-size: auto;
-  }
-  .scheduler-viewer__resize { display: none; }
-  /* And a list's pane in front takes all the inset leaves, as the editor and
+  /* A list's pane in front takes all the inset leaves, as the editor and
      the document panel do in overrides.css. */
   .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
     inline-size: calc(100% - 2 * var(--rux-spacing-05));
@@ -5830,21 +5774,13 @@ html[data-scheduler-takeover] {
 }
 
 /* ── Panels coming and going ─────────────────────────────────────────────────
-   A PANEL BESIDE THE WEEK PUSHES IT, as Carbon's side panel pushes the page:
-   its column opens over moderate-02, 240ms, on the productive standard curve,
-   so the week gives way as it comes, and the panel in it slides in from its
-   side and fades up over moderate-01, 150ms, on the productive entrance
-   curve, and leaves on the exit curve; the panels' own rules are in
-   overrides.css, these are the columns'. The gap between the column and the
-   week, `--scheduler-board-gap`, opens with it. A panel left of the week opening or closing on its own
-   turns its column's move off and slides the week instead, data.js's
-   `slideOrPush`, so no trip bar is drawn again each frame; a panel
-   replacing another keeps these moves. A panel IN FRONT of the board slides in over the scrim
+   THE DRIVERS' WEEK PUSHES THE DAYS, as Carbon's side panel pushes the page:
+   the rail's column opens over moderate-02, 240ms, on the productive standard
+   curve, so the days give way as it comes. A WINDOW over the board fades, and
+   moves nothing. A panel IN FRONT of a narrow board slides in over the scrim
    as the scrim fades up, Carbon's overlay fade. With the computer asking for
    less motion only the fades are kept and the week moves at once; with the
-   view menu's Motion off, `data-motion` on the page, nothing moves. Nothing
-   moves on a phone's board or a narrow one, `data-board`, but the panel and
-   the scrim, there being nothing beside the week there. */
+   view menu's Motion off, `data-motion` on the page, nothing moves. */
 @media (min-width: 42rem) {
   /* The roster holds what is in it at its own width
      whatever its column's, as the side panels do, so its week opening or
@@ -5860,41 +5796,21 @@ html[data-scheduler-takeover] {
   .scheduler-page:not([data-takeover]) .scheduler-aside > * {
     min-inline-size: calc(var(--scheduler-pane-w) - var(--scheduler-pane-edges));
   }
-  /* While a column moves, data.js's `data-pushing`, each column cuts its
-     panel at its edges, and the week's frame stands on a layer of its own,
+  /* While the rail moves, data.js's `data-pushing`, it cuts its week at
+     its edge, and the week's frame stands on a layer of its own,
      so moving its edge repaints nothing in it: half the frame's cost, 4ms
      of 8 measured. An opacity, not a transform, so nothing fixed in the
-     frame is placed against it instead of the window. A document's column
-     leaves its drag handle the 16px past its end. */
+     frame is placed against it instead of the window. */
   .scheduler-page[data-pushing] .scheduler-aside { overflow: clip; }
-  .scheduler-page[data-pushing] .scheduler-viewer { clip-path: inset(0 calc(-1 * var(--rux-spacing-05)) 0 0); }
   .scheduler-page[data-pushing] .scheduler-frame { will-change: opacity; }
 }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-aside) {
-    transition: flex-basis 240ms cubic-bezier(.2, 0, .38, .9), min-inline-size 240ms cubic-bezier(.2, 0, .38, .9),
-      margin-inline 240ms cubic-bezier(.2, 0, .38, .9), display 240ms allow-discrete;
-  }
-  /* A document's column follows its drag handle at once. */
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer:has(> .scheduler-viewer__resize[data-dragging]) { transition: none; }
-  /* Shut, and the place a column opens from: no width, and the gap beside
-     it taken back, on the week's side of it. */
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer[hidden] {
-    flex-basis: 0;
-    min-inline-size: 0;
-    margin-inline-end: calc(-1 * var(--scheduler-board-gap));
-  }
-  @starting-style {
-    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer {
-      flex-basis: 0;
-      min-inline-size: 0;
-      margin-inline-end: calc(-1 * var(--scheduler-board-gap));
-    }
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-aside {
+    transition: flex-basis 240ms cubic-bezier(.2, 0, .38, .9);
   }
 }
-/* A window over the board, the trip editor's or a list's, fades in and out,
-   over the 150ms and on the
-   curves the panels' own fade takes, with less motion asked for too. It does
+/* A window over the board fades in and out, over moderate-01, 150ms, on the
+   productive entrance and exit curves, with less motion asked for too. It does
    not slide: it is not attached to a side. Opacity alone, since a transform
    would place what is fixed inside it against it. */
 .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window {
@@ -5907,23 +5823,23 @@ html[data-scheduler-takeover] {
 @starting-style {
   .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window { opacity: 0; }
 }
-/* In front of the board the roster and a list's pane slide in over the
-   scrim as a left-placed side panel does, the scrim fading up under them, by
+/* In front of the board a list's pane slides in over the
+   scrim as a left-placed side panel does, the scrim fading up under it, by
    Carbon's own side-panel and overlay keyframes in rux.css: an animation
    starts when the page is marked as having a panel in front, which data.js
    does once the panel is already showing, where a transition from a
    starting style would find it had already arrived. With less motion asked
-   for, both only fade. */
+   for, it only fades. */
 .scheduler-page[data-takeover]:not([data-motion="off"]) .scheduler-scrim {
   animation: side-panel-overlay-entrance 150ms cubic-bezier(0, 0, .38, .9) both;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scheduler-page[data-takeover]:not([data-motion="off"]) :is(.scheduler-aside, .scheduler-to-do--pane:not(.frame-window)) {
+  .scheduler-page[data-takeover]:not([data-motion="off"]) .scheduler-to-do--pane {
     animation: side-panel-entrance-left 150ms cubic-bezier(0, 0, .38, .9) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scheduler-page[data-takeover]:not([data-motion="off"]) :is(.scheduler-aside, .scheduler-to-do--pane:not(.frame-window)) {
+  .scheduler-page[data-takeover]:not([data-motion="off"]) .scheduler-to-do--pane {
     animation: side-panel-entrance-reduced 150ms cubic-bezier(0, 0, .38, .9) both;
   }
 }
@@ -6496,11 +6412,11 @@ html[data-scheduler-takeover] {
    rule between them, not cards with a gap, so the gap goes; overrides.css
    takes the tiles' own boxes away. The total's bar is then the panel's foot,
    as the editor's buttons are, and its rule runs edge to edge. The bar and
-   the notice keep the sections' 16px inset, since the page's own is gone. */
+   the notice keep the sections' side inset, since the page's own is gone. */
 .scheduler-quote-framed .scheduler-quote { --scheduler-quote-gap: 0px; }
-.scheduler-quote-framed .scheduler-quote-bar { padding-inline: var(--rux-spacing-05); }
+.scheduler-quote-framed .scheduler-quote-bar { padding-inline: var(--scheduler-panel-side); }
 .scheduler-quote-framed .scheduler-quote-bar::before { inset-inline: 0; }
-.scheduler-quote-framed .scheduler-quote__changed { margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
+.scheduler-quote-framed .scheduler-quote__changed { margin: var(--rux-spacing-05) var(--scheduler-panel-side) 0; }
 
 /* The Rules tab: what the calculator does and where it follows the
    spreadsheet. A quirk's example is a line a trip, in figures that line up. */

@@ -67,8 +67,8 @@ forwards.
 | Trip prep | toolbar, the clipboard; window over the board, as the to do list's; day menu, every leg leaving that day | not on a phone | `departures-panel.js`, `departures.js` |
 | Waiting | ⋮ → Waiting; window over the board, as the to do list's, shut by its × | not on a phone, where it is More → To do | `waiting-list.js`, `waiting.js` |
 | Cancelled trips | ⋮ → Show cancelled trips; a band under No bus, its × hiding it again | — | `data.js` |
-| Forms | ⋮ → Forms; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
-| Quote calculator | ⋮ → Quote calculator; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
+| Forms | ⋮ → Forms; window over the board beside the trip editor's, framing `print.html`, sized from its corner | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
+| Quote calculator | ⋮ → Quote calculator; window over the board, as Forms', framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
 | New trip | toolbar; header on a phone | — | `data.js` |
 | More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, Show cancelled trips, Time at the yard, Confirmed trips in gray, Week starts, Motion, Activity | the row switches hide on a phone | `data.js` |
 | Sort the fleet | the button under Fleet, Newest or a count, `2 match`: Newest first, Free these days, Sleeper, Wheelchair lift, `56 seats`; the ⋮ beside it: Show equipment | not on a phone | `data.js`, `fleet-sort.js` |
@@ -140,7 +140,7 @@ browser:
 - `scheduler.view`: the bar's rows, Time at the yard, gray confirmed
   trips, Activity, the Cancelled band, Motion, Week starts and the rail's
   sort. Read by the board, the Live map and `components.html`.
-- `scheduler.form-widths`: each form panel's dragged width.
+- `scheduler.form-widths`: the width each form's window was last sized to.
 - `scheduler.chat.sound` and `scheduler.chat.notify`: the team chat's.
 - The theme, which follows the account.
 

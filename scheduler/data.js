@@ -190,7 +190,7 @@
   const daysSeen = () => Number(schEl?.dataset.daysInView) || WEEK;
   /* The first day in view the board goes to for a day it is sent to: the
      day's week's first, which keeps every week lined up, or on a board
-     showing less than a week, as beside two open panels, the day itself,
+     showing less than a week, as beside the drivers' week, the day itself,
      at its midnight as every day the board counts from is. */
   const cursorFor = d => (daysSeen() < WEEK ? addDays(d, 0) : firstDayOf(d));
 
@@ -7876,7 +7876,7 @@
   let redrawQuoteSent = () => {};
   // Set once the Assign tab has drawn, so a line's bus count reads this trip's.
   let linesLive = false;
-  // The trip and leg the quote calculator beside the week was filled from.
+  // The trip and leg the open quote calculator was filled from.
   let calcFor = null;
 
   const round2 = n => Math.round(n * 100) / 100;
@@ -13282,8 +13282,8 @@
      strip the fewest whole days that do, so a strip on a day's edge stays on
      one. Asked for `start`, it is how far to the bar's first day in the first
      column, where a trip gone to from a list always lands. It measures against the week as wide as it will
-     be once the panels beside it have opened, which app.css's push reaches
-     over 240ms. */
+     be once the drivers' week has opened or shut, which app.css's push
+     reaches over 240ms. */
   function acrossBy(bar, inline = 'nearest') {
     const pane = schEl.getBoundingClientRect();
     const box = bar.getBoundingClientRect();
@@ -15033,48 +15033,33 @@
   // Every selection change, from a click, a key or a script, lands here.
   new MutationObserver(syncSelection).observe(gridEl, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
 
-  /* ── Beside the week, two at most ──────────────────────────────────────────
-     Forms, the quote calculator and the stored file each have a place left of
-     the week, oldest farthest left, and the driver rail has its own right of
-     it. The trip editor and the three lists float over the board in windows of
-     their own, take no room from it and are counted nowhere in this: one list
-     is open at a time, a second taking the first one's place.
+  /* ── The panels over the board ─────────────────────────────────────────────
+     Fleet, the days and the drivers are the board, and nothing opened with
+     them moves or narrows them. The trip editor, the three lists, Forms, the
+     quote calculator and the stored file each float over it in a window of
+     their own and take no room from it. One of a kind is open at a time: one
+     list, and one of Forms, the calculator and the file, a second taking the
+     first one's place, which asks first where something typed in it would be
+     lost. The driver rail stands right of the week, and its own week opens
+     where the board keeps the week's minimum beside it; a window narrowed
+     past that folds it.
 
-     One sum decides it. The week's minimum plus every open panel is what the
-     board is asked for, and no more than two panels stand beside the week
-     however wide the window. Opening a panel past either closes the oldest, then the
-     next, until the new one fits; one with something typed in it asks first.
-     While the editor is open, a panel that does not fit beside the week comes
-     in front of it instead, since a file is read while its trip is edited, and
-     the editor's window stands over both. A window narrowed
-     past the sum closes the oldest panels with nothing typed in them. On a
-     board too narrow for the week's minimum, a small tablet's or a phone's,
-     one panel is open at a time, in front of the board.
-
-     Opening a panel closes what it needs to and shutting one opens nothing,
-     with one exception, the errand. A list runs one errand at a time: a form
-     or file opened from a list's line takes the place of the one that list
-     opened last, and the list stays open. On a narrow board, where that list
-     itself has to close for the errand's room, it
-     is put away, not dismissed: once the errand's panel shuts, the list
-     comes back as it was left, so a form
-     printed from Trip prep leaves Trip prep on the same leg. The next
-     errand from the same list carries that on; any other panel asking for
-     room first forgets it. A panel closed for room otherwise stays closed,
-     its button no longer pressed.
+     On a board too narrow for the week's minimum, a small tablet's or a
+     phone's, there are no windows: one panel is open at a time, in front of
+     the board, and opening one closes the one open. A list closed that way
+     for a form or a file opened from one of its lines is put away, not
+     dismissed: once that panel shuts, the list comes back as it was left, so
+     a form printed from Trip prep leaves Trip prep on the same leg. Any other
+     panel opening first forgets it.
 
      The board's width is what this reads, never the schedule's: the board is
-     the whole content column whichever panels are open, so it holds still when
-     one of them closes, while the schedule's width is this decision's own
-     outcome and reading it back would flip-flop.
+     the whole content column whatever is open, while the schedule's width is
+     this decision's own outcome and reading it back would flip-flop.
 
      `weekMin` is app.css's `--scheduler-week-min`, the bus column and three
-     of the strip's days, wide enough to read a week's bars by, which leaves
-     the rail and one panel beside it on a 77rem board, a
-     laptop's. The board itself asks it too, `isNarrow`: one that cannot show
-     those three days beside nothing at all has its panels in front of it, no
-     rail, and its days fitted to its width by app.js. */
-  const PANELS_MAX = 2;
+     of the strip's days, wide enough to read a week's bars by. A board that
+     cannot show those three days, `isNarrow`, has no rail either, and its
+     days are fitted to its width by app.js. */
   const weekMin = () => (schEl ? toPx(getComputedStyle(schEl).getPropertyValue('--scheduler-week-min')) : 0);
   const boardEl = document.querySelector('.scheduler-board');
   /* What a phone is to the board, whose week week-views.js draws: a window
@@ -15090,14 +15075,6 @@
      rather than pushed to by the openers, so no path can forget to say it
      opened something. */
   let openOrder = [];
-  /* Where each panel left of the week stands, farthest left first, shut ones
-     too: a panel keeps its place while its column closes, so no two share
-     one and the page's own order never decides between them. One that opens
-     goes nearest the week, or into the place of the panel `makeRoom` closed
-     for it, `replacing`, so it slides in from the left where that one was. */
-  let leftOrder = [];
-  let leftShown = new Set();
-  let replacing = null;
   /* The list `makeRoom` put away for an errand it opened: `by`, the errand's
      panel, `closed`, the list shut for it, and `seen`, whether `by`
      has shown since, so its shutting is told from its not having opened yet. */
@@ -15115,19 +15092,16 @@
     if (!Number.isFinite(n)) return 0;
     return String(raw).trim().endsWith('rem') ? n * remPx() : n;
   };
-  /* A panel's width, from the token app.css lays it out with rather than from
-     the panel itself, which in front of the board has given its width up. A
-     document panel's is read off the panel, whose size is its own. */
+  /* A panel's width, from the token app.css gives it. A document panel's is
+     read off the panel, whose size is its own. */
   const panelWidth = name => toPx(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
   const ownWidth = (el, name) => (el ? toPx(getComputedStyle(el).getPropertyValue(name).trim()) : 0);
 
-  /* EVERY PANEL THE BOARD LAYS OUT: its name, its box, whether it is open,
-     the width it takes, how the board closes it for room, how a list it
-     closed comes back as it was left, and whether something typed in it
-     would be lost. A document panel has no way back, since what it showed was
-     an errand of its own. `floats` marks one in a window over the board, the
-     lists' and the trip editor's wherever the board is not narrow, which takes
-     no room; the editor the board never closes. */
+  /* EVERY PANEL OF THE BOARD: its name, its box, whether it is open, its
+     `kind`, of which one is open at a time, how the board closes it, how a
+     list it put away comes back as it was left, and whether something typed
+     in it would be lost. The board never closes the trip editor, nor the
+     rail, which is no panel but the board's own. */
   const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
   /* A list's form holds something typed once a field of it has changed, which
      the form is marked with, and it goes with the form. */
@@ -15137,122 +15111,54 @@
       pane?.addEventListener(type, e => e.target.closest?.('.scheduler-to-do__form')?.setAttribute('data-typed', ''));
     }
   }
-  const listPanel = (name, key, el) => ({ name, el, list: key, floats: !isNarrow(), open: !!el && !el.hidden,
-    width: () => panelWidth('--scheduler-list-w'), dirty: () => typedIn(el),
+  const listPanel = (name, key, el) => ({ name, el, kind: 'list', list: key, open: !!el && !el.hidden, dirty: () => typedIn(el),
     close: () => window.SchedulerToDoList?.close(key), reopen: () => window.SchedulerToDoList?.reopen(key) });
   const panels = () => [
-    /* The rail is never closed for room and is not one of the two panels
-       beside the week; where room runs short its week folds first. */
-    { name: 'roster', el: asideSlot, open: railShown(), rail: true,
-      width: (adding, folded) => panelWidth((railWeek && !folded) || adding === 'roster' ? '--scheduler-rail-week-w' : '--scheduler-rail-w') },
     listPanel('to-do', 'tasks', toDoPane),
     listPanel('prep', 'prep', prepPane),
     listPanel('waiting', 'waiting', waitingPane),
-    ...Object.values(viewers).map(v => ({ name: v.key, el: v.el, open: !!v.el && !v.el.hidden,
-      width: () => ownWidth(v.el, '--scheduler-viewer-w'), close: () => v.close(false), dirty: () => v.dirty, from: () => v.from })),
-    { name: 'editor', el: tripEl, open: !!tripEl && !tripEl.hidden, width: () => 0, editor: true, floats: !isNarrow() },
+    ...Object.values(viewers).map(v => ({ name: v.key, el: v.el, kind: 'page', open: !!v.el && !v.el.hidden,
+      close: () => v.close(false), dirty: () => v.dirty })),
+    { name: 'editor', el: tripEl, kind: 'editor', open: !!tripEl && !tripEl.hidden },
   ];
-  // What stands in the board's row, and of those the panels, which may close for room: the rail never does.
-  const inRow = p => !p.editor && !p.floats;
-  const beside = p => inRow(p) && !p.rail;
-
-  /* The room the open panels ask for, `adding` among them, against the
-     board's width; with `keeps`, only the panels it keeps are counted, and
-     the rail's week as folded, since it folds before any panel closes.
-     `adding` the roster is its week opening, priced open. */
-  function overRoom(adding = null, keeps = null) {
+  // The rail's width, its week shut or open, with the gap beside it; none on a board that has no rail.
+  const railWidth = week => (railShown() ? panelWidth(week ? '--scheduler-rail-week-w' : '--scheduler-rail-w') + (parseFloat(getComputedStyle(boardEl).columnGap) || 0) : 0);
+  // Whether the board keeps the week's minimum beside the drivers' week.
+  const railWeekFits = () => {
     const board = boardEl?.getBoundingClientRect().width ?? 0;
-    if (!board) return false;
-    const open = panels().filter(p => (p.open || p.name === adding) && (!keeps || keeps(p)));
-    if (isNarrow()) return open.length > 1;
-    if (open.filter(beside).length > PANELS_MAX) return true;
-    const row = open.filter(inRow);
-    const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
-    return row.reduce((sum, p) => sum + p.width(adding, !!keeps), 0) + row.length * gap + weekMin() > board;
-  }
-  /* While the editor is open one panel stays, over the week where it does not fit beside it: `adding`,
-     or for the editor itself the newest open. */
-  const besideEditor = adding => !isNarrow()
-    && (adding === 'editor' || panels().find(p => p.editor)?.open)
-    && panels().filter(p => (p.open || p.name === adding) && beside(p)).length <= 1;
-  /* Whether `adding` can open with nothing else closing for it. The rail's
-     week is not a panel that may stand over the week, so
-     it opens only where it fits. */
-  const hasRoomFor = adding => !overRoom(adding) || (adding !== 'roster' && besideEditor(adding));
+    return !board || railWidth(true) + weekMin() <= board;
+  };
   // The open list a control stands in, by name, or none.
-  const listOf = el => (el?.isConnected ? panels().find(p => p.reopen && p.open && p.el?.contains(el))?.name ?? null : null);
+  const listOf = el => (el?.isConnected ? panels().find(p => p.list && p.open && p.el?.contains(el))?.name ?? null : null);
 
-  /* ROOM FOR A PANEL ABOUT TO OPEN. A list runs one errand at a time: a panel
-     opened `from` a list, by its name, takes the place of the one that list opened
-     last, which closes first however much room there is, since the line
-     pressed next is the next step and the last one is done, and the lists
-     that one had put away are put away for the new one. Past what fits beside
-     the week, the oldest panel closes, then the next, until the new one fits.
-     One holding typed input asks first and stays on a no. The editor is never
-     closed for room, as it takes none, and a list in a window closes only for
-     another list. Where it would not fit even with every
-     panel that could close for it closed, none closes, and the board says the
-     window is too narrow. The editor itself always opens. On a narrow board one panel
-     is open at a time, so opening one closes the one open. It answers
-     whether the new panel may open. */
+  /* ROOM FOR A PANEL ABOUT TO OPEN, `from` a list by its name where one of its
+     lines opens it. It closes the panel of the same kind that is open, and on
+     a narrow board whichever is, asking first where something typed in it
+     would be lost; a no keeps it, and the new one does not open. The editor
+     itself always opens. The drivers' week opens only where it fits, and
+     closes nothing. It answers whether the panel may open. */
   async function makeRoom(name, from = null) {
     placeRoom();
-    replacing = null;
-    const editorOpen = panels().find(p => p.editor)?.open;
-    const mayCover = name !== 'roster' && editorOpen;
-    const floats = !!panels().find(p => p.name === name)?.floats;
-    if (name !== 'editor' && !floats && !mayCover && overRoom(name, p => p.name === name || p.editor || p.rail)) {
+    if (name === 'roster') {
+      if (railWeekFits()) return true;
       toast('info', `No room for ${PANEL_NAMES[name]}`, 'Make the window wider.');
       return false;
     }
-    const before = displaced;
-    displaced = { by: name, closed: [], seen: false };
-    const kept = new Set();
-    // Closes one panel for `name`, asking first where something typed in it would be lost.
-    const closeFor = async p => {
-      if (p.dirty?.() && !(await ask(`Close ${PANEL_NAMES[p.name]}?`, `To open ${PANEL_NAMES[name]}, ${PANEL_NAMES[p.name]} closes, and what was typed in it is not kept.`))) {
-        kept.add(p.name);
+    displaced = null;
+    const { kind } = panels().find(p => p.name === name);
+    const inWay = panels().filter(p => p.open && p.name !== name && p.kind !== 'editor' && (isNarrow() || p.kind === kind));
+    const away = [];
+    for (const p of inWay) {
+      if (p.dirty() && !(await ask(`Close ${PANEL_NAMES[p.name]}?`, `To open ${PANEL_NAMES[name]}, ${PANEL_NAMES[p.name]} closes, and what was typed in it is not kept.`))) {
+        if (name === 'editor') continue;
         return false;
       }
-      if (name !== 'editor' && !floats) replacing ??= { name, place: p.name };
-      return true;
-    };
-    // A list's window takes the place of the list open before it.
-    if (floats && name !== 'editor') {
-      displaced = null;
-      const other = panels().find(p => p.list && p.open && p.name !== name);
-      if (other && !(await closeFor(other))) return false;
-      other?.close();
-      return true;
-    }
-    const last = from && panels().find(p => p.open && p.name !== name && p.from?.() === from);
-    if (last && await closeFor(last)) {
-      if (before?.by === last.name) displaced.closed.push(...before.closed);
-      last.close();
-    }
-    while (!hasRoomFor(name)) {
-      // The rail's week folds before any panel closes.
-      if (railWeek) { setRailWeek(false, { place: false }); continue; }
-      const oldest = openOrder.map(n => panels().find(p => p.name === n))
-        .find(p => p && p.open && p.name !== name && beside(p) && !kept.has(p.name));
-      if (!oldest) break;
-      if (!(await closeFor(oldest))) continue;
       // The list the panel is opened from is the one that comes back once it shuts.
-      if (oldest.name === from) displaced.closed.push(oldest.name);
-      oldest.close();
+      if (p.name === from) away.push(p.name);
+      p.close();
     }
-    if (!displaced.closed.length) displaced = null;
-    if (name === 'editor' || !overRoom(name)) return true;
-    /* While the editor is open, the panel opens over the week, which
-       `placeRoom` lays out. A panel kept open on a no is
-       named instead, since that was the answer just given. */
-    if (mayCover && !kept.size) return true;
-    replacing = null;
-    displaced = null;
-    const inWay = [...kept].map(n => PANEL_NAMES[n]);
-    toast('info', `No room for ${PANEL_NAMES[name]}`,
-      inWay.length ? `Close ${inWay.join(' or ')} to make room for it.` : 'Close a panel to make room for it.');
-    return false;
+    if (away.length) displaced = { by: name, closed: away, seen: false };
+    return true;
   }
   /* A TOGGLE IN THE TOOLBAR reads as pressed one way, whichever panel or
      row it shows: `aria-pressed`, Carbon's selected fill, which rux.css
@@ -15302,7 +15208,6 @@
     const board = boardEl.getBoundingClientRect().width;
     // Nothing to measure while the board is hidden, as it is behind a notice.
     if (!board) return;
-    const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
 
     /* What is open, and in what order it was asked for. A panel already in the
        list keeps its place. */
@@ -15313,65 +15218,31 @@
       .concat(names.filter(name => !openOrder.includes(name)));
     const overlay = isNarrow();
 
-    /* The panel the lists were put away for has shut: each comes back where
-       it fits, oldest first, and its reopening lays the board out again. */
+    /* The panel a list was put away for has shut: the list comes back, unless
+       a board since widened has another open, and its reopening lays the board
+       out again. */
     if (displaced) {
       if (names.includes(displaced.by)) displaced.seen = true;
       else if (displaced.seen) {
-        const back = displaced.closed;
+        const back = displaced.closed.map(name => all.find(p => p.name === name))
+          .filter(p => !p.open && !open.some(o => overlay || o.kind === p.kind));
         displaced = null;
-        let reopened = false;
-        for (const name of back) {
-          const p = panels().find(x => x.name === name);
-          if (!p || p.open || !hasRoomFor(name)) continue;
-          p.reopen();
-          reopened = true;
-        }
-        if (reopened) return;
+        if (back.length) { for (const p of back) p.reopen(); return; }
       }
     }
 
-    /* A window narrowed past what fits closes the oldest panels with nothing
-       typed in them, one at a time, each close laying the board out again. One
-       holding typed input and the editor stay, and the week gives way. */
-    // While the editor is open one panel can always stay, over the week.
-    const editorOpen = open.some(p => p.editor);
-    if (overRoom() && !(editorOpen && !overlay && open.filter(beside).length <= 1)) {
-      // The rail's week folds before any panel closes.
-      if (railWeek) { setRailWeek(false); return; }
-      const oldest = openOrder.map(n => open.find(p => p.name === n))
-        .find(p => p && beside(p) && !p.dirty?.() && (!overlay || p.name !== openOrder.at(-1)));
+    /* A window narrowed past the drivers' week folds it, and one narrowed
+       past its windows closes the oldest with nothing typed in them, one at a
+       time, each close laying the board out again. One holding typed input
+       and the editor stay. */
+    if (railWeek && !railWeekFits()) { setRailWeek(false); return; }
+    if (overlay && open.length > 1) {
+      const oldest = openOrder.slice(0, -1).map(name => open.find(p => p.name === name)).find(p => p.kind !== 'editor' && !p.dirty());
       if (oldest) { oldest.close(); return; }
     }
 
-    /* The panels left of the week stand in `leftOrder`: one just opened goes
-       nearest the week, or where the panel closed for it stands, just left of
-       it while that one's column closes, so it grows from a still left edge and
-       slides in from the left. Every other panel keeps its
-       place, a closing one included. The rail keeps its own place right of
-       the week. */
-    const lefts = open.filter(beside).map(p => p.name);
-    for (const name of lefts.filter(n => !leftShown.has(n))) {
-      leftOrder = leftOrder.filter(n => n !== name);
-      const at = replacing?.name === name ? leftOrder.indexOf(replacing.place) : -1;
-      if (at >= 0) leftOrder.splice(at, 0, name);
-      else leftOrder.push(name);
-      if (replacing?.name === name) replacing = null;
-    }
-    leftShown = new Set(lefts);
-    leftOrder.forEach((name, i) => {
-      const p = all.find(x => x.name === name);
-      if (p?.el) p.el.style.order = String(i - 100);
-    });
-
-    /* On a narrow board nothing is laid out beside the week at all: Carbon's
-       own fixed panel stands there, and the one open is in front of the
-       board. On any other, where the editor and one other panel are open and
-       that panel does not fit beside the week, it comes in front of the week
-       and the editor's window stays over both, in use. */
-    const others = open.filter(beside);
-    const cover = !overlay && others.length === 1 && open.some(p => p.editor) && overRoom() ? others[0].name : null;
-    const front = overlay && openOrder.length ? openOrder.at(-1) : cover;
+    // On a narrow board the one opened last is in front of the board.
+    const front = overlay && openOrder.length ? openOrder.at(-1) : null;
     frontPanel = front;
     const shown = front && viewers[front] ? 'viewer' : front === 'prep' || front === 'waiting' ? 'to-do' : front;
     if (shown) pageEl.setAttribute('data-takeover', shown);
@@ -15379,30 +15250,20 @@
     // Said on the root too, for app.css's rules on the page's frame: read
     // from the page with `:has()`, they cost every change a full style pass.
     document.documentElement.toggleAttribute('data-scheduler-takeover', !!shown);
-    pageEl.toggleAttribute('data-cover', !!cover);
 
     /* Behind the one in front, the board is set aside rather than there to be
        read, so it takes no click and no Tab: what is on screen and what can be
-       reached are the same thing. A window stands over a panel in
-       front of the week, not behind it. */
+       reached are the same thing. */
     frameEl.inert = !!front;
-    for (const p of all) if (p.el) p.el.inert = !!front && p.name !== front && !(cover && p.floats);
+    for (const p of all) if (p.el) p.el.inert = !!front && p.name !== front;
 
-    /* An open panel's wrapper keeps its place in the board's row whether the
-       panel is beside the week or in front of it, so the gap beside it is
-       charged either way. A window has no place in the row. */
-    const row = open.filter(inRow);
-    const gaps = row.length * gap;
-    const widths = overlay ? 0 : row.reduce((sum, p) => sum + p.width(), 0);
-    // In front of the week the panel gives its width up.
-    const room = board - gaps - (front ? 0 : widths);
-    frameEl.style.setProperty('--scheduler-room', `${Math.max(0, Math.round(room))}px`);
+    frameEl.style.setProperty('--scheduler-room', `${Math.max(0, Math.round(board - railWidth(railWeek)))}px`);
     fitToolbar();
 
     /* WHICH BOARD IT IS, `data-board` on the page: compact on a phone, whose
        week week-views.js draws; narrow where three of the strip's days do not
        fit, whose days app.js fits to it; and neither anywhere else. It asks
-       the board rather than the room, because a panel over the week never
+       the board rather than the room, because the drivers' week opening never
        makes the week itself a different week. */
     const compact = phoneBoard.matches;
     for (const w of floatingWindows) w.float(!overlay);
@@ -15425,50 +15286,63 @@
     askWeek();
     dressRail();
 
-    /* A panel opening or closing moves the board without always resizing its
-       grid, so the trip card, fixed to the window, is placed again once the
+    /* The drivers' week opening or closing moves the board without always
+       resizing its grid, so the trip card, fixed to the window, is placed again once the
        board has been fit to its new room. */
     requestAnimationFrame(() => placeBarOpen());
   }
 
   /* The board is the one input watched: its width is what the window sets.
      Opening or closing a panel calls `placeRoom` where it happens, because a
-     panel that has just taken the screen has no width of its own to report and
-     watching it would leave the decision to a frame that never comes. The
-     schedule is this rule's own output — its width is held at the minimum the
-     rule writes, so it reports no change once that binds. */
+     panel moves nothing that watching would see. The schedule is this rule's
+     own output — its width is held at the minimum the rule writes, so it
+     reports no change once that binds. */
   if (boardEl && 'ResizeObserver' in window) {
     new ResizeObserver(() => placeRoom()).observe(boardEl);
   }
   /* ── The windows over the board ────────────────────────────────────────────
-     Design's `frame-window` on the editor's box and on each list's, wherever
-     the board is not narrow; on a narrow one each comes in front of the board
-     as every panel does. A window opens where `at` says, over every other;
+     Design's `frame-window` on every panel's box, wherever
+     the board is not narrow; on a narrow one each comes in front of the board.
+     A window opens where `at` says, over every other;
      moved or sized, it stays so until it is closed, and one not moved keeps
-     its place as the board changes under it. */
+     its place as the board changes under it. What it holds may ask for
+     another width, by `fit`; `sized` hears the width a person gives it, and
+     `reset` that it goes back to its own place. */
   const WINDOW_CLEAR = 32;
   const floatingWindows = [];
-  function floatingWindow(el, headClass, label, at) {
+  function floatingWindow(el, headClass, label, at, { sized = null, reset = null } = {}) {
     const head = el?.querySelector(headClass);
     const win = head && window.Rux?.frameWindow?.attach(el, {
       head,
       label,
       min: { w: 20 * remPx(), h: 20 * remPx() },
-      moved: () => { moved = true; },
-      reset: () => place(),
+      moved: to => {
+        put = to;
+        if (to.w !== wide) { wide = to.w; sized?.(wide); }
+      },
+      reset: () => { reset?.(); place(); },
     });
-    if (!win) return;
-    let moved = false;
+    if (!win) return null;
+    // Where the person left it, or none while it stands in its own place.
+    let put = null;
+    let wide = 0;
     let shown = false;
-    const place = () => { moved = false; win.place(at()); };
+    const draw = to => { wide = win.held(to).w; win.place(to); };
+    const place = () => { put = null; draw(at()); };
     // Asked whenever the board is laid out: one just opened goes to its own place, over the rest.
     const sync = () => {
       const on = !el.hidden && el.classList.contains('frame-window');
-      if (on && !shown) { place(); win.raise(); } else if (on && !moved) place();
+      if (on && !shown) { place(); win.raise(); } else if (on && !put) place();
       shown = on;
     };
+    const fit = () => {
+      if (shown && put) draw(put = { ...put, w: at().w });
+      else sync();
+    };
     const float = on => { el.classList.toggle('frame-window', on); sync(); };
-    floatingWindows.push({ el, float, sync });
+    const made = { el, float, sync, fit };
+    floatingWindows.push(made);
+    return made;
   }
   /* The editor's place is the middle of the page under the header, 32px clear
      of the header and the window's foot at least, as Carbon's modal stands. */
@@ -15487,10 +15361,21 @@
     const rem = remPx();
     const w = panelWidth('--scheduler-list-w');
     const y = (bandEl ?? frameEl).getBoundingClientRect().bottom + rem;
-    const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
-    const rail = panels().find(p => p.rail);
-    const end = boardEl.getBoundingClientRect().right - (rail.open ? rail.width() + gap : 0);
+    const end = boardEl.getBoundingClientRect().right - railWidth(railWeek);
     return { x: end - rem - w, y, w, h: Math.min(panelWidth('--scheduler-window-h'), window.innerHeight - y - rem) };
+  }
+  /* A document panel's is beside the editor's, on its left, 16px from it and
+     never over the buses: a file or a form is read while its trip is edited.
+     Showing a page, `paged`, it is as tall as leaves the same 32px, since a
+     page is longer than a list. */
+  function besideEditor(el, paged) {
+    const rem = remPx();
+    const editor = editorMiddle();
+    const w = ownWidth(el, '--scheduler-viewer-w');
+    const heads = (bandEl?.querySelector('.scheduler-corner') ?? frameEl).getBoundingClientRect();
+    const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
+    const tall = paged ? { y: top + WINDOW_CLEAR, h: window.innerHeight - top - 2 * WINDOW_CLEAR } : { y: editor.y, h: editor.h };
+    return { x: Math.max(heads.right + rem, editor.x - rem - w), w, ...tall };
   }
   floatingWindow(tripEl, '.rux--side-panel__header', 'the trip editor', editorMiddle);
   floatingWindow(toDoPane, '.scheduler-aside__head', 'the to do list', daysEnd);
@@ -15499,173 +15384,26 @@
   // The board's width is watched, and this is its height.
   window.addEventListener('resize', () => { for (const w of floatingWindows) w.sync(); });
 
-  /* A PANEL'S COLUMN OPENING OR CLOSING, app.css's 240ms push, is marked on
-     the page as `data-pushing` while it runs, from the moment its `hidden`
-     changes, before the frame that starts it, so the columns cut their
-     panels and the week's frame stands on its own layer from its first
-     frame. Once every column has stopped, app.js fits the board to where it
-     now stands, which it leaves be while the columns move, and the trip
-     card, fixed to the window, is placed again where its trip now stands. A
-     column turned back half way is followed by its new move, the old one's
-     end let pass. */
-  const pushing = new Map();
-  const pushEnded = () => {
-    pageEl.removeAttribute('data-pushing');
-    window.Rux?.schedule?.fit?.();
-    placeBarOpen();
-  };
-  function trackPush(target) {
-    const move = target.getAnimations().find(a => a.transitionProperty === 'flex-basis');
-    if (!move || pushing.get(target) === move) return;
-    pushing.set(target, move);
+  /* THE DRIVERS' WEEK OPENING OR CLOSING, app.css's 240ms push, is marked on
+     the page as `data-pushing` while it runs, so the rail cuts its week at
+     its edge and the week's frame stands on its own layer from its first
+     frame. Once the rail has stopped, app.js fits the board to where it now
+     stands, which it leaves be meanwhile, and the trip card, fixed to the
+     window, is placed again where its trip now stands. A rail turned back
+     half way is followed by its new move, the old one's end let pass. */
+  let pushing = null;
+  function trackPush() {
+    const move = asideSlot?.getAnimations().find(a => a.transitionProperty === 'flex-basis');
+    if (!move || pushing === move) return;
+    pushing = move;
     pageEl.setAttribute('data-pushing', '');
     move.finished.catch(() => {}).then(() => {
-      if (pushing.get(target) !== move) return;
-      pushing.delete(target);
-      if (!pushing.size && !slide) pushEnded();
+      if (pushing !== move) return;
+      pushing = null;
+      pageEl.removeAttribute('data-pushing');
+      window.Rux?.schedule?.fit?.();
+      placeBarOpen();
     });
-  }
-
-  /* A PANEL LEFT OF THE WEEK SLIDES THE WEEK, where a column growing would
-     move every trip bar a little each frame and the bars' repaint cost more
-     than a frame at 120Hz: 3 to 5 of a push's 26 frames came late. The board takes its new
-     shape at once, and the week is put back where it stood by a transform
-     and slid to its place over the push's 240ms on its curve, which the
-     compositor alone draws. The toolbar's right end is where it was, so only
-     its left edge moves, by its start margin over the same 240ms on the same
-     curve: its buttons on the right hold still, and it holds no bar. Opening,
-     the panel's column is full at once, under the frame, which paints over
-     it and is cut only at its own right edge, so the panel is uncovered as
-     the week moves off it, the week held at the width it had so no gap opens
-     at its end; closing, the panel stays where it stood, out of the flow and
-     under the frame, while its contents leave, and the week slides over it.
-     Once the slide ends the frame lets its contents take their width, which
-     moves only what its right edge already cut, and the board is fitted. A
-     panel replacing another moves no bar, so the two columns keep app.css's
-     push; so does the rail, right of the week. */
-  const SLIDE_MS = 240;
-  const SLIDE_EASE = 'cubic-bezier(.2, 0, .38, .9)';
-  const leftColumn = el => el.parentElement === boardEl && el !== frameEl && el !== asideSlot && !floatingWindows.some(w => w.el === el);
-  const slides = () => pageEl.dataset.motion !== 'off' && !pageEl.hasAttribute('data-takeover')
-    && !isNarrow() && matchMedia('(prefers-reduced-motion: no-preference)').matches;
-  // Where the frame's contents stand on screen, read off the first of them drawn.
-  const contentsLeft = () => ([...frameEl.children].find(c => c.getClientRects().length) ?? frameEl).getBoundingClientRect().left;
-  let changedLeft = new Set();
-  let slideAsked = false;
-  let slide = null;
-  function endSlide(settle = true) {
-    if (!slide) return;
-    const { set, held } = slide;
-    slide = null;
-    // Held columns keep `transition: none` until their own styles are back, so none starts a push of its own.
-    for (const [el, prop] of set) el.style.removeProperty(prop);
-    boardEl.getBoundingClientRect();
-    for (const el of held) el.style.removeProperty('transition');
-    if (settle && !pushing.size) pushEnded();
-  }
-  function slideOrPush() {
-    slideAsked = false;
-    const targets = [...changedLeft];
-    changedLeft = new Set();
-    const opens = targets.filter(t => !t.hidden);
-    const closes = targets.filter(t => t.hidden);
-    /* A panel replacing another moves no bar, so the two keep app.css's push,
-       unless the change comes during a slide, which it then carries on. */
-    const interrupted = !!slide;
-    if (!slides() || (opens.length && closes.length && !interrupted)) { endSlide(); targets.forEach(trackPush); return; }
-    // Where everything stands on screen now, a slide still running included: each move starts there.
-    const contentsAt = contentsLeft();
-    const widths = [...frameEl.children].map(c => c.getBoundingClientRect().width);
-    const columns = [...boardEl.children].filter(leftColumn);
-    const columnAt = new Map(columns.map(c => [c, c.getBoundingClientRect()]));
-    endSlide(false);
-    const set = [];
-    const put = (el, prop, value) => { el.style.setProperty(prop, value); set.push([el, prop]); };
-    // The other panels left of the week, which a closing one left of them moves along.
-    const others = columns.filter(c => !c.hidden && !targets.includes(c));
-    for (const c of targets) c.style.setProperty('transition', 'none');
-    // One opened during a slide stands over any that slide had brought in.
-    if (interrupted) for (const c of opens) { put(c, 'position', 'relative'); put(c, 'z-index', '1'); }
-    if (closes.length) {
-      const host = boardEl.getBoundingClientRect();
-      for (const c of closes) {
-        const r = columnAt.get(c);
-        for (const [prop, value] of [['display', 'flex'], ['position', 'absolute'], ['z-index', '0'], ['margin', '0'], ['flex', 'none'],
-          ['left', `${r.left - host.left}px`], ['top', `${r.top - host.top}px`], ['inline-size', `${r.width}px`], ['block-size', `${r.height}px`]]) put(c, prop, value);
-      }
-      put(boardEl, 'position', 'relative');
-    }
-    const dx = contentsAt - contentsLeft();
-    const moved = others.map(c => [c, columnAt.get(c).left - c.getBoundingClientRect().left]).filter(([, d]) => Math.abs(d) >= 1);
-    /* An opened column has its width now, so its own move is let back at
-       once: closed again before the slide ends, it starts to close as any
-       column does rather than going in one frame, and the next slide takes
-       it from there. A closing one keeps none while it is held. */
-    for (const c of opens) c.style.removeProperty('transition');
-    if (Math.abs(dx) < 1 && !moved.length) {
-      for (const [el, prop] of set) el.style.removeProperty(prop);
-      for (const c of closes) c.style.removeProperty('transition');
-      if (!pushing.size) pushEnded();
-      return;
-    }
-    /* What slides: the frame's contents, and any other panel the change moved,
-       each from where it stood. A moving panel stands over a closing one and
-       the frame over both, so what slides covers what leaves. */
-    put(frameEl, 'position', 'relative');
-    put(frameEl, 'z-index', '2');
-    put(frameEl, 'clip-path', 'inset(0 0 0 -100vw)');
-    const sliding = [];
-    const growing = [];
-    [...frameEl.children].forEach((child, i) => {
-      if (child.classList.contains('scheduler-toolbar')) { growing.push(child); return; }
-      if (opens.length) put(child, 'inline-size', `${widths[i]}px`);
-      sliding.push([child, dx]);
-    });
-    for (const el of growing) put(el, 'margin-inline-start', `${dx}px`);
-    for (const [c, d] of moved) {
-      put(c, 'position', 'relative');
-      put(c, 'z-index', '1');
-      sliding.push([c, d]);
-    }
-    for (const [el, d] of sliding) {
-      put(el, 'transform', `translateX(${d}px)`);
-      put(el, 'will-change', 'transform');
-    }
-    pageEl.setAttribute('data-pushing', '');
-    frameEl.getBoundingClientRect();
-    const run = slide = { set, held: closes };
-    requestAnimationFrame(() => {
-      if (slide !== run) return;
-      for (const [el] of sliding) {
-        put(el, 'transition', `transform ${SLIDE_MS}ms ${SLIDE_EASE}`);
-        el.style.setProperty('transform', 'translateX(0)');
-      }
-      for (const el of growing) {
-        put(el, 'transition', `margin-inline-start ${SLIDE_MS}ms ${SLIDE_EASE}`);
-        el.style.setProperty('margin-inline-start', '0px');
-      }
-      setTimeout(() => { if (slide === run) endSlide(); }, SLIDE_MS + 20);
-    });
-  }
-  if (boardEl) {
-    new MutationObserver(records => {
-      /* A column has changed when it is shown or hidden now and was not
-         before the records: `hidden` set to what it already was, as
-         placeAvailability sets the shut roster's on every draw, moves
-         nothing, and a close pushed for a column never open held the week
-         16px short and slid it back. */
-      const wasHidden = new Map();
-      for (const r of records) if (!wasHidden.has(r.target)) wasHidden.set(r.target, r.oldValue !== null);
-      for (const [target, was] of wasHidden) {
-        if (target.parentElement !== boardEl || was === target.hasAttribute('hidden')) continue;
-        /* A left panel's change waits for the frame, so a panel opened in
-           place of another one closed a moment before is seen with it. */
-        if (leftColumn(target) && slides()) {
-          changedLeft.add(target);
-          if (!slideAsked) { slideAsked = true; requestAnimationFrame(slideOrPush); }
-        } else trackPush(target);
-      }
-    }).observe(boardEl, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['hidden'] });
   }
   // to-do-list.js says when it has shown or hidden one of the lists' panes.
   document.addEventListener('scheduler:to-do-pane', () => {
@@ -15697,27 +15435,22 @@
   function placeAvailability({ refit = true } = {}) {
     dressRail();
     /* The room is measured again here: the rail's week opening is not a
-       resize, so nothing else would ask, and the board would lay out for a
-       panel it no longer has room for. */
+       resize, so nothing else would ask. */
     placeRoom();
     if (refit) window.Rux?.schedule?.fit?.();
   }
 
-  /* Opens or shuts the rail's week for this page; `place` false is for
-     `makeRoom`, which is laying the board out already. The rail's column
-     grows or shrinks by app.css's push, a change of width that no `hidden`
-     marks, so it is tracked here as a push, and the rail cuts its week at
-     its edge while it moves. */
-  function setRailWeek(open, { place = true } = {}) {
+  /* Opens or shuts the rail's week for this page. The rail's column
+     grows or shrinks by app.css's push, which is followed from here. */
+  function setRailWeek(open) {
     railWeek = open;
-    if (place) placeAvailability();
-    else dressRail();
-    if (asideSlot) trackPush(asideSlot);
+    placeAvailability();
+    trackPush();
     // A driver's mark is the person's dot on one line and its words on two, so the tiles are drawn again.
     drawDriverHeads();
   }
 
-  // The chevron opens the week where there is room for it, as a panel opens.
+  // The chevron opens the week where there is room for it.
   availWeekBtn?.addEventListener('click', async () => {
     if (railWeek) { setRailWeek(false); return; }
     if (await makeRoom('roster')) setRailWeek(true);
@@ -15799,7 +15532,7 @@
     // The bars change place, which the scroll pane may not report as a resize, so the trip tabs follow here.
     placeBarOpen();
     markTripBars();
-    // On the page, which holds the panels beside the week as well as the week.
+    // On the page, which holds the windows over the board as well as the week.
     pageEl.dataset.motion = view.motion;
     // Confirmed trips in gray: week.js's standard colour, read as each bar is drawn.
     window.SchedulerWeek.confirmedHue(view.grayConfirmed ? 'gray' : 'blue');
@@ -18427,7 +18160,6 @@
   const viewerHead = byId('head');
   const viewerBack = byId('back');
   let viewerOpener = null;
-  // The list whose line opened what the panel shows, whose errand it is, or none.
   let viewerFrom = null;
   // The file showing: its document id, its blob address and its download name.
   let viewerShown = null;
@@ -18657,7 +18389,7 @@
      says so; opening anything else brings the row back. */
   function setToolbarShown(shown) {
     if (viewerToolbar) viewerToolbar.hidden = !shown;
-    setResizable(shown && key !== 'calc');
+    showsPage(shown && key !== 'calc');
   }
   /* The page under the toolbar starts below it: the frame's page is told the
      toolbar's height, none while it is hidden, as it loads and whenever the
@@ -18669,65 +18401,36 @@
   }
   if (viewerToolbar) new ResizeObserver(bandToFrame).observe(viewerToolbar);
 
-  /* A DOCUMENT IS DRAGGED WIDER AT ITS EDGE. A stored file and a form each
-     show a page that is small at the column's width, so they carry a handle in
-     the gap beside the panel; the forms list and the calculator have nothing
-     to read at length and stay at the lists' width. The width is the column's
-     own `--scheduler-viewer-w`, which `placeRoom` reads back, so the week gives
-     way as it does for any panel and the drag stops where the week would reach
-     its minimum. It lasts as long as the page is showing: closing the panel, or
-     going back to the list, returns the column to its width. */
-  const RESIZE_MIN = 20;
-  const RESIZE_MAX = 64;
-  const RESIZE_STEP = 1;
-  // The handle is Design's, `frame-resize`, with its drag, keys and values.
-  const resizer = document.createElement('div');
-  resizer.className = 'frame-resize scheduler-viewer__resize';
-  resizer.hidden = true;
-  viewerEl?.append(resizer);
-  let resizeHandle = null;
-
-  const viewerWidth = () => ownWidth(viewerEl, '--scheduler-viewer-w');
-  function resizeLimits() {
-    const rem = remPx();
-    const board = boardEl?.getBoundingClientRect().width ?? 0;
-    const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
-    const open = panels().filter(p => p.open && inRow(p));
-    const used = open.reduce((sum, p) => sum + p.width(), 0) + open.length * gap + weekMin();
-    const max = Math.max(RESIZE_MIN * rem, Math.min(RESIZE_MAX * rem, viewerWidth() + board - used));
-    return { min: RESIZE_MIN * rem, max };
-  }
-  const syncResizer = () => resizeHandle?.sync();
-  let resizeFrame = 0;
+  /* A FILE OR A FORM IS A PAGE, `paged`, and its window is tall for it; the
+     forms list and the calculator have nothing to read at length and open at
+     the lists' width. The width is the panel's own `--scheduler-viewer-w`,
+     which a person sets by sizing the window. It lasts as long as the page is
+     showing: closing the panel, or going back to the list, returns the panel
+     to its width. */
+  let paged = false;
+  const viewerWindow = floatingWindow(viewerEl, '.rux--side-panel__header', { doc: 'the document', forms: 'Forms', calc: 'the quote calculator' }[key], () => besideEditor(viewerEl, paged), {
+    sized: px => { setViewerWidth(px); keepFormWidth(px); },
+    reset: () => { forgetFormWidth(); setViewerWidth(formWidth()); },
+  });
+  // None is the panel's own width.
   function setViewerWidth(px) {
-    const { min, max } = resizeLimits();
-    const rem = remPx();
-    viewerEl.style.setProperty('--scheduler-viewer-w', `${Math.min(max, Math.max(min, px)) / rem}rem`);
-    syncResizer();
-    // The board lays out once a frame, however fast the pointer moves.
-    if (resizeFrame) return;
-    resizeFrame = requestAnimationFrame(() => {
-      resizeFrame = 0;
-      placeRoom();
-      window.Rux?.schedule?.fit?.();
-    });
+    if (px) viewerEl.style.setProperty('--scheduler-viewer-w', `${px / remPx()}rem`);
+    else viewerEl.style.removeProperty('--scheduler-viewer-w');
   }
-  function setResizable(on) {
+  function showsPage(on) {
     if (!viewerEl) return;
-    resizer.hidden = !on;
-    if (on) { syncResizer(); return; }
-    if (!viewerEl.style.getPropertyValue('--scheduler-viewer-w')) return;
-    viewerEl.style.removeProperty('--scheduler-viewer-w');
-    placeRoom();
-    window.Rux?.schedule?.fit?.();
+    paged = on;
+    if (!on) setViewerWidth(0);
+    viewerWindow?.fit();
   }
-  /* A FORM OPENS AT THE WIDTH IT READS AT. The width last dragged to for a
-     form is kept in this browser by the form's id, so the next quote opens
-     where the last one was left; a form never dragged opens by its paper,
+  /* A FORM OPENS AT THE WIDTH IT READS AT. The width last given to a form's
+     window is kept in this browser by the form's id, so the next quote opens
+     where the last one was left; a form never sized opens by its paper,
      at `--scheduler-viewer-page-w` when the paper is wider than the 6-inch
      envelope and at the panel's own width otherwise. The page hands the form
      up as it draws it, and a stored file, which has none, keeps the panel's
-     width. Either is still held to the room the week leaves. */
+     width. A double-click on the window's head, which puts it back in its
+     place, forgets the form's kept width too. */
   const FORM_WIDTHS_KEY = 'scheduler.form-widths';
   let viewerForm = null;
   const formWidths = () => {
@@ -18736,55 +18439,26 @@
   function storeFormWidths(widths) {
     try { localStorage.setItem(FORM_WIDTHS_KEY, JSON.stringify(widths)); } catch { /* kept for this page only */ }
   }
-  function keepFormWidth() {
+  function keepFormWidth(px) {
     if (!viewerForm) return;
-    storeFormWidths({ ...formWidths(), [viewerForm.id]: Math.round(viewerWidth() / remPx() * 10) / 10 });
+    storeFormWidths({ ...formWidths(), [viewerForm.id]: Math.round(px / remPx() * 10) / 10 });
   }
   function forgetFormWidth() {
     if (!viewerForm) return;
     const { [viewerForm.id]: _, ...rest } = formWidths();
     storeFormWidths(rest);
   }
-  function fitFormWidth() {
-    if (!viewerForm || resizer.hidden) return;
+  function formWidth() {
+    if (!viewerForm) return 0;
     const kept = Number(formWidths()[viewerForm.id]);
-    const px = kept > 0 ? kept * remPx()
-      : viewerForm.inches > 6 ? panelWidth('--scheduler-viewer-page-w') : 0;
-    if (px) setViewerWidth(px);
-    else { setResizable(false); setResizable(true); }
+    return kept > 0 ? kept * remPx() : viewerForm.inches > 6 ? panelWidth('--scheduler-viewer-page-w') : 0;
   }
   function setFormPaper(form) {
     viewerForm = form?.id ? { id: String(form.id), inches: parseFloat(form.width) || 0 } : null;
-    fitFormWidth();
+    if (!viewerForm || !paged) return;
+    setViewerWidth(formWidth());
+    viewerWindow?.fit();
   }
-  /* The width follows the pointer from where it went down: the column is
-     left of the week, so right is wider. The week gives way as the column
-     grows, frame by frame, showing fewer of its days or more, whose width
-     never changes; while the pointer moves only the column's width is set,
-     and the board is placed once it lets go. An arrow key moves it 1rem, and
-     4rem with Shift. A double-click forgets the form's kept width and opens
-     it as a form never dragged. */
-  resizeHandle = window.Rux.frameResize.attach(resizer, {
-    label: `Resize ${VIEWER_NAMES[key].toLowerCase()}`,
-    step: RESIZE_STEP * remPx(),
-    width: viewerWidth,
-    limits: resizeLimits,
-    set: (px, dragging) => {
-      if (dragging) viewerEl.style.setProperty('--scheduler-viewer-w', `${px / remPx()}rem`);
-      else setViewerWidth(px);
-    },
-    end: () => {
-      keepFormWidth();
-      placeRoom();
-      window.Rux?.schedule?.fit?.();
-    },
-    reset: () => {
-      forgetFormWidth();
-      setResizable(false);
-      setResizable(true);
-      fitFormWidth();
-    },
-  });
 
   /* THE WAY BACK TO THE LIST a form was chosen from. The form says how to go
      back, since the list is its frame's page and not this one's; anything
@@ -18835,8 +18509,7 @@
   const host = { setFormControls, setFormNote, setViewerHead, setToolbarShown, setViewerBack, setFormLink, setFormPaper, askPrint,
     report: window.SchedulerToast.report, setTrip };
 
-  /* Shows the panel, which the opener has already found room for. A panel
-     already open keeps its place among the others. */
+  // Shows the panel, which the opener has already made room for.
   function showViewer(opener) {
     if (viewerEl.hidden) {
       viewerOpener = opener ?? null;
@@ -18882,7 +18555,6 @@
     if (viewerEl.hidden && !(await makeRoom(key, from))) return;
     if (asked !== viewerAsked) return;
     // Following the trip in focus, with no opener, keeps whose errand the panel is.
-    if (opener) viewerFrom = from;
     setTrip(trip);
     dropShown();
     setViewerMode('form');
@@ -18927,7 +18599,6 @@
     const from = listOf(opener);
     if (viewerEl && viewerEl.hidden && !(await makeRoom(key, from))) return;
     if (asked !== viewerAsked) return;
-    if (opener) viewerFrom = from;
     setViewerMode('file');
     const url = await signedDocumentUrl(doc.file_path);
     if (asked !== viewerAsked) return;
@@ -19033,13 +18704,12 @@
     if (!viewerEl || viewerEl.hidden) return;
     viewerEl.hidden = true;
     viewerEl.removeAttribute('data-expanded');
-    resizer.hidden = true;
-    viewerEl.style.removeProperty('--scheduler-viewer-w');
+    paged = false;
+    setViewerWidth(0);
     viewerDocId = null;
     viewerType = null;
     viewerMark = null;
     printOnShow = false;
-    viewerFrom = null;
     viewerAsked++;
     setTrip(null);
     // A fetch still running is dropped, and no PDF is held while the panel is shut.
@@ -19087,7 +18757,6 @@
     get docType() { return viewerType; },
     get mark() { return viewerMark; },
     get frame() { return viewerFrame; },
-    get from() { return viewerFrom; },
   };
   }
   window.Rux = window.Rux || {};
@@ -19233,7 +18902,7 @@
     else openTripForm({ form: 'driver-itinerary', layout: 'simple', trip: id, assignment, driver, print }, opener);
   }
 
-  /* The quote calculator beside the week, filled with a leg's miles a day and
+  /* The quote calculator over the board, filled with a leg's miles a day and
      its dead miles as the Route tab counts them, from what the
      editor's fields say now, saved or not, for the trip open in the editor.
      Until the route has miles, typed estimated miles stand in, spread over
@@ -21629,8 +21298,7 @@
      clipping, without leaving its place in the page, so the file does not
      reload, and the browser puts it back on Escape or a press outside. The
      button again puts it back too, and closing the panel lets it go. The
-     column keeps its place beside the week meanwhile, so nothing behind the
-     window moves. The column's `data-expanded` is the state, and everything
+     panel's own window waits under it meanwhile, where it was left. The column's `data-expanded` is the state, and everything
      else follows it. */
   const viewerColumn = document.getElementById('scheduler-viewer');
   const viewerPanelEl = document.getElementById('scheduler-viewer-panel');
@@ -21711,11 +21379,9 @@
     if (viewerExpanded()) { e.preventDefault(); setViewerExpanded(false); viewerExpandBtn?.focus(); return; }
     /* A panel in front of the board is the only thing on screen, so Escape
        leaves it wherever focus is: the board behind it is inert and has
-       nothing to take the key for. A window over it is still
-       in use, so there Escape is the window's. */
-    const inList = panels().find(p => p.list && p.floats && p.open && p.el.contains(document.activeElement));
-    const inEditorOver = pageEl?.hasAttribute('data-cover') && (tripEl?.contains(document.activeElement) || panelEl.contains(document.activeElement));
-    if (!inEditorOver && !inList && leaveFront()) { e.preventDefault(); return; }
+       nothing to take the key for. */
+    if (leaveFront()) { e.preventDefault(); return; }
+    const inList = panels().find(p => p.list && p.open && p.el.contains(document.activeElement));
     // A list's own form takes the key for itself, so nothing typed is lost to it.
     if (inList) {
       e.preventDefault();

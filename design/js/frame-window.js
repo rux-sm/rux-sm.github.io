@@ -12,13 +12,15 @@
    made small and large again leaves it where it was.
 
    THE WINDOW LAST USED STANDS OVER THE OTHERS: a press in one or the focus
-   coming to it raises it, as `raise` does for one the page has just opened.
+   coming to it raises it, as `raise` does for one the page has just opened. A
+   press in a page framed inside one is told only by the focus leaving for it.
    Each keeps its place in the order, `--frame-window-z`, over the page and
    under the header, Carbon's menus and its modals.
 
    A DRAG IS ONE WRITE A FRAME. The pointer is captured by what it went down
    on, so a frame under it does not take the drag. A button or a link in the
-   head keeps its own press.
+   head keeps its own press. A head lifted out to the browser's top layer, as
+   a popover is, has left its window and does not drag it.
 
    `Rux.frameWindow.attach(box, options)` takes
      head        what the pointer drags the window by, inside the box
@@ -81,7 +83,7 @@
     // A drag on `el`, `change` turning the place it began at and how far the pointer went into the next.
     function drag(el, change, skip = null) {
       el.addEventListener('pointerdown', e => {
-        if (e.button !== 0 || !asked || !box.classList.contains('frame-window') || (skip && e.target.closest(skip))) return;
+        if (e.button !== 0 || !asked || !box.classList.contains('frame-window') || (skip && e.target.closest(skip)) || el.closest(':popover-open')) return;
         e.preventDefault();
         const from = held(asked);
         const startX = e.clientX;
@@ -145,7 +147,7 @@
     drag(head, shift, presses);
     drag(handle('size', 'Size', grow), grow);
     head.addEventListener('dblclick', e => {
-      if (box.classList.contains('frame-window') && !e.target.closest(presses)) reset();
+      if (box.classList.contains('frame-window') && !e.target.closest(presses) && !head.closest(':popover-open')) reset();
     });
     window.addEventListener('resize', draw);
     const raise = () => raiseBox(box);
@@ -153,6 +155,9 @@
     // Heard on the way down, so a control that keeps its press to itself raises it too.
     box.addEventListener('pointerdown', raise, true);
     box.addEventListener('focusin', raise);
+    window.addEventListener('blur', () => setTimeout(() => {
+      if (document.activeElement?.tagName === 'IFRAME' && box.contains(document.activeElement)) raise();
+    }));
     return { place, held, raise };
   }
 

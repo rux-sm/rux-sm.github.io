@@ -28,7 +28,7 @@
    two departures.js gives it, with the day it was done, or when it was done
    and whose face did it, or the word for doing it, which is a link to the place it is
    done, all of them on the board: that driver's form, or the itinerary the
-   customer sent, in the document panel beside the week, the trip's Contact
+   customer sent, in the document panel over the board, the trip's Contact
    list, or its Billing tab. A form's or an itinerary's Print opens it in the
    panel and asks to print it as soon as it shows, with Print only and
    Print and mark printed, as every print with a mark does. A step is marked where it is done. One done some

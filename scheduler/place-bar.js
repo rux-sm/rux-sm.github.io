@@ -18,8 +18,8 @@
    and when a person comes back to the page, and says each count as
    `scheduler:to-do-due`.
 
-   A page framed in the board's panel, as Forms and the Quote calculator are
-   beside the week, is not a place to go from, so it draws no bar.
+   A page framed in the board's panel, as Forms and the Quote calculator are,
+   is not a place to go from, so it draws no bar.
    ========================================================================== */
 (() => {
   'use strict';

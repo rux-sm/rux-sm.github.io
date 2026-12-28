@@ -3,62 +3,72 @@
    !important; one theme's rules go in theme.css. Empty is the normal state.
    AGENTS.md, "What must not be invented". */
 
-/* THE LANDING PAGE'S APPS: a list, each row an icon and then a name, with a
-   line between rows that starts under the names. Every rule is scoped to
-   `#app-list`, because `/account/` links this same file and has no list. The
-   row runs to the screen's edge on a phone so all of it takes a press, and
-   `--app-list-edge` keeps what is in it in line with the header's name,
-   which Carbon sets 1rem in behind a 2px border. The icon is Carbon's 24px
-   size, in the secondary icon colour, so the names lead; docs/app-icons.md
-   says how one is chosen. A row under the pointer, pressed or focused is a
-   block of its own, so the lines on both sides of it go. Its colour changes
-   over Carbon's fast-01, as a button's does. */
-#app-list {
-  --app-list-edge: calc(var(--rux-spacing-05) + 2px);
-  max-inline-size: 30rem;
-  margin-inline: auto;
+/* THE LANDING PAGE: the apps as tiles, in the page's own frame and margins,
+   which nothing here changes. Every rule is scoped to the page's own ids,
+   because `/account/` links this same file and has neither, and inside
+   `:where()`, so each stays at Carbon's own specificity and a theme's rule
+   for a tile still wins.
+
+   THE TILES are Carbon's, at Carbon's size and padding: as many to a row as
+   fit at 16rem or wider, sharing the row's width, 8px apart on a phone and
+   16px from 42rem. A tile is three parts on one line: the icon, the name,
+   which takes the room, and the key. */
+:where(#app-list) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--rux-spacing-03);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-#app-list > li { position: relative; }
-#app-list > li + li::before {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset-block-start: 0;
-  inset-inline: calc(var(--app-list-edge) + 1.5rem + var(--rux-spacing-05)) var(--app-list-edge);
-  block-size: 1px;
-  background: var(--rux-border-subtle-00);
+@media (min-width: 42rem) {
+  :where(#app-list) { gap: var(--rux-spacing-05); }
 }
-#app-list > li:has(> a:is(:hover, :active, :focus-visible))::before,
-#app-list > li:has(> a:is(:hover, :active, :focus-visible)) + li::before { content: none; }
-#app-list a {
-  box-sizing: border-box;
-  display: flex;
+:where(#app-list) .rux--tile--clickable {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--rux-spacing-05);
-  min-block-size: 4rem;
-  padding-inline: var(--app-list-edge);
-  color: var(--rux-text-primary);
+  min-inline-size: 0;
   text-decoration: none;
-  outline: 2px solid transparent;
-  outline-offset: -2px;
-  transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
-#app-list a > :first-child {
-  flex: none;
+/* THE ICON is Carbon's 24px size, the app's file masked over the secondary
+   icon colour, so the names lead, and over the primary one while the tile
+   is under the pointer or the keyboard. docs/app-icons.md says how one is
+   chosen. Its colour changes over Carbon's fast-01, as a button's does. */
+:where(#app-list) .rux--tile--clickable > span:first-child {
   inline-size: 1.5rem;
   block-size: 1.5rem;
   background: var(--rux-icon-secondary);
+  -webkit-mask: var(--app-icon) center / contain no-repeat;
+  mask: var(--app-icon) center / contain no-repeat;
+  transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
-#app-list a:hover { background: var(--rux-background-hover); }
-#app-list a:active { background: var(--rux-background-active); }
-#app-list a:is(:hover, :active) > :first-child { background: var(--rux-icon-primary); }
-#app-list a:focus-visible { outline-color: var(--rux-focus); }
+:where(#app-list) .rux--tile--clickable:is(:hover, :active, :focus-visible) > span:first-child { background: var(--rux-icon-primary); }
+:where(#app-list) .rux--tile--clickable > span + span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* The page is the list and nothing else, so the region gives up its side
-   padding to the rows and opens close under the header on a phone. */
-.rux--content:has(#app-list) {
-  padding: var(--rux-spacing-05) 0 calc(var(--rux-spacing-07) + env(safe-area-inset-bottom));
+/* A TILE'S KEY: the number that opens it, in a 24px box with a hairline
+   round it, in the secondary text, the theme's small corner. It is said
+   only where there is a pointer that hovers, which is where there is a
+   keyboard. */
+:where(#app-list) kbd {
+  box-sizing: border-box;
+  display: none;
+  place-items: center;
+  min-inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--rux-border-subtle-01);
+  border-radius: var(--frame-radius-small, 0px);
+  color: var(--rux-text-secondary);
+  font-family: inherit;
+  font-size: var(--rux-label-01-font-size, .75rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
-@media (min-width: 42rem) {
-  .rux--content:has(#app-list) { padding-block-start: var(--rux-spacing-10); }
+@media (hover: hover) {
+  :where(#app-list) kbd { display: grid; }
 }
+
+/* The line that says nothing matches, in the secondary text, a tile's gap
+   under the emptied list. */
+:where(#app-none) { margin: 0; color: var(--rux-text-secondary); }

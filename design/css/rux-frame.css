@@ -182,6 +182,39 @@
 }
 @media (prefers-reduced-motion: reduce) { .frame-sticky { transition: none; } }
 
+/* THE SEARCH IN THE HEADER, `frame-search`: one search every app has in
+   the same place. Its button is a header action at the header's end, a
+   magnifier alone; pressed, the field opens across the middle of the header,
+   40rem at its widest and clear of the name and the actions by 12rem a
+   side, and takes the keyboard. Under 42rem there is no middle to spare, so
+   the field runs from the header's start to its button, over the name, on
+   the header's own fill; js/frame-search.js measures that end as
+   `--frame-search-end`. The field is Carbon's search, medium, which every
+   header's height holds. It arrives by a fade on Carbon's productive
+   entrance curve over fast-02 and leaves at once. What it searches is the
+   app's, which listens to the field. */
+.frame-search {
+  position: absolute;
+  inset: 0;
+  inline-size: min(40rem, 100% - 24rem);
+  margin-inline: auto;
+  display: grid;
+  align-items: center;
+  animation: frame-search-in 110ms cubic-bezier(0, 0, 0.38, 0.9);
+}
+.frame-search[hidden] { display: none; }
+@keyframes frame-search-in { from { opacity: 0; } }
+@media (max-width: 41.98rem) {
+  .frame-search {
+    inset-inline-end: var(--frame-search-end, 6rem);
+    inline-size: auto;
+    margin: 0;
+    padding-inline: var(--rux-spacing-03);
+    background: var(--rux-background);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .frame-search { animation: none; } }
+
 /* `frame-translucent` is the shared glass-surface recipe for content that
    should remain visible behind a surface. It blends the active theme's first
    layer at the shared opacity; a product may set --frame-translucent-color

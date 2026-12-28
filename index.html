@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/design/css/rux.css">
 <link rel="stylesheet" href="/design/css/rux-theme.css">
 <link rel="stylesheet" href="/design/css/rux-overrides.css">
+<link rel="stylesheet" href="/design/css/rux-frame.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="overrides.css">
 <script src="/design/js/custom-themes.js"></script>
@@ -35,7 +36,7 @@
 -->
 <!--
   RUX APPS IS HEADER-ONLY: the app
-  list from switcher.json and nothing else until cross-app data exists. The
+  tiles from switcher.json and nothing else until cross-app data exists. The
   quiet Foundations link to the Design repository went on 2026-09-07, rux's
   call in the same pass that stripped the page: the running system is a row
   in the list, and the source is a bookmark away. The side nav that Design's app-shell template carries
@@ -93,6 +94,7 @@
      The sprite wrapper and the symbol naming are Design. See NOTICE. -->
 <symbol id="i-chevron--down" viewBox="0 0 16 16"><path d="M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-close" viewBox="0 0 32 32"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><path d="M15,14.3L10.7,10c1.9-2.3,1.6-5.8-0.7-7.7S4.2,0.7,2.3,3S0.7,8.8,3,10.7c2,1.7,5,1.7,7,0l4.3,4.3L15,14.3z M2,6.5	C2,4,4,2,6.5,2S11,4,11,6.5S9,11,6.5,11S2,9,2,6.5z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 12H14V13H2z" style="fill:var(--rux-icon-path-1)"/><path d="M2 9H14V10H2z" style="fill:var(--rux-icon-path-2)"/><path d="M2 6H14V7H2z"/><path d="M2 3H14V4H2z"/></symbol>
 <symbol id="i-user--avatar" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M5,13.2v-1.5c0-0.9,0.6-1.6,1.5-1.7h3c0.9,0.1,1.5,0.8,1.5,1.7v1.5	C9.1,14.3,6.9,14.3,5,13.2L5,13.2z M12,12l0-0.8c0-0.9-1.1-2.1-2.5-2.2h-3C5.1,9.1,4,10.3,4,11.7l0,0.5v0.3c-2.5-2.2-2.7-6-0.5-8.5	s6-2.7,8.5-0.5s2.7,6,0.5,8.5c-0.1,0.2-0.3,0.3-0.5,0.5V12z" style="fill:var(--rux-icon-path-1)"/><path d="M8,3C6.6,3,5.5,4.1,5.5,5.5S6.6,8,8,8s2.5-1.1,2.5-2.5S9.4,3,8,3z M8,7C7.2,7,6.5,6.3,6.5,5.5S7.2,4,8,4s1.5,0.7,1.5,1.5	S8.8,7,8,7z" style="fill:var(--rux-icon-path-2)"/></symbol>
 <symbol id="i-user" viewBox="0 0 16 16"><path d="M8,2c1.4,0,2.5,1.1,2.5,2.5S9.4,7,8,7S5.5,5.9,5.5,4.5S6.6,2,8,2 M8,1C6.1,1,4.5,2.6,4.5,4.5S6.1,8,8,8s3.5-1.6,3.5-3.5	S9.9,1,8,1z" style="fill:var(--rux-icon-path-1)"/><path d="M13,15h-1v-2.5c0-1.4-1.1-2.5-2.5-2.5h-3C5.1,10,4,11.1,4,12.5V15H3v-2.5C3,10.6,4.6,9,6.5,9h3c1.9,0,3.5,1.6,3.5,3.5V15z" style="fill:var(--rux-icon-path-2)"/></symbol>
@@ -109,7 +111,13 @@
   <!-- REPLACE: top-level product navigation. The current one carries
        --header__menu-item--current and aria-current="page". -->
 
-  <!-- The global action: the account, which is the person's picture once
+  <!-- THE SEARCH is Design's `frame-search`: the magnifier at the start of
+       the actions opens Carbon's search across the middle of the header, and
+       so does Command K or Control K; design/js/frame-search.js is its
+       behaviour. app.js narrows the tiles to the names that hold what is
+       typed and opens the first on Enter.
+
+       The global action: the account, which is the person's picture once
        someone is logged in. Icon-only, so it has an aria-label. It opens the
        one panel below, which holds the theme, the way to the profile and
        out, and the apps that account can open.
@@ -121,6 +129,7 @@
        button with no handler is an affordance that lies, so neither has a
        button. -->
   <div class="rux--header__global">
+    <button type="button" class="rux--header__action rux--btn rux--layout--size-lg rux--btn--ghost rux--btn--icon-only" aria-label="Search" aria-pressed="false" aria-keyshortcuts="Meta+K Control+K" data-frame-search="app-search"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></button>
     <button type="button" class="rux--header__action rux--btn rux--layout--size-lg rux--btn--ghost rux--btn--icon-only" aria-label="Account" aria-expanded="false" aria-controls="rux-account-panel"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-user--avatar"/></svg></button>
   </div>
   <!-- ACCOUNT:BEGIN — generated, do not edit. `npm run build` rewrites this
@@ -162,23 +171,35 @@
     </ul>
   </div>
   <!-- ACCOUNT:END -->
+  <div class="frame-search" id="app-search" hidden>
+    <div class="rux--search rux--layout--size-md">
+      <div class="rux--search-magnifier"><svg class="rux--search-magnifier-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></div>
+      <label class="rux--label" for="app-search-input">Search</label>
+      <input id="app-search-input" class="rux--search-input" type="text" role="searchbox" placeholder="Search" autocomplete="off" spellcheck="false" aria-controls="app-list">
+      <button type="button" class="rux--search-close rux--search-close--hidden" aria-label="Clear">
+        <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
 </header>
 
 <main id="main-content" class="rux--content">
   <!-- ONE JOB: GO TO AN APP. The h1 is visually hidden because the page is
-       plainly a list of apps; .rux--visually-hidden is Carbon's own, so a
+       plainly a set of apps; .rux--visually-hidden is Carbon's own, so a
        screen reader still gets a titled page.
 
-       AN APP IS ITS ICON AND ITS NAME, one to a row: no box, no description,
-       rux's call. switcher.js fills this list from switcher.json, minus the
-       page you are on, and overrides.css lays it out, with no Carbon grid
-       around it because a row runs to the screen's edge on a phone. The list
-       is empty here so that no second copy of an entry exists to differ from
-       the first; if the fetch fails, the account panel keeps the entries this
-       page shipped. role="list" is said because Safari drops it from a list
-       with no bullets. -->
+       AN APP IS A TILE, Carbon's clickable one: its icon, its name, and
+       the number key that opens it. No description, rux's call.
+       switcher.js fills this list from switcher.json, minus the page you are
+       on, and overrides.css lays it out, as many tiles to a row as fit. The
+       list is empty here so that no second copy of an entry exists to differ
+       from the first; if the fetch fails, the account panel keeps the
+       entries this page shipped. role="list" is said because Safari drops it
+       from a list with no bullets. The line under the list shows when the
+       header's search matches nothing. -->
   <h1 class="rux--visually-hidden">Apps</h1>
   <ul id="app-list" role="list" aria-label="Apps"></ul>
+  <p id="app-none" class="rux--type-body-01" role="status" hidden>No match</p>
 </main>
 
 <!-- The behaviour layer. The kernel loads FIRST; the others delegate to it. -->
@@ -197,7 +218,9 @@
 <script src="/design/js/tile.js"></script>
 <script src="/design/js/modal.js"></script>
 <script src="/design/js/profile.js"></script>
+<script src="/design/js/frame-search.js"></script>
 <script src="switcher.js"></script>
+<script src="app.js"></script>
 
 <!-- The cloud half of the profile: supabase-js,
      pinned to the major version per Supabase's own CDN guidance, and

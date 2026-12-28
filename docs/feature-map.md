@@ -20,7 +20,7 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 
 | Page | Address | Needs | Files |
 | :--- | :--- | :--- | :--- |
-| The front door | `/` | a log-in with an app, or :8640 | `index.html`, `switcher.js` |
+| The front door | `/` | a log-in with an app, or :8640 | `index.html`, `switcher.js`, `app.js` |
 | Log in | `/login/?next=<path>` | open to anyone | `login/app.js`, `account.js` |
 | About | `/login/about.html`, from About on the log-in page | open to anyone | `login/about.html` |
 | Privacy | `/login/privacy.html`, from Privacy on the log-in page | open to anyone | `login/privacy.html` |
@@ -32,7 +32,9 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
-| The app list | `/`, a row per app the account may open, its icon and its name, from `switcher.json` | the owner sees every app; anyone else Home and their ticked apps | `switcher.js` |
+| The app tiles | `/`, a tile per app the account may open, its icon and its name, from `switcher.json` | the owner sees every app; anyone else Home and their ticked apps | `switcher.js`, `overrides.css` |
+| Search | the header's magnifier on `/`, or Command K or Control K; a field opens across the header, narrows the tiles by name, and Enter opens the first; Escape in the empty field or a second press shuts it; No match shows under an emptied list | — | `../design/js/frame-search.js`, `app.js` |
+| Number keys | `/`, 1 to 9 opens the tile that shows that number; the numbers show where there is a keyboard | not while typing, nor while a panel is open | `app.js` |
 | Account | every app's header, right; opens the account panel | — | `account.js`, `../design/js/profile.js` |
 | Profile | the account panel | a log-in | `account.js` |
 | Theme | the account panel's select, thirteen themes and any saved custom ones | not on a page that locks its theme, as Pixels does | `../design/js/profile.js`, `../design/js/theme.js` |

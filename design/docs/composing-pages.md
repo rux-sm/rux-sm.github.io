@@ -84,6 +84,14 @@ filled with a soft shadow, never an app's own line or shadow. A band above
 its scroller names it, `data-frame-sticky-for="<id>"`, as the scheduler's do;
 the id may be a frame of the page's origin, whose page scrolls under it.
 
+**An app's search is `frame-search`,** from the same file, with
+`js/frame-search.js`: a header action with a magnifier, `data-frame-search`
+naming the field's box by its id, at the start of the header's actions. A
+press, or Command K or Control K, opens Carbon's search across the middle of
+the header and puts the keyboard in it; a second press, Escape in an empty
+field, or leaving an empty field shuts it, and shutting it empties it. The
+app listens to the field's `input` for what it searches. Home uses it.
+
 **A printed page's head and foot are margin boxes styled by the same file.**
 An app writes only what each says, as `content` in its own `@page` rule, with
 `var(--frame-folio)` for Page N of M and `--frame-print-face` for its paper's

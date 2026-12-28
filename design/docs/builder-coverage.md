@@ -196,7 +196,7 @@ _73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 3
 | `dropdown` | dropdown, form, list-box | — | 8 | — | — | form-controls, list-box | no |
 | `edit-in-place` | button, edit-in-place, popover, text-input, tooltip | — | 3 | — | — | coachmark, copy-button, form-controls, guidebanner, list-box, popover, tag-overflow | no |
 | `file-uploader` | file-uploader, form, popover, tooltip | — | 2 | — | — | coachmark, copy-button, popover, tag-overflow | no |
-| `fluid` | checkbox, combo-box, date-picker, dropdown, form, list-box, multiselect, number-input, search, select, text-area, text-input, time-picker | — | 18 | — | — | date-picker, form-controls, list-box, tag-overflow | no |
+| `fluid` | checkbox, combo-box, date-picker, dropdown, form, list-box, multiselect, number-input, search, select, text-area, text-input, time-picker | — | 18 | — | — | date-picker, form-controls, frame-search, list-box, tag-overflow | no |
 | `full-page-error` | full-page-error, link | 1 | 1 | 3 | 0 | — | yes |
 | `grid` | — | — | 5 | — | — | — | no |
 | `guidebanner` | button, guidebanner, link | — | 1 | — | — | guidebanner | no |
@@ -222,7 +222,7 @@ _73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 3
 | `progress-indicator` | progress-indicator | 2 | 3 | 8 | 0 | — | yes |
 | `radio` | form, radio-button | 1 | 5 | 4 | 0 | profile | yes |
 | `scroll-gradient` | scroll-gradient | — | 1 | — | — | scroll-gradient | no |
-| `search` | search | 1 | 3 | 1 | 0 | form-controls, tag-overflow | yes |
+| `search` | search | 1 | 3 | 1 | 0 | form-controls, frame-search, tag-overflow | yes |
 | `select` | form, select | — | 5 | — | — | form-controls | no |
 | `shape-indicator` | shape-indicator | — | 13 | — | — | — | no |
 | `side-panel` | action-set, ai-label, button, popover, side-panel, toggletip, tooltip | — | 1 | — | — | coachmark, copy-button, guidebanner, popover, tag-overflow | no |
@@ -231,9 +231,9 @@ _73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 3
 | `spacing` | — | — | 0 | — | — | — | no |
 | `stack` | button, stack, tile | — | 3 | — | — | guidebanner, profile, tile | no |
 | `structured-list` | structured-list | 2 | 2 | 12 | 0 | form-controls | yes |
-| `table` | button, checkbox, data-table, overflow-menu, radio-button, search, tag | 1 | 6 | 9 | 1 | data-table, dismiss, form-controls, guidebanner, menu, overlay, profile, tag-overflow | yes |
+| `table` | button, checkbox, data-table, overflow-menu, radio-button, search, tag | 1 | 6 | 9 | 1 | data-table, dismiss, form-controls, frame-search, guidebanner, menu, overlay, profile, tag-overflow | yes |
 | `tabs` | popover, tabs, tooltip | 1 | 11 | 8 | 0 | coachmark, copy-button, popover, tabs, tag-overflow | yes |
-| `tag-overflow` | TagOverflow, button, link, modal, popover, search, tag | — | 3 | — | — | coachmark, copy-button, dismiss, form-controls, guidebanner, menu, modal, popover, tag-overflow | no |
+| `tag-overflow` | TagOverflow, button, link, modal, popover, search, tag | — | 3 | — | — | coachmark, copy-button, dismiss, form-controls, frame-search, guidebanner, menu, modal, popover, tag-overflow | no |
 | `tags` | tag | — | 24 | — | — | dismiss, tag-overflow | no |
 | `tearsheet` | Tearsheet, action-set, button, form, modal, text-input | — | 4 | — | — | guidebanner, list-box, menu, modal | no |
 | `text-input` | button, form, popover, text-input, toggle, tooltip | — | 10 | — | — | coachmark, copy-button, form-controls, guidebanner, list-box, popover, tag-overflow | no |
@@ -244,6 +244,6 @@ _73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 3
 | `toggletip` | dropdown, link, list-box, popover, toggletip | — | 2 | — | — | coachmark, copy-button, form-controls, list-box, popover, tag-overflow | no |
 | `tooltip` | button, popover, tooltip | — | 3 | — | — | coachmark, copy-button, guidebanner, popover, tag-overflow | no |
 | `treeview` | treeview | — | 2 | — | — | — | no |
-| `ui-shell` | button, form, select, stack, ui-shell, user-avatar | — | 4 | — | — | form-controls, frame-window, guidebanner, notifications-panel, profile, theme, ui-shell | no |
+| `ui-shell` | button, form, select, stack, ui-shell, user-avatar | — | 4 | — | — | form-controls, frame-search, frame-window, guidebanner, notifications-panel, profile, theme, ui-shell | no |
 | `user-avatar` | user-avatar | — | 20 | — | — | — | no |
 <!-- COVERAGE:END -->

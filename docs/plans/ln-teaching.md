@@ -131,8 +131,6 @@ None open.
 - [ ] TPOP, the walk: walk Set up an item for TPOP to its end with a walk
       file, once OI-459 lets its row be saved, and walk the task that makes
       a shortage.
-- [ ] TPOP, putting back: cancel a Created production order and delete an
-      open transfer in company 4100, and close OI-460.
 - [ ] In Notes, draw the picture on Why.
 - [ ] Write `maps/course.md`, and have `tools/build.py` write the coverage
       report and the test queue.

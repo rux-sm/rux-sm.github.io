@@ -1,9 +1,9 @@
-commit   5a46212f14a25319b4152d563116ca09617d3603
-date     2026-12-28T05:41:23Z
-subject  docs(experiments): Mark TPOP's answers as read
+commit   7d4d235d27e04a96bafb5ba4dd41672252c8f973
+date     2026-12-28T06:41:34Z
+subject  docs(experiments): Fix the TPOP put-back steps
 contract 27 contract 
 tier     export
-sha256   11e3ef76b87da4bab146cdc4358b0988d6472ed31e633b45f872115722909efa
+sha256   3c792cd26ec955313c71373d5a0a32ea2518387533d02aeeec375d5df8b380c0
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --topics --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

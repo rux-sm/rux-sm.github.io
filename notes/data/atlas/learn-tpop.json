@@ -4,7 +4,7 @@
   "kind": "experiment",
   "id": "learn-tpop",
   "title": "TPOP",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "status": "draft",
   "summary": "explain what TPOP does and why it is there, and run it in LN without the guide.",
   "sources": [
@@ -530,7 +530,7 @@
           "tokens": [
             {
               "t": "text",
-              "v": "To cancel the production order, tick it on "
+              "v": "To delete the production order, tick it on "
             },
             {
               "t": "strong",
@@ -546,10 +546,26 @@
             },
             {
               "t": "text",
-              "v": "."
+              "v": ". Tick Delete, click "
+            },
+            {
+              "t": "button",
+              "label": "Cancel Order"
+            },
+            {
+              "t": "text",
+              "v": ", then "
+            },
+            {
+              "t": "button",
+              "label": "Continue"
+            },
+            {
+              "t": "text",
+              "v": ". The report says Deleted. An order that was never released can only be deleted, not cancelled."
             }
           ],
-          "text": "To cancel the production order, tick it on Production Orders and choose Actions ➔ Exception Handling ➔ Cancel Production Order…."
+          "text": "To delete the production order, tick it on Production Orders and choose Actions ➔ Exception Handling ➔ Cancel Production Order…. Tick Delete, click Cancel Order, then Continue. The report says Deleted. An order that was never released can only be deleted, not cancelled."
         },
         {
           "kind": "prose",
@@ -572,20 +588,18 @@
             },
             {
               "t": "text",
-              "v": " while it is still open."
-            }
-          ],
-          "text": "To delete the transfer order, tick it on Warehousing Orders and click Delete while it is still open."
-        },
-        {
-          "kind": "prose",
-          "tokens": [
+              "v": " while it is still open. Other orders can share its number, so tick the row whose Order Origin is Transfer. LN asks which orders to delete. Click "
+            },
+            {
+              "t": "button",
+              "label": "All"
+            },
             {
               "t": "text",
-              "v": "Neither step has been tried here yet. "
+              "v": ", which means the ticked row and its lines."
             }
           ],
-          "text": "Neither step has been tried here yet."
+          "text": "To delete the transfer order, tick it on Warehousing Orders and click Delete while it is still open. Other orders can share its number, so tick the row whose Order Origin is Transfer. LN asks which orders to delete. Click All, which means the ticked row and its lines."
         }
       ]
     },

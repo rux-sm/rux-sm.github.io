@@ -121,11 +121,12 @@ for a document's id. Only staff may upload, replace or delete in any of the
 four scheduler buckets.
 
 **`profile-photos` is the one exception to the rule above.** It is public, so
-it serves a person's face to anyone holding the address. On `ruxio-scheduler`
-it keeps a rule that names strangers for reading. On `ruxio-apps` no rule names
-strangers, so nobody can look an address up: an account lists and changes only
-the folder named for its own id, and uploads only once it has an app, because
-anyone with a Google account can make an account there.
+it serves a person's face to anyone holding the address, but no rule lets a
+stranger look an address up. On `ruxio-scheduler` staff alone list and change
+the photos, and any of them may, because Rux's picture belongs to no log-in. On
+`ruxio-apps` an account lists and changes only the folder named for its own id,
+and uploads only once it has an app, because anyone with a Google account can
+make an account there.
 
 ## Logging in
 
@@ -172,8 +173,8 @@ To see which table a number is pointing at, drop the `count(*)` and select the
 table name from the same `where`. For live channels, the same question is asked
 of `pg_policies` where `schemaname='realtime'`: no rule there may name
 strangers either. For files, it is asked of
-`pg_policies` where `schemaname='storage'`: no rule there may name strangers
-for anything but `SELECT`, and only for `profile-photos` on `ruxio-scheduler`.
+`pg_policies` where `schemaname='storage'`: a rule there that names everyone,
+as the three for `driver-forms` do, must ask `is_staff()`.
 For functions, list the ones `anon` can run —
 `has_function_privilege('anon', oid, 'EXECUTE')` over
 `pg_proc` in `public` — and compare them with the inventory's list.

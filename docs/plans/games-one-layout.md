@@ -132,7 +132,8 @@ pane goes where this table puts the pane's parts.
 - **The right stick pressed in opens Search with the Library's keys,**
   A to Z and 0 to 9, as large as the layout. The same letters type a
   name: a save's, its note, a controller's and a playlist's, so nothing
-  needs a real keyboard.
+  needs a real keyboard. A game Search finds is chosen in place, on its
+  console's wall with any panel closed, and the page is not read again.
 - **A name typed by a controller follows a console's keyboard:** A types
   the key the stick is on, X takes a letter off, Y is a space, Start
   keeps it and B puts it back. The first letter is a capital.
@@ -216,7 +217,6 @@ None open.
 
 - [ ] A controller's Set up in the Controllers panel: a button it lacks
       skipped and what it learnt kept with no pointer.
-- [ ] A game found by Search chosen in place, with no page read again.
 - [ ] What a member sees, a Mac with no helper, a narrow window, a phone
       and an iPad.
 - [ ] Make the view the page: delete the three panes, the button over

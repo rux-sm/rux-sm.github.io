@@ -1476,6 +1476,20 @@
     chosen: () => { drawWall(); drawGame(); drawActs(); },
     launch: () => { drawPlay(); drawActs(); },
     playing: () => drawPlay(),
+    // A game Search found, chosen in the Library: its wall, the arrows on
+    // its cover, and no panel open over it.
+    found: () => {
+      if (panel) closeSaves();
+      if (ctl) closeControllers();
+      if (opts) closeOptions(true);
+      zone = 'wall';
+      drawPlaces();
+      drawWall();
+      follow(true);
+      drawGame();
+      drawActs();
+      drawHints();
+    },
     // The press that brings a field its keys only shows them.
     move: move => { const woke = !byPad && Boolean(panel?.edit ?? ctl?.edit ?? opts?.edit); used('pad'); if (!woke) go(move); },
   };

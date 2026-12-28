@@ -22,7 +22,9 @@ emulators' choices are the owner's. Files are in `games/`.
 ## Pages
 
 The ☰ side nav holds the pages in this order; the header holds Search
-games (⌘K) on every page.
+games (⌘K) on every page. A game it finds is chosen in the Library: in
+place on the Library's own page, on its console's wall, and by its link
+from any other page.
 
 | Nav label | Page | Reads | Files |
 | :--- | :--- | :--- | :--- |

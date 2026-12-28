@@ -3859,6 +3859,20 @@
     if (asked && (details || !helper)) openGame(asked, coverOf(asked));
   }
 
+  // A GAME SEARCH FOUND IS CHOSEN IN PLACE, by its key, as its link chooses
+  // it when the page is read: its console's wall with the game on it, and
+  // without the helper its panel. False before the games are read, and for
+  // a game they lack, so Search follows the link. Once Search's window has
+  // closed, the three panes have the focus on the game's cover.
+  R.found = key => {
+    const g = games.find(x => keyOf(x) === key);
+    if (!g) return false;
+    choose(g.system, g);
+    if (face !== desk) face.found?.();
+    else $('games-search-modal').addEventListener('rux:modal-closed', () => { if (helper) coverOf(g)?.focus({ preventScroll: true }); else openGame(g, coverOf(g)); }, { once: true });
+    return true;
+  };
+
   // The helper may be started or quit, an emulator installed or a download
   // ended, while the page is away: it is read again when the page is back, and
   // so are the saves a game just played may have changed.

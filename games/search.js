@@ -2,8 +2,10 @@
    search.js — Search, in every page's header
    --------------------------------------------------------------------------
    The one search finds any game in the collection by its title, from
-   every page's header, in Design's modal that each page carries as #games-search-modal. A game picked is chosen in the Library,
-   /games/?game=<system>/<title>, which library.js reads. The games are
+   every page's header, in Design's modal that each page carries as #games-search-modal. A game picked is chosen in the Library:
+   in place on the Library's own page, through `R.found`, which library.js
+   gives, and from any other page by its link, /games/?game=<system>/<title>,
+   which library.js reads. The games are
    read the first time the window opens. ⌘K or Ctrl+K opens it too.
    ========================================================================== */
 (() => {
@@ -51,6 +53,7 @@
       const li = el('li', 'rux--contained-list-item rux--contained-list-item--clickable');
       const a = el('a', 'rux--contained-list-item__content games-row');
       a.href = hrefOf(g);
+      a.dataset.found = `${g.system}/${g.title}`;
       const main = el('span', 'games-row__main');
       main.append(el('span', '', R.nameOf(g)), el('span', 'games-row__sub', [R.systemName(g.system), g.region].filter(Boolean).join(' · ')));
       a.append(main);
@@ -69,7 +72,21 @@
   input.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const first = $('games-search-list').querySelector('a');
-    if (first) { e.preventDefault(); location.href = first.href; }
+    if (first) { e.preventDefault(); first.click(); }
+  });
+  // A game picked on the Library's own page is chosen there in place, and
+  // the window closes. Its link is followed where no page takes it, as on
+  // any other page or before the Library has read its games, and for a
+  // press that asks the browser for a new tab or window.
+  $('games-search-list').addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (!R.found?.(a.dataset.found)) return;
+    e.preventDefault();
+    window.Rux.modal.close('games-search-modal');
+    // The next search starts empty, as it does on a page just read.
+    input.value = '';
+    render();
   });
   $('games-search-modal').addEventListener('rux:modal-opened', () => { read(); input.select(); });
   document.addEventListener('keydown', e => {

@@ -509,12 +509,16 @@
 /* The tab strip stands between the head and the form that scrolls, as the
    board's day band stands over its grid, and is glass as the band is: the
    band's surface, and once the form is scrolled Design's `frame-translucent`
-   with its shadow over the fields' top edge. The strip is the tabs' own
-   height, the size class's, and no more, so it stands 2rem as the day band
-   beside it does. */
+   with its shadow over the fields' top edge. A theme that rules its day band
+   rules the strip too, the line under it closing the leg tags in with the
+   tabs. The tabs are the size class's own height, 2rem, between the rules. */
 :is(#scheduler-panel-switch, .scheduler-record-switch) {
   --frame-translucent-color: var(--scheduler-band-surface);
+  border-block-end: var(--scheduler-band-rule-w) solid var(--rux-border-subtle-01);
 }
+/* The line over it is the editor's alone: Design takes the head's own divider
+   away there, and leaves it over a record's strip. */
+#scheduler-panel-switch { border-block-start: var(--scheduler-band-rule-w) solid var(--rux-border-subtle-01); }
 :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs {
   block-size: var(--rux-layout-size-height);
   max-block-size: none;

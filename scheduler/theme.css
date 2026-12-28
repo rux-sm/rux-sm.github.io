@@ -1212,6 +1212,7 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel {
   --rux-layer: var(--scheduler-region);
   --scheduler-band-surface: var(--scheduler-region);
+  --scheduler-band-rule-w: 1px;
   border: 1px solid var(--rux-border-subtle-01);
 }
 /* The Forms list is print.html framed in the document panel, its own page,

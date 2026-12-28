@@ -11,6 +11,9 @@
 
    What a player is sent and has solved is kept by data.js, and a solve made
    with no connection waits there; this keeps only the files.
+
+   A FILE IS KEPT UNDER ITS PATH ALONE. Published, a script's address carries
+   a stamp that changes with it, and one copy of each is what is kept.
    ========================================================================== */
 const CACHE = 'pixels-1';
 const CORE = [
@@ -26,6 +29,7 @@ const CORE = [
 ];
 // Kept as they are fetched, from this site and the one CDN its pages use.
 const KEPT = url => url.origin === self.location.origin || url.host === 'cdn.jsdelivr.net';
+const nameOf = url => url.origin + url.pathname;
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => Promise.all(CORE.map(file => cache.add(file).catch(() => {})))));
@@ -41,10 +45,10 @@ self.addEventListener('fetch', event => {
   event.respondWith(fetch(request).then(response => {
     if (response.ok) {
       const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(page ? url.origin + url.pathname : request, copy));
+      caches.open(CACHE).then(cache => cache.put(nameOf(url), copy));
     }
     return response;
-  }).catch(() => caches.match(page ? url.origin + url.pathname : request, { ignoreSearch: page })
+  }).catch(() => caches.match(nameOf(url))
     .then(found => found || (page ? caches.match(url.pathname.endsWith('/') ? url.pathname : `${url.pathname.replace(/[^/]*$/, '')}index.html`) : undefined))
     .then(found => found || Response.error())));
 });

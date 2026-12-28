@@ -101,6 +101,11 @@ step('shadow', process.execPath, ['tools/check-shadow.mjs']);
 step('docs', process.execPath, ['tools/check-docs.mjs']);
 step('docs fixtures', process.execPath, ['tools/check-docs.test.mjs']);
 
+// THE STAMPS. The copy the deploy publishes can be made: every script and
+// stylesheet a page loads is in the site; then the fixtures for its rules.
+step('stamps', process.execPath, ['tools/stamp-files.mjs', '--check']);
+step('stamps fixtures', process.execPath, ['tools/stamp-files.test.mjs']);
+
 // THE NAMES SWEEP, EVERY TRACKED TEXT FILE. A public repository publishes
 // every tracked file, and only those: the list comes from git, so an ignored
 // quarry or working folder under design/ is not swept (walking the tree

@@ -1,6 +1,6 @@
 # Ruxio apps
 
-Every app rux builds, one repository, served as-is by GitHub Pages at
+Every app rux builds, one repository, served by GitHub Pages at
 https://ruxio.net/. The folders are the site:
 
 | Folder | Serves | What |
@@ -75,6 +75,17 @@ list, the switcher fills from it, and the next push publishes it.
 ## How it deploys
 
 `.github/workflows/pages.yml`: every push runs `npm run check -- --full` and
-refuses a tree whose committed output is stale; a push to `main` then uploads
-the tree and deploys it. A failing push stays in git and the last good
-deployment keeps serving. Rollback is `git revert` and push.
+refuses a tree whose committed output is stale; a push to `main` then publishes
+a copy of the tree. A failing push stays in git and the last good deployment
+keeps serving. Rollback is `git revert` and push.
+
+GitHub Pages lets a browser keep a file for ten minutes, so
+`tools/stamp-files.mjs` writes that copy with a stamp on every script and style
+a page loads, such as `data.js?v=9af2321275`, and a new page never runs an old
+script. The committed files and the preview have none. A script that loads
+another file names it as one whole quoted path, which is what the tool stamps.
+To look at the published copy:
+
+```sh
+node tools/stamp-files.mjs /tmp/site && (cd /tmp/site && PORT=8655 node design/tools/serve.mjs)
+```

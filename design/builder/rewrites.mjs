@@ -32,6 +32,11 @@
 // Every marker line an inserted block gets, and the provenance comment above
 // it, are composed by the builder; nothing here invents markup.
 
+// A published page's addresses carry a stamp, tools/stamp-files.mjs's at the
+// site's root. A page read to be rewritten is read without them, so it is the
+// template as it is committed and an export carries none.
+export const unstamped = html => html.replace(/\?v=[0-9a-f]{10}(?=")/g, '');
+
 const firstPerLine = (lines, from, to) => lines.map(l => l.replace(from, to));
 const everywhere = (lines, from, to) => lines.map(l => l.split(from).join(to));
 

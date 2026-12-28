@@ -65,7 +65,7 @@
    NOT YET: escaping the answers as HTML, and the page says so rather than
    pretending otherwise.
    ========================================================================== */
-import { compose, previewPage, exportPage, bodyOnly, textFieldsOf, linksOf, variantsOf, applyTextEdits, integrity } from './rewrites.mjs';
+import { unstamped, compose, previewPage, exportPage, bodyOnly, textFieldsOf, linksOf, variantsOf, applyTextEdits, integrity } from './rewrites.mjs';
 import { newPage, add, move, remove, unitOf, entriesOf, composePage } from './page.mjs';
 import { matchesContainer, offerFor, frameNeedsOf, frameNeedsMissing, suggestionsFor, recommendationFor } from './placement.mjs';
 import { emptyHistory, pushed, undone, redone, runKey, sameRun,
@@ -120,7 +120,7 @@ async function fetchText(url) {
 }
 
 async function source(name) {
-  if (!templates.has(name)) templates.set(name, await fetchText(`templates/${name}.html`));
+  if (!templates.has(name)) templates.set(name, unstamped(await fetchText(`templates/${name}.html`)));
   return templates.get(name);
 }
 

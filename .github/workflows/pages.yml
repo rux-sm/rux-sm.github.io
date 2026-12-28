@@ -59,12 +59,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       # A fresh checkout: no node_modules, no build scratch. The site is the
-      # committed tree minus what is not the site.
+      # tracked files with a stamp on each address a page loads a script or a
+      # style by, written to _site; the whole history is fetched because the
+      # tool dates each file by its last change.
       - uses: actions/checkout@v7
-      - run: rm -rf .git .github .githooks .claude
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node tools/stamp-files.mjs _site
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5

@@ -10,8 +10,9 @@ unfinished, and `docs/plans/` holds the plans.
 
 ## What this repository is
 
-**Public, and the whole of ruxio.net.** GitHub Pages serves this tree as-is at
-https://ruxio.net/: `/` is `index.html` here, and every folder named like a
+**Public, and the whole of ruxio.net.** GitHub Pages serves this tree at
+https://ruxio.net/, its scripts and styles stamped as `README.md` says: `/` is
+`index.html` here, and every folder named like a
 URL path is that app — `design/` at `/design/`, `scheduler/` at
 `/scheduler/`, `notes/` at `/notes/`, `pixels/` at `/pixels/`, `sevens/` at
 `/sevens/`, `money/` at `/money/`, `games/` at `/games/`, `paint/` at `/paint/`. **A push to `main` publishes**, after CI

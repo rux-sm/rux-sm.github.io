@@ -37,6 +37,7 @@
 // and everything else stays whatever the base already gets right — which is
 // the whole argument for layering over a base instead of replacing it.
 import { runKey, sameRun, copy, CAP } from '../builder/session.mjs';
+import { unstamped } from '../builder/rewrites.mjs';
 import { contrastRatio, meetsThreshold, normaliseHex } from './contrast.mjs';
 
 const NAME_RE = /^[a-z][a-z0-9-]*$/;
@@ -690,7 +691,7 @@ async function buildPreview() {
   let html = fetchedPages.get(target);
   if (html === undefined) {
     try {
-      html = await fetch(target, { cache: 'no-store' }).then(r => r.text());
+      html = unstamped(await fetch(target, { cache: 'no-store' }).then(r => r.text()));
     } catch {
       status.textContent = `Could not load ${target} for the preview.`;
       return;

@@ -9,8 +9,9 @@
    ONE RECORD, ONE MARKUP. A record's markup and dialogs are its own page's
    alone. The first of its kind opened reads that page, brings those parts and
    the icons they name into the board, and runs the record's scripts, so the
-   board carries none of it until then. Where they cannot be read the record's
-   own page opens instead.
+   board carries none of it until then. Where they cannot be read, or the page
+   was published after this board and so is not its version, the record's own
+   page opens instead.
 
    WHAT OPENS ONE: `SchedulerRecordWindow.open(name, id, tab)`, `name` driver or
    bus and `tab` as driver-record.js names them, from the board's menus; and
@@ -54,9 +55,14 @@
 
     async function bring() {
       if (!host.firstElementChild) {
-        const answer = await fetch(PAGE);
+        const answer = await fetch(PAGE, { cache: 'no-cache' });
         if (!answer.ok) throw new Error(`${PAGE} answered ${answer.status}.`);
         const page = new DOMParser().parseFromString(await answer.text(), 'text/html');
+        // Published, a script's address carries a stamp of what it holds, tools/stamp-files.mjs's.
+        const from = root => [...root.querySelectorAll('script[src]')].map(script => script.getAttribute('src'));
+        const file = src => src.split('?')[0];
+        const ours = [...from(document), ...scripts];
+        if (from(page).some(src => ours.some(own => own !== src && file(own) === file(src)))) throw new Error(`${PAGE} was published after this board.`);
         const lacks = node => !document.getElementById(node.id);
         document.querySelector('symbol')?.parentNode.append(...[...page.querySelectorAll('symbol')].filter(lacks));
         document.body.append(...[...page.querySelectorAll('.rux--modal')].filter(lacks));

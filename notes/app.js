@@ -132,7 +132,7 @@
   // ---- a task: the Document, or Guided one step at a time ---------------------
   // The screen's shape picks the view: a phone opens Guided, a wide screen the
   // Document, and ?walk=<step> or ?full in the address asks for one by name.
-  const guided = document.querySelector('.notes-guided');
+  const guided = document.querySelector('.notes-guided[data-task]');
   if (guided) {
     const steps = [...guided.querySelectorAll('.notes-steps li')];
     const views = [...document.querySelectorAll('[data-view]')];

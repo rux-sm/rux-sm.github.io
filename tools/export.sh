@@ -18,7 +18,7 @@ node tools/build.mjs
 # The check fails when a rebuild leaves generated pages changed and unstaged,
 # which is right before a commit and is always the case straight after an
 # export. So what the export wrote is staged first, and only that.
-( cd notes && git add data/atlas index.html search.html search.json confirm.html do follow screens ideas )
+( cd notes && git add data/atlas index.html search.html search.json confirm.html do follow screens ideas && if [ -d learn ]; then git add learn; fi )
 node tools/check.mjs
 echo
 echo "  exported from atlas $(git -C "$ATLAS" rev-parse --short HEAD). Commit and push to publish."

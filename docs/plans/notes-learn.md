@@ -38,8 +38,9 @@ never changes leaves only the topic to learn.
   [ln-guide.md](ln-guide.md) decides. That plan also leaves out a
   check-yourself at the end of a process, and Learn's questions replace that
   line: they sit on their own page and never inside a guide.
-- **A topic is Learned when both returns are answered I had it.** It can be
-  started again at any time.
+- **The questions come back after a day, then after a week.** A topic is
+  Learned when both returns are answered I had it, and can be started again at
+  any time.
 - **"Still confused about" is on every step,** one line that stays with the
   topic, because a question is easy to lose while reading.
 
@@ -54,8 +55,10 @@ never changes leaves only the topic to learn.
   time with Back and Next at the foot, on every screen size.
 - **Step 4 opens the guide that already exists** and comes back to the topic
   after it, so no step of a guide is written twice.
-- **My card, a fold on the topic,** shows everything the reader wrote for it on
-  one page, with a Copy button.
+- **My card is a page of its own,** opened from any step, and shows everything
+  the reader wrote for the topic. **Copy for Claude** copies it to paste into a
+  chat, where Claude says what is missing; an answer inside Notes would cost
+  money each time and need a secret key on a server.
 
 ### Where the content comes from
 
@@ -86,34 +89,12 @@ and sharing a card with another person.
 
 ## Questions
 
-- **Who checks your explanation in step 5?** The plan's answer is a Copy for
-  Claude button: it copies your card, you paste it into a Claude chat, and
-  Claude says what is missing. The other way is Claude answering inside Notes,
-  which costs money for each answer and needs a secret key kept on the server.
-- **Which topics come after TPOP?** The plan's answer is the ones asked about
-  here, in this order: SIC, order planning (MRP), the time fence, backflush.
-- **Is a day and then a week the right time to return?** The plan's answer is
-  yes, and it can change after the first few topics.
+None open.
 
 ## Tasks
 
-- [ ] Draw Learn as a mockup with invented content in `design/m/notes-learn/`:
-      the topic list, one step on a phone, and My card. rux picks from it.
-- [ ] Correct [ln-guide.md](ln-guide.md): Learn in the side nav, its tile on
-      Home, and the check-yourself line under what is left out.
-- [ ] In atlas, write TPOP as the first topic, let its parser and check accept
-      a topic, and have rux read its answers.
-- [ ] Export topics to Notes: `notes/tools/sync-export.sh` asks for them, and
-      the contract gains what a topic adds.
-- [ ] Show rux the SQL for `platform.ln_learning` and its rule, test it
-      offline, apply it on a yes, and prove one account cannot read another's.
-- [ ] Build the list, the topic page, Home's tile and My card in
-      `notes/tools/build-views.mjs`, `notes/app.js` and `notes/data.js`, with
-      Notes' feature map, `README.md` and `docs/database-access.md` in the same
-      commits.
-- [ ] Go through TPOP end to end on a wide screen and at phone width, with a
-      return date reached, a failed save and no log-in.
 - [ ] rux studies TPOP with it, and the steps are changed by what got in the
       way before a second topic is written.
-- [ ] Write the next topics, one at a time. SIC and backflush need an idea page and a guide
+- [ ] Write the next topics, one at a time: SIC, order planning (MRP), the time
+      fence, then backflush. SIC and backflush need an idea page and a guide
       first, because each has only a task.

@@ -1,8 +1,8 @@
 /* ==========================================================================
-   data.js — Notes' reads and writes for the owner
+   data.js — Notes' reads and writes
    --------------------------------------------------------------------------
-   Two things live in the database and not on the page, and both are the
-   owner's alone; row security says so, and this file only asks.
+   What lives in the database and not on the page. Row security says who may
+   read each, and this file only asks. The first two are the owner's alone.
 
    THE PRIVATE SHELF, platform.ln_private: a screen's or an idea's whole text
    as atlas holds it. It rests on Infor's help, so it is never built into this
@@ -17,6 +17,10 @@
    THE SCREENSHOTS, the private bucket ln-screens: one picture a task, which
    every account that can open Notes reads. Atlas sends them; a page asks
    for links that last ten minutes and draws them.
+
+   WHAT A READER STUDIES, platform.ln_learning: one row for each account and
+   topic on the Learn page, holding what they wrote and where they are. Every
+   account that can open Notes reads and changes its own rows and no others.
 
    The client is the account's, from /account.js. Without a log-in, as in a
    local preview, there is no client and every page works as it is built.
@@ -57,6 +61,24 @@
       const { data: row, error } = await db().from('ln_private').select('body').eq('id', id).maybeSingle();
       fail(error);
       return row?.body ?? null;
+    },
+
+    // Every topic this account has started on the Learn page.
+    async learning() {
+      const { data: rows, error } = await db().from('ln_learning')
+        .select('topic, answers, progress, due, learned_on, updated_at').order('updated_at', { ascending: false });
+      fail(error);
+      return rows;
+    },
+
+    // Save one topic whole, or clear it to start again.
+    async learn({ topic, answers, progress, due, learned_on }) {
+      fail((await db().from('ln_learning').upsert(
+        { topic, answers, progress, due, learned_on, updated_at: new Date().toISOString() },
+        { onConflict: 'user_id,topic' })).error);
+    },
+    async unlearn(topic) {
+      fail((await db().from('ln_learning').delete().eq('topic', topic)).error);
     },
 
     // Every answer this account gave, oldest first, so the last one wins.

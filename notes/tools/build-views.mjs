@@ -3,7 +3,8 @@
 // index.html, Home, which asks what the reader is doing; do/<task>.html, a task as a
 // Document with Guided, one step at a time, inside it; follow/<process>.html,
 // a process as one Document of all its tasks; screens/<code>.html and ideas/<id>.html;
-// an index for each of those three folders; and search.json, the one file
+// an index for each of those three folders; learn/<topic>.html, a topic to
+// study in six steps, with the list of them; and search.json, the one file
 // search.html reads.
 //
 // docs/plans/ln-guide.md is what the pages are for. Everything on a page
@@ -58,6 +59,11 @@ const concepts = files.includes('glossary.json') ? read('glossary.json').entries
 // Side tasks: things done beside the chain, each a tile in atlas's task map.
 const allSide = files.includes('tasks.json') ? read('tasks.json').diagram.nodes : [];
 const side = allSide.filter((n) => (n.steps ?? []).some((x) => x.text.trim() !== GAP));
+// A topic is an atlas experiment in six steps. Its answers cross only once a
+// person has read them, so one without them is reported and not drawn.
+const drafts = docs.filter((j) => j.kind === 'experiment' && j.topic);
+const topics = drafts.filter((t) => t.keyed);
+const topicOf = (t) => t.id.replace(/^learn-/, '');
 const commit = /commit\s+([0-9a-f]{40})/.exec(readFileSync(join(DATA, 'PIN'), 'utf8'))?.[1];
 if (!commit) throw new Error('data/atlas/PIN names no commit -- run sh tools/sync-export.sh');
 
@@ -83,6 +89,7 @@ const hrefHome = () => base || './';
 const hrefTask = (id, k) => at(`do/${id}.html`) + (k ? `#step-${k}` : '');
 const hrefProcess = (id) => at(`follow/${id}.html`);
 const hrefScreen = (code) => at(`screens/${code}.html`);
+const hrefLearn = (t) => at(`learn/${topicOf(t)}.html`);
 const hrefIdea = (id) => at(`ideas/${id}.html`);
 const drawn = (prefix, fn) => { base = prefix; try { return fn(); } finally { base = ''; } };
 
@@ -439,11 +446,11 @@ const navItem = (href, label, current) => `<li class="rux--side-nav__item${curre
 const nav = (active) => `<ul class="rux--side-nav__items">
       ${navItem(hrefHome(), 'Home', active === 'home')}${processes.map((s) => `
       ${navItem(hrefProcess(s.id), s.title, active === s.id)}`).join('')}
-      ${navItem(at('screens/index.html'), 'Sessions', active === 'screens')}
+${topics.length ? `      ${navItem(at('learn/index.html'), 'Learn', active === 'learn')}\n` : ''}      ${navItem(at('screens/index.html'), 'Sessions', active === 'screens')}
       ${navItem(at('ideas/index.html'), 'Ideas', active === 'ideas')}
     </ul>`;
 
-const page = (title, active, body, head = '') => `<!doctype html>
+const page = (title, active, body, head = '', learns = active === 'learn') => `<!doctype html>
 <html lang="en" data-theme="g110">
 <head>
 <meta charset="utf-8">
@@ -490,7 +497,8 @@ ${body}
 <script src="/design/js/popover.js"></script>
 <script src="/design/js/copy-button.js"></script>
 <script src="${at('data.js')}"></script>
-<script src="${at('app.js')}"></script>
+<script src="${at('app.js')}"></script>${learns ? `
+<script src="${at('learn.js')}"></script>` : ''}
 </body>
 </html>
 `;
@@ -545,7 +553,8 @@ function confirmPage() {
 // ---- Home --------------------------------------------------------------------
 const home = () => page('Notes', 'home', column(`<h1 class="notes-ask">What are you doing?</h1>
 ${searchBox('ask')}
-<div class="notes-resume" data-resume hidden><a class="rux--tile rux--tile--clickable" href="${hrefHome()}"><span class="notes-quiet">Carry on</span><b></b></a><button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only notes-resume__forget" aria-label="Forget where I stopped" data-forget><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+<div class="notes-resume" data-resume hidden><a class="rux--tile rux--tile--clickable" href="${hrefHome()}"><span class="notes-quiet">Carry on</span><b></b></a><button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only notes-resume__forget" aria-label="Forget where I stopped" data-forget><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>${topics.length ? `
+<div class="notes-resume" data-learn-now hidden>${topics.map((t) => topicTile(t, 'Learn')).join('')}</div>` : ''}
 <section class="notes-start">
 <h2 class="rux--type-productive-heading-03">Start here</h2>
 <div class="notes-cards">${processes.map((s) => `
@@ -553,7 +562,88 @@ ${searchBox('ask')}
 </div>
 </section>${waiting ? `
 <div class="notes-cards notes-cards--one" data-owner hidden><a class="rux--tile rux--tile--clickable" href="${at('confirm.html')}"><span class="notes-quiet">Still to confirm</span><b data-waiting="${waiting}">${count(waiting, 'task')} nobody has walked in LN yet</b></a></div>
-${waitingJson()}` : ''}`, 'full'));
+${waitingJson()}` : ''}`, 'full'), '', topics.length > 0);
+
+// ---- Learn: a topic in six steps -------------------------------------------------
+// docs/plans/notes-learn.md is what it is for. A topic is drawn one screen at a
+// time, as Guided is, and a screen is one row of its atlas tables: a question,
+// a box to write in and, where atlas holds one, the answer to compare with.
+// Guess and run has the guide between its two tables. learn.js shows one screen,
+// keeps what is written in the reader's account, and sorts the list.
+const LEARN_STEPS = 6;
+const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
+const screensOf = (t) => t.assignments.flatMap((a) => {
+  const tables = a.blocks.filter((b) => b.kind === 'table');
+  const lead = a.blocks.filter((b) => b.kind === 'prose');
+  const list = tables.flatMap((b, i) => [
+    ...(i ? [{ a, key: `${a.n}/run`, run: true }] : []),
+    ...b.rows.map((r) => ({ a, key: `${a.n}/${slug(r.cells[0].text)}`, asks: b.columns[0], label: b.columns[1], row: r, answer: r.key?.[0], lead: i ? [] : lead })),
+  ]);
+  return list.map((x, i) => ({ ...x, i: i + 1, of: list.length }));
+});
+const topicTile = (t, eyebrow = '') => `<a class="rux--tile rux--tile--clickable" href="${hrefLearn(t)}" data-topic="${esc(topicOf(t))}" data-asks="${screensOf(t).filter((x) => x.a.n === LEARN_STEPS).length}" data-steps="${esc(t.assignments.map((a) => a.title).join('|'))}"${eyebrow ? ' hidden' : ''}><span class="notes-quiet" data-eyebrow${eyebrow ? '' : ' hidden'}>${eyebrow || 'Carry on'}</span><b>${esc(t.title)}</b><span class="notes-quiet" data-state>${quiet([`${LEARN_STEPS} steps`, '', 'circle-dash'])}</span></a>`;
+const learnGroup = (name, title, tiles = '') => `<section class="notes-start" data-group="${name}"${tiles ? '' : ' hidden'}>${title ? `
+<h2 class="rux--type-productive-heading-03">${title}</h2>` : ''}
+<div class="notes-cards${title ? '' : ' notes-cards--one'}">${tiles}</div>
+</section>`;
+const learnIndex = () => page('Learn — Notes', 'learn', column(`<h1 class="notes-ask">What are you learning?</h1>
+<p class="notes-quiet" data-learn-note role="status" hidden></p>
+${learnGroup('now', '')}
+${learnGroup('today', 'Back today')}
+${learnGroup('new', 'Not started', topics.map((t) => topicTile(t)).join(''))}
+${learnGroup('later', 'Coming back')}
+${learnGroup('learned', 'Learned')}`, 'full'));
+const textArea = (id, label, attrs, rows, helper = '') => `<div class="rux--form-item">
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="${id}">${esc(label)}</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="${id}" class="rux--text-area" rows="${rows}" maxlength="2000" ${attrs}></textarea></div>${helper}
+    </div>`;
+const backTo = (href, text, attrs = '') => `<a class="rux--link notes-back" href="${href}"${attrs}><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg>${esc(text)}</a>`;
+function topicPage(t) {
+  const idea = concepts.find((c) => c.id === t.topic.idea), guide = processById.get(t.topic.guide);
+  if (!idea?.explanation || !guide) throw new Error(`the topic ${t.id} names ${idea?.explanation ? 'a guide' : 'an idea'} the export does not hold`);
+  const list = screensOf(t);
+  const seen = new Set(list.map((x) => x.key));
+  if (seen.size !== list.length) throw new Error(`the topic ${t.id} has two questions with one key`);
+  const li = (x, k) => `
+  <li data-key="${esc(x.key)}" data-n="${x.a.n}" data-title="${esc(x.a.title)}" data-i="${x.i}" data-of="${x.of}"${x.run ? ' data-run' : ''}${x.answer ? ' data-keyed' : ''} hidden>${x.run ? `
+    <div class="notes-step__main"><h1 class="notes-step__do">Run it in LN with the guide</h1><p class="notes-step__note">Come back here when you have a result.</p></div>
+    <div><a class="rux--btn rux--btn--tertiary" href="${hrefProcess(guide.id)}">${esc(guide.title)}</a></div>` : `
+    <div class="notes-step__main" data-before><p class="notes-quiet">${esc(x.asks)}</p><h1 class="notes-step__do" data-ask>${tokens(x.row.cells[0].tokens)}</h1>${x.i === 1 ? x.lead.map((b) => `<p class="notes-step__note">${tokens(b.tokens)}</p>`).join('') : ''}</div>${x.answer ? `
+    <div class="notes-step__main" data-after hidden><p class="notes-quiet">${tokens(x.row.cells[0].tokens)}</p><h1 class="notes-step__do">Did you have the main idea?</h1></div>` : ''}${x.a.n === 1 ? `
+    <div class="notes-step__see"><p>${esc(idea.explanation)}</p></div>` : ''}
+    ${textArea(`learn-${k}`, x.label, 'data-mine', 5, `
+      <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>`)}${x.answer ? `
+    <div class="notes-learn__said" data-after hidden><span class="notes-quiet">${esc(x.label)}</span><p data-said></p></div>
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>${sentence(tokens(x.answer.tokens))}</p></div>` : ''}`}
+  </li>`;
+  const body = `<section class="notes-guided" data-learn="${esc(topicOf(t))}" data-title="${esc(t.title)}" hidden>
+${backTo('index.html', 'Learn')}
+<div class="rux--progress-bar rux--progress-bar--small">
+  <div class="rux--progress-bar__label"><span class="rux--progress-bar__label-text">${esc(t.title)}</span></div>
+  <div class="rux--progress-bar__track"><div class="rux--progress-bar__bar" data-bar></div></div>
+  <div class="rux--progress-bar__helper-text" data-where></div>
+</div>
+<ol class="notes-steps">${list.map(li).join('')}
+  <li data-rest hidden><div class="notes-step__main"><h1 class="notes-step__do" data-rest-do></h1><p class="notes-step__note" data-rest-note></p></div></li>
+</ol>
+<p class="notes-quiet" data-learn-note role="status"></p>
+${accordion([['confused', 'Still confused about', textArea('learn-confused', 'One line is enough', 'data-confused', 2)]])}
+<div class="notes-step__more"><a class="rux--link" href="?card">My card</a></div>
+</section>
+<section class="notes-learn__card" data-card hidden>
+${backTo('?', t.title)}
+<h1 class="notes-ask">My card</h1>
+<dl class="notes-learn__rows" data-rows></dl>
+<div class="notes-go"><button type="button" class="rux--btn rux--btn--primary" data-copy-card>Copy for Claude</button><button type="button" class="rux--btn rux--btn--ghost" data-again>Start again</button></div>
+<div class="notes-learn__again" data-again-ask hidden><p>This clears everything you wrote for ${esc(t.title)}.</p><div class="notes-go"><button type="button" class="rux--btn rux--btn--danger" data-again-yes>Clear and start again</button><button type="button" class="rux--btn rux--btn--secondary" data-again-no>Keep my card</button></div></div>
+</section>
+<p class="notes-quiet" data-learn-wait role="status">Opening what you wrote…</p>
+<div class="frame-bar notes-nav" hidden>
+  <button type="button" class="rux--btn rux--btn--secondary" data-prev>Back</button>
+  <button type="button" class="rux--btn rux--btn--primary" data-next>Next</button>
+</div>`;
+  return page(`${t.title} — Learn — Notes`, 'learn', column(body, 'full', '', 'data-view="guided"'));
+}
 
 // ---- a process -----------------------------------------------------------------
 // A reference section is what a reader looks up and does not walk: each
@@ -707,7 +797,7 @@ ${accordion(groups.map((g, i) => [`ref-${i + 1}`, esc(g.title), g.blocks.map((x)
 </div>
 ${docFacts([statusFact(status), ['Module', esc(s.modules.join(', '))], ...codeFacts(s.codes), ['Length', `${count(ts.length, 'task')}, ${count(steps, 'step')}`], ['Updated', updated ? day(updated) : '—']])}${status[0] === 'Not walked yet' ? `
 ${unwalked(notice({ kind: 'Note' }, esc(NOT_WALKED)))}` : ''}
-<p class="notes-go"><a class="rux--btn rux--btn--primary" href="${hrefTask(ts[0].id)}?walk=1">Start</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button></p>
+<p class="notes-go"><a class="rux--btn rux--btn--primary" href="${hrefTask(ts[0].id)}?walk=1">Start</a><button type="button" class="rux--btn rux--btn--secondary" data-print>Print</button>${topics.filter((t) => t.topic.guide === s.id).map((t) => `<a class="rux--btn rux--btn--ghost" href="${hrefLearn(t)}">Learn ${esc(t.title)}</a>`).join('')}</p>
 <section>
 ${docH2('summary', 'Summary')}
 ${docTable([['Task', '4rem'], ['What you do'], ['Result'], ['Steps', '4.5rem']], summary, 'notes-proc__summary')}
@@ -1224,7 +1314,7 @@ ${searchBox('find')}
 // ---- write every page ----------------------------------------------------------
 const written = [];
 const write = (path, text) => { const file = join(ROOT, path); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); written.push(file); };
-for (const dir of ['do', 'follow', 'screens', 'ideas']) rmSync(join(ROOT, dir), { recursive: true, force: true });
+for (const dir of ['do', 'follow', 'screens', 'ideas', 'learn']) rmSync(join(ROOT, dir), { recursive: true, force: true });
 
 write('index.html', home());
 write('search.html', searchPage());
@@ -1242,12 +1332,15 @@ drawn('../', () => {
   write('ideas/index.html', ideaIndex());
   write(`ideas/${MAP}.html`, overviewPage());
   for (const c of concepts) write(`ideas/${c.id}.html`, ideaPage(c));
+  if (topics.length) write('learn/index.html', learnIndex());
+  for (const t of topics) write(`learn/${topicOf(t)}.html`, topicPage(t));
 });
 execFileSync(process.execPath, [join(ROOT, '..', 'tools', 'inline-sprite.mjs'), ...written], { stdio: 'ignore' });
 
 const steps = tasks.reduce((n, t) => n + rowsOf(t).length, 0);
 if (allSide.length > side.length) report.push(`no steps    ${allSide.length - side.length} of ${allSide.length} side tasks have no written step, so they are rows and not pages`);
+for (const t of drafts) if (!t.keyed) report.push(`no answers  the topic ${t.title} is not drawn until somebody has read its answers in atlas`);
 if (noCard.length) report.push(`no page     ${noCard.length} of ${screens.length} screens have no purpose line, so they have no page`);
-console.log(`  built the pages: ${processes.length} processes, ${tasks.length} tasks, ${steps} steps, ${cards.size} screens, ${concepts.length} ideas, ${written.length} files`);
+console.log(`  built the pages: ${processes.length} processes, ${tasks.length} tasks, ${steps} steps, ${cards.size} screens, ${concepts.length} ideas, ${count(topics.length, 'topic')}, ${written.length} files`);
 console.log(`\n  what the export does not yet say (${new Set(report).size}):`);
 for (const line of new Set(report)) console.log(`    ${line}`);

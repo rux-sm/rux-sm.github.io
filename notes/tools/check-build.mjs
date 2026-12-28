@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 // build-views.mjs writes index.html, the pages under do/, follow/, screens/
 // and ideas/, search.html, confirm.html and search.json. Every one of them is
 // generated, so every one is compared.
-const GENERATED = ['index.html', 'search.html', 'search.json', 'confirm.html', 'do', 'follow', 'screens', 'ideas'];
+const GENERATED = ['index.html', 'search.html', 'search.json', 'confirm.html', 'do', 'follow', 'screens', 'ideas', 'learn'];
 try {
   execFileSync(process.execPath, ['tools/build-views.mjs'], { stdio: 'inherit' });
 } catch {

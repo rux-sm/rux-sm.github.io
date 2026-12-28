@@ -17,8 +17,9 @@ generator, or upstream in atlas. Every page needs a log-in with Notes; the
 
 ## Pages
 
-The ☰ side nav holds Home, one item per process, Sessions and Ideas. The
-header's name goes Home.
+The ☰ side nav holds Home, one item per process, Learn, Sessions and Ideas.
+The header's name goes Home. Learn is there once a topic's answers have been
+read and marked so in atlas.
 
 | Page | Address | Reached by | Writer |
 | :--- | :--- | :--- | :--- |
@@ -26,6 +27,7 @@ header's name goes Home.
 | A process | `follow/<process>.html` | Start here, the side nav, search | `processPage()` |
 | A task | `do/<task>.html` | a process's Summary or Procedure, Start, Next task, search | `task()` |
 | Tasks | `do/index.html` | a loose task's Back, a search hit for a side task; not in the nav | `taskIndex()` |
+| Learn, a topic, My card | `learn/index.html`, `learn/<topic>.html`, the same with `?card` | Learn; Learn on the topic's process page; Home's tile | `learnIndex()`, `topicPage()` |
 | Sessions, a session | `screens/index.html`, `screens/<code>.html` | Sessions; a session named in a step | `screenIndex()`, `screenPage()` |
 | Ideas, an idea | `ideas/index.html`, `ideas/<idea>.html` | Ideas; a task's Related | `ideaIndex()`, `ideaPage()`, `overviewPage()` |
 | Search | `search.html?q=` | any search box | `searchPage()` |
@@ -42,6 +44,7 @@ Reference item.
 | :--- | :--- | :--- | :--- |
 | Search box, Clear | the top | — | `app.js` |
 | Carry on, Forget where I stopped | under the search | a walk left at step 2 or later in this browser | `app.js` |
+| Learn | a tile under Carry on, naming the topic and its step or its questions | a topic in progress or due | `learn.js` |
 | Start here | one tile per process, with its walked status | — | `build-views.mjs` |
 | Still to confirm | a tile counting tasks nobody has walked | the owner | `app.js` |
 
@@ -66,6 +69,23 @@ a phone opens **Guided**, one step at a time.
 A process page has the same Walk it, here Start, and Print, then Summary,
 Procedure, What comes next, Reference and Known gaps.
 
+## Learn
+
+A topic is six steps, one screen at a time: Why, Words, Look, Guess and run,
+Explain and Return. What is written is saved to the account; without a log-in
+it lasts until the page closes. Every row is `learn.js`, over markup from
+`build-views.mjs`, and `data.js` saves it.
+
+| Feature | Where | Needs |
+| :--- | :--- | :--- |
+| Carry on, Back today, Not started, Coming back, Learned | the list's groups, each shown when it holds a topic | — |
+| Back, Next | the foot bar | something written, for Next |
+| Show the answer, then Not yet or I had it | the foot bar, on a screen with an answer | something written |
+| I ran it, the guide's button | step 4 | — |
+| Still confused about | a fold under every screen | — |
+| My card, Copy for Claude, Start again | a link under every screen | something written, for the buttons |
+| Come back tomorrow, My card, Done | after step 5 and after each return | — |
+
 ## Search, sessions and ideas
 
 | Feature | Where | Needs | Files |
@@ -86,5 +106,6 @@ iPhone home-screen app it hands the page to Safari with `?print`.
 ## Settings kept in the browser
 
 `ln-progress` is where Carry on goes; `ln-values` holds the Write down
-values of each run. A test never presses It matched, It was different or
+values of each run. What is written in Learn is in the database,
+`platform.ln_learning`, and not here. A test never presses It matched, It was different or
 Send: each one saves an answer for the owner.

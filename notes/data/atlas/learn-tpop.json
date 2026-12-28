@@ -1,0 +1,548 @@
+{
+  "contract": 26,
+  "tier": "export",
+  "kind": "experiment",
+  "id": "learn-tpop",
+  "title": "TPOP",
+  "updated": "2026-12-27",
+  "status": "draft",
+  "summary": "explain what TPOP does and why it is there, and run it in LN without the guide.",
+  "sources": [
+    "whwmd2510m000",
+    "whwmd2110s000",
+    "whwmd2515m000",
+    "whinh2201m000"
+  ],
+  "keyed": true,
+  "intro": [
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "Goal:"
+        },
+        {
+          "t": "text",
+          "v": " explain what TPOP does and why it is there, and run it in LN without the guide."
+        }
+      ],
+      "text": "Goal: explain what TPOP does and why it is there, and run it in LN without the guide."
+    }
+  ],
+  "assignments": [
+    {
+      "n": 1,
+      "title": "Why",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "Finish the sentence",
+            "In my own words"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "TPOP fixes the problem of"
+                    }
+                  ],
+                  "text": "TPOP fixes the problem of"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ]
+            }
+          ],
+          "answers": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Words",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "What does it mean?",
+            "In my own words"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Reorder point"
+                    }
+                  ],
+                  "text": "Reorder point"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "The level that starts a refill. When stock falls below it, LN brings more"
+                    }
+                  ],
+                  "text": "The level that starts a refill. When stock falls below it, LN brings more"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Economic stock"
+                    }
+                  ],
+                  "text": "Economic stock"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "What is in the warehouse, plus what is coming, minus what other orders already need"
+                    }
+                  ],
+                  "text": "What is in the warehouse, plus what is coming, minus what other orders already need"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Safety stock"
+                    }
+                  ],
+                  "text": "Safety stock"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Extra stock kept in case something goes wrong"
+                    }
+                  ],
+                  "text": "Extra stock kept in case something goes wrong"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Order horizon"
+                    }
+                  ],
+                  "text": "Order horizon"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "How many days ahead LN looks"
+                    }
+                  ],
+                  "text": "How many days ahead LN looks"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Transfer order"
+                    }
+                  ],
+                  "text": "Transfer order"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "The order that moves stock from one warehouse to another"
+                    }
+                  ],
+                  "text": "The order that moves stock from one warehouse to another"
+                }
+              ]
+            }
+          ],
+          "answers": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Look",
+      "blocks": [
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "text",
+              "v": "Open "
+            },
+            {
+              "t": "session",
+              "code": "whwmd2510m000",
+              "name": "Item Data by Warehouse"
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "path",
+              "route": "Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse"
+            },
+            {
+              "t": "text",
+              "v": ", and open an item's row. Read it and change nothing."
+            }
+          ],
+          "text": "Open Item Data by Warehouse (whwmd2510m000), Warehousing ➔ Master Data ➔ Items ➔ Item Data by Warehouse, and open an item's row. Read it and change nothing."
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Find it in LN",
+            "What I found"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "On the "
+                    },
+                    {
+                      "t": "chip",
+                      "v": "Replenishment"
+                    },
+                    {
+                      "t": "text",
+                      "v": " tab, how low may the stock go?"
+                    }
+                  ],
+                  "text": "On the Replenishment tab, how low may the stock go?"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "On the "
+                    },
+                    {
+                      "t": "chip",
+                      "v": "Supply"
+                    },
+                    {
+                      "t": "text",
+                      "v": " tab, how is this warehouse filled, and from where?"
+                    }
+                  ],
+                  "text": "On the Supply tab, how is this warehouse filled, and from where?"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ]
+            }
+          ],
+          "answers": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Guess and run",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "Before you run it",
+            "My guess"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "You run TPOP for an item with plenty of stock. What will LN make?"
+                    }
+                  ],
+                  "text": "You run TPOP for an item with plenty of stock. What will LN make?"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ]
+            }
+          ],
+          "answers": [
+            1
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "After the run",
+            "What happened"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "What did LN do, and was your guess right?"
+                    }
+                  ],
+                  "text": "What did LN do, and was your guess right?"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ]
+            }
+          ],
+          "answers": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Explain",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "Do this without looking",
+            "In my own words"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Explain TPOP to a friend who has never seen LN"
+                    }
+                  ],
+                  "text": "Explain TPOP to a friend who has never seen LN"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "It keeps one warehouse filled from another. When somebody runs it, LN checks whether the stock will fall below the reorder point. If it will, LN makes a transfer order. The goods still have to be moved"
+                    }
+                  ],
+                  "text": "It keeps one warehouse filled from another. When somebody runs it, LN checks whether the stock will fall below the reorder point. If it will, LN makes a transfer order. The goods still have to be moved"
+                }
+              ]
+            }
+          ],
+          "answers": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Return",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "Do you remember?",
+            "My answer"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "The shop floor has 5 parts and its reorder point is 20. The main warehouse has 100. What does TPOP do?"
+                    }
+                  ],
+                  "text": "The shop floor has 5 parts and its reorder point is 20. The main warehouse has 100. What does TPOP do?"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "It makes a transfer order from the main warehouse to the shop floor, because 5 is below 20"
+                    }
+                  ],
+                  "text": "It makes a transfer order from the main warehouse to the shop floor, because 5 is below 20"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "TPOP made nothing, but you know the part is needed next week. What do you check first?"
+                    }
+                  ],
+                  "text": "TPOP made nothing, but you know the part is needed next week. What do you check first?"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "How many days ahead it looked. If the order horizon is too short, LN does not see the need yet"
+                    }
+                  ],
+                  "text": "How many days ahead it looked. If the order horizon is too short, LN does not see the need yet"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "TPOP has run and made its order. Are the parts on the shop floor now?"
+                    }
+                  ],
+                  "text": "TPOP has run and made its order. Are the parts on the shop floor now?"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Not yet. TPOP makes only the order. The parts arrive when they are shipped and received, unless the order type does that by itself"
+                    }
+                  ],
+                  "text": "Not yet. TPOP makes only the order. The parts arrive when they are shipped and received, unless the order type does that by itself"
+                }
+              ]
+            }
+          ],
+          "answers": [
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "topic": {
+    "idea": "time-phased-order-point",
+    "guide": "refill-a-warehouse-with-tpop"
+  }
+}

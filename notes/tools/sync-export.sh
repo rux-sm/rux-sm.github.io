@@ -48,9 +48,10 @@ fi
 
 mkdir -p "$OUT"
 # The walkthroughs, each as a process with a task file per phase, the maps
-# (--references), the screen reference and the glossary are what LN Guide
-# draws, and nothing else is asked for: the reviews, their summaries and the
-# experiments stay in atlas, because no page reads them.
+# (--references), the topics Learn draws (--topics), the screen reference and
+# the glossary are what Notes draws, and nothing else is asked for: the
+# reviews, their summaries and every other experiment stay in atlas, because
+# no page reads them.
 # emit.py sweeps every emitted document with one FORBIDDEN list, so nothing
 # here can loosen what crosses.
 #
@@ -63,7 +64,7 @@ mkdir -p "$OUT"
 # longer sends this" from "atlas sent it and I kept it".
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
-( cd "$ATLAS" && python3 tools/emit.py --all --references --screens --glossary --out "$STAGE" )
+( cd "$ATLAS" && python3 tools/emit.py --all --references --topics --screens --glossary --out "$STAGE" )
 
 # REFUSE AN EMPTY RESULT RATHER THAN ACTING ON ONE. emit.py fails closed and
 # set -e catches a non-zero exit, but a run that succeeds and writes nothing
@@ -99,7 +100,7 @@ contract $CONTRACTS
 tier     export
 sha256   $HASH
 
-Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --screens --glossary.
+Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --topics --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync
 overwrites them, and the real fix belongs in the walkthrough in atlas.
 EOF

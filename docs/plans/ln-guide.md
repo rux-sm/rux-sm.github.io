@@ -124,7 +124,9 @@ tutorial, reference and explanation.
   on card that returns to where the reader stopped, Start here, the processes
   as cards in order with their verified status in grey beside Carbon's
   progress icon for it, and, for the owner alone, one
-  quiet card, Still to confirm. There are no other doors, because a reader does not know whether
+  quiet card, Still to confirm. While a topic in Learn is in progress or due,
+  one tile names it, as [notes-learn.md](notes-learn.md) says. There are no
+  other doors, because a reader does not know whether
   what they want is a task or a process.
 
 - **The Start here order** is Check an item's inventory, Ship from stock,
@@ -134,7 +136,7 @@ tutorial, reference and explanation.
   the AI commands last, with Tools as their tag and no area of their own.
 
 - **On a wide screen, a left menu of the processes** in the Start here order,
-  then Sessions and Ideas, one flat entry each. A learner thinks in what they
+  then Learn, Sessions and Ideas, one flat entry each. A learner thinks in what they
   are doing, not in LN's modules, so the module is a tag on a task and the
   grouping of the task index. The content is one column, no wider than a
   comfortable line, with no On this page list, because the Summary already
@@ -283,8 +285,8 @@ with Ship from stock as the finished example of both.
 
 ### Left out, on purpose
 
-Scores, streaks and quests; a check-yourself at the end of a process, for the
-same reason as the scores; the Map tab; a bar at the foot of a phone; lighting
+Scores, streaks and quests; a check-yourself inside a guide, because Learn's
+unscored questions have their own page; the Map tab; a bar at the foot of a phone; lighting
 two processes to compare them; and landings for old page addresses.
 
 ## Questions

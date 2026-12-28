@@ -21,6 +21,10 @@ A documentation site, one file per page, with a walked mode inside it:
   screen the Document.
 - **A session**, `screens/<code>.html`, and **an idea**, `ideas/<id>.html`,
   each have a page, and `do/`, `screens/` and `ideas/` each have an index.
+- **A topic to learn**, `learn/<topic>.html`, takes a reader through one idea
+  in six steps and keeps what they wrote, and `learn/index.html` lists them.
+  It is an atlas experiment with a `topic`, and is drawn only once its answers
+  have been read there. `learn.js` is its behaviour.
 - **Search**, `search.html`, reads `search.json`, the one file that indexes
   every task, problem, process, session and idea.
 - **A task's screenshot** shows under its step, in the Document and Guided,
@@ -68,10 +72,11 @@ cannot read atlas, so that sweep runs in the pre-commit hook.
 Nothing on the page may identify a person, an environment, a client or a
 vendor document. The fix is upstream in atlas, never a filter here.
 
-## What only the owner sees
+## What comes from the database
 
-Two things come from the database after log-in, through `data.js`, and row
-security gives both to the owner alone:
+`data.js` reads and writes it after log-in, and row security decides who may.
+What a reader wrote in Learn is in `platform.ln_learning`, where each account
+reaches only its own rows. Two more are the owner's alone:
 
 - **A card's whole text.** A session's fields and an idea's full account rest on
   Infor's help, so they are never built into this page. Atlas sends them to
@@ -98,7 +103,7 @@ machine has to be able to reproduce.
 ## Never edited by hand
 
 `data/atlas/`, `index.html`, `search.html`, `search.json`, `confirm.html`
-and every page under `do/`, `follow/`, `screens/` and `ideas/` are generated, and
+and every page under `do/`, `follow/`, `learn/`, `screens/` and `ideas/` are generated, and
 the next sync or build overwrites them. Fix content in atlas, a component in
 Design, markup in `tools/build-views.mjs`. `theme.css` and `overrides.css` are this app's
 override hooks, linked after Design's own.

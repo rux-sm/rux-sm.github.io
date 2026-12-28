@@ -37,7 +37,9 @@ person, in `owner_all`, because linking a login is what grants access.
 The Notes tables, `platform.ln_private` and `platform.ln_confirmations`,
 ask `is_owner()` in `owner_read` and `owner_all`, and so does their private
 bucket `ln-confirmations`: a screen's whole text rests on Infor's help, so no
-other account reads it.
+other account reads it. What a reader writes in Learn, `platform.ln_learning`,
+asks in `own_all` that the row is the reader's and that
+`can_open_app('notes')` lets the account in.
 
 Games' own rows, in `emu_saves`, `emu_macs`, `emu_cards`, `emu_playlists`,
 `emu_pokemon_banks` and `emu_files`, carry the account they belong to and ask, in `own_all`, that it is the

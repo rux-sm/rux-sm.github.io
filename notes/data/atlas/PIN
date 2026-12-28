@@ -1,10 +1,10 @@
-commit   5f0c2bc68d6532f3ee488028288c78126cf791a0
-date     2026-12-27T05:38:04Z
-subject  docs(tasks): Split the TPOP setup step in two
-contract 25 contract 
+commit   14ea23cbbe495e865529631d19dff6487d2bd024
+date     2026-12-28T03:56:50Z
+subject  docs(experiments): Mark TPOP answers as read
+contract 26 contract 
 tier     export
-sha256   26d26ffb39300aab9ecc1d4fcc60aa8f155fb3c85284541a30edc3c0a1542279
+sha256   4155d7af6bb8abca2abe0dea143898c47cad418521ebb1362519eda9f69db69e
 
-Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --screens --glossary.
+Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --topics --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync
 overwrites them, and the real fix belongs in the walkthrough in atlas.

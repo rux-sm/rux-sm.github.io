@@ -214,8 +214,6 @@ None open.
 
 ## Tasks
 
-- [ ] New playlist in the top row on the view, after the last playlist,
-      its name typed as a save's is.
 - [ ] A controller's Set up in the Controllers panel: a button it lacks
       skipped and what it learnt kept with no pointer.
 - [ ] A game found by Search chosen in place, with no page read again.

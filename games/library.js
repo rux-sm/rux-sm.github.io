@@ -912,9 +912,12 @@
     } else if (first) mark.append(R.backdrop(first, () => mark.append(iconOf('#m-list')))); else mark.append(iconOf('#m-list'));
     return mark;
   }
+  // A new playlist's one option, its name, once the playlists are read:
+  // put in a field in the left pane, and typed in a view by `type`.
+  const listNew = () => (listsRead ? [{ group: 'words', id: 'name', words: 'Name', type: () => listTyped('', newList) }] : []);
   function newField() {
     const li = el('li', 'games-lists__field');
-    li.append(field(listTyped('', newList)));
+    li.append(field(listNew()[0].type()));
     return li;
   }
   function renderLists() {
@@ -3934,6 +3937,7 @@
     lists: () => own.map(p => ({ id: p.id, name: p.name, words: p.words ?? '' })),
     // A playlist's options, by its id; none for one that is gone.
     listOptions: id => (ownOf(id) ? listActs(ownOf(id)) : []),
+    listNew,
     list: () => playlist,
     listPicture: id => listPicture(ownOf(id)),
     chosen: () => chosen,

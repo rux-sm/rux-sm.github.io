@@ -123,7 +123,7 @@
   // they stand have changed, and scrolled sideways so the one the arrows
   // are on, else the chosen one, shows.
   const said = { places: '', wall: '', head: '', acts: '', play: '', answers: '', asked: '' };
-  const places = () => [...L.lists().map(p => ({ ...p, list: true })), ...L.consoles()];
+  const places = () => [...L.lists().map(p => ({ ...p, list: true })), ...(L.listNew().length ? [{ id: '', name: 'New playlist', make: true }] : []), ...L.consoles()];
   const isNow = p => (p.list ? p.id === L.list() : !L.list() && p.id === L.chosen());
   function drawPlaces() {
     const all = places();
@@ -132,14 +132,15 @@
     if (key !== said.places) {
       said.places = key;
       row.replaceChildren(...all.map((p, i) => {
-        // The last playlist stands apart from the first console.
-        const li = el('li', p.list && !all[i + 1]?.list ? 'games-tv__place-last' : '');
+        // New playlist, after the last playlist, stands apart from the first console.
+        const li = el('li', p.make ? 'games-tv__place-last' : '');
         const away = p.state === 'away';
         const b = el('button', `games-tv__place${away ? ' games-tv__place--away' : ''}`);
         b.type = 'button';
         b.tabIndex = -1;
         b.setAttribute('aria-label', `${p.name}${away ? ', not set up' : ''}`);
         if (p.list) b.append(L.listPicture(p.id));
+        else if (p.make) { const mark = el('span', 'games-list__icon'); mark.append(iconOf('#i-add', '')); b.append(mark); }
         else {
           b.dataset.console = p.id;
           const art = el('img', 'games-tv__place-art');
@@ -382,6 +383,7 @@
   function onTop(move) {
     const all = places();
     if (move === 'left' || move === 'right') turn(topAt, all.length, move, to => { topAt = to; drawPlaces(); });
+    else if (move === 'a' && all[topAt].make) toPlace(all[topAt]);
     else if (move === 'a') { zone = 'wall'; toPlace(all[topAt]); drawPlaces(); drawHead(); drawHints(); }
     else if (move === 'down') toHead(true);
     else if (move === 'b') toWall();
@@ -1033,15 +1035,17 @@
   // row and A presses it: one that is on or off turns and the panel stays,
   // one that opens something of its own closes the panel for it, and
   // Remove from this Mac and Delete are asked first, with Keep it chosen.
-  // B goes back a step and then closes, as Start does. `opts` is the
-  // playlist it is of, or null for the game, its rows, the row it is on,
+  // B goes back a step and then closes, as Start does. New playlist, in
+  // the top row, opens it on one row, a name being typed, and it closes as
+  // the name is kept or dropped. `opts` is the playlist it is of, or null
+  // for the game, whether it makes a playlist, its rows, the row it is on,
   // by its id and its place, whether its question is asked and chosen, and
   // what is typed.
   let opts = null;
   let reading = 0;
   async function readOptions() {
     const turn = ++reading;
-    const rows = await Promise.resolve(opts.list ? L.listOptions(opts.list) : L.options(L.game())).catch(error => { console.error(error); return []; });
+    const rows = await Promise.resolve(opts.make ? L.listNew() : opts.list ? L.listOptions(opts.list) : L.options(L.game())).catch(error => { console.error(error); return []; });
     if (turn !== reading || !opts) return;
     opts.rows = rows;
     drawOptions();
@@ -1057,7 +1061,8 @@
     $('games-tv-options').hidden = !opts;
     const typedIn = $('games-tv-options-list').contains(document.activeElement);
     if (!opts) { tendField($('games-tv-options-list'), null, typedIn); return; }
-    $('games-tv-options-of').textContent = opts.list ? L.lists().find(p => p.id === opts.list)?.name ?? '' : nameOf(L.game());
+    $('games-tv-options-label').textContent = opts.make ? 'Playlists' : 'Options';
+    $('games-tv-options-of').textContent = opts.make ? 'New playlist' : opts.list ? L.lists().find(p => p.id === opts.list)?.name ?? '' : nameOf(L.game());
     const at = optionAt();
     const press = change => () => { used('pointer'); Object.assign(opts, change); onOptions('a'); };
     $('games-tv-options-list').replaceChildren(...opts.rows.map((o, i) => {
@@ -1092,9 +1097,9 @@
     $('games-tv-options-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
     tendField($('games-tv-options-list'), opts.edit, typedIn);
   }
-  function openOptions(list = null) {
+  function openOptions(list = null, make = false) {
     L.sound('pick');
-    opts = { list, rows: [], at: null, place: 0, ask: false, yes: false, edit: null };
+    opts = { list, make, rows: make ? L.listNew() : [], at: null, place: 0, ask: false, yes: false, edit: make ? typingOf('') : null };
     stopClip();
     drawOptions();
     drawHints();
@@ -1128,12 +1133,14 @@
       const typing = at.type();
       const did = typeMove(typing, opts.edit, move);
       if (did === 'keep') {
-        const text = opts.edit.typed;
-        again({ edit: null });
-        // What was kept shows over the wall, and its row says what it offers now.
+        const text = opts.edit.typed, had = opts.make ? L.lists().length : Infinity;
+        if (opts.make) closeOptions(true); else again({ edit: null });
+        // What was kept shows over the wall, and its row says what it offers
+        // now; a playlist made has the arrows, where they are in the top row.
         const kept = typing.keep(text);
-        if (kept) Promise.resolve(kept).then(() => { if (!on) return; drawWall(); if (opts) readOptions(); });
-      } else if (did === 'b') { L.sound('drop'); again({ edit: null }); }
+        if (kept) Promise.resolve(kept).then(() => { if (!on) return; if (L.lists().length > had && zone === 'top') { topAt = L.lists().length - 1; drawPlaces(); } drawWall(); if (opts) readOptions(); });
+      } else if (did === 'b' && opts.make) closeOptions();
+      else if (did === 'b') { L.sound('drop'); again({ edit: null }); }
       else again({});
     } else if (move === 'start') closeOptions();
     else if (opts.ask) {
@@ -1212,6 +1219,7 @@
   // A playlist or a console chosen: the pointer's opens at the page's top,
   // and an arrow's or a trigger's on the game it was last on.
   function toPlace(p, atTop = false) {
+    if (p.make) { openOptions(null, true); return; }
     if (isNow(p)) { drawPlaces(); drawHints(); return; }
     L.sound('pick');
     if (p.list) L.chooseList(p.id); else L.choose(p.id);

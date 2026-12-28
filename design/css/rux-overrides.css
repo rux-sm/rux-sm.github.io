@@ -1112,12 +1112,11 @@ a.rux--header__name,
    page leaning on its left. Beside a nav that stands open the content
    keeps the nav's width clear at its start, so its text stands in the
    middle of the room beside the nav.
-   GEIST'S SHELL HOLDS 16PX IN. geist-dark, rux-dark and rux-100 draw the
-   header on the page's own surface, and from 42rem their header's
-   contents, the nav its menu button opens and their panels stand
+   GEIST'S SHELL HOLDS 16PX IN. From 42rem geist-dark's and rux-dark's
+   header's contents, the nav its menu button opens and their panels stand
    `--frame-inset`, 16px, in from the window's edges, on every page alike;
-   geist-dark's header has that inset at every width. Every other theme has
-   them on the edges themselves.
+   geist-dark's header has that inset at every width. Every other theme,
+   rux-100 among them, has them on the edges themselves.
    WIDE IS THE ONE OPT-IN, and Carbon's full-width grid is its switch: a page
    whose content's own grid is full width declares `data-frame="wide"` on
    `<html>`, as the scheduler's pages do. Its content is that grid at 99rem,
@@ -1247,14 +1246,14 @@ a.rux--header__name,
 :is([data-theme="spotify-dark"], [data-theme="rux-dark"]) .rux--content-switcher-btn::after {
   border-radius: var(--frame-radius-control);
 }
-:root:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"]) { --frame-inset: var(--rux-spacing-05); }
+:root:is([data-theme="geist-dark"], [data-theme="rux-dark"]) { --frame-inset: var(--rux-spacing-05); }
 @media (min-width: 42rem) {
   .rux--header { padding-inline: max(var(--frame-inset, 0px), env(safe-area-inset-left, 0px)) max(var(--frame-inset, 0px), env(safe-area-inset-right, 0px)); }
   .rux--side-nav { inset-inline-start: var(--frame-inset, 0px); }
   .rux--header-panel { inset-inline-end: var(--frame-inset, 0px); }
-  :where(:root:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"])) .rux--header__action.rux--header__action--active { background-image: linear-gradient(var(--rux-border-subtle) 0 0), linear-gradient(var(--rux-border-subtle) 0 0); background-position: left, right; }
-  :where(:root:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"])) .rux--side-nav--hidden.rux--side-nav--expanded { border-inline-start: 1px solid var(--rux-border-subtle); }
-  :where(:root:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"])) .rux--header-panel--expanded { border-inline-end: 1px solid var(--rux-border-subtle); }
+  :where(:root:is([data-theme="geist-dark"], [data-theme="rux-dark"])) .rux--header__action.rux--header__action--active { background-image: linear-gradient(var(--rux-border-subtle) 0 0), linear-gradient(var(--rux-border-subtle) 0 0); background-position: left, right; }
+  :where(:root:is([data-theme="geist-dark"], [data-theme="rux-dark"])) .rux--side-nav--hidden.rux--side-nav--expanded { border-inline-start: 1px solid var(--rux-border-subtle); }
+  :where(:root:is([data-theme="geist-dark"], [data-theme="rux-dark"])) .rux--header-panel--expanded { border-inline-end: 1px solid var(--rux-border-subtle); }
   :where(:root[data-frame~="wide"]) .rux--content { padding-inline: var(--rux-spacing-05); }
   :where(:root[data-frame~="wide"]) .rux--content > .rux--css-grid--full-width { box-sizing: border-box; max-inline-size: var(--frame-wide, 99rem); margin-inline: auto; }
 }
@@ -1281,9 +1280,9 @@ a.rux--header__name,
 }
 /* GEIST'S SHELL RULES THE FRAME DOWN ITS EDGES, as Geist's pages are: two
    hairlines run down the window just outside the content's frame, in
-   geist-dark, rux-dark and rux-100. Carbon has no such line, so its shell
-   draws none. They are drawn as the page's background, so they take no room
-   and sit under everything on it, the header's bar among it, which they
+   geist-dark and rux-dark. Carbon has no such line, so its shell draws
+   none, and rux-100 takes Carbon's shell. They are drawn as the page's
+   background, so they take no room and sit under everything on it, the header's bar among it, which they
    meet from below; it is fixed to the window, so a short page still shows
    them to its foot. Beside an open nav the first line stands past the room
    the content keeps clear for the nav, `--frame-nav`, so the two lines rule
@@ -1293,7 +1292,7 @@ a.rux--header__name,
    a gradient naming an unset property draws nothing. A screen draws them and
    paper does not, because a printed form keeps its background colours. */
 @media screen and (min-width: 42rem) {
-  :where(:root[data-frame~="wide"]:not([data-frame~="fill"]):is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"])) body { --frame-edge: max(var(--rux-spacing-05), calc((100% - var(--frame-wide, 99rem)) / 2)); }
+  :where(:root[data-frame~="wide"]:not([data-frame~="fill"]):is([data-theme="geist-dark"], [data-theme="rux-dark"])) body { --frame-edge: max(var(--rux-spacing-05), calc((100% - var(--frame-wide, 99rem)) / 2)); }
   body {
     background-image: linear-gradient(to right,
       transparent calc(var(--frame-edge) + var(--frame-nav, 0px) - 1px),
@@ -1305,7 +1304,7 @@ a.rux--header__name,
   }
 }
 @media screen and (min-width: 76.25rem) {
-  :where(:root:not([data-frame~="wide"]):is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"])) body { --frame-edge: calc(50% - 38.125rem); }
+  :where(:root:not([data-frame~="wide"]):is([data-theme="geist-dark"], [data-theme="rux-dark"])) body { --frame-edge: calc(50% - 38.125rem); }
 }
 /* GEIST'S NAV IS RULED TOO, AND SO ARE BOTH DARK THEMES'. The header's
    hairline also parts a side nav standing open beside the content from the

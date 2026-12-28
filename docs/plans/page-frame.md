@@ -26,7 +26,7 @@ first paint is the final layout and nothing moves once the scripts load.
 - **The shell never moves.** In every theme and on every page the header's
   contents, the side nav and the header's menus stand on the window's edges,
   as Carbon's UI shell has them, so the buttons a person reaches for are in
-  one place in every app. Geist dark, Rux dark and Rux 100 hold the header's
+  one place in every app. Geist dark and Rux dark hold the header's
   contents, the nav its menu button opens and the menus 16px in, on every
   page alike, and rule a frame that stands in from the window with two
   hairlines down its text's edges.

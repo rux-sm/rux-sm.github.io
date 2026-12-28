@@ -971,6 +971,8 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__head { display: flex; align-items: baseline; gap: calc(1.5 * var(--games-tv-u)); box-sizing: border-box; block-size: calc(5 * var(--games-tv-u)); padding-block-start: calc(1 * var(--games-tv-u)); }
 .games-tv .games-tv__head-name { font-size: calc(2.25 * var(--games-tv-u)); line-height: 1.2; font-weight: 600; }
 .games-tv__count { color: var(--rux-text-secondary); }
+/* A playlist's line of words, under its name. */
+.games-tv__head-words { margin: 0; padding-block-end: calc(1 * var(--games-tv-u)); max-inline-size: 60ch; color: var(--rux-text-secondary); }
 /* The head's end: Play next, Set up, Show's three, Sort and the emulator's settings, the one the arrows are on ringed. */
 .games-tv__tools { align-self: center; margin-inline-start: auto; display: flex; align-items: center; gap: calc(0.75 * var(--games-tv-u)); white-space: nowrap; }
 .games-tv__tools-said { color: var(--rux-text-secondary); margin-inline-end: calc(0.75 * var(--games-tv-u)); }
@@ -1042,6 +1044,9 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv__letter.is-on { box-shadow: inset 0 0 0 calc(.125 * var(--games-tv-u)) var(--rux-text-primary); }
 .games-tv__letter.is-at { background: var(--rux-text-primary); color: var(--rux-background); }
 .games-tv--pad .games-tv__row-answers--typed { display: none; }
+/* In Options a name is typed under its row's words, which stand nearer the edge. */
+.games-tv__row-ask--opt { padding-inline-start: calc(4.5 * var(--games-tv-u)); }
+.games-tv__row-ask--opt .games-tv__letters { margin-inline-start: calc(-3.25 * var(--games-tv-u)); }
 /* A controller's row: how it stands for the console beside a dot, and in its options a tick on the place it has. */
 .games-tv__row-state { display: flex; align-items: center; gap: calc(0.75 * var(--games-tv-u)); }
 .games-tv__row-tick { flex: none; inline-size: calc(1.5 * var(--games-tv-u)); block-size: calc(1.5 * var(--games-tv-u)); margin-inline-start: auto; fill: currentColor; }

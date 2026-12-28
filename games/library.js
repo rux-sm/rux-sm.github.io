@@ -437,7 +437,7 @@
       if (naming !== list.id || !label.querySelector('.games-option__field')) {
         const line = el('span', 'games-option');
         const words = naming === list.id ? el('span', 'games-option__field') : el('span', 'games-option__name', list.name);
-        if (naming === list.id) words.append(field(list.name, typed => renameList(list, typed)));
+        if (naming === list.id) words.append(field(listField(list, 'name')));
         else words.title = list.name;
         line.append(listPicture(list), words);
         redraw(label, line);
@@ -766,25 +766,33 @@
     try { await run(); } catch (error) { console.error(error); warn('That did not save. Try again.'); return; }
     after();
   };
-  // A field for a playlist's name or its line of words: `keep` is handed
-  // what was typed, trimmed, where it has changed; a name is never empty
-  // nor another playlist's, and words may be emptied.
-  function field(value, keep, { label = 'Playlist name', max = 60, words = false } = {}) {
+  // WHAT IS TYPED FOR A PLAYLIST, its name or its line of words, as
+  // `saveField` is for a save: `save` is handed what was typed, trimmed,
+  // where it has changed; a name is never empty nor another playlist's, and
+  // words may be emptied. `keep` answers false where nothing changed, true
+  // where it was refused and said, else with the save being made.
+  const listTyped = (value, save, { label = 'Playlist name', max = 60, words = false } = {}) => ({ label, was: value, max, hint: '', keep: text => {
+    const typed = text.trim();
+    if (typed === value || (!typed && !words)) return false;
+    if (!words && own.some(p => p.name === typed)) { warn('A playlist has that name already.'); return true; }
+    return save(typed);
+  } });
+  const listField = (p, what) => (what === 'name' ? listTyped(p.name, typed => renameList(p, typed))
+    : listTyped(p.words ?? '', words => wordList(p, words), { label: 'Playlist words', max: 200, words: true }));
+  // A field for it in the three panes, which stand again once it is kept.
+  function field(typing) {
     const item = el('div', 'rux--form-item rux--text-input-wrapper');
     const outer = el('div', 'rux--text-input__field-outer-wrapper');
     const inner = el('div', 'rux--text-input__field-wrapper');
     const input = el('input', 'rux--text-input rux--layout--size-md');
-    Object.assign(input, { type: 'text', autocomplete: 'off', maxLength: max, value });
-    input.setAttribute('aria-label', label);
+    Object.assign(input, { type: 'text', autocomplete: 'off', maxLength: typing.max, value: typing.was });
+    input.setAttribute('aria-label', typing.label);
     let over = false;
     const end = kept => {
       if (over) return;
       over = true;
       naming = wording = null;
-      const typed = input.value.trim();
-      if (!kept || typed === value || (!typed && !words)) { renderGames(); return; }
-      if (!words && own.some(p => p.name === typed)) { warn('A playlist has that name already.'); renderGames(); return; }
-      keep(typed);
+      if (!((kept && typing.keep(input.value)) instanceof Promise)) renderGames();
     };
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') end(true);
@@ -818,7 +826,6 @@
     $('games-drop-words').textContent = words;
     window.Rux.modal.open('games-drop-modal');
   }
-  const askDrop = p => askDelete(p.name, 'Its games stay in the library.', () => dropList(p));
   $('games-drop-go').addEventListener('click', () => { const run = asked; asked = null; window.Rux.modal.close('games-drop-modal'); run?.(); });
   $('games-drop-modal').addEventListener('rux:modal-closed', () => { asked = null; });
   // A PICTURE OF ONE'S OWN for a playlist, chosen from this Mac's files: it
@@ -846,15 +853,22 @@
   }
   const dropArt = p => saved(() => R.data.dropPlaylistArt(p.id), () => { ownArt.delete(p.id); renderLists(); renderConsole(); });
   $('games-list-new').addEventListener('click', () => { naming = 'new'; wording = null; renderLists(); });
+  // A PLAYLIST'S OPTIONS, one list for its menu and for a view's panel, in
+  // groups: Rename and its line of words, each put in a field here by `run`
+  // and typed in a view by `type`; its picture, uploaded from this Mac and,
+  // where it has one, removed; and Delete, which is asked first.
+  const listActs = p => [
+    { group: 'words', id: 'rename', words: 'Rename', run: () => { naming = p.id; wording = null; renderGames(); }, type: () => listField(p, 'name') },
+    { group: 'words', id: 'words', words: p.words ? 'Change its words' : 'Add a line of words', run: () => { wording = p.id; naming = null; renderGames(); }, type: () => listField(p, 'words') },
+    { group: 'picture', id: 'picture', words: ownArt.has(p.id) ? 'Change the picture' : 'Upload a picture', run: () => uploadArt(p) },
+    ...(ownArt.has(p.id) ? [{ group: 'picture', id: 'no-picture', words: 'Remove the picture', run: () => dropArt(p) }] : []),
+    { group: 'delete', id: 'delete', words: 'Delete', danger: true, ask: 'Its games stay in the library.', yes: 'Delete', run: () => dropList(p) },
+  ];
   function openListMenu(p, trigger) {
     const menu = $('games-list-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     menu.setAttribute('aria-label', p.name);
-    menu.replaceChildren(menuItem(menu, 'Rename', () => { naming = p.id; wording = null; renderGames(); }),
-      menuItem(menu, p.words ? 'Change its words' : 'Add a line of words', () => { wording = p.id; naming = null; renderGames(); }),
-      menuItem(menu, ownArt.has(p.id) ? 'Change the picture' : 'Upload a picture', () => uploadArt(p)),
-      ...(ownArt.has(p.id) ? [menuItem(menu, 'Remove the picture', () => dropArt(p))] : []),
-      menuItem(menu, 'Delete', () => askDrop(p), { danger: true }));
+    menu.replaceChildren(...listActs(p).map(a => menuItem(menu, a.words, a.ask ? () => askDelete(p.name, a.ask, a.run) : a.run, { danger: a.danger })));
     window.Rux.menu.open(menu, trigger);
   }
   // A game put in a playlist, at its end, or taken out of it.
@@ -900,7 +914,7 @@
   }
   function newField() {
     const li = el('li', 'games-lists__field');
-    li.append(field('', newList));
+    li.append(field(listTyped('', newList)));
     return li;
   }
   function renderLists() {
@@ -989,7 +1003,7 @@
     if (typing && wording !== list?.id) typing.remove();
     if (!typing && wording && wording === list?.id) {
       const box = el('div', 'games-games__field');
-      box.append(field(list.words ?? '', words => wordList(list, words), { label: 'Playlist words', max: 200, words: true }));
+      box.append(field(listField(list, 'words')));
       line.before(box);
     }
     line.textContent = list?.words ?? '';
@@ -1569,7 +1583,7 @@
       { group: 'every', id: 'sound', words: 'Sound', on: loud, run: () => setLoud(!loud) },
       ...(owner ? [{ group: 'every', id: 'full', words: 'Full screen', on: full, run: () => setFull(!full) }] : []),
       ...(keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)
-        ? [{ group: 'remove', id: 'remove', words: 'Remove from this Mac', off: moving, danger: true, ask: 'It can be downloaded again, and its saves are kept.', run: () => removeGame(g) }] : []),
+        ? [{ group: 'remove', id: 'remove', words: 'Remove from this Mac', off: moving, danger: true, ask: 'It can be downloaded again, and its saves are kept.', yes: 'Remove', run: () => removeGame(g) }] : []),
     ];
   }
   // A GAME'S MENU, from Game settings in the chosen game's card or a
@@ -3917,7 +3931,9 @@
     pixels: pixelsWhenSmall,
     clipWait: CLIP_WAIT,
     consoles: () => consoles().map(id => ({ id, name: R.systemName(id), state: stateOf(id) })),
-    lists: () => own.map(p => ({ id: p.id, name: p.name })),
+    lists: () => own.map(p => ({ id: p.id, name: p.name, words: p.words ?? '' })),
+    // A playlist's options, by its id; none for one that is gone.
+    listOptions: id => (ownOf(id) ? listActs(ownOf(id)) : []),
     list: () => playlist,
     listPicture: id => listPicture(ownOf(id)),
     chosen: () => chosen,

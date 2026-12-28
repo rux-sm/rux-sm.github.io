@@ -224,6 +224,8 @@
     const show = L.shows().find(s => s.on);
     const list = L.lists().find(p => p.id === L.list());
     $('games-tv-head-name').textContent = list ? list.name : L.consoles().find(c => c.id === L.chosen())?.name ?? '';
+    $('games-tv-head-words').textContent = list?.words ?? '';
+    $('games-tv-head-words').hidden = !list?.words;
     $('games-tv-count').textContent = [show.id !== 'all' ? show.words : '', all.length ? `${all.length} game${all.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
     const none = $('games-tv-none');
     // No favourites: the Library's words name its star, so the view names its own button.
@@ -236,19 +238,22 @@
   // first game not finished and plays it where it can; what the console's
   // emulator is busy with, and Set up where the console is not set up;
   // Show's three, the chosen one filled; Sort, which says the order the
-  // wall stands in and turns to the next it offers; and the emulator's
-  // settings, which open its window. Each is pressed by the pointer, and
-  // by A where the arrows are on it.
+  // wall stands in and turns to the next it offers; the emulator's
+  // settings, which open its window; and, over a playlist, its options,
+  // which open in the panel the game's do. Each is pressed by the pointer,
+  // and by A where the arrows are on it.
   function headParts() {
     const e = L.emulator();
     const next = L.upNext();
     const sort = L.sorts().find(o => o.on);
+    const list = L.lists().find(p => p.id === L.list());
     return { busy: e.busy ?? '', parts: [
       ...(next ? [{ id: 'next', words: 'Play next', run: () => playNext(next) }] : []),
       ...(e.away ? [{ id: 'setup', words: 'Set up', label: e.setUp, run: () => { L.sound('pick'); L.setUp(); } }] : []),
       ...L.shows().map(o => ({ id: `show-${o.id}`, words: o.words, on: o.on, run: still => toShow(o.id, still) })),
       { id: 'sort', words: `Sort: ${sort.words}`, run: still => sortOn(still) },
       ...(e.name ? [{ id: 'settings', icon: '#m-settings', label: e.settings, off: Boolean(e.busy), run: () => { L.sound('pick'); L.settings(); } }] : []),
+      ...(list ? [{ id: 'more', icon: '#i-overflow-menu--vertical', label: `${list.name}, options`, run: () => openOptions(list.id) }] : []),
     ] };
   }
   function drawHead() {
@@ -661,8 +666,8 @@
     return rowsOfKeys;
   }
   const typingOf = was => ({ typed: was, whole: true, caps: true, at: [0, 0] });
-  function typeBox(typing, edit, tell) {
-    const box = el('div', 'games-tv__row-ask');
+  function typeBox(typing, edit, tell, kind = '') {
+    const box = el('div', `games-tv__row-ask${kind ? ` games-tv__row-ask--${kind}` : ''}`);
     const field = el('input', 'rux--text-input rux--layout--size-lg games-tv__row-field');
     Object.assign(field, { type: 'text', maxLength: typing.max, value: edit.typed, placeholder: typing.hint });
     field.setAttribute('aria-label', typing.label);
@@ -1019,20 +1024,24 @@
     else if (move === 'b') closeControllers();
   }
 
-  // THE GAME'S OPTIONS, a panel at the right as Saves is: what the
-  // Library's Game settings holds for the game, a row each, a gap between
-  // its groups, a box ticked on each that is on or off. Up and down choose
-  // a row and A presses it: one that is on or off turns and the panel
-  // stays, one that opens something of its own closes the panel for it,
-  // and Remove from this Mac is asked first, with Keep it chosen. B goes
-  // back a step and then closes, as Start does. `opts` is its rows, the
-  // row it is on, by its id and its place, and whether Remove is asked and
-  // chosen.
+  // OPTIONS, a panel at the right as Saves is, the chosen game's or, from
+  // the wall's head, the chosen playlist's. The game's are what the
+  // Library's Game settings holds for it; the playlist's are Rename and its
+  // line of words, each a name typed under its row, its picture, from this
+  // Mac's own window for one, and Delete. A row each, a gap between its
+  // groups, a box ticked on each that is on or off. Up and down choose a
+  // row and A presses it: one that is on or off turns and the panel stays,
+  // one that opens something of its own closes the panel for it, and
+  // Remove from this Mac and Delete are asked first, with Keep it chosen.
+  // B goes back a step and then closes, as Start does. `opts` is the
+  // playlist it is of, or null for the game, its rows, the row it is on,
+  // by its id and its place, whether its question is asked and chosen, and
+  // what is typed.
   let opts = null;
   let reading = 0;
   async function readOptions() {
     const turn = ++reading;
-    const rows = await L.options(L.game()).catch(error => { console.error(error); return []; });
+    const rows = await Promise.resolve(opts.list ? L.listOptions(opts.list) : L.options(L.game())).catch(error => { console.error(error); return []; });
     if (turn !== reading || !opts) return;
     opts.rows = rows;
     drawOptions();
@@ -1041,12 +1050,14 @@
   function optionAt() {
     const at = opts.rows.find(o => o.id === opts.at) ?? opts.rows[Math.min(opts.place, opts.rows.length - 1)] ?? null;
     Object.assign(opts, { at: at?.id ?? null, place: Math.max(0, opts.rows.indexOf(at)) });
+    if (!at?.type) opts.edit = null;
     return at;
   }
   function drawOptions() {
     $('games-tv-options').hidden = !opts;
-    if (!opts) return;
-    $('games-tv-options-of').textContent = nameOf(L.game());
+    const typedIn = $('games-tv-options-list').contains(document.activeElement);
+    if (!opts) { tendField($('games-tv-options-list'), null, typedIn); return; }
+    $('games-tv-options-of').textContent = opts.list ? L.lists().find(p => p.id === opts.list)?.name ?? '' : nameOf(L.game());
     const at = optionAt();
     const press = change => () => { used('pointer'); Object.assign(opts, change); onOptions('a'); };
     $('games-tv-options-list').replaceChildren(...opts.rows.map((o, i) => {
@@ -1060,13 +1071,14 @@
       const words = el('span', 'games-tv__opt-words');
       words.append(el('span', 'games-tv__opt-name', o.words), ...(o.note ? [el('span', 'games-tv__opt-note', o.note)] : []));
       b.append(tick, words);
-      b.addEventListener('click', press({ at: o.id, ask: false }));
+      b.addEventListener('click', press({ at: o.id, ask: false, edit: null }));
       li.append(b);
+      if (o === at && opts.edit) { li.append(typeBox(o.type(), opts.edit, onOptions, 'opt')); return li; }
       if (o !== at || !opts.ask) return li;
       const ask = el('div', 'games-tv__opt-ask');
       ask.setAttribute('role', 'alert');
       const answers = el('div', 'games-tv__opt-answers');
-      answers.append(...['Keep it', 'Remove'].map((label, yes) => {
+      answers.append(...['Keep it', o.yes].map((label, yes) => {
         const answer = el('button', 'games-tv__answer', label);
         Object.assign(answer, { type: 'button', tabIndex: -1 });
         answer.setAttribute('aria-pressed', String(opts.yes === Boolean(yes)));
@@ -1078,10 +1090,11 @@
       return li;
     }));
     $('games-tv-options-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
+    tendField($('games-tv-options-list'), opts.edit, typedIn);
   }
-  function openOptions() {
+  function openOptions(list = null) {
     L.sound('pick');
-    opts = { rows: [], at: null, place: 0, ask: false, yes: false };
+    opts = { list, rows: [], at: null, place: 0, ask: false, yes: false, edit: null };
     stopClip();
     drawOptions();
     drawHints();
@@ -1111,7 +1124,18 @@
   function onOptions(move) {
     const at = optionAt();
     const again = change => { Object.assign(opts, change); drawOptions(); drawHints(); };
-    if (move === 'start') closeOptions();
+    if (opts.edit) {
+      const typing = at.type();
+      const did = typeMove(typing, opts.edit, move);
+      if (did === 'keep') {
+        const text = opts.edit.typed;
+        again({ edit: null });
+        // What was kept shows over the wall, and its row says what it offers now.
+        const kept = typing.keep(text);
+        if (kept) Promise.resolve(kept).then(() => { if (!on) return; drawWall(); if (opts) readOptions(); });
+      } else if (did === 'b') { L.sound('drop'); again({ edit: null }); }
+      else again({});
+    } else if (move === 'start') closeOptions();
     else if (opts.ask) {
       if (move === 'left' || move === 'right') turn(Number(opts.yes), 2, move, to => again({ yes: Boolean(to) }));
       else if (move === 'a' && opts.yes) runOption(at);
@@ -1119,6 +1143,7 @@
     } else if (move === 'up' || move === 'down') turn(opts.place, opts.rows.length, move, to => again({ at: opts.rows[to].id }));
     else if (move === 'a' && at?.off) L.sound('no');
     else if (move === 'a' && at?.ask) { L.sound('pick'); again({ ask: true, yes: false }); }
+    else if (move === 'a' && at?.type) { L.sound('pick'); again({ edit: typingOf(at.type().was) }); }
     else if (move === 'a' && at) runOption(at);
     else if (move === 'b') closeOptions();
   }
@@ -1147,7 +1172,7 @@
     const hand = !stage && ctl ? controllerAt() : null;
     const typed = byPad ? [[['a'], 'Type'], [['x'], 'Delete'], [['y'], 'Space'], [['start'], 'Keep'], [['b'], 'Back']] : [[['a'], 'Keep'], [['b'], 'Back']];
     const hints = !stage && ctl ? (ctl.edit ? typed : ctl.act ? [[['a'], 'Choose'], [['b'], 'Back']] : [...(hand?.acts.length ? [[['a'], 'Options']] : []), [['b'], 'Close']])
-      : !stage && opts ? (opts.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : [...(opts.rows.length ? [[['a'], 'Choose']] : []), [['b'], 'Close']])
+      : !stage && opts ? (opts.edit ? typed : opts.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : [...(opts.rows.length ? [[['a'], 'Choose']] : []), [['b'], 'Close']])
       : !stage && panel ? (panel.edit ? typed : panel.copies ? [...(panel.copies.rows?.length ? [[['a'], 'Bring back']] : []), [['b'], 'Back']]
       : panel.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : panel.act >= 0 ? [[['a'], 'Choose'], [['b'], 'Back']]
       : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
@@ -1427,8 +1452,14 @@
   const face = {
     // Without the helper there is no view.
     stood: () => { if (!L.helper()) { close(); return; } drawPlaces(); drawWall(); drawActs(); },
-    // A playlist's picture is drawn again with its row.
-    lists: () => { said.places = ''; drawPlaces(); },
+    // A playlist's picture is drawn again with its row, and its name with
+    // the wall; one that is gone closes its options.
+    lists: () => {
+      said.places = '';
+      drawPlaces();
+      drawWall();
+      if (opts?.list) { if (L.lists().some(p => p.id === opts.list)) readOptions(); else closeOptions(true); }
+    },
     coming: () => { drawComing(); drawActs(); },
     saying: () => { drawSaid(); drawHints(); },
     players: () => { drawActs(); if (ctl) readControllers(); },
@@ -1438,7 +1469,7 @@
     launch: () => { drawPlay(); drawActs(); },
     playing: () => drawPlay(),
     // The press that brings a field its keys only shows them.
-    move: move => { const woke = !byPad && Boolean(panel?.edit ?? ctl?.edit); used('pad'); if (!woke) go(move); },
+    move: move => { const woke = !byPad && Boolean(panel?.edit ?? ctl?.edit ?? opts?.edit); used('pad'); if (!woke) go(move); },
   };
 
   // OPENING AND CLOSING. The view opens only where it is offered, and a

@@ -89,7 +89,7 @@ until it holds everything the panes do, and deletes the panes.
 | :--- | :--- |
 | Consoles and Handhelds, the left pane | the top row, after the playlists |
 | Playlists and New playlist, the left pane | the top row, first, New playlist after the last |
-| A playlist's ⋮ | the wall's head, over a playlist |
+| A playlist's ⋮ | the wall's head, over a playlist; its options open in the panel the game's do |
 | The Library panel under 56rem | gone, since the top row scrolls |
 | Show, Sort, Play next, Set up, the emulator's Settings gear | the wall's head, as now |
 | The emulator's Settings window | as now |
@@ -214,8 +214,8 @@ None open.
 
 ## Tasks
 
-- [ ] A playlist's ⋮ in the wall's head on the view: Rename, its words,
-      its picture and Delete, with the keyboard for names.
+- [ ] New playlist in the top row on the view, after the last playlist,
+      its name typed as a save's is.
 - [ ] A controller's Set up in the Controllers panel: a button it lacks
       skipped and what it learnt kept with no pointer.
 - [ ] A game found by Search chosen in place, with no page read again.

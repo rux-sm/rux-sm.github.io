@@ -28,16 +28,19 @@
 
    The arrows choose a cover, and the page scrolls so it shows: to its top
    for a cover in the first row, else past the game. Up from the first row
-   goes to the top row, where left and right move over the playlists and
-   consoles, A chooses one, and down or B goes back to the covers. A
+   goes to the wall's head, Show, Sort and the console's settings, and up
+   again to the top row, where left and right move over the playlists and
+   consoles and A chooses one; down goes back a row and B to the covers. A
    trigger chooses the console before or after, a bumper the first game of
-   the letter before or after, A is the game's next move, and Start too;
-   the left stick pressed in turns Show, Select makes a favourite, X opens
-   the game's saves in a panel at the right, Y goes to the Library's own
-   Controllers, the right stick scrolls, and B on a lower row goes to the
-   wall's top. The keyboard has the same moves: the arrow keys, Return,
-   Esc, Q and E, [ and ], S, F, X and Y. Every part can be pressed, each
-   hint too, and the pointer hides while a controller is in use. A move
+   the letter before or after, or three rows on where the wall is not A to
+   Z, and A is the game's next move; the left stick pressed in turns Show,
+   Select makes a favourite, X opens the game's saves in a panel at the
+   right and Start its options in another, as a right-click on its cover
+   does, Y goes to the Library's own Controllers, the right stick scrolls,
+   and B on a lower row goes to the wall's top. The keyboard has the same
+   moves: the arrow keys, Return, Esc, Q and E, [ and ], S, F, X, Y and M.
+   Every part can be pressed, each hint too, and the pointer hides while a
+   controller is in use. A move
    makes one of the Library's small sounds where Sound is on: its click
    where it chose something, its thud where it went back.
    ========================================================================== */
@@ -83,8 +86,8 @@
   // prints it, and as the keyboard's key for the same move while the
   // keyboard was used last or no controller is on.
   const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', ' ': 'a', Escape: 'b',
-    q: 'lt', e: 'rt', '[': 'lb', ']': 'rb', f: 'select', x: 'x', y: 'y', s: 'l3' };
-  const TYPED = { a: 'Return', b: 'Esc', x: 'X', y: 'Y', lt: 'Q', rt: 'E', lb: '[', rb: ']', l3: 'S', select: 'F' };
+    q: 'lt', e: 'rt', '[': 'lb', ']': 'rb', f: 'select', x: 'x', y: 'y', s: 'l3', m: 'start' };
+  const TYPED = { a: 'Return', b: 'Esc', x: 'X', y: 'Y', lt: 'Q', rt: 'E', lb: '[', rb: ']', l3: 'S', select: 'F', start: 'M' };
   let byPad = false;
   const padOn = () => [...(navigator.getGamepads?.() ?? [])].some(Boolean);
   const cap = move => el('span', 'games-tv__key', byPad && padOn() ? L.key(move) : TYPED[move]);
@@ -184,6 +187,8 @@
     b.append(art);
     // A pointer's press chooses a cover where the page stands, and on the chosen one is its next move.
     b.addEventListener('click', () => { back(); if (g === L.game()) go('a'); else pick(g, { still: true }); });
+    // A right-click chooses the game and opens its options.
+    b.addEventListener('contextmenu', e => { e.preventDefault(); if (stage || panel || opts) return; back(); if (g !== L.game()) pick(g, { still: true }); openOptions(); });
     li.append(b);
     return li;
   }
@@ -323,7 +328,7 @@
     banded = now;
     root.classList.toggle('games-tv--band', banded);
     $('games-tv-band').inert = !banded;
-    if (banded) stopClip(); else if (shown && !stage && !panel) waitClip(shown);
+    if (banded) stopClip(); else if (shown && !stage && !panel && !opts) waitClip(shown);
   }
   page.addEventListener('scroll', scrolled, { passive: true });
   // An arrow on the wall: the cover before or after, or the one nearest
@@ -466,7 +471,7 @@
     // A on a game that is coming stops it, after asking.
     const coming = L.stands(g).state === 'arriving';
     const note = L.note(g);
-    const all = [['a', words, !run && !coming, 'main'], ['x', saves.count ? `Saves · ${saves.count}` : 'Saves', saves.off, ''], ['y', pads[1], !players.length, pads[0]]];
+    const all = [['a', words, !run && !coming, 'main'], ['x', saves.count ? `Saves · ${saves.count}` : 'Saves', saves.off, ''], ['y', pads[1], !players.length, pads[0]], ['start', 'Options', false, 'more']];
     const key = JSON.stringify([all, note, byPad && padOn() && L.key('a')]);
     if (key === said.acts) return;
     said.acts = key;
@@ -476,8 +481,12 @@
       b.tabIndex = -1;
       b.disabled = off;
       b.append(cap(move));
-      if (kind && kind !== 'main') b.append(el('span', `games-tv__dot games-tv__dot--${kind}`));
-      b.append(el('span', 'games-tv__act-words', label));
+      // Options is its icon, named for what it opens.
+      if (kind === 'more') { b.setAttribute('aria-label', label); b.title = label; b.append(iconOf('#i-overflow-menu--vertical', 'games-tv__act-icon')); }
+      else {
+        if (kind && kind !== 'main') b.append(el('span', `games-tv__dot games-tv__dot--${kind}`));
+        b.append(el('span', 'games-tv__act-words', label));
+      }
       b.addEventListener('click', () => { back(); go(move); });
       return b;
     }), el('span', 'games-tv__act-note', note)];
@@ -734,15 +743,120 @@
     else if (move === 'b') closeSaves();
   }
 
+  // THE GAME'S OPTIONS, a panel at the right as Saves is: what the
+  // Library's Game settings holds for the game, a row each, a gap between
+  // its groups, a box ticked on each that is on or off. Up and down choose
+  // a row and A presses it: one that is on or off turns and the panel
+  // stays, one that opens something of its own closes the panel for it,
+  // and Remove from this Mac is asked first, with Keep it chosen. B goes
+  // back a step and then closes, as Start does. `opts` is its rows, the
+  // row it is on, by its id and its place, and whether Remove is asked and
+  // chosen.
+  let opts = null;
+  let reading = 0;
+  async function readOptions() {
+    const turn = ++reading;
+    const rows = await L.options(L.game()).catch(error => { console.error(error); return []; });
+    if (turn !== reading || !opts) return;
+    opts.rows = rows;
+    drawOptions();
+    drawHints();
+  }
+  function optionAt() {
+    const at = opts.rows.find(o => o.id === opts.at) ?? opts.rows[Math.min(opts.place, opts.rows.length - 1)] ?? null;
+    Object.assign(opts, { at: at?.id ?? null, place: Math.max(0, opts.rows.indexOf(at)) });
+    return at;
+  }
+  function drawOptions() {
+    $('games-tv-options').hidden = !opts;
+    if (!opts) return;
+    $('games-tv-options-of').textContent = nameOf(L.game());
+    const at = optionAt();
+    const press = change => () => { usePad(false); Object.assign(opts, change); onOptions('a'); };
+    $('games-tv-options-list').replaceChildren(...opts.rows.map((o, i) => {
+      const li = el('li', `games-tv__opt${o === at ? ' is-at' : ''}${o.danger ? ' games-tv__opt--danger' : ''}${i && opts.rows[i - 1].group !== o.group ? ' games-tv__opt--first' : ''}`);
+      const b = el('button', 'games-tv__opt-go');
+      Object.assign(b, { type: 'button', tabIndex: -1 });
+      if (o.off) b.setAttribute('aria-disabled', 'true');
+      if (o.on !== undefined) { b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(o.on)); }
+      const tick = el('span', `games-tv__opt-tick${o.on === undefined ? '' : ` games-tv__opt-tick--box${o.on ? ' games-tv__opt-tick--on' : ''}`}`);
+      if (o.on) tick.append(iconOf('#i-checkmark', 'games-tv__opt-check'));
+      const words = el('span', 'games-tv__opt-words');
+      words.append(el('span', 'games-tv__opt-name', o.words), ...(o.note ? [el('span', 'games-tv__opt-note', o.note)] : []));
+      b.append(tick, words);
+      b.addEventListener('click', press({ at: o.id, ask: false }));
+      li.append(b);
+      if (o !== at || !opts.ask) return li;
+      const ask = el('div', 'games-tv__opt-ask');
+      ask.setAttribute('role', 'alert');
+      const answers = el('div', 'games-tv__opt-answers');
+      answers.append(...['Keep it', 'Remove'].map((label, yes) => {
+        const answer = el('button', 'games-tv__answer', label);
+        Object.assign(answer, { type: 'button', tabIndex: -1 });
+        answer.setAttribute('aria-pressed', String(opts.yes === Boolean(yes)));
+        answer.addEventListener('click', press({ yes: Boolean(yes) }));
+        return answer;
+      }));
+      ask.append(el('p', 'games-tv__opt-note', o.ask), answers);
+      li.append(ask);
+      return li;
+    }));
+    $('games-tv-options-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
+  }
+  function openOptions() {
+    L.sound('pick');
+    opts = { rows: [], at: null, place: 0, ask: false, yes: false };
+    stopClip();
+    drawOptions();
+    drawHints();
+    readOptions();
+  }
+  function closeOptions(quiet = false) {
+    if (!quiet) L.sound('drop');
+    opts = null;
+    reading += 1;
+    drawOptions();
+    drawHints();
+    if (shown) waitClip(shown);
+  }
+  $('games-tv-options-shade').addEventListener('click', () => { if (opts) closeOptions(); });
+  // A row pressed: what it does, and then the page as it stands, the panel's rows read again while it is open.
+  async function runOption(o) {
+    if (o.opens || o.ask) closeOptions(true);
+    L.sound('pick');
+    await o.run();
+    if (!on) return;
+    if (opts) await readOptions();
+    drawWall();
+    drawGame();
+    drawActs();
+    drawHints();
+  }
+  function onOptions(move) {
+    const at = optionAt();
+    const again = change => { Object.assign(opts, change); drawOptions(); drawHints(); };
+    if (move === 'start') closeOptions();
+    else if (opts.ask) {
+      if (move === 'left' || move === 'right') turn(Number(opts.yes), 2, move, to => again({ yes: Boolean(to) }));
+      else if (move === 'a' && opts.yes) runOption(at);
+      else if (move === 'a' || move === 'b') { L.sound('drop'); again({ ask: false, yes: false }); }
+    } else if (move === 'up' || move === 'down') turn(opts.place, opts.rows.length, move, to => again({ at: opts.rows[to].id }));
+    else if (move === 'a' && at?.off) L.sound('no');
+    else if (move === 'a' && at?.ask) { L.sound('pick'); again({ ask: true, yes: false }); }
+    else if (move === 'a' && at) runOption(at);
+    else if (move === 'b') closeOptions();
+  }
+
   // THE HINTS, what the other buttons do here, each one pressed as its
   // button is; Favorite is the owner's.
   function drawHints() {
     const g = L.game();
     const both = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], lettered() ? 'Letter' : 'Page'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
-      ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : [])];
+      ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : []), [['start'], 'Options']];
     const at = stage && L.launch();
     const save = !stage && panel ? savesAt().at : null;
-    const hints = !stage && panel ? (panel.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : panel.act >= 0 ? [[['a'], 'Choose'], [['b'], 'Back']]
+    const hints = !stage && opts ? (opts.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : [...(opts.rows.length ? [[['a'], 'Choose']] : []), [['b'], 'Close']])
+      : !stage && panel ? (panel.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : panel.act >= 0 ? [[['a'], 'Choose'], [['b'], 'Back']]
       : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
       : stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
       : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
@@ -857,12 +971,14 @@
     if (!on) return;
     const g = L.game();
     if (stage) onStage(move);
+    else if (opts) onOptions(move);
     else if (panel) onSaves(move);
     else if (asked()) onAsked(move);
     else if (zone === 'top') onTop(move);
     else if (zone === 'head') onHead(move);
     else if (['left', 'right', 'up', 'down'].includes(move)) onWall(move);
-    else if (move === 'a' || move === 'start') {
+    else if (move === 'start') openOptions();
+    else if (move === 'a') {
       const [, run] = L.next(g);
       if (run) run(); else if (L.stands(g).state === 'arriving') L.stop(g);
     } else if (move === 'b') {
@@ -882,7 +998,7 @@
   // menu's keys are its own. It listens first, on the window, so the key
   // that closes a window is seen while that window is still open.
   window.addEventListener('keydown', e => {
-    if (!on || e.altKey || e.ctrlKey || e.metaKey || document.querySelector('.rux--modal.is-visible, .rux--menu--open')) return;
+    if (!on || e.altKey || e.ctrlKey || e.metaKey || L.over()) return;
     // A key pressed in the site's header or one of its menus is that part's own.
     if (e.target !== document.body && !root.contains(e.target)) return;
     const move = KEYS[e.key];
@@ -894,7 +1010,7 @@
   root.addEventListener('pointermove', () => usePad(false));
   window.addEventListener('resize', () => { if (on) { follow(true); scrolled(); } });
   // The right stick scrolls the page while nothing is open over it.
-  R.onScroll(by => { if (on && !stage && !panel) page.scrollBy({ top: by, behavior: 'instant' }); });
+  R.onScroll(by => { if (on && !stage && !panel && !opts) page.scrollBy({ top: by, behavior: 'instant' }); });
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { if (on) { said.acts = ''; drawActs(); drawPlay(); drawHints(); } });
   document.addEventListener('visibilitychange', () => { if (!on) return; stopClip(); if (!document.hidden && shown) waitClip(shown); });
 
@@ -951,7 +1067,9 @@
     stage = null;
     playFor = null;
     panel = null;
+    opts = null;
     $('games-tv-saves').hidden = true;
+    $('games-tv-options').hidden = true;
     $('games-tv-play').hidden = true;
     $('games-tv-play-back').replaceChildren();
     stopClip();

@@ -1538,47 +1538,52 @@
     if (g === game) renderChosen();
   }
 
+  // A GAME'S OPTIONS, one list for its menu and for a view's panel, in
+  // groups: its patches, each on or off, its note beside it; Favorite and
+  // Finished, the owner's, and About this copy, which opens the panel on
+  // what the scan read of the game, with Manual where it is asked for, off
+  // where the scan kept none; the account's playlists, each on while the
+  // game is in it, and in a playlist of the account's own whether the game
+  // is its picture; what is for every game, Controllers, which opens the
+  // Controllers view, Sound, on while the page's own sounds are, and Full
+  // screen, the owner's, on while games open full screen; and, where any
+  // of the game is here, Remove from this Mac, with the words a view asks
+  // first. `opens` marks one that opens something of its own.
+  async function optionsOf(g, { from = null, manual = false } = {}) {
+    const r = await patchesOf(g);
+    const has = manual && await R.keeps(g, 'manual').catch(() => false);
+    const n = g.notes ?? {};
+    const s = stands(g);
+    const list = ownOf(playlist);
+    return [
+      ...(owner ? r?.patches ?? [] : []).map(p => ({ group: 'patches', id: `patch-${p.name}`, words: p.words, note: p.note, on: Boolean(r.chosen[p.name]), run: () => setPatch(g, r, p.name, !r.chosen[p.name]) })),
+      ...(owner ? [{ group: 'marks', id: 'favourite', words: 'Favorite', on: Boolean(n.favourite), run: () => mark(g, 'favourite') },
+        { group: 'marks', id: 'finished', words: 'Finished', on: Boolean(n.finished), run: () => mark(g, 'finished') }] : []),
+      { group: 'marks', id: 'about', words: 'About this copy', opens: true, run: () => openGame(g, from, { about: true }) },
+      ...(manual ? [{ group: 'marks', id: 'manual', words: 'Manual', note: has ? null : 'No manual for this game', off: !has, opens: true, run: () => openManual(g) }] : []),
+      ...own.map(p => ({ group: 'lists', id: `list-${p.id}`, words: `In ${p.name}`, on: p.games.some(row => row.system === g.system && row.title === g.title), run: () => inList(p, g) })),
+      ...(list && listOf(playlist).includes(g) ? [{ group: 'lists', id: 'picture', words: `Picture of ${list.name}`, on: pictureOf(list) === g, run: () => pictureList(list, g) }] : []),
+      ...(padNow ? [{ group: 'every', id: 'pads', words: 'Controllers', opens: true, run: () => showView('games-pads') }] : []),
+      { group: 'every', id: 'sound', words: 'Sound', on: loud, run: () => setLoud(!loud) },
+      ...(owner ? [{ group: 'every', id: 'full', words: 'Full screen', on: full, run: () => setFull(!full) }] : []),
+      ...(keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)
+        ? [{ group: 'remove', id: 'remove', words: 'Remove from this Mac', off: moving, danger: true, ask: 'It can be downloaded again, and its saves are kept.', run: () => removeGame(g) }] : []),
+    ];
+  }
   // A GAME'S MENU, from Game settings in the chosen game's card or a
-  // right-click on its cover, which chooses it: its patches first, each
-  // ticked while on, its note as its tooltip; Favorite and Finished, ticked
-  // while on; Frame picture, or Frame clip, for
-  // the chosen game's where some of it is cut off; About this copy, which opens the panel on what the scan read
-  // of the game; from Game settings alone, as they are for every game,
-  // Controllers, which opens the Controllers view, Sound, ticked
-  // while the page's own sounds are on, and Full screen, the owner's,
-  // ticked while games open full screen; and, where any of it is here,
-  // Remove from this Mac, which takes it off.
+  // right-click on its cover, which chooses it: the game's options, a line
+  // between its groups, what is for every game from Game settings alone.
   async function openGameMenu(g, trigger, { settings = false } = {}) {
     const menu = $('games-game-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const r = await patchesOf(g);
-    const n = g.notes ?? {};
-    const s = stands(g);
+    const rows = (await optionsOf(g, { from: trigger })).filter(o => settings || o.group !== 'every');
     const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
-    const patches = (owner ? r?.patches ?? [] : []).map(p => {
-      const item = menuItem(menu, p.words, () => setPatch(g, r, p.name, !r.chosen[p.name]), { checked: Boolean(r.chosen[p.name]) });
-      if (p.note) item.title = p.note;
-      return item;
-    });
     menu.setAttribute('aria-label', nameOf(g));
-    menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
-      ...(owner ? [menuItem(menu, 'Favorite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
-        menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) })] : []),
-      menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
-      ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
-        { checked: p.games.some(r => r.system === g.system && r.title === g.title) })),
-      ...(ownOf(playlist) && listOf(playlist).includes(g)
-        ? [menuItem(menu, `Picture of ${ownOf(playlist).name}`, () => pictureList(ownOf(playlist), g), { checked: pictureOf(ownOf(playlist)) === g })] : [])] : []),
-      );
-    // Controllers, Sound and Full screen are for every game, so they stand
-    // apart: Sound this browser's, Full screen the owner's account's.
-    if (settings) {
-      menu.append(divider(), ...(padNow ? [menuItem(menu, 'Controllers', () => showView('games-pads'))] : []), menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
-        ...(owner ? [menuItem(menu, 'Full screen', () => setFull(!full), { checked: full })] : []));
-    }
-    if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
-      menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
-    }
+    menu.replaceChildren(...rows.flatMap((o, at) => {
+      const item = menuItem(menu, o.words, o.run, { off: o.off, danger: o.danger, checked: o.on ?? null });
+      if (o.note) item.title = o.note;
+      return at && rows[at - 1].group !== o.group ? [divider(), item] : [item];
+    }));
     window.Rux.menu.open(menu, trigger);
   }
   $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget, { settings: true }); });
@@ -3798,7 +3803,9 @@
   // games under Show and in Sort's order; the Shows, the chosen one `on`,
   // and choosing one; the orders Sort offers, alike; how the chosen
   // console's emulator stands, with Set up and its settings; the game Play
-  // next goes to, in a playlist; Favorite
+  // next goes to, in a playlist; a game's options, each with what it
+  // does, and whether a menu, a window or a panel is open over the page;
+  // Favorite
   // on or off for a game; each player with a controller on; and what Saves
   // says of a game, with how many saves it has, whether one is moving and
   // its console's kind of save as a picture, `saveRows` being its saves as
@@ -3856,6 +3863,9 @@
     games: () => underShow(walled()),
     shows: () => showsNow().map(([id, words, , none]) => ({ id, words, none, on: id === showing })),
     show: setShow,
+    // Controllers is a view's own button.
+    options: g => optionsOf(g, { manual: true }).then(rows => rows.filter(o => o.id !== 'pads')),
+    over: () => Boolean(layer()),
     sorts: () => sortsNow().map(([id, words]) => ({ id, words, on: id === sortNow() })),
     sort: id => { if (id !== sortNow()) { sorting = id; showAgain(); } },
     emulator: emulatorNow,

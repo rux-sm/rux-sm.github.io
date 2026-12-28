@@ -117,7 +117,8 @@ pane goes where this table puts the pane's parts.
   row, so a controller reaches Sort and the console's settings.
 - **X opens Saves and Y the controllers,** each closing its own again.
 - **Start opens the game's options,** as a console's own menu button
-  does; today it plays, which A does.
+  does; in the three panes it plays, which A does. Remove from this Mac
+  asks first there, Keep it chosen.
 - **A trigger chooses the console before or after, a bumper the next
   letter,** or three rows on where the wall is not A to Z; the left stick
   pressed in turns Show, Select makes a favorite, and the right stick
@@ -209,8 +210,6 @@ None open.
       show only for a controller.
 - [ ] A playlist's ⋮ in the wall's head on the view: Rename, its words,
       its picture and Delete, with the keyboard for names.
-- [ ] The game's options as a panel: everything Game settings ⋮, About
-      this copy and Manual hold.
 - [ ] The Saves panel's remaining actions: Rename, its note, Earlier
       copies, Download, Add a save from a file and Bring back.
 - [ ] The Controllers panel: each controller with its status, the

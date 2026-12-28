@@ -443,12 +443,20 @@
   </div>
   <ul class="games-tv__places" role="list" id="games-tv-places" aria-label="Playlists and consoles"></ul>
   <div class="games-tv__foot" id="games-tv-foot" aria-hidden="true"></div>
-  <div class="games-tv__saves" id="games-tv-saves" hidden>
-    <button class="games-tv__saves-shade" id="games-tv-saves-shade" type="button" tabindex="-1" aria-label="Close Saves"></button>
-    <div class="games-tv__saves-in" role="dialog" aria-labelledby="games-tv-saves-of">
-      <p class="games-tv__saves-label">Saves</p>
-      <h2 class="games-tv__saves-of" id="games-tv-saves-of"></h2>
-      <ul class="games-tv__saves-list" id="games-tv-saves-list"></ul>
+  <div class="games-tv__side" id="games-tv-saves" hidden>
+    <button class="games-tv__side-shade" id="games-tv-saves-shade" type="button" tabindex="-1" aria-label="Close Saves"></button>
+    <div class="games-tv__side-in" role="dialog" aria-labelledby="games-tv-saves-of">
+      <p class="games-tv__side-label">Saves</p>
+      <h2 class="games-tv__side-of" id="games-tv-saves-of"></h2>
+      <ul class="games-tv__side-list" id="games-tv-saves-list"></ul>
+    </div>
+  </div>
+  <div class="games-tv__side" id="games-tv-options" hidden>
+    <button class="games-tv__side-shade" id="games-tv-options-shade" type="button" tabindex="-1" aria-label="Close Options"></button>
+    <div class="games-tv__side-in" role="dialog" aria-labelledby="games-tv-options-of">
+      <p class="games-tv__side-label">Options</p>
+      <h2 class="games-tv__side-of" id="games-tv-options-of"></h2>
+      <ul class="games-tv__side-list" id="games-tv-options-list"></ul>
     </div>
   </div>
   <div class="games-tv__play" id="games-tv-play" hidden>
@@ -734,7 +742,7 @@
 
 <!-- The game opened, from game-panel.js: Carbon's side panel over the page.
      overrides.css hides it with [hidden] and lets it fill a phone. -->
-<aside class="rux--side-panel rux--side-panel--right-placement rux--side-panel--md" id="games-panel" aria-labelledby="games-panel-title" hidden>
+<aside class="rux--side-panel rux--side-panel--right-placement rux--side-panel--md games-side" id="games-panel" aria-labelledby="games-panel-title" hidden>
   <div class="rux--side-panel__header rux--side-panel__header--has-title rux--side-panel__header--no-title-animation">
     <p class="rux--side-panel__label-text" id="games-panel-label"></p>
     <div class="rux--side-panel__title"><h2 class="rux--side-panel__title-text" id="games-panel-title"></h2></div>

@@ -84,6 +84,9 @@
   --scheduler-editor-w: 22rem;
   --scheduler-window-w: 24rem;
   --scheduler-window-h: 40rem;
+  /* What a panel keeps either side of its title, its fields and its buttons'
+     words, Carbon's 16px. The trip editor sets its own, in overrides.css. */
+  --scheduler-panel-side: var(--rux-spacing-05);
   /* EVERY CARD STANDS 8PX FROM WHAT IS BESIDE IT, Carbon's spacing 03: the
      next card, the day band, its surface's sides and foot, and the line
      beside the buses. A card's words start 8px inside it, so they stand 16px
@@ -2612,7 +2615,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 }
 
 /* A cancelled trip's foot, over its action bar: when it was cancelled, in
-   the error colour, then the reason given, on the panel's 16px inset. A long
+   the error colour, then the reason given, on the panel's side inset. A long
    reason ends in an ellipsis on its third line, and the whole of it is its
    title. */
 .scheduler-panel-cancelled {
@@ -2620,7 +2623,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   display: flex;
   flex-direction: column;
   gap: var(--rux-spacing-02);
-  padding: var(--rux-spacing-04) var(--rux-spacing-05);
+  padding: var(--rux-spacing-04) var(--scheduler-panel-side);
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }
 .scheduler-panel-cancelled[hidden] { display: none; }
@@ -2658,13 +2661,12 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 /* A trip's legs, one row of tags under the tabs, 8px apart, scrolled across
    on a trip of many rather than wrapped, so a month of legs takes no more of
    the panel than two do; the tag cut at the edge says there are more, as the
-   toolbar's strip does. The row keeps 16px round them on every side, the
-   fields' own inset, so the tags stand as far from the tabs as from the
-   panel's edge. */
+   toolbar's strip does. The row keeps 16px over and under them, and starts
+   on the fields' edge. */
 .scheduler-panel-legs {
   display: flex;
   gap: var(--rux-spacing-03);
-  padding: var(--rux-spacing-05);
+  padding: var(--rux-spacing-05) var(--scheduler-panel-side);
   overflow-x: auto;
   overscroll-behavior-inline: none;
   scrollbar-width: none;
@@ -2681,7 +2683,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   color: var(--rux-text-secondary);
   background: var(--rux-layer-01);
   border-block-end: 1px solid var(--rux-border-subtle-01);
-  padding: var(--rux-spacing-03) var(--rux-spacing-05);
+  padding: var(--rux-spacing-03) var(--scheduler-panel-side);
   margin: 0;
 }
 /* THE CREW TIP, crew-tip.js: everyone on a drivers row that is cut, in a tile
@@ -4108,7 +4110,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 #scheduler-panel-body .rux--tab-content > :not([hidden]) ~ .scheduler-panel-section::before {
   content: "";
   display: block;
-  margin-inline: calc(-1 * var(--rux-spacing-05)) calc(-1 * var(--scheduler-panel-end));
+  margin-inline: calc(-1 * var(--scheduler-panel-side)) calc(var(--scheduler-scrollbar-w) - var(--scheduler-panel-side));
   margin-block-end: var(--rux-spacing-05);
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }

@@ -257,14 +257,14 @@
    places them, so a long title ends in its ellipsis before them however many
    there are. Scoped to those, whose head is a row; the document panel stacks
    its own. */
-/* The row runs to the head's own end, past its 16px padding, so the close
+/* The row runs to the head's own end, past its side padding, so the close
    button keeps Carbon's corner, and is the head's full height. */
 :is(.scheduler-trip, .scheduler-record) .rux--side-panel .rux--side-panel__decorator-and-close {
   position: static;
   flex: none;
   align-self: stretch;
   block-size: auto;
-  margin-inline-end: calc(-1 * var(--rux-spacing-05));
+  margin-inline-end: calc(-1 * var(--scheduler-panel-side));
 }
 /* The editor's title stays on one line and ends in an ellipsis, as Design
    ends the collapsed title; data.js puts the whole destination in the
@@ -404,7 +404,15 @@
    row, and a hidden one leaves an empty row rather than taking the content's
    height. */
 #scheduler-panel { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
-#scheduler-panel > .rux--side-panel__header { grid-row: 1; }
+/* THE EDITOR'S SIDES ARE 24px, a step over Carbon's 16px, the same on both,
+   for its title, its fields and its buttons' words alike. A scrollbar that
+   floats widens to 16px under a pointer, and stands 8px clear of the fields.
+   A phone keeps the 16px, its width being short and a finger never widening
+   the bar. */
+@media (min-width: 42rem), (any-hover: hover) {
+  #scheduler-panel { --scheduler-panel-side: var(--rux-spacing-06); }
+}
+#scheduler-panel > .rux--side-panel__header { grid-row: 1; padding-inline: var(--scheduler-panel-side); }
 #scheduler-presence-note { grid-row: 2; }
 #scheduler-panel-switch { grid-area: 3 / 1; z-index: 1; }
 /* The form starts in the tab bar's row, under it, so what scrolls up passes
@@ -416,23 +424,15 @@
    would be placed in a second. The form is its own layer, so a field's
    raised part, such as a date's calendar, stays under the bar's glass. */
 #scheduler-panel-body {
-  --scheduler-panel-end: var(--rux-spacing-05);
   grid-area: 3 / 1 / 5;
   isolation: isolate;
   scroll-padding-block-start: var(--scheduler-switch-size, 0px);
-  /* A tab too short to scroll keeps the room of a bar that is always shown,
-     so the fields stand on one edge from tab to tab. */
+  /* A scrollbar that is always shown stands outside the padding, so its room
+     comes out of the end's, and the fields end as far from the window's edge
+     as they start. A tab too short to scroll keeps the bar's room, so they
+     stand on one edge from tab to tab. */
+  padding-inline: var(--scheduler-panel-side) calc(var(--scheduler-panel-side) - var(--scheduler-scrollbar-w));
   scrollbar-gutter: stable;
-}
-/* A scrollbar that floats takes no room, and under a pointer it widens to
-   16px, all of Carbon's padding, so the fields end 24px in, 8px clear of it.
-   One that is always shown stands outside the padding, which stays 16px. A
-   finger never widens the bar, so a phone keeps the 16px too. */
-@media (any-hover: hover) {
-  #scheduler-panel-body {
-    --scheduler-panel-end: max(var(--rux-spacing-05), var(--rux-spacing-06) - var(--scheduler-scrollbar-w));
-    padding-inline-end: var(--scheduler-panel-end);
-  }
 }
 #scheduler-panel-body::before {
   content: "";
@@ -536,11 +536,11 @@
 #scheduler-panel-body .rux--tab-content {
   padding-block: var(--rux-spacing-05) var(--rux-spacing-07);
 }
-/* EVERYTHING IN THE EDITOR SHARES ONE EDGE, the 16px Carbon pads the panel's
-   sides with: a section's title, its fields, its tiles, the dashed add rows
-   and the notices. A tile keeps Carbon's 16px all round, so its words start
-   where a field's do, and is as tall as what it holds, without Carbon's 4rem
-   floor, so its foot keeps the 16px too. */
+/* EVERYTHING IN THE EDITOR SHARES ONE EDGE, its side inset: a section's
+   title, its fields, its tiles, the dashed add rows and the notices. A tile
+   keeps Carbon's 16px all round, so its words start where a field's do, and
+   is as tall as what it holds, without Carbon's 4rem floor, so its foot
+   keeps the 16px too. */
 #scheduler-panel-body .rux--tile { min-block-size: 0; }
 /* A record panel's strip is the editor's too, at the top of what scrolls and
    across it edge to edge, out of the 16px Carbon pads the sides with; what is
@@ -557,21 +557,21 @@
 /* The record's status stands in the head after its name, as the trip's number
    does in the editor's. */
 .scheduler-record .rux--side-panel__header > .rux--tag { flex: none; }
-/* The fields and the trip's name stand Carbon's 16px off the panel's edge at
-   every width, while the head, the shortcut row, the tabs and the rules
-   between sections run edge to edge. */
+/* The fields and the trip's name stand the panel's side inset off its edge,
+   while the head, the shortcut row, the tabs and the rules between sections
+   run edge to edge. */
 
 
 /* The editor's action buttons divide the bar evenly. Carbon pads a filled
    button's trailing edge 63px for an optional icon, which would let a long
    label take more than its share of the bar; one symmetric padding lets the
-   equal flex basis decide: Carbon's own leading padding, 16px with the
-   button's 1px border, so a label starts on the fields' edge. Scoped to the
-   panel's bar, so modal footers keep Carbon's spacing. Design's rounded
-   themes end the bar instead and pad each button themselves, so this changes
-   nothing there. */
+   equal flex basis decide: the panel's side inset, less the button's 1px
+   border, so a label starts on the fields' edge. Scoped to the panel's bar,
+   so modal footers keep Carbon's spacing. Design's rounded themes end the
+   bar instead and pad each button themselves, so this changes nothing there.
+   */
 .rux--side-panel__actions-container .rux--action-set__action-button {
-  padding-inline: calc(var(--rux-spacing-05) - 1px);
+  padding-inline: calc(var(--scheduler-panel-side) - 1px);
 }
 /* A group in the editor's stack may be narrower than its widest line, so a
    tile in it stays inside the panel rather than pushing it out. */

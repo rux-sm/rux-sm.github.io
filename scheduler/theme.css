@@ -564,7 +564,7 @@
     padding-block: var(--scheduler-head-inset);
   }
   :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-trip .rux--side-panel .rux--side-panel__decorator-and-close {
-    margin-inline-end: calc(var(--scheduler-head-inset) - var(--rux-spacing-05));
+    margin-inline-end: calc(var(--scheduler-head-inset) - var(--scheduler-panel-side));
   }
   /* The document panel's head is one line that Carbon's buttons lie over, not
      a row that holds them, so nothing in it asks for the bar's height: the
@@ -633,11 +633,11 @@
     border-radius: 999px;
   }
   /* Ant's footer buttons are ordinary buttons rather than a band, so they
-     line up with the fields above them, 16px in (overrides.css), as Design's
-     footer holds them. geist-dark keeps Design's 12px on every side, its one
+     line up with the fields above them, on the panel's side inset
+     (overrides.css). geist-dark keeps Design's 12px on every side, its one
      inset for a bar of buttons. */
   [data-theme="ant-dark"] #scheduler-panel .rux--action-set {
-    padding-inline: var(--rux-spacing-05);
+    padding-inline: var(--scheduler-panel-side);
   }
   /* The viewer is a column of the board here and the editor fills its own
      window, neither the panel Design floats under the header, which

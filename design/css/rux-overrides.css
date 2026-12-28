@@ -767,24 +767,24 @@ a.rux--header__name,
    in the page's own text, measured on its Button page -- so the tertiary
    takes the secondary's ring, label and fills in every state. Focus keeps
    Carbon's inset ring and gives up its fill, which would put the label's own
-   colour behind it. Gray 110 rings it in the strong border, the grey its
-   fields' edges are drawn in, as a white ring on its black page read as an
-   empty field. */
-:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
+   colour behind it. Rux 100 takes the same one, in its line. Gray 110 rings
+   it in the strong border, the grey its fields' edges are drawn in, as a white
+   ring on its black page read as an empty field. */
+:is([data-theme="geist-dark"], [data-theme="g110"], [data-theme="rux-100"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-subtle-02);
-  color: var(--rux-text-primary, #161616);
+  color: var(--rux-text-primary);
 }
 [data-theme="g110"] .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-strong-01);
 }
-:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):hover {
+:is([data-theme="geist-dark"], [data-theme="g110"], [data-theme="rux-100"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):hover {
   background-color: var(--rux-button-secondary-hover);
 }
-:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):focus-visible {
+:is([data-theme="geist-dark"], [data-theme="g110"], [data-theme="rux-100"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):focus-visible {
   border-color: var(--rux-button-focus-color, var(--rux-focus));
   background-color: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
+:is([data-theme="geist-dark"], [data-theme="g110"], [data-theme="rux-100"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
   border-color: var(--rux-border-subtle-02);
   background-color: var(--rux-button-secondary-active);
 }
@@ -2374,9 +2374,10 @@ a.rux--header__name,
    and the action to the end, 12px from every edge. Ant's Modal page gathers
    its buttons at the end of a transparent footer, 8px apart, at the control's
    own height. Both themes take the gathered arrangement for every surface,
-   and geist-dark Geist's 12px. The two rounded themes
-   leave; every other theme keeps the band, so the rules above stand and the
-   corner is taken back here rather than the selector list being written twice.
+   and geist-dark Geist's 12px. Rux 100 takes Geist's arrangement with its own
+   square buttons. The other themes keep the band, so the rules above stand and
+   a rounded theme's corner is given back here rather than the selector list
+   being written twice.
    The Dialog primitive's footer is the same band under another name and ends
    the same way; its buttons were never squared, so only the layout names it.
 
@@ -2386,9 +2387,9 @@ a.rux--header__name,
    the footer out as a grid instead leaves every one of them inert, because
    `flex` means nothing to a grid item, and a column track takes its button's
    own width. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
@@ -2398,9 +2399,9 @@ a.rux--header__name,
   background-color: transparent;
   block-size: auto;
 }
-:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set,
-:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer,
-:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer {
+:is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set,
+:is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer,
+:is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer {
   padding: var(--rux-spacing-04);
 }
 /* The height is `md`, read through Carbon's own size variable rather than a
@@ -2409,10 +2410,10 @@ a.rux--header__name,
    footer button's block to push its label to the top of a 64px block. A side
    panel names its own button twice to set that height, so this names the panel
    to meet it rather than doubling a class. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel .rux--side-panel__actions-container .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-panel .rux--side-panel__actions-container .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer .rux--btn,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer .rux--btn {
   align-items: center;
   /* `btn-set` hands a button the whole bar, which is the band's idea of a
      button; in a column that takes the free space it would fill that too. */
@@ -2433,18 +2434,18 @@ a.rux--header__name,
 }
 /* Carbon pads a footer button's trailing edge for an icon and its leading edge
    for a ghost; at its own width either reads as a label pushed off centre. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button--ghost,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:not(.rux--skeleton),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn:not(.rux--skeleton) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set .rux--action-set__action-button--ghost,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer .rux--btn:not(.rux--skeleton),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer .rux--btn:not(.rux--skeleton) {
   padding-inline: var(--rux-spacing-05);
 }
 /* An icon in a footer button follows its label rather than covering it.
    Carbon places the icon absolutely in the trailing padding the rule above
    takes back, so at the button's own width it would sit on the words. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button .rux--btn__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn .rux--btn__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn .rux--btn__icon {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set .rux--action-set__action-button .rux--btn__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer .rux--btn .rux--btn__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer .rux--btn .rux--btn__icon {
   position: static;
   margin-block-start: 0;
   margin-inline-start: var(--rux-spacing-03);
@@ -2454,15 +2455,15 @@ a.rux--header__name,
    Save never crosses it. Two sit together at the end. The first
    column takes the free space and its button sits at the column's start,
    because a grid packed to the end leaves no space for an auto margin. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set:has(> :nth-child(3)),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer:has(> :nth-child(3)),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer:has(> :nth-child(3)) {
   grid-template-columns: 1fr;
   grid-auto-columns: max-content;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)) > :first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)) > :first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) > :first-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set:has(> :nth-child(3)) > :first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer:has(> :nth-child(3)) > :first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer:has(> :nth-child(3)) > :first-child {
   justify-self: start;
 }
 /* A button set on a page is the same buttons, the same 8px apart. Carbon

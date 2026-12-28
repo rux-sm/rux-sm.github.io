@@ -130,18 +130,22 @@ make an account there.
 
 ## Logging in
 
-**`ruxio-scheduler` takes a username and a password, and `ruxio-apps` takes
-those or Google.** In `ruxio-apps` that needs the Email provider on, with
-Confirm email on, so nobody can use an address they do not own, and the
-Turnstile captcha on, so passwords cannot be guessed by a script.
+**Both projects take a username and a password, or Google.** In `ruxio-apps`
+that needs the Email provider on, with Confirm email on, so nobody can use an
+address they do not own, and the Turnstile captcha on, so passwords cannot be
+guessed by a script.
 
 - **A username is an account whose email is that name at `staff.invalid`,** made
   under Authentication, Users in the dashboard with Auto Confirm User on. It is
   a new account, apart from the same person's Google one, and it opens nothing
   until the owner ticks an app. The page has no way to change or reset a
   password, so that is done in the dashboard too.
-- **The key is Ruxio website, in rux's own Google Cloud project Ruxio.** Only
-  rux handles its secret. It asks for the name, email and picture alone,
+- **`ruxio-scheduler` makes no account from a log-in,** because its sign-ups
+  are off. Google opens a staff account only when the account's email is that
+  Google address, and the owner's is the one that is.
+- **Each project has its own key in rux's Google Cloud project Ruxio:** Ruxio
+  website for `ruxio-apps` and Scheduler website for `ruxio-scheduler`. Only
+  rux handles their secrets. Each asks for the name, email and picture alone,
   because anything more can need Google's review.
 - **Google shows the name Ruxio because rux proved to own ruxio.net,** through
   the `google-site-verification` record at Cloudflare, which has to stay.

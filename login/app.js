@@ -52,12 +52,16 @@
 
   try {
     const session = await account.getSession();
+    const returned = new URLSearchParams(location.hash.slice(1));
     if (session && !session.user.is_anonymous) {
       await account.startProfile(session.user).catch(() => {});
       const problem = await account.admit(session.user);
       if (!problem) { goOn(session.user); return; }
       say(problem);
-    } else if (new URLSearchParams(location.hash.slice(1)).has('error')) {
+    } else if (returned.get('error_code') === 'signup_disabled') {
+      // ruxio-scheduler makes no account for a Google address it does not know.
+      say('That Google account has no log-in here. Use your username and password.');
+    } else if (returned.has('error')) {
       say("Google didn't log you in. Try again.");
     }
   } catch { /* the ways in stand */ }

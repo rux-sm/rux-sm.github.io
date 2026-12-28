@@ -6,9 +6,10 @@
    project /funnel.js names in window.Rux.project, and the log-in that
    project's log-in page uses. On ruxio-scheduler a staff account is a
    Supabase user linked to a row in public.profiles, which my_staff_profile()
-   returns; ruxio-apps has no staff, and its accounts log in with
-   Google or with a username and password. There is no anonymous session. Without a login, as in a
-   local preview, these pages use the profile this browser keeps.
+   returns; ruxio-apps has no staff. On either, an account logs in with
+   Google or with a username and password. There is no anonymous session.
+   Without a login, as in a local preview, these pages use the profile this
+   browser keeps.
 
    WITH A LOGIN, staff or not, the account panel says who is logged in and
    offers Profile, which opens the Account page, and Log out, and the name

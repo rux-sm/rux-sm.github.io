@@ -1025,6 +1025,8 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv .games-tv__row-act[aria-disabled="true"] { opacity: .45; cursor: default; }
 .games-tv__row-ask { padding: 0 calc(1.25 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
 .games-tv__row-asks { font-weight: 600; }
+/* A save's name or note typed under it. */
+.games-tv__row-field { inline-size: 100%; block-size: calc(3 * var(--games-tv-u)); margin-block-start: calc(.75 * var(--games-tv-u)); font-size: inherit; }
 .games-tv__row-answers { display: flex; gap: calc(1 * var(--games-tv-u)); margin-block-start: calc(1 * var(--games-tv-u)); }
 /* A controller's row: how it stands for the console beside a dot, and in its options a tick on the place it has. */
 .games-tv__row-state { display: flex; align-items: center; gap: calc(0.75 * var(--games-tv-u)); }

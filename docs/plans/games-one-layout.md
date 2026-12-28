@@ -170,6 +170,10 @@ pane goes where this table puts the pane's parts.
   ends with Add a save from a file and the bin's Bring back. Delete is
   asked first with Keep it chosen, and says the save stays in the bin for
   30 days.
+- **Rename and its note are a field under the save,** typed on the Mac's
+  keyboard: Return or A keeps what was typed, Esc or B puts it back.
+  Earlier copies is a list under the save, and Add a save from a file
+  opens this Mac's own file window.
 - **What the Library says about saves it says here:** quit the game first,
   deleting the save in use starts a new one, and a console that keeps its
   saves in the emulator opens no panel.
@@ -209,8 +213,6 @@ None open.
 
 - [ ] A playlist's ⋮ in the wall's head on the view: Rename, its words,
       its picture and Delete, with the keyboard for names.
-- [ ] The Saves panel's remaining actions: Rename, its note, Earlier
-      copies, Download, Add a save from a file and Bring back.
 - [ ] A controller's Set up in the Controllers panel: a button it lacks
       skipped and what it learnt kept with no pointer.
 - [ ] Search for a controller, opened by the right stick pressed in, and

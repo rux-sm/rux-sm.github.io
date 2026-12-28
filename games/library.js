@@ -1794,9 +1794,8 @@
   // file, then those in the bin, with the day each goes. A row is its id,
   // name and note, the note whole as `full`, an icon in place of the
   // console's kind of save, `run` where pressing it does something, `off`
-  // where it cannot be pressed now, `card` where it is a save with a
-  // menu, and `desk` where it needs a file or stands in the bin, which a
-  // view of the Library leaves here.
+  // where it cannot be pressed now, and `card` where it is a save with a
+  // menu.
   function saveRows(g) {
     const { read } = cards;
     if (cards.system !== g.system || !read) return null;
@@ -1813,8 +1812,8 @@
       rows.push({ id: 'new', name: 'Start a new save', note: 'The old one is kept', off: !can, icon: '#i-add',
         run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) });
     }
-    if (read.moves) rows.push({ id: 'file', name: 'Add a save from a file', note: 'From this Mac', off: moving, icon: '#i-add', desk: true, run: () => addFromFile(g) });
-    for (const c of mine.bin) rows.push({ id: String(c.id), name: c.name, note: `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, icon: '#i-trash-can', desk: true, card: c });
+    if (read.moves) rows.push({ id: 'file', name: 'Add a save from a file', note: 'From this Mac', off: moving, icon: '#i-add', run: () => addFromFile(g) });
+    for (const c of mine.bin) rows.push({ id: String(c.id), name: c.name, note: `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, icon: '#i-trash-can', card: c });
     return rows;
   }
   // Saves' head names the game its saves are of, over `saveRows`. A save's
@@ -1901,21 +1900,22 @@
   // One in the bin has Bring back alone. A move waits while
   // another runs or the emulator is open, since each reads the save as it
   // stands. `saveActs` is what the menu offers, in its order: each its
-  // words and what it runs, `off` where it waits, `ask` the words it is
-  // asked with first, as Delete is, and `desk` where it needs typing, a
-  // file or a list, which a view of the Library leaves here.
+  // words and what it runs here, `off` where it waits, `ask` the words it
+  // is asked with first, as Delete is, `type` where it is typed, which
+  // `saveField` answers, and `list` where it is chosen from a list, which
+  // `copiesOf` answers; a view of the Library draws those two itself.
   const BIN_DAYS = 30;
   function saveActs(g, c, trigger = null) {
     const name = c.binned ? c.name : saveName(c, allOf(mineOf(g)));
     const off = moving || cards.read?.running;
-    if (c.binned) return [{ words: 'Bring back', desk: true, off: moving, run: () => moveCard('Bringing the save back…', `${name} is back.`, () => R.carry.bin(g, c.id, false)) }];
+    if (c.binned) return [{ words: 'Bring back', off: moving, run: () => moveCard('Bringing the save back…', `${name} is back.`, () => R.carry.bin(g, c.id, false)) }];
     return [
       ...(c.in ? [] : [{ words: 'Use this save', off: off || !cards.read?.moves, run: () => moveCard('Putting the save in…', `${nameOf(g)} will play ${name}.`, () => R.carry.putIn(g, games, c.id)) }]),
-      { words: 'Rename', desk: true, off: moving, run: () => editSave(g, c, 'name') },
-      { words: c.note ? 'Change the note' : 'Add a note', desk: true, off: moving, run: () => editSave(g, c, 'note') },
+      { words: 'Rename', off: moving, run: () => editSave(g, c, 'name'), type: () => saveField(g, c, 'name') },
+      { words: c.note ? 'Change the note' : 'Add a note', off: moving, run: () => editSave(g, c, 'note'), type: () => saveField(g, c, 'note') },
       { words: 'Duplicate', off, run: () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)) },
-      { words: 'Earlier copies', desk: true, off: moving, run: () => copiesMenu(g, c, name, trigger) },
-      { words: 'Download', desk: true, off: moving, run: () => downloadSave(g, c, name) },
+      { words: 'Earlier copies', off: moving, run: () => copiesMenu(g, c, name, trigger), list: () => copiesOf(g, c, name) },
+      { words: 'Download', off: moving, run: () => downloadSave(g, c, name) },
       c.in
         ? { words: 'Delete', off, ask: `${nameOf(g)} starts a new save when you play. This one waits in the bin for ${BIN_DAYS} days, then goes for good.`,
           run: () => moveCard('Deleting the save…', `${name} is in the bin. ${nameOf(g)} starts a new save when you play.`, () => R.carry.binInUse(g, games)) }
@@ -1935,11 +1935,12 @@
     window.Rux.menu.open(menu, trigger);
   }
   // A game's saves as a view of the Library lists them, each save with what
-  // its menu offers there: its own note and, for a Pokémon game, its
-  // trainer, apart from what the row says of it.
-  const rowsFor = g => (saveRows(g) ?? []).filter(r => !r.desk).map(r => ({
-    id: r.id, name: r.name, note: r.full ?? r.note, own: r.card?.note ?? '', trainer: (r.card && trainerOf(g, r.card)) || '', new: r.id === 'new',
-    on: Boolean(r.on), off: Boolean(r.off), run: r.run ?? null, acts: r.card ? saveActs(g, r.card).filter(a => !a.desk) : [],
+  // its menu offers: its own note and, for a Pokémon game, its trainer,
+  // apart from what the row says of it, and the icon that stands for a row
+  // that is no save in use or put away.
+  const rowsFor = g => (saveRows(g) ?? []).map(r => ({
+    id: r.id, name: r.name, note: r.full ?? r.note, own: r.card?.note ?? '', trainer: (r.card && !r.card.binned && trainerOf(g, r.card)) || '', new: r.id === 'new', icon: r.icon ?? null,
+    on: Boolean(r.on), off: Boolean(r.off), run: r.run ?? null, acts: r.card ? saveActs(g, r.card) : [],
   }));
   async function renderSave(fresh = false) {
     toFace('saves');
@@ -2007,30 +2008,54 @@
   // keeps of the save from before, by when it was saved, to the minute.
   // Choosing one brings it back as a new save put away, named for the save
   // and that moment, so nothing is written over.
+  // `copiesOf` is the list, each copy its words and what choosing it runs,
+  // or null where it could not be read, which is said.
+  async function copiesOf(g, c, name) {
+    let list;
+    try { list = await R.carry.copies(g, c); } catch (error) { console.error(error); sayNo('Its earlier copies could not be read. Try again.'); return null; }
+    return list.map(k => ({ words: minute(k.saved), off: moving, run: () => moveCard('Bringing the copy back…',
+      `${name} as it was on ${minute(k.saved)} is a new save.`, () => R.carry.fromCopy(g, k.files, name, `from ${minute(k.saved)}`)) }));
+  }
   async function copiesMenu(g, c, name, trigger) {
     const menu = $('games-save-menu');
-    let list;
-    try { list = await R.carry.copies(g, c); } catch (error) { console.error(error); sayNo('Its earlier copies could not be read. Try again.'); return; }
-    if (!trigger.isConnected) return;
+    const list = await copiesOf(g, c, name);
+    if (!list || !trigger.isConnected) return;
     menu.setAttribute('aria-label', `Earlier copies of ${name}`);
-    menu.replaceChildren(...(list.length ? list.map(k => menuItem(menu, minute(k.saved), () => moveCard('Bringing the copy back…',
-      `${name} as it was on ${minute(k.saved)} is a new save.`, () => R.carry.fromCopy(g, k.files, name, `from ${minute(k.saved)}`)), { off: moving }))
+    menu.replaceChildren(...(list.length ? list.map(k => menuItem(menu, k.words, k.run, { off: k.off }))
       : [menuItem(menu, 'No earlier copies', () => {}, { off: true })]));
     window.Rux.menu.open(menu, trigger);
   }
-  // Rename, or a note, from a save's menu: a field in the save's place,
-  // Return keeping what was typed and Escape or leaving it putting the save
-  // back. A name is never empty; a note emptied is taken off.
-  function editSave(g, c, what) {
+  // Rename, or a note, from a save's menu. `saveField` is what is typed:
+  // its label, what stands in it now, how long it may be, the words in it
+  // while it is empty, and `keep`, which keeps what was typed and answers
+  // whether anything came of it. A name is never empty and no two saves
+  // share one; a note emptied is taken off.
+  function saveField(g, c, what) {
     const all = allOf(mineOf(g));
     const named = saveName(c, all);
     const was = what === 'name' ? named : c.note ?? '';
+    const keep = text => {
+      const typed = text.trim();
+      if (what === 'note' && typed !== was) {
+        moveCard('Keeping the note…', typed ? 'Note kept.' : 'Note taken off.', () => R.carry.note(g, c.id, typed || null, named));
+      } else if (typed && typed !== was) {
+        if ([...all, ...mineOf(g).bin].some(o => o.id !== c.id && saveName(o, all) === typed)) { sayNo('Another save has that name.'); return true; }
+        moveCard('Naming the save…', `Named ${typed}.`, () => R.carry.rename(g, c.id, typed));
+      } else return false;
+      return true;
+    };
+    return { label: what === 'name' ? 'Name of this save' : 'Note on this save', was, max: what === 'name' ? 60 : 200, hint: what === 'note' ? 'A note on this save' : '', keep };
+  }
+  // Here it is a field in the save's place, Return keeping what was typed
+  // and Escape or leaving it putting the save back.
+  function editSave(g, c, what) {
+    const typing = saveField(g, c, what);
     const field = el('input', 'rux--text-input rux--layout--size-lg games-save__rename');
     field.type = 'text';
-    field.maxLength = what === 'name' ? 60 : 200;
-    field.value = was;
-    if (what === 'note') field.placeholder = 'A note on this save';
-    field.setAttribute('aria-label', what === 'name' ? 'Name of this save' : 'Note on this save');
+    field.maxLength = typing.max;
+    field.value = typing.was;
+    if (typing.hint) field.placeholder = typing.hint;
+    field.setAttribute('aria-label', typing.label);
     const place = $('games-saves-list').querySelector(`[data-save="${c.in ? 'in' : c.id}"]`);
     if (!place) return;
     const shown = [...place.children];
@@ -2040,15 +2065,10 @@
     const end = keep => {
       if (over) return;
       over = true;
-      const typed = field.value.trim();
+      const typed = field.value;
       field.remove();
       for (const child of shown) child.hidden = false;
-      if (keep && what === 'note' && typed !== was) {
-        moveCard('Keeping the note…', typed ? 'Note kept.' : 'Note taken off.', () => R.carry.note(g, c.id, typed || null, named));
-      } else if (keep && typed && typed !== was) {
-        if ([...all, ...mineOf(g).bin].some(o => o.id !== c.id && saveName(o, all) === typed)) { sayNo('Another save has that name.'); return; }
-        moveCard('Naming the save…', `Named ${typed}.`, () => R.carry.rename(g, c.id, typed));
-      } else place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
+      if (!(keep && typing.keep(typed))) place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
     };
     field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
     field.addEventListener('blur', () => end(false));

@@ -643,14 +643,22 @@
   // SAVES, a panel at the right, over the view and under Play's screen:
   // the game's saves as the Library lists them, Start a new save first and
   // the one in use marked, each over its own note, a Pokémon game's trainer
-  // and when it was last played. Up and down choose a row. A on Start a
-  // new save starts one, and on a save opens what its menu offers here:
-  // Use this save, Duplicate and Delete, which is asked first with Keep it
-  // chosen. B goes back a step and then closes, as X does. It opens on the
-  // save in use, so a second press starts nothing, and closes itself where
-  // the Library's Saves would, once nothing in it can be chosen.
+  // and when it was last played, then Add a save from a file, which opens
+  // this Mac's own window for one, and the saves in the bin, each with the
+  // day it goes. Up and down choose a row. A on a row that is one move
+  // makes it, and on a save opens what its menu offers: Use this save;
+  // Rename and its note, each a field under the save, where Return or A
+  // keeps what was typed and Esc or B puts it back; Duplicate; Earlier
+  // copies, a list by when each was saved, where A brings one back as a
+  // new save; Download; and Delete, which is asked first with Keep it
+  // chosen. One in the bin has Bring back. B goes back a step and then
+  // closes, as X does. It opens on the save in use, so a second press
+  // starts nothing, and closes itself where the Library's Saves would,
+  // once nothing in it can be chosen.
   // `panel` is the row it is on, by its id and its place; the option it is
-  // on in that row's list, or -1; and whether Delete is asked and chosen.
+  // on in that row's list, or -1; whether Delete is asked and chosen;
+  // `edit`, what is typed while a field is open; and `copies`, the earlier
+  // copies once read and the one it is on, while their list is open.
   let panel = null;
   const pressable = r => Boolean(r.run) || r.acts.length > 0;
   function savesAt() {
@@ -670,7 +678,9 @@
       if (shown) waitClip(shown);
     }
     $('games-tv-saves').hidden = !panel;
-    if (!panel) return;
+    // A field that goes while it is typed in gives the keys back to the view.
+    const typed = $('games-tv-saves-list').contains(document.activeElement);
+    if (!panel) { if (typed) root.focus({ preventScroll: true }); return; }
     $('games-tv-saves-of').textContent = nameOf(g);
     const { rows, at } = savesAt();
     const press = change => () => { used('pointer'); Object.assign(panel, change); onSaves('a'); };
@@ -679,9 +689,9 @@
       const box = el(pressable(r) ? 'button' : 'div', 'games-tv__row-go');
       if (pressable(r)) {
         Object.assign(box, { type: 'button', tabIndex: -1 });
-        box.addEventListener('click', press({ at: r.id, act: -1, ask: false }));
+        box.addEventListener('click', press({ at: r.id, act: -1, ask: false, edit: null, copies: null }));
       }
-      const mark = r.new ? iconOf('#i-add', 'games-tv__row-mark') : saves.pic ? Object.assign(el('img', 'games-tv__row-mark'), { src: saves.pic, alt: '', decoding: 'async' }) : el('span', 'games-tv__row-mark');
+      const mark = r.icon ? iconOf(r.icon, 'games-tv__row-mark') : saves.pic ? Object.assign(el('img', 'games-tv__row-mark'), { src: saves.pic, alt: '', decoding: 'async' }) : el('span', 'games-tv__row-mark');
       const name = el('span', 'games-tv__row-name', r.name);
       if (r.on) name.append(el('span', 'games-tv__row-tag', 'In use'));
       const words = el('span', 'games-tv__row-words');
@@ -690,6 +700,48 @@
       li.append(box);
       if (r !== at || panel.act < 0) return li;
       const act = r.acts[panel.act];
+      if (panel.edit) {
+        const typing = act.type();
+        const box = el('div', 'games-tv__row-ask');
+        const field = el('input', 'rux--text-input rux--layout--size-lg games-tv__row-field');
+        Object.assign(field, { type: 'text', maxLength: typing.max, value: panel.edit.typed, placeholder: typing.hint });
+        field.setAttribute('aria-label', typing.label);
+        field.addEventListener('input', () => { panel.edit.typed = field.value; });
+        field.addEventListener('keydown', e => {
+          if (e.key !== 'Enter' && e.key !== 'Escape') return;
+          e.preventDefault();
+          e.stopPropagation();
+          used('keys');
+          onSaves(e.key === 'Enter' ? 'a' : 'b');
+        });
+        const answers = el('div', 'games-tv__row-answers');
+        answers.append(...[['Keep', 'a'], ['Cancel', 'b']].map(([label, move]) => {
+          const b = el('button', 'games-tv__answer', label);
+          Object.assign(b, { type: 'button', tabIndex: -1 });
+          b.addEventListener('click', () => { used('pointer'); onSaves(move); });
+          return b;
+        }));
+        box.append(el('p', 'games-tv__row-asks', typing.label), field, answers);
+        li.append(box);
+        return li;
+      }
+      if (panel.copies) {
+        const { rows: copies, at: on } = panel.copies;
+        if (!copies?.length) { li.append(el('p', 'games-tv__row-none', copies ? 'No earlier copies' : 'Reading its earlier copies…')); return li; }
+        const list = el('ol', 'games-tv__row-acts');
+        list.setAttribute('aria-label', `Earlier copies of ${r.name}`);
+        list.append(...copies.map((k, i) => {
+          const b = el('button', `games-tv__row-act${i === on ? ' is-at' : ''}`, k.words);
+          Object.assign(b, { type: 'button', tabIndex: -1 });
+          if (k.off) b.setAttribute('aria-disabled', 'true');
+          b.addEventListener('click', press({ copies: { rows: copies, at: i } }));
+          const item = el('li');
+          item.append(b);
+          return item;
+        }));
+        li.append(list);
+        return li;
+      }
       if (panel.ask) {
         const ask = el('div', 'games-tv__row-ask');
         ask.setAttribute('role', 'alert');
@@ -719,11 +771,19 @@
       return li;
     }));
     $('games-tv-saves-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
+    // The field is typed in at once, what stands in it chosen when it
+    // opens; drawn again, it is typed on from its end.
+    const field = $('games-tv-saves-list').querySelector('.games-tv__row-field');
+    if (!field) { if (typed) root.focus({ preventScroll: true }); return; }
+    field.focus({ preventScroll: true });
+    if (panel.edit.fresh) { panel.edit.fresh = false; field.select(); }
+    else field.setSelectionRange(field.value.length, field.value.length);
+    field.closest('li').scrollIntoView({ block: 'nearest' });
   }
   function openSaves() {
     if (L.saves(L.game()).off) return;
     L.sound('pick');
-    panel = { at: null, place: 0, act: -1, ask: false, yes: false };
+    panel = { at: null, place: 0, act: -1, ask: false, yes: false, edit: null, copies: null };
     stopClip();
     drawSaves();
     drawHints();
@@ -740,7 +800,22 @@
     const { can, at } = savesAt();
     const again = change => { Object.assign(panel, change); drawSaves(); drawHints(); };
     if (move === 'x') closeSaves();
-    else if (panel.ask) {
+    else if (panel.edit) {
+      if (move === 'a') {
+        const text = panel.edit.typed;
+        const typing = at.acts[panel.act].type();
+        again({ edit: null });
+        // What was kept is told at the save's row; nothing changed leaves its options open.
+        if (typing.keep(text)) again({ act: -1 });
+      } else if (move === 'b') { L.sound('drop'); again({ edit: null }); }
+    } else if (panel.copies) {
+      const { rows } = panel.copies;
+      if ((move === 'up' || move === 'down') && rows?.length) turn(panel.copies.at, rows.length, move, to => again({ copies: { rows, at: to } }));
+      else if (move === 'a' && rows?.length) {
+        const copy = rows[panel.copies.at];
+        if (copy.off) L.sound('no'); else { again({ act: -1, copies: null }); copy.run(); }
+      } else if (move === 'b') { L.sound('drop'); again({ copies: null }); }
+    } else if (panel.ask) {
       if (move === 'left' || move === 'right') turn(Number(panel.yes), 2, move, to => again({ yes: Boolean(to) }));
       else if (move === 'a' && panel.yes) { const act = at.acts[panel.act]; again({ act: -1, ask: false, yes: false }); act.run(); }
       else if (move === 'a' || move === 'b') { L.sound('drop'); again({ ask: false, yes: false }); }
@@ -749,7 +824,14 @@
       if (move === 'up' || move === 'down') turn(panel.act, at.acts.length, move, to => again({ act: to }));
       else if (move === 'a' && act.off) L.sound('no');
       else if (move === 'a' && act.ask) { L.sound('pick'); again({ ask: true, yes: false }); }
-      else if (move === 'a') { again({ act: -1 }); act.run(); }
+      else if (move === 'a' && act.type) { L.sound('pick'); again({ edit: { typed: act.type().was, fresh: true } }); }
+      else if (move === 'a' && act.list) {
+        L.sound('pick');
+        const fetched = { rows: null, at: 0 };
+        again({ copies: fetched });
+        // Where they could not be read the Library says so, and the options stand again.
+        act.list().then(rows => { if (panel?.copies !== fetched) return; if (rows) { fetched.rows = rows; again({}); } else again({ copies: null }); });
+      } else if (move === 'a') { again({ act: -1 }); act.run(); }
       else if (move === 'b') { L.sound('drop'); again({ act: -1 }); }
     } else if (move === 'up' || move === 'down') turn(can.indexOf(at), can.length, move, to => again({ at: can[to].id }));
     else if (move === 'a' && at?.run) { if (at.off) L.sound('no'); else at.run(); }
@@ -986,7 +1068,8 @@
     const hand = !stage && ctl ? controllerAt() : null;
     const hints = !stage && ctl ? (ctl.act ? [[['a'], 'Choose'], [['b'], 'Back']] : [...(hand?.acts.length ? [[['a'], 'Options']] : []), [['b'], 'Close']])
       : !stage && opts ? (opts.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : [...(opts.rows.length ? [[['a'], 'Choose']] : []), [['b'], 'Close']])
-      : !stage && panel ? (panel.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : panel.act >= 0 ? [[['a'], 'Choose'], [['b'], 'Back']]
+      : !stage && panel ? (panel.edit ? [[['a'], 'Keep'], [['b'], 'Back']] : panel.copies ? [...(panel.copies.rows?.length ? [[['a'], 'Bring back']] : []), [['b'], 'Back']]
+      : panel.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : panel.act >= 0 ? [[['a'], 'Choose'], [['b'], 'Back']]
       : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
       : stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
       : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
@@ -1225,8 +1308,10 @@
   // that closes a window is seen while that window is still open.
   window.addEventListener('keydown', e => {
     if (!on || e.altKey || e.ctrlKey || e.metaKey || L.over()) return;
-    // A key pressed in the site's header or one of its menus is that part's own.
+    // A key pressed in the site's header or one of its menus is that part's
+    // own, and so is one typed in a field of the view.
     if (e.target !== document.body && !root.contains(e.target)) return;
+    if (e.target.matches?.('input, textarea')) return;
     const move = KEYS[e.key];
     if (!move) return;
     e.preventDefault();

@@ -397,19 +397,15 @@
     } catch { /* platform unreachable: the local profile stands */ }
 
     /* The header's Account action shows the person, at Carbon's 32px
-       avatar, and says who it is. Beside the picture it keeps a plain person
-       glyph, and the theme shows one of the two (design/css/rux-overrides.css):
-       Gray 110 the glyph, as its other actions are glyphs, every other theme
-       the picture. Another account's name follows the panel's. */
+       avatar, in every theme, and says who it is. Another account's name
+       follows the panel's. */
     const action = document.querySelector('.rux--header__action[aria-controls="rux-account-panel"]');
     if (action) {
       const avatar = document.createElement('div');
       avatar.className = 'rux--user-avatar rux--user-avatar--md';
       avatar.setAttribute('aria-hidden', 'true');
       if (await showAvatar(avatar, 'md')) {
-        const glyph = action.querySelector('svg');
-        glyph?.querySelector('use')?.setAttribute('href', '#i-user');
-        action.replaceChildren(...[avatar, glyph].filter(Boolean));
+        action.replaceChildren(avatar);
         const who = await person();
         const label = () => action.setAttribute('aria-label', who.name ? `Account, ${who.name}` : 'Account');
         label();

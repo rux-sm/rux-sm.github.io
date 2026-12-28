@@ -682,14 +682,6 @@ a.rux--header__name,
     background-color: var(--frame-float);
   }
 }
-/* THE ACCOUNT ACTION holds the person's picture and a plain person glyph
-   (account.js), and shows one: the picture, except in Gray 110, whose
-   other actions are glyphs, so its account is the glyph too. */
-.rux--header__action[aria-controls="rux-account-panel"]:has(> .rux--user-avatar) > svg { display: none; }
-[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> svg) > .rux--user-avatar,
-.rux--header[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> svg) > .rux--user-avatar { display: none; }
-[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> .rux--user-avatar) > svg,
-.rux--header[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> .rux--user-avatar) > svg { display: block; }
 /* AN OPEN BUTTON AND ITS PANEL ARE ONE SURFACE, as they are in Carbon: the
    menu's button or a header action, open, takes the panel's floating
    surface, with Carbon's borders as Carbon's four have them. */

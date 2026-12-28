@@ -791,13 +791,30 @@
     return lines.join('\n');
   }
 
+  // A SETTINGS FILE A WRITER CANNOT START ITSELF is one its emulator makes
+  // as it first runs, or Set up this Mac puts there from the settings kept
+  // for it. `made` hands a writer such a file's text, and where this Mac
+  // has none throws `Unmade`, which `setUp` says in words; a file a writer
+  // starts itself, such as Cemu's for a controller, it reads with `?? ''`.
+  class Unmade extends Error {}
+  const made = (f, rel) => { if (f[rel] === undefined) throw new Unmade(rel); return f[rel]; };
+  // What to do about it: an emulator with no folder on this Mac is one Set
+  // up this Mac makes ready; one with a folder writes its settings as it is
+  // opened and quit.
+  async function unmade(emulator, helper) {
+    const mac = await helper.mac?.();
+    return mac && !mac.emulators?.find(e => e.emulator === emulator)?.data
+      ? `${emulator} is not set up on this Mac yet. Press Set up this Mac on Status, then try again.`
+      : `${emulator} has no settings on this Mac yet. Open it once and quit it, then try again.`;
+  }
+
   // Each emulator's writer: the files it changes for one player on one
   // console, from a layout `L` and the controller the helper reports, `pad`
   // { family, name, sdl2, sdl3, sdl2Index, path }. xemu keeps its own layout.
   const RYU_NAME = ['A', 'B', 'X', 'Y', 'Back', 'Guide', 'Start', 'LeftStick', 'RightStick', 'LeftShoulder', 'RightShoulder', 'DpadUp', 'DpadDown', 'DpadLeft', 'DpadRight'];
   const WRITERS = {
     'Mesen 2': (f, system, player, pad, L) => {
-      const raw = f['settings.json'];
+      const raw = made(f, 'settings.json');
       const indent = raw.match(/\{\s*\n( *)/)?.[1].length ?? 2;
       const s = JSON.parse(raw.replace(/^﻿/, ''));
       const console_ = s[system === 'nes' ? 'Nes' : 'Snes'];
@@ -820,7 +837,7 @@
       const values = Object.fromEntries(Object.entries(L).map(([k, c]) => [key[k], sdl2At(c, pad.family)]));
       for (const d of DIRS) values[`key${d[0].toUpperCase() + d.slice(1)}`] = sdl2At(d, pad.family);
       const sticks = { axisLeftAxis: '-0', axisRightAxis: '+0', axisUpAxis: '-1', axisDownAxis: '+1' };
-      let text = setSection(f['config.ini'], 'gba.input.SDLB', { ...values, ...sticks, device0: pad.sdl2 }, { sep: '=' });
+      let text = setSection(made(f, 'config.ini'), 'gba.input.SDLB', { ...values, ...sticks, device0: pad.sdl2 }, { sep: '=' });
       // mGBA loads the profile named for a controller when it connects, over its own lines.
       if (pad.name) text = setSection(text, `gba.input-profile.${pad.name}`, { ...values, ...sticks }, { sep: '=' });
       return { 'config.ini': text };
@@ -828,12 +845,12 @@
     melonDS: (f, system, player, pad, L) => {
       const keys = Object.fromEntries(Object.entries(L).map(([k, c]) => [k, sdl2At(c, pad.family)]));
       for (const d of DIRS) keys[d[0].toUpperCase() + d.slice(1)] = sdl2At(d, pad.family);
-      let text = setSection(f['melonDS.toml'], 'Instance0.Joystick', keys);
+      let text = setSection(made(f, 'melonDS.toml'), 'Instance0.Joystick', keys);
       text = setSection(text, 'Instance0', { JoystickID: pad.sdl2Index ?? 0 });
       return { 'melonDS.toml': text };
     },
     Azahar: (f, system, player, pad, L) => {
-      const text = f['config/qt-config.ini'];
+      const text = made(f, 'config/qt-config.ini');
       const n = Number(ini(text).Controls?.profile ?? 0) + 1;
       // `api:controller` says the numbers are SDL's game controller ones, as Azahar writes them itself.
       const at = `guid:${pad.sdl2},port:0`, api = 'api:controller,';
@@ -860,7 +877,7 @@
     // and named for the controller, so `beforePlay` can find it again.
     Gopher64: (f, system, player, pad, L) => {
       if (!pad.path) return { open: true };
-      const c = JSON.parse(f['config.json']);
+      const c = JSON.parse(made(f, 'config.json'));
       const input = c.input;
       const button = control => control === 'zl' || control === 'zr' ? { ControllerAxis: { id: control === 'zl' ? 4 : 5, axis: 1, initial_state: 0 } }
         : { ControllerButton: { id: sdl3At(control) } };
@@ -884,7 +901,7 @@
       for (const d of DIRS) keys[d[0].toUpperCase() + d.slice(1)] = at + SDL_NAME[d];
       Object.assign(keys, { LLeft: `${at}-LeftX`, LRight: `${at}+LeftX`, LUp: `${at}-LeftY`, LDown: `${at}+LeftY`,
         RLeft: `${at}-RightX`, RRight: `${at}+RightX`, RUp: `${at}-RightY`, RDown: `${at}+RightY`, ForceAnalogOnReset: 'true', AnalogDPadInDigitalMode: 'true' });
-      return { 'settings.ini': setSection(f['settings.ini'], `Pad${player}`, keys, { whole: true }) };
+      return { 'settings.ini': setSection(made(f, 'settings.ini'), `Pad${player}`, keys, { whole: true }) };
     },
     PCSX2: (f, system, player, pad, L) => {
       const at = `SDL-${player - 1}/`; // numbered in the order controllers connect, so player N is the Nth
@@ -893,7 +910,7 @@
       for (const [k, c] of Object.entries(L)) keys[PS_KEY[k] ?? k] = at + (FACE_NAME[c] ?? SDL_NAME[c]);
       Object.assign(keys, { LUp: `${at}-LeftY`, LRight: `${at}+LeftX`, LDown: `${at}+LeftY`, LLeft: `${at}-LeftX`,
         RUp: `${at}-RightY`, RRight: `${at}+RightX`, RDown: `${at}+RightY`, RLeft: `${at}-RightX` });
-      return { 'inis/PCSX2.ini': setSection(f['inis/PCSX2.ini'], `Pad${player}`, keys, { whole: true }) };
+      return { 'inis/PCSX2.ini': setSection(made(f, 'inis/PCSX2.ini'), `Pad${player}`, keys, { whole: true }) };
     },
     Dolphin: (f, system, player, pad, L) => {
       const device = `SDL/0/${pad.name}`;
@@ -931,8 +948,8 @@
         for (const [k, c] of Object.entries(L)) {
           if (k === 'L' || k === 'R') { keys[`Triggers/${k}`] = DOLPHIN_NAME[c]; keys[`Triggers/${k}-Analog`] = DOLPHIN_NAME[c]; } else keys[`Buttons/${k}`] = DOLPHIN_NAME[c];
         }
-        return { 'Config/GCPadNew.ini': setSection(f['Config/GCPadNew.ini'], `GCPad${player}`, keys),
-          'Config/Dolphin.ini': setSection(f['Config/Dolphin.ini'], 'Core', { [`SIDevice${player - 1}`]: 6 }) };
+        return { 'Config/GCPadNew.ini': setSection(made(f, 'Config/GCPadNew.ini'), `GCPad${player}`, keys),
+          'Config/Dolphin.ini': setSection(made(f, 'Config/Dolphin.ini'), 'Core', { [`SIDevice${player - 1}`]: 6 }) };
       }
       const WII_KEY = { A: 'Buttons/A', B: 'Buttons/B', 1: 'Buttons/1', 2: 'Buttons/2', '−': 'Buttons/-', '+': 'Buttons/+', Home: 'Buttons/Home', 'Nunchuk C': 'Nunchuk/Buttons/C', 'Nunchuk Z': 'Nunchuk/Buttons/Z' };
       // The pointer moves by the right stick as a mouse does, so it reaches
@@ -952,7 +969,7 @@
         if (k === 'Shake') for (const axis of ['X', 'Y', 'Z']) keys[`Shake/${axis}`] = DOLPHIN_NAME[c];
         else keys[WII_KEY[k]] = DOLPHIN_NAME[c];
       }
-      return { 'Config/WiimoteNew.ini': setSection(f['Config/WiimoteNew.ini'], `Wiimote${player}`, keys) };
+      return { 'Config/WiimoteNew.ini': setSection(made(f, 'Config/WiimoteNew.ini'), `Wiimote${player}`, keys) };
     },
     Cemu: (f, system, player, pad, L) => {
       const pro = player > 1;
@@ -977,7 +994,7 @@
       return { [`controllerProfiles/controller${player - 1}.xml`]: xml };
     },
     Ryujinx: (f, system, player, pad, L) => {
-      const c = JSON.parse(f['Config.json']);
+      const c = JSON.parse(made(f, 'Config.json'));
       // Its id: the SDL 2 GUID as a .NET Guid, its first four characters zeroed.
       const g = pad.sdl2;
       const swap = h => h.match(/../g).reverse().join('');
@@ -1012,7 +1029,7 @@
       return { 'Config.json': JSON.stringify(c, null, 2) };
     },
     xemu: (f, system, player, pad) => {
-      let text = f['xemu.toml'].replace(new RegExp(`^port${player}(_driver)?\\s*=.*\\n`, 'gm'), '');
+      let text = made(f, 'xemu.toml').replace(new RegExp(`^port${player}(_driver)?\\s*=.*\\n`, 'gm'), '');
       const lines = `port${player}_driver = 'usb-xbox-gamepad'\nport${player} = '${pad.sdl3}'\n`;
       text = /^\[input\.bindings\]\s*$/m.test(text) ? text.replace(/^\[input\.bindings\]\s*\n/m, m => m + lines) : `${text.trimEnd()}\n\n[input.bindings]\n${lines}`;
       return { 'xemu.toml': text };
@@ -1027,7 +1044,8 @@
   // The files Set up writes for one player of the chosen console, read now
   // and changed, by `layout` or else Games': { emulator, open } for an
   // emulator Games opens instead, or { emulator, files: { rel: [bytes before,
-  // text after] } }, or { problem }.
+  // text after] } }, or { problem }, as where the emulator's own settings
+  // are not on this Mac yet.
   async function setUp(system, helper, player, pad, layout = LAYOUTS[system]) {
     const emulator = await emulatorFor(system);
     const writer = WRITERS[emulator], reader = READERS[emulator];
@@ -1038,7 +1056,11 @@
     for (const rel of reader.files) {
       try { raw[rel] = await helper.setting(emulator, rel); f[rel] = text(raw[rel]); } catch { /* not written yet */ }
     }
-    const out = writer(f, system, player, pad, layout ?? {});
+    let out;
+    try { out = writer(f, system, player, pad, layout ?? {}); } catch (error) {
+      if (!(error instanceof Unmade)) throw error;
+      return { problem: await unmade(emulator, helper) };
+    }
     if (out.open) return { emulator, open: true };
     // Each file as its bytes were, for Undo, and as it will be.
     return { emulator, files: Object.fromEntries(Object.entries(out).map(([rel, after]) => [rel, [raw[rel] ?? null, after]])) };

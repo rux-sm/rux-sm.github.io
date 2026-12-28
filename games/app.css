@@ -950,6 +950,8 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-tv .games-tv__act:disabled { opacity: .45; cursor: default; }
 .games-tv__act-icon { inline-size: calc(1.75 * var(--games-tv-u)); block-size: calc(1.75 * var(--games-tv-u)); fill: currentColor; }
 .games-tv__key { display: inline-grid; place-items: center; min-inline-size: calc(2.125 * var(--games-tv-u)); block-size: calc(2.125 * var(--games-tv-u)); padding-inline: calc(.5 * var(--games-tv-u)); border: calc(.125 * var(--games-tv-u)) solid currentColor; border-radius: calc(1.25 * var(--games-tv-u)); font-size: calc(1.0625 * var(--games-tv-u)); font-weight: 600; line-height: 1; }
+/* The pointer presses the parts themselves, so no button says its key. */
+.games-tv--point .games-tv__key { display: none; }
 .games-tv__dot { inline-size: calc(.875 * var(--games-tv-u)); block-size: calc(.875 * var(--games-tv-u)); border-radius: 50%; border: calc(.15 * var(--games-tv-u)) solid currentColor; }
 .games-tv__dot--ok { border-color: var(--rux-support-success); background: var(--rux-support-success); }
 .games-tv__dot--warn { border-color: var(--rux-support-warning); background: var(--rux-support-warning); }

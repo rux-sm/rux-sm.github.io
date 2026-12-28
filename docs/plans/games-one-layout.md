@@ -73,9 +73,13 @@ until it holds everything the panes do, and deletes the panes.
   the controllers and the game's options.
 - **One line at the foot is the page's place for words:** what is wrong at
   rest, a move's name while it runs, and what it did or why it failed.
-- **A controller in use brings the hints at the foot and a letter on each
-  button; the pointer takes them away.** Nothing else on the page differs
-  between the two.
+- **A controller or the keyboard in use brings the hints at the foot and
+  a key on each button; the pointer takes them away.** Nothing else on the
+  page differs. Until the three panes are deleted, the pointer's foot
+  holds Old layout, the one move no part has.
+- **A cover held by the mouse is a third its size under the pointer,** so
+  the console it is held over still shows, with a word for what letting
+  go will do.
 - **Before the games are read the page shows the shape of itself,** and
   where they cannot be read it says so with Try again.
 
@@ -203,9 +207,6 @@ None open.
 
 ## Tasks
 
-- [ ] The pointer on the view: a press chooses and two play, the wheel
-      scrolls, a cover drags onto its console, and the hints and letters
-      show only for a controller.
 - [ ] A playlist's ⋮ in the wall's head on the view: Rename, its words,
       its picture and Delete, with the keyboard for names.
 - [ ] The Saves panel's remaining actions: Rename, its note, Earlier
@@ -218,7 +219,7 @@ None open.
 - [ ] What a member sees, a Mac with no helper, a narrow window, a phone
       and an iPad.
 - [ ] Make the view the page: delete the three panes, the button over
-      their wall and the second face, rename
+      their wall, Old layout at the view's foot and the second face, rename
       `games/tv.js` and its
       classes, and bring `games/README.md` and
       `games/docs/feature-map.md` to it.

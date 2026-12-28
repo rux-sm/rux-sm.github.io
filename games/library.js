@@ -874,12 +874,14 @@
     const [row] = p.games.splice(at(g), 1);
     p.games.splice(before.findIndex(x => x.system === to.system && x.title === to.title), 0, row);
     p.games.forEach((r, i) => { r.position = i; });
-    renderGames();
+    // A view in front is told, since its wall stands in the same order.
+    const drawn = () => { renderGames(); if (face !== desk) face.stood?.(); };
+    drawn();
     R.data.orderPlaylist(p.games).catch(error => {
       console.error(error);
       p.games = before;
       before.forEach((r, i) => { r.position = i; });
-      renderGames();
+      drawn();
       warn('That did not save. Try again.');
     });
   }
@@ -3382,31 +3384,35 @@
   // own console, among the consoles or on the chosen one's logo, plays, and
   // one let go on another cover of its playlist takes its place; a press
   // that does not move is the cover's own click.
-  // `intent` is the one answer to what letting go here will do: the word
-  // shown, the console that lights, and the move, or why not, or null where
-  // nothing would happen. So the word never disagrees with the drop.
-  function intent(g, under) {
-    // Over another cover of a playlist of the account's own, in its own
-    // order and showing all of it, the game takes that cover's place.
-    const place = under?.closest('#games-games .games-cover');
+  // `dropOf` is the one answer to what letting a held game go will do, on
+  // the console `system` or on `to`, another game of the wall: the word
+  // shown and the move, or why not, or null where nothing would happen. So
+  // the word never disagrees with the drop. `intent` is that answer for
+  // what is under the pointer here, with the part that lights.
+  function dropOf(g, { system, to }) {
+    // On another game of a playlist of the account's own, in its own order
+    // and showing all of it, the game takes that one's place.
     const p = ownOf(playlist);
-    if (place && p && sortNow() === 'order' && showing === 'all' && place.dataset.game !== keyOf(g)) {
-      const to = games.find(x => keyOf(x) === place.dataset.game);
-      return to ? { word: 'Move here', kit: place, run: () => moveIn(p, g, to) } : null;
-    }
-    const kit = under?.closest('[data-console]');
-    if (!kit) return null;
-    const system = kit.dataset.console;
-    const no = (word, says) => ({ word, kit, no: true, says });
+    if (to) return p && sortNow() === 'order' && showing === 'all' && to !== g ? { word: 'Move here', run: () => moveIn(p, g, to) } : null;
+    const no = (word, says) => ({ word, no: true, says });
     if (system !== g.system) return no(`Does not fit the ${R.systemName(system)}`, `${nameOf(g)} does not fit the ${R.systemName(system)}.`);
     const state = stateOf(system);
     if (state === 'setting') return no('Still setting up', 'Hang on, still setting up.');
     if (state === 'keeping') return no('Being removed', 'It is being removed.');
     const s = stands(g);
     if (s.state === 'arriving') return no('Still downloading', 'Not all here yet.');
-    if (s.state === 'held' && state === 'on') return { word: 'Play', kit, run: () => play(g) };
+    if (s.state === 'held' && state === 'on') return { word: 'Play', run: () => play(g) };
     if (!keeps) return no('Update the helper to download', 'Update the helper to download.');
-    return { word: state === 'on' ? 'Download and play' : 'Set up, download and play', kit, run: () => getGame(g, true) };
+    return { word: state === 'on' ? 'Download and play' : 'Set up, download and play', run: () => getGame(g, true) };
+  }
+  function intent(g, under) {
+    const place = under?.closest('#games-games .games-cover');
+    const to = place && games.find(x => keyOf(x) === place.dataset.game);
+    const move = to ? dropOf(g, { to }) : null;
+    if (move) return { ...move, kit: place };
+    const kit = under?.closest('[data-console]');
+    const it = kit && dropOf(g, { system: kit.dataset.console });
+    return it ? { ...it, kit } : null;
   }
   let drag = null;
   const word = el('div', 'games-word');
@@ -3913,6 +3919,10 @@
     settings: openSettings,
     upNext: () => (ownOf(playlist) && helper ? upNext() ?? null : null),
     favourite: g => mark(g, 'favourite'),
+    // What letting a held game go does, on a console or on another game of
+    // the wall: its word, whether it is refused, and the move, which says
+    // why where it is.
+    drop: (g, where) => { const it = dropOf(g, where); return it && { word: it.word, no: Boolean(it.no), run: it.run ?? (() => { sfx.no(); sayNo(it.says); }) }; },
     players: playersNow,
     saves: g => ({ ...saveNow(g), count: allOf(mineOf(g)).length, moving, pic: cardSrc(g.system) }),
     saveRows: rowsFor,

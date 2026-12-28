@@ -10,7 +10,8 @@
    and how many there are. The page scrolls: past the game, a band under
    the top row stands for it, its cover, its name and the same actions, so
    Play is never off the screen. One line at the foot is the page's place
-   for words and, under it, what the buttons do.
+   for words and, under it, what the buttons do while a controller or the
+   keyboard is in use.
 
    A on a game this Mac lacks downloads it, a bar filling along its cover,
    and on one that is coming asks before it stops. Play shows its steps
@@ -39,8 +40,11 @@
    does, Y opens the controllers in a third, the right stick scrolls,
    and B on a lower row goes to the wall's top. The keyboard has the same
    moves: the arrow keys, Return, Esc, Q and E, [ and ], S, F, X, Y and M.
-   Every part can be pressed, each hint too, and the pointer hides while a
-   controller is in use. A move
+   Every part can be pressed: one press on a cover chooses it and two play
+   it, and a cover held by the mouse is let go on its console to play it or
+   on another cover of its playlist to take its place. A controller or the
+   keyboard brings the hints and a key on each button, and the pointer
+   takes them away and hides while a controller is in use. A move
    makes one of the Library's small sounds where Sound is on: its click
    where it chose something, its thud where it went back.
    ========================================================================== */
@@ -88,13 +92,20 @@
   const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', ' ': 'a', Escape: 'b',
     q: 'lt', e: 'rt', '[': 'lb', ']': 'rb', f: 'select', x: 'x', y: 'y', s: 'l3', m: 'start' };
   const TYPED = { a: 'Return', b: 'Esc', x: 'X', y: 'Y', lt: 'Q', rt: 'E', lb: '[', rb: ']', l3: 'S', select: 'F', start: 'M' };
+  // WHAT WAS USED LAST: a controller, the keyboard or the pointer. A
+  // controller fills the window; a controller or the keyboard brings the
+  // hints and a key on each button, and the pointer, which presses the
+  // parts themselves, takes them away.
   let byPad = false;
+  let pointing = true;
   const padOn = () => [...(navigator.getGamepads?.() ?? [])].some(Boolean);
   const cap = move => el('span', 'games-tv__key', byPad && padOn() ? L.key(move) : TYPED[move]);
-  function usePad(yes) {
-    if (yes === byPad) return;
-    byPad = yes;
+  function used(what) {
+    if ((what === 'pad') === byPad && (what === 'pointer') === pointing) return;
+    byPad = what === 'pad';
+    pointing = what === 'pointer';
     root.classList.toggle('games-tv--pad', byPad);
+    root.classList.toggle('games-tv--point', pointing);
     stand(true);
     scrolled();
     said.acts = '';
@@ -129,6 +140,7 @@
         b.setAttribute('aria-label', `${p.name}${away ? ', not set up' : ''}`);
         if (p.list) b.append(L.listPicture(p.id));
         else {
+          b.dataset.console = p.id;
           const art = el('img', 'games-tv__place-art');
           Object.assign(art, { src: `brand/consoles/${p.id}.png`, alt: '', decoding: 'async' });
           art.addEventListener('error', () => { art.remove(); b.classList.add('games-tv__place--word'); });
@@ -185,8 +197,10 @@
       art.append(bar);
     }
     b.append(art);
-    // A pointer's press chooses a cover where the page stands, and on the chosen one is its next move.
-    b.addEventListener('click', () => { back(); if (g === L.game()) go('a'); else pick(g, { still: true }); });
+    // A pointer's press chooses a cover where the page stands, and two play
+    // it or download it, as its first button does.
+    b.addEventListener('click', () => { back(); if (g !== L.game()) pick(g, { still: true }); });
+    b.addEventListener('dblclick', () => { if (stage || panel || opts || ctl || asked()) return; back(); if (g !== L.game()) pick(g, { still: true }); L.next(g)[1]?.(); });
     // A right-click chooses the game and opens its options.
     b.addEventListener('contextmenu', e => { e.preventDefault(); if (stage || panel || opts || ctl) return; back(); if (g !== L.game()) pick(g, { still: true }); openOptions(); });
     li.append(b);
@@ -213,7 +227,7 @@
     const none = $('games-tv-none');
     // No favourites: the Library's words name its star, so the view names its own button.
     none.textContent = all.length ? '' : show.id !== 'favourite' ? show.none
-      : `No favorites yet.${L.owner() ? ` Press ${byPad && padOn() ? L.key('select') : TYPED.select} on a game to make it one.` : ''}`;
+      : `No favorites yet.${!L.owner() ? '' : pointing ? " Favorite in a game's options makes it one." : ` Press ${byPad && padOn() ? L.key('select') : TYPED.select} on a game to make it one.`}`;
     none.hidden = all.length > 0;
     drawHead();
   }
@@ -659,7 +673,7 @@
     if (!panel) return;
     $('games-tv-saves-of').textContent = nameOf(g);
     const { rows, at } = savesAt();
-    const press = change => () => { usePad(false); Object.assign(panel, change); onSaves('a'); };
+    const press = change => () => { used('pointer'); Object.assign(panel, change); onSaves('a'); };
     $('games-tv-saves-list').replaceChildren(...rows.map(r => {
       const li = el('li', `games-tv__row${r === at ? ' is-at' : ''}`);
       const box = el(pressable(r) ? 'button' : 'div', 'games-tv__row-go');
@@ -777,7 +791,7 @@
     if (!ctl) return;
     $('games-tv-pads-of').textContent = L.padsFor();
     const at = controllerAt();
-    const press = change => () => { usePad(false); Object.assign(ctl, change); onControllers('a'); };
+    const press = change => () => { used('pointer'); Object.assign(ctl, change); onControllers('a'); };
     const rows = ctl.rows.map(r => {
       const li = el('li', `games-tv__row${r === at ? ' is-at' : ''}`);
       const box = el(r.acts.length ? 'button' : 'div', 'games-tv__row-go');
@@ -873,7 +887,7 @@
     if (!opts) return;
     $('games-tv-options-of').textContent = nameOf(L.game());
     const at = optionAt();
-    const press = change => () => { usePad(false); Object.assign(opts, change); onOptions('a'); };
+    const press = change => () => { used('pointer'); Object.assign(opts, change); onOptions('a'); };
     $('games-tv-options-list').replaceChildren(...opts.rows.map((o, i) => {
       const li = el('li', `games-tv__opt${o === at ? ' is-at' : ''}${o.danger ? ' games-tv__opt--danger' : ''}${i && opts.rows[i - 1].group !== o.group ? ' games-tv__opt--first' : ''}`);
       const b = el('button', 'games-tv__opt-go');
@@ -949,8 +963,21 @@
   }
 
   // THE HINTS, what the other buttons do here, each one pressed as its
-  // button is; Favorite is the owner's.
+  // button is; Favorite is the owner's. The pointer presses the parts
+  // themselves, so its one hint is the move no part has, the way to the
+  // three panes.
   function drawHints() {
+    if (pointing) {
+      const b = el('button', 'games-tv__hint-go');
+      b.type = 'button';
+      b.tabIndex = -1;
+      b.append(el('span', 'games-tv__hint-words', 'Old layout'));
+      b.addEventListener('click', close);
+      const hint = el('span', 'games-tv__hint');
+      hint.append(b);
+      $('games-tv-hints').replaceChildren(...(stage || panel || opts || ctl || asked() ? [] : [hint]));
+      return;
+    }
     const g = L.game();
     const both = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], lettered() ? 'Letter' : 'Page'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
       ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : []), [['start'], 'Options']];
@@ -1092,6 +1119,107 @@
     else if (move === 'x') openSaves();
     else if (move === 'y') openControllers();
   }
+  // THE DRAG, with the mouse. A cover let go on its own console in the top
+  // row plays, or downloads and then plays, and one let go on another cover
+  // of its playlist takes its place; the Library answers what letting go
+  // will do, so the word under the pointer never disagrees with the drop.
+  // A press that does not move is the cover's own click.
+  let held = null;
+  const word = el('div', 'games-word');
+  word.hidden = true;
+  root.append(word);
+  function unlight() { for (const n of root.querySelectorAll('.games-lit, .games-no')) n.classList.remove('games-lit', 'games-no'); }
+  // What letting go here will do, with the part that lights.
+  function dropAt(g, e) {
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const cover = under?.closest('#games-tv-grid .games-tv__cover');
+    const to = cover && games().find(x => keyOf(x) === cover.dataset.game);
+    const swap = to ? L.drop(g, { to }) : null;
+    if (swap) return { ...swap, lit: cover };
+    const place = under?.closest('#games-tv-places [data-console]');
+    const it = place && L.drop(g, { system: place.dataset.console });
+    return it ? { ...it, lit: place } : null;
+  }
+  // A cover's picture is not dragged away as a file.
+  root.addEventListener('dragstart', e => { if (e.target.closest?.('.games-tv__cover')) e.preventDefault(); });
+  root.addEventListener('pointerdown', e => {
+    const src = e.target.closest?.('#games-tv-grid .games-tv__cover');
+    if (!on || !src || e.button > 0 || e.pointerType !== 'mouse' || stage || panel || opts || ctl) return;
+    const g = games().find(x => keyOf(x) === src.dataset.game);
+    if (g) held = { g, src, x: e.clientX, y: e.clientY, id: e.pointerId, on: false };
+  });
+  document.addEventListener('pointermove', e => {
+    if (!held || e.pointerId !== held.id) return;
+    if (!held.on) {
+      if (Math.hypot(e.clientX - held.x, e.clientY - held.y) < 6) return;
+      held.on = true;
+      L.sound('pick');
+      const r = held.src.getBoundingClientRect();
+      Object.assign(held, { dx: held.x - r.left, dy: held.y - r.top, home: r });
+      // What is picked up is held as a copy under the pointer, a third its
+      // size, so the console it is held over, small in the top row, still
+      // shows around it.
+      const ghost = el('div', 'games-ghost');
+      ghost.style.transformOrigin = `${held.dx}px ${held.dy}px`;
+      const copy = held.src.cloneNode(true);
+      Object.assign(copy.style, { position: 'static', transform: 'none', inlineSize: `${r.width}px`, blockSize: `${r.height}px` });
+      ghost.append(copy);
+      root.append(ghost);
+      held.ghost = ghost;
+      held.src.classList.add('games-held');
+    }
+    held.ghost.style.transform = `translate(${e.clientX - held.dx}px, ${e.clientY - held.dy}px) rotate(-3deg) scale(.35)`;
+    const it = dropAt(held.g, e);
+    unlight();
+    word.hidden = !it;
+    if (!it) return;
+    word.textContent = it.word;
+    word.classList.toggle('games-word--no', it.no);
+    word.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - word.offsetWidth - 8)}px, ${e.clientY + 20}px)`;
+    it.lit.classList.add(it.no ? 'games-no' : 'games-lit');
+  });
+  // The hold over: the word and the lights gone.
+  function letGo() {
+    const d = held;
+    held = null;
+    word.hidden = true;
+    unlight();
+    return d;
+  }
+  // The held cover put back with no move, as where the pointer is lost or the view closes.
+  function unhold() {
+    if (!held) return;
+    const d = letGo();
+    d.ghost?.remove();
+    d.src.classList.remove('games-held');
+  }
+  // A drag that ended on its own cover would press it; that one click is swallowed.
+  let dragged = false;
+  root.addEventListener('click', e => { if (dragged) { dragged = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('pointerup', e => {
+    if (!held || e.pointerId !== held.id) return;
+    const d = letGo();
+    if (!d.on) return;
+    dragged = true;
+    setTimeout(() => { dragged = false; });
+    const it = on ? dropAt(d.g, e) : null;
+    const done = () => {
+      d.ghost.remove();
+      d.src.classList.remove('games-held');
+      if (!it || !on) return;
+      // A game let go on its console is the chosen one, as one played is.
+      if (!it.no && it.lit.dataset.console && d.g !== L.game()) pick(d.g, { still: true, quiet: true });
+      it.run();
+    };
+    // A move that happens fades where it was dropped; any other flies back
+    // to where it came from. Both are Carbon's productive motion.
+    if (it && !it.no) { d.ghost.classList.add('games-ghost--gone'); setTimeout(done, 110); return; }
+    d.ghost.classList.add('games-ghost--back');
+    d.ghost.style.transform = `translate(${d.home.left}px, ${d.home.top}px)`;
+    setTimeout(done, 240);
+  });
+  document.addEventListener('pointercancel', unhold);
+
   // The keyboard moves it while nothing is open over it; a window's or a
   // menu's keys are its own. It listens first, on the window, so the key
   // that closes a window is seen while that window is still open.
@@ -1102,10 +1230,20 @@
     const move = KEYS[e.key];
     if (!move) return;
     e.preventDefault();
-    usePad(false);
+    used('keys');
     go(move);
   }, true);
-  root.addEventListener('pointermove', () => usePad(false));
+  // The pointer is in use once it is pressed or has moved: where it rests
+  // while the page scrolls under it, the browser sends a move from the
+  // same spot, which is not one.
+  let pointerAt = '';
+  root.addEventListener('pointerdown', () => used('pointer'));
+  root.addEventListener('pointermove', e => {
+    const at = `${e.screenX} ${e.screenY}`;
+    const moved = pointerAt && at !== pointerAt;
+    pointerAt = at;
+    if (moved) used('pointer');
+  });
   window.addEventListener('resize', () => { if (on) { follow(true); scrolled(); } });
   // The right stick scrolls the page while nothing is open over it.
   R.onScroll(by => { if (on && !stage && !panel && !opts && !ctl) page.scrollBy({ top: by, behavior: 'instant' }); });
@@ -1126,7 +1264,7 @@
     chosen: () => { drawWall(); drawGame(); drawActs(); },
     launch: () => { drawPlay(); drawActs(); },
     playing: () => drawPlay(),
-    move: move => { usePad(true); go(move); },
+    move: move => { used('pad'); go(move); },
   };
 
   // OPENING AND CLOSING. The view opens only where it is offered, and a
@@ -1136,12 +1274,14 @@
     if (!L.helper() || !roomy.matches) { close(); return; }
     on = true;
     byPad = padOn();
+    pointing = !byPad;
     stand(true);
     L.front(face);
     Object.assign(said, { places: '', wall: '', head: '', acts: '', play: '', answers: '', asked: '' });
     shown = null;
     zone = 'wall';
     root.classList.toggle('games-tv--pad', byPad);
+    root.classList.toggle('games-tv--point', pointing);
     drawPlaces();
     drawWall();
     drawGame();
@@ -1157,6 +1297,7 @@
     const was = on;
     on = false;
     stand(false);
+    unhold();
     if (!was) return;
     zone = 'wall';
     banded = false;

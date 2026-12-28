@@ -97,30 +97,30 @@ reads as an empty field; the switcher's selected option keeps its white fill.
 
 ## Page width — narrow or wide
 
-Every page stands in one frame: its content, its header's contents, its side
-nav and the header's panels line up with the same two edges, in every theme,
-and CSS draws it, so the first paint is the final layout. A narrow page's
-frame is 76.25rem (1220px) centred in the window, as Geist's pages are, or the
-window where it is narrower: a reading width, right for prose and forms, and
-the default on every template. A page whose outer grid carries Carbon's own
+The shell stands on the window's edges and the content in a frame. The
+header's bar spans the window, with its menu button and name at the left and
+its actions at the right; the side nav stands at the left edge and the
+header's panels open at the right one. They are there on every page and in
+every theme, as Carbon's UI shell has them, so what a person reaches for never
+moves from one app to the next. Geist dark, Rux dark and Rux 100 hold the
+header's contents, the nav its menu button opens and the panels 16px in from
+those edges, on every page alike. CSS draws all of it, so the first paint is
+the final layout. A narrow page's content is 76.25rem (1220px) centred in the
+window, as Geist's pages are, or the window where it is narrower: a reading
+width, right for prose and forms, and the default on every template. Beside a
+nav that stands open its text stands in the middle of the room beside the
+nav. A page whose outer grid carries Carbon's own
 `--full-width` modifier declares `data-frame="wide"` on `<html>` to be wide:
-its frame is that grid at 99rem
+its content is that grid at 99rem
 (1584px), Carbon's `max` breakpoint, centred in the window, or the window
 less a 16px margin either side where it is narrower. It keeps that width
 whatever opens in it, so a panel takes its width from the work beside it and
 no edge of the page moves. It is the choice for a page that is worked in
 rather than read, such as a board or a wide table, and the scheduler's board
 takes it. A wide page that should fill the window declares
-`data-frame="wide fill"`, a frame that is the window itself. The shell
-follows the theme: Carbon's themes keep Carbon's full-width header, a wide
-page's header contents and menus stand on the window's edges where its frame
-reaches them, and a
-page with a nav standing open stands at the window's left with the nav on the
-window's edge, as Carbon's product and docs pages do; Gray 110 keeps its
-header's contents, menu and panels on the window's edges on every page,
-narrow or wide, so its bar reads the same in every app; Geist dark, Rux dark and
-Rux 100 put the header and the nav inside the frame and rule its edges with
-two hairlines, as Geist's pages do. Attested by `elements-grid--full-width` and `sink/grid.html`.
+`data-frame="wide fill"`, a frame that is the window itself. Geist dark, Rux
+dark and Rux 100 rule a frame that stands in from the window with two
+hairlines down its text's edges, as Geist's pages do. Attested by `elements-grid--full-width` and `sink/grid.html`.
 Suggestion: narrow unless the page's main thing is wider than a paragraph.
 Wide is one attribute on `<html>`, beside the grid's own modifier.
 

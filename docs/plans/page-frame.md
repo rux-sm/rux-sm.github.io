@@ -6,10 +6,11 @@ type: plan
 
 ## Goal
 
-Every page of every app stands in one frame: the header's contents, the
-nav, the header's menus and the page's content all line up with the same
-two edges. The frame is narrow by default, a centred column, or one at the
-window's left beside an open nav in Carbon's themes, and a page
+Every page of every app has the same shell in the same place: the header's
+bar spans the window, its menu button and name at the left and its actions
+at the right, the side nav at the left edge and the header's menus at the
+right one, in every theme. Only the content stands in a frame. The frame is
+narrow by default, a column centred in the window, and a page
 that is worked in rather than read, the scheduler's board first, opts into
 a wide frame of a fixed width, and what opens beside its work takes width
 from the work rather than widening the frame. CSS draws the frame, so the
@@ -22,14 +23,16 @@ first paint is the final layout and nothing moves once the scripts load.
   own.
 - **Narrow is 76.25rem,** Geist's 1220px container and the width the
   content's frame already is, so a framed page keeps its width.
-- **The shell follows the theme.** Carbon's themes, and any whose header is
-  a bar of its own colour, keep Carbon's full-width header with its contents
-  on the frame's edges, and a page with a nav standing open stands at the
-  window's left with the nav on its edge. Where a wide frame is the window
-  less its margin, the header's contents and its menus stand on the window's
-  edges, as Carbon's are. Geist dark, Rux dark and Rux 100
-  put the header and the nav inside the frame and rule its edges with two
-  hairlines.
+- **The shell never moves.** In every theme and on every page the header's
+  contents, the side nav and the header's menus stand on the window's edges,
+  as Carbon's UI shell has them, so the buttons a person reaches for are in
+  one place in every app. Geist dark, Rux dark and Rux 100 hold the header's
+  contents, the nav its menu button opens and the menus 16px in, on every
+  page alike, and rule a frame that stands in from the window with two
+  hairlines down its text's edges.
+- **A nav that stands open stands on the window's edge,** and the content
+  beside it keeps the nav's width clear, so its text stands in the middle of
+  the room beside the nav.
 - **Wide is the one opt-in, declared as `data-frame="wide"` on `<html>`** by
   a page whose content is Carbon's full-width grid, `rux--css-grid--full-width`,
   Carbon's own mark of a page worked in rather than read. The frame in
@@ -45,9 +48,8 @@ first paint is the final layout and nothing moves once the scripts load.
 - **A wide page that should fill the window says so** by declaring
   `data-frame="wide fill"`, a frame with no edge and no lines, as every
   Scheduler page does.
-- **One frame for the whole shell:** the header's contents, the side nav and
-  the header's panels follow the frame's edges, as its theme's shell places
-  them, so no app lines its header up with its content in code of its own.
+- **Design places the whole shell,** so no app lines its header up with its
+  content in code of its own.
 - **CSS draws the frame on the first paint.** No script measures a page to
   size or centre it; a script may round a size to whole pixels, which moves
   nothing a person can see.

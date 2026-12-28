@@ -27,8 +27,9 @@
    The arrows choose a game, a trigger the console before or after, a
    bumper the first game of the letter before or after, A is the game's
    next move, and Start too, on the wall as well; the left stick pressed in
-   turns Show, Select makes a favourite, and X and Y go to the Library's own
-   Saves and Controllers. The keyboard has the same moves: the arrow keys,
+   turns Show, Select makes a favourite, X opens the game's saves in a
+   panel at the right, and Y goes to the Library's own Controllers. The
+   keyboard has the same moves: the arrow keys,
    Return, Esc, Q and E, [ and ], S, F, X and Y. Every part can be pressed,
    each hint too, and the pointer hides while a controller is in use. A
    move makes one of the Library's small sounds where Sound is on: its
@@ -397,10 +398,10 @@
       return b;
     })]));
   }
-  // An answer chosen with left or right, by its place, with a click where
-  // there was one to go to.
+  // One of a row or a list chosen with an arrow, by its place, with a
+  // click where there was one to go to.
   function turn(at, n, move, set) {
-    const to = Math.max(0, Math.min(n - 1, at + (move === 'right' ? 1 : -1)));
+    const to = Math.max(0, Math.min(n - 1, at + (move === 'right' || move === 'down' ? 1 : -1)));
     if (to === at) return;
     L.sound('pick');
     set(to);
@@ -421,18 +422,19 @@
   // and pressed with A; B closes once Play has asked or stopped.
   const STEP_MARK = { done: '#i-checkmark--filled', failed: '#i-error--filled', ask: '#i-warning--alt-inverted--filled', wait: '#i-circle-dash' };
   const SVG = 'http://www.w3.org/2000/svg';
-  function markOf(how) {
-    // A step under way turns, as Carbon's small loading does.
-    if (how === 'going') return el('span', 'games-tv__step-mark games-tv__step-mark--going');
+  // One of the page's icons, by its id.
+  function iconOf(href, cls) {
     const svg = document.createElementNS(SVG, 'svg');
-    svg.setAttribute('class', `games-tv__step-mark games-tv__step-mark--${how}`);
+    svg.setAttribute('class', cls);
     svg.setAttribute('viewBox', '0 0 32 32');
     svg.setAttribute('aria-hidden', 'true');
     const use = document.createElementNS(SVG, 'use');
-    use.setAttribute('href', STEP_MARK[how]);
+    use.setAttribute('href', href);
     svg.append(use);
     return svg;
   }
+  // A step under way turns, as Carbon's small loading does.
+  const markOf = how => (how === 'going' ? el('span', 'games-tv__step-mark games-tv__step-mark--going') : iconOf(STEP_MARK[how], `games-tv__step-mark games-tv__step-mark--${how}`));
   // What is over the view: Play's checklist, `at`, or the game playing, `now`.
   let stage = null;
   // How Play stands once it waits on an answer, when B closes it.
@@ -504,6 +506,123 @@
     else if (move === 'b' && STOPPED.has(at.state)) { L.sound('drop'); L.endPlay(); }
   }
 
+  // SAVES, a panel at the right, over the view and under Play's screen:
+  // the game's saves as the Library lists them, Start a new save first and
+  // the one in use marked, each over its own note, a Pokémon game's trainer
+  // and when it was last played. Up and down choose a row. A on Start a
+  // new save starts one, and on a save opens what its menu offers here:
+  // Use this save, Duplicate and Delete, which is asked first with Keep it
+  // chosen. B goes back a step and then closes, as X does. It opens on the
+  // save in use, so a second press starts nothing, and closes itself where
+  // the Library's Saves would, once nothing in it can be chosen.
+  // `panel` is the row it is on, by its id and its place; the option it is
+  // on in that row's list, or -1; and whether Delete is asked and chosen.
+  let panel = null;
+  const pressable = r => Boolean(r.run) || r.acts.length > 0;
+  function savesAt() {
+    const all = L.saveRows(L.game());
+    const rows = [...all.filter(r => r.new), ...all.filter(r => !r.new)];
+    const can = rows.filter(pressable);
+    const at = can.find(r => r.id === panel.at) ?? (panel.at === null ? can.find(r => !r.new) : null) ?? can[Math.min(panel.place, can.length - 1)] ?? null;
+    Object.assign(panel, { at: at?.id ?? null, place: Math.max(0, can.indexOf(at)) });
+    return { rows, can, at };
+  }
+  function drawSaves() {
+    const g = L.game();
+    const saves = panel && L.saves(g);
+    if (panel && saves.off && !saves.moving) {
+      panel = null;
+      drawHints();
+      if (shown) waitClip(shown);
+    }
+    $('games-tv-saves').hidden = !panel;
+    if (!panel) return;
+    $('games-tv-saves-of').textContent = nameOf(g);
+    const { rows, at } = savesAt();
+    const press = change => () => { usePad(false); Object.assign(panel, change); onSaves('a'); };
+    $('games-tv-saves-list').replaceChildren(...rows.map(r => {
+      const li = el('li', `games-tv__save${r === at ? ' is-at' : ''}`);
+      const box = el(pressable(r) ? 'button' : 'div', 'games-tv__save-go');
+      if (pressable(r)) {
+        Object.assign(box, { type: 'button', tabIndex: -1 });
+        box.addEventListener('click', press({ at: r.id, act: -1, ask: false }));
+      }
+      const mark = r.new ? iconOf('#i-add', 'games-tv__save-mark') : saves.pic ? Object.assign(el('img', 'games-tv__save-mark'), { src: saves.pic, alt: '', decoding: 'async' }) : el('span', 'games-tv__save-mark');
+      const name = el('span', 'games-tv__save-name', r.name);
+      if (r.on) name.append(el('span', 'games-tv__save-tag', 'In use'));
+      const words = el('span', 'games-tv__save-words');
+      words.append(name, ...[r.own, r.trainer, r.note].filter(Boolean).map(line => el('span', 'games-tv__save-note', line)));
+      box.append(mark, words);
+      li.append(box);
+      if (r !== at || panel.act < 0) return li;
+      const act = r.acts[panel.act];
+      if (panel.ask) {
+        const ask = el('div', 'games-tv__save-ask');
+        ask.setAttribute('role', 'alert');
+        const answers = el('div', 'games-tv__save-answers');
+        answers.append(...['Keep it', 'Delete'].map((label, i) => {
+          const b = el('button', 'games-tv__answer', label);
+          Object.assign(b, { type: 'button', tabIndex: -1 });
+          b.setAttribute('aria-pressed', String(panel.yes === Boolean(i)));
+          b.addEventListener('click', press({ yes: Boolean(i) }));
+          return b;
+        }));
+        ask.append(el('p', 'games-tv__save-asks', `Delete ${r.name}? ${act.ask}`), answers);
+        li.append(ask);
+        return li;
+      }
+      const list = el('ol', 'games-tv__save-acts');
+      list.append(...r.acts.map((a, i) => {
+        const b = el('button', `games-tv__save-act${a === act ? ' is-at' : ''}${a.ask ? ' games-tv__save-act--danger' : ''}`, a.words);
+        Object.assign(b, { type: 'button', tabIndex: -1 });
+        if (a.off) b.setAttribute('aria-disabled', 'true');
+        b.addEventListener('click', press({ act: i }));
+        const item = el('li');
+        item.append(b);
+        return item;
+      }));
+      li.append(list);
+      return li;
+    }));
+    $('games-tv-saves-list').querySelector('.is-at')?.scrollIntoView({ block: 'nearest' });
+  }
+  function openSaves() {
+    if (L.saves(L.game()).off) return;
+    L.sound('pick');
+    panel = { at: null, place: 0, act: -1, ask: false, yes: false };
+    stopClip();
+    drawSaves();
+    drawHints();
+  }
+  function closeSaves() {
+    L.sound('drop');
+    panel = null;
+    drawSaves();
+    drawHints();
+    if (shown) waitClip(shown);
+  }
+  $('games-tv-saves-shade').addEventListener('click', () => { if (panel) closeSaves(); });
+  function onSaves(move) {
+    const { can, at } = savesAt();
+    const again = change => { Object.assign(panel, change); drawSaves(); drawHints(); };
+    if (move === 'x') closeSaves();
+    else if (panel.ask) {
+      if (move === 'left' || move === 'right') turn(Number(panel.yes), 2, move, to => again({ yes: Boolean(to) }));
+      else if (move === 'a' && panel.yes) { const act = at.acts[panel.act]; again({ act: -1, ask: false, yes: false }); act.run(); }
+      else if (move === 'a' || move === 'b') { L.sound('drop'); again({ ask: false, yes: false }); }
+    } else if (panel.act >= 0) {
+      const act = at.acts[panel.act];
+      if (move === 'up' || move === 'down') turn(panel.act, at.acts.length, move, to => again({ act: to }));
+      else if (move === 'a' && act.off) L.sound('no');
+      else if (move === 'a' && act.ask) { L.sound('pick'); again({ ask: true, yes: false }); }
+      else if (move === 'a') { again({ act: -1 }); act.run(); }
+      else if (move === 'b') { L.sound('drop'); again({ act: -1 }); }
+    } else if (move === 'up' || move === 'down') turn(can.indexOf(at), can.length, move, to => again({ at: can[to].id }));
+    else if (move === 'a' && at?.run) { if (at.off) L.sound('no'); else at.run(); }
+    else if (move === 'a' && at) { L.sound('pick'); again({ act: 0 }); }
+    else if (move === 'b') closeSaves();
+  }
+
   // THE HINTS, what the other buttons do here, each one pressed as its
   // button is; Favorite is the owner's.
   function drawHints() {
@@ -511,7 +630,10 @@
     const both = [[['lt', 'rt'], 'Console'], [['lb', 'rb'], 'Letter'], [['l3'], `Show: ${L.shows().find(s => s.on).words}`],
       ...(L.owner() ? [[['select'], g.notes?.favourite ? 'Not a favorite' : 'Favorite']] : [])];
     const at = stage && L.launch();
-    const hints = stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
+    const save = !stage && panel ? savesAt().at : null;
+    const hints = !stage && panel ? (panel.ask ? [[['a'], 'Choose'], [['b'], 'Keep it']] : panel.act >= 0 ? [[['a'], 'Choose'], [['b'], 'Back']]
+      : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
+      : stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
       : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
         : walled ? [[['a'], 'Choose'], ...both, [['b'], 'Back']] : [[['down'], 'All games'], ...both, [['b'], 'Library']];
     $('games-tv-hints').replaceChildren(...hints.map(([moves, words]) => {
@@ -586,16 +708,17 @@
     drawCovers();
     drawHints();
   }
-  // X and Y go to the Library's own Saves and Controllers, where there is one to open.
-  function toDesk(what) {
-    if (what === 'saves' ? L.saves(L.game()).off : !L.players().length) return;
+  // Y goes to the Library's own Controllers, where one is on.
+  function toDesk() {
+    if (!L.players().length) return;
     close();
-    L.desk(what);
+    L.desk();
   }
   function go(move) {
     if (!on) return;
     const g = L.game();
     if (stage) onStage(move);
+    else if (panel) onSaves(move);
     else if (asked()) onAsked(move);
     else if (walled && ['left', 'right', 'up', 'down'].includes(move)) onWall(move);
     else if (walled && (move === 'a' || move === 'b')) leaveWall(move === 'a');
@@ -615,8 +738,8 @@
     } else if (move === 'lb' || move === 'rb') letter(move === 'rb');
     else if (move === 'l3') show();
     else if (move === 'select') { if (L.owner()) favourite(); }
-    else if (move === 'x') toDesk('saves');
-    else if (move === 'y') toDesk('controllers');
+    else if (move === 'x') openSaves();
+    else if (move === 'y') toDesk();
   }
   // The keyboard moves it while nothing is open over it; a window's or a
   // menu's keys are its own. It listens first, on the window, so the key
@@ -641,7 +764,7 @@
     coming: () => { drawComing(); drawActs(); },
     saying: () => { drawSaid(); drawHints(); },
     players: () => drawActs(),
-    saves: () => drawActs(),
+    saves: () => { drawActs(); drawSaves(); if (panel) drawHints(); },
     chosen: () => { drawGame(); drawActs(); },
     launch: () => { drawPlay(); drawActs(); },
     playing: () => drawPlay(),
@@ -684,6 +807,8 @@
     root.classList.remove('games-tv--wall');
     stage = null;
     playFor = null;
+    panel = null;
+    $('games-tv-saves').hidden = true;
     $('games-tv-play').hidden = true;
     $('games-tv-play-back').replaceChildren();
     stopClip();

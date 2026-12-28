@@ -1780,8 +1780,9 @@
   // file, then those in the bin, with the day each goes. A row is its id,
   // name and note, the note whole as `full`, an icon in place of the
   // console's kind of save, `run` where pressing it does something, `off`
-  // where it cannot be pressed now, and `card` where it is a save with a
-  // menu.
+  // where it cannot be pressed now, `card` where it is a save with a
+  // menu, and `desk` where it needs a file or stands in the bin, which a
+  // view of the Library leaves here.
   function saveRows(g) {
     const { read } = cards;
     if (cards.system !== g.system || !read) return null;
@@ -1798,8 +1799,8 @@
       rows.push({ id: 'new', name: 'Start a new save', note: 'The old one is kept', off: !can, icon: '#i-add',
         run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) });
     }
-    if (read.moves) rows.push({ id: 'file', name: 'Add a save from a file', note: 'From this Mac', off: moving, icon: '#i-add', run: () => addFromFile(g) });
-    for (const c of mine.bin) rows.push({ id: String(c.id), name: c.name, note: `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, icon: '#i-trash-can', card: c });
+    if (read.moves) rows.push({ id: 'file', name: 'Add a save from a file', note: 'From this Mac', off: moving, icon: '#i-add', desk: true, run: () => addFromFile(g) });
+    for (const c of mine.bin) rows.push({ id: String(c.id), name: c.name, note: `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, icon: '#i-trash-can', desk: true, card: c });
     return rows;
   }
   // Saves' head names the game its saves are of, over `saveRows`. A save's
@@ -1869,7 +1870,9 @@
       trainers.set(f.sha1, null);
       readTrainer(f).catch(error => { console.error(error); return null; }).then(words => {
         trainers.set(f.sha1, words);
-        if (words && game === g && !$('games-saves-list').querySelector('.games-save__rename')) fillSaves();
+        if (!words || game !== g) return;
+        if (!$('games-saves-list').querySelector('.games-save__rename')) fillSaves();
+        if (face !== desk) face.saves?.();
       });
     }
     return trainers.get(f.sha1);
@@ -1883,33 +1886,47 @@
   // days; the one in use is put away first, so its game starts a new save.
   // One in the bin has Bring back alone. A move waits while
   // another runs or the emulator is open, since each reads the save as it
-  // stands.
+  // stands. `saveActs` is what the menu offers, in its order: each its
+  // words and what it runs, `off` where it waits, `ask` the words it is
+  // asked with first, as Delete is, and `desk` where it needs typing, a
+  // file or a list, which a view of the Library leaves here.
   const BIN_DAYS = 30;
+  function saveActs(g, c, trigger = null) {
+    const name = c.binned ? c.name : saveName(c, allOf(mineOf(g)));
+    const off = moving || cards.read?.running;
+    if (c.binned) return [{ words: 'Bring back', desk: true, off: moving, run: () => moveCard('Bringing the save back…', `${name} is back.`, () => R.carry.bin(g, c.id, false)) }];
+    return [
+      ...(c.in ? [] : [{ words: 'Use this save', off: off || !cards.read?.moves, run: () => moveCard('Putting the save in…', `${nameOf(g)} will play ${name}.`, () => R.carry.putIn(g, games, c.id)) }]),
+      { words: 'Rename', desk: true, off: moving, run: () => editSave(g, c, 'name') },
+      { words: c.note ? 'Change the note' : 'Add a note', desk: true, off: moving, run: () => editSave(g, c, 'note') },
+      { words: 'Duplicate', off, run: () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)) },
+      { words: 'Earlier copies', desk: true, off: moving, run: () => copiesMenu(g, c, name, trigger) },
+      { words: 'Download', desk: true, off: moving, run: () => downloadSave(g, c, name) },
+      c.in
+        ? { words: 'Delete', off, ask: `${nameOf(g)} starts a new save when you play. This one waits in the bin for ${BIN_DAYS} days, then goes for good.`,
+          run: () => moveCard('Deleting the save…', `${name} is in the bin. ${nameOf(g)} starts a new save when you play.`, () => R.carry.binInUse(g, games)) }
+        : { words: 'Delete', off: moving, ask: `It waits in the bin for ${BIN_DAYS} days, then goes for good.`,
+          run: () => moveCard('Deleting the save…', `${name} is in the bin.`, () => R.carry.bin(g, c.id, true)) },
+    ];
+  }
   function saveMenu(g, c, trigger) {
     const menu = $('games-save-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     const name = c.binned ? c.name : saveName(c, allOf(mineOf(g)));
-    const off = moving || cards.read?.running;
     menu.setAttribute('aria-label', name);
-    if (c.binned) {
-      menu.replaceChildren(menuItem(menu, 'Bring back', () => moveCard('Bringing the save back…', `${name} is back.`, () => R.carry.bin(g, c.id, false)), { off: moving }));
-    } else {
-      menu.replaceChildren(
-        ...(c.in ? [] : [menuItem(menu, 'Use this save', () => moveCard('Putting the save in…', `${nameOf(g)} will play ${name}.`, () => R.carry.putIn(g, games, c.id)), { off: off || !cards.read?.moves })]),
-        menuItem(menu, 'Rename', () => editSave(g, c, 'name'), { off: moving }),
-        menuItem(menu, c.note ? 'Change the note' : 'Add a note', () => editSave(g, c, 'note'), { off: moving }),
-        menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }),
-        menuItem(menu, 'Earlier copies', () => copiesMenu(g, c, name, trigger), { off: moving }),
-        menuItem(menu, 'Download', () => downloadSave(g, c, name), { off: moving }),
-        Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
-        c.in
-          ? menuItem(menu, 'Delete', () => askDelete(name, `${nameOf(g)} starts a new save when you play. This one waits in the bin for ${BIN_DAYS} days, then goes for good.`,
-            () => moveCard('Deleting the save…', `${name} is in the bin. ${nameOf(g)} starts a new save when you play.`, () => R.carry.binInUse(g, games))), { off, danger: true })
-          : menuItem(menu, 'Delete', () => askDelete(name, `It waits in the bin for ${BIN_DAYS} days, then goes for good.`,
-            () => moveCard('Deleting the save…', `${name} is in the bin.`, () => R.carry.bin(g, c.id, true))), { off: moving, danger: true }));
-    }
+    // What is asked first is the one that cannot be taken back, under a line of its own.
+    menu.replaceChildren(...saveActs(g, c, trigger).flatMap(({ words, run, off, ask }) => (ask
+      ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }), menuItem(menu, words, () => askDelete(name, ask, run), { off, danger: true })]
+      : [menuItem(menu, words, run, { off })])));
     window.Rux.menu.open(menu, trigger);
   }
+  // A game's saves as a view of the Library lists them, each save with what
+  // its menu offers there: its own note and, for a Pokémon game, its
+  // trainer, apart from what the row says of it.
+  const rowsFor = g => (saveRows(g) ?? []).filter(r => !r.desk).map(r => ({
+    id: r.id, name: r.name, note: r.full ?? r.note, own: r.card?.note ?? '', trainer: (r.card && trainerOf(g, r.card)) || '', new: r.id === 'new',
+    on: Boolean(r.on), off: Boolean(r.off), run: r.run ?? null, acts: r.card ? saveActs(g, r.card).filter(a => !a.desk) : [],
+  }));
   async function renderSave(fresh = false) {
     toFace('saves');
     const g = game;
@@ -3770,7 +3787,9 @@
   // the chosen console and game, and choosing either; the wall's games
   // under Show; the Shows, the chosen one `on`, and choosing one; Favorite
   // on or off for a game; each player with a controller on; and what Saves
-  // says of a game, with its rows and how many saves it has. For drawing a
+  // says of a game, with how many saves it has, whether one is moving and
+  // its console's kind of save as a picture, `saveRows` being its saves as
+  // a view lists them. For drawing a
   // game: how it stands on this Mac, its one next move as words and what
   // does it, what is known about it, and whether the theme is dark, for its
   // logo. `said` is the page's words now; `key` a controller's button as
@@ -3779,7 +3798,7 @@
   // is chosen before its clip plays; `loud` whether Sound is on and `sound`
   // one of the page's sounds made, by its name; `helper` whether
   // Rux Emu Helper answers. `front` puts the view's face in front, or the
-  // Library back; `desk` opens the Library's own Saves or Controllers.
+  // Library back; `desk` opens the Library's own Controllers.
   // For Download: whether a game waits on its console's setup, what stands
   // in its way, `stop`, which asks before a download stops, `answer`, which
   // gives the page's words their answer by its place, and `rest`, what is
@@ -3794,7 +3813,7 @@
     sound: name => sfx[name]?.(),
     dark: darkNow,
     front: inFront,
-    desk: what => toView(what === 'saves' ? 'games-saves' : 'games-pads'),
+    desk: () => toView('games-pads'),
     stands: g => stands(g),
     next: g => nextOf(g),
     about: g => ({ facts: info.get(keyOf(g))?.facts ?? null, words: info.get(keyOf(g))?.description ?? '', played: playedOf(g) }),
@@ -3822,7 +3841,8 @@
     show: setShow,
     favourite: g => mark(g, 'favourite'),
     players: playersNow,
-    saves: g => ({ ...saveNow(g), rows: saveRows(g), count: allOf(mineOf(g)).length }),
+    saves: g => ({ ...saveNow(g), count: allOf(mineOf(g)).length, moving, pic: cardSrc(g.system) }),
+    saveRows: rowsFor,
   };
   load();
 })();

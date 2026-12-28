@@ -145,13 +145,14 @@ and `games/gamepad.js`; this plan gives them a second face.
 
 - **Saves is a panel at the right.** It lists the game's saves, the one in
   use marked, with Start a new save first, and under each its last play,
-  its note and, for a Pokémon game, its trainer, badges and party.
+  its note and, for a Pokémon game, its trainer, badges and party. It
+  opens on the save in use, so a second press starts nothing.
 - **A on a save offers Use this save, Duplicate and Delete,** each
-  `games/carry.js`'s own. Delete says the save stays in the bin for 30
-  days.
+  `games/carry.js`'s own. Delete is asked first with Keep it chosen, and
+  says the save stays in the bin for 30 days.
 - **What the Library says about saves it says here:** quit the game first,
-  the save in use cannot be deleted, a console that keeps its saves in the
-  emulator.
+  deleting the save in use starts a new one, and a console that keeps its
+  saves in the emulator opens no panel.
 
 ### Controllers
 
@@ -191,9 +192,6 @@ None open.
 
 ## Tasks
 
-- [ ] The Saves panel, for every console whose saves can move, and the
-      list alone for one whose saves cannot, in place of the Library's
-      Saves view that X opens.
 - [ ] The controllers: each one on with its status, the console's buttons
       lit by presses, why one needs a fix, and Set up, in place of the
       Library's Controllers view that Y opens.

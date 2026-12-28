@@ -966,6 +966,31 @@ button.games-slot__box:disabled:hover { background: transparent; }
 /* Play's steps, then the game playing, over the view and under its line for
    words: the game's title screen filling the window behind a shade of the
    theme's background, the words at the left. */
+/* A game's saves, a panel at the right with the view dimmed beside it. The
+   row it is on is ringed, and what its menu offers opens under it. */
+.games-tv__saves { position: absolute; inset: 0; }
+.games-tv__saves[hidden] { display: none; }
+.games-tv .games-tv__saves-shade { position: absolute; inset: 0; background: color-mix(in srgb, var(--rux-background) 60%, transparent); cursor: default; }
+.games-tv__saves-in { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: calc(46 * var(--games-tv-u)); box-sizing: border-box; padding: calc(5 * var(--games-tv-u)) calc(4 * var(--games-tv-u)) calc(8 * var(--games-tv-u)); display: flex; flex-direction: column; background: var(--rux-layer-01); }
+.games-tv__saves-label { color: var(--rux-text-secondary); }
+.games-tv .games-tv__saves-of { margin: calc(.25 * var(--games-tv-u)) 0 calc(2 * var(--games-tv-u)); font-size: calc(2.75 * var(--games-tv-u)); line-height: 1.15; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.games-tv__saves-list { flex: 1; min-block-size: 0; overflow: hidden auto; scrollbar-width: none; display: flex; flex-direction: column; gap: calc(.5 * var(--games-tv-u)); margin-inline: calc(-1.25 * var(--games-tv-u)); padding: calc(.25 * var(--games-tv-u)); }
+.games-tv__save { border-radius: calc(.5 * var(--games-tv-u)); outline: calc(.25 * var(--games-tv-u)) solid transparent; outline-offset: calc(-.25 * var(--games-tv-u)); }
+.games-tv__save.is-at { outline-color: var(--rux-text-primary); background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); }
+.games-tv .games-tv__save-go { display: flex; align-items: flex-start; gap: calc(1.25 * var(--games-tv-u)); inline-size: 100%; box-sizing: border-box; padding: calc(1 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)); text-align: start; }
+.games-tv__save-mark { flex: none; inline-size: calc(3 * var(--games-tv-u)); block-size: calc(3 * var(--games-tv-u)); object-fit: contain; image-rendering: pixelated; fill: currentColor; }
+.games-tv__save-words { min-inline-size: 0; display: flex; flex-direction: column; gap: calc(.25 * var(--games-tv-u)); }
+.games-tv__save-name { display: flex; align-items: center; gap: calc(1 * var(--games-tv-u)); font-size: calc(1.75 * var(--games-tv-u)); font-weight: 600; }
+.games-tv__save-tag { flex: none; padding-inline: calc(.75 * var(--games-tv-u)); border-radius: calc(1 * var(--games-tv-u)); background: var(--rux-text-primary); color: var(--rux-background); font-size: calc(1.5 * var(--games-tv-u)); }
+.games-tv__save-note { color: var(--rux-text-secondary); overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.games-tv__save-acts { display: flex; flex-direction: column; gap: calc(.25 * var(--games-tv-u)); padding: 0 calc(1.25 * var(--games-tv-u)) calc(1 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
+.games-tv .games-tv__save-act { inline-size: 100%; block-size: calc(3 * var(--games-tv-u)); padding-inline: calc(1 * var(--games-tv-u)); border-radius: calc(.375 * var(--games-tv-u)); text-align: start; }
+.games-tv .games-tv__save-act--danger { color: var(--rux-text-error); }
+.games-tv .games-tv__save-act.is-at { background: var(--rux-text-primary); color: var(--rux-background); }
+.games-tv .games-tv__save-act[aria-disabled="true"] { opacity: .45; cursor: default; }
+.games-tv__save-ask { padding: 0 calc(1.25 * var(--games-tv-u)) calc(1.25 * var(--games-tv-u)) calc(5.5 * var(--games-tv-u)); }
+.games-tv__save-asks { font-weight: 600; }
+.games-tv__save-answers { display: flex; gap: calc(1 * var(--games-tv-u)); margin-block-start: calc(1 * var(--games-tv-u)); }
 .games-tv__play { position: absolute; inset: 0; background: var(--rux-background); }
 .games-tv__play[hidden] { display: none; }
 .games-tv__play-back { position: absolute; inset: 0; }

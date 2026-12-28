@@ -127,6 +127,24 @@ strangers, so nobody can look an address up: an account lists and changes only
 the folder named for its own id, and uploads only once it has an app, because
 anyone with a Google account can make an account there.
 
+## Logging in
+
+**`ruxio-scheduler` takes a username and a password, and `ruxio-apps` takes
+Google alone.** The Email provider is off in `ruxio-apps`, so a password opens
+nothing there, and a code sent by email would need it on again.
+
+- **The key is Ruxio website, in rux's own Google Cloud project Ruxio.** Only
+  rux handles its secret. It asks for the name, email and picture alone,
+  because anything more can need Google's review.
+- **Google shows the name Ruxio because rux proved to own ruxio.net,** through
+  the `google-site-verification` record at Cloudflare, which has to stay.
+- **Google holds the addresses of `/login/about.html` and
+  `/login/privacy.html`,** because it asks for a public page about the app and
+  one about privacy, so neither moves without changing it there.
+- **The way back in without Google is the Supabase dashboard,** which has its
+  own log-in: the account's email is changed by SQL to another Google address,
+  and Supabase joins that address to the same account.
+
 ## The check
 
 Run this against the project after any change to it. **Every number is

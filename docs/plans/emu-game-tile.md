@@ -2,38 +2,31 @@
 type: plan
 ---
 
-# Plan: Emu's game and controller tiles
+# Plan: A game's saves and version in Games
 
 ## Goal
 
-Four pieces of the chosen game's pane in Games are left:
+Three pieces of what the Library says of the chosen game are left:
 
-- **Whether its saves are carried,** in About in the game's pane, beside
-  when the game was last played.
-- **A strip of what a controller's buttons do,** while one is connected,
-  in the controller's own labels.
+- **Whether its saves are carried,** with when the game was last played.
 - **The hard drive** in place of save data, for consoles that save to their
   own memory.
 - **The 3DS's version,** once its updates can be read.
 
-The code is `games/library.js`, `games/index.html`, `games/app.css`,
-`games/gamepad.js` and the scan in `games/scan.js`.
+The code is `games/library.js`, `games/library-view.js`,
+`games/game-panel.js`, `games/app.css` and the scan in `games/scan.js`.
 
 ## Decisions
 
-- **About says last played, the saves and the version,** a line each,
-  such as `Saves carried` or `Saves on this Mac`, in About in the game's
-  pane, which `games/README.md` describes.
-- **The strip lists only what a controller does in the Library:** move, A
-  to choose or play, B to go back, as `games/gamepad.js` and the Library's
-  `onPad` have it; each button by the label printed on the controller in
-  hand, A and B on a Nintendo or Xbox pad and ✕ and ○ on a PlayStation
-  one, from `games/pads.js`'s printed names.
+- **The Library says of a game when it was last played, whether its saves
+  are carried, and its version,** the saves as `Saves carried` or `Saves on
+  this Mac`. The page says when it was last played, under the game's
+  description, and the side panel says the version.
 - **A console that saves to its own memory shows a hard drive instead of
-  save data:** Wii U and Switch now, PS3 if Emu gains it. rux draws the hard
-  drive at 32x32, and the console-art session brings it in, as with his
-  console drawings.
-- **The version line's names are in `games/versions.json`,** one line a game,
+  save data,** beside each save in the Saves panel: Wii U and Switch now,
+  PS3 if Emu gains it. rux draws the hard drive at 32x32, and the
+  console-art session brings it in, as with his console drawings.
+- **The version's names are in `games/versions.json`,** one line a game,
   each version number the scan reads by the name the game gives it; a
   number the list lacks shows as the file says it, such as `v786432`.
 - **The newest version waits on the home server's scan,** which reads
@@ -42,9 +35,12 @@ The code is `games/library.js`, `games/index.html`, `games/app.css`,
 
 ## Questions
 
-- **Where does the controller strip stand?** Option A in the Controllers
-  view of the game's pane, under the controllers; option B at the foot of
-  the game's pane, where the strip of words is.
+- **Where do the saves' words and the version stand on the page?** The
+  chosen game has one line for when it was last played, under its
+  description, and its version stands only in the side panel, from About
+  this copy in its options. Suggested: both join that line, such as
+  `Played Dec 20 · Saves carried · Version 1.2`, and the side panel keeps
+  the version.
 - **Should the Problems page stop calling an older printing a problem?** It
   says `Newer: …` today for a disc or cartridge game with a later revision,
   which goes against never warning. Suggested: yes, for those consoles only.
@@ -59,11 +55,10 @@ The code is `games/library.js`, `games/index.html`, `games/app.css`,
 
 ## Tasks
 
-- [ ] rux picks where the controller strip stands, and says go.
-- [ ] Say in About whether the game's saves are carried.
-- [ ] Add the controller strip, in the connected controller's labels.
+- [ ] Say on the chosen game's page whether its saves are carried.
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into
-      `games/brand/saves/hard-drive.png`, and Save shows it for those consoles.
-- [ ] Show the 3DS's version line as an update console's, once its update
-      can be read.
+      `games/brand/saves/hard-drive.png`, and the Saves panel shows it for
+      those consoles.
+- [ ] Show the 3DS's version as an update console's, once its update can
+      be read.

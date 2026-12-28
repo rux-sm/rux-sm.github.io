@@ -6,23 +6,24 @@ type: plan
 
 ## Goal
 
-One piece of the Library is left: the game's notes in the game's pane.
+One piece of the Library is left: the game's notes with the chosen game.
 
 ## Decisions
 
-- **Spotify guides where things stand, not how each one looks.** The three
-  panes and the bar at the window's foot stay.
 - **No theme is changed by this plan.** Games follows each theme as Design
   draws it, Rux 100 included.
-- **The game's notes stand in the game's pane, between its name and
-  About.** Who writes them is `emu-accounts.md`'s to say.
-- **Comments from other profiles are not part of this plan.** The pane
+- **The game's notes stand with the chosen game, over its fan art.** Who
+  writes them is `emu-accounts.md`'s to say.
+- **Comments from other profiles are not part of this plan.** The page
   shows the notes there are.
 
 ## Questions
 
-None open.
+- **Where do the notes stand?** The chosen game is its facts, its logo,
+  its description, when it was last played and its actions. Suggested:
+  under the description, over when it was last played, three lines at
+  most, the whole of them in Your notes in the side panel.
 
 ## Tasks
 
-- [ ] Show the game's notes in the game's pane, between its name and About.
+- [ ] Show the game's notes with the chosen game, over its fan art.

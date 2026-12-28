@@ -1,13 +1,14 @@
 /* ==========================================================================
    to-do-list.js — THE TO DO LIST, AND THE PANES OF THE BOARD'S THREE LISTS
    --------------------------------------------------------------------------
-   The board has three lists, each opening its own pane left of the week:
+   The board has three lists, each opening its own pane, a window over the board:
    the to do list and Trip prep from buttons in the toolbar, and Waiting,
    seldom used, from a row of the toolbar's ⋮. This shows and hides the
    panes, says on each button how many are due, and fills the to do list. Trip prep is departures-panel.js's and Waiting is waiting-list.js's.
-   A pane stays until its button or its close shuts it, or the board closes
-   it for room as the oldest panel open, and brings it back as it was once
-   the panel it made room for shuts.
+   A pane stays until its button, its close or Escape in it shuts it, or
+   another list opens in its place. On a narrow board, where one panel is
+   open at a time, the board also closes it for room, and brings it back as
+   it was once a panel opened from it shuts.
 
    The to do list is what people ask of the office, the `to_dos` rows, each
    a task. A Claude session adds a row through the connector, made by Rux,

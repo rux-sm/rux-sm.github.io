@@ -847,17 +847,16 @@
    colour, so a margin round it would only be a second edge: the header's line
    is its top, and it keeps clear of the screen's own insets alone. Each
    region is parted from the next by one line, drawn by the pane beside the
-   week, and none has a box. A panel in front of the board floats over it and
-   keeps the line all round it. */
+   week, and none has a box. A window over the board and a panel in front of
+   it keep the line all round. */
 [data-theme="rux-100"] .scheduler-page { --scheduler-board-gap: 0px; }
 @media (min-width: 42rem) {
   [data-theme="rux-100"] .rux--content.scheduler-board-page {
     padding: 0 var(--scheduler-safe-right) var(--scheduler-safe-bottom) var(--scheduler-safe-left);
   }
   [data-theme="rux-100"] .scheduler-page .scheduler-frame { border: 0; }
-  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane) { --scheduler-pane-edges: 1px; }
+  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-aside { --scheduler-pane-edges: 1px; }
   [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-aside { border-block: 0; border-inline-end: 0; }
-  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-to-do--pane,
   [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-viewer:not([data-expanded]) .rux--side-panel { border-block: 0; border-inline-start: 0; }
 }
 /* The Apple themes' regions are a fill on the page, so each is told apart by

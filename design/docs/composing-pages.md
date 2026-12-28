@@ -72,11 +72,11 @@ for. The scheduler's document panel and Emu's two side panes use it.
 **A window that floats over a page still in use is `frame-window`,** from the
 same file, with `js/frame-window.js`: dragged by its head, sized from its
 lower corner, moved and sized by the arrow keys, and held on screen under the
-header. The page says where it opens; what it
-holds fills it and draws its own fill, edge and shadow. It is for a form
-worked in beside what it is about. A question that has to be answered first is
-a modal, and a phone gives it the whole screen. The scheduler's trip editor
-uses it.
+header, the one last used over the others. The page says where it opens; what it
+holds fills it and draws its own fill, edge and shadow. It is for a form or a
+list worked in beside what it is about. A question that has to be answered first is
+a modal, and a phone gives it the whole screen. The scheduler's trip editor and
+its lists use it.
 
 **Every sticky header is `frame-sticky`,** from the same file, with
 `js/frame-sticky.js`: see-through until something scrolls under it, then

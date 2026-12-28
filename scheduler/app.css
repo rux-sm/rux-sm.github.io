@@ -39,7 +39,7 @@
 .scheduler-page[data-motion="off"] { --scheduler-hover-fade: 0s; }
 @media (prefers-reduced-motion: reduce) { :root { --scheduler-hover-fade: 0s; } }
 
-/* The roster, the lists' pane, the to do list and Trip prep, and the Forms and Quote
+/* The roster, the lists' windows and the Forms and Quote
    calculator panels open at Carbon's `sm`, 20rem, since what they hold reads
    the same narrower, and the week keeps the difference: the roster is a table
    edge to edge, a name beside a week of 32px squares. The document viewer
@@ -55,7 +55,7 @@
 @property --scheduler-rail-w { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --scheduler-rail-week-w { syntax: '<length>'; inherits: true; initial-value: 0px; }
 :root {
-  /* The lists' pane, the to do list and Trip prep, and the Forms and Quote
+  /* The lists' windows, the to do list's, Trip prep's and Waiting's, and the Forms and Quote
      calculator panels: Carbon's `rux--side-panel--sm`. */
   --scheduler-list-w: 20rem;
   /* The driver rail: its tiles alone, 144px, a tile and its 8px either side,
@@ -3198,7 +3198,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-aside__head {
   border-block-end: 1px solid var(--rux-border-subtle-01);
 }
-:is(.scheduler-aside > .scheduler-aside__head, .scheduler-aside__head:has(+ * > .scheduler-pane-tools:first-child)) { border-block-end: 0; }
+:is(.scheduler-aside > .scheduler-aside__head, .scheduler-aside__head:has(~ * > .scheduler-pane-tools:first-child)) { border-block-end: 0; }
 /* `heading-compact-02`, 16px at 600: the same style as the month in the
    toolbar and the trip editor's title, so the section heads read as one
    set, Fleet over the buses among them. The column headings beneath them are 14px. */
@@ -5747,10 +5747,10 @@ button.scheduler-wk__head {
   inline-size: 0;
   block-size: auto;
 }
-/* And the roster and the lists' pane leave the row altogether, having no
-   wrapper to collapse. */
+/* And the roster and a list's pane leave altogether, having no wrapper to
+   collapse; a list in its window stays, over the panel in front. */
 .scheduler-page[data-takeover]:not([data-takeover="roster"]) .scheduler-aside,
-.scheduler-page[data-takeover]:not([data-takeover="to-do"]) .scheduler-to-do--pane {
+.scheduler-page[data-takeover]:not([data-takeover="to-do"]) .scheduler-to-do--pane:not(.frame-window) {
   display: none;
 }
 /* Those two hold Carbon side panels, which overrides.css brings forward. The
@@ -5809,7 +5809,7 @@ button.scheduler-wk__head {
     block-size: auto;
   }
   .scheduler-viewer__resize { display: none; }
-  /* And the lists' pane in front takes all the inset leaves, as the editor and
+  /* And a list's pane in front takes all the inset leaves, as the editor and
      the document panel do in overrides.css. */
   .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
     inline-size: calc(100% - 2 * var(--rux-spacing-05));
@@ -5846,19 +5846,18 @@ html[data-scheduler-takeover] {
    moves on a phone's board or a narrow one, `data-board`, but the panel and
    the scrim, there being nothing beside the week there. */
 @media (min-width: 42rem) {
-  /* The roster and the lists' pane hold what is in them at their own width
-     whatever their column's, as the side panels do, so a column opening or
-     closing cuts them at its edge and lays nothing in them out again. The
-     column itself takes no least width from them: a flex item's automatic
+  /* The roster holds what is in it at its own width
+     whatever its column's, as the side panels do, so its week opening or
+     closing cuts it at its edge and lays nothing in it out again. The
+     column itself takes no least width from it: a flex item's automatic
      least width is its content's, which would open it full in its first
-     frame and leave its flex-basis nothing to grow, and a panel opening as
-     another closes would then narrow the week by a whole panel at once. */
-  .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane) {
+     frame and leave its flex-basis nothing to grow. */
+  .scheduler-page:not([data-takeover]) .scheduler-aside {
     min-inline-size: 0;
   }
-  /* What they hold is the pane's width inside the theme's region edge, so it
+  /* What it holds is the pane's width inside the theme's region edge, so it
      never runs over that line. */
-  .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane) > * {
+  .scheduler-page:not([data-takeover]) .scheduler-aside > * {
     min-inline-size: calc(var(--scheduler-pane-w) - var(--scheduler-pane-edges));
   }
   /* While a column moves, data.js's `data-pushing`, each column cuts its
@@ -5867,12 +5866,12 @@ html[data-scheduler-takeover] {
      of 8 measured. An opacity, not a transform, so nothing fixed in the
      frame is placed against it instead of the window. A document's column
      leaves its drag handle the 16px past its end. */
-  .scheduler-page[data-pushing] :is(.scheduler-aside, .scheduler-to-do--pane) { overflow: clip; }
+  .scheduler-page[data-pushing] .scheduler-aside { overflow: clip; }
   .scheduler-page[data-pushing] .scheduler-viewer { clip-path: inset(0 calc(-1 * var(--rux-spacing-05)) 0 0); }
   .scheduler-page[data-pushing] .scheduler-frame { will-change: opacity; }
 }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-aside, .scheduler-to-do--pane) {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-aside) {
     transition: flex-basis 240ms cubic-bezier(.2, 0, .38, .9), min-inline-size 240ms cubic-bezier(.2, 0, .38, .9),
       margin-inline 240ms cubic-bezier(.2, 0, .38, .9), display 240ms allow-discrete;
   }
@@ -5880,52 +5879,35 @@ html[data-scheduler-takeover] {
   .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer:has(> .scheduler-viewer__resize[data-dragging]) { transition: none; }
   /* Shut, and the place a column opens from: no width, and the gap beside
      it taken back, on the week's side of it. */
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-to-do--pane)[hidden] {
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer[hidden] {
     flex-basis: 0;
     min-inline-size: 0;
     margin-inline-end: calc(-1 * var(--scheduler-board-gap));
   }
   @starting-style {
-    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) :is(.scheduler-viewer, .scheduler-to-do--pane) {
+    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-viewer {
       flex-basis: 0;
       min-inline-size: 0;
       margin-inline-end: calc(-1 * var(--scheduler-board-gap));
     }
   }
-  /* What the lists' pane holds slides in from the left and fades up, as a
-     left-placed side panel does, and leaves the same way. The driver rail
-     never opens or shuts beside the week: it is there from the first paint,
-     and only its week's width moves. */
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-to-do--pane > * {
-    transition: opacity 150ms cubic-bezier(0, 0, .38, .9), transform 150ms cubic-bezier(0, 0, .38, .9);
-  }
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-to-do--pane[hidden] > * {
-    opacity: 0;
-    transform: translateX(-320px);
-    transition-timing-function: cubic-bezier(.2, 0, 1, .9);
-  }
-  @starting-style {
-    .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-to-do--pane > * {
-      opacity: 0;
-      transform: translateX(-320px);
-    }
-  }
 }
-/* The trip editor's window fades in and out, over the 150ms and on the
+/* A window over the board, the trip editor's or a list's, fades in and out,
+   over the 150ms and on the
    curves the panels' own fade takes, with less motion asked for too. It does
    not slide: it is not attached to a side. Opacity alone, since a transform
    would place what is fixed inside it against it. */
-.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip.frame-window {
+.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window {
   transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
 }
-.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip.frame-window[hidden] {
+.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window[hidden] {
   opacity: 0;
   transition-timing-function: cubic-bezier(.2, 0, 1, .9);
 }
 @starting-style {
-  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .scheduler-trip.frame-window { opacity: 0; }
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window { opacity: 0; }
 }
-/* In front of the board the roster and the lists' pane slide in over the
+/* In front of the board the roster and a list's pane slide in over the
    scrim as a left-placed side panel does, the scrim fading up under them, by
    Carbon's own side-panel and overlay keyframes in rux.css: an animation
    starts when the page is marked as having a panel in front, which data.js
@@ -5936,12 +5918,12 @@ html[data-scheduler-takeover] {
   animation: side-panel-overlay-entrance 150ms cubic-bezier(0, 0, .38, .9) both;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scheduler-page[data-takeover]:not([data-motion="off"]) :is(.scheduler-aside, .scheduler-to-do--pane) {
+  .scheduler-page[data-takeover]:not([data-motion="off"]) :is(.scheduler-aside, .scheduler-to-do--pane:not(.frame-window)) {
     animation: side-panel-entrance-left 150ms cubic-bezier(0, 0, .38, .9) both;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .scheduler-page[data-takeover]:not([data-motion="off"]) :is(.scheduler-aside, .scheduler-to-do--pane) {
+  .scheduler-page[data-takeover]:not([data-motion="off"]) :is(.scheduler-aside, .scheduler-to-do--pane:not(.frame-window)) {
     animation: side-panel-entrance-reduced 150ms cubic-bezier(0, 0, .38, .9) both;
   }
 }
@@ -7641,7 +7623,7 @@ html[data-scheduler-takeover] {
 .scheduler-suggest__error { color: var(--rux-text-error); }
 
 /* ══ the to do list and Trip prep ══════════════════════════════════════════════
-   The pane of each of the board's three lists, beside the week,
+   The pane of each of the board's three lists, over the week,
    `--scheduler-list-w` wide. to-do-list.js shows it and fills the to do list,
    departures-panel.js fills Trip prep and waiting-list.js Waiting. Every row of each
    list is a tile, as a bus and a driver are, and what opens in place, a
@@ -7665,20 +7647,25 @@ html[data-scheduler-takeover] {
   overflow-y: auto;
   overscroll-behavior: none;
 }
-/* Each list's pane, the to do list's, Trip prep's and Waiting's: a region of the board like the
-   roster, left of the week where data.js orders it among the open panels, on
+/* Each list's pane, the to do list's, Trip prep's and Waiting's: on
    the surface the schedule is on, under the roster's own head, a title and
-   the close control. It never shrinks, the schedule giving way instead, and
-   it takes the height app.js gives it. */
+   the close control. It stands over the board in Design's `frame-window`,
+   which gives it its place and its size, and in front of a narrow board as
+   every panel does. */
 .scheduler-to-do--pane {
   --scheduler-pane-w: var(--scheduler-list-w);
   /* A tile's inset round its lines, at its sides and above and below, the
      8px a bus's and a driver's keep. */
   --scheduler-list-inset: var(--rux-spacing-03);
   --scheduler-row-inset: var(--rux-spacing-03);
-  flex: 0 0 var(--scheduler-list-w);
-  inline-size: var(--scheduler-list-w);
   background: var(--rux-layer);
+}
+/* Over the board it takes an edge in every theme, as the trip editor's window
+   does, the board under it being its own colour in some, and the theme's
+   lift. */
+.scheduler-to-do--pane.frame-window {
+  border: 1px solid var(--rux-border-subtle-01);
+  box-shadow: var(--scheduler-lift, 0 2px 6px var(--rux-shadow));
 }
 /* Each list fills the pane under its head; its tiles stand 8px in from
    the pane's sides. */

@@ -110,8 +110,8 @@
 /* A WINDOW OVER THE PAGE, `frame-window`: a box that floats over the page
    without setting it aside, so the page behind keeps its width and stays in
    use. It is dragged by its head and sized from its lower corner, and
-   js/frame-window.js holds its place, which it writes into the four custom
-   properties here. It is a fixed box rather than the browser's popover, so
+   js/frame-window.js holds its place and its turn among the page's windows,
+   which it writes into the five custom properties here. It is a fixed box rather than the browser's popover, so
    it stands under the header, Carbon's menus and its modals, which what it
    holds may open, and over a pane brought in front of the page. What it
    holds fills it and draws its own fill, edge, corners and shadow. Its two
@@ -124,7 +124,7 @@
   inset: var(--frame-window-y, 4rem) auto auto var(--frame-window-x, 1rem);
   inline-size: var(--frame-window-w, 24rem);
   block-size: var(--frame-window-h, 40rem);
-  z-index: 1002;
+  z-index: calc(1002 + var(--frame-window-z, 0));
 }
 .frame-window[hidden] { display: none; }
 .frame-window__head { cursor: grab; touch-action: none; user-select: none; }
@@ -138,6 +138,8 @@
   background: none;
   outline: 0;
 }
+/* A box the page is not floating now is no window, so it has no handles. */
+:not(.frame-window) > :is(.frame-window__move, .frame-window__size) { display: none; }
 .frame-window__move { inset: 0 0 auto; block-size: 2.5rem; pointer-events: none; }
 .frame-window__size {
   inset: auto 0 0 auto;

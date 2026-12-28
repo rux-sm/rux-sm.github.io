@@ -63,9 +63,9 @@ forwards.
 | Date: the month in view, and its calendar | toolbar's first button, a calendar glyph and the month, over the days, after the title Fleet over the buses, which a phone leaves out; a press opens the calendar, and a swipe on it, or M or Y held with ←/→, turns a month or a year, its tooltip saying so | — | `data.js`, `app.css` |
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); a phone has no arrows: a finger scrolls By bus across the days, and a swipe across By day steps it a week | Today is wide screens and phones | `data.js` |
 | By bus, By day | on a phone, two toggle icon buttons at the toolbar's end, a bus and a list, the one shown pressed; the week stands in place of the board, By bus first. By bus: a row a bus, its number over its type opening the vehicle's screen, a bar a trip, green while its bus is out, today the brighter, where it goes over who drives it, today's column shaded down the rows, an empty day starting New trip on that bus and day, No bus yet's counts opening By day at that day. By day: the week's seven days, a tap bringing a day to the top, then each day's head with its trips and free buses and a row a trip, which opens the trip's screen | a phone | `week-views.js`, `data.js` |
-| To do list | toolbar; pane on the left | not on a phone, where it is More → To do | `to-do-list.js`, `to-do-rows.js` |
-| Trip prep | toolbar, the clipboard; day menu, every leg leaving that day | not on a phone | `departures-panel.js`, `departures.js` |
-| Waiting | ⋮ → Waiting; pane on the left, shut by its × | not on a phone, where it is More → To do | `waiting-list.js`, `waiting.js` |
+| To do list | toolbar; window over the board, dragged by its head and sized from its corner | not on a phone, where it is More → To do | `to-do-list.js`, `to-do-rows.js` |
+| Trip prep | toolbar, the clipboard; window over the board, as the to do list's; day menu, every leg leaving that day | not on a phone | `departures-panel.js`, `departures.js` |
+| Waiting | ⋮ → Waiting; window over the board, as the to do list's, shut by its × | not on a phone, where it is More → To do | `waiting-list.js`, `waiting.js` |
 | Cancelled trips | ⋮ → Show cancelled trips; a band under No bus, its × hiding it again | — | `data.js` |
 | Forms | ⋮ → Forms; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
 | Quote calculator | ⋮ → Quote calculator; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |

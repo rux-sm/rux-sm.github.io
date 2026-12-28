@@ -11,6 +11,11 @@
    always shows. The place asked for is kept as asked, so a browser window
    made small and large again leaves it where it was.
 
+   THE WINDOW LAST USED STANDS OVER THE OTHERS: a press in one or the focus
+   coming to it raises it, as `raise` does for one the page has just opened.
+   Each keeps its place in the order, `--frame-window-z`, over the page and
+   under the header, Carbon's menus and its modals.
+
    A DRAG IS ONE WRITE A FRAME. The pointer is captured by what it went down
    on, so a frame under it does not take the drag. A button or a link in the
    head keeps its own press.
@@ -24,8 +29,9 @@
                  the page's own place
      step        px an arrow key moves or sizes it, 16 unless given; Shift
                  makes it four steps
-   and returns { place(at), held(at) }: `place` puts it there, and `held`
-   answers where a place would be drawn.
+   and returns { place(at), held(at), raise() }: `place` puts it there,
+   `held` answers where a place would be drawn, and `raise` stands it over
+   the page's other windows.
    ========================================================================== */
 
 /* BEHAVIOUR: derived · rux's own — Carbon has no window to capture. It was
@@ -36,6 +42,15 @@
   const Rux = (window.Rux = window.Rux || {});
   // How much of the head stays on screen past either side, in px.
   const GRIP = 120;
+  // The page's windows, the one on top last.
+  const order = [];
+  function raiseBox(box) {
+    if (order.at(-1) === box) return;
+    const at = order.indexOf(box);
+    if (at >= 0) order.splice(at, 1);
+    order.push(box);
+    order.forEach((b, i) => b.style.setProperty('--frame-window-z', String(i)));
+  }
 
   function attach(box, { head, label = 'the window', min = { w: 320, h: 320 }, moved = () => {}, reset = () => {}, step = 16 }) {
     let asked = null;
@@ -133,7 +148,12 @@
       if (box.classList.contains('frame-window') && !e.target.closest(presses)) reset();
     });
     window.addEventListener('resize', draw);
-    return { place, held };
+    const raise = () => raiseBox(box);
+    raise();
+    // Heard on the way down, so a control that keeps its press to itself raises it too.
+    box.addEventListener('pointerdown', raise, true);
+    box.addEventListener('focusin', raise);
+    return { place, held, raise };
   }
 
   Rux.frameWindow = { attach };

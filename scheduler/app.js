@@ -102,17 +102,6 @@
     }
     if (avail && avail.style.maxBlockSize) avail.style.removeProperty('max-block-size');
 
-    /* The lists' panes, the to do list and Trip prep, take the same height and scroll
-       inside it, shut or not, as the roster does, and give it up in front of
-       the board, where their own insets are their height. */
-    for (const toDo of document.querySelectorAll('.scheduler-to-do--pane')) {
-      if (getComputedStyle(toDo).position !== 'fixed') {
-        if (toDo.style.blockSize !== panelNext) toDo.style.blockSize = panelNext;
-      } else if (toDo.style.blockSize) {
-        toDo.style.removeProperty('block-size');
-      }
-    }
-
     /* The document panels get a definite `block-size`, not
        a cap: the side panel inside each resolves `block-size: 100%` against
        this box, and a percentage against a parent with only a maximum resolves

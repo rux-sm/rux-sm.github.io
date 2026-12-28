@@ -1,16 +1,16 @@
 /* ==========================================================================
-   tv.js — the TV screen, the Library's other face
+   tv.js — the Library in one layout, its other face until it is the page
    --------------------------------------------------------------------------
-   One game fills the window, for a controller: its fan art behind
-   everything, the consoles in a row across the top, the game's facts, logo,
-   description and when it was last played at the left, its screenshot and
-   then its clip in a screen at the right, three actions under the game, a
-   strip of the console's covers along the foot with the chosen one in the
-   middle, a line for the page's words and, under it, what the buttons do.
-   Down opens the wall, the console's every game as rows of covers with the
-   chosen one's name and facts at the foot: A goes back to the one game on
-   the cover chosen there, and B, or up from the top row, to the game it
-   was on.
+   One page for a controller and a pointer alike. The playlists and the
+   consoles stand in a row across the top. Under it the chosen game fills
+   the page over its fan art: its facts, its logo, its description, when it
+   was last played and its actions at the left, and at the right a screen
+   with a moment in play and then its clip. Under the game is the wall, the
+   chosen console's or playlist's games as rows of covers under its name
+   and how many there are. The page scrolls: past the game, a band under
+   the top row stands for it, its cover, its name and the same actions, so
+   Play is never off the screen. One line at the foot is the page's place
+   for words and, under it, what the buttons do.
 
    A on a game this Mac lacks downloads it, a bar filling along its cover,
    and on one that is coming asks before it stops. Play shows its steps
@@ -20,20 +20,25 @@
    It draws only what `R.library` hands it and changes nothing itself: the
    Library chooses, plays and downloads, and tells this face what changed.
    The TV button over the Library's wall opens it, and so does ?tv, or the
-   page's start where it was the face open last on this Mac; B goes back to
-   the Library. It is offered where the helper answers and the window is as
-   wide as the Library's three panes, 65.25rem.
+   page's start where it was the face open last on this Mac; B on the
+   wall's first row goes back to the Library. It is offered where the
+   helper answers and the window is as wide as the Library's three panes,
+   65.25rem.
 
-   The arrows choose a game, a trigger the console before or after, a
-   bumper the first game of the letter before or after, A is the game's
-   next move, and Start too, on the wall as well; the left stick pressed in
-   turns Show, Select makes a favourite, X opens the game's saves in a
-   panel at the right, and Y goes to the Library's own Controllers. The
-   keyboard has the same moves: the arrow keys,
-   Return, Esc, Q and E, [ and ], S, F, X and Y. Every part can be pressed,
-   each hint too, and the pointer hides while a controller is in use. A
-   move makes one of the Library's small sounds where Sound is on: its
-   click where it chose something, its thud where it went back.
+   The arrows choose a cover, and the page scrolls so it shows: to its top
+   for a cover in the first row, else past the game. Up from the first row
+   goes to the top row, where left and right move over the playlists and
+   consoles, A chooses one, and down or B goes back to the covers. A
+   trigger chooses the console before or after, a bumper the first game of
+   the letter before or after, A is the game's next move, and Start too;
+   the left stick pressed in turns Show, Select makes a favourite, X opens
+   the game's saves in a panel at the right, Y goes to the Library's own
+   Controllers, the right stick scrolls, and B on a lower row goes to the
+   wall's top. The keyboard has the same moves: the arrow keys, Return,
+   Esc, Q and E, [ and ], S, F, X and Y. Every part can be pressed, each
+   hint too, and the pointer hides while a controller is in use. A move
+   makes one of the Library's small sounds where Sound is on: its click
+   where it chose something, its thud where it went back.
    ========================================================================== */
 (() => {
   'use strict';
@@ -50,9 +55,13 @@
   // The Library's hand, once the view is open, and whether it is.
   let L = null;
   let on = false;
-  // Whether the wall is open, and the game the one-game screen was on when it opened.
-  let walled = false;
-  let from = null;
+  // Where the arrows are, on the wall's covers or in the top row, and there
+  // the place they are on; and whether the page is scrolled past the game,
+  // so the band stands for it.
+  let zone = 'wall';
+  let topAt = 0;
+  let banded = false;
+  const page = $('games-tv-page');
 
   // The page's frame and the Library stand still behind the view, so the
   // focus stays in it.
@@ -80,10 +89,10 @@
   // keyboard was used last or no controller is on.
   const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Enter: 'a', ' ': 'a', Escape: 'b',
     q: 'lt', e: 'rt', '[': 'lb', ']': 'rb', f: 'select', x: 'x', y: 'y', s: 'l3' };
-  const TYPED = { a: 'Return', b: 'Esc', x: 'X', y: 'Y', lt: 'Q', rt: 'E', lb: '[', rb: ']', l3: 'S', select: 'F', down: '↓' };
+  const TYPED = { a: 'Return', b: 'Esc', x: 'X', y: 'Y', lt: 'Q', rt: 'E', lb: '[', rb: ']', l3: 'S', select: 'F' };
   let byPad = false;
   const padOn = () => [...(navigator.getGamepads?.() ?? [])].some(Boolean);
-  const cap = move => el('span', 'games-tv__key', byPad && padOn() && move !== 'down' ? L.key(move) : TYPED[move]);
+  const cap = move => el('span', 'games-tv__key', byPad && padOn() ? L.key(move) : TYPED[move]);
   function usePad(yes) {
     if (yes === byPad) return;
     byPad = yes;
@@ -92,42 +101,60 @@
     drawActs();
     drawPlay();
     drawHints();
-    drawStrip();
+    drawWall();
   }
 
-  // THE CONSOLES, each its drawing, the chosen one's name beside it; one
-  // this Mac is not set up for is faded. They are drawn again only where
-  // they or how they stand have changed.
-  const said = { consoles: '', strip: '', wall: '', acts: '', play: '', answers: '', asked: '' };
-  function drawConsoles() {
-    const all = L.consoles();
+  // THE TOP ROW, the playlists and then the consoles: a playlist its
+  // picture and a console its drawing, each with its name while it is
+  // chosen, under the pointer or under the arrows; a console this Mac is
+  // not set up for is faded. It is drawn again only where its places or how
+  // they stand have changed, and scrolled sideways so the one the arrows
+  // are on, else the chosen one, shows.
+  const said = { places: '', wall: '', acts: '', play: '', answers: '', asked: '' };
+  const places = () => [...L.lists().map(p => ({ ...p, list: true })), ...L.consoles()];
+  const isNow = p => (p.list ? p.id === L.list() : !L.list() && p.id === L.chosen());
+  function drawPlaces() {
+    const all = places();
     const key = JSON.stringify(all);
-    const row = $('games-tv-consoles');
-    if (key !== said.consoles) {
-      said.consoles = key;
-      row.replaceChildren(...all.map(c => {
-        const li = el('li');
-        const b = el('button', `games-tv__console${c.state === 'away' ? ' games-tv__console--away' : ''}`);
+    const row = $('games-tv-places');
+    if (key !== said.places) {
+      said.places = key;
+      row.replaceChildren(...all.map((p, i) => {
+        // The last playlist stands apart from the first console.
+        const li = el('li', p.list && !all[i + 1]?.list ? 'games-tv__place-last' : '');
+        const away = p.state === 'away';
+        const b = el('button', `games-tv__place${away ? ' games-tv__place--away' : ''}`);
         b.type = 'button';
         b.tabIndex = -1;
-        b.dataset.console = c.id;
-        b.setAttribute('aria-label', `${c.name}${c.state === 'away' ? ', not set up' : ''}`);
-        const art = el('img', 'games-tv__console-art');
-        Object.assign(art, { src: `brand/consoles/${c.id}.png`, alt: '', decoding: 'async' });
-        art.addEventListener('error', () => { art.remove(); b.classList.add('games-tv__console--word'); });
-        b.append(art, el('span', 'games-tv__console-name', c.name));
-        b.addEventListener('click', () => choose(c.id));
+        b.setAttribute('aria-label', `${p.name}${away ? ', not set up' : ''}`);
+        if (p.list) b.append(L.listPicture(p.id));
+        else {
+          const art = el('img', 'games-tv__place-art');
+          Object.assign(art, { src: `brand/consoles/${p.id}.png`, alt: '', decoding: 'async' });
+          art.addEventListener('error', () => { art.remove(); b.classList.add('games-tv__place--word'); });
+          b.append(art);
+        }
+        b.append(el('span', 'games-tv__place-name', p.name));
+        b.addEventListener('click', () => { zone = 'wall'; toPlace(p, true); });
         li.append(b);
         return li;
       }));
     }
-    for (const b of row.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.console === L.chosen()));
+    root.classList.toggle('games-tv--top', zone === 'top');
+    let shows = null;
+    [...row.children].forEach((li, i) => {
+      const at = zone === 'top' && i === topAt;
+      li.firstChild.setAttribute('aria-pressed', String(isNow(all[i])));
+      li.firstChild.classList.toggle('is-at', at);
+      if (at || (!shows && zone !== 'top' && isNow(all[i]))) shows = li;
+    });
+    if (!shows) return;
+    const from = shows.offsetLeft, to = from + shows.offsetWidth;
+    if (from < row.scrollLeft) row.scrollLeft = from - shows.offsetWidth;
+    else if (to > row.scrollLeft + row.clientWidth) row.scrollLeft = to + shows.offsetWidth - row.clientWidth;
   }
 
-  // THE STRIP, the console's games under Show, the chosen one's cover in
-  // the middle: the track is moved so that cover's middle is the window's.
-  // It is built again only where its games have changed, and then stands
-  // in its place at once.
+  // THE COVERS. A download's bar fills along its cover's foot.
   const fillOf = s => `${s.total ? Math.round(s.done / s.total * 100) : 0}%`;
   // How far each download has come, on its covers in place.
   function drawComing() {
@@ -158,105 +185,101 @@
       art.append(bar);
     }
     b.append(art);
-    b.addEventListener('click', () => { if (g === L.game()) go('a'); else pick(g); });
+    // A pointer's press chooses a cover where the page stands, and on the chosen one is its next move.
+    b.addEventListener('click', () => { zone = 'wall'; if (g === L.game()) go('a'); else pick(g, { still: true }); });
     li.append(b);
     return li;
   }
-  function place() {
-    const track = $('games-tv-track');
-    const at = track.querySelector('[aria-pressed="true"]')?.parentElement;
-    track.style.transform = `translateX(${root.clientWidth / 2 - (at ? at.offsetLeft + at.offsetWidth / 2 : 0)}px)`;
-  }
-  function drawStrip() {
+  // THE WALL, the chosen console's or playlist's games under Show, as rows
+  // of covers under the game, each as wide as its own box, with what they
+  // are and how many over them. It is built again only where its games
+  // have changed.
+  function drawWall() {
     const g = L.game();
     const all = games();
-    const track = $('games-tv-track');
+    const grid = $('games-tv-grid');
     const key = all.map(x => `${keyOf(x)} ${L.stands(x).state} ${L.waits(x)} ${Boolean(x.notes?.favourite)}`).join('\n');
-    const built = key !== said.strip;
-    if (built) {
-      said.strip = key;
-      track.replaceChildren(...all.map(coverItem));
+    if (key !== said.wall) {
+      said.wall = key;
+      grid.replaceChildren(...all.map(coverItem));
     }
-    for (const b of track.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.game === keyOf(g)));
-    // A strip just built stands in its place without sliding there.
-    track.classList.toggle('games-tv__track--still', built);
-    place();
-    if (built) { track.getBoundingClientRect(); track.classList.remove('games-tv__track--still'); }
+    for (const b of grid.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.game === keyOf(g)));
     const show = L.shows().find(s => s.on);
+    const list = L.lists().find(p => p.id === L.list());
+    $('games-tv-head-name').textContent = list ? list.name : L.consoles().find(c => c.id === L.chosen())?.name ?? '';
+    $('games-tv-count').textContent = [show.id !== 'all' ? show.words : '', all.length ? `${all.length} game${all.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
     const none = $('games-tv-none');
     // No favourites: the Library's words name its star, so the view names its own button.
     none.textContent = all.length ? '' : show.id !== 'favourite' ? show.none
       : `No favorites yet.${L.owner() ? ` Press ${byPad && padOn() ? L.key('select') : TYPED.select} on a game to make it one.` : ''}`;
     none.hidden = all.length > 0;
-    const at = all.indexOf(g);
-    $('games-tv-count').textContent = [show.id !== 'all' ? show.words : '', at < 0 ? '' : `${at + 1} of ${all.length}`].filter(Boolean).join(' · ');
   }
-
-  // THE WALL, the same games as rows of covers, each as wide as its own
-  // box, scrolled so the chosen one shows: in the middle as the wall opens
-  // or is built again, else only as far as it must. The browser times that
-  // scroll, which Carbon has no curve for.
-  function drawWall(jump = false) {
-    const grid = $('games-tv-grid');
-    if (said.strip !== said.wall) {
-      said.wall = said.strip;
-      grid.replaceChildren(...games().map(coverItem));
-      jump = true;
+  // The chosen game's cover on the wall, and whether it is under the first row.
+  const coverAt = () => $('games-tv-grid').querySelector('[aria-pressed="true"]')?.parentElement ?? null;
+  const low = () => { const at = coverAt(); return Boolean(at) && at.offsetTop > at.parentElement.firstElementChild.offsetTop; };
+  // How far the page scrolls before the wall's head meets the band.
+  const past = () => $('games-tv-hero').offsetHeight - $('games-tv-places').offsetHeight - $('games-tv-band').offsetHeight;
+  // THE PAGE SCROLLED SO THE CHOSEN COVER SHOWS: to its top for a cover in
+  // the first row, where the game stands whole, else past the game, so the
+  // band stands for it, and from there only as far as the cover needs. The
+  // browser times that scroll, which Carbon has no curve for.
+  function follow(jump = false) {
+    const at = coverAt();
+    let to = 0;
+    if (at && low()) {
+      const r = at.getBoundingClientRect();
+      const top = r.top - page.getBoundingClientRect().top + page.scrollTop;
+      const gap = r.height * 0.12;
+      const head = $('games-tv-places').offsetHeight + $('games-tv-band').offsetHeight;
+      const least = Math.max(past(), top + r.height + gap + $('games-tv-foot').offsetHeight - page.clientHeight);
+      to = Math.min(Math.max(page.scrollTop, least), top - head - gap);
     }
-    const key = keyOf(L.game());
-    let at = null;
-    for (const b of grid.querySelectorAll('button')) {
-      const pressed = b.dataset.game === key;
-      b.setAttribute('aria-pressed', String(pressed));
-      if (pressed) at = b;
-    }
-    at?.scrollIntoView({ block: jump ? 'center' : 'nearest', behavior: jump || calm() ? 'auto' : 'smooth' });
+    if (Math.abs(to - page.scrollTop) < 1) return;
+    page.scrollTo({ top: to, behavior: jump || calm() ? 'auto' : 'smooth' });
   }
-  function drawCovers() {
-    drawStrip();
-    if (walled) drawWall();
+  // Past the game's own actions the band is in, and the clip waits.
+  function scrolled() {
+    if (!on) return;
+    root.classList.toggle('games-tv--scrolled', page.scrollTop > 1);
+    const now = page.scrollTop > past() - $('games-tv-band').offsetHeight;
+    if (now === banded) return;
+    banded = now;
+    root.classList.toggle('games-tv--band', banded);
+    $('games-tv-band').inert = !banded;
+    if (banded) stopClip(); else if (shown && !stage && !panel) waitClip(shown);
   }
-  function openWall() {
-    if (!games().length) return;
-    L.sound('pick');
-    walled = true;
-    from = L.game();
-    root.classList.add('games-tv--wall');
-    stopClip();
-    drawWall(true);
-    drawHints();
-  }
-  // Back to the one game: on the cover chosen on the wall, or on the game it was on.
-  function leaveWall(chosen) {
-    L.sound('drop');
-    walled = false;
-    root.classList.remove('games-tv--wall');
-    if (!chosen && from && from !== L.game() && games().includes(from)) L.pick(from);
-    from = null;
-    // The strip is built again, so it stands on its game without sliding there.
-    said.strip = '';
-    drawStrip();
-    drawGame();
-    drawActs();
-    drawHints();
-    if (shown) waitClip(shown);
-  }
+  page.addEventListener('scroll', scrolled, { passive: true });
   // An arrow on the wall: the cover before or after, or the one nearest
-  // above or below; up from the top row leaves the wall.
+  // above or below; up from the first row goes to the top row.
+  function toTop() {
+    L.sound('pick');
+    zone = 'top';
+    topAt = Math.max(0, places().findIndex(isNow));
+    drawPlaces();
+    drawHints();
+  }
   function onWall(move) {
     const all = games();
     const items = [...$('games-tv-grid').children];
     const at = all.indexOf(L.game());
-    if (at < 0) { if (move === 'up') leaveWall(false); else pick(all[0]); return; }
+    if (at < 0) { if (move === 'up') toTop(); else if (all.length) pick(all[0]); return; }
     if (move === 'left' || move === 'right') { const to = all[at + (move === 'right' ? 1 : -1)]; if (to) pick(to); return; }
     const tops = [...new Set(items.map(li => li.offsetTop))].sort((a, b) => a - b);
     const row = tops.indexOf(items[at].offsetTop) + (move === 'down' ? 1 : -1);
-    if (row < 0) { leaveWall(false); return; }
+    if (row < 0) { toTop(); return; }
     if (row >= tops.length) return;
     const middle = li => li.offsetLeft + li.offsetWidth / 2;
     let to = -1;
     items.forEach((li, i) => { if (li.offsetTop === tops[row] && (to < 0 || Math.abs(middle(li) - middle(items[at])) < Math.abs(middle(items[to]) - middle(items[at])))) to = i; });
     pick(all[to]);
+  }
+  // In the top row: left and right move over its places, A chooses the one
+  // the arrows are on, and down or B goes back to the covers.
+  function onTop(move) {
+    const all = places();
+    if (move === 'left' || move === 'right') turn(topAt, all.length, move, to => { topAt = to; drawPlaces(); });
+    else if (move === 'a') { zone = 'wall'; toPlace(all[topAt]); drawPlaces(); drawHints(); }
+    else if (move === 'down' || move === 'b') { L.sound('drop'); zone = 'wall'; drawPlaces(); drawHints(); }
   }
 
   // A PICTURE TAKES ITS PLACE ONCE IT HAS LOADED, over the one before it,
@@ -280,10 +303,12 @@
     place.append(img);
   }
 
-  // THE GAME: its fan art behind everything; its logo, or its name in
-  // words where it has none, its place empty until one is known; and in its
-  // screen a moment in play, then, once the game has been chosen a while,
-  // its clip, with sound where Sound is on and Chrome lets it play so.
+  // THE GAME: its fan art behind it; its logo, or its name in words where
+  // it has none, its place empty until one is known; and in its screen a
+  // moment in play, then, once the game has been chosen a while and while
+  // the page is not scrolled past it, its clip, with sound where Sound is
+  // on and Chrome lets it play so. The band has its cover, its logo, its
+  // name in words until then, and its facts.
   let shown = null;
   let clipTimer = 0;
   function stopClip() {
@@ -297,7 +322,7 @@
     video.remove();
   }
   function waitClip(g) {
-    if (calm() || document.hidden || walled) return;
+    if (calm() || document.hidden || banded) return;
     clipTimer = setTimeout(async () => {
       const url = await R.clip(g).catch(error => { console.error(error); return null; });
       if (!url) return;
@@ -316,7 +341,12 @@
     const words = () => { if (shown === g) place.replaceChildren(el('span', 'games-tv__title', nameOf(g))); };
     const logo = R.logo(g, words, L.dark());
     logo.className = 'games-tv__logo';
-    logo.addEventListener('load', () => { if (shown === g) place.replaceChildren(logo); }, { once: true });
+    logo.addEventListener('load', () => {
+      if (shown !== g) return;
+      place.replaceChildren(logo);
+      // The band's is the same picture, in place of the name in words.
+      $('games-tv-band-name').replaceChildren(Object.assign(logo.cloneNode(), { className: 'games-tv__band-logo', alt: nameOf(g) }));
+    }, { once: true });
   }
   function drawGame() {
     const g = L.game();
@@ -324,14 +354,12 @@
     $('games-tv-facts').textContent = [facts?.genre, facts?.year, R.playersOf(facts)].filter(Boolean).join(' · ');
     $('games-tv-words').textContent = words;
     $('games-tv-played').textContent = played;
-    // The same, in words, at the wall's foot.
-    $('games-tv-info-name').textContent = nameOf(g);
-    $('games-tv-info-facts').textContent = $('games-tv-facts').textContent;
-    $('games-tv-info-words').textContent = words;
-    $('games-tv-info-played').textContent = played;
+    $('games-tv-band-facts').textContent = $('games-tv-facts').textContent;
     if (shown === g) return;
     shown = g;
     $('games-tv-name').replaceChildren();
+    $('games-tv-band-name').replaceChildren(el('span', 'games-tv__band-title', nameOf(g)));
+    $('games-tv-band-cover').replaceChildren(R.cover(g, 'games-cover-art'));
     drawLogo();
     const back = $('games-tv-back');
     wait(back, L.pixels(R.backdrop(g, () => { if (shown === g) settle(back); }), g.system), g, 'games-tv__art');
@@ -343,7 +371,8 @@
   // A logo's black is drawn white on a dark theme, so it is drawn again when the theme changes.
   new MutationObserver(() => { if (on) drawLogo(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-  // THE THREE ACTIONS, each with its button: the game's next move, Play or
+  // THE THREE ACTIONS, under the game and in the band alike, each with its
+  // button: the game's next move, Play or
   // Download with its size; Saves with how many, greyed where there is none
   // to choose; and the controllers, Ready or Needs a fix, greyed where none
   // is on. They are drawn again only where one has changed, so a press is
@@ -361,7 +390,7 @@
     const key = JSON.stringify([all, note, byPad && padOn() && L.key('a')]);
     if (key === said.acts) return;
     said.acts = key;
-    $('games-tv-acts').replaceChildren(...all.map(([move, label, off, kind]) => {
+    const made = () => [...all.map(([move, label, off, kind]) => {
       const b = el('button', `games-tv__act${kind === 'main' ? ' games-tv__act--main' : ''}`);
       b.type = 'button';
       b.tabIndex = -1;
@@ -369,9 +398,11 @@
       b.append(cap(move));
       if (kind && kind !== 'main') b.append(el('span', `games-tv__dot games-tv__dot--${kind}`));
       b.append(el('span', 'games-tv__act-words', label));
-      b.addEventListener('click', () => go(move));
+      b.addEventListener('click', () => { zone = 'wall'; go(move); });
       return b;
-    }), el('span', 'games-tv__act-note', note));
+    }), el('span', 'games-tv__act-note', note)];
+    $('games-tv-acts').replaceChildren(...made());
+    $('games-tv-band-acts').replaceChildren(...made());
   }
 
   // THE LINE FOR WORDS, the page's own: what a move is doing, what it did
@@ -635,7 +666,7 @@
       : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
       : stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
       : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
-        : walled ? [[['a'], 'Choose'], ...both, [['b'], 'Back']] : [[['down'], 'All games'], ...both, [['b'], 'Library']];
+        : zone === 'top' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, [['b'], low() ? 'Top' : 'Library']];
     $('games-tv-hints').replaceChildren(...hints.map(([moves, words]) => {
       const hint = el('span', 'games-tv__hint');
       const one = moves.length === 1;
@@ -654,22 +685,27 @@
     }));
   }
 
-  // THE MOVES.
-  function pick(g) {
-    if (g !== L.game()) L.sound('pick');
+  // THE MOVES. A game chosen by an arrow is scrolled to; one chosen by the
+  // pointer leaves the page where it stands, and one gone back to makes no
+  // click.
+  function pick(g, { still = false, quiet = false } = {}) {
+    if (!quiet && g !== L.game()) L.sound('pick');
     L.pick(g);
-    drawCovers();
+    drawWall();
+    if (!still) follow();
     drawGame();
     drawActs();
     drawHints();
   }
-  function choose(id) {
-    if (id === L.chosen()) return;
+  // A playlist or a console chosen: the pointer's opens at the page's top,
+  // and an arrow's or a trigger's on the game it was last on.
+  function toPlace(p, atTop = false) {
+    if (isNow(p)) { drawPlaces(); drawHints(); return; }
     L.sound('pick');
-    L.choose(id);
-    from = null;
-    drawConsoles();
-    drawCovers();
+    if (p.list) L.chooseList(p.id); else L.choose(p.id);
+    drawPlaces();
+    drawWall();
+    if (atTop) page.scrollTo({ top: 0, behavior: 'auto' }); else follow(true);
     drawGame();
     drawActs();
     drawHints();
@@ -696,7 +732,8 @@
     L.show(all[(all.findIndex(s => s.on) + 1) % all.length].id);
     const now = games();
     if (now.length && !now.includes(L.game())) L.pick(now[0]);
-    drawCovers();
+    drawWall();
+    follow(true);
     drawGame();
     drawActs();
     drawHints();
@@ -705,7 +742,7 @@
     L.sound('pick');
     await L.favourite(L.game());
     if (!on) return;
-    drawCovers();
+    drawWall();
     drawHints();
   }
   // Y goes to the Library's own Controllers, where one is on.
@@ -720,21 +757,18 @@
     if (stage) onStage(move);
     else if (panel) onSaves(move);
     else if (asked()) onAsked(move);
-    else if (walled && ['left', 'right', 'up', 'down'].includes(move)) onWall(move);
-    else if (walled && (move === 'a' || move === 'b')) leaveWall(move === 'a');
-    else if (move === 'down') openWall();
-    else if (move === 'left' || move === 'right') {
-      const all = games();
-      const at = all.indexOf(g);
-      const to = at < 0 ? all[0] : all[at + (move === 'right' ? 1 : -1)];
-      if (to) pick(to);
-    } else if (move === 'a' || move === 'start') {
+    else if (zone === 'top') onTop(move);
+    else if (['left', 'right', 'up', 'down'].includes(move)) onWall(move);
+    else if (move === 'a' || move === 'start') {
       const [, run] = L.next(g);
       if (run) run(); else if (L.stands(g).state === 'arriving') L.stop(g);
-    } else if (move === 'b') { L.sound('drop'); close(); }
-    else if (move === 'lt' || move === 'rt') {
+    } else if (move === 'b') {
+      L.sound('drop');
+      // From a lower row, back to the wall's top and its first game; from there, to the Library.
+      if (low()) pick(games()[0], { quiet: true }); else close();
+    } else if (move === 'lt' || move === 'rt') {
       const all = L.consoles();
-      choose(all[(all.findIndex(c => c.id === L.chosen()) + (move === 'rt' ? 1 : -1) + all.length) % all.length].id);
+      toPlace(all[(all.findIndex(c => c.id === L.chosen()) + (move === 'rt' ? 1 : -1) + all.length) % all.length]);
     } else if (move === 'lb' || move === 'rb') letter(move === 'rb');
     else if (move === 'l3') show();
     else if (move === 'select') { if (L.owner()) favourite(); }
@@ -753,14 +787,18 @@
     go(move);
   }, true);
   root.addEventListener('pointermove', () => usePad(false));
-  window.addEventListener('resize', () => { if (on) place(); });
+  window.addEventListener('resize', () => { if (on) { follow(true); scrolled(); } });
+  // The right stick scrolls the page while nothing is open over it.
+  R.onScroll(by => { if (on && !stage && !panel) page.scrollBy({ top: by, behavior: 'instant' }); });
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { if (on) { said.acts = ''; drawActs(); drawPlay(); drawHints(); } });
   document.addEventListener('visibilitychange', () => { if (!on) return; stopClip(); if (!document.hidden && shown) waitClip(shown); });
 
   // THE FACE the Library tells.
   const face = {
     // Without the helper there is no view.
-    stood: () => { if (!L.helper()) { close(); return; } drawConsoles(); drawCovers(); drawActs(); },
+    stood: () => { if (!L.helper()) { close(); return; } drawPlaces(); drawWall(); drawActs(); },
+    // A playlist's picture is drawn again with its row.
+    lists: () => { said.places = ''; drawPlaces(); },
     coming: () => { drawComing(); drawActs(); },
     saying: () => { drawSaid(); drawHints(); },
     players: () => drawActs(),
@@ -781,17 +819,20 @@
     keep('tv');
     address(true);
     L.front(face);
-    Object.assign(said, { consoles: '', strip: '', wall: '', acts: '', play: '', answers: '', asked: '' });
+    Object.assign(said, { places: '', wall: '', acts: '', play: '', answers: '', asked: '' });
     shown = null;
+    zone = 'wall';
     byPad = padOn();
     root.classList.toggle('games-tv--pad', byPad);
-    drawConsoles();
-    drawStrip();
+    drawPlaces();
+    drawWall();
     drawGame();
     drawActs();
     drawPlay();
     drawSaid();
     drawHints();
+    follow(true);
+    scrolled();
     root.focus({ preventScroll: true });
   }
   function close() {
@@ -802,9 +843,10 @@
     stand(false);
     address(false);
     if (!was) return;
-    walled = false;
-    from = null;
-    root.classList.remove('games-tv--wall');
+    zone = 'wall';
+    banded = false;
+    root.classList.remove('games-tv--top', 'games-tv--band', 'games-tv--scrolled');
+    page.scrollTop = 0;
     stage = null;
     playFor = null;
     panel = null;
@@ -815,6 +857,7 @@
     shown = null;
     $('games-tv-back').replaceChildren();
     $('games-tv-screen').replaceChildren();
+    $('games-tv-band-cover').replaceChildren();
     L.front(null);
   }
   // The games could not be read: the view's shape says so, with Try again.

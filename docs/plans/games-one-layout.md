@@ -196,20 +196,17 @@ A mock of the layout with made-up games is
 
 ## Questions
 
-1. The Library's top row takes the place of the site's header, and the
-   other Games pages keep the header. Should they get the top row too?
+None open.
 
 ## Tasks
 
-- [ ] Reshape the view to the one layout: the top row with playlists and
-      consoles, the chosen game, the wall under it with its head, and the
-      band, still opened by the TV button.
 - [ ] The pointer on the view: a press chooses and two play, the wheel
       scrolls, a cover drags onto its console, and the hints and letters
       show only for a controller.
 - [ ] The wall's head on the view: Show, Sort, Play next, Set up, the
       emulator's Settings and a playlist's ⋮, each reached by a
-      controller.
+      controller, and the covers in Sort's order, a playlist's in its
+      own, where the view stands them A to Z.
 - [ ] The game's options as a panel: everything Game settings ⋮, About
       this copy and Manual hold.
 - [ ] The Saves panel's remaining actions: Rename, its note, Earlier

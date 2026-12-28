@@ -916,6 +916,7 @@
         li.append(b);
         return li;
       }), ...(naming === 'new' ? [newField()] : []));
+      if (face !== desk) face.lists?.();
     }
     for (const b of $('games-picker').querySelectorAll('[data-list]')) b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
     showChoice();
@@ -3784,8 +3785,10 @@
   // WHAT THE LIBRARY HANDS A VIEW OF IT, which draws another face of the
   // same page and calls nothing else: whether the owner is signed in; the
   // consoles with games, each with its name and how its emulator stands;
-  // the chosen console and game, and choosing either; the wall's games
-  // under Show; the Shows, the chosen one `on`, and choosing one; Favorite
+  // the playlists, each with its name, `listPicture` one's picture and
+  // `list` the one chosen, or null while a console is; the chosen console
+  // and game, and choosing a console, a playlist or a game; the wall's
+  // games under Show; the Shows, the chosen one `on`, and choosing one; Favorite
   // on or off for a game; each player with a controller on; and what Saves
   // says of a game, with how many saves it has, whether one is moving and
   // its console's kind of save as a picture, `saveRows` being its saves as
@@ -3832,9 +3835,13 @@
     pixels: pixelsWhenSmall,
     clipWait: CLIP_WAIT,
     consoles: () => consoles().map(id => ({ id, name: R.systemName(id), state: stateOf(id) })),
+    lists: () => own.map(p => ({ id: p.id, name: p.name })),
+    list: () => playlist,
+    listPicture: id => listPicture(ownOf(id)),
     chosen: () => chosen,
     game: () => game,
     choose,
+    chooseList,
     pick,
     games: () => underShow(walled()),
     shows: () => showsNow().map(([id, words, , none]) => ({ id, words, none, on: id === showing })),

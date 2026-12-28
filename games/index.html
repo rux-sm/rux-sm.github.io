@@ -409,33 +409,40 @@
 <!-- The TV screen, from tv.js: the Library's other face, one game filling
      the window, for a controller. Its shapes stand until the games are read. -->
 <section class="games-tv" id="games-tv" aria-label="TV screen" tabindex="-1" hidden>
-  <div class="games-tv__back" id="games-tv-back" aria-hidden="true"></div>
-  <div class="games-tv__shade" aria-hidden="true"></div>
-  <ul class="games-tv__consoles" role="list" id="games-tv-consoles" aria-label="Consoles"></ul>
-  <p class="games-tv__count" id="games-tv-count"></p>
-  <div class="games-tv__game">
-    <p class="games-tv__facts" id="games-tv-facts"><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span></p>
-    <h1 class="games-tv__name" id="games-tv-name"><span class="rux--skeleton__placeholder games-tv__skel-name" aria-hidden="true"></span></h1>
-    <p class="games-tv__words" id="games-tv-words"><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span></p>
-    <p class="games-tv__played" id="games-tv-played"></p>
-  </div>
-  <div class="games-tv__screen" id="games-tv-screen" aria-hidden="true"></div>
-  <div class="games-tv__acts" id="games-tv-acts"></div>
-  <div class="games-tv__strip">
-    <ul class="games-tv__track" role="list" id="games-tv-track" aria-label="Games"></ul>
-  </div>
-  <div class="games-tv__wall" id="games-tv-wall">
-    <ul class="games-tv__grid" role="list" id="games-tv-grid" aria-label="Every game"></ul>
-  </div>
-  <div class="games-tv__info">
-    <div class="games-tv__info-game">
-      <h2 class="games-tv__info-name" id="games-tv-info-name"></h2>
-      <p class="games-tv__info-facts" id="games-tv-info-facts"></p>
-      <p class="games-tv__info-words" id="games-tv-info-words"></p>
+  <div class="games-tv__page" id="games-tv-page">
+    <div class="games-tv__pin">
+      <div class="games-tv__band" id="games-tv-band">
+        <span class="games-tv__band-cover" id="games-tv-band-cover" aria-hidden="true"></span>
+        <div class="games-tv__band-game">
+          <p class="games-tv__band-name" id="games-tv-band-name"></p>
+          <p class="games-tv__band-facts" id="games-tv-band-facts"></p>
+        </div>
+        <div class="games-tv__acts" id="games-tv-band-acts"></div>
+      </div>
     </div>
-    <p class="games-tv__info-played" id="games-tv-info-played"></p>
+    <div class="games-tv__hero" id="games-tv-hero">
+      <div class="games-tv__back" id="games-tv-back" aria-hidden="true"></div>
+      <div class="games-tv__shade" aria-hidden="true"></div>
+      <div class="games-tv__game">
+        <p class="games-tv__facts" id="games-tv-facts"><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span></p>
+        <h1 class="games-tv__name" id="games-tv-name"><span class="rux--skeleton__placeholder games-tv__skel-name" aria-hidden="true"></span></h1>
+        <p class="games-tv__words" id="games-tv-words"><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span><span class="rux--skeleton__text games-tv__skel-line" aria-hidden="true"></span></p>
+        <p class="games-tv__played" id="games-tv-played"></p>
+        <div class="games-tv__acts" id="games-tv-acts"></div>
+      </div>
+      <div class="games-tv__screen" id="games-tv-screen" aria-hidden="true"></div>
+    </div>
+    <div class="games-tv__wall">
+      <div class="games-tv__head">
+        <h2 class="games-tv__head-name" id="games-tv-head-name"></h2>
+        <p class="games-tv__count" id="games-tv-count"></p>
+      </div>
+      <ul class="games-tv__grid" role="list" id="games-tv-grid" aria-label="Games"></ul>
+      <p class="games-tv__none" id="games-tv-none" hidden></p>
+    </div>
   </div>
-  <p class="games-tv__none" id="games-tv-none" hidden></p>
+  <ul class="games-tv__places" role="list" id="games-tv-places" aria-label="Playlists and consoles"></ul>
+  <div class="games-tv__foot" id="games-tv-foot" aria-hidden="true"></div>
   <div class="games-tv__saves" id="games-tv-saves" hidden>
     <button class="games-tv__saves-shade" id="games-tv-saves-shade" type="button" tabindex="-1" aria-label="Close Saves"></button>
     <div class="games-tv__saves-in" role="dialog" aria-labelledby="games-tv-saves-of">

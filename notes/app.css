@@ -244,6 +244,17 @@ a.notes-map__tile:hover { background: var(--rux-layer-hover-01); }
 .notes-map__lines path[data-branch] { stroke-dasharray: 5 5; }
 .notes-map__lines marker path { fill: var(--rux-border-interactive); stroke: none; }
 
+/* ---- An idea's picture -----------------------------------------------------------
+   One of atlas's maps drawn lanes across and stages down, so it fits a phone
+   with nothing to scroll. Its tiles and lines are the grid's; the rule above a
+   stage marks the map's boundary. */
+.notes-picture { position: relative; max-inline-size: 36rem; margin: 0; border: 1px solid var(--rux-border-subtle-01); }
+.notes-picture__row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.notes-picture__lane { padding: .75rem .75rem .25rem; font-size: .875rem; font-weight: 600; }
+.notes-picture__stage { padding: .5rem .75rem 0; border-block-start: 1px solid var(--rux-border-subtle-01); font-size: .75rem; color: var(--rux-text-secondary); }
+.notes-picture__stage[data-boundary] { border-block-start-color: var(--rux-border-strong-01); }
+.notes-picture__cell { display: flex; flex-direction: column; gap: .75rem; padding: .5rem .75rem .75rem; min-block-size: 3rem; }
+
 /* The copy of the page Print prints, laid out a sheet wide off the screen. */
 .notes-print-copy { position: fixed; inset-block-start: 0; inset-inline-start: -10000px; inline-size: 8.5in; block-size: 11in; border: 0; }
 

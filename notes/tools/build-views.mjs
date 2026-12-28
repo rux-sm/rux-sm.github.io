@@ -621,7 +621,8 @@ function topicPage(t) {
     <div class="notes-step__main"><h1 class="notes-step__do">Put things back</h1>${x.back.map((b) => `<p class="notes-step__note">${tokens(b.tokens)}</p>`).join('')}</div>` : `
     <div class="notes-step__main" data-before><p class="notes-quiet">${esc(x.asks)}</p><h1 class="notes-step__do" data-ask>${tokens(x.row.cells[0].tokens)}</h1>${x.lead.map((b) => `<p class="notes-step__note">${tokens(b.tokens)}</p>`).join('')}</div>${x.answer ? `
     <div class="notes-step__main" data-after hidden><p class="notes-quiet">${tokens(x.row.cells[0].tokens)}</p><h1 class="notes-step__do">${x.seen ? 'Did you see the same?' : 'Did you have the main idea?'}</h1></div>` : ''}${x.a.n === 1 ? `
-    <div class="notes-step__see"><p>${esc(idea.explanation)}</p></div>` : ''}
+    <div class="notes-step__see"><p>${esc(idea.explanation)}</p></div>
+    ${picture(idea)}` : ''}
     ${textArea(`learn-${k}`, x.label, 'data-mine', 5, `
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>`)}${x.answer ? `
     <div class="notes-learn__said" data-after hidden><span class="notes-quiet">${esc(x.label)}</span><p data-said></p></div>
@@ -1228,6 +1229,7 @@ function ideaPage(c) {
 <p class="rux--type-body-long-01">${esc(c.purpose)}</p>
 </div>${c.explanation ? `
 <p>${esc(c.explanation)}</p>` : ''}
+${picture(c)}
 <dl class="notes-card__facts">${fact('Also called', esc(c.terms.filter((x) => x !== c.name.toLowerCase()).join(', ')))}${fact('Sessions', c.sources.map((code) => screenLink(code, esc(cards.get(code)?.name ?? code))).join('<br>'))}${fact('Where it matters', taskLinks(uses))}</dl>
 <div class="notes-full" data-full="${esc(c.id)}" hidden></div>`;
   return page(`${c.name} — Notes`, 'ideas', column(body, 'full'));
@@ -1248,11 +1250,25 @@ function tile(n) {
     : task ? `<a class="notes-map__tile" href="${hrefTask(task.id)}" data-node="${esc(n.id)}"${kind}>${inner}</a>`
       : `<span class="notes-map__tile" data-node="${esc(n.id)}"${kind}>${inner}</span>`;
 }
-const grid = () => `<div class="notes-map__scroll"><div class="notes-map" id="map">
+const edgesOf = (d) => `<script type="application/json" data-edges>${JSON.stringify(d.edges.filter((e) => e.kind !== 'feed').map((e) => ({ from: e.from, to: e.to, kind: e.kind }))).replace(/</g, '\\u003c')}</script>`;
+const grid = () => `<div class="notes-map__scroll"><div class="notes-map" data-map>
   <div class="notes-map__head"></div>${diagram.stages.map((st) => `<div class="notes-map__head">${st.n} · ${esc(st.name)}</div>`).join('')}${diagram.lanes.map((lane) => `
   <div class="notes-map__lane">${esc(lane.name)}</div>${diagram.stages.map((st) => `<div class="notes-map__cell"${st.boundary ? ' data-boundary' : ''}>${diagram.nodes.filter((n) => n.lane === lane.name && n.stage === st.n).map(tile).join('')}</div>`).join('')}`).join('')}
-</div></div>
-<script type="application/json" id="edges">${JSON.stringify(diagram.edges.filter((e) => e.kind !== 'feed').map((e) => ({ from: e.from, to: e.to, kind: e.kind }))).replace(/</g, '\\u003c')}</script>`;
+${edgesOf(diagram)}</div></div>`;
+// ---- an idea's picture -----------------------------------------------------------
+// An idea may name one of atlas's maps as its picture. It is the grid turned
+// on its side, lanes across and stages down, so two lanes fit a phone with
+// nothing to scroll. Its tiles and its lines are the grid's own.
+const picture = (c) => {
+  if (!c.picture) return '';
+  const { title, diagram: d } = read(c.picture + '.json');
+  const cell = (lane, st) => `<div class="notes-picture__cell">${d.nodes.filter((n) => n.lane === lane.name && n.stage === st.n).map(tile).join('')}</div>`;
+  return `<figure class="notes-picture" aria-label="${esc(title)}" data-map>
+  <div class="notes-picture__row">${d.lanes.map((lane) => `<div class="notes-picture__lane">${esc(lane.name)}</div>`).join('')}</div>${d.stages.map((st) => `
+  <div class="notes-picture__stage"${st.boundary ? ' data-boundary' : ''}>${st.n} · ${esc(st.name)}</div>
+  <div class="notes-picture__row">${d.lanes.map((lane) => cell(lane, st)).join('')}</div>`).join('')}
+  ${edgesOf(d)}</figure>`;
+};
 // A reference document's blocks: prose, a list, a table read down a phone
 // with each row led by its first cell, and a heading.
 const rblock = (b) => {

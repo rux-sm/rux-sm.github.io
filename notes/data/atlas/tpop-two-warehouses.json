@@ -1,0 +1,921 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "reference",
+  "id": "tpop-two-warehouses",
+  "title": "TPOP between two warehouses",
+  "updated": "2026-12-28",
+  "status": "draft",
+  "sources": [
+    "whinh2201m000"
+  ],
+  "intro": [
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "The picture of time-phased order point."
+        },
+        {
+          "t": "text",
+          "v": " Two warehouses and four stages: the shop floor runs low, somebody runs TPOP, LN makes a transfer order, and people move the goods."
+        }
+      ],
+      "text": "The picture of time-phased order point. Two warehouses and four stages: the shop floor runs low, somebody runs TPOP, LN makes a transfer order, and people move the goods."
+    }
+  ],
+  "topics": [
+    {
+      "n": 1,
+      "title": "Lanes",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "",
+            "Lane",
+            "Carries"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "1"
+                    }
+                  ],
+                  "text": "1"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Main warehouse"
+                    }
+                  ],
+                  "text": "Main warehouse"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Where the stock comes from"
+                    }
+                  ],
+                  "text": "Where the stock comes from"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "2"
+                    }
+                  ],
+                  "text": "2"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Shop floor"
+                    }
+                  ],
+                  "text": "Shop floor"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "The warehouse TPOP keeps filled"
+                    }
+                  ],
+                  "text": "The warehouse TPOP keeps filled"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Stages",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "",
+            "Stage",
+            "What changes in it"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "1"
+                    }
+                  ],
+                  "text": "1"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Runs low"
+                    }
+                  ],
+                  "text": "Runs low"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Orders take stock until what is left is below the reorder point"
+                    }
+                  ],
+                  "text": "Orders take stock until what is left is below the reorder point"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "2"
+                    }
+                  ],
+                  "text": "2"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Check"
+                    }
+                  ],
+                  "text": "Check"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Somebody runs TPOP, and LN compares the stock with the reorder point"
+                    }
+                  ],
+                  "text": "Somebody runs TPOP, and LN compares the stock with the reorder point"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "3"
+                    }
+                  ],
+                  "text": "3"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Order"
+                    }
+                  ],
+                  "text": "Order"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "LN makes a transfer order"
+                    }
+                  ],
+                  "text": "LN makes a transfer order"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "4"
+                    }
+                  ],
+                  "text": "4"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "chip",
+                      "v": "Move"
+                    }
+                  ],
+                  "text": "Move"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "chip",
+                      "v": "The boundary."
+                    },
+                    {
+                      "t": "text",
+                      "v": " TPOP ends here. People ship and receive the goods"
+                    }
+                  ],
+                  "text": "The boundary. TPOP ends here. People ship and receive the goods"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Nodes",
+      "blocks": [
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "A number is a step somebody takes."
+            },
+            {
+              "t": "text",
+              "v": " The two tiles with no number are what LN finds and what LN makes."
+            }
+          ],
+          "text": "A number is a step somebody takes. The two tiles with no number are what LN finds and what LN makes."
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "n": "3.1",
+          "title": "Main warehouse",
+          "text": "Main warehouse"
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "order · Transfer order"
+            },
+            {
+              "t": "text",
+              "v": " · stage 3 · real"
+            }
+          ],
+          "text": "order · Transfer order · stage 3 · real"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — ask the main warehouse to send what the shop floor is short of. Nothing has moved yet"
+                }
+              ],
+              "text": "Does — ask the main warehouse to send what the shop floor is short of. Nothing has moved yet"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "2 · Ship the goods"
+            },
+            {
+              "t": "text",
+              "v": " · stage 4 · step"
+            }
+          ],
+          "text": "2 · Ship the goods · stage 4 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — send the goods on the transfer order out of the main warehouse"
+                }
+              ],
+              "text": "Does — send the goods on the transfer order out of the main warehouse"
+            }
+          ]
+        },
+        {
+          "kind": "heading",
+          "level": 3,
+          "n": "3.2",
+          "title": "Shop floor",
+          "text": "Shop floor"
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "low · Stock falls below the reorder point"
+            },
+            {
+              "t": "text",
+              "v": " · stage 1 · outcome"
+            }
+          ],
+          "text": "low · Stock falls below the reorder point · stage 1 · outcome"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — leave the shop floor with less than its reorder point, counting what is coming and what orders already need"
+                }
+              ],
+              "text": "Does — leave the shop floor with less than its reorder point, counting what is coming and what orders already need"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "whinh2201m000",
+              "name": "1 · Generate Orders (TPOP)"
+            },
+            {
+              "t": "text",
+              "v": " · stage 2 · step"
+            }
+          ],
+          "text": "1 · Generate Orders (TPOP) (whinh2201m000) · stage 2 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Generate Orders (TPOP)"
+                }
+              ],
+              "text": "Route — Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Generate Orders (TPOP)"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — compare each item's stock with its reorder point, and make a transfer order where the stock is lower"
+                }
+              ],
+              "text": "Does — compare each item's stock with its reorder point, and make a transfer order where the stock is lower"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - choose the item and the warehouse to refill, set how many days to look ahead, and click "
+                },
+                {
+                  "t": "button",
+                  "label": "GENERATE"
+                }
+              ],
+              "text": "Do - choose the item and the warehouse to refill, set how many days to look ahead, and click GENERATE"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Opens"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "link",
+                  "v": "Refill a warehouse with TPOP",
+                  "href": "refill-a-warehouse-with-tpop.md"
+                },
+                {
+                  "t": "text",
+                  "v": " phase 2"
+                }
+              ],
+              "text": "Opens — Refill a warehouse with TPOP phase 2"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "3 · Receive the goods"
+            },
+            {
+              "t": "text",
+              "v": " · stage 4 · terminal"
+            }
+          ],
+          "text": "3 · Receive the goods · stage 4 · terminal"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — book the goods into the shop floor, which brings its stock back up"
+                }
+              ],
+              "text": "Does — book the goods into the shop floor, which brings its stock back up"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Edges",
+      "blocks": [
+        {
+          "kind": "table",
+          "columns": [
+            "From",
+            "To",
+            "Kind",
+            "Label"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "low"
+                    }
+                  ],
+                  "text": "low"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "1"
+                    }
+                  ],
+                  "text": "1"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "flow"
+                    }
+                  ],
+                  "text": "flow"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "—"
+                    }
+                  ],
+                  "text": "—"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "1"
+                    }
+                  ],
+                  "text": "1"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "order"
+                    }
+                  ],
+                  "text": "order"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "flow"
+                    }
+                  ],
+                  "text": "flow"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "the stock is below the reorder point"
+                    }
+                  ],
+                  "text": "the stock is below the reorder point"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "order"
+                    }
+                  ],
+                  "text": "order"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "2"
+                    }
+                  ],
+                  "text": "2"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "flow"
+                    }
+                  ],
+                  "text": "flow"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "—"
+                    }
+                  ],
+                  "text": "—"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "2"
+                    }
+                  ],
+                  "text": "2"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "3"
+                    }
+                  ],
+                  "text": "3"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "flow"
+                    }
+                  ],
+                  "text": "flow"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "—"
+                    }
+                  ],
+                  "text": "—"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Sources",
+      "blocks": [
+        {
+          "kind": "list",
+          "ordered": true,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "the source on file"
+                },
+                {
+                  "t": "text",
+                  "v": " — the idea this picture draws, and where every claim in it is carried."
+                }
+              ],
+              "text": "the source on file — the idea this picture draws, and where every claim in it is carried."
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Replenish by TPOP",
+                  "href": "replenish-by-tpop.md"
+                },
+                {
+                  "t": "text",
+                  "v": " — the walked run behind the numbered tile."
+                }
+              ],
+              "text": "Replenish by TPOP — the walked run behind the numbered tile."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "diagram": {
+    "lanes": [
+      {
+        "n": 1,
+        "name": "Main warehouse"
+      },
+      {
+        "n": 2,
+        "name": "Shop floor"
+      }
+    ],
+    "stages": [
+      {
+        "n": 1,
+        "name": "Runs low"
+      },
+      {
+        "n": 2,
+        "name": "Check"
+      },
+      {
+        "n": 3,
+        "name": "Order"
+      },
+      {
+        "n": 4,
+        "name": "Move",
+        "boundary": true
+      }
+    ],
+    "nodes": [
+      {
+        "id": "order",
+        "session": "Transfer order",
+        "lane": "Main warehouse",
+        "stage": 3,
+        "kind": "real",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "ask the main warehouse to send what the shop floor is short of. Nothing has moved yet"
+            }
+          ],
+          "text": "ask the main warehouse to send what the shop floor is short of. Nothing has moved yet"
+        }
+      },
+      {
+        "id": "2",
+        "session": "Ship the goods",
+        "lane": "Main warehouse",
+        "stage": 4,
+        "kind": "step",
+        "n": 2,
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "send the goods on the transfer order out of the main warehouse"
+            }
+          ],
+          "text": "send the goods on the transfer order out of the main warehouse"
+        }
+      },
+      {
+        "id": "low",
+        "session": "Stock falls below the reorder point",
+        "lane": "Shop floor",
+        "stage": 1,
+        "kind": "outcome",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "leave the shop floor with less than its reorder point, counting what is coming and what orders already need"
+            }
+          ],
+          "text": "leave the shop floor with less than its reorder point, counting what is coming and what orders already need"
+        }
+      },
+      {
+        "id": "1",
+        "session": "Generate Orders (TPOP)",
+        "lane": "Shop floor",
+        "stage": 2,
+        "kind": "step",
+        "code": "whinh2201m000",
+        "n": 1,
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Generate Orders (TPOP)"
+            }
+          ],
+          "text": "Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Generate Orders (TPOP)"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "compare each item's stock with its reorder point, and make a transfer order where the stock is lower"
+            }
+          ],
+          "text": "compare each item's stock with its reorder point, and make a transfer order where the stock is lower"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "choose the item and the warehouse to refill, set how many days to look ahead, and click "
+              },
+              {
+                "t": "button",
+                "label": "GENERATE"
+              }
+            ],
+            "text": "choose the item and the warehouse to refill, set how many days to look ahead, and click GENERATE"
+          }
+        ],
+        "opens": [
+          {
+            "walkthrough": "refill-a-warehouse-with-tpop",
+            "phases": [
+              2
+            ]
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "choose the item and the warehouse to refill, set how many days to look ahead, and click "
+            },
+            {
+              "t": "button",
+              "label": "GENERATE"
+            }
+          ],
+          "text": "choose the item and the warehouse to refill, set how many days to look ahead, and click GENERATE"
+        }
+      },
+      {
+        "id": "3",
+        "session": "Receive the goods",
+        "lane": "Shop floor",
+        "stage": 4,
+        "kind": "terminal",
+        "n": 3,
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "book the goods into the shop floor, which brings its stock back up"
+            }
+          ],
+          "text": "book the goods into the shop floor, which brings its stock back up"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "low",
+        "to": "1",
+        "kind": "flow"
+      },
+      {
+        "from": "1",
+        "to": "order",
+        "kind": "flow",
+        "label": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "the stock is below the reorder point"
+            }
+          ],
+          "text": "the stock is below the reorder point"
+        }
+      },
+      {
+        "from": "order",
+        "to": "2",
+        "kind": "flow"
+      },
+      {
+        "from": "2",
+        "to": "3",
+        "kind": "flow"
+      }
+    ],
+    "budget": {
+      "session": 44
+    }
+  },
+  "openIssues": 0
+}

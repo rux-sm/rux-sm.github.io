@@ -112,7 +112,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="7d4d235d27e04a96bafb5ba4dd41672252c8f973">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="10dc7d42bbc3fa38269d294fc564b7577c9b9d7d">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -122,6 +122,17 @@
 <p class="rux--type-body-long-01">A supply system that refills one warehouse from another when its stock, counting what is coming and what is already taken, falls below a set level.</p>
 </div>
 <p>TPOP, time-phased order point, keeps one warehouse filled from another, such as a shop floor from the main warehouse. When somebody runs it, LN adds what is on hand and on order, takes off what orders already need, and compares the result with the item's reorder point. If it is lower, LN makes a transfer order. TPOP only makes the order. The goods still have to be shipped and received, unless the order type does that by itself.</p>
+<figure class="notes-picture" aria-label="TPOP between two warehouses" data-map>
+  <div class="notes-picture__row"><div class="notes-picture__lane">Main warehouse</div><div class="notes-picture__lane">Shop floor</div></div>
+  <div class="notes-picture__stage">1 · Runs low</div>
+  <div class="notes-picture__row"><div class="notes-picture__cell"></div><div class="notes-picture__cell"><span class="notes-map__tile" data-node="low">Stock falls below the reorder point</span></div></div>
+  <div class="notes-picture__stage">2 · Check</div>
+  <div class="notes-picture__row"><div class="notes-picture__cell"></div><div class="notes-picture__cell"><a class="notes-map__tile" href="../do/replenish-by-tpop.html" data-node="1"><span class="notes-map__n">1</span>Generate Orders (TPOP)</a></div></div>
+  <div class="notes-picture__stage">3 · Order</div>
+  <div class="notes-picture__row"><div class="notes-picture__cell"><span class="notes-map__tile" data-node="order">Transfer order</span></div><div class="notes-picture__cell"></div></div>
+  <div class="notes-picture__stage" data-boundary>4 · Move</div>
+  <div class="notes-picture__row"><div class="notes-picture__cell"><span class="notes-map__tile" data-node="2"><span class="notes-map__n">2</span>Ship the goods</span></div><div class="notes-picture__cell"><span class="notes-map__tile" data-node="3"><span class="notes-map__n">3</span>Receive the goods</span></div></div>
+  <script type="application/json" data-edges>[{"from":"low","to":"1","kind":"flow"},{"from":"1","to":"order","kind":"flow"},{"from":"order","to":"2","kind":"flow"},{"from":"2","to":"3","kind":"flow"}]</script></figure>
 <dl class="notes-card__facts"><dt>Also called</dt><dd>time-phased order point, tpop, supply system</dd><dt>Sessions</dt><dd>whinh2201m000<br>whwmd2510m000<br>whwmd2110s000<br><a class="rux--link" href="../screens/whwmd2515m000.html">Warehouse - Item Inventory</a></dd><dt>Where it matters</dt><dd><a class="rux--link" href="../do/replenish-by-tpop.html">Refill a warehouse with TPOP · Replenish by TPOP</a><br><a class="rux--link" href="../do/set-up-an-item-for-tpop.html">Refill a warehouse with TPOP · Set up an item for TPOP</a><br><a class="rux--link" href="../do/read-the-stock-by-warehouse.html">Check an item's inventory · Read the stock by warehouse</a><br><a class="rux--link" href="../do/confirm-there-is-stock.html">Ship from stock · Confirm there is stock</a><br><a class="rux--link" href="../do/verify-it-worked_ship-from-stock.html">Ship from stock · Verify it worked</a><br><a class="rux--link" href="../do/read-the-baseline.html">Purchase to receipt · Read the baseline</a><br><a class="rux--link" href="../do/confirm-stock-destination-and-expected-order-type.html">Warehouse transfer · Read the stock and the order type</a><br><a class="rux--link" href="../do/verify-it-worked_transfer-item-between-warehouses.html">Warehouse transfer · Verify it worked</a><br><a class="rux--link" href="../do/make-a-shortage-for-tpop.html">Refill a warehouse with TPOP · Optional: make a shortage to practise on</a><br><a class="rux--link" href="../do/confirm-the-existing-foundation.html">Production order from stock · Read the items and their stock</a></dd></dl>
 <div class="notes-full" data-full="time-phased-order-point" hidden></div>
 </div>

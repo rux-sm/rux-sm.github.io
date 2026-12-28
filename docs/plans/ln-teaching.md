@@ -31,7 +31,7 @@ set by hand, so the answer cannot drift from the library.
 | Infor's help filed for each session it runs | `evidence/help/` |
 | A lab | the topic's step 4 |
 | What to learn first | the course file |
-| One picture | the topic's idea |
+| One picture | the `picture:` its idea names |
 
 - **An agent's walk counts,** as atlas's walk rules already say, so a Claude
   session in rux's logged-in LN can bring a topic to the bar.
@@ -131,7 +131,6 @@ None open.
 - [ ] TPOP, the walk: walk Set up an item for TPOP to its end with a walk
       file, once OI-459 lets its row be saved, and walk the task that makes
       a shortage.
-- [ ] In Notes, draw the picture on Why.
 - [ ] Write `maps/course.md`, and have `tools/build.py` write the coverage
       report and the test queue.
 - [ ] In Notes, order Learn's list by the course and say what to learn first.

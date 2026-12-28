@@ -95,6 +95,7 @@ it lasts until the page closes. Every row is `learn.js`, over markup from
 | Code copy chip | a session's page | — | `build-views.mjs` |
 | The full text | a session's or idea's page | the owner | `data.js` |
 | The order-to-shipment grid | the first idea on Ideas, its lines drawn in the browser | — | `app.js` |
+| An idea's picture | under the explanation on an idea's page and on Why, a topic's step 1: two lanes across, stages down, a numbered tile opening its task | an idea atlas gave a picture | `picture()`, `app.js` |
 
 ## Printing
 

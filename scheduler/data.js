@@ -18160,7 +18160,6 @@
   const viewerHead = byId('head');
   const viewerBack = byId('back');
   let viewerOpener = null;
-  let viewerFrom = null;
   // The file showing: its document id, its blob address and its download name.
   let viewerShown = null;
   // Counts opens, so a slow fetch that a later open overtook is dropped.

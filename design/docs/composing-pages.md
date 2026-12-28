@@ -61,14 +61,6 @@ controls clear of a phone's home bar, which an iPhone measures only when the
 page's viewport meta carries `viewport-fit=cover`; what the bar holds and how
 wide it stands are the app's.
 
-**The handle that drags a pane wider is `frame-resize`,** from the same file,
-with `js/frame-resize.js` for its drag, its keys and its values. It stands
-in the gap beside the pane it sizes, past its end edge or, as
-`frame-resize--start`, its start edge, and shows a line only under the
-pointer, the focus or a drag. The page keeps the width: the script asks it
-how wide the pane is and how far it may go, and hands back the width asked
-for.
-
 **A window that floats over a page still in use is `frame-window`,** from the
 same file, with `js/frame-window.js`: dragged by its head, sized from its
 lower corner, moved and sized by the arrow keys, and held on screen under the

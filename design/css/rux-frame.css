@@ -70,43 +70,6 @@
 /* Each part's display would outrank the hidden attribute. */
 .frame-places[hidden], .frame-place[hidden] { display: none; }
 
-/* THE HANDLE THAT DRAGS A PANE WIDER, `frame-resize`: a strip in the gap
-   beside the pane it sizes, as tall as the pane and as wide as the gap,
-   `--frame-resize-gap`, 16px unless the page says another. It stands past
-   the pane's end edge, or past its start edge as `frame-resize--start`,
-   and is placed against the pane, which the page makes its containing
-   block. It shows nothing at rest; under the pointer and while it is held
-   a hairline shows down its middle, in the strong border's colour, ending
-   8px short of the pane's top and foot, so it stands clear of a rounded
-   pane's corners; under the keyboard's focus the line is 2px in the focus
-   colour, which a hairline would not show. The pointer over it is an open
-   hand and a closed one while it is held, as a music player's is, the
-   handle holding the pointer for the whole drag. js/frame-resize.js gives
-   it its drag, its keys and its values. */
-.frame-resize {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: calc(-1 * var(--frame-resize-gap, 1rem));
-  inline-size: var(--frame-resize-gap, 1rem);
-  z-index: 1;
-  cursor: grab;
-  touch-action: none;
-  outline: 0;
-}
-.frame-resize--start { inset-inline: calc(-1 * var(--frame-resize-gap, 1rem)) auto; }
-.frame-resize[hidden] { display: none; }
-.frame-resize[data-dragging] { cursor: grabbing; }
-.frame-resize::after {
-  content: "";
-  position: absolute;
-  inset-block: var(--rux-spacing-03);
-  inset-inline-start: calc(50% - .5px);
-  inline-size: 1px;
-}
-.frame-resize:hover::after,
-.frame-resize[data-dragging]::after { background: var(--rux-border-strong-01); }
-.frame-resize:focus-visible::after { inset-inline-start: calc(50% - 1px); inline-size: 2px; background: var(--rux-focus); }
-
 /* A WINDOW OVER THE PAGE, `frame-window`: a box that floats over the page
    without setting it aside, so the page behind keeps its width and stays in
    use. It is dragged by its head and sized from its lower corner, and

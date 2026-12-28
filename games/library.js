@@ -2208,8 +2208,7 @@
   // on, and Rename; its place in the order, First to Fourth, the one it has
   // on; and Same as another, which joins a controller that gives another
   // model over a cable than over Bluetooth to its other row, or Its own
-  // controller where it is joined. `desk` marks one the three panes alone
-  // hold.
+  // controller where it is joined.
   function padActs(r) {
     const keep = async (name, details, words) => {
       try { await R.data.setController(r.id, name, details); } catch (error) { sayNo(error.message); return; }
@@ -2220,7 +2219,7 @@
     };
     return [
       ...(r.open ? [{ group: 'top', id: 'buttons', words: 'Buttons', run: r.open }] : []),
-      ...(r.now ? [{ group: 'top', id: 'setup', words: 'Set up', desk: true, run: () => learnPad(r, r.now.c) }] : []),
+      ...(r.now ? [{ group: 'top', id: 'setup', words: 'Set up', run: () => learnPad(r, r.now.c) }] : []),
       { group: 'top', id: 'rename', words: 'Rename', run: () => renamePad(r, keep), type: () => padField(r, keep) },
       ...PLACES.map((name, i) => ({ group: 'place', id: `place-${i + 1}`, words: name, on: r.details.player === i + 1, run: async () => {
         try { await swapPlaces(r.id, r.details.player, i + 1); } catch (error) { sayNo(error.message); return; }
@@ -2286,7 +2285,12 @@
   // controller's row as `details.buttons`, so Games reads a controller Chrome
   // does not lay out as standard and knows one with a button that does not
   // answer. Games' own moves wait while it listens, and a button pressed for
-  // one place is not taken for another.
+  // one place is not taken for another. A press is taken as the button is
+  // let go, since any button held a second says the controller has none
+  // there, as It has none does, so a controller alone passes one it lacks.
+  // Once every one is asked the moves come back with the focus on Done, so
+  // A keeps what was learnt and B drops it.
+  const HELD = 1000;
   const ASKS = [['south', 'the bottom face button'], ['east', 'the right face button'], ['west', 'the left face button'], ['north', 'the top face button'],
     ['l', 'the left bumper'], ['r', 'the right bumper'], ['zl', 'the left trigger'], ['zr', 'the right trigger'],
     ['minus', 'Select, the small left button'], ['plus', 'Start, the small right button'], ['l3', 'the left stick, pressed in'], ['r3', 'the right stick, pressed in'],
@@ -2329,33 +2333,55 @@
     const r = await whichPad(asked, c);
     if (!r) return;
     const learnt = {};
-    let step = 0, frame = 0, was = null;
+    let step = 0, frame = 0;
     const ask = $('games-learn-ask'), count = $('games-learn-count'), skip = $('games-learn-skip'), done = $('games-learn-done');
+    const modal = $('games-learn-modal');
     $('games-learn-label').textContent = r.name;
+    const buttons = () => (navigator.getGamepads?.()[c.index]?.buttons ?? []).map(b => b.pressed);
+    // The moves come back once every button is let go, so the last press
+    // does not also press Done.
+    const rest = () => {
+      if (buttons().some(Boolean)) { frame = requestAnimationFrame(rest); return; }
+      setTimeout(() => { R.pauseMoves(false, 'learn'); if (modal.classList.contains('is-visible')) land(done.disabled ? modal.querySelector('[data-rux-close]') : done); }, 200);
+    };
     const show = () => {
       if (step < ASKS.length) {
         ask.textContent = `Press ${ASKS[step][1]}.`;
-        count.textContent = `${step + 1} of ${ASKS.length}`;
+        count.textContent = `${step + 1} of ${ASKS.length}. No such button? Hold any button for a second.`;
         skip.hidden = false;
         done.disabled = true;
         return;
       }
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(rest);
       const none = ASKS.filter(([at]) => learnt[at] == null).map(([, words]) => words);
-      ask.textContent = none.length ? `Learnt. ${none.length === 1 ? 'One did' : 'These did'} not answer: ${list(none)}.` : 'Learnt every button.';
-      count.textContent = 'Done keeps them for every controller of this model.';
+      // A controller kept with no button would move nothing here again.
+      const any = none.length < ASKS.length;
+      ask.textContent = !any ? 'No button answered.' : none.length ? `Learnt. ${none.length === 1 ? 'One did' : 'These did'} not answer: ${list(none)}.` : 'Learnt every button.';
+      count.textContent = any ? 'Done keeps them for every controller of this model.' : 'Nothing is kept. Close this and choose Set up to try again.';
       skip.hidden = true;
-      done.disabled = false;
+      done.disabled = !any;
     };
     const next = at => { learnt[ASKS[step][0]] = at; step += 1; show(); };
-    const listen = () => {
-      const pad = navigator.getGamepads?.()[c.index];
-      const down = pad ? pad.buttons.map(b => b.pressed) : [];
-      if (step < ASKS.length && was) {
-        const at = down.findIndex((on, i) => on && !was[i] && !Object.values(learnt).includes(i));
-        if (at >= 0) next(at);
-      }
-      was = down;
-      frame = requestAnimationFrame(listen);
+    // When each button went down, and the ones that say nothing more until
+    // let go: those down as Set up began, and one held to pass a place.
+    const since = new Map();
+    let spent = null;
+    const listen = now => {
+      const down = buttons();
+      spent ??= new Set(down.flatMap((on, i) => (on ? [i] : [])));
+      down.forEach((on, i) => {
+        if (step >= ASKS.length) return;
+        if (!on) {
+          if (since.has(i) && !Object.values(learnt).includes(i)) next(i);
+          since.delete(i);
+          spent.delete(i);
+        } else if (!spent.has(i)) {
+          if (!since.has(i)) since.set(i, now);
+          else if (now - since.get(i) >= HELD) { spent.add(i); since.delete(i); next(null); }
+        }
+      });
+      if (step < ASKS.length) frame = requestAnimationFrame(listen);
     };
     skip.onclick = () => next(null);
     done.onclick = async () => {
@@ -2365,7 +2391,6 @@
       say(`The ${r.name} is set up.`);
       renderPad();
     };
-    const modal = $('games-learn-modal');
     const stop = () => {
       cancelAnimationFrame(frame);
       R.pauseMoves(false, 'learn');
@@ -3964,12 +3989,12 @@
     show: setShow,
     // Every controller as the Controllers view lists it, with how it stands
     // for the chosen game's console where it plays, and its options: Buttons
-    // and, where it needs a fix, Fix it, for anyone, the rest the owner's;
-    // Set up is the three panes' alone. `padsFor` is that console's name.
+    // and, where it needs a fix, Fix it, for anyone, the rest the owner's.
+    // `padsFor` is that console's name.
     pads: async () => (await padRows()).map(r => {
       const p = playersNow().find(x => x.h.pad.id === r.id);
       const fix = p?.h.status.fix ? [{ group: 'top', id: 'fix', words: 'Fix it', run: () => fixPads(padNow.system, [[p.player, p.h]]) }] : [];
-      const acts = padActs(r).filter(a => !a.desk && (owner || a.id === 'buttons'));
+      const acts = padActs(r).filter(a => owner || a.id === 'buttons');
       return { id: r.id, name: r.name, on: Boolean(r.now), said: r.said, kind: p?.kind ?? null, status: p ? (p.h.status.fix ? 'Needs a fix' : p.words) : null, why: p?.h.status.fix ? p.h.status.why : null,
         acts: [...acts.filter(a => a.id === 'buttons'), ...fix, ...acts.filter(a => a.id !== 'buttons')] };
     }),

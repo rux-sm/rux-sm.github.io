@@ -187,9 +187,12 @@ pane goes where this table puts the pane's parts.
 - **The panel shows every controller kept, on or off,** each with its
   place, its player, its battery, and Ready, New, or Needs a fix and why.
 - **A controller's own options are in its row:** Buttons, Fix it where it
-  needs one, Rename, First to Fourth, and Same as another or Its own
-  controller. Set up joins them once a controller alone can skip a
-  button it lacks and keep what it learnt.
+  needs one, Set up, Rename, First to Fourth, and Same as another or Its
+  own controller.
+- **Set up needs no pointer:** a press is taken as the button is let go,
+  and any button held a second passes one the controller lacks. Once all
+  are asked, A keeps what it learnt and B drops it, and where no button
+  answered nothing is kept.
 - **Buttons opens the map's own window,** where each press lights the
   console's button it is, so B is held to close it.
 
@@ -215,8 +218,6 @@ None open.
 
 ## Tasks
 
-- [ ] A controller's Set up in the Controllers panel: a button it lacks
-      skipped and what it learnt kept with no pointer.
 - [ ] What a member sees, a Mac with no helper, a narrow window, a phone
       and an iPad.
 - [ ] Make the view the page: delete the three panes, the button over

@@ -49,8 +49,9 @@ set by hand, so the answer cannot drift from the library.
 - **Building the situation is a task in the guide,** such as making a
   shortage with a production order, because the guide is where steps live and
   another topic can use it.
-- **A lab uses the training company's test items and says how to put things
-  back,** so a learner's runs do not pile up.
+- **A lab names the kind of item to use, never the training company's own,**
+  as every page from atlas does, and says how to put things back, so a
+  learner's runs do not pile up.
 
 ### Questions that ask for a fix
 
@@ -128,12 +129,11 @@ None open.
 - [ ] TPOP, the help: file Infor's help for Generate Orders (TPOP) and the
       Supply tab, and close OI-361.
 - [ ] TPOP, the walk: walk Set up an item for TPOP to its end with a walk
-      file, once OI-459 lets its row be saved.
-- [ ] TPOP, the lab: write the task that makes a shortage, the three cases in
-      step 4, the problem question and what it needs first.
-- [ ] In atlas, let a topic hold several cases in step 4 and mark one Return
-      question a problem, and export both.
-- [ ] In Notes, draw the cases, the problem question, and the picture on Why.
+      file, once OI-459 lets its row be saved, and walk the task that makes
+      a shortage.
+- [ ] TPOP, putting back: cancel a Created production order and delete an
+      open transfer in company 4100, and close OI-460.
+- [ ] In Notes, draw the picture on Why.
 - [ ] Write `maps/course.md`, and have `tools/build.py` write the coverage
       report and the test queue.
 - [ ] In Notes, order Learn's list by the course and say what to learn first.

@@ -1,0 +1,539 @@
+{
+  "contract": 27,
+  "tier": "export",
+  "kind": "task",
+  "id": "make-a-shortage-for-tpop",
+  "title": "Optional: make a shortage to practise on",
+  "process": {
+    "id": "refill-a-warehouse-with-tpop",
+    "title": "Refill a warehouse with TPOP",
+    "n": 1,
+    "of": 3
+  },
+  "previous": {
+    "id": "set-up-an-item-for-tpop",
+    "title": "Set up an item for TPOP"
+  },
+  "next": {
+    "id": "replenish-by-tpop",
+    "title": "Replenish by TPOP"
+  },
+  "module": "Manufacturing · Warehousing",
+  "modules": [
+    "Manufacturing",
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": "draft",
+  "updated": "2026-12-27",
+  "route": "Manufacturing ➔ Job Shop ➔ Production Orders",
+  "session": "Production Orders",
+  "sessionCode": "tisfc0501m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A saved production order needs more of your part than its warehouse can spare, so TPOP has something to refill."
+      }
+    ],
+    "text": "A saved production order needs more of your part than its warehouse can spare, so TPOP has something to refill."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A production order claims its materials when it is saved. LN counts the claim as allocated in the warehouse on the order's material line, and allocated stock lowers the economic stock. Nothing moves, and the order does not have to be released."
+      }
+    ],
+    "text": "A production order claims its materials when it is saved. LN counts the claim as allocated in the warehouse on the order's material line, and allocated stock lowers the economic stock. Nothing moves, and the order does not have to be released."
+  },
+  "blocks": [
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "text",
+          "v": "> "
+        },
+        {
+          "t": "strong",
+          "v": "Note"
+        },
+        {
+          "t": "text",
+          "v": " > Do this task only to practise. In daily work the shortage comes from real orders."
+        }
+      ],
+      "text": "> Note > Do this task only to practise. In daily work the shortage comes from real orders."
+    },
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "chip",
+                  "v": "Production Orders"
+                },
+                {
+                  "t": "text",
+                  "v": " and click "
+                },
+                {
+                  "t": "button",
+                  "label": "New"
+                }
+              ],
+              "text": "Open Production Orders and click New"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Production Order"
+                },
+                {
+                  "t": "text",
+                  "v": " opens, empty"
+                }
+              ],
+              "text": "Production Order opens, empty"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type a finished item that is made from your part in the second "
+                },
+                {
+                  "t": "field",
+                  "v": "Item"
+                },
+                {
+                  "t": "text",
+                  "v": " box and press Tab twice"
+                }
+              ],
+              "text": "Type a finished item that is made from your part in the second Item box and press Tab twice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "BOM"
+                },
+                {
+                  "t": "text",
+                  "v": " and "
+                },
+                {
+                  "t": "field",
+                  "v": "Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": " fill in, and "
+                },
+                {
+                  "t": "field",
+                  "v": "Quantity Ordered"
+                },
+                {
+                  "t": "text",
+                  "v": " is selected"
+                }
+              ],
+              "text": "BOM and Warehouse fill in, and Quantity Ordered is selected"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type a quantity that needs more of the part than its warehouse can spare and press Tab"
+                }
+              ],
+              "text": "Type a quantity that needs more of the part than its warehouse can spare and press Tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "Routing"
+                },
+                {
+                  "t": "text",
+                  "v": " fills in"
+                }
+              ],
+              "text": "Routing fills in"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Save"
+                }
+              ],
+              "text": "Click Save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "Order Status"
+                },
+                {
+                  "t": "text",
+                  "v": " = "
+                },
+                {
+                  "t": "status",
+                  "v": "Created"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "production order"
+                }
+              ],
+              "text": "Order Status = Created — production order"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "On the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Materials"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, read the row for your part"
+                }
+              ],
+              "text": "On the Materials tab, read the row for your part"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": " is the warehouse you refill, and "
+                },
+                {
+                  "t": "field",
+                  "v": "Allocation Date"
+                },
+                {
+                  "t": "text",
+                  "v": " is when the part is needed — "
+                },
+                {
+                  "t": "pencil"
+                },
+                {
+                  "t": "text",
+                  "v": " "
+                },
+                {
+                  "t": "value",
+                  "v": "needed on"
+                }
+              ],
+              "text": "Warehouse is the warehouse you refill, and Allocation Date is when the part is needed — needed on"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": true
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd2515m000",
+                  "name": "Warehouse - Item Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Warehouse - Item Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": ", for that warehouse and find the part's row"
+                }
+              ],
+              "text": "Open Warehouse - Item Inventory (whwmd2515m000), Warehousing ➔ Inventory Reporting ➔ Inventory Position ➔ Warehouse - Item Inventory, for that warehouse and find the part's row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "Economic Stock"
+                },
+                {
+                  "t": "text",
+                  "v": " is below the item's reorder point"
+                }
+              ],
+              "text": "Economic Stock is below the item's reorder point"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The part's row names another warehouse"
+              }
+            ],
+            "text": "The part's row names another warehouse"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The need lands in that warehouse, and a run for yours will not see it. Use a finished item whose bill of material takes the part from your warehouse"
+              }
+            ],
+            "text": "The need lands in that warehouse, and a run for yours will not see it. Use a finished item whose bill of material takes the part from your warehouse"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "field",
+                "v": "Economic Stock"
+              },
+              {
+                "t": "text",
+                "v": " is still above the reorder point"
+              }
+            ],
+            "text": "Economic Stock is still above the reorder point"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order needs too little. Make another order, or a larger one"
+              }
+            ],
+            "text": "The order needs too little. Make another order, or a larger one"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item code is cut short"
+              }
+            ],
+            "text": "The item code is cut short"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It went into the first "
+              },
+              {
+                "t": "field",
+                "v": "Item"
+              },
+              {
+                "t": "text",
+                "v": " box, which is for a project. Clear both boxes and type it in the second"
+              }
+            ],
+            "text": "It went into the first Item box, which is for a project. Clear both boxes and type it in the second"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The work center has a shop floor warehouse"
+              }
+            ],
+            "text": "The work center has a shop floor warehouse"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN moves the material line to that warehouse when the order is released. Release the order before step 5"
+              }
+            ],
+            "text": "LN moves the material line to that warehouse when the order is released. Release the order before step 5"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -81,7 +81,8 @@ it lasts until the page closes. Every row is `learn.js`, over markup from
 | Carry on, Back today, Not started, Coming back, Learned | the list's groups, each shown when it holds a topic | — |
 | Back, Next | the foot bar | something written, for Next |
 | Show the answer, then Not yet or I had it | the foot bar, on a screen with an answer | something written |
-| I ran it, the guide's button | step 4 | — |
+| A case: a guess, then I ran it with how to set it up and the guide's button, then what LN did | step 4, once for each case | something written, for the guess and the result |
+| Put things back | the last screen of step 4 | — |
 | Still confused about | a fold under every screen | — |
 | My card, Copy for Claude, Start again | a link under every screen | something written, for the buttons |
 | Come back tomorrow, My card, Done | after step 5 and after each return | — |

@@ -1,5 +1,5 @@
 {
-  "contract": 26,
+  "contract": 27,
   "tier": "export",
   "kind": "process",
   "id": "refill-a-warehouse-with-tpop",
@@ -18,6 +18,8 @@
     "whwmd4600m000",
     "whwmd2110s000",
     "whwmd2515m000",
+    "tisfc0501m000",
+    "tisfc0101m100",
     "whinh2201m000",
     "whinh2100m000",
     "whinh0120m000"
@@ -60,8 +62,24 @@
       "walked": null
     },
     {
-      "id": "replenish-by-tpop",
+      "id": "make-a-shortage-for-tpop",
       "n": 1,
+      "title": "Optional: make a shortage to practise on",
+      "achieves": {
+        "tokens": [
+          {
+            "t": "text",
+            "v": "A saved production order needs more of your part than its warehouse can spare, so TPOP has something to refill."
+          }
+        ],
+        "text": "A saved production order needs more of your part than its warehouse can spare, so TPOP has something to refill."
+      },
+      "steps": 6,
+      "walked": null
+    },
+    {
+      "id": "replenish-by-tpop",
+      "n": 2,
       "title": "Replenish by TPOP",
       "achieves": {
         "tokens": [
@@ -196,6 +214,47 @@
                 }
               ],
               "text": "LN knows which warehouse to refill, where from, and how low the stock may go"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "☐"
+                }
+              ],
+              "text": "☐"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Optional: make a shortage to practise on",
+                  "href": "make-a-shortage-for-tpop.md"
+                }
+              ],
+              "text": "Optional: make a shortage to practise on"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Production Orders; Warehouse - Item Inventory"
+                }
+              ],
+              "text": "Production Orders; Warehouse - Item Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A saved production order needs more of the part than its warehouse can spare"
+                }
+              ],
+              "text": "A saved production order needs more of the part than its warehouse can spare"
             }
           ]
         },
@@ -1623,6 +1682,6 @@
       "under": "Downstream actions"
     }
   ],
-  "verification": "Warning Partly verified. Phase 1 has been performed against a live system and confirmed. Phase 0 has not. Follow that one as a plan, not as a record.",
+  "verification": "Warning Partly verified. Phase 2 has been performed against a live system and confirmed. Phases 0, 1 have not. Follow those as a plan, not as a record.",
   "openIssues": 0
 }

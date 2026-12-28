@@ -1,5 +1,5 @@
 {
-  "contract": 26,
+  "contract": 27,
   "tier": "export",
   "kind": "experiment",
   "id": "learn-tpop",
@@ -11,7 +11,9 @@
     "whwmd2510m000",
     "whwmd2110s000",
     "whwmd2515m000",
-    "whinh2201m000"
+    "whinh2201m000",
+    "tisfc0501m000",
+    "whinh2100m000"
   ],
   "keyed": true,
   "intro": [
@@ -157,10 +159,10 @@
                   "tokens": [
                     {
                       "t": "text",
-                      "v": "Extra stock kept in case something goes wrong"
+                      "v": "Extra stock kept in case something goes wrong. A refill brings the stock back up to it"
                     }
                   ],
-                  "text": "Extra stock kept in case something goes wrong"
+                  "text": "Extra stock kept in case something goes wrong. A refill brings the stock back up to it"
                 }
               ]
             },
@@ -329,39 +331,22 @@
       "title": "Guess and run",
       "blocks": [
         {
-          "kind": "table",
-          "columns": [
-            "Before you run it",
-            "My guess"
-          ],
-          "rows": [
+          "kind": "prose",
+          "tokens": [
             {
-              "cells": [
-                {
-                  "tokens": [
-                    {
-                      "t": "text",
-                      "v": "You run TPOP for an item with plenty of stock. What will LN make?"
-                    }
-                  ],
-                  "text": "You run TPOP for an item with plenty of stock. What will LN make?"
-                },
-                {
-                  "tokens": [],
-                  "text": ""
-                }
-              ]
+              "t": "text",
+              "v": "Run the cases in order. Each one builds on the one before."
             }
           ],
-          "answers": [
-            1
-          ]
+          "text": "Run the cases in order. Each one builds on the one before."
         },
         {
           "kind": "table",
           "columns": [
-            "After the run",
-            "What happened"
+            "The case",
+            "Set it up",
+            "What will LN do?",
+            "What did LN do?"
           ],
           "rows": [
             {
@@ -370,21 +355,237 @@
                   "tokens": [
                     {
                       "t": "text",
-                      "v": "What did LN do, and was your guess right?"
+                      "v": "The economic stock is above the reorder point"
                     }
                   ],
-                  "text": "What did LN do, and was your guess right?"
+                  "text": "The economic stock is above the reorder point"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Run "
+                    },
+                    {
+                      "t": "link",
+                      "v": "Replenish by TPOP",
+                      "href": "replenish-by-tpop.md"
+                    },
+                    {
+                      "t": "text",
+                      "v": " for the item as it stands"
+                    }
+                  ],
+                  "text": "Run Replenish by TPOP for the item as it stands"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
                 },
                 {
                   "tokens": [],
                   "text": ""
                 }
+              ],
+              "key": [
+                {
+                  "col": 3,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Nothing. The report says No data within selection, because the stock is not below the reorder point"
+                    }
+                  ],
+                  "text": "Nothing. The report says No data within selection, because the stock is not below the reorder point"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "An order now needs more than the warehouse has, a day or more from today. LN looks at today only"
+                    }
+                  ],
+                  "text": "An order now needs more than the warehouse has, a day or more from today. LN looks at today only"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Do "
+                    },
+                    {
+                      "t": "link",
+                      "v": "Optional: make a shortage to practise on",
+                      "href": "make-a-shortage-for-tpop.md"
+                    },
+                    {
+                      "t": "text",
+                      "v": ". Then run TPOP with Constant at "
+                    },
+                    {
+                      "t": "literal",
+                      "v": "0"
+                    },
+                    {
+                      "t": "text",
+                      "v": " days"
+                    }
+                  ],
+                  "text": "Do Optional: make a shortage to practise on. Then run TPOP with Constant at 0 days"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 3,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Nothing again. The need is after today, and LN looked at today only"
+                    }
+                  ],
+                  "text": "Nothing again. The need is after today, and LN looked at today only"
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "LN looks 5 days ahead at the same shortage"
+                    }
+                  ],
+                  "text": "LN looks 5 days ahead at the same shortage"
+                },
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "Run TPOP again with Constant at "
+                    },
+                    {
+                      "t": "literal",
+                      "v": "5"
+                    },
+                    {
+                      "t": "text",
+                      "v": " days"
+                    }
+                  ],
+                  "text": "Run TPOP again with Constant at 5 days"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 3,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "It makes a transfer order, for enough to bring the economic stock back up to the safety stock"
+                    }
+                  ],
+                  "text": "It makes a transfer order, for enough to bring the economic stock back up to the safety stock"
+                }
               ]
             }
           ],
           "answers": [
-            1
+            2,
+            3
           ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "text",
+              "v": "Your practice leaves one production order and one transfer order."
+            }
+          ],
+          "text": "Your practice leaves one production order and one transfer order."
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "text",
+              "v": "To cancel the production order, tick it on "
+            },
+            {
+              "t": "strong",
+              "v": "Production Orders"
+            },
+            {
+              "t": "text",
+              "v": " and choose "
+            },
+            {
+              "t": "strong",
+              "v": "Actions ➔ Exception Handling ➔ Cancel Production Order…"
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ],
+          "text": "To cancel the production order, tick it on Production Orders and choose Actions ➔ Exception Handling ➔ Cancel Production Order…."
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "text",
+              "v": "To delete the transfer order, tick it on "
+            },
+            {
+              "t": "strong",
+              "v": "Warehousing Orders"
+            },
+            {
+              "t": "text",
+              "v": " and click "
+            },
+            {
+              "t": "button",
+              "label": "Delete"
+            },
+            {
+              "t": "text",
+              "v": " while it is still open."
+            }
+          ],
+          "text": "To delete the transfer order, tick it on Warehousing Orders and click Delete while it is still open."
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "text",
+              "v": "Neither step has been tried here yet. "
+            }
+          ],
+          "text": "Neither step has been tried here yet."
         }
       ]
     },
@@ -421,10 +622,10 @@
                   "tokens": [
                     {
                       "t": "text",
-                      "v": "It keeps one warehouse filled from another. When somebody runs it, LN checks whether the stock will fall below the reorder point. If it will, LN makes a transfer order. The goods still have to be moved"
+                      "v": "It keeps one warehouse filled from another. When somebody runs it, LN checks whether the stock will fall below the reorder point. If it will, LN makes a transfer order, for enough to bring the stock back up to the safety stock. The goods still have to be moved"
                     }
                   ],
-                  "text": "It keeps one warehouse filled from another. When somebody runs it, LN checks whether the stock will fall below the reorder point. If it will, LN makes a transfer order. The goods still have to be moved"
+                  "text": "It keeps one warehouse filled from another. When somebody runs it, LN checks whether the stock will fall below the reorder point. If it will, LN makes a transfer order, for enough to bring the stock back up to the safety stock. The goods still have to be moved"
                 }
               ]
             }
@@ -452,10 +653,10 @@
                   "tokens": [
                     {
                       "t": "text",
-                      "v": "The shop floor has 5 parts and its reorder point is 20. The main warehouse has 100. What does TPOP do?"
+                      "v": "The shop floor is 10 parts short. Its reorder point is 20 and its safety stock is 30. What does TPOP do?"
                     }
                   ],
-                  "text": "The shop floor has 5 parts and its reorder point is 20. The main warehouse has 100. What does TPOP do?"
+                  "text": "The shop floor is 10 parts short. Its reorder point is 20 and its safety stock is 30. What does TPOP do?"
                 },
                 {
                   "tokens": [],
@@ -468,39 +669,10 @@
                   "tokens": [
                     {
                       "t": "text",
-                      "v": "It makes a transfer order from the main warehouse to the shop floor, because 5 is below 20"
+                      "v": "It makes a transfer order for 40: the 10 that are short, plus 30 to bring the stock back up to the safety stock"
                     }
                   ],
-                  "text": "It makes a transfer order from the main warehouse to the shop floor, because 5 is below 20"
-                }
-              ]
-            },
-            {
-              "cells": [
-                {
-                  "tokens": [
-                    {
-                      "t": "text",
-                      "v": "TPOP made nothing, but you know the part is needed next week. What do you check first?"
-                    }
-                  ],
-                  "text": "TPOP made nothing, but you know the part is needed next week. What do you check first?"
-                },
-                {
-                  "tokens": [],
-                  "text": ""
-                }
-              ],
-              "key": [
-                {
-                  "col": 1,
-                  "tokens": [
-                    {
-                      "t": "text",
-                      "v": "How many days ahead it looked. If the order horizon is too short, LN does not see the need yet"
-                    }
-                  ],
-                  "text": "How many days ahead it looked. If the order horizon is too short, LN does not see the need yet"
+                  "text": "It makes a transfer order for 40: the 10 that are short, plus 30 to bring the stock back up to the safety stock"
                 }
               ]
             },
@@ -530,6 +702,47 @@
                     }
                   ],
                   "text": "Not yet. TPOP makes only the order. The parts arrive when they are shipped and received, unless the order type does that by itself"
+                }
+              ]
+            }
+          ],
+          "answers": [
+            1
+          ]
+        },
+        {
+          "kind": "table",
+          "columns": [
+            "Find the fault",
+            "My answer"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "A part is needed in 6 days, and the warehouse will be short. You ran TPOP looking 5 days ahead, and the report says No data within selection. Why, and what do you change?"
+                    }
+                  ],
+                  "text": "A part is needed in 6 days, and the warehouse will be short. You ran TPOP looking 5 days ahead, and the report says No data within selection. Why, and what do you change?"
+                },
+                {
+                  "tokens": [],
+                  "text": ""
+                }
+              ],
+              "key": [
+                {
+                  "col": 1,
+                  "tokens": [
+                    {
+                      "t": "text",
+                      "v": "LN looked 5 days ahead and the need is 6 days away, so LN did not count it. Set the days to 6 or more and run again"
+                    }
+                  ],
+                  "text": "LN looked 5 days ahead and the need is 6 days away, so LN did not count it. Set the days to 6 or more and run again"
                 }
               ]
             }

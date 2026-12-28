@@ -568,18 +568,28 @@ ${waitingJson()}` : ''}`, 'full'), '', topics.length > 0);
 // docs/plans/notes-learn.md is what it is for. A topic is drawn one screen at a
 // time, as Guided is, and a screen is one row of its atlas tables: a question,
 // a box to write in and, where atlas holds one, the answer to compare with.
-// Guess and run has the guide between its two tables. learn.js shows one screen,
-// keeps what is written in the reader's account, and sorts the list.
+// A row with two boxes is a case of Guess and run, the topic's lab, and makes
+// three screens: the guess, the run with how to set it up, and what happened.
+// The paragraph before a step's table opens its first screen, and the one after
+// the cases is the lab's last, how to put things back. learn.js shows one
+// screen, keeps what is written in the reader's account, and sorts the list.
 const LEARN_STEPS = 6;
 const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40).replace(/-$/, '');
 const screensOf = (t) => t.assignments.flatMap((a) => {
   const tables = a.blocks.filter((b) => b.kind === 'table');
-  const lead = a.blocks.filter((b) => b.kind === 'prose');
-  const list = tables.flatMap((b, i) => [
-    ...(i ? [{ a, key: `${a.n}/run`, run: true }] : []),
-    ...b.rows.map((r) => ({ a, key: `${a.n}/${slug(r.cells[0].text)}`, asks: b.columns[0], label: b.columns[1], row: r, answer: r.key?.[0], lead: i ? [] : lead })),
-  ]);
-  return list.map((x, i) => ({ ...x, i: i + 1, of: list.length }));
+  const first = a.blocks.indexOf(tables[0]);
+  const prose = (blocks) => blocks.filter((b) => b.kind === 'prose');
+  const list = tables.flatMap((b) => b.rows.flatMap((r, k) => {
+    const key = `${a.n}/${slug(r.cells[0].text)}`;
+    const box = (col, more) => ({ a, row: r, label: b.columns[col], answer: r.key?.find((x) => x.col === col), ...more });
+    if (b.answers.length === 1) return [box(b.answers[0], { key, asks: b.columns[0] })];
+    const asks = `Case ${k + 1} of ${b.rows.length}`, said = (col) => `${r.cells[0].text.replace(/\.?$/, '.')} ${b.columns[col]}`;
+    const [guess, result] = b.answers;
+    return [box(guess, { key, asks, named: said(guess) }), { a, key: `${key}/run`, asks, run: r.cells[1] }, box(result, { key: `${key}/after`, asks, named: said(result), seen: true })];
+  }));
+  const back = tables.some((b) => b.answers.length > 1) ? prose(a.blocks.slice(first + 1)) : [];
+  if (back.length) list.push({ a, key: `${a.n}/back`, back });
+  return list.map((x, i) => ({ ...x, i: i + 1, of: list.length, lead: i ? [] : prose(a.blocks.slice(0, first)) }));
 });
 const topicTile = (t, eyebrow = '') => `<a class="rux--tile rux--tile--clickable" href="${hrefLearn(t)}" data-topic="${esc(topicOf(t))}" data-asks="${screensOf(t).filter((x) => x.a.n === LEARN_STEPS).length}" data-steps="${esc(t.assignments.map((a) => a.title).join('|'))}"${eyebrow ? ' hidden' : ''}><span class="notes-quiet" data-eyebrow${eyebrow ? '' : ' hidden'}>${eyebrow || 'Carry on'}</span><b>${esc(t.title)}</b><span class="notes-quiet" data-state>${quiet([`${LEARN_STEPS} steps`, '', 'circle-dash'])}</span></a>`;
 const learnGroup = (name, title, tiles = '') => `<section class="notes-start" data-group="${name}"${tiles ? '' : ' hidden'}>${title ? `
@@ -605,16 +615,17 @@ function topicPage(t) {
   const seen = new Set(list.map((x) => x.key));
   if (seen.size !== list.length) throw new Error(`the topic ${t.id} has two questions with one key`);
   const li = (x, k) => `
-  <li data-key="${esc(x.key)}" data-n="${x.a.n}" data-title="${esc(x.a.title)}" data-i="${x.i}" data-of="${x.of}"${x.run ? ' data-run' : ''}${x.answer ? ' data-keyed' : ''} hidden>${x.run ? `
-    <div class="notes-step__main"><h1 class="notes-step__do">Run it in LN with the guide</h1><p class="notes-step__note">Come back here when you have a result.</p></div>
-    <div><a class="rux--btn rux--btn--tertiary" href="${hrefProcess(guide.id)}">${esc(guide.title)}</a></div>` : `
-    <div class="notes-step__main" data-before><p class="notes-quiet">${esc(x.asks)}</p><h1 class="notes-step__do" data-ask>${tokens(x.row.cells[0].tokens)}</h1>${x.i === 1 ? x.lead.map((b) => `<p class="notes-step__note">${tokens(b.tokens)}</p>`).join('') : ''}</div>${x.answer ? `
-    <div class="notes-step__main" data-after hidden><p class="notes-quiet">${tokens(x.row.cells[0].tokens)}</p><h1 class="notes-step__do">Did you have the main idea?</h1></div>` : ''}${x.a.n === 1 ? `
+  <li data-key="${esc(x.key)}" data-n="${x.a.n}" data-title="${esc(x.a.title)}" data-i="${x.i}" data-of="${x.of}"${x.run ? ' data-run' : ''}${x.answer ? ' data-keyed' : ''}${x.named ? ` data-named="${esc(x.named)}"` : ''} hidden>${x.run ? `
+    <div class="notes-step__main"><p class="notes-quiet">${esc(x.asks)}</p><h1 class="notes-step__do">Set it up and run it</h1><p class="notes-step__note">${sentence(tokens(x.run.tokens))}</p><p class="notes-step__note">Come back here when you have a result.</p></div>
+    <div><a class="rux--btn rux--btn--tertiary" href="${hrefProcess(guide.id)}">${esc(guide.title)}</a></div>` : x.back ? `
+    <div class="notes-step__main"><h1 class="notes-step__do">Put things back</h1>${x.back.map((b) => `<p class="notes-step__note">${tokens(b.tokens)}</p>`).join('')}</div>` : `
+    <div class="notes-step__main" data-before><p class="notes-quiet">${esc(x.asks)}</p><h1 class="notes-step__do" data-ask>${tokens(x.row.cells[0].tokens)}</h1>${x.lead.map((b) => `<p class="notes-step__note">${tokens(b.tokens)}</p>`).join('')}</div>${x.answer ? `
+    <div class="notes-step__main" data-after hidden><p class="notes-quiet">${tokens(x.row.cells[0].tokens)}</p><h1 class="notes-step__do">${x.seen ? 'Did you see the same?' : 'Did you have the main idea?'}</h1></div>` : ''}${x.a.n === 1 ? `
     <div class="notes-step__see"><p>${esc(idea.explanation)}</p></div>` : ''}
     ${textArea(`learn-${k}`, x.label, 'data-mine', 5, `
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>`)}${x.answer ? `
     <div class="notes-learn__said" data-after hidden><span class="notes-quiet">${esc(x.label)}</span><p data-said></p></div>
-    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>${sentence(tokens(x.answer.tokens))}</p></div>` : ''}`}
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">${x.seen ? 'What LN does' : 'A short answer'}</span><p>${sentence(tokens(x.answer.tokens))}</p></div>` : ''}`}
   </li>`;
   const body = `<section class="notes-guided" data-learn="${esc(topicOf(t))}" data-title="${esc(t.title)}" hidden>
 ${backTo('index.html', 'Learn')}

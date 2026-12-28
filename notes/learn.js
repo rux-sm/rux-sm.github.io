@@ -217,13 +217,14 @@
 
   // ---- my card
   const text = (el) => el.textContent.trim();
-  // What was written, in the topic's order; the words to know share one row.
+  // What was written, in the topic's order; the words to know share one row,
+  // and each box of a case is named for the case and what the box asks.
   const written = () => {
     const rows = [];
     for (const li of all) {
       const mine = row.answers[li.dataset.key];
       if (!mine) continue;
-      const ask = text(li.querySelector('[data-ask]'));
+      const ask = li.dataset.named ?? text(li.querySelector('[data-ask]'));
       if (li.dataset.title !== 'Words') { rows.push([ask, mine]); continue; }
       const words = rows.find((r) => r[0] === 'My words') ?? rows[rows.push(['My words', []]) - 1];
       words[1].push([ask, mine]);

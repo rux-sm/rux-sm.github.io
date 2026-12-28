@@ -116,7 +116,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="be1ca057cc66e21977c07297e664d4b3803c6d21">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="5a46212f14a25319b4152d563116ca09617d3603">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="guided">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -168,7 +168,7 @@
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
     </div>
     <div class="notes-learn__said" data-after hidden><span class="notes-quiet">In my own words</span><p data-said></p></div>
-    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>Extra stock kept in case something goes wrong.</p></div>
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>Extra stock kept in case something goes wrong. A refill brings the stock back up to it.</p></div>
   </li>
   <li data-key="2/order-horizon" data-n="2" data-title="Words" data-i="4" data-of="5" data-keyed hidden>
     <div class="notes-step__main" data-before><p class="notes-quiet">What does it mean?</p><h1 class="notes-step__do" data-ask>Order horizon</h1></div>
@@ -208,69 +208,121 @@
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
     </div>
   </li>
-  <li data-key="4/you-run-tpop-for-an-item-with-plenty-of" data-n="4" data-title="Guess and run" data-i="1" data-of="3" hidden>
-    <div class="notes-step__main" data-before><p class="notes-quiet">Before you run it</p><h1 class="notes-step__do" data-ask>You run TPOP for an item with plenty of stock. What will LN make?</h1></div>
+  <li data-key="4/the-economic-stock-is-above-the-reorder" data-n="4" data-title="Guess and run" data-i="1" data-of="10" data-named="The economic stock is above the reorder point. What will LN do?" hidden>
+    <div class="notes-step__main" data-before><p class="notes-quiet">Case 1 of 3</p><h1 class="notes-step__do" data-ask>The economic stock is above the reorder point</h1><p class="notes-step__note">Run the cases in order. Each one builds on the one before.</p></div>
     <div class="rux--form-item">
-      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-8">My guess</label></div>
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-8">What will LN do?</label></div>
       <div class="rux--text-area__wrapper"><textarea id="learn-8" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
     </div>
   </li>
-  <li data-key="4/run" data-n="4" data-title="Guess and run" data-i="2" data-of="3" data-run hidden>
-    <div class="notes-step__main"><h1 class="notes-step__do">Run it in LN with the guide</h1><p class="notes-step__note">Come back here when you have a result.</p></div>
+  <li data-key="4/the-economic-stock-is-above-the-reorder/run" data-n="4" data-title="Guess and run" data-i="2" data-of="10" data-run hidden>
+    <div class="notes-step__main"><p class="notes-quiet">Case 1 of 3</p><h1 class="notes-step__do">Set it up and run it</h1><p class="notes-step__note">Run <a class="rux--link" href="../do/replenish-by-tpop.html">Replenish by TPOP</a> for the item as it stands.</p><p class="notes-step__note">Come back here when you have a result.</p></div>
     <div><a class="rux--btn rux--btn--tertiary" href="../follow/refill-a-warehouse-with-tpop.html">Refill a warehouse with TPOP</a></div>
   </li>
-  <li data-key="4/what-did-ln-do-and-was-your-guess-right" data-n="4" data-title="Guess and run" data-i="3" data-of="3" hidden>
-    <div class="notes-step__main" data-before><p class="notes-quiet">After the run</p><h1 class="notes-step__do" data-ask>What did LN do, and was your guess right?</h1></div>
+  <li data-key="4/the-economic-stock-is-above-the-reorder/after" data-n="4" data-title="Guess and run" data-i="3" data-of="10" data-keyed data-named="The economic stock is above the reorder point. What did LN do?" hidden>
+    <div class="notes-step__main" data-before><p class="notes-quiet">Case 1 of 3</p><h1 class="notes-step__do" data-ask>The economic stock is above the reorder point</h1></div>
+    <div class="notes-step__main" data-after hidden><p class="notes-quiet">The economic stock is above the reorder point</p><h1 class="notes-step__do">Did you see the same?</h1></div>
     <div class="rux--form-item">
-      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-10">What happened</label></div>
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-10">What did LN do?</label></div>
       <div class="rux--text-area__wrapper"><textarea id="learn-10" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
     </div>
+    <div class="notes-learn__said" data-after hidden><span class="notes-quiet">What did LN do?</span><p data-said></p></div>
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">What LN does</span><p>Nothing. The report says No data within selection, because the stock is not below the reorder point.</p></div>
+  </li>
+  <li data-key="4/an-order-now-needs-more-than-the-warehou" data-n="4" data-title="Guess and run" data-i="4" data-of="10" data-named="An order now needs more than the warehouse has, a day or more from today. LN looks at today only. What will LN do?" hidden>
+    <div class="notes-step__main" data-before><p class="notes-quiet">Case 2 of 3</p><h1 class="notes-step__do" data-ask>An order now needs more than the warehouse has, a day or more from today. LN looks at today only</h1></div>
+    <div class="rux--form-item">
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-11">What will LN do?</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="learn-11" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
+      <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
+    </div>
+  </li>
+  <li data-key="4/an-order-now-needs-more-than-the-warehou/run" data-n="4" data-title="Guess and run" data-i="5" data-of="10" data-run hidden>
+    <div class="notes-step__main"><p class="notes-quiet">Case 2 of 3</p><h1 class="notes-step__do">Set it up and run it</h1><p class="notes-step__note">Do <a class="rux--link" href="../do/make-a-shortage-for-tpop.html">Optional: make a shortage to practise on</a>. Then run TPOP with Constant at <span class="notes-t-exact notes-t-word">0</span> days.</p><p class="notes-step__note">Come back here when you have a result.</p></div>
+    <div><a class="rux--btn rux--btn--tertiary" href="../follow/refill-a-warehouse-with-tpop.html">Refill a warehouse with TPOP</a></div>
+  </li>
+  <li data-key="4/an-order-now-needs-more-than-the-warehou/after" data-n="4" data-title="Guess and run" data-i="6" data-of="10" data-keyed data-named="An order now needs more than the warehouse has, a day or more from today. LN looks at today only. What did LN do?" hidden>
+    <div class="notes-step__main" data-before><p class="notes-quiet">Case 2 of 3</p><h1 class="notes-step__do" data-ask>An order now needs more than the warehouse has, a day or more from today. LN looks at today only</h1></div>
+    <div class="notes-step__main" data-after hidden><p class="notes-quiet">An order now needs more than the warehouse has, a day or more from today. LN looks at today only</p><h1 class="notes-step__do">Did you see the same?</h1></div>
+    <div class="rux--form-item">
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-13">What did LN do?</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="learn-13" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
+      <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
+    </div>
+    <div class="notes-learn__said" data-after hidden><span class="notes-quiet">What did LN do?</span><p data-said></p></div>
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">What LN does</span><p>Nothing again. The need is after today, and LN looked at today only.</p></div>
+  </li>
+  <li data-key="4/ln-looks-5-days-ahead-at-the-same-shorta" data-n="4" data-title="Guess and run" data-i="7" data-of="10" data-named="LN looks 5 days ahead at the same shortage. What will LN do?" hidden>
+    <div class="notes-step__main" data-before><p class="notes-quiet">Case 3 of 3</p><h1 class="notes-step__do" data-ask>LN looks 5 days ahead at the same shortage</h1></div>
+    <div class="rux--form-item">
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-14">What will LN do?</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="learn-14" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
+      <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
+    </div>
+  </li>
+  <li data-key="4/ln-looks-5-days-ahead-at-the-same-shorta/run" data-n="4" data-title="Guess and run" data-i="8" data-of="10" data-run hidden>
+    <div class="notes-step__main"><p class="notes-quiet">Case 3 of 3</p><h1 class="notes-step__do">Set it up and run it</h1><p class="notes-step__note">Run TPOP again with Constant at <span class="notes-t-exact notes-t-word">5</span> days.</p><p class="notes-step__note">Come back here when you have a result.</p></div>
+    <div><a class="rux--btn rux--btn--tertiary" href="../follow/refill-a-warehouse-with-tpop.html">Refill a warehouse with TPOP</a></div>
+  </li>
+  <li data-key="4/ln-looks-5-days-ahead-at-the-same-shorta/after" data-n="4" data-title="Guess and run" data-i="9" data-of="10" data-keyed data-named="LN looks 5 days ahead at the same shortage. What did LN do?" hidden>
+    <div class="notes-step__main" data-before><p class="notes-quiet">Case 3 of 3</p><h1 class="notes-step__do" data-ask>LN looks 5 days ahead at the same shortage</h1></div>
+    <div class="notes-step__main" data-after hidden><p class="notes-quiet">LN looks 5 days ahead at the same shortage</p><h1 class="notes-step__do">Did you see the same?</h1></div>
+    <div class="rux--form-item">
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-16">What did LN do?</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="learn-16" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
+      <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
+    </div>
+    <div class="notes-learn__said" data-after hidden><span class="notes-quiet">What did LN do?</span><p data-said></p></div>
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">What LN does</span><p>It makes a transfer order, for enough to bring the economic stock back up to the safety stock.</p></div>
+  </li>
+  <li data-key="4/back" data-n="4" data-title="Guess and run" data-i="10" data-of="10" hidden>
+    <div class="notes-step__main"><h1 class="notes-step__do">Put things back</h1><p class="notes-step__note">Your practice leaves one production order and one transfer order.</p><p class="notes-step__note">To cancel the production order, tick it on <strong>Production Orders</strong> and choose <strong>Actions ➔ Exception Handling ➔ Cancel Production Order…</strong>.</p><p class="notes-step__note">To delete the transfer order, tick it on <strong>Warehousing Orders</strong> and click <span class="notes-t-press">Delete</span> while it is still open.</p><p class="notes-step__note">Neither step has been tried here yet. </p></div>
   </li>
   <li data-key="5/explain-tpop-to-a-friend-who-has-never-s" data-n="5" data-title="Explain" data-i="1" data-of="1" data-keyed hidden>
     <div class="notes-step__main" data-before><p class="notes-quiet">Do this without looking</p><h1 class="notes-step__do" data-ask>Explain TPOP to a friend who has never seen LN</h1></div>
     <div class="notes-step__main" data-after hidden><p class="notes-quiet">Explain TPOP to a friend who has never seen LN</p><h1 class="notes-step__do">Did you have the main idea?</h1></div>
     <div class="rux--form-item">
-      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-11">In my own words</label></div>
-      <div class="rux--text-area__wrapper"><textarea id="learn-11" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-18">In my own words</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="learn-18" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
     </div>
     <div class="notes-learn__said" data-after hidden><span class="notes-quiet">In my own words</span><p data-said></p></div>
-    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>It keeps one warehouse filled from another. When somebody runs it, LN checks whether the stock will fall below the reorder point. If it will, LN makes a transfer order. The goods still have to be moved.</p></div>
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>It keeps one warehouse filled from another. When somebody runs it, LN checks whether the stock will fall below the reorder point. If it will, LN makes a transfer order, for enough to bring the stock back up to the safety stock. The goods still have to be moved.</p></div>
   </li>
-  <li data-key="6/the-shop-floor-has-5-parts-and-its-reord" data-n="6" data-title="Return" data-i="1" data-of="3" data-keyed hidden>
-    <div class="notes-step__main" data-before><p class="notes-quiet">Do you remember?</p><h1 class="notes-step__do" data-ask>The shop floor has 5 parts and its reorder point is 20. The main warehouse has 100. What does TPOP do?</h1></div>
-    <div class="notes-step__main" data-after hidden><p class="notes-quiet">The shop floor has 5 parts and its reorder point is 20. The main warehouse has 100. What does TPOP do?</p><h1 class="notes-step__do">Did you have the main idea?</h1></div>
+  <li data-key="6/the-shop-floor-is-10-parts-short-its-reo" data-n="6" data-title="Return" data-i="1" data-of="3" data-keyed hidden>
+    <div class="notes-step__main" data-before><p class="notes-quiet">Do you remember?</p><h1 class="notes-step__do" data-ask>The shop floor is 10 parts short. Its reorder point is 20 and its safety stock is 30. What does TPOP do?</h1></div>
+    <div class="notes-step__main" data-after hidden><p class="notes-quiet">The shop floor is 10 parts short. Its reorder point is 20 and its safety stock is 30. What does TPOP do?</p><h1 class="notes-step__do">Did you have the main idea?</h1></div>
     <div class="rux--form-item">
-      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-12">My answer</label></div>
-      <div class="rux--text-area__wrapper"><textarea id="learn-12" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-19">My answer</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="learn-19" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
     </div>
     <div class="notes-learn__said" data-after hidden><span class="notes-quiet">My answer</span><p data-said></p></div>
-    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>It makes a transfer order from the main warehouse to the shop floor, because 5 is below 20.</p></div>
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>It makes a transfer order for 40: the 10 that are short, plus 30 to bring the stock back up to the safety stock.</p></div>
   </li>
-  <li data-key="6/tpop-made-nothing-but-you-know-the-part" data-n="6" data-title="Return" data-i="2" data-of="3" data-keyed hidden>
-    <div class="notes-step__main" data-before><p class="notes-quiet">Do you remember?</p><h1 class="notes-step__do" data-ask>TPOP made nothing, but you know the part is needed next week. What do you check first?</h1></div>
-    <div class="notes-step__main" data-after hidden><p class="notes-quiet">TPOP made nothing, but you know the part is needed next week. What do you check first?</p><h1 class="notes-step__do">Did you have the main idea?</h1></div>
-    <div class="rux--form-item">
-      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-13">My answer</label></div>
-      <div class="rux--text-area__wrapper"><textarea id="learn-13" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
-      <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
-    </div>
-    <div class="notes-learn__said" data-after hidden><span class="notes-quiet">My answer</span><p data-said></p></div>
-    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>How many days ahead it looked. If the order horizon is too short, LN does not see the need yet.</p></div>
-  </li>
-  <li data-key="6/tpop-has-run-and-made-its-order-are-the" data-n="6" data-title="Return" data-i="3" data-of="3" data-keyed hidden>
+  <li data-key="6/tpop-has-run-and-made-its-order-are-the" data-n="6" data-title="Return" data-i="2" data-of="3" data-keyed hidden>
     <div class="notes-step__main" data-before><p class="notes-quiet">Do you remember?</p><h1 class="notes-step__do" data-ask>TPOP has run and made its order. Are the parts on the shop floor now?</h1></div>
     <div class="notes-step__main" data-after hidden><p class="notes-quiet">TPOP has run and made its order. Are the parts on the shop floor now?</p><h1 class="notes-step__do">Did you have the main idea?</h1></div>
     <div class="rux--form-item">
-      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-14">My answer</label></div>
-      <div class="rux--text-area__wrapper"><textarea id="learn-14" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-20">My answer</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="learn-20" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
       <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
     </div>
     <div class="notes-learn__said" data-after hidden><span class="notes-quiet">My answer</span><p data-said></p></div>
     <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>Not yet. TPOP makes only the order. The parts arrive when they are shipped and received, unless the order type does that by itself.</p></div>
+  </li>
+  <li data-key="6/a-part-is-needed-in-6-days-and-the-wareh" data-n="6" data-title="Return" data-i="3" data-of="3" data-keyed hidden>
+    <div class="notes-step__main" data-before><p class="notes-quiet">Find the fault</p><h1 class="notes-step__do" data-ask>A part is needed in 6 days, and the warehouse will be short. You ran TPOP looking 5 days ahead, and the report says No data within selection. Why, and what do you change?</h1></div>
+    <div class="notes-step__main" data-after hidden><p class="notes-quiet">A part is needed in 6 days, and the warehouse will be short. You ran TPOP looking 5 days ahead, and the report says No data within selection. Why, and what do you change?</p><h1 class="notes-step__do">Did you have the main idea?</h1></div>
+    <div class="rux--form-item">
+      <div class="rux--text-area__label-wrapper"><label class="rux--label" for="learn-21">My answer</label></div>
+      <div class="rux--text-area__wrapper"><textarea id="learn-21" class="rux--text-area" rows="5" maxlength="2000" data-mine></textarea></div>
+      <div class="rux--form__helper-text" data-need hidden>Write something first. A guess counts.</div>
+    </div>
+    <div class="notes-learn__said" data-after hidden><span class="notes-quiet">My answer</span><p data-said></p></div>
+    <div class="notes-step__see" data-after hidden><span class="notes-quiet">A short answer</span><p>LN looked 5 days ahead and the need is 6 days away, so LN did not count it. Set the days to 6 or more and run again.</p></div>
   </li>
   <li data-rest hidden><div class="notes-step__main"><h1 class="notes-step__do" data-rest-do></h1><p class="notes-step__note" data-rest-note></p></div></li>
 </ol>

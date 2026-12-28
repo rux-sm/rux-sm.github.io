@@ -26,9 +26,9 @@ never changes leaves only the topic to learn.
 | 1. Why | The idea in one paragraph | Finishes "This fixes the problem of" |
 | 2. Words | Up to five words, meanings hidden | Says each in their own words, then shows the meaning |
 | 3. Look | One LN session and what to find on it | Finds it in LN and changes nothing |
-| 4. Guess and run | One question about what LN will do, then the guide | Writes a guess, walks the guide, writes what happened |
+| 4. Guess and run | Up to three cases, each with how to set it up and the guide | Writes a guess, runs the case, writes what LN did, then compares |
 | 5. Explain | An empty box | Explains the topic without looking, then compares with a short answer |
-| 6. Return | Three questions, the next day and a week later | Answers each, then shows the answer |
+| 6. Return | Three questions, one a fault to find, the next day and a week later | Answers each, then shows the answer |
 
 - **The answer stays hidden until the reader has written something,** because
   trying to remember is what makes it stick.

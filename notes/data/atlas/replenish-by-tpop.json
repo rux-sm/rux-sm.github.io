@@ -1,5 +1,5 @@
 {
-  "contract": 26,
+  "contract": 27,
   "tier": "export",
   "kind": "task",
   "id": "replenish-by-tpop",
@@ -7,12 +7,12 @@
   "process": {
     "id": "refill-a-warehouse-with-tpop",
     "title": "Refill a warehouse with TPOP",
-    "n": 1,
-    "of": 2
+    "n": 2,
+    "of": 3
   },
   "previous": {
-    "id": "set-up-an-item-for-tpop",
-    "title": "Set up an item for TPOP"
+    "id": "make-a-shortage-for-tpop",
+    "title": "Optional: make a shortage to practise on"
   },
   "next": null,
   "module": "Warehousing",

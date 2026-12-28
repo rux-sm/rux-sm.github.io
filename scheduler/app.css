@@ -71,7 +71,7 @@
      bars float over the page. */
   --scheduler-scrollbar-w: 0px;
   --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + var(--scheduler-scrollbar-w));
-  --scheduler-rail-week-w: calc(var(--scheduler-rail-w) - var(--scheduler-side-clear) + 7 * var(--rux-layout-size-height-md) + 2 * var(--scheduler-gap-clear));
+  --scheduler-rail-week-w: calc(var(--scheduler-rail-w) - var(--scheduler-surface-inset) + 7 * var(--rux-layout-size-height-md) + var(--scheduler-week-start) + var(--scheduler-week-end));
   /* The document viewer; opened larger it leaves its column for a window
      centred over the page (see `.scheduler-viewer[data-expanded]`). */
   --scheduler-viewer-sm-w: 24rem;
@@ -90,8 +90,12 @@
   /* EVERY CARD STANDS 8PX FROM WHAT IS BESIDE IT, Carbon's spacing 03: the
      next card, the day band, its surface's sides and foot, and the line
      beside the buses. A card's words start 8px inside it, so they stand 16px
-     in, under their panel's title. */
+     in, under their panel's title. A theme may stand its cards further in. */
   --scheduler-surface-inset: var(--rux-spacing-03);
+  /* WHERE A PANEL'S WORDS START, 16px: a card's side and the 8px inside it,
+     so a panel's title, its Sort and a list's day stand over its cards'
+     words. */
+  --scheduler-pane-side: calc(var(--scheduler-surface-inset) + var(--rux-spacing-03));
   /* What a surface keeps above its first row and under its last, past the
      clear space the row has of its own. */
   --scheduler-rows-clear: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear));
@@ -109,7 +113,7 @@
      `--scheduler-row-clear` of its lane's, so `--scheduler-lane-gap`, two
      of those, parts two lanes and two rows alike, and a lane is one bus
      row's height. A mark on the rail's week stands `--scheduler-side-clear`,
-     8px, from the week's ends and from its driver's tile. No rule runs
+     8px, from its driver's tile. No rule runs
      between the days or the rows, so a bar's end gives up that clear space
      alone at a day's edge. Set here, on the
      root, because the panels' widths above are counted from them. */
@@ -117,6 +121,11 @@
   --scheduler-row-clear: var(--rux-spacing-02);
   --scheduler-lane-gap: calc(2 * var(--scheduler-row-clear));
   --scheduler-side-clear: var(--rux-spacing-03);
+  /* What the rail's week adds before its first day and after its last, past
+     the clear space a mark keeps of its day: a mark stands 8px from its
+     driver's tile, and as far from the pane's edge as a card does. */
+  --scheduler-week-start: calc(var(--scheduler-side-clear) - var(--scheduler-gap-clear));
+  --scheduler-week-end: calc(var(--scheduler-surface-inset) - var(--scheduler-gap-clear));
 }
 
 /* What a week counts its columns and gaps by, and so do the two bands that
@@ -3135,6 +3144,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-to-do--pane {
   border: var(--frame-edge-surface, 0 solid transparent);
   border-radius: var(--frame-radius-surface, 0);
+  /* What those lines take of the pane's width, both sides together. */
+  --scheduler-pane-edges: calc(2 * var(--frame-edge-surface-width, 0px));
 }
 /* What a region holds rounds inside its line: the region's corner less the
    line's width, so the curve of the head and the week meets the line's inner
@@ -3166,15 +3177,15 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The roster's head, on the pane's surface like the toolbar: a title over a
    region, not a column-header band. Its height comes from the same size token
    as the toolbar's, so the head and the toolbar end on one line. Its title
-   stands 16px in, Carbon's side panel inset, as every pane's title and what
-   it holds do, the trip editor's and the Forms panel's among them. */
+   stands over the words of the cards the pane holds, 16px in, Carbon's side
+   panel inset, or further where a theme's cards are. */
 .scheduler-aside__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--rux-spacing-03);
   min-block-size: var(--rux-layout-size-height-md);
-  padding-inline-start: var(--rux-spacing-05);
+  padding-inline-start: var(--scheduler-pane-side);
   background: var(--rux-layer);
   border-start-start-radius: var(--scheduler-inner-radius);
   border-start-end-radius: var(--scheduler-inner-radius);
@@ -3423,8 +3434,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   align-self: stretch;
   display: flex;
   align-items: center;
-  margin-inline-start: calc(var(--rux-spacing-05) - var(--scheduler-head-inset, 0px));
-  inline-size: calc(var(--scheduler-tile-head) - var(--rux-spacing-05));
+  margin-inline-start: calc(var(--scheduler-pane-side) - var(--scheduler-head-inset, 0px));
+  inline-size: calc(var(--scheduler-tile-head) - var(--scheduler-pane-side));
 }
 .scheduler-page[data-board="compact"] .scheduler-toolbar__fleet { display: none; }
 /* ── Week row ───────────────────────────────────────────────────────────────
@@ -4217,15 +4228,14 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   inline-size: var(--scheduler-rail-week-w);
 }
 /* Its week shut, the rail is the tiles' one column under its title and
-   chevron. Open, the first and last of its seven days are 4px wider, so a
-   mark stands 8px from the week's edges as two marks stand 8px apart; the
-   seven are `--scheduler-rail-week-w`'s. The band's last column runs on over
+   chevron. Open, the first and last of its seven days are wider, so a mark
+   stands 8px from its driver's tile, as two marks stand 8px apart, and a
+   card's side from the pane's edge; the seven are `--scheduler-rail-week-w`'s. The band's last column runs on over
    the pane's scrollbar, so its surface and its rules reach the rail's edge. */
 .scheduler-avail__days { --scheduler-band-end: var(--scheduler-scrollbar-w); }
 .scheduler-aside:not([data-week]) :is(.scheduler-avail__grid, .scheduler-avail__days) { grid-template-columns: calc(var(--scheduler-head-w) + var(--scheduler-band-end, 0px)); }
 .scheduler-aside[data-week] :is(.scheduler-avail__grid, .scheduler-avail__days) {
-  --scheduler-edge-day: calc(var(--scheduler-day-track) + var(--scheduler-gap-clear));
-  grid-template-columns: var(--scheduler-head-w) var(--scheduler-edge-day) repeat(5, var(--scheduler-day-track)) calc(var(--scheduler-edge-day) + var(--scheduler-band-end, 0px));
+  grid-template-columns: var(--scheduler-head-w) calc(var(--scheduler-day-track) + var(--scheduler-week-start)) repeat(5, var(--scheduler-day-track)) calc(var(--scheduler-day-track) + var(--scheduler-week-end) + var(--scheduler-band-end, 0px));
 }
 .scheduler-aside:not([data-week]) :is(.scheduler-avail__cell, .scheduler-avail__days > .scheduler-avail__day:not(.scheduler-avail__day--head)) { display: none; }
 
@@ -4243,7 +4253,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    width, so the tiles and the week fill the pane to the pixel and nothing
    scrolls sideways. The band above the pane counts the same columns. */
 .scheduler-aside :is(.scheduler-week--avail, .scheduler-avail__days) {
-  --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-scrollbar-w) - 2 * var(--frame-edge-surface-width, 0px));
+  --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-scrollbar-w) - var(--scheduler-pane-edges));
   /* Each day column is Carbon's md, 40px, a 32px mark and the 4px either
      side of it; `--scheduler-rail-week-w`'s. */
   --scheduler-day-track: var(--rux-layout-size-height-md);
@@ -4252,7 +4262,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    side and each tile stands on its edge, so a tile is 8px from its first
    day's mark as two marks are from each other. */
 .scheduler-aside[data-week] :is(.scheduler-week--avail, .scheduler-avail__days) {
-  --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-scrollbar-w) - var(--scheduler-side-clear) - 2 * var(--frame-edge-surface-width, 0px));
+  --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-scrollbar-w) - var(--scheduler-surface-inset) - var(--scheduler-pane-edges));
 }
 .scheduler-aside[data-week] .scheduler-avail__name { padding-inline-end: var(--scheduler-bar-pad-inline); }
 .scheduler-aside[data-week] .scheduler-avail__name::before,
@@ -4529,8 +4539,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   text-overflow: ellipsis;
   text-align: center;
 }
-.scheduler-avail__day--head + .scheduler-avail__day { padding-inline-start: var(--scheduler-gap-clear); }
-.scheduler-avail__days > .scheduler-avail__day:last-child { padding-inline-end: calc(var(--scheduler-gap-clear) + var(--scheduler-band-end)); }
+.scheduler-avail__day--head + .scheduler-avail__day { padding-inline-start: var(--scheduler-week-start); }
+.scheduler-avail__days > .scheduler-avail__day:last-child { padding-inline-end: calc(var(--scheduler-week-end) + var(--scheduler-band-end)); }
 /* The selected trip's days are shaded in the header, in primary text, with
    the mark's corners at the run's two top ends, and it runs on behind
    today's mark. Two classes, to beat the header row's surface and colour.
@@ -4580,14 +4590,15 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   --scheduler-mark-top: var(--scheduler-row-clear);
   --scheduler-mark-h: var(--scheduler-tile-card-h);
 }
-/* Where a one-day mark starts and ends in its day. The week's first and last
-   days hold theirs 8px from its edges. */
+/* Where a one-day mark starts and ends in its day. The week's first day holds
+   its 8px from the driver's tile and its last a card's side from the pane's
+   edge. */
 .scheduler-avail__cell {
   --scheduler-mark-start: var(--scheduler-gap-clear);
   --scheduler-mark-end: var(--scheduler-gap-clear);
 }
 .scheduler-avail__name + .scheduler-avail__cell { --scheduler-mark-start: var(--scheduler-side-clear); }
-.scheduler-avail__cell:last-child { --scheduler-mark-end: var(--scheduler-side-clear); }
+.scheduler-avail__cell:last-child { --scheduler-mark-end: var(--scheduler-surface-inset); }
 /* A DRIVER FREE FOR THE WHOLE SELECTED TRIP has an open slot across its
    days: a booking's box in the success tint with the success edge, and one
    check at the middle of the slot in the success ink, so it reads as room
@@ -5894,7 +5905,7 @@ html[data-scheduler-takeover] {
   /* What they hold is the pane's width inside the theme's region edge, so it
      never runs over that line. */
   .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane) > * {
-    min-inline-size: calc(var(--scheduler-pane-w) - 2 * var(--frame-edge-surface-width, 0px));
+    min-inline-size: calc(var(--scheduler-pane-w) - var(--scheduler-pane-edges));
   }
   /* While a column moves, data.js's `data-pushing`, each column cuts its
      panel at its edges, and the week's frame stands on a layer of its own,
@@ -7719,7 +7730,7 @@ html[data-scheduler-takeover] {
    the pane's sides. */
 .scheduler-to-do--pane > .rux--stack-vertical { padding: 0; }
 .scheduler-to-do__body { color: var(--rux-text-primary); }
-.scheduler-to-do__error { margin: 0; padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; color: var(--rux-text-error); font-size: var(--rux-body-compact-01-font-size); }
+.scheduler-to-do__error { margin: 0; padding: var(--rux-spacing-05) var(--scheduler-pane-side) 0; color: var(--rux-text-error); font-size: var(--rux-body-compact-01-font-size); }
 .scheduler-to-do__error[hidden] { display: none; }
 /* The list is a cell of the panel's grid, which is as wide as its longest
    line unless it may shrink; a closed row's line must end in an ellipsis
@@ -7794,7 +7805,7 @@ html[data-scheduler-takeover] {
    in from the pane's side where its tiles' words start. */
 .scheduler-departures__date {
   margin: 0;
-  padding-inline: var(--rux-spacing-05);
+  padding-inline: var(--scheduler-pane-side);
   color: var(--rux-text-primary);
   font-size: var(--rux-heading-compact-02-font-size);
   font-weight: var(--rux-heading-compact-02-font-weight);
@@ -7895,8 +7906,8 @@ html[data-scheduler-takeover] {
 .scheduler-to-do__trip-words { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
 .scheduler-to-do__trip-customer { color: var(--rux-text-secondary); }
 /* An empty list or day is one line where its rows would be, in the quiet
-   colour, 16px in as a row's words are. */
-.scheduler-to-do__none { margin: 0; padding: var(--rux-spacing-05); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); }
+   colour, as far in as a row's words are. */
+.scheduler-to-do__none { margin: 0; padding: var(--rux-spacing-05) var(--scheduler-pane-side); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); }
 /* A row's form stands in the row, inset as a row's words are. */
 .scheduler-to-do__row--editing { padding: var(--scheduler-row-inset) var(--scheduler-list-inset); }
 .scheduler-to-do__form .rux--form-item { margin: 0; }

@@ -50,8 +50,9 @@ something needs doing:
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's pill | Carbon's small tag, its row's 18px, square; its press takes the same 18px and 4px past either side |
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, 144px wide with its words 16px in from the panel's edge, in a column 160px between its lines, whatever the sizes below say of a tile, so the rail is 162px with its own two lines, 442px with its week out; an open card keeps the pointer's grey with no ring |
-| A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose page is the sheet's own colour, they meet with no gap on one 1px line across the board, a card 8px from it. One with no row open takes no room |
+| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 16px from the day band and its panel's edges, its words 24px in, so the rail is 177px with its one line, 457px with its week out; on a phone it keeps the 8px; an open card keeps the pointer's grey with no ring |
+| A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose page is the sheet's own colour, they meet with no gap and no line, two kinds' cards 32px apart, or on a phone on one 1px line, a card 8px from it. One with no row open takes no room |
+| The board | 16px of page round it, and between it and a panel beside it; in Rux 100 from 672px up none, so it runs from the header to the window's edges, and one 1px line parts it from each panel |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
 | A bus row | a lane for each stacked trip, the bar and 4px above and below it; 96px for one, 192px for two |
 | A driver row | the tile and 4px above and below it: 60px round the 52px tile with the rail's week shut, 40px, Carbon's md, round the 32px tile with it open |
@@ -61,7 +62,7 @@ something needs doing:
 
 32px, above the week and outside what scrolls, so a pull at the board's top
 or foot bounces the rows and the band holds still. Over it in the toolbar,
-Fleet starts 16px in, over the tiles' words, as Drivers does on the rail, and the
+Fleet starts over the tiles' words, 16px in, or 24px in Rux 100, as Drivers does on the rail, and the
 month's button stands flush on the bus column's edge, its name over the trips' words, or 8px past it in
 a theme whose buttons stand apart; a phone has no Fleet. Where the buttons
 stand edge to edge a 1px divider, the line beside the buses in its colour,
@@ -71,7 +72,8 @@ scroll by a scroll timeline. It holds the days near the view, three weeks
 either side, drawn again as the view nears where they end. Today is a
 24px pill round its weekday and number, centred in the band's height;
 Rux 100 marks the date alone instead. In Rux 100 the line beside
-the buses runs through the band. The driver list's band
+the buses runs through the band, and none runs between the band and the
+toolbar but on a phone. The driver list's band
 stands above its list the same way, its today a 24px circle round the letter,
 20px in Rux 100, as tall as the pill round the board's date there. Sort, in
 its corner, is in the letters' type, and every word in it stands level with
@@ -79,9 +81,8 @@ the board's day names.
 
 A scroll stops where the hand leaves it, between rows and days. Once the
 board has stood still for a second it glides to the nearest of each: the
-bus, or driver in the list, under the band as the first stands, its card 8px
-from it, and the day at the bus column's edge. At a list's foot the last
-card stands 8px from the foot instead. A press, a key or the wheel in that
+bus, or driver in the list, under the band as the first stands, and the day at the bus column's edge. At a list's foot the last
+card stands as far from the foot instead. A press, a key or the wheel in that
 second starts it again. While a menu or a list is open the rows neither fit
 nor glide, since any scroll closes it; once it shuts they fit, and the glide
 waits its second again. A phone's strip is out of sight and never glides.
@@ -250,9 +251,10 @@ over the status's, the bar's 8px inside it on every side, 112px wide, so a
 name is level with the bus number of a card that starts level with its own.
 With the week open it is one line level with its days: the row Carbon's md,
 40px, the card Carbon's sm, 32px, from 4px to 36px, and its 18px line 7px
-inside it. Two cards stand 8px apart, as two bars do; a scroll at rest leaves the top card 8px under the band. A
+inside it. Two cards stand 8px apart, as two bars do; a scroll at rest leaves the top card under the band as the first stands. A
 theme that draws a line round each pane draws it inside the rail's 144px,
-so there the card and its line are 2px narrower. Where the Mac always shows
+so there the card and its line are 2px narrower, except in Rux 100, whose
+column is wider by its line. Where the Mac always shows
 its scrollbars, as with a plain mouse, the rail is wider by the bar's own
 width, week shut or open, so the tiles keep theirs and nothing scrolls
 sideways. The Apple themes, whose
@@ -281,9 +283,10 @@ selected trip's open slot is a bar as a trip is on the board: as tall as
 the driver tile and level with it, 4px clear of the row's top and foot, and 4px in
 from the ends of its days, so a one-day bar is always a 32px square, two
 bars on neighbouring days stand 8px apart, as on the board, and a bar on
-the first or last day stands 8px from the week's edge. A bar that runs on into the next day
+the first or last day stands 8px from the week's edge, the last 16px from the
+window's in Rux 100. A bar that runs on into the next day
 runs to that edge. One that came in from the week before, or runs on past its
-last day, keeps the 8px at the week's edge and has a solid triangle there
+last day, keeps that space at the week's edge and has a solid triangle there
 pointing the way it goes on, unless it carries its rest's hours.
 
 ## Each view

@@ -843,16 +843,22 @@
 :is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.scheduler-frame, .scheduler-week--scroll) {
   --scheduler-head-line: var(--rux-border-subtle-01);
 }
-/* Rux 100's regions meet on one line the same way, inside the page's margin
-   and with their own top and foot, and its board gives back the 1px the
-   first of them is drawn over by. */
+/* RUX 100'S BOARD RUNS TO THE WINDOW'S EDGES, its page being the board's own
+   colour, so a margin round it would only be a second edge: the header's line
+   is its top, and it keeps clear of the screen's own insets alone. Each
+   region is parted from the next by one line, drawn by the pane beside the
+   week, and none has a box. A panel in front of the board floats over it and
+   keeps the line all round it. */
 [data-theme="rux-100"] .scheduler-page { --scheduler-board-gap: 0px; }
-[data-theme="rux-100"] .scheduler-board { padding-inline-start: 1px; }
-[data-theme="rux-100"] .scheduler-frame { margin-inline-start: -1px; }
 @media (min-width: 42rem) {
-  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane, .scheduler-viewer) {
-    margin-inline-start: -1px;
+  [data-theme="rux-100"] .rux--content.scheduler-board-page {
+    padding: 0 var(--scheduler-safe-right) var(--scheduler-safe-bottom) var(--scheduler-safe-left);
   }
+  [data-theme="rux-100"] .scheduler-page .scheduler-frame { border: 0; }
+  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane) { --scheduler-pane-edges: 1px; }
+  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-aside { border-block: 0; border-inline-end: 0; }
+  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-to-do--pane,
+  [data-theme="rux-100"] .scheduler-page:not([data-takeover]) .scheduler-viewer:not([data-expanded]) .rux--side-panel { border-block: 0; border-inline-start: 0; }
 }
 /* The Apple themes' regions are a fill on the page, so each is told apart by
    that fill. Their day band is the region's own surface over a rule, as
@@ -1056,9 +1062,9 @@
 [data-theme="rux-100"] .scheduler-weekbtn[aria-expanded="true"] { background: var(--scheduler-region); }
 /* Its outline runs up the ⋮'s sides and over its top, and the menu's strip
    covers the menu's outline under the ⋮, so one line goes round the two.
-   The menu hangs 1px lower than the ⋮'s foot, so its outline lies on the
-   board's top line, as the shell's panels lie on the header's, and the strip
-   covers that line under the ⋮. */
+   The menu hangs 1px lower than the ⋮'s foot, so its outline runs along
+   the toolbar's foot, as the shell's panels lie on the header's, and the strip
+   covers it under the ⋮. */
 [data-theme="rux-100"] :is(.scheduler-view-menu, .scheduler-panel-menu)[data-attached] { margin-block-start: 1px; }
 /* A form's open pick cell does the same with its menu, in the menu's own
    surface and line, which Design gives every Rux 100
@@ -1072,7 +1078,7 @@
    the surface's outline and shadow up its sides and over its top, stopping
    at its foot, and stands over the surface's top, so one line goes round the
    two, in place of the button's own divider. The calendar is wider than its button, so it hangs 1px lower, its
-   own top line lying on the board's top line, and a strip the button's
+   own top line along the toolbar's foot, and a strip the button's
    width in the button's surface covers that line under the button; only
    its shadow stops there. */
 [data-theme="rux-100"] .scheduler-weekbtn[aria-expanded="true"] {
@@ -1167,14 +1173,12 @@
    it under the pointer takes fill 1. The regions are told apart by their
    lines alone: each is parted from the next by one 1px line in the theme's
    line, set as border-subtle-01 on the board, every panel and the two ⋮
-   menus, which open outside the board on the raised surface, so the
-   toolbar's dividers, the rows, the region edges and the panels' rules are
-   all that one grey.
+   menus, which open outside the board on the raised surface, so every line
+   on the board is that one grey.
    The driver roster beside it is the same sheet with the same lines, and
    so is the header over them.
    Unassigned, a darker tint of the board elsewhere, is the same sheet, its
-   italic No bus saying what the row is. A week that reaches the frame's foot leaves its last row's rule
-   to the frame's own line, so the four sides match. */
+   italic No bus saying what the row is. */
 [data-theme="rux-100"] :is(.rux--header, .scheduler-frame, .scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, #scheduler-view-menu, #scheduler-panel-menu),
 [data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print {
   --rux-border-subtle-01: var(--r100-line);
@@ -1199,8 +1203,17 @@
   --frame-edge-surface-width: 1px;
   --frame-edge-surface: var(--frame-edge-surface-width) solid var(--rux-border-subtle-01);
 }
+/* THE TOOLBAR AND THE DAY NAMES ARE ONE HEAD, as Drivers and its Sort are, so
+   no line runs between them: the band keeps its line at its foot, where the
+   rows pass under it, and the room of the one over it, so its words stand
+   where the band's height centres them. A phone keeps the line, its toolbar
+   being taller than the pointer's. */
+@media (min-width: 42rem) {
+  [data-theme="rux-100"] .scheduler-band { border-block-start: 0; padding-block-start: var(--scheduler-band-rule-w); }
+  [data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day { border-block-start-color: transparent; }
+}
 /* Its panels are the board's sheet too, the to-do list, the trip editor
-   and the document panel, each inside the same line, and what is raised in
+   and the document panel, parted by the same line, and what is raised in
    them stands as a trip does on the board. A row's hover and selection in
    them are the page's own washes, which show on any dark surface. */
 [data-theme="rux-100"] :is(.scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel) {
@@ -1273,16 +1286,25 @@
 [data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
 /* RUX 100'S BUSES AND DRIVERS ARE CARDS ON THE PANEL, the raised surface a
    panel's tiles have, 8px apart as two trips are and with no line between
-   two rows, so a quiet week is a quiet board. The words stand 16px in from
-   the panel's edge and a bus's number level with its trips' destinations.
+   two rows, so a quiet week is a quiet board. A card stands 16px in from its
+   panel's edges and its words 24px, as the trip editor's do, with a bus's
+   number level with its trips' destinations. A phone's screen keeps the 8px.
    The green of a bus or driver on the road and the grey of a driver on the
    job are the same card in another colour. */
-/* Both columns are 160px between their lines, which holds a driver's whole
-   status line, such as time off with its date; the drivers' is that and the
-   panel's own line at each side, which its width counts. */
+/* A card is 144px, which holds a driver's whole status line, such as time off
+   with its date. Each column is that, a card's side either side of it and the
+   one line that parts it from the days, which the drivers' width counts. */
 :root[data-theme="rux-100"] {
   --scheduler-tile-w: calc(var(--rux-spacing-11) + var(--rux-spacing-10));
-  --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 2px + var(--scheduler-scrollbar-w));
+  --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 1px + var(--scheduler-scrollbar-w));
+}
+@media (min-width: 42rem) {
+  :root[data-theme="rux-100"] { --scheduler-surface-inset: var(--rux-spacing-05); }
+  /* A worded button flush to its pane's side, Sort in either corner and those
+     at a list's two ends, puts its words over the cards' words, less the
+     button's own 1px border. */
+  [data-theme="rux-100"] :is(.scheduler-avail__day--head, .scheduler-band > .scheduler-corner, .scheduler-to-do--pane .scheduler-pane-tools) > .rux--btn:not(.rux--btn--icon-only):first-child { padding-inline-start: calc(var(--scheduler-pane-side) - 1px); }
+  [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:last-child:not(:first-child) { padding-inline-end: calc(var(--scheduler-pane-side) - 1px); }
 }
 /* A bus or driver whose card is open, or a driver picked out, keeps the
    pointer's grey with no ring, since the card points at it. */
@@ -1292,12 +1314,15 @@
   --scheduler-tile-selected: var(--scheduler-raised-hover);
   --scheduler-tile-ring: transparent;
 }
-/* The kinds of row meet on the theme's one line with no page between them,
-   as its regions do, since the page here is the sheet's own colour and a
-   gap would only break the line beside the buses. A card stands 8px from
-   that line, as from the day band's. */
+/* The kinds of row are parted by the room each keeps over its first card and
+   under its last, 32px between two kinds' cards where two of a kind stand
+   8px apart, with no page between them, which here is the sheet's own colour
+   and would only break the line beside the buses. On a phone, whose cards
+   keep the 8px, that room is 16px and a line parts them. */
 [data-theme="rux-100"] .scheduler-section + .scheduler-section { margin-block-start: 0; }
-[data-theme="rux-100"] .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) ~ .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) { border-block-start: 1px solid var(--rux-border-subtle-01); }
+@media (max-width: 41.98rem) {
+  [data-theme="rux-100"] .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) ~ .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) { border-block-start: 1px solid var(--rux-border-subtle-01); }
+}
 /* The line beside the buses runs through the day band too, so it is one line
    from the toolbar's divider to the board's foot. */
 [data-theme="rux-100"] .scheduler-band > .scheduler-corner::after {
@@ -1308,6 +1333,9 @@
   inline-size: 1px;
   background: var(--scheduler-head-line);
   pointer-events: none;
+}
+@media (min-width: 42rem) {
+  [data-theme="rux-100"] .scheduler-band > .scheduler-corner::after { inset-block-start: calc(-1 * var(--scheduler-band-rule-w)); }
 }
 /* A PANEL'S TILES ARE THE SAME CARD: a tile in the trip editor or the
    document panel is the raised surface inside the board's line with the

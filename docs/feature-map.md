@@ -33,7 +33,7 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
 | The app tiles | `/`, a tile per app the account may open, its icon and its name, from `switcher.json` | the owner sees every app; anyone else Home and their ticked apps | `switcher.js`, `overrides.css` |
-| Search | the header's magnifier on `/`, or Command K or Control K; a field opens across the header, narrows the tiles by name, and Enter opens the first; Escape in the empty field or a second press shuts it; No match shows under an emptied list | — | `../design/js/frame-search.js`, `app.js` |
+| Search | the header's magnifier on `/`, or Command K or Control K; a field opens out of the magnifier toward the header's middle, narrows the tiles by name, and Enter opens the first; Escape in the empty field, or leaving it empty, shuts it; No match shows under an emptied list | — | `../design/js/frame-search.js`, `app.js` |
 | Number keys | `/`, 1 to 9 opens the tile that shows that number; the numbers show where there is a keyboard | not while typing, nor while a panel is open | `app.js` |
 | Account | every app's header, right; opens the account panel | — | `account.js`, `../design/js/profile.js` |
 | Profile | the account panel | a log-in | `account.js` |

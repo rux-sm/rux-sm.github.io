@@ -1,94 +1,87 @@
 /* ==========================================================================
-   Design — FRAME SEARCH: the search a header's button opens
+   Design — FRAME SEARCH: the search among a header's actions
    --------------------------------------------------------------------------
    Requires nothing; js/form-controls.js gives the field its clear button and
-   its Escape. The behaviour of `frame-search` in css/rux-frame.css, a part
-   of a page's frame that Carbon lacks: Carbon's shell has no search of its
-   own compiled here, so there is no Carbon behaviour to match.
+   empties it on Escape. The behaviour of the expandable search inside
+   `frame-search` (css/rux-frame.css): Carbon's ExpandableSearch, which is
+   React's and has no script here, and the two things a header adds to it.
 
-   THE BUTTON IS A TOGGLE, a header action marked `data-frame-search` with
-   the id of the field's box, and it says which way it stands with
-   `aria-pressed`, not `aria-expanded`, which js/ui-shell.js reads as a
-   panel's button. Pressed, the box is shown and the field takes the
-   keyboard; pressed again, it shuts.
+   CARBON'S, read from ExpandableSearch.tsx in @carbon/react: a press on the
+   magnifier opens the search and puts the keyboard in the field; the
+   keyboard leaving a field that holds nothing shuts it, unless it went to
+   the clear button; Escape in a field that holds nothing shuts it, and in
+   one that holds something only empties it. Open is `search--expanded` on
+   the search and `aria-expanded` on the magnifier, which is a button only
+   while the search is shut, as Carbon's own rule takes the pointer off it
+   once open; the field leaves the tab order while shut.
 
-   SHUT MEANS EMPTY. A field out of sight that still narrowed the page would
-   be a filter nobody can see, so shutting empties the field and says so with
-   an `input` event, which is all an app listens to. For the same reason a
-   field that holds something stays open when the keyboard leaves it, and an
-   empty one shuts.
+   THE HEADER'S. Command K or Control K opens the search from anywhere on
+   the page and selects what it holds. And shutting hands the keyboard back
+   to the magnifier when it was in the field, so Escape does not drop it on
+   the page.
 
-   THE KEYS. Command K or Control K opens the search from anywhere on the
-   page and selects what it holds. Escape in a field that holds something
-   empties it, which is js/form-controls.js's, and in an empty one shuts it.
-
-   UNDER 42rem the field runs from the header's start to the button, and how
-   far that is depends on the theme's header and on how many actions an app
-   has, so it is measured as the search opens and written to
-   `--frame-search-end` on the box.
+   A FIELD THAT HOLDS SOMETHING STAYS OPEN, so what narrows the page is
+   always in sight. An app listens to the field's `input` and nothing else.
 
    `Rux.frameSearch.open()` and `.close()` are for a page that opens it some
-   other way.
+   other way; `close()` empties the field first.
    ========================================================================== */
 
-/* BEHAVIOUR: derived · rux's own, a search button that opens a field across
-   the middle of the header, driven by hand in Chrome on Home. */
+/* BEHAVIOUR: derived · Carbon's ExpandableSearch.tsx for the opening and
+   shutting, read not run; the header's keys are rux's own. Driven by hand
+   in Chrome on Home. NOT COVERED: Carbon's tooltip on the magnifier. */
 (() => {
   'use strict';
-  const button = document.querySelector('[data-frame-search]');
-  const box = button && document.getElementById(button.dataset.frameSearch);
-  const field = box?.querySelector('.rux--search-input');
-  if (!field) return;
+  const search = document.querySelector('.frame-search .rux--search--expandable');
+  const magnifier = search?.querySelector('.rux--search-magnifier');
+  const field = search?.querySelector('.rux--search-input');
+  if (!magnifier || !field) return;
+  const OPEN = 'rux--search--expanded';
 
-  const isOpen = () => !box.hidden;
+  const isOpen = () => search.classList.contains(OPEN);
+
+  function set(open) {
+    search.classList.toggle(OPEN, open);
+    magnifier.setAttribute('aria-expanded', String(open));
+    magnifier.tabIndex = open ? -1 : 0;
+    field.tabIndex = open ? 0 : -1;
+  }
 
   function open() {
-    if (box.hidden) {
-      const header = button.closest('.rux--header') ?? box.parentElement;
-      const end = header.getBoundingClientRect().right - button.getBoundingClientRect().left;
-      box.style.setProperty('--frame-search-end', `${Math.max(0, end)}px`);
-      box.hidden = false;
-      button.setAttribute('aria-pressed', 'true');
-      button.classList.add('rux--header__action--active');
-    }
+    set(true);
     field.focus();
     field.select();
   }
 
   function close() {
-    if (box.hidden) return;
-    const within = box.contains(document.activeElement);
+    if (!isOpen()) return;
     if (field.value) {
       field.value = '';
       field.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    box.hidden = true;
-    button.setAttribute('aria-pressed', 'false');
-    button.classList.remove('rux--header__action--active');
-    if (within) button.focus({ preventScroll: true });
+    const within = search.contains(document.activeElement);
+    set(false);
+    if (within) magnifier.focus({ preventScroll: true });
   }
 
-  // A PRESS ON THE BUTTON IS ITS OWN TO ANSWER. Safari gives a pressed button
-  // no focus, so the field's focus would seem to leave for nowhere, shut an
-  // empty search, and the click after it would open it again.
-  let pressing = false;
-  button.addEventListener('pointerdown', () => { pressing = true; });
-  document.addEventListener('pointerup', () => setTimeout(() => { pressing = false; }));
-  button.addEventListener('click', () => (isOpen() ? close() : open()));
+  magnifier.addEventListener('click', open);
+  magnifier.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    open();
+  });
 
-  // On the field itself, so an empty field's Escape is answered here before
-  // the page's own listeners see the key; a field that holds something is
-  // left to js/form-controls.js, which empties it.
+  field.addEventListener('blur', event => {
+    if (field.value || event.relatedTarget?.classList.contains('rux--search-close')) return;
+    set(false);
+  });
+
+  // On the field itself, so an empty field's Escape is answered before the
+  // page's own listeners see the key; a field that holds something is left
+  // to js/form-controls.js, which empties it.
   field.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.isComposing || field.value) return;
     event.preventDefault();
-    close();
-  });
-
-  // The keyboard leaving an empty field shuts it, unless it went to the
-  // button, whose own press is about to.
-  box.addEventListener('focusout', event => {
-    if (pressing || field.value || box.contains(event.relatedTarget) || event.relatedTarget === button) return;
     close();
   });
 
@@ -99,6 +92,7 @@
     open();
   });
 
+  set(isOpen());
   window.Rux = window.Rux ?? {};
   window.Rux.frameSearch = { open, close };
 })();

@@ -1017,6 +1017,15 @@ a.rux--header__name,
   min-inline-size: 2rem;
   border-radius: var(--frame-radius-control);
 }
+/* THE HEADER'S SEARCH IS ONE OF ITS BUTTONS while it is shut (`frame-search`,
+   css/rux-frame.css), so here it takes their 32px and their corner, and
+   opens into a field of that height. */
+:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) .frame-search .rux--search {
+  --rux-layout-size-height: var(--rux-layout-size-height-sm);
+}
+:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) .frame-search .rux--search-magnifier {
+  border-radius: var(--frame-radius-control);
+}
 /* THE ACCOUNT BUTTON IS THE FACE ITSELF where the header's buttons are small:
    the picture is Carbon's 32px avatar, which sits inside Carbon's 48px
    button and fills the dark themes' 32px one. So the button is round with it, the picture is kept from shrinking into

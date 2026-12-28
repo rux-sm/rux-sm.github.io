@@ -1,9 +1,9 @@
-commit   14ea23cbbe495e865529631d19dff6487d2bd024
-date     2026-12-28T03:56:50Z
-subject  docs(experiments): Mark TPOP answers as read
+commit   be1ca057cc66e21977c07297e664d4b3803c6d21
+date     2026-12-28T05:08:01Z
+subject  fix(tasks): Name the steps, not the test order
 contract 26 contract 
 tier     export
-sha256   4155d7af6bb8abca2abe0dea143898c47cad418521ebb1362519eda9f69db69e
+sha256   9f234ef312cc3e8f200dd3ebfda83455a579f2b0bf345885392d5b801e2c525f
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --topics --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

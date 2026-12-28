@@ -23,11 +23,11 @@
   "role": null,
   "roles": [],
   "status": "draft",
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "route": "Warehousing ➔ Inventory Planning & Analysis ➔ Planning ➔ Generate Orders (TPOP)",
   "session": "Generate Orders (TPOP)",
   "sessionCode": "whinh2201m000",
-  "walked": null,
+  "walked": "2026-12-27",
   "achieves": {
     "tokens": [
       {
@@ -410,6 +410,36 @@
               }
             ],
             "text": "The order type leaves out the pick. Clearing Generate Picking List among its activities also removes Picking List"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Process is gray on the transfer order"
+              }
+            ],
+            "text": "Process is gray on the transfer order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Tick its line and choose each step from "
+              },
+              {
+                "t": "chip",
+                "v": "Actions"
+              },
+              {
+                "t": "text",
+                "v": ": Generate Advice, then Release Advice, then Confirm on the shipment line"
+              }
+            ],
+            "text": "Tick its line and choose each step from Actions: Generate Advice, then Release Advice, then Confirm on the shipment line"
           }
         ]
       },

@@ -9,7 +9,7 @@
     "Warehousing"
   ],
   "codes": [],
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "status": "draft",
   "summary": "understand what TPOP is, set an item up for it, and have LN make the transfer that refills a warehouse.",
   "order": 6,
@@ -73,7 +73,7 @@
         "text": "A warehouse that has fallen below an item's reorder point is filled from another warehouse by a transfer order."
       },
       "steps": 6,
-      "walked": null
+      "walked": "2026-12-27"
     }
   ],
   "values": {
@@ -450,10 +450,10 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Extra stock kept in case something goes wrong. It counts toward how much is refilled"
+                  "v": "Extra stock kept in case something goes wrong. A refill brings the stock back up to it"
                 }
               ],
-              "text": "Extra stock kept in case something goes wrong. It counts toward how much is refilled"
+              "text": "Extra stock kept in case something goes wrong. A refill brings the stock back up to it"
             }
           ]
         },
@@ -687,14 +687,14 @@
       "tokens": [
         {
           "t": "strong",
-          "v": "How much it moves"
+          "v": "How much it moves:"
         },
         {
           "t": "text",
-          "v": " depends on the economic stock, the safety stock and the item's order quantities, such as a minimum. The exact sum isn't confirmed yet."
+          "v": " enough to bring the economic stock back up to the safety stock. If the economic stock is 200 below zero and the safety stock is 300, LN moves 500. This is for an item whose order method is Lot for Lot."
         }
       ],
-      "text": "How much it moves depends on the economic stock, the safety stock and the item's order quantities, such as a minimum. The exact sum isn't confirmed yet.",
+      "text": "How much it moves: enough to bring the economic stock back up to the safety stock. If the economic stock is 200 below zero and the safety stock is 300, LN moves 500. This is for an item whose order method is Lot for Lot.",
       "under": "How LN decides"
     },
     {
@@ -975,6 +975,30 @@
           ]
         }
       ],
+      "under": "What happens after the run"
+    },
+    {
+      "kind": "prose",
+      "tokens": [
+        {
+          "t": "strong",
+          "v": "A receipt can also ask for an inspection."
+        },
+        {
+          "t": "text",
+          "v": " The stock then counts as on hand once the receipt is confirmed, but it stays blocked until the inspection is approved. "
+        },
+        {
+          "t": "link",
+          "v": "Warehouse transfer",
+          "href": "transfer-item-between-warehouses.md"
+        },
+        {
+          "t": "text",
+          "v": " has the steps for shipping and receiving a transfer."
+        }
+      ],
+      "text": "A receipt can also ask for an inspection. The stock then counts as on hand once the receipt is confirmed, but it stays blocked until the inspection is approved. Warehouse transfer has the steps for shipping and receiving a transfer.",
       "under": "What happens after the run"
     },
     {
@@ -1599,6 +1623,6 @@
       "under": "Downstream actions"
     }
   ],
-  "verification": "Warning No phase of this procedure has yet been performed end to end against a live system. Follow it as a plan, not as a record.",
-  "openIssues": 1
+  "verification": "Warning Partly verified. Phase 1 has been performed against a live system and confirmed. Phase 0 has not. Follow that one as a plan, not as a record.",
+  "openIssues": 0
 }

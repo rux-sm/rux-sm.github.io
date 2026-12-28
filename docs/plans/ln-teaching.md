@@ -122,13 +122,13 @@ None open.
 
 ## Tasks
 
-- [ ] TPOP, the amount: run it in company 4100 for a need that is not 300,
-      settle how the safety stock enters the quantity, and close OI-394.
-- [ ] TPOP, the second half: ship and receive transfer `010000208`, and end
-      the guide where the stock has arrived.
+- [ ] TPOP, the second half: end the guide where the stock has arrived, with
+      the steps transfer `010000208` took in company 4100: advice, shipment,
+      receipt and inspection.
 - [ ] TPOP, the help: file Infor's help for Generate Orders (TPOP) and the
       Supply tab, and close OI-361.
-- [ ] TPOP, the walk: walk both tasks on their present text with a walk file.
+- [ ] TPOP, the walk: walk Set up an item for TPOP to its end with a walk
+      file, once OI-459 lets its row be saved.
 - [ ] TPOP, the lab: write the task that makes a shortage, the three cases in
       step 4, the problem question and what it needs first.
 - [ ] In atlas, let a topic hold several cases in step 4 and mark one Return

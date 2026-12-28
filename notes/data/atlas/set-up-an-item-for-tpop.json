@@ -23,7 +23,7 @@
   "role": null,
   "roles": [],
   "status": "draft",
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "route": "Master Data ➔ Items ➔ Items",
   "session": "Items",
   "sessionCode": "tcibd0501m000",
@@ -211,10 +211,10 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "—"
+                  "v": "It is gray here, so you can only read it"
                 }
               ],
-              "text": "—"
+              "text": "It is gray here, so you can only read it"
             }
           ],
           "id": "3",
@@ -427,10 +427,18 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "—"
+                  "v": "LN may tick "
+                },
+                {
+                  "t": "field",
+                  "v": "Supply from Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": " and fill in the supply warehouse itself"
                 }
               ],
-              "text": "—"
+              "text": "LN may tick Supply from Warehouse and fill in the supply warehouse itself"
             }
           ],
           "id": "7",
@@ -457,9 +465,13 @@
                 {
                   "t": "field",
                   "v": "Supply from Warehouse"
+                },
+                {
+                  "t": "text",
+                  "v": " if it is clear"
                 }
               ],
-              "text": "Tick Supply from Warehouse"
+              "text": "Tick Supply from Warehouse if it is clear"
             },
             {
               "tokens": [
@@ -502,7 +514,7 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Fill in "
+                  "v": "Check "
                 },
                 {
                   "t": "field",
@@ -518,10 +530,10 @@
                 },
                 {
                   "t": "text",
-                  "v": " with where the stock comes from"
+                  "v": ", and fill in where the stock comes from if they are empty"
                 }
               ],
-              "text": "Fill in Supply Company and Supply Warehouse with where the stock comes from"
+              "text": "Check Supply Company and Supply Warehouse, and fill in where the stock comes from if they are empty"
             },
             {
               "tokens": [
@@ -565,10 +577,10 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "—"
+                  "v": "The row saves with no message"
                 }
               ],
-              "text": "—"
+              "text": "The row saves with no message"
             }
           ],
           "id": "10",
@@ -674,6 +686,94 @@
               }
             ],
             "text": "It comes from the site. Change it in Items - Ordering by Site (tcibd2150m000), and it changes for every warehouse of the site that uses the site's data"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Save"
+              },
+              {
+                "t": "text",
+                "v": " is refused with "
+              },
+              {
+                "t": "literal",
+                "v": "tcmcss3113"
+              },
+              {
+                "t": "text",
+                "v": ", Change the value of the Inventory Inspection field"
+              }
+            ],
+            "text": "Save is refused with tcmcss3113, Change the value of the Inventory Inspection field"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The warehouse has Inventory Management off, and "
+              },
+              {
+                "t": "field",
+                "v": "Inventory Inspection"
+              },
+              {
+                "t": "text",
+                "v": " is ticked on the row's "
+              },
+              {
+                "t": "chip",
+                "v": "General"
+              },
+              {
+                "t": "text",
+                "v": " tab. LN asks for that box to be cleared. Clearing it has not been tried"
+              }
+            ],
+            "text": "The warehouse has Inventory Management off, and Inventory Inspection is ticked on the row's General tab. LN asks for that box to be cleared. Clearing it has not been tried"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN warns "
+              },
+              {
+                "t": "literal",
+                "v": "whwmds0049"
+              },
+              {
+                "t": "text",
+                "v": ", Reorder Point is less than Safety Stock"
+              }
+            ],
+            "text": "LN warns whwmds0049, Reorder Point is less than Safety Stock"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It is a warning. Click "
+              },
+              {
+                "t": "button",
+                "label": "OK"
+              },
+              {
+                "t": "text",
+                "v": ". A refill then brings the stock up to the safety stock, above the reorder point"
+              }
+            ],
+            "text": "It is a warning. Click OK. A refill then brings the stock up to the safety stock, above the reorder point"
           }
         ]
       },

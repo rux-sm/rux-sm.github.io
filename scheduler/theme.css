@@ -550,21 +550,21 @@
 [data-theme^="apple-"] { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
 /* Rux 100's windows and panels alone hold their buttons as Geist's do, its
    square 40px ones 12px in, so a head is 64px, as tall as the row of buttons
-   at the foot. Its toolbar is a bar of its own, below. */
+   at the foot. The board's two title rows take Geist's inset, below. */
 @media (min-width: 42rem) {
   [data-theme="rux-100"] .rux--side-panel { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: 0px; }
 }
 /* The themes whose toolbar buttons stand apart need no divider beside Fleet. */
 :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) { --scheduler-toolbar-rule-w: 0px; }
 @media (min-width: 42rem) {
-  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-toolbar {
-    padding: var(--scheduler-head-inset);
-    gap: var(--scheduler-head-gap);
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .scheduler-toolbar {
+    padding: var(--scheduler-head-inset, 0px);
+    gap: var(--scheduler-head-gap, 0px);
   }
-  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-aside__head {
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .scheduler-aside__head {
     flex: none;
-    padding-block: var(--scheduler-head-inset);
-    padding-inline-end: var(--scheduler-head-inset);
+    padding-block: var(--scheduler-head-inset, 0px);
+    padding-inline-end: var(--scheduler-head-inset, 0px);
   }
   :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title {
     padding-block: var(--scheduler-head-inset);
@@ -849,29 +849,20 @@
 :is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.scheduler-frame, .scheduler-week--scroll) {
   --scheduler-head-line: var(--rux-border-subtle-01);
 }
-/* RUX 100'S BOARD IS ONE TOOLBAR OVER ONE ROW OF COLUMN NAMES, as a table's
-   is: the toolbar runs the page's width, over the drivers too, and 16px under
-   it the week and the drivers are two panels, each in its own line, whose
-   first rows are Fleet, the days and Drivers. Fleet and Drivers are names
-   alone, with a count beside Fleet while a pick narrows it: their orders and
-   what the fleet shows are in the toolbar's ⋮. The toolbar is out of the
-   week's flow, in the room the board keeps over the two, so the drivers' week
-   opening moves nothing in it. Its ends stand on the panels' lines, so the date's glyph
-   is over Fleet's word and the ⋮ over the drivers' chevron. A phone's week
-   has its own bar and no columns to name. */
+/* RUX 100'S BOARD IS TWO PANELS, EACH A TITLE ROW OVER A ROW OF COLUMN
+   LABELS, as Geist's are, with the band's top rule between the two rows. The
+   week's title row is the toolbar, its first button over the bus tiles' edge,
+   and its labels are Fleet, with a count while a pick narrows it, and the
+   days. The drivers' title row is Drivers and the chevron, and its labels are
+   Name and the day letters. The orders and what the fleet shows are in the
+   toolbar's ⋮. Both title rows hold 40px buttons 16px in, so the panels' rows
+   are level. A phone's week has its own bar and no columns to name. */
 @media (min-width: 42rem) {
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar {
-    position: absolute;
-    inset-inline: 0;
-    /* From its own place in the frame, up over its line and the room kept. */
-    margin-block-start: calc(-2.5rem - var(--scheduler-board-gap) - var(--frame-edge-surface-width));
-    gap: var(--rux-spacing-03);
-  }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-board { margin-block-start: calc(2.5rem + var(--scheduler-board-gap)); }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside) { --scheduler-head-inset: var(--rux-spacing-05); --scheduler-head-gap: var(--rux-spacing-03); }
   /* ITS BUTTONS ARE GEIST'S OUTLINED ONES, 40px and 8px apart, each in the
-     panels' own line, on the 1px border a ghost button already carries. A
+     panels' own grey, on the 1px border a ghost button already carries. A
      focused button has Carbon's ring in its place. */
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: var(--frame-edge-surface); padding-inline-start: var(--scheduler-pane-side); }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: var(--frame-edge-surface); }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(:focus-visible) { border-color: var(--rux-border-subtle-01); }
   /* An open one keeps that line up its sides and over its top, and what it
      opened hangs with its outline on the same line: a menu's and a calendar's
@@ -892,31 +883,13 @@
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-week-picker .rux--date-picker__calendar-container { margin-block-start: 0; margin-inline-start: 1px; }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-week-picker .rux--date-picker__calendar { box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow); }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-week-picker:has(.rux--date-picker__calendar-container)::after { inset-block-start: calc(100% - 1px); inset-inline: 1px; }
-  /* A panel's own line is its band's top line: the band stands up over it, so
-     the two draw one, and a button fills the band from line to line. */
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-band, .scheduler-aside > .scheduler-avail__days) { margin-block-start: calc(-1 * var(--scheduler-band-rule-w)); }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar__fleet, .scheduler-aside > .scheduler-aside__head > .scheduler-aside__title) { display: none; }
-  /* The rail's chevron ends the names' column, as the ⋮ ends the buses', on
-     the row its name is in, and under the toolbar's ⋮ while the week is shut.
-     It is drawn back over the band by its margins. */
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside > .scheduler-aside__head {
-    --rux-layout-size-height-md: calc(var(--scheduler-band-h) - 2 * var(--scheduler-band-rule-w));
-    z-index: 5;
-    flex: none;
-    align-self: flex-start;
-    margin-block: 0 calc(2 * var(--scheduler-band-rule-w) - var(--scheduler-band-h));
-    margin-inline-start: calc(var(--scheduler-rail-w) - 2.5rem - var(--scheduler-pane-edges));
-    min-inline-size: 0;
-    padding: 0;
-    background: none;
-  }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside > .scheduler-aside__head > .rux--btn { inline-size: 2.5rem; }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside[data-week] > .scheduler-aside__head { margin-inline-start: calc(var(--scheduler-rail-w) - var(--scheduler-surface-inset) - 2rem - var(--scheduler-pane-edges)); }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-aside[data-week] > .scheduler-aside__head > .rux--btn { inline-size: 2rem; }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__fleet { display: none; }
   /* Each column's name starts over what the column holds: a day's over its
      trips' words. */
   [data-theme="rux-100"] .scheduler-band__strip .scheduler-day { justify-content: flex-start; }
-  /* A column is headed by its name alone, over its cards' words. */
+  /* A column is headed by its name alone, over its cards' words: Fleet in
+     the primary text, as its panel's title row is the toolbar's, and Name in
+     the day letters' grey. */
   [data-theme="rux-100"] :is(#scheduler-fleet-sort, #scheduler-fleet-more, #scheduler-rail-sort) { display: none; }
   [data-theme="rux-100"] .scheduler-sort__name {
     display: block;
@@ -926,6 +899,7 @@
     font-weight: var(--rux-heading-compact-01-font-weight);
     white-space: nowrap;
   }
+  [data-theme="rux-100"] .scheduler-avail__day--head > .scheduler-sort__name { color: inherit; }
   [data-theme="rux-100"] .scheduler-sort__count {
     color: var(--rux-text-secondary);
     font-size: var(--rux-label-01-font-size);

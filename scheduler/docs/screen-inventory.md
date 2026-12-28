@@ -327,7 +327,7 @@ week folds first.
 
 Shut, the rail is the tiles alone, 144px. Its head stands level with the
 board's toolbar and holds its title, Drivers, 16px in over the names, and a chevron; its band stands level with the day
-band and holds, but in Rux 100, where it holds Drivers and the chevron and the order is the toolbar's ⋮ → Drivers, Sort, a ghost button naming the rail's order in the text colour with Carbon's sort arrows, which
+band and holds, but in Rux 100, where it holds the label Name and the order is the toolbar's ⋮ → Drivers, Sort, a ghost button naming the rail's order in the text colour with Carbon's sort arrows, which
 opens a menu of Priority, Name and Time left joined to it as the ⋮'s is, saved with the view; and its rows are 40px, Carbon's md,
 a tile each with no line between them, 8px apart; they stand apart from the bus rows beside them, since a
 driver's row says nothing about the bus beside it. Priority is the

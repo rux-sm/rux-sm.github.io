@@ -13895,7 +13895,7 @@
     const sortIcon = svgUse('#i-arrows--vertical', '16', '0 0 32 32');
     sortIcon.classList.add('rux--btn__icon');
     sortButton.appendChild(sortIcon);
-    corner.append(el('span', 'scheduler-sort__name', 'Drivers'), sortButton);
+    corner.append(el('span', 'scheduler-sort__name', 'Name'), sortButton);
     head.appendChild(corner);
     if (held) document.getElementById(held)?.focus({ preventScroll: true });
     for (let i = first; i < first + count; i++) {

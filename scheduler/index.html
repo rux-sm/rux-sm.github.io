@@ -1166,24 +1166,22 @@
   </ul>
 
   <!-- A driver's menu, opened by right-clicking or holding a name in Driver
-       availability, the most used first: their trips and time off, then
-       reaching them, then their record. data.js places and opens it as the
-       bar's menu, hides Call and Text for a driver with no number, and names
-       Pick out trips Show every trip while that driver is picked. -->
+       availability, in the bar's and the bus's order: the driver's record,
+       then their trips on the board, then reaching them, then what takes them
+       off it. data.js places and opens it as the bar's menu, hides Call and
+       Text for a driver with no number, and names Pick out trips Show every
+       trip while that driver is picked. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons" id="scheduler-driver-menu" role="menu" tabindex="-1" hidden>
-    <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-driver-menu-pick">
+    <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-driver-menu-open">
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-user"/></svg></div>
+      <div class="rux--menu-item__label">Open driver</div>
+    </li>
+    <li class="rux--menu-item-divider" role="separator"></li>
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-driver-menu-pick">
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-view"/></svg></div>
       <div class="rux--menu-item__label">Pick out trips</div>
     </li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-driver-menu-send">
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-bus"/></svg></div>
-      <div class="rux--menu-item__label">Send trips</div>
-    </li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-driver-menu-away">
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#r-event--busy"/></svg></div>
-      <div class="rux--menu-item__label">Add time off…</div>
-    </li>
-    <li class="rux--menu-item-divider" role="separator" id="scheduler-driver-menu-reach"></li>
+    <li class="rux--menu-item-divider" role="separator"></li>
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-driver-menu-call">
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-phone"/></svg></div>
       <div class="rux--menu-item__label">Call</div>
@@ -1193,10 +1191,14 @@
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chat"/></svg></div>
       <div class="rux--menu-item__label">Text</div>
     </li>
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-driver-menu-send">
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-bus"/></svg></div>
+      <div class="rux--menu-item__label">Send trips</div>
+    </li>
     <li class="rux--menu-item-divider" role="separator"></li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-driver-menu-open">
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-user"/></svg></div>
-      <div class="rux--menu-item__label">Open driver</div>
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-driver-menu-away">
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#r-event--busy"/></svg></div>
+      <div class="rux--menu-item__label">Add time off…</div>
     </li>
   </ul>
 

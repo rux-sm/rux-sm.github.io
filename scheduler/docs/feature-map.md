@@ -74,8 +74,8 @@ forwards.
 | Sort the fleet | the button under Fleet, Newest or a count, `2 match`, or in Rux 100 Fleet itself, the count beside it: Newest first, Free these days, Sleeper, Wheelchair lift, `56 seats`; the ⋮ beside it: Show equipment | not on a phone | `data.js`, `fleet-sort.js` |
 | Drivers rail | right of the week; sort, in Rux 100 the name Drivers, Show the week; a solid person before a full-time driver, outline for the rest, green while their bus is out on their trip; the driver's worst alert under the name, its icon and words in yellow or red, or its icon alone with the week shown; a moon and `Ready at 2:53p` while they rest under eight hours, and a bar that fills as they rest and empties as they drive | not on a phone or a small tablet; the week, room beside the board | `data.js`, `driver-head.js` |
 
-A driver tile's right-click: Pick out trips, Send trips, Add time off…,
-Call, Text, Open driver.
+A driver tile's right-click: Open driver, Pick out trips, Call, Text, Send
+trips, Add time off….
 
 ## On the board
 

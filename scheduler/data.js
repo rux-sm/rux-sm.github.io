@@ -13461,12 +13461,12 @@
     if (e.key === 'Escape' && focusDriver != null) { e.stopPropagation(); pickDriver(null); }
   });
 
-  /* A NAME'S MENU, from a right-click, the menu key or a finger's hold, the
-     most used first: Pick out trips dims every trip but the driver's; Send
-     trips opens the driver's record on its Trips tab; Add time off opens the time
-     off dialog; Call and Text reach the driver as a trip's Contacts do,
-     shown only with a number; Open driver opens the driver's record, as a
-     double-click on the name does. Placed and opened as the bar's menu is. */
+  /* A NAME'S MENU, from a right-click, the menu key or a finger's hold: Open
+     driver opens the driver's record, as a double-click on the name does;
+     Pick out trips dims every trip but the driver's; Call and Text reach the
+     driver as a trip's Contacts do, shown only with a number; Send trips opens
+     the record on its Trips tab; Add time off opens the time off dialog.
+     Placed and opened as the bar's menu is. */
   const driverMenu = document.getElementById('scheduler-driver-menu');
   let driverMenuFor = null;
   let heldName = false;
@@ -13512,7 +13512,6 @@
     const text = document.getElementById('scheduler-driver-menu-text');
     call.hidden = !driver.phone;
     text.hidden = !textLinkOf(driver);
-    document.getElementById('scheduler-driver-menu-reach').hidden = call.hidden && text.hidden;
     document.getElementById('scheduler-driver-menu-phone').textContent = driver.phone ? showPhone(driver.phone) : '';
     document.querySelector('#scheduler-driver-menu-pick .rux--menu-item__label').textContent =
       focusDriver === id ? 'Show every trip' : 'Pick out trips';
@@ -13568,7 +13567,7 @@
   driverMenu?.addEventListener('rux:menu-closed', e => { if (e.target === driverMenu) driverMenu.hidden = true; });
 
   /* A BUS HEAD'S MENU, from a right-click, the menu key or a finger's hold:
-     Open bus opens the bus's Fleet record, as Open driver opens the
+     Open vehicle opens the bus's Fleet record, as Open driver opens the
      driver's, and Show on map, for a bus
      Samsara answers for, opens the Live map on it, as the bar's menu does.
      A double-click on the head opens the record too, as one on a name or a

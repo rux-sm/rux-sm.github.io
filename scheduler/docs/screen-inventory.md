@@ -408,17 +408,18 @@ ring inside its edge with keyboard focus. Its hover words are the driver's
 own on one line, as the bus tile's are the bus's: the full name, priority,
 Part-time and language. A double-click opens their record, as
 one on a bus opens its Fleet record, and a press that moves carries the
-driver to a trip. Right-click or hold a tile for its menu, the most used first: Pick out
-trips puts down the selected trip and its card, dims every bar but that
+driver to a trip. Right-click or hold a tile for its menu. A trip's, a vehicle's and a driver's
+menu each open with the record itself and end with what takes it off the
+board, so the same place in each does the same kind of thing. Open driver opens
+their record; Pick out trips puts down the selected trip and its card, dims every bar but that
 driver's on the board and sets their name in semibold on their own bars,
 until Show every trip, a dimmed trip or Escape puts the board back, and
-selecting one of their trips keeps them picked; Send trips opens the Trips
-tab of that driver's record; Add time off… opens the Drivers page's
+selecting one of their trips keeps them picked; Call and Text, shown with a
+number, reach them as a trip's Contacts do; Send trips opens the Trips
+tab of that driver's record; and Add time off… opens the Drivers page's
 time off dialog and saves the range at once, and a link
 `?away=<driver id>&from=&to=&reason=&notes=`, which the connector's
-`draft_time_off` returns, opens that dialog filled in for Done; Call and Text, shown with a
-number, reach them as a trip's Contacts do; and Open driver opens their
-record. A busy day selects its
+`draft_time_off` returns, opens that dialog filled in for Done. A busy day selects its
 trip, the next one each click on a day of two. A busy day after a trip the day
 before shows the hours off between them, from the earlier trip's return to the
 yard to the later one's departure: "15h", its words yellow on the same blue under 10 hours, except in Rux 100, whose solid marks write every rest in one colour,

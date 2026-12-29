@@ -36,7 +36,8 @@
      nothing, so the fill changes at once. */
   --scheduler-hover-fade: 70ms;
 }
-.scheduler-page[data-motion="off"] { --scheduler-hover-fade: 0s; }
+/* Motion Off stills Rux 100's icons under the pointer too. */
+.scheduler-page[data-motion="off"] { --scheduler-hover-fade: 0s; --frame-icon-pace: 0; }
 @media (prefers-reduced-motion: reduce) { :root { --scheduler-hover-fade: 0s; } }
 
 /* The roster, the lists' windows and the Forms and Quote

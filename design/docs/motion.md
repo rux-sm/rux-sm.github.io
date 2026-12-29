@@ -46,6 +46,11 @@ this scale; productive motion sits toward the short end of it.
 A motion Carbon does not cover says so in a comment beside it, with what it
 uses instead:
 
+- **An icon answering the pointer.** In Rux 100 the icon on an icon-only
+  button moves once as the pointer arrives, in the way its picture suggests,
+  over `slow-01` on the expressive entrance curve;
+  `css/rux-overrides.css` names the icons that slide, turn, tip, ring or
+  blink, and any other swells.
 - **A scroll.** The scheduler's board is scrolled by the browser, a
   trackpad's gesture with its own momentum and an arrow's press by the
   browser's own smooth scroll, which carries on to a new end when pressed

@@ -3428,6 +3428,64 @@ a.rux--header__name,
   box-shadow: 0 2px 6px 0 var(--rux-shadow);
 }
 
+/* AN ICON ANSWERS THE POINTER, once each time it arrives, on a button that is
+   an icon alone, with the move its picture suggests: one that points slides
+   its way, a cross and a gear turn, a pencil tips, a phone and a bell ring,
+   an eye blinks, and every icon not named here swells. Carbon has no motion
+   for this, so the shapes are Rux 100's own, on Carbon's slow-01 and its
+   expressive entrance curve; a page or a part of one that keeps its icons
+   still sets `--frame-icon-pace` to 0. The move is the glyph's, inside its
+   svg, so nothing the button does to the svg is lost, and its distances are
+   shares of the icon's box, so every size moves alike. */
+[data-theme="rux-100"] use:is([href="#i-close"], [href="#m-close"], [href="#i-add"], [href="#i-settings"], [href="#m-settings"]) {
+  --frame-icon-move: rux-100-icon-turn;
+}
+[data-theme="rux-100"] use:is([href="#i-edit"], [href="#m-edit"], [href="#i-trash-can"], [href="#m-delete"]) {
+  --frame-icon-move: rux-100-icon-tip;
+  --frame-icon-tip: -14deg;
+  --frame-icon-from: 0 100%;
+}
+[data-theme="rux-100"] use[href="#i-recently-viewed"] {
+  --frame-icon-move: rux-100-icon-tip;
+  --frame-icon-tip: -45deg;
+}
+[data-theme="rux-100"] use:is([href="#i-phone"], [href^="#i-notification"]) { --frame-icon-move: rux-100-icon-ring; }
+[data-theme="rux-100"] use[href="#i-view"] { --frame-icon-move: rux-100-icon-blink; }
+[data-theme="rux-100"] use:is([href="#i-chevron--right"], [href="#i-caret--right"], [href="#i-arrow--right"], [href="#i-send"], [href="#i-logout"], [href="#m-redo"]) {
+  --frame-icon-move: rux-100-icon-slide;
+  --frame-icon-slide: 15% 0;
+}
+[data-theme="rux-100"] use:is([href="#i-chevron--left"], [href="#i-caret--left"], [href="#i-arrow--left"], [href="#m-arrow_back"], [href="#m-undo"]) {
+  --frame-icon-move: rux-100-icon-slide;
+  --frame-icon-slide: -15% 0;
+}
+[data-theme="rux-100"] use:is([href="#i-download"], [href="#m-download"]) {
+  --frame-icon-move: rux-100-icon-slide;
+  --frame-icon-slide: 0 15%;
+}
+[data-theme="rux-100"] use:is([href="#i-upload"], [href="#m-upload"]) {
+  --frame-icon-move: rux-100-icon-slide;
+  --frame-icon-slide: 0 -15%;
+}
+[data-theme="rux-100"] use:is([href="#i-launch"], [href="#m-open_in_new"], [href="#i-copy"], [href="#m-content_copy"]) {
+  --frame-icon-move: rux-100-icon-slide;
+  --frame-icon-slide: 10% -10%;
+}
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-theme="rux-100"] :is(.rux--btn--icon-only, .rux--header__menu-toggle, .rux--modal-close, .rux--search-close, .rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button, .rux--search--expandable .rux--search-magnifier):is(:hover, :focus-visible):not(:disabled) svg { overflow: visible; }
+  [data-theme="rux-100"] :is(.rux--btn--icon-only, .rux--header__menu-toggle, .rux--modal-close, .rux--search-close, .rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button, .rux--search--expandable .rux--search-magnifier):is(:hover, :focus-visible):not(:disabled) use {
+    animation: var(--frame-icon-move, rux-100-icon-swell) calc(400ms * var(--frame-icon-pace, 1)) cubic-bezier(0, 0, 0.3, 1);
+    transform-box: view-box;
+    transform-origin: var(--frame-icon-from, 50% 50%);
+  }
+}
+@keyframes rux-100-icon-swell { 40% { scale: 1.18; } }
+@keyframes rux-100-icon-turn { from { rotate: 0deg; } to { rotate: 90deg; } }
+@keyframes rux-100-icon-tip { 40% { rotate: var(--frame-icon-tip); } }
+@keyframes rux-100-icon-slide { 40% { translate: var(--frame-icon-slide); } }
+@keyframes rux-100-icon-ring { 20% { rotate: 14deg; } 40% { rotate: -11deg; } 60% { rotate: 7deg; } 80% { rotate: -4deg; } }
+@keyframes rux-100-icon-blink { 40% { scale: 1 0.15; } }
+
 /* RUX 100'S ACCENT IS WHITE, so what Carbon writes in on-colour white over
    the accent is written in the inverse ink instead: the primary button
    and the batch bar. The tokens are set on the part itself, so every rule

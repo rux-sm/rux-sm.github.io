@@ -76,11 +76,19 @@ the question goes home to atlas as something to find out.
 
 - **The owner alone can ask at first,** and the function checks it. Opening it
   to a Notes account needs a daily limit for each account first.
-- **It has its own Claude key, in its own Console workspace with a monthly
-  spend limit,** so a mistake cannot cost more than the limit. The key is a
-  secret of the function, which rux pastes in the Supabase dashboard.
-- **The Scheduler's key is not shared,** because it is the company's and its
-  project shares nothing with this one.
+- **The owner links a Claude key on the Account page,** in a Claude part only
+  the owner sees, as the Scheduler's Settings does: pasted once, checked with
+  Claude before it is kept, shown afterwards by its last four characters, and
+  removed with a button. Notes has no settings page, and Account is already
+  where the owner's settings for these apps are.
+- **The key is kept in `platform.claude_keys`, which no account can read;** only
+  the function reaches it.
+- **It may be the same key the Scheduler uses,** pasted again here, because the
+  two projects share nothing. A second key from the same Console account is
+  better: it costs nothing, and either can be turned off alone.
+- **The function keeps the monthly limit itself,** by adding up what its own
+  answers cost and refusing the next one at the limit, so it holds even when
+  the key is shared. The Account page shows what is spent this month.
 - **Each question is a row in one new table, `platform.ln_questions`:** the
   question, the page and step, the answer, its links, whether it was found,
   and its cost. An account reads only its own rows; the function writes them.
@@ -132,12 +140,12 @@ the question goes home to atlas as something to find out.
 
 - [ ] Change the lines in notes-learn.md and ln-teaching.md that question 1
       names, and keep Learn's own rules there.
-- [ ] rux makes the Console workspace, its limit and its key, and pastes the
-      key into the function's secrets.
-- [ ] Add `platform.ln_questions`, its SQL shown to rux first, and add it to
-      `docs/database-access.md`.
+- [ ] Add `platform.ln_questions` and `platform.claude_keys`, their SQL shown to
+      rux first, and add them to `docs/database-access.md`.
 - [ ] Run atlas's `tools/sync.py`, so the shelf holds every session and idea.
 - [ ] Build `notes-ask` with its check, and deploy it.
+- [ ] Put the Claude part on the Account page, with Link, Remove and this
+      month's spending, and rux links a key.
 - [ ] Put Ask on the Search page, with its answer, links and Not right.
 - [ ] Make a paid run of about 30 of the questions on rux's yes, and settle the model
       and effort.

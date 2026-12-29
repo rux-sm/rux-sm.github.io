@@ -59,7 +59,5 @@ None are open.
 
 ## Tasks
 
-- [ ] Ask Rux again the question that got no words, and read the answer and
-      the function's log for a "no words" line.
 - [ ] Ask Rux one real question with @Rux in the Team tab, and read the
       answer's `private_to` and what a second account's page shows.

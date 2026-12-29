@@ -73,7 +73,7 @@ role's token and sets no corner of its own.
 | Corner | Token | What takes it |
 | :--- | :--- | :--- |
 | 12px | `--frame-radius-surface`, `--frame-radius-float` | a pane, a window, a side panel, a dialog; a menu, a popover, a calendar |
-| 8px | `--frame-radius-card` | a tile, a card, a table, a tooltip |
+| 8px | `--frame-radius-card` | a tile, a card, a table, a tooltip; a list's dashed Add row, which stands under tiles |
 | 6px | `--frame-radius-control`, `--frame-radius-item` | a button, a field, a menu's row, a side nav's row, a bus's or driver's tile, a trip bar, a notification |
 | 4px | `--frame-radius-small` | a checkbox, a calendar's day |
 | round | the part's own | a tag, a count, today's date, an avatar, a radio button, a toggle |

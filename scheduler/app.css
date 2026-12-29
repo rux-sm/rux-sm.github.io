@@ -3855,8 +3855,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    button height, 40px: a place a new record goes, the way Ant's list forms
    add a row. It is the scheduler's own, where Carbon would set a ghost
    button, since it stands where the next tile will. The icon leads the words and both sit in the middle, so
-   Carbon's trailing icon is taken back into the row. Its corners follow the theme's
-   surfaces, square in Carbon's themes, and a hover turns the edge and the
+   Carbon's trailing icon is taken back into the row. Its corner is the corner of
+   the tiles it stands under, square in Carbon's themes, and a hover turns the edge and the
    words to the link colour over Carbon's ghost hover fill. It spans the
    list, past the 20rem Carbon caps a button at. */
 /* It stands 16px under the rows, twice their gap, so it reads as the list's
@@ -3870,7 +3870,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   max-inline-size: none;
   padding-inline: var(--rux-spacing-05);
   border: 1px dashed var(--rux-border-strong-01);
-  border-radius: var(--frame-radius-surface, 0);
+  border-radius: var(--frame-radius-card, 0);
   color: var(--rux-text-secondary);
 }
 .scheduler-list-additem .scheduler-list-add:hover {

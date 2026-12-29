@@ -573,6 +573,11 @@
   :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title {
     padding-block: var(--scheduler-head-inset);
   }
+  /* A head's last buttons stand the heads' gap apart, as the toolbar's do,
+     whether they sit in the head's row or lie over a document panel's end. */
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-panel .rux--side-panel__decorator-and-close {
+    gap: var(--scheduler-head-gap);
+  }
   :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.scheduler-trip, .scheduler-record) .rux--side-panel .rux--side-panel__decorator-and-close {
     margin-inline-end: calc(var(--scheduler-head-inset) - var(--scheduler-panel-side));
   }

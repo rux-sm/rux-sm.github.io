@@ -3139,30 +3139,29 @@ a.rux--header__name,
   box-shadow: none;
 }
 [data-theme="rux-100"] .rux--overflow-menu-options__option--danger .rux--overflow-menu-options__btn svg { fill: currentColor; }
-/* THE TWO MENUS ITS HEADER OPENS ARE ARRANGED THE SAME WAY, the nav behind
-   the hamburger and the account's panel: 32px rows edge to edge, 6px in from
-   the menu's edge, their words regular and in the page's own text, their
-   icons grey and 8px before the word, and the panel's line its full width. A
-   nav that stands beside a page keeps the 40px rows above. The 6px is 5px
-   and the 1px line each wears as a border. On a touch screen a row is 44px,
-   as every side-nav row is. */
+/* THE TWO MENUS ITS HEADER OPENS ARE DRAWN THE SAME WAY, the nav behind the
+   hamburger and the account's panel: their words regular and in the page's
+   own text, their icons grey and 8px before the word, and the panel's line
+   its full width. The panel's rows are a menu's too, 32px edge to edge and
+   6px in from its edge, which is 5px and the 1px line it wears as a border,
+   and 44px on a touch screen. The nav's are the 40px rows 2px apart every
+   side nav has, above, since it is a long list of places to go. */
 [data-theme="rux-100"] .rux--side-nav--hidden {
   --rux-background-hover: var(--r100-fill-1);
   --rux-background-selected: var(--r100-fill-2);
 }
-[data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel:has(> .rux--switcher)) { padding-block: 5px; }
-[data-theme="rux-100"] :is(.rux--side-nav--hidden :is(a.rux--side-nav__link, a.rux--header__menu-item, .rux--side-nav__submenu), .rux--header-panel .rux--switcher__item-link) {
+[data-theme="rux-100"] .rux--header-panel:has(> .rux--switcher) { padding-block: 5px; }
+[data-theme="rux-100"] .rux--header-panel > .rux--switcher .rux--switcher__item-link {
   margin: 0 5px;
   block-size: 2rem;
   min-block-size: 2rem;
 }
 @media (pointer: coarse) {
-  [data-theme="rux-100"] :is(.rux--side-nav--hidden :is(a.rux--side-nav__link, a.rux--header__menu-item, .rux--side-nav__submenu), .rux--header-panel .rux--switcher__item-link) {
+  [data-theme="rux-100"] .rux--header-panel > .rux--switcher .rux--switcher__item-link {
     block-size: 2.75rem;
     min-block-size: 2.75rem;
   }
 }
-[data-theme="rux-100"] .rux--side-nav--hidden .rux--side-nav__submenu { inline-size: calc(100% - 10px); }
 [data-theme="rux-100"] :is(.rux--side-nav--hidden :is(.rux--side-nav__link-text, .rux--side-nav__submenu, a.rux--header__menu-item .rux--text-truncate-end), .rux--header-panel .rux--switcher__item-link) {
   color: var(--rux-text-primary);
   font-weight: 400;

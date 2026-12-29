@@ -28,8 +28,9 @@ number between them.
 
 A menu is the one exception, Geist's own: its rows stand 6px in from its
 edge, a row's first part 8px in from the row's, and the line between two
-groups runs the menu's full width, 6px clear of the rows. The nav behind the
-hamburger and the account's panel are menus too.
+groups runs the menu's full width, 6px clear of the rows. The account's panel
+is a menu too. A side nav, beside a page or behind the hamburger, is a list of
+places to go: its rows stand 8px in from its edge and 2px apart.
 
 ## Three densities
 
@@ -59,8 +60,8 @@ surfaces side by side may differ; one surface never mixes two.
 | Height | What takes it |
 | :--- | :--- |
 | 48px | a table's row; every control on a phone, the top bar and its buttons among them |
-| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it; the row of a side nav that stands beside a page |
-| 32px | a button in a head, a toolbar, a page's title row or the top bar; a menu's row, the hamburger's and the account panel's among them; a small action inside content, such as a section's menu |
+| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it; a side nav's row, beside a page or behind the hamburger |
+| 32px | a button in a head, a toolbar, a page's title row or the top bar; a menu's row, the account panel's among them; a small action inside content, such as a section's menu |
 | 24px | a tag, and a small avatar; a small tag is 18px |
 
 **A bar's height is its control and 12px above and below, never a number of

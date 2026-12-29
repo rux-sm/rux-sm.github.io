@@ -8734,6 +8734,9 @@ tbody > .scheduler-documents-group > th { padding: 0; }
    draws round a panel, so no part of the room is under that line. */
 .scheduler-team.rux--header-panel {
   --scheduler-team-width: 24rem;
+  /* The fill and the text of this person's own messages, a primary button's. */
+  --scheduler-team-mine: var(--rux-button-primary);
+  --scheduler-team-mine-ink: var(--rux-text-on-color);
   box-sizing: content-box;
   display: flex;
   flex-direction: column;
@@ -8824,7 +8827,9 @@ tbody > .scheduler-documents-group > th { padding: 0; }
    drops the face and the name. An urgent one has the urgent colour's edge
    and a solid tint of it; one that names this person has the link colour's
    edge. The row has no hover fill, so reading down the chat stays still;
-   edit and delete appear on the name's line while the pointer is on it. */
+   edit and delete appear on the name's line while the pointer is on it.
+   A person's text is a bubble and Rux's is plain; A PERSON'S MESSAGE IS A
+   BUBBLE, below, says how. */
 .scheduler-team-msg {
   position: relative;
   display: grid;
@@ -8866,6 +8871,36 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   overflow-wrap: anywhere;
 }
 .scheduler-team-msg__name { font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-link-primary); }
+/* A PERSON'S MESSAGE IS A BUBBLE, as a conversation is drawn: its text on a
+   fill as wide as its words, up to the column, with the theme's surface
+   corner. Anyone else's has a grey tag's fill beside their face. This
+   person's own stands at the column's other end on the primary fill, with
+   no face and no name, and its edit and delete in the room the face left,
+   clear of the time. Rux's answers run long, so they stay plain text at the
+   column's width. */
+.scheduler-team-msg:not([data-rux]) .scheduler-team-msg__body {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding: var(--rux-spacing-03) var(--rux-spacing-04);
+  border-radius: var(--frame-radius-surface, 0);
+  background: var(--rux-tag-background-gray);
+}
+.scheduler-team-msg:not([data-rux]) .scheduler-team-msg__meta { margin-block-end: var(--rux-spacing-02); }
+.scheduler-team-msg[data-mine] .scheduler-team-msg__face { visibility: hidden; block-size: 0; }
+.scheduler-team-msg[data-mine] .scheduler-team-msg__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+}
+.scheduler-team-msg[data-mine] .scheduler-team-msg__who { display: none; }
+.scheduler-team-msg[data-mine] .scheduler-team-msg__meta { padding-inline-end: 0; }
+.scheduler-team-msg[data-mine] .scheduler-team-msg__body {
+  background: var(--scheduler-team-mine);
+  color: var(--scheduler-team-mine-ink);
+}
+.scheduler-team-msg[data-mine] .scheduler-team-msg__name { color: inherit; }
+.scheduler-team-msg[data-mine] .scheduler-team-msg__links { justify-content: flex-end; }
+.scheduler-team-msg[data-mine] .scheduler-team-msg__ask { justify-self: stretch; }
 .scheduler-team-msg__edited,
 .scheduler-team-msg__read {
   font-size: var(--rux-helper-text-01-font-size);
@@ -8941,8 +8976,10 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   padding: 0;
 }
 .scheduler-team-msg:is(:hover, :focus-within) .scheduler-team-msg__tools { display: flex; }
+.scheduler-team-msg[data-mine] .scheduler-team-msg__tools { inset-inline: var(--rux-spacing-02) auto; }
 @media (hover: none) {
   .scheduler-team-msg__tools { position: static; display: flex; grid-column: 2; }
+  .scheduler-team-msg[data-mine] .scheduler-team-msg__tools { justify-self: end; }
 }
 /* Deleting asks first, in words and two small buttons at the message's foot,
    as an update on a trip's card does; the buttons take their words' width. */

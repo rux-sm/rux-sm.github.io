@@ -72,7 +72,10 @@ shows who else has the Scheduler open, three at most and then a count, each
 the staff, a header action opening a header panel, 24rem
 wide and the whole screen on a phone. Messages run oldest to newest, by day,
 each with the sender's face, name and time; Show earlier reads a hundred
-more. The box is one 48px line that grows with its text, with Urgent and
+more. A person's text is a bubble as wide as its words: anyone else's grey
+beside their face, the reader's own on the primary fill at the right with no
+face or name, its edit and delete where the face would be. Rux's answers are
+plain text at the column's width. The box is one 48px line that grows with its text, with Urgent and
 Send inside it at its end. Enter sends and Shift-Enter starts a line; on a
 touch screen Send sends. `@` lists the staff to name; `#` and two letters list trips,
 drivers, buses, customers, contacts and locations to link; a pasted Scheduler

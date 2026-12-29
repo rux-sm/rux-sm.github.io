@@ -1554,6 +1554,9 @@
 @media (min-width: 42rem) {
   [data-theme="rux-100"] .scheduler-team.rux--header-panel { inset-inline-end: calc(var(--rux-spacing-05) + 2rem + var(--rux-spacing-03)); }
 }
+/* Its own messages are Geist's blue under the theme's white text, since
+   Rux 100's primary fill is white. */
+[data-theme="rux-100"] .scheduler-team.rux--header-panel { --scheduler-team-mine: var(--geist-blue-700); }
 
 /* A LIST'S BAND. Geist-dark parts the band's controls 8px apart,
    so the row count keeps no margin of its own there, where the other

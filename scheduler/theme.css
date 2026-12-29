@@ -1539,9 +1539,21 @@
   :where(:root:not([data-frame~="fill"]):is([data-theme="geist-dark"], [data-theme="rux-100"])) .rux--content > .rux--css-grid--full-width { --rux-grid-margin: var(--rux-spacing-05); }
 }
 /* The company's logo is 20px tall where the header's buttons stand inset
-   from the bar's edges, as geist-dark's 32px buttons do; app.css sets the
-   16px it is on Carbon's bar of edge-to-edge squares. */
+   from the bar's edges, as geist-dark's 32px buttons do at every width and
+   rux-100's from 672px up; app.css sets the 16px it is on Carbon's bar of
+   edge-to-edge squares. */
 [data-theme="geist-dark"] .scheduler-logo { block-size: 1.25rem; }
+@media (min-width: 42rem) {
+  [data-theme="rux-100"] .scheduler-logo { block-size: 1.25rem; }
+}
+
+/* RUX 100'S FACES ARE SQUARE (design's rux-overrides.css), so the row of who
+   else is here stands 4px apart, with no round cut for an overlap, and its
+   links and its count take the faces' corner. The driver's photo on their
+   record, square in every theme, takes it too. */
+[data-theme="rux-100"] .scheduler-people > :not(:first-child) { margin-inline-start: var(--rux-spacing-02); }
+[data-theme="rux-100"] .scheduler-people > :not(:last-child) .rux--user-avatar { mask: none; }
+[data-theme="rux-100"] :is(.scheduler-people__link, .scheduler-people__more, .scheduler-driver-photo .rux--user-avatar, .scheduler-driver-photo .rux--user-avatar__photo) { border-radius: var(--frame-radius-small); }
 
 /* GRAY 110'S CHAT PANEL takes the floating surface its account panel has
    (design's rux-overrides.css), with Carbon's border and lines as in

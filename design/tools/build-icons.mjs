@@ -140,6 +140,8 @@ const ICONS = [
   'game--console',
   // A LOW BATTERY, on a game controller's seat in the Library's foot.
   'battery--low',
+  // THE ACCOUNT PANEL'S THEME AND LOG OUT rows; Profile is `user`.
+  'brightness-contrast', 'logout',
 ];
 
 /* CARBON COLOURS ONE PATH OF AN ICON, AND A SYMBOL'S PATHS ARE OUT OF REACH.

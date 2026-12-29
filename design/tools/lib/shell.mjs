@@ -84,6 +84,8 @@ export const PAGES = [
 // list in place; and Log out, a link to the log-in page that the script
 // behind it turns into the act. Profile and Log out ship hidden: /account.js
 // shows them once someone is logged in, and writes who that is above them.
+// Each row leads with its icon, as every app's does. The theme's is not the
+// palette, which is Design's own in the list below it.
 // The second list is the apps that account can open. /switcher.js fills it
 // from /switcher.json and leaves it out where there is only the app the page
 // is, so its one entry here is what stays when that fetch fails.
@@ -107,11 +109,11 @@ export const accountAction = () =>
 export const accountPanel = () =>
 `  <div class="rux--header-panel" id="rux-account-panel">
     <ul class="rux--switcher" aria-label="Account">
-      <li class="rux--switcher__item" id="rux-account-profile" hidden><a class="rux--switcher__item-link" href="/account/">Profile</a></li>
+      <li class="rux--switcher__item" id="rux-account-profile" hidden><a class="rux--switcher__item-link" href="/account/"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-user"/></svg>Profile</a></li>
       <li>
         <div class="rux--form-item">
           <div class="rux--select rux--select--inline rux--layout--size-md">
-            <label class="rux--label" for="rux-profile-theme">Theme</label>
+            <label class="rux--label" for="rux-profile-theme"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-brightness-contrast"/></svg>Theme</label>
             <div class="rux--select-input--inline__wrapper">
               <div class="rux--select-input__wrapper">
                 <select id="rux-profile-theme" class="rux--select-input">
@@ -123,7 +125,7 @@ ${themeOptions()}
           </div>
         </div>
       </li>
-      <li class="rux--switcher__item" hidden><a class="rux--switcher__item-link" href="/login/" id="rux-profile-sign-in">Log out</a></li>
+      <li class="rux--switcher__item" hidden><a class="rux--switcher__item-link" href="/login/" id="rux-profile-sign-in"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-logout"/></svg>Log out</a></li>
     </ul>
     <ul class="rux--switcher" aria-label="Applications">
       <li class="rux--switcher__item"><a class="rux--switcher__item-link" href="/">Home</a></li>

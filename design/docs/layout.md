@@ -28,11 +28,11 @@ number between them.
 
 A menu is the one exception, Geist's own: its rows stand 6px in from its
 edge, a row's first part 8px in from the row's, and the line between two
-groups runs the menu's full width, 6px clear of the rows. The account's panel
-is a menu too. A side nav, beside a page or behind the hamburger, is a list of
-places to go: its rows stand 8px in from its edge and 2px apart. A field's
-list has a menu's edge and rows, and its words start 16px from the list's
-edge, level with the field's.
+groups runs the menu's full width, 6px clear of the rows. A side nav, beside a
+page or behind the hamburger, and the account's panel are lists of places to
+go: their rows stand 8px in from the edge and 2px apart, and the panel's line
+is as far from its rows as its edge is. A field's list has a menu's edge and
+rows, and its words start 16px from the list's edge, level with the field's.
 
 ## Three densities
 
@@ -62,8 +62,8 @@ surfaces side by side may differ; one surface never mixes two.
 | Height | What takes it |
 | :--- | :--- |
 | 48px | a table's row; a large menu's row, which holds more than a line |
-| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it; a side nav's row, beside a page or behind the hamburger |
-| 32px | a button in a head, a toolbar, a page's title row or the top bar; a menu's row, the account panel's among them; a small action inside content, such as a section's menu |
+| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it; a side nav's row, beside a page or behind the hamburger, and the account panel's |
+| 32px | a button in a head, a toolbar, a page's title row or the top bar; a menu's row; the theme's field in the account panel; a small action inside content, such as a section's menu |
 | 24px | a tag, and a small avatar; a small tag is 18px |
 
 **A bar's height is its control and 12px above and below, never a number of
@@ -80,8 +80,8 @@ role's token and sets no corner of its own.
 | 12px | `--frame-radius-surface`, `--frame-radius-float` | a pane, a window, a side panel, a dialog; a menu, a popover, a calendar |
 | 8px | `--frame-radius-card` | a tile, a card, a table, a tooltip; a list's dashed Add row, which stands under tiles |
 | 6px | `--frame-radius-control`, `--frame-radius-item` | a button, a field, a menu's row, a side nav's row, a bus's or driver's tile, a trip bar, a notification |
-| 4px | `--frame-radius-small` | a checkbox, a calendar's day |
-| round | the part's own | a tag, a count, today's date, an avatar, a radio button, a toggle |
+| 4px | `--frame-radius-small` | a checkbox, a calendar's day, a profile picture |
+| round | the part's own | a tag, a count, today's date, a radio button, a toggle |
 
 **A corner inside a corner is the outer one less the space between them.** A
 pane's head is 11px inside the pane's 12px and its 1px line, and a menu's
@@ -113,14 +113,19 @@ over it, and one section of a window from the next.
 
 ## The top bar
 
-The top bar is the first row of the page: 32px buttons with 16px icons, as
-every 32px button has, 8px apart, 16px
+The top bar is the first row of the page: 32px buttons, 8px apart, 16px
 from the window's top and sides and 16px over what stands under the bar, so
 the bar is 64px, `--frame-header`. That 16px is the bar's own, so a pane
 starts at the bar's foot with no gap of its own, `--frame-header-gap`, and
 a page that keeps Carbon's 32px over its content keeps 16px of it. The menu
-button's left edge is level with the left pane's, and the account's button,
-a round face, with the right pane's.
+button's left edge is level with the left pane's, and the account's button
+with the right pane's. That button's picture is 24px, so its fill shows
+round it as the others' does round an icon.
+
+What the bar holds is a step larger than the same parts below it, so it is
+not the faintest row of the page: a 20px icon in a 32px button, where every
+other 32px button has 16px, the app's name at 16px, and a logo in its place
+at 20px.
 
 It is the page's own sheet with no line under it at rest; the line shows
 once the page has scrolled under the bar, drawn in over the first 8px. A

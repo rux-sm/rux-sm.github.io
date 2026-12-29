@@ -80,6 +80,7 @@ export const ICONS = {
   'attachment': { material: 'attachment', rux: null },
   'battery--low': { material: 'battery_1_bar', rux: null },  // A controller's battery under a fifth.
   'book': { material: 'menu_book', rux: null },  // A game's manual, an open book.
+  'brightness-contrast': { material: 'contrast', rux: null },
   'building': { material: 'apartment', rux: null },
   'bus': { material: 'directions_bus', rux: null },
   'bus--dot': { material: null, rux: 'bus--dot' },  // A bus type with something wrong: Carbon's bus, its corner cut round the alert's dot.
@@ -168,6 +169,7 @@ export const ICONS = {
   'list': { material: 'list', rux: null },
   'location': { material: 'location_on', rux: null },
   'location--current': { material: 'navigation-fill', rux: null },  // The arrow a bus heads by, turned to its heading.
+  'logout': { material: 'logout', rux: null },
   'low-severity': { material: 'square', rux: null },
   'maximize': { material: 'open_in_full', rux: null },
   'menu': { material: 'menu', rux: null },

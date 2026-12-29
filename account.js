@@ -406,8 +406,9 @@
       location.reload();
     });
     if (panelButton) {
-      panelButton.textContent = 'Log out';
-      if (panelButton.tagName === 'A') panelButton.setAttribute('href', project.login);
+      // The one panel's row already says Log out, beside its icon.
+      if (menu) panelButton.setAttribute('href', project.login);
+      else panelButton.textContent = 'Log out';
     }
 
     /* THE NAME IS THE CLOUD'S. THE THEME IS WHICHEVER SIDE CHANGED LAST. This

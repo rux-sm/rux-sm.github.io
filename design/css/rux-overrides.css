@@ -36,8 +36,8 @@
 
 /* THE ACCOUNT PANEL'S ROWS. The panel is two of Carbon's switcher lists, and
    Carbon's list holds links alone, so what else stands in one is dressed as
-   a row here: the theme's inline select, the word over the apps, and an
-   app's icon before its name. Their room is on the list's own item, so each
+   a row here: the theme's inline select, the word over the apps, and a
+   row's icon before its word. Their room is on the list's own item, so each
    of Carbon's parts keeps Carbon's box, and the theme's label is written as
    a row's words are. A row a script has not shown yet takes no room, and
    nor does the list of apps where there is nowhere else to go. Over the
@@ -55,7 +55,7 @@
   letter-spacing: var(--rux-heading-compact-01-letter-spacing, 0.16px);
 }
 .rux--header-panel > .rux--stack-vertical > .rux--stack-horizontal { align-items: center; justify-content: start; color: var(--rux-text-primary); }
-.rux--switcher__item-link > [aria-hidden="true"] { display: inline-block; margin-inline-end: var(--rux-spacing-03); block-size: 1rem; inline-size: 1rem; vertical-align: -0.1875rem; }
+:is(.rux--switcher__item-link, .rux--header-panel > .rux--switcher .rux--select--inline .rux--label) > [aria-hidden="true"] { display: inline-block; margin-inline-end: var(--rux-spacing-03); block-size: 1rem; inline-size: 1rem; vertical-align: -0.1875rem; }
 
 /* A HIDDEN BUTTON MUST NOT RENDER. The account panel's sign-in button ships
    `hidden`, and Carbon's `.rux--btn { display: inline-flex }` is an author
@@ -539,6 +539,11 @@ a.rux--header__name,
 [data-theme="rux-100"] .rux--user-avatar--order-10-magenta { background-color: var(--geist-pink-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-11-purple { background-color: var(--geist-purple-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-12-teal { background-color: var(--geist-teal-1000); }
+/* RUX 100'S PROFILE PICTURES ARE SQUARE, with the small corner, as its
+   buttons and tiles are rounded squares, where Carbon's are round. Initials
+   are semibold, since a small picture's thin letters fade on its fill. */
+[data-theme="rux-100"] :is(.rux--user-avatar, .rux--user-avatar__photo) { border-radius: var(--frame-radius-small); }
+[data-theme="rux-100"] .rux--user-avatar { font-weight: 600; }
 
 /* A SELECTED WORDED BUTTON TAKES THE SELECTED FILL. Carbon fills a pressed
    icon-only button with the selected background and leaves a worded one as
@@ -3147,28 +3152,17 @@ a.rux--header__name,
 }
 [data-theme="rux-100"] .rux--overflow-menu-options__option--danger .rux--overflow-menu-options__btn svg { fill: currentColor; }
 /* THE TWO MENUS ITS HEADER OPENS ARE DRAWN THE SAME WAY, the nav behind the
-   hamburger and the account's panel: their words regular and in the page's
-   own text, their icons grey and 8px before the word, and the panel's line
-   its full width. The panel's rows are a menu's too, 32px edge to edge and
-   6px in from its edge, which is 5px and the 1px line it wears as a border,
-   and 44px on a touch screen. The nav's are the 40px rows 2px apart every
-   side nav has, above, since it is a long list of places to go. */
+   hamburger and the account's panel: the 40px rows 2px apart every side nav
+   has, above, 8px in from the menu's edge on every side, their words regular
+   and in the page's own text, and their icons grey and 8px before the word.
+   The panel's person and theme are not links, so they are given the room a
+   row has, and its line runs its full width, as far from the rows as the
+   menu's edge is. */
 [data-theme="rux-100"] .rux--side-nav--hidden {
   --rux-background-hover: var(--r100-fill-1);
   --rux-background-selected: var(--r100-fill-2);
 }
-[data-theme="rux-100"] .rux--header-panel:has(> .rux--switcher) { padding-block: 5px; }
-[data-theme="rux-100"] .rux--header-panel > .rux--switcher .rux--switcher__item-link {
-  margin: 0 5px;
-  block-size: 2rem;
-  min-block-size: 2rem;
-}
-@media (pointer: coarse) {
-  [data-theme="rux-100"] .rux--header-panel > .rux--switcher .rux--switcher__item-link {
-    block-size: 2.75rem;
-    min-block-size: 2.75rem;
-  }
-}
+[data-theme="rux-100"] .rux--header-panel:has(> .rux--switcher) { padding-block: var(--rux-spacing-03); }
 [data-theme="rux-100"] :is(.rux--side-nav--hidden :is(.rux--side-nav__link-text, .rux--side-nav__submenu, a.rux--header__menu-item .rux--text-truncate-end), .rux--header-panel .rux--switcher__item-link) {
   color: var(--rux-text-primary);
   font-weight: 400;
@@ -3176,21 +3170,28 @@ a.rux--header__name,
 }
 [data-theme="rux-100"] .rux--side-nav--hidden .rux--side-nav__icon:not(.rux--side-nav__submenu-chevron) { margin-inline-end: var(--rux-spacing-03); }
 [data-theme="rux-100"] .rux--side-nav--hidden a.rux--side-nav__link:hover > .rux--side-nav__icon > svg { fill: var(--rux-icon-primary); }
-[data-theme="rux-100"] .rux--switcher__item-link:not(.rux--switcher__item-link--selected, :hover) > [aria-hidden="true"] { color: var(--rux-icon-secondary); }
+[data-theme="rux-100"] :is(.rux--switcher__item-link:not(.rux--switcher__item-link--selected, :hover), .rux--header-panel > .rux--switcher .rux--select--inline .rux--label) > [aria-hidden="true"] { color: var(--rux-icon-secondary); }
 [data-theme="rux-100"] .rux--side-nav--hidden :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current):hover,
 [data-theme="rux-100"] .rux--switcher__item-link--selected:hover {
   background-color: var(--rux-layer-selected-hover);
 }
-[data-theme="rux-100"] .rux--header-panel > .rux--stack-vertical { padding: 8px 13px; }
+/* 5px and the 32px picture, or the 32px field, is a 40px row and its gap. On
+   a touch screen the field keeps its 40px, in a 44px row. */
+[data-theme="rux-100"] .rux--header-panel > .rux--stack-vertical { padding: 5px var(--rux-spacing-05); }
 [data-theme="rux-100"] .rux--header-panel > .rux--switcher > .rux--switcher__item { margin-block-start: 0; }
-[data-theme="rux-100"] .rux--header-panel > .rux--switcher > li:has(> .rux--form-item) { padding: var(--rux-spacing-02) 13px; }
+[data-theme="rux-100"] .rux--header-panel > .rux--switcher > li:has(> .rux--form-item) { padding: 5px var(--rux-spacing-05); }
+[data-theme="rux-100"] .rux--header-panel > .rux--switcher .rux--select-input { block-size: 2rem; }
+@media (pointer: coarse) {
+  [data-theme="rux-100"] .rux--header-panel > .rux--switcher > li:has(> .rux--form-item) { padding-block: 3px; }
+  [data-theme="rux-100"] .rux--header-panel > .rux--switcher .rux--select-input { block-size: 2.5rem; }
+}
 [data-theme="rux-100"] .rux--header-panel > .rux--switcher .rux--select--inline .rux--label {
   color: var(--rux-text-primary);
   font-weight: 400;
 }
 [data-theme="rux-100"] .rux--switcher__item--divider {
   inline-size: 100%;
-  margin: 6px 0;
+  margin: var(--rux-spacing-03) 0;
 }
 
 /* RUX 100'S FIELDS ARE RINGED AS GEIST'S ARE. Carbon underlines every field
@@ -3320,12 +3321,16 @@ a.rux--header__name,
    (`--frame-header`, css/rux-theme.css) and holds the 16px a page kept
    under Carbon's 48px bar. Its 1px line is inside that 64px, so 1px over
    its parts stands them 16px from its top and from its foot alike. The
-   account's button is the face itself, round, and the search is one of the
-   buttons while it is shut, as in Geist dark's bar. A button's icon is
-   16px, the size a 32px button carries everywhere else, where Carbon's 20px
-   is drawn for its 48px one. What a button opens
-   stands 8px under it with its edge level with the button's, as every menu
-   does. A phone keeps Carbon's 48px bar and 48px buttons, for a finger. */
+   account's button is one of them, its face Carbon's small 24px avatar, so
+   the button's fill shows round it and it weighs nearer its neighbours'
+   icons, and the search is one of the buttons while it is shut. Icons keep
+   Carbon's header size, 20px, where a 32px button's is 16px everywhere else,
+   and the app's name is 16px: this bar is taller than the 48px one Carbon
+   sizes a header's parts for, and smaller ones read faint in it. Carbon
+   draws the search's magnifier at 16px and white, so it is brought to the
+   rest's size and grey.
+   What a button opens stands 8px under it with its edge level with the
+   button's, as every menu does. A phone keeps Carbon's 48px bar and 48px buttons, for a finger. */
 @media (min-width: 42rem) {
   :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) {
     padding-block-start: 1px;
@@ -3345,9 +3350,9 @@ a.rux--header__name,
     min-inline-size: 2rem;
     border-radius: var(--frame-radius-control);
   }
-  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action > svg {
-    block-size: 1rem;
-    inline-size: 1rem;
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__name {
+    font-size: 1rem;
+    line-height: 1.5rem;
   }
   :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .frame-search .rux--search {
     --rux-layout-size-height: var(--rux-layout-size-height-sm);
@@ -3355,15 +3360,19 @@ a.rux--header__name,
   :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .frame-search .rux--search-magnifier {
     border-radius: var(--frame-radius-control);
   }
-  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action:has(.rux--user-avatar) {
-    border-radius: 50%;
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .frame-search .rux--search-magnifier-icon {
+    block-size: 1.25rem;
+    inline-size: 1.25rem;
+    inset-inline-start: calc((var(--rux-layout-size-height-local) - 1.25rem) / 2);
   }
-  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action:has(.rux--user-avatar):focus-visible {
-    outline: 2px solid var(--rux-focus);
-    outline-offset: 2px;
-  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .frame-search .rux--search-magnifier:not(:hover) .rux--search-magnifier-icon { fill: var(--rux-icon-secondary); }
   :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action .rux--user-avatar {
     flex: none;
+    font-size: var(--rux-label-01-font-size);
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action :is(.rux--user-avatar, .rux--user-avatar__photo) {
+    block-size: 1.5rem;
+    inline-size: 1.5rem;
   }
   :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action .rux--badge-indicator--count {
     margin-block-start: -0.375rem;

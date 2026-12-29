@@ -8610,11 +8610,11 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 }
 
 
-/* THE COMPANY'S LOGO, ESCAMILLA without TOUR BUSES, is 16px tall on
-   Carbon's bar of edge-to-edge 48px squares;
-   theme.css raises it in geist-dark. The file's own aspect sets its width.
-   On a phone too narrow for the whole bar it is what gives way, the drawing
-   scaled down from its left edge, so the buttons stay on the screen. */
+/* THE COMPANY'S LOGO, ESCAMILLA without TOUR BUSES, is 16px tall on Carbon's
+   bar of edge-to-edge 48px squares; theme.css raises it in geist-dark and
+   rux-100. The file's own aspect sets its width. On a phone too narrow for
+   the whole bar it is what gives way, the drawing scaled down from its left
+   edge, so the buttons stay on the screen. */
 .scheduler-logo {
   flex: 0 1 auto;
   min-inline-size: 0;

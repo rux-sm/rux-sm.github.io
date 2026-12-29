@@ -175,16 +175,18 @@
   };
 
   /* AN APP'S OWN ROWS, in the header's panel over Profile. `rows` takes them
-     in order, each `{ text, href }` for a page or `{ text, open }` for the id
-     of a modal js/modal.js opens, and writes them as the first items of the
-     account's list. Called again it replaces what it wrote. A page with no
-     such list is left as it is. */
+     in order, each `{ text, icon, href }` for a page or `{ text, icon, open }`
+     for the id of a modal js/modal.js opens, and writes them as the first
+     items of the account's list. `icon` is the href of a symbol in the page's
+     sprite, its name written whole where it is passed, so the page carries
+     it. Called again it replaces what it wrote. A page with no such list is
+     left as it is. */
   const rows = items => {
     const list = panel.querySelector('ul.rux--switcher[aria-label="Account"]');
     if (!list) return;
     for (const old of list.querySelectorAll('li[data-rux-row]')) old.remove();
     const shut = !panel.classList.contains('rux--header-panel--expanded');
-    list.prepend(...items.map(({ text, href, open }) => {
+    list.prepend(...items.map(({ text, icon, href, open }) => {
       const li = document.createElement('li');
       li.className = 'rux--switcher__item';
       li.dataset.ruxRow = '';
@@ -200,6 +202,10 @@
         });
       }
       a.textContent = text;
+      if (icon) {
+        a.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use/></svg>');
+        a.querySelector('use').setAttribute('href', icon);
+      }
       // A collapsed panel's links are out of the tab order, as js/ui-shell.js leaves them.
       if (shut) a.tabIndex = -1;
       li.append(a);

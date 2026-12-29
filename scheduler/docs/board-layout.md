@@ -83,7 +83,7 @@ labels,** as Geist's are, on one 1px line of the panels' grey between them. Both
 title rows are 64px, as a window's head is, 40px buttons 12px in from every side, so the two panels'
 rows are level. The week's is the toolbar, its first button on the bus tiles'
 edge, its buttons 8px apart, each in a 1px border of that grey; the drivers' is
-Drivers, 20px in over the tiles' words, and the chevron at its end. The label
+Drivers, 12px in on the tiles' edge, as Fleet and Name are under the title rows, and the chevron at its end. The label
 rows are the 40px bands: Fleet, with a filtered fleet's count, `2 match`, in
 label-01 beside it, then the days, each name over its trips' words; and Name,
 then the day letters with the week out, Fleet and Name in the days' grey. The orders and Show

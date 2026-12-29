@@ -889,7 +889,7 @@
   /* Each column's name starts over what the column holds: a day's over its
      trips' words. */
   [data-theme="rux-100"] .scheduler-band__strip .scheduler-day { justify-content: flex-start; }
-  /* A column is headed by its name alone, over its cards' words, in the days'
+  /* A column is headed by its name alone, on its cards' edge, in the days'
      grey. */
   [data-theme="rux-100"] :is(#scheduler-fleet-sort, #scheduler-fleet-more, #scheduler-rail-sort) { display: none; }
   [data-theme="rux-100"] .scheduler-sort__name {
@@ -1371,9 +1371,14 @@
   --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 2px + var(--scheduler-scrollbar-w));
 }
 @media (min-width: 42rem) {
-  :root[data-theme="rux-100"] { --scheduler-surface-inset: var(--rux-spacing-04); }
-  /* A worded button at either end of a list's tools puts its words over the
-     cards' words, less the button's own 1px border. */
+  :root[data-theme="rux-100"] {
+    --scheduler-surface-inset: var(--rux-spacing-04);
+    /* A panel's title and its column's name stand on its cards' edge, as the
+       trip editor's titles stand on its fields', so a panel has one margin. */
+    --scheduler-pane-side: var(--scheduler-surface-inset);
+  }
+  /* A worded button at either end of a list's tools puts its words on that
+     edge, less the button's own 1px border. */
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:not(.rux--btn--icon-only):first-child { padding-inline-start: calc(var(--scheduler-pane-side) - 1px); }
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:last-child:not(:first-child) { padding-inline-end: calc(var(--scheduler-pane-side) - 1px); }
 }

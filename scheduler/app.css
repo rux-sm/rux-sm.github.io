@@ -94,7 +94,7 @@
   --scheduler-surface-inset: var(--rux-spacing-03);
   /* WHERE A PANEL'S WORDS START, 16px: a card's side and the 8px inside it,
      so a panel's title, its Sort and a list's day stand over its cards'
-     words. */
+     words. A theme may stand them on its cards' edge instead. */
   --scheduler-pane-side: calc(var(--scheduler-surface-inset) + var(--rux-spacing-03));
   /* What a surface keeps above its first row and under its last, past the
      clear space the row has of its own. */

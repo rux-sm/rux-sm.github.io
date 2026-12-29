@@ -5,13 +5,13 @@
    the page over its fan art: its facts, its logo, its description, when it
    was last played and its actions at the left, and at the right a screen
    with a moment in play and then its clip. Under the game is the wall, the
-   chosen console's or playlist's games as rows of covers under its name
+   chosen console's or playlist's games as one row of covers under its logo or name
    and how many there are. A rail at the left lists the playlists and then
    the consoles, a picture, a name and how many games each; a narrow window
    puts it away behind a button over the game. The page scrolls: past the
    game, a band at its top stands for it, its cover, its name and the same actions, so
    Play is never off the screen. One line at the foot is the page's place
-   for words and, under it, what the buttons do while a controller or the
+   for words and, beside it, what the buttons do while a controller or the
    keyboard is in use.
 
    A on a game this Mac lacks downloads it, a bar filling along its cover,
@@ -113,7 +113,7 @@
   // faded. It is drawn again only where its places or how they stand have
   // changed, and scrolled so the one the arrows are on, else the chosen
   // one, shows.
-  const said = { places: '', wall: '', head: '', acts: '', play: '', answers: '', asked: '' };
+  const said = { places: '', wall: '', name: '', head: '', acts: '', play: '', answers: '', asked: '' };
   const places = () => [...L.lists().map(p => ({ ...p, list: true })), ...(L.listNew().length ? [{ id: '', name: 'New playlist', make: true }] : []), ...L.consoles()];
   const isNow = p => (p.list ? p.id === L.list() : !L.list() && p.id === L.chosen());
   function drawPlaces() {
@@ -217,6 +217,31 @@
     li.append(b);
     return li;
   }
+  // THE WALL'S NAME: a console's logo, from brand/wordmarks/, with its name
+  // read aloud, and a playlist's name in words, as a console's is where its
+  // logo cannot be read. While a logo is on its way its place is empty.
+  const logos = new Map();
+  function logoOf(id) {
+    if (!logos.has(id)) {
+      logos.set(id, null);
+      fetch(`brand/wordmarks/${id}.svg`).then(r => (r.ok ? r.text() : Promise.reject(new Error(`${id}'s logo: ${r.status}`)))).then(text => {
+        const svg = document.importNode(new DOMParser().parseFromString(text, 'image/svg+xml').documentElement, true);
+        if (svg.localName !== 'svg') throw new Error(`${id}'s logo is no SVG`);
+        svg.setAttribute('class', 'games-view__mark');
+        svg.setAttribute('aria-hidden', 'true');
+        logos.set(id, svg);
+      }).catch(error => { console.error(error); logos.set(id, false); }).then(() => { if (on) drawWall(); });
+    }
+    return logos.get(id);
+  }
+  function drawName(id, name) {
+    const logo = id ? logoOf(id) : false;
+    const key = `${id} ${name} ${logo === null ? 'coming' : Boolean(logo)}`;
+    if (key === said.name) return;
+    said.name = key;
+    $('games-view-head').classList.toggle('games-view__head--logo', logo !== false);
+    $('games-view-head-name').replaceChildren(...(logo === false ? [name] : [...(logo ? [logo] : []), el('span', 'rux--visually-hidden', name)]));
+  }
   // THE WALL, the chosen console's or playlist's games under Show, as rows
   // of covers under the game, each as wide as its own box, with what they
   // are and how many over them. It is built again only where its games
@@ -233,7 +258,7 @@
     for (const b of grid.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.game === keyOf(g)));
     const show = L.shows().find(s => s.on);
     const list = L.lists().find(p => p.id === L.list());
-    $('games-view-head-name').textContent = list ? list.name : L.consoles().find(c => c.id === L.chosen())?.name ?? '';
+    drawName(list ? null : L.chosen(), list ? list.name : L.consoles().find(c => c.id === L.chosen())?.name ?? '');
     $('games-view-head-words').textContent = list?.words ?? '';
     $('games-view-head-words').hidden = !list?.words;
     $('games-view-count').textContent = [show.id !== 'all' ? show.words : '', all.length ? `${all.length} game${all.length === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');

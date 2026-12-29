@@ -84,7 +84,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    shows whole; with no art a cover shows its name. Art fades in as it
    arrives, on Carbon's fast-02 productive entrance, design/docs/motion.md,
    and stands at once where motion is reduced. */
-.games-cover-art, .games-panel-art { position: relative; display: grid; place-items: center; aspect-ratio: var(--games-box, 3 / 4); overflow: hidden; border-radius: var(--frame-radius-item, 0px); background: var(--rux-layer); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-cover-art, .games-panel-art { position: relative; display: grid; place-items: center; aspect-ratio: var(--games-box, 3 / 4); overflow: hidden; background: var(--rux-layer); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-cover-art img, .games-panel-art img { opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
 .games-cover-art img.games-cover-in, .games-panel-art img.games-cover-in { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .games-cover-art img, .games-panel-art img { transition: none; } }
@@ -373,7 +373,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    game's logo. None of it reads the game shown, so the covers keep one size
    from game to game. */
 .games-view { --games-view-u: max(1rem / 1.5, min(100vw / 120, 100dvh / 67.5)); --games-view-side: calc(4 * var(--games-view-u)); --games-view-rail: calc(25 * var(--games-view-u)); --games-view-over: calc(3 * var(--games-view-u)); --games-view-top: var(--frame-header, 3rem); --games-view-gap: var(--rux-spacing-05); --games-view-gap-top: var(--frame-header-gap, var(--games-view-gap)); --games-view-fill: var(--rux-layer); --games-view-corner: var(--frame-radius-surface, 0px); --games-view-edge: var(--frame-edge-surface, 0 solid transparent); --games-view-edge-w: var(--frame-edge-surface-width, 0px);
-  --games-view-foot: calc(3.5 * var(--games-view-u)); --games-view-head: calc(4 * var(--games-view-u)); --games-view-line: 0px; --games-view-note: 0px;
+  --games-view-foot: calc(3.5 * var(--games-view-u)); --games-view-head: calc(4 * var(--games-view-u)); --games-view-line: 0px; --games-view-note: 0px; --games-view-pic: round(2.5 * var(--games-view-u), 1rem);
   --games-view-under: calc(3 * var(--games-view-u)); --games-view-say: calc(6.3 * var(--games-view-u)); --games-view-do: calc(4.75 * var(--games-view-u)); --games-view-least: calc(12.5 * var(--games-view-u));
   --games-view-room: calc(100dvh - var(--games-view-top) - var(--games-view-gap-top) - var(--games-view-gap) - 2 * var(--games-view-edge-w));
   --games-view-rest: calc(var(--games-view-head) + var(--games-view-line) + 3 * var(--games-view-u) + var(--games-view-foot));
@@ -416,8 +416,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view .games-view__place { display: flex; align-items: center; gap: calc(.75 * var(--games-view-u)); inline-size: 100%; block-size: 100%; padding-inline: calc(1 * var(--games-view-u)); border-radius: var(--frame-radius-item, 0px); opacity: .7; font-size: calc(1.375 * var(--games-view-u)); font-weight: 600; white-space: nowrap; text-align: start; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9), background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-view .games-view__place--away { opacity: .3; filter: grayscale(1); }
 .games-view__place-pic { flex: none; display: grid; place-items: center; inline-size: calc(3.5 * var(--games-view-u)); }
-.games-view__place-art { block-size: calc(2 * var(--games-view-u)); max-inline-size: calc(3.5 * var(--games-view-u)); object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 calc(0.125 * var(--games-view-u)) calc(0.125 * var(--games-view-u)) var(--rux-shadow)); }
-.games-view__place-pic .games-list__icon { inline-size: calc(2 * var(--games-view-u)); block-size: calc(2 * var(--games-view-u)); }
+/* Every console is drawn on one 32 by 32 canvas and shown at one size, in steps of 1rem so its pixels stay even; a playlist's picture is as tall as most consoles stand in theirs. */
+.games-view__place-art { block-size: var(--games-view-pic); inline-size: var(--games-view-pic); image-rendering: pixelated; filter: drop-shadow(0 calc(0.125 * var(--games-view-u)) calc(0.125 * var(--games-view-u)) var(--rux-shadow)); }
+.games-view__place-pic .games-list__icon { inline-size: calc(.875 * var(--games-view-pic)); block-size: calc(.875 * var(--games-view-pic)); }
 .games-view__place-pic .games-list__icon svg { inline-size: 60%; block-size: 60%; fill: currentColor; }
 .games-view__place-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .games-view__place-count { margin-inline-start: auto; padding-inline-start: calc(0.25 * var(--games-view-u)); font-size: calc(1.25 * var(--games-view-u)); font-weight: 400; color: var(--rux-text-secondary); }
@@ -477,6 +478,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__wall { flex: none; box-sizing: border-box; padding: 0 var(--games-view-side) var(--games-view-foot); }
 .games-view__head { display: flex; align-items: baseline; gap: calc(1.5 * var(--games-view-u)); box-sizing: border-box; block-size: var(--games-view-head); padding-block-start: calc(1 * var(--games-view-u)); }
 .games-view .games-view__head-name { font-size: calc(2.25 * var(--games-view-u)); line-height: 1.2; font-weight: 600; }
+/* A console's name is its logo, all in the text colour by the ink filter index.html holds, one height for every console; of a logo drawn two ways, the drawing made for one colour. */
+.games-view__head--logo { align-items: center; }
+.games-view__mark { display: block; block-size: calc(2.5 * var(--games-view-u)); inline-size: auto; overflow: visible; fill: currentColor; filter: url(#games-ink); }
+.games-view__mark [data-mark="colour"] { display: none; }
+.games-ink { flood-color: var(--rux-text-primary); }
+.games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 .games-view__count { color: var(--rux-text-secondary); }
 /* A playlist's line of words, under its name. */
 .games-view__head-words { margin: 0; padding-block-start: calc(.5 * var(--games-view-u)); max-inline-size: 60ch; color: var(--rux-text-secondary); }
@@ -494,14 +501,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__cover { display: block; flex: none; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-view__cover .games-cover-art { block-size: var(--games-view-cover); inline-size: calc(var(--games-view-cover) * var(--games-box, .75)); aspect-ratio: auto; box-shadow: 0 calc(0.5 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) var(--rux-shadow); }
 .games-view__cover[aria-pressed="true"] { transform: scale(1.06); }
-.games-view__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.2 * var(--games-view-u)) var(--games-view-fill), 0 0 0 calc(0.4 * var(--games-view-u)) var(--rux-focus), 0 calc(0.5 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) var(--rux-shadow); }
+.games-view__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.25 * var(--games-view-u)) var(--rux-focus), 0 calc(0.5 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) var(--rux-shadow); }
 /* While the arrows are in the rail or the wall's head, the chosen cover's ring is the quiet one. */
 .games-view--off-wall .games-view__cover[aria-pressed="true"] { transform: none; }
-.games-view--off-wall .games-view__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.2 * var(--games-view-u)) var(--games-view-fill), 0 0 0 calc(0.4 * var(--games-view-u)) var(--rux-text-secondary), 0 calc(0.5 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) var(--rux-shadow); }
+.games-view--off-wall .games-view__cover[aria-pressed="true"] .games-cover-art { box-shadow: 0 0 0 calc(0.25 * var(--games-view-u)) var(--rux-text-secondary), 0 calc(0.5 * var(--games-view-u)) calc(1.25 * var(--games-view-u)) var(--rux-shadow); }
 .games-view__none { padding-block: calc(2 * var(--games-view-u)); color: var(--rux-text-secondary); }
 .games-view__none[hidden] { display: none; }
 /* The page's foot fades into the background under the line for words and the hints. */
-.games-view__foot { --games-view-in: calc(var(--games-view-gap) + var(--games-view-edge-w)); position: absolute; inset-inline: calc(var(--games-view-rail) + var(--games-view-gap) + var(--games-view-in)) var(--games-view-in); inset-block-end: var(--games-view-in); block-size: calc(1.2 * var(--games-view-foot)); border-end-start-radius: max(0px, var(--games-view-corner) - var(--games-view-edge-w)); border-end-end-radius: max(0px, var(--games-view-corner) - var(--games-view-edge-w)); background: linear-gradient(to top, var(--games-view-fill) 62%, transparent); pointer-events: none; }
+.games-view__foot { --games-view-in: calc(var(--games-view-gap) + var(--games-view-edge-w)); position: absolute; inset-inline: calc(var(--games-view-rail) + var(--games-view-gap) + var(--games-view-in)) var(--games-view-in); inset-block-end: var(--games-view-in); block-size: var(--games-view-foot); border-end-start-radius: max(0px, var(--games-view-corner) - var(--games-view-edge-w)); border-end-end-radius: max(0px, var(--games-view-corner) - var(--games-view-edge-w)); background: linear-gradient(to top, var(--games-view-fill) 62%, transparent); pointer-events: none; }
 /* The line at the panel's foot: the page's words, and beside them what the other buttons do. */
 .games-view__line { position: absolute; inset-inline: calc(var(--games-view-rail) + 2 * var(--games-view-gap) + var(--games-view-side)) calc(var(--games-view-gap) + var(--games-view-side)); inset-block-end: calc(var(--games-view-gap) + 1 * var(--games-view-u)); block-size: calc(2.5 * var(--games-view-u)); display: flex; align-items: center; white-space: nowrap; }
 .games-view__said { flex: none; max-inline-size: 100%; display: flex; align-items: center; gap: calc(1.5 * var(--games-view-u)); font-weight: 600; }
@@ -617,7 +624,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__notice[hidden] { display: none; }
 /* A SHORT WINDOW shows two lines of what the game is, or rux's note in their place, with less room round the game and smaller covers at their least. */
 @media (max-height: 43.98rem) {
-  .games-view { --games-view-over: calc(1.5 * var(--games-view-u)); --games-view-under: calc(2 * var(--games-view-u)); --games-view-say: calc(4.2 * var(--games-view-u)); --games-view-least: calc(11 * var(--games-view-u)); }
+  .games-view { --games-view-over: calc(1.5 * var(--games-view-u)); --games-view-under: calc(2 * var(--games-view-u)); --games-view-say: calc(4.2 * var(--games-view-u)); --games-view-least: calc(11 * var(--games-view-u)); --games-view-pic: 1.5rem; }
   .games-view:has(.games-view__notes:not([hidden])) { --games-view-note: calc(1.25 * var(--games-view-u)); }
   .games-view__words { min-block-size: 2.8em; -webkit-line-clamp: 2; }
   .games-view__words:has(+ .games-view__notes:not([hidden])) { display: none; }

@@ -3081,10 +3081,13 @@
          Route tab. Detailed needs a trip's route, so a blank form is Simple.
          Detailed opens first, since the office opens the form from the
          trip; a driver's way in, Trip prep or the driver's line, asks for
-         Simple by name. */
+         Simple by name. Detailed is the Worksheet, as the bar menu and the
+         sheet's own head call it, with a row of its own on a trip's list,
+         first, as it stands first in that menu. */
       layouts: [
         { id: 'simple', name: 'Simple' },
-        { id: 'detailed', name: 'Detailed', trip: true, first: true },
+        { id: 'detailed', name: 'Detailed', trip: true, first: true,
+          as: { name: 'Worksheet', short: 'Worksheet', icon: '#i-printer', group: 'Pricing' } },
       ],
       // The Detailed layout's price: the Billing tab's lines as saved, and
       // the estimated miles a typed price's calculator figure falls back on
@@ -3243,8 +3246,17 @@
       name: 'Customer invoice',
       group: 'Customers',
       short: 'Invoice',
-      icon: '#i-request-quote',
+      icon: '#i-document',
       binds: 'trip',
+      /* It is drawn from QuickBooks, so a trip with no live invoice there has
+         none to open, and one typed in by hand is named, since the bar menu
+         shows its number. */
+      lacks: trip => {
+        const rows = trip.trip_invoices || [];
+        if (rows.some(i => i.qb_id && (i.qb_status == null || i.qb_status === 'active'))) return null;
+        const typed = rows.find(i => !i.qb_id)?.number ?? (rows.length ? null : trip.invoice_number);
+        return typed ? `${typed} was entered by hand. It is on the Billing tab.` : 'No QuickBooks invoice yet.';
+      },
       columns: [
         'booking_contact_name', 'booking_contact_phone', 'booking_contact_email', 'po_ref',
         'trip_invoices(id,number,qb_id)', 'trip_payments(amount,date,method,ref)',
@@ -4205,7 +4217,10 @@
   }
 
   function buildControls() {
-    const { form, layout } = current;
+    const { layout } = current;
+    const form = formAs(current.form, layout);
+    title.textContent = form.name;
+    setCrumbs(form, current.subject.trip);
     // Every envelope this trip has; it is this bus's until the trip's other
     // buses answer, and one of them is on the sheet.
     const every = current.every;
@@ -4314,8 +4329,7 @@
       const office = el('button', 'scheduler-print__cell scheduler-print__cell--action scheduler-print__cell--label', 'Office copy');
       office.type = 'button';
       const other = current.office.form;
-      const layoutName = other.layouts?.find(l => l.id === form.office.layout)?.name;
-      office.title = `${form.short}, first page, and ${[layoutName, other.short].filter(Boolean).join(' ').toLowerCase()}`;
+      office.title = `${form.short}, first page, and ${formAs(other, form.office.layout).short.toLowerCase()}`;
       office.addEventListener('click', () => void printSheet(false, () => {
         stacked = 'office';
         drawOffice();
@@ -4344,8 +4358,9 @@
      legs are read beside the buses. */
   const TRIP_BUSES_QUERY = 'id,destination,customer_id,start_date,return_start_date,trip_stops(leg,route_id),'
     + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
+    + 'invoice_number,trip_invoices(number,qb_id,qb_status),'
     + 'trip_assignments(id,leg,route_id,position,buses:bus_id(number),partner_id,partner:partner_id(name),'
-    + 'trip_drivers(id,driver_id,role,envelope_printed,driver_forms_printed,drivers:driver_id(name,short_name)))';
+    + 'trip_drivers(id,driver_id,role,envelope_printed,hos_form_printed,driver_forms_printed,drivers:driver_id(name,short_name,employment_type)))';
 
   async function tripBuses(tripId) {
     const client = window.Rux?.account?.client;
@@ -4408,9 +4423,9 @@
        They are the ticks Print and mark printed writes, read with the trip,
        so the list shows what is left to print without opening each form. A
        form with nothing ticked says nothing. */
-    const printedOf = form => {
+    const printedOf = (form, layout) => {
       const marks = form.marks;
-      if (!marks || !found?.trip) return null;
+      if (!marks || !found?.trip || (layout && marks.layout && marks.layout !== layout)) return null;
       const ticks = marks.by === 'leg'
         ? found.legs.map(leg => found.trip[`${marks.column}_${wordOf(found.trip, leg)}`])
         : found.buses.flatMap(a => (a.trip_drivers || []).filter(d => d.driver_id && (!marks.only || marks.only(d)))
@@ -4423,20 +4438,25 @@
       return says;
     };
 
-    /* THE QUOTE FIRST, because it is the first thing a trip sends, then the
-       drivers' forms. A trip's list leaves out the week schedule, which is
+    /* THE WORKSHEET AND THE QUOTE FIRST, in the bar menu's order, then the
+       customer's other forms and the drivers'. A layout with a name of its
+       own is a row of its own, beside the form's. A trip's list leaves out the week schedule, which is
        the week's and not the trip's: the board's menu prints the week on
        screen, and this page opened on no trip still lists it. It leaves out
        a form that binds nothing too, which is the office's own. The forms
        stand in one list in their groups' order, with no group named, since
        each row's icon and name say what it is. */
-    const GROUP_ORDER = ['Customers', 'Drivers', 'Schedule', 'Office'];
+    const GROUP_ORDER = ['Pricing', 'Customers', 'Drivers', 'Schedule', 'Office'];
     const rank = form => (GROUP_ORDER.includes(form.group) ? GROUP_ORDER.indexOf(form.group) : GROUP_ORDER.length);
     const forms = FORMS.filter(form => !(trip && (form.binds === 'week' || form.binds === null)))
-      .sort((a, b) => rank(a) - rank(b));
+      .flatMap(form => {
+        const layouts = layoutsOf(form, !trip);
+        return layouts.some(l => l.as) ? layouts.map(l => ({ form: formAs(form, l.id), layout: l.id })) : [{ form, layout: null }];
+      })
+      .sort((a, b) => rank(a.form) - rank(b.form));
 
     const rows = el('div', 'scheduler-print__rows');
-    for (const form of forms) {
+    for (const { form, layout } of forms) {
       /* EVERY FORM IS ONE ROW, AND THE ROW IS THE LINK. From a trip it
          opens that trip's copy -- the first bus, the way out -- and the
          form's own list moves to the trip's other buses and legs. A blank
@@ -4444,12 +4464,13 @@
          says what it still wants instead. */
       let href = null;
       let need = null;
-      const tripHref = `print.html?form=${form.id}&trip=${encodeURIComponent(trip)}&from=forms`;
+      const tripHref = `print.html?form=${form.id}${layout ? `&layout=${layout}` : ''}&trip=${encodeURIComponent(trip)}&from=forms`;
       if (form.binds === null || form.binds === 'week') href = `print.html?form=${form.id}&from=forms`;
       else if (!trip) {
         if (form.blank) href = `print.html?form=${form.id}&blank=1&from=forms`;
         else need = 'Open it from a trip on the board.';
       } else if (found.why) need = found.why;
+      else if (form.lacks?.(found.trip)) need = form.lacks(found.trip);
       else if (form.binds === 'trip+leg') href = `${tripHref}&leg=${encodeURIComponent(found.legs[0] || 'outbound')}`;
       else if (form.binds === 'trip') href = tripHref;
       else if (!found.buses.length) need = `No ${vehicleWord()} on this trip has a driver yet.`;
@@ -4459,7 +4480,7 @@
         const item = el('a', 'scheduler-print__row');
         item.href = href;
         item.append(...face(form));
-        const printed = printedOf(form);
+        const printed = printedOf(form, layout);
         if (printed) item.appendChild(printed);
         rows.appendChild(item);
         continue;
@@ -4580,7 +4601,8 @@
 
   // The layouts a form offers: one that needs a trip is left off a blank form.
   const layoutsOf = (form, blank) => (form.layouts || []).filter(l => !(blank && l.trip));
-  // The layout the address asks for, where the form draws more than one.
+  // A form under the name and icon its layout has of its own, as the Detailed trip sheet is the Worksheet.
+  const formAs = (form, layout) => ({ ...form, ...form.layouts?.find(l => l.id === layout)?.as });
   // The layout the address asks for, else the one the form opens on, else its first.
   const layoutWanted = (form, blank) => {
     const layouts = layoutsOf(form, blank);
@@ -4593,7 +4615,6 @@
 
   // The form on the sheet, once its subject has answered.
   function show(form, subject, copies, chosen, blank, office = null) {
-    setCrumbs(form, subject.trip);
     drawnSheets.clear();
     current = {
       form,
@@ -4838,10 +4859,11 @@
     host?.setViewerBack?.(params.get('from') === 'forms'
       ? () => location.replace(fromTrip ? `print.html?trip=${encodeURIComponent(fromTrip)}` : 'print.html')
       : null);
-    title.textContent = form.name;
     // Named from the address first, so a form that cannot be drawn still has a
-    // way back; `show` names it again from the trip once that has answered.
-    setCrumbs(form, { id: params.get('trip') });
+    // way back; `buildControls` names it again from the trip once that has answered.
+    const named = formAs(form, layoutWanted(form, !!params.get('blank')));
+    title.textContent = named.name;
+    setCrumbs(named, { id: params.get('trip') });
     setPaper(form);
     // The paper is named now, so the sheet can be fitted to the room it has.
     fitPaper();

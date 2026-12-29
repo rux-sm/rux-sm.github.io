@@ -128,8 +128,8 @@ reads only the ones before it. Nothing is written until step 10.
     prompt by `rules.md`. Then add the itinerary on the saved trip's Files
     tab and answer No to replacing the stops, since a new trip's itinerary
     rewrites its route unasked.
-11. **After the save.** Read it back with `get_trip`, then Forms on the
-    bar's right-click menu, Route, Detailed: one sheet with the stops, each wait's status,
+11. **After the save.** Read it back with `get_trip`, then Forms, Worksheet on the
+    bar's right-click menu: one sheet with the stops, each wait's status,
     the hours, the miles, the rate and the price, as the save wrote them.
 12. **Reply.** Draft the email in Missive by `emails.md`, with the quote from
     Forms, Quote, which is two sheets, saved as a PDF and attached when the
@@ -189,11 +189,12 @@ reads only the ones before it. Nothing is written until step 10.
   follows the route, beside Actual miles, then each driver's miles, and Get
   from Samsara in its ⋮.
 - **Files:** the uploaded itineraries, contracts and POs; a file opens in a viewer.
-- **Forms,** on the bar's right-click menu: Quote for the customer, and
-  Route, Envelope and Hours of service for the drivers. The Quote offers
+- **Forms,** a submenu of the bar's right-click menu: Worksheet for the
+  office, Quote for the customer, and Trip sheet, Envelope and Hours of
+  service for the drivers. The Quote offers
   to mark it sent the moment it is opened: leave the offer alone. The
-  Route's Simple layout is the driver's sheet, which says Rest in sleeper
-  on a stop whose wait counts as sleeper berth, and Detailed the office's,
+  Trip sheet is the driver's, which says Rest in sleeper on a stop whose
+  wait counts as sleeper berth, and the Worksheet the office's,
   with the yard, each wait's status, the day totals and the price.
 
 ## Saving
@@ -296,7 +297,7 @@ reads only the ones before it. Nothing is written until step 10.
 - Save's Updates box shows "Reading updates…" before it lists the trip's updates, and the list pushes the new-update field down as it lands, so a click made meanwhile opens an old update for editing: wait for the list, click the field under the line that says what changed, and read it back before Save with update.
 - An update added from the page's script can save even when the script reports a failure or "Detached", so a second try doubles it: read the card's newest update, or `get_trip`, before trying again, and remove a double from its Edit update, Delete, then Delete again to confirm.
 - A cancelled trip has no bar, so no card and no Add update; its editor offers only History, Close and Bring back, so what the customer is told when it is cancelled goes in the cancellation reason, such as "Told fully booked", written when Cancel trip asks.
-- Add update is on the trip's card, opened by the speech-bubble mark at the bar's foot, never on the bar's right-click menu, which holds Forms; a link `?trip=<id>&date=<day>&open=contacts`, then Escape, brings the bar on screen with the editor shut. The bar's colour is Trip bar color in the ⋮ menu of Details' Trip information heading.
+- Add update is on the trip's card, opened by the speech-bubble mark at the bar's foot, never on the bar's right-click menu; a link `?trip=<id>&date=<day>&open=contacts`, then Escape, brings the bar on screen with the editor shut. The bar's colour is Trip bar color in the ⋮ menu of Details' Trip information heading.
 - On a new trip the Files tab holds a file until Save sends it; on a saved trip the file goes up as soon as its type is chosen, with no Save, and an older file of the same type stays as an earlier version. The upload tool cannot read the Desktop: copy the PDF to the session's scratch folder, press the Add file button, `#scheduler-f-fileadd`, from the page's script so no file dialog opens, since a click on its list row arms no pick and the file is dropped, give the copy to the hidden file input, choose its type and press Upload, then delete the copy.
 - Add route, and switching the Route tab between routes, asks to save the editor first and saves at once with its update box answered, so a two-route trip takes one Save a route: say so to rux before the first.
 - Escape on the Route tab's open Route list closes the whole editor: right-click the vehicle's bar on the leg's day and press Open trip, which opens that leg and route, or set the list with `form_input`.

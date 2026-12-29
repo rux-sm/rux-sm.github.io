@@ -3042,7 +3042,7 @@
      menus have more, so this menu is rebuilt from its items on every open and
      placed the way the row menu is. An item with `checked` is a radio item,
      and an item with `items` holds them as a submenu of radio items, marked
-     up as the bar menu's Color is, which menu.js opens. */
+     up as the toolbar menu's Week starts is, which menu.js opens. */
   let itemsMenuEl = null;
   let itemsMenuTrigger = null;
   const placeMenuAt = (menu, trigger) => {
@@ -6398,7 +6398,7 @@
      option carry a `scheduler-swatch` chip wearing the hue class the bar
      wears, which shows the fill the board paints rather than an approximation
      of it. The chosen option wears the checkmark Carbon's combo box draws, so
-     the list reads like the bar menu's Color submenu.
+     the list reads like the Trip information menu's colours.
 
      `js/list-box.js` opens it, runs the keyboard and moves the selection. A
      pick writes the option's text into the field, which drops the chip, so
@@ -10458,9 +10458,8 @@
        Destination beside Type, the leg on screen's Way, then Passengers. The tab's first
        section is the trip itself, titled with a menu on its line as the
        contacts' sections are, then its people. The trip bar's colour is
-       picked from that menu, as from the bar's own Color item: it is seldom
-       changed and the bar shows it, so its field stays in the page, hidden,
-       for Save to read. */
+       picked from that menu: it is seldom changed and the bar shows it, so
+       its field stays in the page, hidden, for Save to read. */
     const colorItem = colorField('scheduler-f-color', trip);
     const colorBox = el('div');
     colorBox.hidden = true;
@@ -16459,7 +16458,7 @@
   barMenu?.addEventListener('click', async e => {
     const item = e.target.closest('.rux--menu-item');
     if (!item || !barMenuFor) return;
-    // The Color item opens its submenu, which Design's menu does; it is no action.
+    // Forms and a driver's line open a submenu, which Design's menu does; neither is an action.
     if (item.getAttribute('aria-haspopup') === 'true') return;
     // The driver list's notes, such as the driver on the bus now, are not actions.
     if (item.getAttribute('aria-disabled') === 'true') return;
@@ -16494,17 +16493,18 @@
       return;
     }
 
-    /* The worksheet of the bar's leg, or of its route on a leg of more than
-       one, read from the saved trip; the trip open in the editor asks about
-       its changes first, as the Route tab's menu does. */
-    if (item.id === 'scheduler-bar-menu-sheet') {
-      const open = () => openTripForm({ form: 'driver-itinerary', layout: 'detailed', trip: bar.dataset.tripId, leg: barRoute(bar) || barLeg(bar) }, bar);
+    /* A form of the bar's leg, or of its route on a leg of more than one, or
+       of its vehicle, is read from the saved trip, so the trip open in the
+       editor asks about its changes first, as the Route tab's menu does. */
+    const form = BAR_FORMS[item.id.replace('scheduler-bar-menu-', '')]?.(bar);
+    if (form) {
+      const open = () => openTripForm({ ...form, trip: bar.dataset.tripId }, bar);
       if (String(editing?.id) === bar.dataset.tripId) whenSafe(open); else open();
       return;
     }
-
-    if (item.id === 'scheduler-bar-menu-quote') {
-      openTripForm({ form: 'customer-quote', trip: bar.dataset.tripId }, bar);
+    // A customer's driver form is a file each, which the trip's Forms list opens and ticks printed.
+    if (item.dataset.menuKind) {
+      openForms(bar);
       return;
     }
 
@@ -16588,28 +16588,9 @@
       return;
     }
 
-    // A colour saves at once, like Take off this bus: one column, no form.
-    if (item.dataset.color != null) {
-      const value = item.dataset.color || null;
-      if (value === (bar.dataset.tripColor || null)) return;
-      const label = item.querySelector('.rux--menu-item__label').textContent.trim();
-      toast('working', 'Changing the trip color…');
-      try {
-        const { error } = await withTimeout(
-          client.from('trips').update({ trip_bar_color: value }).eq('id', bar.dataset.tripId).then(r => r));
-        if (error) throw new Error(error.message);
-        recordFieldChange(bar.dataset.tripId, 'trip_bar_color', bar.dataset.tripColor || null, value);
-        await show();
-        toast('success', value ? `The trip is ${label.toLowerCase()} now.` : 'The trip has its standard color again.');
-      } catch (err) {
-        toast('error', `The color did not change. ${err.message}`);
-      }
-      return;
-    }
-
     if (item.id === 'scheduler-bar-menu-unassign') await takeOffBus(bar);
   });
-  // The Color submenu's own close bubbles here too, and must not hide the menu.
+  // A submenu's own close bubbles here too, and must not hide the menu.
   barMenu?.addEventListener('rux:menu-closed', e => {
     if (e.target !== barMenu) return;
     barMenu.hidden = true;
@@ -16640,14 +16621,13 @@
     popMenuAt(barMenu, { target: btn }, btn, { end: true });
   }
 
-  // Fills the bar menu for one bar: which items apply, the Color chips and
-  // the drivers' statuses.
   // The bar's trip's email thread, or null when it has none or the link is not an https address.
   function barThreadUrl(bar) {
     const url = panelIndex.trips.get(bar.dataset.tripId)?.booking_contact_missive_url?.trim();
     return url && /^https:\/\//i.test(url) ? url : null;
   }
 
+  // Fills the bar menu for one bar: which items apply, their notes and the drivers' statuses.
   function prepareBarMenu(bar) {
     barMenuFor = bar;
     // Every item shows again, for what follows to hide what cannot act on this bar.
@@ -16660,26 +16640,12 @@
     barMenu.setAttribute('aria-label', ref ? `Trip ${ref}` : 'Trip');
     // Show in Trips is the trip's screen's alone: on a board the bar is already in its week.
     document.getElementById('scheduler-bar-menu-week').hidden = floatingCard();
-    document.getElementById('scheduler-bar-menu-unassign').hidden =
-      !bar.dataset.assignmentId || !bar.dataset.busId || isEditorTrip(bar);
-    /* The colours hide for the trip open in the editor, as Take off this bus
-       does: the editor has its own colour field, and a write from here would
-       move `updated_at` under it and turn its next Save into a conflict. */
+    /* What saves at once hides for the trip open in the editor: a write from
+       here would move `updated_at` under it and turn its next Save into a
+       conflict. */
     const locked = isEditorTrip(bar);
-    for (const part of barMenu.querySelectorAll('[data-color-part]')) part.hidden = locked;
-    // The Color item's chip is the colour the bar paints now.
-    const hue = TRIP_COLORS.find(c => c.value === bar.dataset.tripColor)?.hue ?? bar.dataset.standardHue ?? 'blue';
-    barMenu.querySelector('#scheduler-bar-menu-color > .rux--menu-item__icon .scheduler-swatch')
-      .className = `scheduler-swatch scheduler-bar--${hue}`;
-    for (const item of barMenu.querySelectorAll('[data-color]')) {
-      const on = item.dataset.color === (bar.dataset.tripColor || '');
-      item.setAttribute('aria-checked', String(on));
-      item.querySelector('.rux--menu-item__selection-icon')
-        .replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
-      if (!item.dataset.color) {
-        item.querySelector('.scheduler-swatch').className = `scheduler-swatch scheduler-bar--${bar.dataset.standardHue || 'blue'}`;
-      }
-    }
+    document.getElementById('scheduler-bar-menu-unassign').hidden =
+      !bar.dataset.assignmentId || !bar.dataset.busId || locked;
     // Only a bus out on its trip is on the map.
     document.getElementById('scheduler-bar-menu-map').hidden = !bar.dataset.busId || !bar.dataset.road;
     drawPaperItems(bar);
@@ -16696,9 +16662,7 @@
     const backItem = document.getElementById('scheduler-bar-menu-back');
     backItem.hidden = locked || !canMarkBack(bar);
     backItem.querySelector('.rux--menu-item__label').textContent = roadAssign(bar)?.yard_return_by ? 'Change return time' : 'Mark as back';
-    drawSheetItem(bar);
-    drawQuoteItem(bar);
-    drawInvoiceItem(bar);
+    drawFormItems(bar);
     drawSeatItems(bar);
     if (bar.dataset.cancelled != null) readOnlyMenu(bar);
     // Call or text rings the card's Needs bell while a driver on this bus is to be told of a change.
@@ -16713,12 +16677,11 @@
      what it already has, its quote, its papers, its invoice and its email
      thread, with the team chat and its history. Nothing that writes
      to it is shown, an upload or Add included; its editor brings it back. */
-  const CANCELLED_READS = ['open', 'quote', 'itinerary', 'po', 'contract', 'invoice', 'thread', 'chat', 'history'];
+  const CANCELLED_READS = ['open', 'forms', 'itinerary', 'po', 'contract', 'thread', 'chat', 'history'];
   function readOnlyMenu(bar) {
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const has = {
       itinerary: !!bar.dataset.itineraryId,
-      invoice: !!trip && !!qbInvoiceOf(trip),
       thread: !!barThreadUrl(bar),
     };
     for (const [name, label] of Object.entries(BAR_PAPERS)) has[name] = !!trip && !!barPaperOf(trip, label);
@@ -16805,8 +16768,8 @@
     }
   }
 
-  /* Marks this leg's hotel booked or not. It saves at once, like a colour: one
-     column, no form. The menu item and a shortcut slot both come here. */
+  /* Marks this leg's hotel booked or not. It saves at once: one column, no
+     form. The menu item and a shortcut slot both come here. */
   async function markHotel(bar) {
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const leg = trip ? legByKey(trip, bar.dataset.legKey || bar.dataset.leg) : null;
@@ -17025,6 +16988,42 @@
     const listed = exportable && !!prepOf(trip)?.qb_export;
     noteItem('invoice', invoice ? invoice.number : listed ? 'In list' : exportable ? 'Make' : null, !invoice && !exportable);
     invoiceIcon?.replaceChildren(invoice ? invoiceIcons.own : invoiceIcons.export);
+  }
+  /* THE FORMS SUBMENU: what each item but Invoice opens, and which of them
+     the bar has. An envelope and an hours-of-service record are a seat's, so
+     a vehicle with nobody in one has neither, and Printed stands beside each
+     once every copy the vehicle needs is, or how many are; only a part-time
+     driver's hours of service counts, as print.js counts it. A cancelled trip
+     keeps the quote and the invoice it had. */
+  const BAR_FORMS = {
+    sheet: bar => ({ form: 'driver-itinerary', layout: 'detailed', leg: barRoute(bar) || barLeg(bar) }),
+    quote: () => ({ form: 'customer-quote' }),
+    card: () => ({ form: 'card-authorization' }),
+    tripsheet: bar => ({ form: 'driver-itinerary', layout: 'simple', leg: barRoute(bar) || barLeg(bar), assignment: bar.dataset.assignmentId }),
+    envelope: bar => ({ form: 'envelope', assignment: bar.dataset.assignmentId }),
+    hos: bar => ({ form: 'hours-of-service', assignment: bar.dataset.assignmentId }),
+  };
+  const barFormKinds = document.getElementById('scheduler-bar-menu-kinds');
+  const printedNote = (seats, column) => {
+    const done = seats.filter(d => d[column]).length;
+    return !done ? null : done === seats.length ? 'Printed' : `${done} of ${seats.length}`;
+  };
+  function drawFormItems(bar) {
+    const trip = panelIndex.trips.get(bar.dataset.tripId);
+    const live = bar.dataset.cancelled == null;
+    const assign = trip?.trip_assignments?.find(a => String(a.id) === bar.dataset.assignmentId);
+    const roles = assign ? activeRolesOf(assign) : new Set();
+    const seats = live ? (assign?.trip_drivers || []).filter(d => d.driver_id && (d.role === 'relief' || roles.has(d.role || 'driver'))) : [];
+    drawSheetItem(bar);
+    drawQuoteItem(bar);
+    drawInvoiceItem(bar);
+    for (const name of ['sheet', 'card', 'tripsheet']) document.getElementById(`scheduler-bar-menu-${name}`).hidden = !live;
+    noteItem('envelope', printedNote(seats, 'envelope_printed'), !seats.length);
+    noteItem('hos', printedNote(seats.filter(d => driverById(d.driver_id)?.employment_type === 'part-time'), 'hos_form_printed'), !seats.length);
+    const kinds = live && trip ? window.SchedulerLegFacts.driverFormsOf(trip, barLeg(bar), null) : [];
+    barFormKinds.replaceChildren(...kinds.map(k => menuItem(k.kind, { bare: true, data: { menuKind: k.kindId }, icon: '#i-document' })));
+    barFormKinds.parentElement.hidden = !kinds.length;
+    tidyRules(document.getElementById('scheduler-bar-menu-form-list'));
   }
   /* The invoice's file when one is uploaded, or else the trip on Billing,
      where its number is recorded; with none, the trip's QuickBooks invoice,

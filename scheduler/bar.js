@@ -55,7 +55,7 @@
     REQUIREMENTS, requirementLabel, requirementIcon, shortfall, needsFor, wrongType, seatsOf, overSeats,
     activeRolesOf, crewOf, isCovered, isSelfDrive, tripContact, dayOfContact, DRIVER_STATUSES,
   } = window.SchedulerLegFacts;
-  const { tripColorOf, standardHueOf, hueFor } = window.SchedulerWeek;
+  const { hueFor } = window.SchedulerWeek;
   const { waitsOf, updatesOf, asks: asksFollowUp, WORDS: WAIT_WORDS } = window.SchedulerFollowUp;
   // The office's word for a vehicle, `n` of them, read when it is said.
   const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
@@ -659,9 +659,6 @@
     const { driversById, busesById, statuses } = board;
     const hue = hueFor(trip);
     const bar = el('article', `scheduler-bar scheduler-bar--${hue}`);
-    // The bar menu reads both to check the trip's colour and paint Standard.
-    bar.dataset.tripColor = tripColorOf(trip) ?? '';
-    bar.dataset.standardHue = standardHueOf(trip);
     /* The leg is read by its key, week.js's, which is its id on a trip read
        with its legs, and the bar's own route by its id. The itinerary
        shortcut and menu item open the document that route is handed. */

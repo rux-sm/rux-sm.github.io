@@ -33,8 +33,8 @@
       : (d.getDay() + 6) % 7));
 
   // -- the palette ----------------------------------------------------------
-  /* The trip colours, read by the board, the editor, the bar menu and the
-     printed week. `value` is what `trips.trip_bar_color` stores and `hue` is
+  /* The trip colours, read by the board, the editor and the printed
+     week. `value` is what `trips.trip_bar_color` stores and `hue` is
      the `scheduler-bar--*` class that paints it. Amber is the office's
      placeholder colour, for a trip not yet quoted or one whose customer has
      not settled its date or destination; billing.js says when an amber trip

@@ -22548,19 +22548,39 @@
      its fingers' and then its glide's after they lift, which can go on for a
      second; a mouse's notch is one event. Once the run has gone DIAL_STEP_PX
      one way it steps a month, and the rest of the run steps nothing. A run
-     ends at a pause of DIAL_RUN_GAP_MS, at DIAL_STEP_PX gone back the other
-     way, or at a fresh push in a fading glide, which only fingers can speed
-     up: DIAL_PUSH times the slowest it has been and DIAL_PUSH_MIN more.
-     The browser joins the events a busy page has not taken yet into one, so
-     an event's size says how busy the page was, and the glide is judged by
-     its speed over DIAL_SPAN_MS or more. Fingers slow and speed up within
-     one swipe, and leave the pad with a jolt, so no push counts for
-     DIAL_HOLD_MS after a step. A wheel turned up and down without shift is
-     the page's and passes by. */
-  const DIAL_STEP_PX = 24, DIAL_RUN_GAP_MS = 150, DIAL_HOLD_MS = 250;
-  const DIAL_SPAN_MS = 24, DIAL_PUSH = 2, DIAL_PUSH_MIN = 0.3; // the last in px per ms
-  const newRun = { sum: 0, way: 0, back: 0, stepped: 0, px: 0, ms: 0, slowest: Infinity };
-  const run = { ...newRun, at: -Infinity };
+     ends at a pause, at DIAL_STEP_PX gone back the other way, or at a fresh
+     push in a fading glide, which only fingers can speed up: DIAL_PUSH times
+     the slowest it has been and DIAL_PUSH_MIN more, for DIAL_PUSH_SPANS
+     spans running.
+     The browser joins the events a busy page has not taken yet into one and
+     stamps them unevenly, so an event's size says how busy the page was, and
+     the glide is judged by its speed over a span of DIAL_SPAN_MS or more.
+     Events held up make one span slow and the next fast, never two. A pause
+     is DIAL_PAUSE_MS both by the events' stamps, since the browser can hold
+     events back from a free page, and by a timer, since events joined over a
+     freeze are stamped as if they paused. The timer goes by ticks of
+     DIAL_TICK_MS, and one late by more than another says the page was frozen
+     and waits for the next: events a freeze held back come at once after it.
+     Fingers slow and speed up within one swipe, and leave the pad with a
+     jolt, so no push counts for DIAL_HOLD_MS after a step. A wheel turned up
+     and down without shift is the page's and passes by. */
+  const DIAL_STEP_PX = 24, DIAL_HOLD_MS = 250;
+  const DIAL_PAUSE_MS = 150, DIAL_TICK_MS = 50;
+  const DIAL_SPAN_MS = 80, DIAL_PUSH_SPANS = 2, DIAL_PUSH = 2, DIAL_PUSH_MIN = 0.3; // the last in px per ms
+  const newRun = { sum: 0, way: 0, back: 0, stepped: 0, px: 0, ms: 0, slowest: Infinity, fast: 0, fastPx: 0 };
+  const run = { ...newRun, at: 0 };
+  let pauseTimer = 0, paused = false;
+  // Sets `paused` once the page has had no event for a pause, counted from `since`, the last one's.
+  function watchForPause(since = performance.now()) {
+    clearTimeout(pauseTimer);
+    paused = false;
+    const due = performance.now() + DIAL_TICK_MS;
+    pauseTimer = setTimeout(() => {
+      const now = performance.now();
+      if (now - since < DIAL_PAUSE_MS || now - due > DIAL_TICK_MS) watchForPause(since);
+      else paused = true;
+    }, DIAL_TICK_MS);
+  }
   function dialWheel(e) {
     const across = Math.abs(e.deltaX) >= Math.abs(e.deltaY);
     if (!across && !e.shiftKey) return;
@@ -22570,8 +22590,9 @@
     const d = e.deltaMode === 1 ? raw * 16 : e.deltaMode === 2 ? raw * (dialWidth() || 100) : raw;
     const gap = e.timeStamp - run.at;
     run.at = e.timeStamp;
-    if (gap > DIAL_RUN_GAP_MS) Object.assign(run, newRun);
-    else if (run.way) {
+    if (paused && gap > DIAL_PAUSE_MS) Object.assign(run, newRun);
+    watchForPause();
+    if (run.way) {
       // The month is stepped: only a turn back or a fresh push starts another run, with what it has gone so far.
       run.back = Math.sign(d) === run.way ? 0 : run.back + d;
       run.px += d * run.way;
@@ -22582,8 +22603,11 @@
         const { px, ms, way } = run, speed = Math.max(0, px / ms);
         run.px = run.ms = 0;
         if (e.timeStamp - run.stepped < DIAL_HOLD_MS) { run.slowest = speed; return; }
-        if (speed < run.slowest * DIAL_PUSH || speed - run.slowest < DIAL_PUSH_MIN) { run.slowest = Math.min(run.slowest, speed); return; }
-        Object.assign(run, newRun, { sum: px * way - d });
+        if (speed < run.slowest * DIAL_PUSH || speed - run.slowest < DIAL_PUSH_MIN) { Object.assign(run, { slowest: Math.min(run.slowest, speed), fast: 0, fastPx: 0 }); return; }
+        run.fast += 1;
+        run.fastPx += px;
+        if (run.fast < DIAL_PUSH_SPANS) return;
+        Object.assign(run, newRun, { sum: run.fastPx * way - d });
       }
     }
     run.sum += d;

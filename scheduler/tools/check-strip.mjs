@@ -262,8 +262,9 @@ const VIEWS = `(async () => {
 
 /* What runs in the page for the month: swipes on it as wheel events stamped
    with a trackpad's own times, a finger's push and then its glide, joined by
-   threes and twos as the browser joins them for a busy page. Says how many
-   months each lot of swipes turned. */
+   threes and twos as the browser joins them for a busy page, stamped
+   unevenly, or held back while the page freezes or sits free, and a gentle
+   swipe after a pause. Says how many months each lot of swipes turned. */
 const MONTH = `(async () => {
   const dial = document.getElementById('scheduler-month-dial'), name = document.getElementById('scheduler-month-long');
   const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -274,14 +275,28 @@ const MONTH = `(async () => {
   const jolt = [1, 3, 7, 12, 16, 17, 14, 11, 8, 6, 5, ...glide(13, 110)];
   const joined = list => { const out = []; for (let i = 0, k = 0; i < list.length; k++) { const n = [1, 1, 1, 1, 1, 1, 3, 2][k % 8]; const part = list.slice(i, i + n); out.push([part.length * 8, part.reduce((a, b) => a + b, 0)]); i += n; } return out; };
   const alone = list => list.map(d => [8, d]);
+  // One event in ten stamped late and the next few close behind it: a slow reading, then a fast one, of a glide that only slows.
+  const uneven = list => list.map((d, i) => [[8, 8, 8, 38, 1, 1, 1, 1, 1, 13][i % 10], d]);
+  // Nine events held up and stamped together at the last one's time.
+  const held = list => list.map((d, i) => [i === 40 ? 72 : i > 40 && i <= 48 ? 0 : 8, d]);
+  // Fingers that never go fast, so only the pause before them says they are a new swipe.
+  const gentle = Array.from({ length: 24 }, () => [16, 3]);
+  // What goes between two parts of a lot says how far it moves the clock they are stamped by.
+  // The page frozen that long, then free for its overdue timers before the events it held back.
+  const freeze = ms => new Promise(r => setTimeout(() => { const t = performance.now(); while (performance.now() - t < ms); setTimeout(r, 0); }, 0));
   const send = (list, way, from) => { let t = from; for (const [ms, d] of list) { t += ms; const e = new WheelEvent('wheel', { deltaX: d * way, bubbles: true, cancelable: true }); Object.defineProperty(e, 'timeStamp', { value: t }); dial.dispatchEvent(e); } return t; };
   const out = [];
   // Each lot goes the other way from the last, so the board stays among its trips.
   let clock = performance.now(), way = 1;
-  for (const [what, want, lots] of [['a swipe', 1, [alone(one)]], ['a swipe on a busy page', 1, [joined(one)]], ['a swipe that lifts with a jolt', 1, [alone(jolt)]], ['two swipes, the second in the first\\'s glide', 2, [joined(one.slice(0, 50)), joined(one)]]]) {
+  for (const [what, want, lots, between] of [['a swipe', 1, [alone(one)]], ['a swipe on a busy page', 1, [joined(one)]], ['a swipe that lifts with a jolt', 1, [alone(jolt)]], ['two swipes, the second in the first\\'s glide', 2, [joined(one.slice(0, 50)), joined(one)]],
+    ['a swipe with uneven times', 1, [uneven(one)]],
+    ['a swipe with events held up', 1, [held(one)]],
+    ['a swipe the page freezes in', 1, [alone(one.slice(0, 60)), [[250, one.slice(60, 91).reduce((a, b) => a + b, 0)], ...alone(one.slice(91))]], () => freeze(250).then(() => 0)],
+    ['a swipe whose events come late', 1, [alone(one.slice(0, 60)), alone(one.slice(60))], () => wait(300).then(() => 0)],
+    ['two swipes, the second gentle after a pause', 2, [alone(one), gentle], () => wait(1500).then(() => 1500)]]) {
     const from = at();
     clock += 5000;
-    for (const list of lots) clock = send(list, way, clock) + 40;
+    for (const [i, list] of lots.entries()) { if (i && between) clock += await between(); clock = send(list, way, clock) + 40; }
     await wait(1500);
     out.push({ what, want, got: (at() - from) * way });
     way = -way;

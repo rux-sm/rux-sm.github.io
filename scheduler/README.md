@@ -143,7 +143,7 @@ A bus out on its trip has its live card on a phone's trip screen, and its moveme
 From the repository root, one level up:
 
     npm run check        # Design's shared check, the sprite, the print rule, the rules' sample trips, and every page's scripts parsed and loaded
-    node scheduler/tools/check-strip.mjs   # the strip grown each way against a whole draw, then every view's rows on the 8px grid and the bus heads on whole pixels, then a month a swipe, in headless Chrome on invented trips; thirty seconds
+    node scheduler/tools/check-strip.mjs   # the strip grown each way against a whole draw, then every view's rows on the 8px grid and the bus heads on whole pixels, then a month a swipe, in headless Chrome on invented trips; under a minute
     node scheduler/tools/check-drawn.mjs   # what `components.html` draws, and each list page, against Carbon's scales: no type under 10px, each size's tracking, 4.5 to 1 (3 to 1 for a placeholder), gaps on the spacing scale, a mark's press of 24px by 18px and a crew inside its row, in headless Chrome; Gray 100, or `--themes=all`, which a full check runs; `--pages=components,trips` for some; five seconds a theme
 
 Open it at http://localhost:8641/scheduler/, the always-on preview the root `README.md` describes; the pages link `/design/…` absolutely, so this folder is

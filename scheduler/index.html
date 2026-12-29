@@ -208,15 +208,10 @@
        opens the one panel below, which holds the theme, the account's rows
        and the apps that account can open. -->
   <div class="rux--header__global">
-    <!-- Who else has the Scheduler open, one face each; a face links to the
-         page that person is on. people.js fills it and shows it only while
-         somebody is here. -->
-    <div class="scheduler-header-people" id="scheduler-people" hidden></div>
     <!-- Whether the board is up to date, while the view menu's Activity is
-         on; activity.js fills it. It stands after the faces, which arrive
-         once the page has loaded, and team-chat.js holds the Team chat
-         action's place from the start, so nothing that arrives later stands
-         right of it to move it. -->
+         on; activity.js fills it. team-chat.js holds the Team chat action's
+         place from the start, so nothing that arrives later stands right of
+         it to move it. -->
     <div class="rux--inline-loading scheduler-activity" id="scheduler-activity" role="status" aria-live="polite" hidden></div>
     <!-- Search finds a trip anywhere, not only in the week on screen, so it
          is the header's at every width, as Carbon puts a whole app's search

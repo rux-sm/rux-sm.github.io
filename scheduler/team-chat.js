@@ -167,6 +167,11 @@
      surface and its shadow falls on them. */
   const head = el('div', 'scheduler-team__head frame-sticky frame-translucent');
   const title = el('h2', 'scheduler-team__title', 'Team chat');
+  /* The title leads the head and, after it, people.js's stack of faces: who
+     else has the Scheduler open. */
+  const lead = el('div', 'scheduler-team__lead');
+  lead.append(title);
+  if (window.SchedulerPeople?.el) lead.append(window.SchedulerPeople.el);
   /* Rux's face, which starts a message to Rux, and beside it Carbon's small
      progress bar of the credit left on the key that pays. */
   const ruxBtn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm scheduler-team__rux');
@@ -190,7 +195,7 @@
   const soundBtn = iconButton('#i-volume--up', 'Sound for urgent messages');
   const notifyBtn = iconButton('#i-notification', 'Notifications');
   const closeBtn = iconButton('#i-close', 'Close team chat');
-  head.append(title, credit, ruxBtn, soundBtn, notifyBtn, closeBtn);
+  head.append(lead, credit, ruxBtn, soundBtn, notifyBtn, closeBtn);
 
   const list = el('ol', 'scheduler-team__list');
   list.setAttribute('role', 'log');

@@ -64,11 +64,12 @@ On a phone, below 42rem, the ☰ and its side nav, which one held sideways keeps
 | Driver card | new | A press anywhere on a driver's tile in the rail opens their card beside the tile, over the rail's week where it is open and the board, as far from it as a bus's tip is from its tile, as a bar's tips float: their photo or initials, name, priority, Part-time and language; each mark's words in its colour, a change to tell a row a leg ending in Tell, which opens that leg on the board and presses the Contact list's Tell for their seat, asking first as it does, and a licence or medical card only here, near its end or past it; their drive, shift and cycle clocks as bars, on a trip or off one; then a row a fact, laid out as the bus's tip has them: Now, what they are doing and the bus Samsara has them in, or their time off, until when and why; Rest, so far and when they are ready, while it is under eight hours; Trip, the one they are on and the day it is back; Next, the day the next one leaves and where to, or Nothing booked; and Phone; and Call, Text, Send trips and Open driver at its foot. It keeps up with Samsara while open and closes on Escape or a press elsewhere. `driverCard` in `scheduler/trip-tips.js` draws it. |
 
 Dropped: dev notes and the old profile menu (the Design account panel
-replaces it). Presence is kept: faces in the header show who else has
-the schedule open, and faces on a bar show who has that trip, each 16px at the destination row's end, two at most and then a count.
+replaces it). Presence is kept: a stack of 24px faces in the team chat's head
+shows who else has the Scheduler open, three at most and then a count, each
+4px over the one before, and faces on a bar show who has that trip, each 16px at the destination row's end, two at most and then a count.
 
-**Team chat** (`team-chat.js`, on every page with the faces): one room for
-the staff, a header action beside the faces opening a header panel, 24rem
+**Team chat** (`team-chat.js`, on every page): one room for
+the staff, a header action opening a header panel, 24rem
 wide and the whole screen on a phone. Messages run oldest to newest, by day,
 each with the sender's face, name and time; Show earlier reads a hundred
 more. The box is one 48px line that grows with its text, with Urgent and

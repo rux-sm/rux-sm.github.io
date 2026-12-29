@@ -8651,40 +8651,60 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   .scheduler-logo { inline-size: calc-size(auto, round(up, size, 1px)); }
 }
 
-/* WHO ELSE HAS THE SCHEDULER OPEN, in the header beside the Account action's
-   own face and at its size, so the row reads as the people here. Each face is a link to
-   where that person is, with the focus ring every control here draws. */
-.scheduler-header-people {
+/* WHO ELSE HAS THE SCHEDULER OPEN, people.js's faces, in the team chat's
+   head after its title. They are one stack: each 24px face stands 4px over
+   the one before it, and that one is cut away 2px clear of it, so the head's
+   own surface shows between them whatever a theme makes it. Each face is a
+   link to where that person is, with the focus ring every control here
+   draws, and past three the rest are a count in a circle of a face's size,
+   in a grey tag's colours. */
+.scheduler-people {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: var(--rux-spacing-02);
-  padding-inline: var(--rux-spacing-03);
 }
-.scheduler-header-people[hidden] { display: none; }
-/* A phone's bar holds the logo and the actions, each 48px square as Carbon
-   draws them, since the bar of places took the menu's and the account's
-   room; the faces of whoever else is here are left off it. */
+.scheduler-people[hidden] { display: none; }
+/* A phone's head is the title and its buttons, which fill a narrow one; the
+   faces of whoever else is here are left off it. */
 @media (max-width: 41.98rem) {
-  .scheduler-header-people { display: none; }
+  .scheduler-people { display: none; }
 }
-.scheduler-header-people__link {
+.scheduler-people > :not(:first-child) { margin-inline-start: calc(-1 * var(--rux-spacing-02)); }
+/* The cut is a circle about the next face's middle, 8px past this one's
+   edge, and 2px wider than that face's 12px. */
+.scheduler-people > :not(:last-child) .rux--user-avatar {
+  mask: radial-gradient(circle at calc(100% + 0.5rem) 50%, transparent 0.875rem, #000 calc(0.875rem + 0.5px));
+}
+.scheduler-people__link {
+  position: relative;
   display: flex;
   border-radius: 50%;
   text-decoration: none;
 }
-.scheduler-header-people__link:focus-visible {
+/* Its ring is drawn over the face after it. */
+.scheduler-people__link:focus-visible {
+  z-index: 1;
   outline: 2px solid var(--rux-focus);
   outline-offset: 2px;
 }
-.scheduler-header-people__more {
+.scheduler-people__more {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background-color: var(--rux-tag-background-gray);
   font-size: var(--rux-label-01-font-size);
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
-  color: var(--rux-text-secondary);
+  color: var(--rux-tag-color-gray);
 }
 
-/* THE TEAM CHAT, team-chat.js, here beside the faces for the same reason.
-   Its header action carries a dot while something is unread, in the urgent
+/* THE TEAM CHAT, team-chat.js, the staff's one room and the place for who
+   else is here. Its header action carries a dot while something is unread, in the urgent
    colour when an unread message is urgent for this person or names them.
    Its panel is Carbon's header panel at the width a conversation needs, and
    the whole screen on a phone, from the header to the screen's foot as
@@ -8743,14 +8763,28 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-team__credit[hidden] { display: none; }
 /* Stuck, the head's surface is the panel's own, the floating one under Gray 110. */
 .scheduler-team__head.frame-translucent { --frame-translucent-color: var(--frame-float, var(--rux-layer-01)); }
-.scheduler-team__title {
+/* The title and, 12px after it, the faces of who else is here, taking the
+   room the head's buttons leave. */
+.scheduler-team__lead {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: var(--rux-spacing-04);
+  min-inline-size: 0;
+}
+.scheduler-team__title {
+  flex: none;
   margin: 0;
   font-size: var(--rux-heading-compact-01-font-size);
   font-weight: var(--rux-heading-compact-01-font-weight);
   line-height: var(--rux-heading-compact-01-line-height);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
   color: var(--rux-text-primary);
+}
+/* Its width rounded up to a whole pixel, as the logo's is, so the faces
+   after it start on one. */
+@supports (inline-size: calc-size(auto, round(up, size, 1px))) {
+  .scheduler-team__title { inline-size: calc-size(auto, round(up, size, 1px)); }
 }
 .scheduler-team__scroll {
   flex: 1 1 auto;

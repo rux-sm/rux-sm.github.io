@@ -1,19 +1,22 @@
 /* Who else has the Scheduler open, and where.
 
    Every Scheduler page joins one presence channel and says who is here and
-   which page they are on. The header shows everyone else as faces beside the
-   Account action, and a face is a link to the page that person is on, or to
-   the trip they have open on the schedule. Nothing is stored: a person
+   which page they are on. The team chat's head shows everyone else as a stack
+   of faces after its title, and a face is a link to the page that person is
+   on, or to the trip they have open on the schedule. Nothing is stored: a person
    disappears when their tab closes, their Mac sleeps or the network drops.
 
    The schedule's board says more on the same channel -- which trip is
    selected or open -- through `window.SchedulerPeople`, so one connection
-   carries both the header faces and the faces on its trip bars. Settings
+   carries both the chat's faces and the faces on its trip bars. Settings
    sends a reload on it too, which every other tab takes. */
 (() => {
   const account = window.Rux?.account;
   const client = account?.client;
-  const hostEl = document.getElementById('scheduler-people');
+  // The stack of faces, which team-chat.js stands in its head.
+  const hostEl = document.createElement('div');
+  hostEl.className = 'scheduler-people';
+  hostEl.hidden = true;
 
   /* PRIVATE, so only a signed-in staff account may join. A public channel is
      joinable by anyone holding the publishable key, and everything tracked on
@@ -24,7 +27,6 @@
   const TOPIC = 'scheduler-presence';
   const RELOAD = 'reload';
   const FACES = 3;
-  const phone = window.matchMedia('(max-width: 41.98rem)');
 
   // The page's name as the side nav says it, else the tab title's first part.
   const pageName = () =>
@@ -126,19 +128,17 @@
     : who.page || 'Schedule';
   const said = who => `${who.name || 'Somebody'}, on ${whereOf(who)}`;
 
-  /* The faces sit at the Account action's size. Past `FACES` the rest are a
-     count whose tooltip says who and where; a phone's header has room beside
-     the logo for one face and no count. */
+  /* The faces are Design's small avatar. Past `FACES` the rest are a count
+     at a face's size, whose tooltip says who and where. */
   function draw() {
-    if (!hostEl) return;
     const list = others();
     hostEl.replaceChildren();
     hostEl.hidden = !list.length;
     if (!list.length) return;
-    const shown = list.slice(0, phone.matches ? 1 : FACES);
+    const shown = list.slice(0, FACES);
     for (const who of shown) {
       const link = document.createElement('a');
-      link.className = 'scheduler-header-people__link';
+      link.className = 'scheduler-people__link';
       link.href = hrefOf(who);
       link.title = said(who);
       link.setAttribute('aria-label', said(who));
@@ -149,10 +149,10 @@
       link.appendChild(face);
       hostEl.appendChild(link);
     }
-    if (list.length > shown.length && !phone.matches) {
+    if (list.length > shown.length) {
       const rest = list.slice(shown.length);
       const more = document.createElement('span');
-      more.className = 'scheduler-header-people__more';
+      more.className = 'scheduler-people__more';
       more.textContent = `+${rest.length}`;
       more.title = rest.map(said).join('\n');
       more.setAttribute('aria-label', `Also here: ${rest.map(said).join('; ')}`);
@@ -160,7 +160,6 @@
     }
   }
 
-  phone.addEventListener?.('change', draw);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
   // The network coming back is the other half of a sleep, and it does not
   // always arrive with a visibility change.
@@ -180,6 +179,7 @@
   })();
 
   window.SchedulerPeople = {
+    el: hostEl,
     ready,
     track,
     joined: () => channel?.state === 'joined',

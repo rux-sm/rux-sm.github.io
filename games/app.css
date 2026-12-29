@@ -403,8 +403,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__notes { max-inline-size: min(calc(46 * var(--games-view-u)), 100%); margin-block-start: calc(1.25 * var(--games-view-u)); padding-inline-start: calc(1.25 * var(--games-view-u)); border-inline-start: calc(.25 * var(--games-view-u)) solid var(--rux-border-strong-01); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .games-view__notes[hidden] { display: none; }
 .games-view__played { margin-block-start: calc(1 * var(--games-view-u)); }
-/* The game's screen, at the right: its screenshot and then its clip, each whole, at the screen's foot. */
-.games-view__screen { position: absolute; inset-inline-end: var(--games-view-side); inset-block-end: calc(3 * var(--games-view-u)); inline-size: calc(38 * var(--games-view-u)); block-size: calc(22 * var(--games-view-u)); display: grid; justify-items: end; align-items: end; pointer-events: none; }
+/* The game's screen, at the right: its screenshot and then its clip, each whole, at the screen's foot. Its one cell is the screen's own size, so a picture's height is the screen's and never its width's. */
+.games-view__screen { position: absolute; inset-inline-end: var(--games-view-side); inset-block-end: calc(3 * var(--games-view-u)); inline-size: calc(38 * var(--games-view-u)); block-size: calc(22 * var(--games-view-u)); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); justify-items: end; align-items: end; pointer-events: none; }
 .games-view__shot { grid-area: 1 / 1; block-size: 100%; inline-size: auto; max-inline-size: 100%; object-fit: contain; object-position: right bottom; border-radius: calc(0.5 * var(--games-view-u)); filter: drop-shadow(0 calc(1 * var(--games-view-u)) calc(2 * var(--games-view-u)) var(--rux-shadow)); }
 .games-view__screen video { opacity: 0; transition: opacity 240ms cubic-bezier(0, 0, 0.38, 0.9); }
 .games-view__screen--clip video { opacity: 1; }

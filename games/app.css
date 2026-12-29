@@ -397,8 +397,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* The game, at the left: its facts, its logo or its name, what it is, rux's note on it, a line for when it was played, its saves and its version, and its actions. */
 .games-view__game { position: relative; margin-inline: var(--games-view-side) calc(46 * var(--games-view-u)); }
 .games-view__facts, .games-view__played { color: var(--rux-text-secondary); min-block-size: 1.3em; }
-.games-view__name { display: flex; align-items: flex-end; block-size: calc(9 * var(--games-view-u)); margin-block: calc(1 * var(--games-view-u)) calc(1.5 * var(--games-view-u)); }
-.games-view__logo { max-inline-size: min(calc(40 * var(--games-view-u)), 100%); max-block-size: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 calc(0.25 * var(--games-view-u)) calc(0.5 * var(--games-view-u)) var(--rux-shadow)); }
+/* The name is as tall as its logo, so the facts stand on it; while the next game's logo is coming it keeps the height it had, and the facts move once. */
+.games-view__name { display: flex; align-items: flex-end; margin-block: calc(1 * var(--games-view-u)) calc(1.5 * var(--games-view-u)); }
+.games-view__name:empty { min-block-size: var(--games-view-name-was, calc(9 * var(--games-view-u))); }
+.games-view__logo { max-inline-size: min(calc(40 * var(--games-view-u)), 100%); max-block-size: calc(9 * var(--games-view-u)); object-fit: contain; object-position: left bottom; filter: drop-shadow(0 calc(0.25 * var(--games-view-u)) calc(0.5 * var(--games-view-u)) var(--rux-shadow)); }
 .games-view__title { font-size: calc(4.75 * var(--games-view-u)); line-height: 1.05; font-weight: 600; letter-spacing: -.01em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .games-view__words { max-inline-size: min(calc(46 * var(--games-view-u)), 100%); line-height: 1.4; min-block-size: 4.2em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 /* rux's note, three lines of it, a rule at its side telling it from the game's description. */

@@ -476,6 +476,8 @@
     $('games-view-band-facts').textContent = $('games-view-facts').textContent;
     if (shown === g) return;
     shown = g;
+    // The name keeps its height while it is empty, as the sheet says.
+    $('games-view-name').style.setProperty('--games-view-name-was', `${$('games-view-name').offsetHeight}px`);
     $('games-view-name').replaceChildren();
     $('games-view-band-name').replaceChildren(el('span', 'games-view__band-title', nameOf(g)));
     $('games-view-band-cover').replaceChildren(R.cover(g, 'games-cover-art'));

@@ -18,8 +18,9 @@ follows the theme.
 ## Decisions
 
 - **The page's own parts take a theme's colours, corners and focus
-  colour.** Its buttons, ticks, tags and panels are still its own in every
-  theme, pills among them, and its 14 weights are written as 600.
+  colour, and the game's buttons and a question's answers are Carbon's.**
+  The wall's head, the ticks, the tags and the panels are still the page's
+  own in every theme, pills among them.
 - **A part Carbon has is built as Carbon's,** with its `rux--` classes: a
   button, a checkbox, a text field, a selectable tag and a side panel. Every
   rule a theme writes for that part then reaches Games with no copy of it
@@ -55,9 +56,6 @@ follows the theme.
 
 ## Tasks
 
-- [ ] Build the game's buttons and the band's as Carbon buttons: Play or
-      Download as primary, Saves, the controller's state and options as
-      secondary or ghost, and a question's answers.
 - [ ] Build the wall's head from Carbon: Show as selectable tags, Sort and
       the console's settings as buttons.
 - [ ] Give the rail the theme's surfaces: its fill, a row under the pointer

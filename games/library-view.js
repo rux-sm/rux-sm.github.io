@@ -522,13 +522,15 @@
     if (key === said.acts) return;
     said.acts = key;
     const made = () => [...all.map(([move, label, off, kind]) => {
-      const b = el('button', `games-view__act${kind === 'main' ? ' games-view__act--main' : ''}`);
+      // Carbon's buttons: the game's next move its primary, what opens a
+      // panel its secondary, and Options its ghost with an icon alone.
+      const b = el('button', `games-view__act rux--btn ${kind === 'main' ? 'games-view__act--main rux--btn--primary' : kind === 'more' ? 'rux--btn--ghost rux--btn--icon-only' : 'rux--btn--secondary'}`);
       b.type = 'button';
       b.tabIndex = -1;
       b.disabled = off;
       b.append(cap(move));
       // Options is its icon, named for what it opens.
-      if (kind === 'more') { b.setAttribute('aria-label', label); b.title = label; b.append(iconOf('#i-overflow-menu--vertical', 'games-view__act-icon')); }
+      if (kind === 'more') { b.setAttribute('aria-label', label); b.title = label; b.append(iconOf('#i-overflow-menu--vertical', 'rux--btn__icon')); }
       else {
         if (kind && kind !== 'main') b.append(el('span', `games-view__dot games-view__dot--${kind}`));
         b.append(el('span', 'games-view__act-words', label));
@@ -557,7 +559,7 @@
     const box = $('games-view-said');
     box.classList.toggle('games-view__said--bad', Boolean(text) && bad);
     box.replaceChildren(...(!text || hush ? [] : [el('span', 'games-view__said-words', text), ...answers.map(([label], i) => {
-      const b = el('button', 'games-view__answer', label);
+      const b = el('button', 'games-view__answer rux--btn rux--btn--secondary', label);
       b.type = 'button';
       b.tabIndex = -1;
       if (asked()) b.setAttribute('aria-pressed', String(i === askAt));
@@ -654,7 +656,7 @@
       }));
       $('games-view-play-note').textContent = at ? at.note : now.quit;
       $('games-view-play-answers').replaceChildren(...answers.map((label, i) => {
-        const b = el('button', 'games-view__answer games-view__answer--play');
+        const b = el('button', 'games-view__answer rux--btn rux--btn--secondary');
         b.type = 'button';
         b.tabIndex = -1;
         // Stop is the keyboard's and the pointer's: a controller plays the game.
@@ -717,7 +719,7 @@
       k.words ?? (edit.caps ? k.id : k.id.toLowerCase())))));
     const answers = el('div', 'games-view__row-answers games-view__row-answers--typed');
     answers.append(...[['Keep', 'keep'], ['Cancel', 'b']].map(([label, move]) => {
-      const b = el('button', 'games-view__answer', label);
+      const b = el('button', 'games-view__answer rux--btn rux--btn--secondary', label);
       Object.assign(b, { type: 'button', tabIndex: -1 });
       b.addEventListener('click', () => { used('pointer'); tell(move); });
       return b;
@@ -852,7 +854,7 @@
         ask.setAttribute('role', 'alert');
         const answers = el('div', 'games-view__row-answers');
         answers.append(...['Keep it', 'Delete'].map((label, i) => {
-          const b = el('button', 'games-view__answer', label);
+          const b = el('button', 'games-view__answer rux--btn rux--btn--secondary', label);
           Object.assign(b, { type: 'button', tabIndex: -1 });
           b.setAttribute('aria-pressed', String(panel.yes === Boolean(i)));
           b.addEventListener('click', press({ yes: Boolean(i) }));
@@ -1113,7 +1115,7 @@
       ask.setAttribute('role', 'alert');
       const answers = el('div', 'games-view__opt-answers');
       answers.append(...['Keep it', o.yes].map((label, yes) => {
-        const answer = el('button', 'games-view__answer', label);
+        const answer = el('button', 'games-view__answer rux--btn rux--btn--secondary', label);
         Object.assign(answer, { type: 'button', tabIndex: -1 });
         answer.setAttribute('aria-pressed', String(opts.yes === Boolean(yes)));
         answer.addEventListener('click', press({ yes: Boolean(yes) }));
@@ -1545,7 +1547,7 @@
   function none(text, { bad = false, again = false } = {}) {
     for (const shape of root.querySelectorAll('.games-view__skel-line, .games-view__skel-name')) shape.remove();
     root.classList.add('games-view--none');
-    const retry = el('button', 'games-view__answer', 'Try again');
+    const retry = el('button', 'games-view__answer rux--btn rux--btn--secondary', 'Try again');
     retry.type = 'button';
     retry.addEventListener('click', () => location.reload());
     $('games-view-said').replaceChildren(el('span', 'games-view__said-words', text), ...(again ? [retry] : []));

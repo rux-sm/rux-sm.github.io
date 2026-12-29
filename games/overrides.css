@@ -53,3 +53,15 @@
    going past into the tab's own margin by as much as its padding and 1px
    border, the same in every theme. */
 .games-set__rows > .games-set__row > .rux--btn { flex: none; margin-inline-end: calc(-1 * var(--rux-spacing-05)); padding-inline: calc(var(--rux-spacing-05) - 1px); }
+/* The Library's buttons are Carbon's in the page's own unit, a 120th of the
+   window's width, so they are read from a couch as the page is: 3.75 of it
+   tall, their words the page's size, with a controller's key or a state's
+   dot before them, where Carbon sizes a button in rem and keeps room at its
+   end for an icon. Options, an icon alone, grows by the key before it. A
+   question's answers are 2.5 tall, and Play's own screen's as tall as the
+   game's buttons. */
+.rux--btn:is(.games-view__act, .games-view__answer) { align-items: center; justify-content: flex-start; gap: calc(.75 * var(--games-view-u)); min-block-size: calc(3.75 * var(--games-view-u)); max-inline-size: none; padding-block: 0; padding-inline: calc(1.5 * var(--games-view-u)); font-size: inherit; white-space: nowrap; }
+.rux--btn--icon-only.games-view__act { justify-content: center; inline-size: auto; block-size: auto; min-inline-size: calc(3.75 * var(--games-view-u)); padding-inline: calc(1 * var(--games-view-u) - 1px); }
+.rux--btn--icon-only.games-view__act .rux--btn__icon { inline-size: calc(1.75 * var(--games-view-u)); block-size: calc(1.75 * var(--games-view-u)); }
+.rux--btn.games-view__answer { min-block-size: calc(2.5 * var(--games-view-u)); padding-inline: calc(1.25 * var(--games-view-u)); }
+.games-view__play-answers .rux--btn.games-view__answer { min-block-size: calc(3.75 * var(--games-view-u)); padding-inline: calc(1.75 * var(--games-view-u)); }

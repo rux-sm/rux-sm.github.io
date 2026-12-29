@@ -394,8 +394,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__place.is-at { outline: calc(0.25 * var(--games-view-u)) solid var(--rux-focus); outline-offset: calc(-0.25 * var(--games-view-u)); }
 /* In a narrow window the rail is put away: this button, over the game, names the place chosen and opens it, and the shade behind it closes it. */
 .games-view .games-view__now, .games-view .games-view__places-shade { display: none; }
-/* The game, at the left: its facts, its logo or its name, what it is, rux's note on it, a line for when it was played, its saves and its version, and its actions. */
-.games-view__game { position: relative; margin-inline: var(--games-view-side) calc(46 * var(--games-view-u)); }
+/* The game, at the left: its facts, its logo or its name, what it is, rux's note on it, a line for when it was played, its saves and its version, and its actions. What stands beside the screen keeps clear of it; the actions' row is under it, so it runs the page's width. */
+.games-view__game { position: relative; margin-inline: var(--games-view-side); }
+.games-view__game > :not(.games-view__acts) { margin-inline-end: calc(40 * var(--games-view-u)); }
 .games-view__facts, .games-view__played { color: var(--rux-text-secondary); min-block-size: 1.3em; }
 /* The name is as tall as its logo, so the facts stand on it; while the next game's logo is coming it keeps the height it had, and the facts move once. */
 .games-view__name { display: flex; align-items: flex-end; margin-block: calc(1 * var(--games-view-u)) calc(1.5 * var(--games-view-u)); }
@@ -407,8 +408,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__notes { max-inline-size: min(calc(46 * var(--games-view-u)), 100%); margin-block-start: calc(1.25 * var(--games-view-u)); padding-inline-start: calc(1.25 * var(--games-view-u)); border-inline-start: calc(.25 * var(--games-view-u)) solid var(--rux-border-strong-01); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .games-view__notes[hidden] { display: none; }
 .games-view__played { margin-block-start: calc(1 * var(--games-view-u)); }
-/* The game's screen, at the right: its screenshot and then its clip, each whole, at the screen's foot. Its one cell is the screen's own size, so a picture's height is the screen's and never its width's. */
-.games-view__screen { position: absolute; inset-inline-end: var(--games-view-side); inset-block-end: calc(3 * var(--games-view-u)); inline-size: calc(38 * var(--games-view-u)); block-size: calc(22 * var(--games-view-u)); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); justify-items: end; align-items: end; pointer-events: none; }
+/* The game's screen, at the right, over the actions' row: its screenshot and then its clip, each whole, at the screen's foot. Its one cell is the screen's own size, so a picture's height is the screen's and never its width's. */
+.games-view__screen { position: absolute; inset-inline-end: var(--games-view-side); inset-block-end: calc(8.75 * var(--games-view-u)); inline-size: calc(38 * var(--games-view-u)); block-size: calc(22 * var(--games-view-u)); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); justify-items: end; align-items: end; pointer-events: none; }
 .games-view__shot { grid-area: 1 / 1; block-size: 100%; inline-size: auto; max-inline-size: 100%; object-fit: contain; object-position: right bottom; border-radius: var(--frame-radius-item, 0px); filter: drop-shadow(0 calc(1 * var(--games-view-u)) calc(2 * var(--games-view-u)) var(--rux-shadow)); }
 .games-view__screen video { opacity: 0; transition: opacity 240ms cubic-bezier(0, 0, 0.38, 0.9); }
 .games-view__screen--clip video { opacity: 1; }
@@ -425,11 +426,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__band-facts { color: var(--rux-text-secondary); min-block-size: 1.3em; }
 .games-view__band .games-view__act-note { display: none; }
 /* The three actions, each a controller's button beside what it does; the game's next move is the filled one. */
-.games-view__acts { display: flex; align-items: center; gap: calc(1.5 * var(--games-view-u)); white-space: nowrap; }
-.games-view .games-view__act { display: flex; align-items: center; gap: calc(.75 * var(--games-view-u)); block-size: calc(3.75 * var(--games-view-u)); padding-inline: calc(1.25 * var(--games-view-u)) calc(1.5 * var(--games-view-u)); border-radius: calc(2 * var(--games-view-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
-.games-view .games-view__act--main { background: var(--rux-text-primary); color: var(--rux-background); font-weight: 600; padding-inline-end: calc(2 * var(--games-view-u)); }
-.games-view .games-view__act:disabled { opacity: .45; cursor: default; }
-.games-view__act-icon { inline-size: calc(1.75 * var(--games-view-u)); block-size: calc(1.75 * var(--games-view-u)); fill: currentColor; }
+.games-view__acts { display: flex; align-items: center; gap: calc(1 * var(--games-view-u)); white-space: nowrap; }
 .games-view__key { display: inline-grid; place-items: center; min-inline-size: calc(2.125 * var(--games-view-u)); block-size: calc(2.125 * var(--games-view-u)); padding-inline: calc(.5 * var(--games-view-u)); border: calc(.125 * var(--games-view-u)) solid currentColor; border-radius: calc(1.25 * var(--games-view-u)); font-size: calc(1.0625 * var(--games-view-u)); font-weight: 600; line-height: 1; }
 /* The pointer presses the parts themselves, so no button says its key. */
 .games-view--point .games-view__key { display: none; }
@@ -483,9 +480,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__rest:hover { color: var(--rux-text-primary); text-decoration: underline; }
 .games-view__rest:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
 .games-view__rest--bad { color: var(--rux-text-error); }
-.games-view .games-view__answer { block-size: calc(2.5 * var(--games-view-u)); padding-inline: calc(1.25 * var(--games-view-u)); border-radius: calc(1.25 * var(--games-view-u)); background: color-mix(in srgb, var(--rux-text-primary) 14%, transparent); }
-.games-view .games-view__answer[aria-pressed="true"] { background: var(--rux-text-primary); color: var(--rux-background); }
-.games-view__answer:focus-visible { outline: calc(.2 * var(--games-view-u)) solid var(--rux-focus); outline-offset: calc(.2 * var(--games-view-u)); }
+/* The answer the arrows are on is ringed as every part they are on is. */
+.games-view__answer[aria-pressed="true"] { outline: calc(.25 * var(--games-view-u)) solid var(--rux-focus); outline-offset: calc(.25 * var(--games-view-u)); }
 .games-view__hints { inset-block-end: calc(1.5 * var(--games-view-u)); gap: calc(2.5 * var(--games-view-u)); color: var(--rux-text-secondary); }
 .games-view__hint, .games-view .games-view__hint-go { display: flex; align-items: center; gap: calc(.5 * var(--games-view-u)); }
 /* Play's steps, then the game playing, over the view and under its line for
@@ -579,7 +575,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__play-note { margin-block-start: calc(2 * var(--games-view-u)); font-size: calc(2.75 * var(--games-view-u)); line-height: 1.2; font-weight: 600; }
 .games-view__play-note:empty { display: none; }
 .games-view__play-answers { display: flex; gap: calc(1.5 * var(--games-view-u)); margin-block-start: calc(2.5 * var(--games-view-u)); }
-.games-view .games-view__answer--play { display: flex; align-items: center; gap: calc(.75 * var(--games-view-u)); block-size: calc(3.75 * var(--games-view-u)); padding-inline: calc(1.75 * var(--games-view-u)); border-radius: calc(2 * var(--games-view-u)); }
 /* The helper's notice, over the game's buttons. */
 .games-view__notice { margin-block-start: calc(2 * var(--games-view-u)); max-inline-size: 40rem; }
 .games-view__notice[hidden] { display: none; }
@@ -603,7 +598,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 55.98rem) {
   .games-view { --games-view-side: calc(3 * var(--games-view-u)); }
   .games-view__screen { display: none; }
-  .games-view__game { margin-inline-end: var(--games-view-side); }
+  .games-view__game > :not(.games-view__acts) { margin-inline-end: 0; }
   .games-view__band .games-view__act:not(.games-view__act--main, :last-of-type) { display: none; }
   .games-view__head { flex-wrap: wrap; block-size: auto; row-gap: calc(.5 * var(--games-view-u)); padding-block-end: calc(1 * var(--games-view-u)); }
   .games-view__tools { flex-basis: 100%; margin-inline-start: 0; overflow: auto hidden; scrollbar-width: none; padding: calc(.5 * var(--games-view-u)); margin: calc(-.5 * var(--games-view-u)); }

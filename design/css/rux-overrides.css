@@ -3144,6 +3144,28 @@ a.rux--header__name,
   box-shadow: inset 0 0 0 1px var(--r100-line);
 }
 
+/* THE REST OF GEIST'S CORNERS, in Geist dark and Rux 100. A part the rounded
+   themes' rules above do not name takes the size it belongs to: a dialog a
+   window's; a card and a guide banner a card's; an uploaded file, a code
+   snippet and a fluid field's error outline a control's. */
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--dialog-container { border-radius: var(--frame-radius-surface); }
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) :is(.rux--card, .rux--guidebanner) { border-radius: var(--frame-radius-card); }
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) :is(.rux--file__selected-file, .rux--snippet--single, .rux--snippet--multi, .rux--list-box__wrapper--fluid, .rux--date-picker--fluid--invalid, .rux--number-input--fluid .rux--number) { border-radius: var(--frame-radius-control); }
+/* Parts that stand edge to edge in one box round only where the box does: a
+   number's last stepper, the ends of a fluid time picker and the outer sides
+   of a combo button's two halves. */
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--number__control-btn:last-of-type { border-radius: 0 var(--frame-radius-control) var(--frame-radius-control) 0; }
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--combo-button__primary-action .rux--btn { border-radius: var(--frame-radius-control) 0 0 var(--frame-radius-control); }
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--combo-button__trigger.rux--btn { border-radius: 0 var(--frame-radius-control) var(--frame-radius-control) 0; }
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--time-picker--fluid__wrapper > :not(:first-child) :is(.rux--text-input, .rux--select-input) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--time-picker--fluid__wrapper > :not(:last-child) :is(.rux--text-input, .rux--select-input) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
 /* RUX 100 IS ROUNDED AS GEIST IS AND JOINED AS CARBON IS. Its corners are
    Geist's six (css/rux-theme.css), and what a button or a field opens still
    hangs from it as one surface, where Geist floats its menus clear. So the
@@ -3160,7 +3182,8 @@ a.rux--header__name,
   border-start-end-radius: clamp(0px, 100% - var(--attach-x) - var(--attach-w), var(--frame-radius-float)) var(--frame-radius-float);
 }
 [data-theme="rux-100"] :is(.rux--btn[data-attached], .rux--overflow-menu.rux--overflow-menu--open) {
-  border-radius: var(--frame-radius-control) var(--frame-radius-control) 0 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
 [data-theme="rux-100"] .rux--overflow-menu { border-radius: var(--frame-radius-control); }
 [data-theme="rux-100"] .rux--overflow-menu-options[data-floating-menu-direction="bottom"]:not(.rux--overflow-menu--flip, .rux--breadcrumb-menu-options) { border-start-start-radius: 0; }
@@ -3214,27 +3237,9 @@ a.rux--header__name,
   border-end-start-radius: var(--frame-radius-card);
   border-end-end-radius: var(--frame-radius-card);
 }
-/* The parts Geist's rules above do not name take the size they belong to: a
-   dialog a window's; a card and a guide banner a card's; an uploaded file, a
-   code snippet and a fluid field's error outline a control's. */
-[data-theme="rux-100"] .rux--dialog-container { border-radius: var(--frame-radius-surface); }
-[data-theme="rux-100"] :is(.rux--card, .rux--guidebanner) { border-radius: var(--frame-radius-card); }
-[data-theme="rux-100"] :is(.rux--file__selected-file, .rux--snippet--single, .rux--snippet--multi, .rux--list-box__wrapper--fluid, .rux--date-picker--fluid--invalid, .rux--number-input--fluid .rux--number) { border-radius: var(--frame-radius-control); }
-/* Parts that stand edge to edge in one box round only where the box does: a
-   number's last stepper, an icon switcher's end options, the ends of a fluid
-   time picker and the outer sides of a combo button's two halves. */
-[data-theme="rux-100"] .rux--number__control-btn:last-of-type { border-radius: 0 var(--frame-radius-control) var(--frame-radius-control) 0; }
+/* An icon switcher's options meet edge to edge, so only its two ends round,
+   where Geist's stand apart as pills. */
 [data-theme="rux-100"] .rux--content-switcher-btn { border-radius: 0; }
-[data-theme="rux-100"] .rux--combo-button__primary-action .rux--btn { border-radius: var(--frame-radius-control) 0 0 var(--frame-radius-control); }
-[data-theme="rux-100"] .rux--combo-button__trigger.rux--btn { border-radius: 0 var(--frame-radius-control) var(--frame-radius-control) 0; }
-[data-theme="rux-100"] .rux--time-picker--fluid__wrapper > :not(:first-child) :is(.rux--text-input, .rux--select-input) {
-  border-start-start-radius: 0;
-  border-end-start-radius: 0;
-}
-[data-theme="rux-100"] .rux--time-picker--fluid__wrapper > :not(:last-child) :is(.rux--text-input, .rux--select-input) {
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-}
 /* A calendar's month arrows keep Carbon's fill under the pointer, on a
    control's corner. A notification's edge and its close button follow its
    own. */

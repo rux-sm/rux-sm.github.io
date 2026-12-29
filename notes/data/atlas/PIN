@@ -1,9 +1,9 @@
-commit   4412b150609c330047f665b221b976e98dee9b96
-date     2026-12-29T04:11:04Z
-subject  docs(tasks): Check the price and credit screens
+commit   68f8f92ab15c76d87f3fd5f42c7ade21be7eeb1f
+date     2026-12-29T05:03:52Z
+subject  docs(tasks): Write requisition and variance pages
 contract 28 contract 
 tier     export
-sha256   2d7a36945326a7bbf572c65a6aae88e631c6370853af97190e6ff4548568d890
+sha256   26ad6a51f648c671a998f45954abbd39344479869b585e764cd048a8a46888b1
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --topics --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

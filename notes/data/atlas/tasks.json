@@ -2604,11 +2604,12 @@
                   "v": " - "
                 },
                 {
-                  "t": "strong",
-                  "v": "Not documented for this release."
+                  "t": "link",
+                  "v": "Turn a requisition into a purchase order",
+                  "href": "turn-a-requisition-into-a-purchase-order.md"
                 }
               ],
-              "text": "Do - Not documented for this release."
+              "text": "Do - Turn a requisition into a purchase order"
             },
             {
               "tokens": [
@@ -4275,6 +4276,75 @@
                 }
               ],
               "text": "Under — Demand to shipment 9"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "ticst0510m000",
+              "name": "production-variance · End Item Unit Costs"
+            },
+            {
+              "t": "text",
+              "v": " · stage 5 · step"
+            }
+          ],
+          "text": "production-variance · End Item Unit Costs (ticst0510m000) · stage 5 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ End Item Unit Costs"
+                }
+              ],
+              "text": "Route — Manufacturing ➔ Job Shop ➔ Production Costing ➔ End Item Unit Costs"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — find why a closed production order cost more or less than planned"
+                }
+              ],
+              "text": "Does — find why a closed production order cost more or less than planned"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Find why a production order has a variance",
+                  "href": "find-why-a-production-order-has-a-variance.md"
+                }
+              ],
+              "text": "Do - Find why a production order has a variance"
             }
           ]
         },
@@ -7870,11 +7940,12 @@
           {
             "tokens": [
               {
-                "t": "strong",
-                "v": "Not documented for this release."
+                "t": "link",
+                "v": "Turn a requisition into a purchase order",
+                "href": "turn-a-requisition-into-a-purchase-order.md"
               }
             ],
-            "text": "Not documented for this release."
+            "text": "Turn a requisition into a purchase order"
           }
         ],
         "under": {
@@ -7884,11 +7955,12 @@
         "do": {
           "tokens": [
             {
-              "t": "strong",
-              "v": "Not documented for this release."
+              "t": "link",
+              "v": "Turn a requisition into a purchase order",
+              "href": "turn-a-requisition-into-a-purchase-order.md"
             }
           ],
-          "text": "Not documented for this release."
+          "text": "Turn a requisition into a purchase order"
         }
       },
       {
@@ -8920,6 +8992,54 @@
             }
           ],
           "text": "Close a production order"
+        }
+      },
+      {
+        "id": "production-variance",
+        "session": "End Item Unit Costs",
+        "lane": "Manufacturing",
+        "stage": 5,
+        "kind": "step",
+        "code": "ticst0510m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ End Item Unit Costs"
+            }
+          ],
+          "text": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ End Item Unit Costs"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "find why a closed production order cost more or less than planned"
+            }
+          ],
+          "text": "find why a closed production order cost more or less than planned"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Find why a production order has a variance",
+                "href": "find-why-a-production-order-has-a-variance.md"
+              }
+            ],
+            "text": "Find why a production order has a variance"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Find why a production order has a variance",
+              "href": "find-why-a-production-order-has-a-variance.md"
+            }
+          ],
+          "text": "Find why a production order has a variance"
         }
       },
       {
@@ -10468,5 +10588,5 @@
       "session": 44
     }
   },
-  "openIssues": 28
+  "openIssues": 27
 }

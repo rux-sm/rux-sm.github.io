@@ -534,6 +534,12 @@
       "route": "Drill In from Order Types (tdpur0194m000), whose list opens each type in this detail session"
     },
     {
+      "code": "tdpur2501m000",
+      "name": "Requisitions",
+      "purpose": "Lists purchase requisitions with their status, and is where one is submitted for approval and converted to a purchase order or a request for quotation.",
+      "route": "Procurement ➔ Requisitions ➔ Requisitions"
+    },
+    {
       "code": "tdpur4100m900",
       "name": "Purchase Order",
       "purpose": "Enters, changes and processes one purchase order and its lines on one screen.",
@@ -568,6 +574,12 @@
       "name": "Purchase Order Intake Workbench",
       "purpose": "Shows purchase order work that needs attention, in one place.",
       "route": "Procurement ➔ Orders ➔ Order Intake Workbench"
+    },
+    {
+      "code": "tdpur8360m000",
+      "name": "Requisition Conversion Workbench",
+      "purpose": "Lists the requisition lines still waiting to be converted, with what each will become, and converts the ones ticked.",
+      "route": "Procurement ➔ Requisitions ➔ Requisition Conversion Workbench"
     },
     {
       "code": "tdsls0500m400",
@@ -730,6 +742,24 @@
       "name": "Calculate Estimated End Item Unit Costs",
       "purpose": "Works out the estimated unit cost of an end item.",
       "route": "runs automatically when estimates freeze; no filed source gives a manual route"
+    },
+    {
+      "code": "ticst0502m000",
+      "name": "Estimated vs. Actual Hours Costs",
+      "purpose": "Compares the hours and hour costs planned for each operation of a production order with what was booked.",
+      "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ Estimated vs. Actual Hours Costs"
+    },
+    {
+      "code": "ticst0510m000",
+      "name": "End Item Unit Costs",
+      "purpose": "Shows one production order's estimated and actual cost for one finished piece, side by side for each cost component.",
+      "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ End Item Unit Costs"
+    },
+    {
+      "code": "ticst3500m000",
+      "name": "Job Shop Financial Transactions",
+      "purpose": "Lists every amount a production order posted, from material issues and hours to the variance booked when it closed.",
+      "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ Miscellaneous ➔ Job Shop Financial Transactions"
     },
     {
       "code": "tiedm0110m000",

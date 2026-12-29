@@ -1,0 +1,648 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "turn-a-requisition-into-a-purchase-order",
+  "title": "Turn a requisition into a purchase order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Procurement",
+  "modules": [
+    "Procurement"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Procurement ➔ Requisitions ➔ Requisitions",
+  "session": "Requisitions",
+  "sessionCode": "tdpur2501m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Your requisition is approved and converted, and you know the number of the purchase order it became."
+      }
+    ],
+    "text": "Your requisition is approved and converted, and you know the number of the purchase order it became."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The requisition exists, with at least one line."
+        }
+      ],
+      "text": "The requisition exists, with at least one line."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A requisition only asks to buy something. Submitting it sends it for approval, and converting it makes the order. Each line becomes either a purchase order or a request for quotation. Both screens open set to everyone's requisitions, so type your own number before you click anything. The requisition stays on the list afterwards, as "
+      },
+      {
+        "t": "literal",
+        "v": "Processed"
+      },
+      {
+        "t": "text",
+        "v": "."
+      }
+    ],
+    "text": "A requisition only asks to buy something. Submitting it sends it for approval, and converting it makes the order. Each line becomes either a purchase order or a request for quotation. Both screens open set to everyone's requisitions, so type your own number before you click anything. The requisition stays on the list afterwards, as Processed."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find your requisition and open it with the arrow at the start of its row"
+                }
+              ],
+              "text": "Find your requisition and open it with the arrow at the start of its row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Created"
+                },
+                {
+                  "t": "text",
+                  "v": ", and your lines under "
+                },
+                {
+                  "t": "chip",
+                  "v": "Requisition Lines"
+                }
+              ],
+              "text": "Status Created, and your lines under Requisition Lines"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back to the list and click "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Submit…"
+                }
+              ],
+              "text": "Go back to the list and click Actions ➔ Submit…"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Submit Purchase Requisitions"
+                },
+                {
+                  "t": "text",
+                  "v": ", set to everyone's requisitions"
+                }
+              ],
+              "text": "Submit Purchase Requisitions, set to everyone's requisitions"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type your requisition number in both Requisition boxes"
+                }
+              ],
+              "text": "Type your requisition number in both Requisition boxes"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same number twice"
+                }
+              ],
+              "text": "The same number twice"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Submit"
+                }
+              ],
+              "text": "Click Submit"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report of what was submitted"
+                }
+              ],
+              "text": "A report of what was submitted"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open your requisition and look at "
+                },
+                {
+                  "t": "chip",
+                  "v": "Requisition Approval Progress"
+                },
+                {
+                  "t": "text",
+                  "v": " until its approver has approved it"
+                }
+              ],
+              "text": "Open your requisition and look at Requisition Approval Progress until its approver has approved it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The approver's name and the date"
+                }
+              ],
+              "text": "The approver's name and the date"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Go back to the list and click "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Convert…"
+                }
+              ],
+              "text": "Go back to the list and click Actions ➔ Convert…"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "chip",
+                  "v": "Convert Purchase Requisitions"
+                },
+                {
+                  "t": "text",
+                  "v": ", set to everyone's requisitions again"
+                }
+              ],
+              "text": "Convert Purchase Requisitions, set to everyone's requisitions again"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type your requisition number in both Requisition boxes, and check the order type under Purchase Orders"
+                }
+              ],
+              "text": "Type your requisition number in both Requisition boxes, and check the order type under Purchase Orders"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The same number twice, and the order type you want"
+                }
+              ],
+              "text": "The same number twice, and the order type you want"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "8"
+                }
+              ],
+              "text": "8"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Leave Delete Requisition after Conversion clear and both reports ticked, then click "
+                },
+                {
+                  "t": "button",
+                  "label": "Convert"
+                }
+              ],
+              "text": "Leave Delete Requisition after Conversion clear and both reports ticked, then click Convert"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A report. The requisition reads "
+                },
+                {
+                  "t": "literal",
+                  "v": "Processed"
+                }
+              ],
+              "text": "A report. The requisition reads Processed"
+            }
+          ],
+          "id": "8",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "9"
+                }
+              ],
+              "text": "9"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the requisition, tick a line and click "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Linked Requisition Line Data"
+                }
+              ],
+              "text": "Open the requisition, tick a line and click References ➔ Linked Requisition Line Data"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The number of the purchase order the line became"
+                }
+              ],
+              "text": "The number of the purchase order the line became"
+            }
+          ],
+          "id": "9",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "10"
+                }
+              ],
+              "text": "10"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Approve the purchase order",
+                  "href": "approve-the-purchase-order.md"
+                }
+              ],
+              "text": "Approve the purchase order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "10",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Submit"
+              },
+              {
+                "t": "text",
+                "v": " is greyed"
+              }
+            ],
+            "text": "Submit is greyed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The requisition may have no lines yet. Add a line and save it"
+              }
+            ],
+            "text": "The requisition may have no lines yet. Add a line and save it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "Convert…"
+              },
+              {
+                "t": "text",
+                "v": " is greyed"
+              }
+            ],
+            "text": "Convert… is greyed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The requisition may not be approved yet, or it is already "
+              },
+              {
+                "t": "literal",
+                "v": "Processed"
+              }
+            ],
+            "text": "The requisition may not be approved yet, or it is already Processed"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It reads "
+              },
+              {
+                "t": "literal",
+                "v": "Rejected"
+              }
+            ],
+            "text": "It reads Rejected"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open it and read Reason for Rejection"
+              }
+            ],
+            "text": "Open it and read Reason for Rejection"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line became a request for quotation"
+              }
+            ],
+            "text": "The line became a request for quotation"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN can make either one. Look at the line in "
+              },
+              {
+                "t": "session",
+                "code": "tdpur8360m000",
+                "name": "Requisition Conversion Workbench"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Procurement ➔ Requisitions ➔ Requisition Conversion Workbench"
+              },
+              {
+                "t": "text",
+                "v": ", before you convert: Conv.Type says which it will be"
+              }
+            ],
+            "text": "LN can make either one. Look at the line in Requisition Conversion Workbench (tdpur8360m000), Procurement ➔ Requisitions ➔ Requisition Conversion Workbench, before you convert: Conv.Type says which it will be"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "You want to convert one line, not the whole requisition"
+              }
+            ],
+            "text": "You want to convert one line, not the whole requisition"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use "
+              },
+              {
+                "t": "chip",
+                "v": "Requisition Conversion Workbench"
+              },
+              {
+                "t": "text",
+                "v": ". Tick the line, check that Conv.Type reads PO, and click "
+              },
+              {
+                "t": "button",
+                "label": "Convert"
+              },
+              {
+                "t": "text",
+                "v": ", the button with two arrows"
+              }
+            ],
+            "text": "Use Requisition Conversion Workbench. Tick the line, check that Conv.Type reads PO, and click Convert, the button with two arrows"
+          }
+        ]
+      }
+    ]
+  }
+}

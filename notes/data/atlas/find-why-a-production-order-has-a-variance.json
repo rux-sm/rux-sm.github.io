@@ -1,0 +1,553 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "find-why-a-production-order-has-a-variance",
+  "title": "Find why a production order has a variance",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Manufacturing",
+  "modules": [
+    "Manufacturing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ End Item Unit Costs",
+  "session": "End Item Unit Costs",
+  "sessionCode": "ticst0510m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You know how much a production order's cost was off, and whether material, hours or overhead caused it."
+      }
+    ],
+    "text": "You know how much a production order's cost was off, and whether material, hours or overhead caused it."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The order is "
+        },
+        {
+          "t": "literal",
+          "v": "Closed"
+        },
+        {
+          "t": "text",
+          "v": ", from "
+        },
+        {
+          "t": "link",
+          "v": "Close a production order",
+          "href": "close-a-production-order.md"
+        },
+        {
+          "t": "text",
+          "v": ". LN books the variance when the order closes."
+        }
+      ],
+      "text": "The order is Closed, from Close a production order. LN books the variance when the order closes."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A variance is the value the finished goods were received at, less what the order really cost. An order received at 705 that cost 655 has a variance of 50. A plus means it cost less than planned, and a minus means it cost more. LN keeps the plan and the real cost side by side, so you start with the total and follow the part that differs."
+      }
+    ],
+    "text": "A variance is the value the finished goods were received at, less what the order really cost. An order received at 705 that cost 655 has a variance of 50. A plus means it cost less than planned, and a minus means it cost more. LN keeps the plan and the real cost side by side, so you start with the total and follow the part that differs."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click the magnifying glass, type your order number and click "
+                },
+                {
+                  "t": "button",
+                  "label": "OK"
+                }
+              ],
+              "text": "Click the magnifying glass, type your order number and click OK"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Your order number at the top, and "
+                },
+                {
+                  "t": "literal",
+                  "v": "Closed"
+                },
+                {
+                  "t": "text",
+                  "v": " beside it"
+                }
+              ],
+              "text": "Your order number at the top, and Closed beside it"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Item-based Costs"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Open the Item-based Costs tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A row for each kind of cost, with an estimated and an actual amount for one piece"
+                }
+              ],
+              "text": "A row for each kind of cost, with an estimated and an actual amount for one piece"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Compare Estimated Amount with Actual Amount on each row"
+                }
+              ],
+              "text": "Compare Estimated Amount with Actual Amount on each row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The row that differs. Times the quantity made, that is the variance"
+                }
+              ],
+              "text": "The row that differs. Times the quantity made, that is the variance"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If Material Costs differs, open "
+                },
+                {
+                  "t": "session",
+                  "code": "ticst0501m000",
+                  "name": "Estimated vs. Actual Material Costs"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ Estimated vs. Actual Material Costs"
+                },
+                {
+                  "t": "text",
+                  "v": ", and find your order"
+                }
+              ],
+              "text": "If Material Costs differs, open Estimated vs. Actual Material Costs (ticst0501m000), Manufacturing ➔ Job Shop ➔ Production Costing ➔ Estimated vs. Actual Material Costs, and find your order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each material, with what was planned and what was used"
+                }
+              ],
+              "text": "Each material, with what was planned and what was used"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If Operation Costs differs, open "
+                },
+                {
+                  "t": "session",
+                  "code": "ticst0502m000",
+                  "name": "Estimated vs. Actual Hours Costs"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ Estimated vs. Actual Hours Costs"
+                },
+                {
+                  "t": "text",
+                  "v": ", and find your order"
+                }
+              ],
+              "text": "If Operation Costs differs, open Estimated vs. Actual Hours Costs (ticst0502m000), Manufacturing ➔ Job Shop ➔ Production Costing ➔ Estimated vs. Actual Hours Costs, and find your order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A row for each operation. The "
+                },
+                {
+                  "t": "chip",
+                  "v": "Hours"
+                },
+                {
+                  "t": "text",
+                  "v": " tab shows whether more or fewer hours were booked than planned"
+                }
+              ],
+              "text": "A row for each operation. The Hours tab shows whether more or fewer hours were booked than planned"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Costs"
+                },
+                {
+                  "t": "text",
+                  "v": " tab there"
+                }
+              ],
+              "text": "Open the Costs tab there"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Labor, machine and overhead cost, planned and booked. The one that differs is the cause"
+                }
+              ],
+              "text": "Labor, machine and overhead cost, planned and booked. The one that differs is the cause"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Another order shows at the top"
+              }
+            ],
+            "text": "Another order shows at the top"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN shows the nearest order when it can't find yours, and says nothing. Check the number and search again"
+              }
+            ],
+            "text": "LN shows the nearest order when it can't find yours, and says nothing. Check the number and search again"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The hours match but the cost doesn't"
+              }
+            ],
+            "text": "The hours match but the cost doesn't"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Look at the "
+              },
+              {
+                "t": "chip",
+                "v": "Costs"
+              },
+              {
+                "t": "text",
+                "v": " tab. The time may have been planned as machine cost and booked as labor, which has another rate"
+              }
+            ],
+            "text": "Look at the Costs tab. The time may have been planned as machine cost and booked as labor, which has another rate"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The variance is as big as the whole cost"
+              }
+            ],
+            "text": "The variance is as big as the whole cost"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check that the finished goods were received. With no receipt, everything the order cost is a variance"
+              }
+            ],
+            "text": "Check that the finished goods were received. With no receipt, everything the order cost is a variance"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order isn't closed yet"
+              }
+            ],
+            "text": "The order isn't closed yet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Do steps 1 to 3 of "
+              },
+              {
+                "t": "link",
+                "v": "Close a production order",
+                "href": "close-a-production-order.md"
+              },
+              {
+                "t": "text",
+                "v": " with Simulate Only ticked. The report shows the result without booking it"
+              }
+            ],
+            "text": "Do steps 1 to 3 of Close a production order with Simulate Only ticked. The report shows the result without booking it"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "You want the variance as it was booked"
+              }
+            ],
+            "text": "You want the variance as it was booked"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Open "
+              },
+              {
+                "t": "session",
+                "code": "ticst3500m000",
+                "name": "Job Shop Financial Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Manufacturing ➔ Job Shop ➔ Production Costing ➔ Miscellaneous ➔ Job Shop Financial Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", and find your order. Add up all the lines with Variance in their name, because each line is only one kind of cost. Take care in that menu: the entries around it reset and delete order data"
+              }
+            ],
+            "text": "Open Job Shop Financial Transactions (ticst3500m000), Manufacturing ➔ Job Shop ➔ Production Costing ➔ Miscellaneous ➔ Job Shop Financial Transactions, and find your order. Add up all the lines with Variance in their name, because each line is only one kind of cost. Take care in that menu: the entries around it reset and delete order data"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "chip",
+                "v": "You want every order, for example at month end"
+              }
+            ],
+            "text": "You want every order, for example at month end"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "In "
+              },
+              {
+                "t": "chip",
+                "v": "Job Shop Financial Transactions"
+              },
+              {
+                "t": "text",
+                "v": ", click the magnifying glass and choose Financial Transaction, Transaction Date. Pick the variance type your company uses. The list is then in date order, across all orders"
+              }
+            ],
+            "text": "In Job Shop Financial Transactions, click the magnifying glass and choose Financial Transaction, Transaction Date. Pick the variance type your company uses. The list is then in date order, across all orders"
+          }
+        ]
+      }
+    ]
+  }
+}

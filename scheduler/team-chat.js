@@ -1,5 +1,5 @@
-/* The team chat: one room for the office staff, in a header panel on every
-   Scheduler page.
+/* The team chat: one room for the office staff and, beside it, each person's
+   own thread with Rux, as two tabs of a header panel on every Scheduler page.
 
    A message is its text, whether it is urgent, the people it names and the
    records it links to, in one `chat_messages` row; the database stamps who
@@ -7,18 +7,23 @@
    `chat_reads` holds the newest
    message each person has seen and when, so the dot on the header action
    and the faces under the messages are right on every computer. Both tables
-   arrive live on the `scheduler-team-chat` channel.
+   arrive live on the `scheduler-team-chat` channel. A row is the room's
+   unless `private_to` names a person, whose thread it then is: the database
+   shows it to nobody else, and `chat_reads` keeps that thread's own mark,
+   `private_read_id`.
 
    An urgent message opens the panel on the screen of each person it names,
    or of everyone when it names no one, and leaves the focus where it was.
    Any other new message is a dot on the action and, while no other toast is
    up, a toast; a message that names the person turns the dot urgent.
 
-   RUX, the assistant, answers in the room. For someone with a Claude key,
-   their own or the company's, Rux's face sits in the head beside a bar of
-   the key's credit left; pressing it, or typing @Rux, makes the message one
-   to Rux, `to_rux`, which the `scheduler-chat` Edge Function answers as
-   Rux's message. Rux changes nothing by itself: its buttons open a filled-in
+   RUX, the assistant, answers where it is asked. Someone with a Claude key,
+   their own or the company's, has the Rux tab: every message sent there is
+   a question to Rux, `to_rux`, in their own thread, with a bar of the key's
+   credit left in the head. In the Team tab, @Rux makes the message a
+   question the whole room reads. The `scheduler-chat` Edge Function answers
+   either as Rux's message, and the database puts the answer where its
+   question is. Rux changes nothing by itself: its buttons open a filled-in
    change for the person's Save, add a task, or copy a reply. */
 (() => {
   'use strict';
@@ -33,6 +38,7 @@
   const MAX = 2000;
   const SOUND_KEY = 'scheduler.chat.sound';
   const NOTIFY_KEY = 'scheduler.chat.notify';
+  const TAB_KEY = 'scheduler.chat.tab';
   const coarse = window.matchMedia('(pointer: coarse)');
 
   const el = (tag, cls, text) => {
@@ -118,8 +124,10 @@
     })]);
   }
 
-  /* THE STATE. `messages` by id; `reads`, each person's newest read, and
-     `readAt`, when they read it; the people a message can name; and what the
+  /* THE STATE. `messages` by id, the room's and this person's thread's alike;
+     `reads`, each person's newest read in the room, and `readAt`, when they
+     read it; `threadRead`, this person's newest read in their thread; how far
+     back each tab has been read; the people a message can name; and what the
      box holds while it is written. */
   let me = null;
   let owner = false;
@@ -127,13 +135,17 @@
   const messages = new Map();
   const reads = new Map();
   const readAt = new Map();
-  let oldest = Infinity;
-  let more = true;
+  let threadRead = 0;
+  const pages = { team: { oldest: Infinity, more: true }, rux: { oldest: Infinity, more: true } };
+  // The tab in view. The Rux tab is there only for someone with a key.
+  let tab = 'team';
+  const tabOf = msg => (msg.private_to ? 'rux' : 'team');
   let channel = null;
   let draft = { links: [], mentions: new Map(), editing: null };
   let sending = false;
   // Rux: its profile, drawn like a person's; the key that pays for this
-  // person's questions, null without one; the questions it is answering.
+  // person's questions, null without one; whether the room's next message is
+  // to Rux; the questions it is answering.
   let rux = null;
   let ruxKey = null;
   let toRux = false;
@@ -164,25 +176,18 @@
 
   /* The head is the first row of what scrolls, Design's `frame-sticky`, so
      the messages pass under it: once they have, it takes its translucent
-     surface and its shadow falls on them. */
+     surface and its shadow falls on them. It is a bar and, under it for
+     someone with the Rux tab, the two tabs. */
   const head = el('div', 'scheduler-team__head frame-sticky frame-translucent');
+  const bar = el('div', 'scheduler-team__bar');
   const title = el('h2', 'scheduler-team__title', 'Team chat');
   /* The title leads the head and, after it, people.js's stack of faces: who
      else has the Scheduler open. */
   const lead = el('div', 'scheduler-team__lead');
   lead.append(title);
   if (window.SchedulerPeople?.el) lead.append(window.SchedulerPeople.el);
-  /* Rux's face, which starts a message to Rux, and beside it Carbon's small
-     progress bar of the credit left on the key that pays. */
-  const ruxBtn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm scheduler-team__rux');
-  ruxBtn.type = 'button';
-  ruxBtn.setAttribute('aria-label', 'Ask Rux');
-  ruxBtn.setAttribute('aria-pressed', 'false');
-  ruxBtn.title = 'Ask Rux';
-  ruxBtn.hidden = true;
-  const ruxFace = el('span', 'rux--user-avatar rux--user-avatar--sm');
-  ruxFace.setAttribute('aria-hidden', 'true');
-  ruxBtn.appendChild(ruxFace);
+  /* In the Rux tab, Carbon's small progress bar of the credit left on the
+     key that pays. */
   const credit = el('div', 'rux--progress-bar rux--progress-bar--small scheduler-team__credit');
   const creditTrack = el('div', 'rux--progress-bar__track');
   creditTrack.setAttribute('role', 'progressbar');
@@ -195,7 +200,37 @@
   const soundBtn = iconButton('#i-volume--up', 'Sound for urgent messages');
   const notifyBtn = iconButton('#i-notification', 'Notifications');
   const closeBtn = iconButton('#i-close', 'Close team chat');
-  head.append(lead, credit, ruxBtn, soundBtn, notifyBtn, closeBtn);
+  bar.append(lead, credit, soundBtn, notifyBtn, closeBtn);
+  /* The tabs are a window's tab strip, `scheduler-record-switch`, built as
+     Design's contained tabs; each carries a dot while it holds something
+     unread. */
+  const tabsEl = el('div', 'scheduler-record-switch scheduler-team__tabs');
+  tabsEl.id = 'scheduler-team-tabs';
+  tabsEl.hidden = true;
+  const tabList = el('div', 'rux--tab--list');
+  tabList.setAttribute('role', 'tablist');
+  tabList.setAttribute('aria-label', 'Chat');
+  const tabButtons = {};
+  const tabDots = {};
+  for (const [which, label] of [['team', 'Team'], ['rux', 'Rux']]) {
+    const b = el('button', 'rux--tabs__nav-item rux--tabs__nav-link');
+    b.type = 'button';
+    b.id = `scheduler-team-tab-${which}`;
+    b.setAttribute('role', 'tab');
+    b.dataset.tab = which;
+    const wrap = el('div', 'rux--tabs__nav-item-label-wrapper');
+    const tabDot = el('span', 'scheduler-team__tab-dot');
+    tabDot.hidden = true;
+    wrap.append(el('span', 'rux--tabs__nav-item-label', label), tabDot);
+    b.appendChild(wrap);
+    tabList.appendChild(b);
+    tabButtons[which] = b;
+    tabDots[which] = tabDot;
+  }
+  const strip = el('div', 'rux--tabs rux--tabs--contained rux--layout--size-sm');
+  strip.appendChild(tabList);
+  tabsEl.appendChild(strip);
+  head.append(bar, tabsEl);
 
   const list = el('ol', 'scheduler-team__list');
   list.setAttribute('role', 'log');
@@ -204,7 +239,11 @@
   earlier.type = 'button';
   earlier.hidden = true;
   const scroller = el('div', 'scheduler-team__scroll');
-  const empty = el('p', 'scheduler-team__empty', 'No messages yet. Type @ to name someone, and # to link a trip, a driver, a vehicle or a customer.');
+  const EMPTY = {
+    team: 'No messages yet. Type @ to name someone, and # to link a trip, a driver, a vehicle or a customer.',
+    rux: 'Ask Rux about a trip, a driver, a vehicle or a customer. Only you see what is asked here.',
+  };
+  const empty = el('p', 'scheduler-team__empty', EMPTY.team);
   empty.hidden = true;
   scroller.append(head, earlier, empty, list);
 
@@ -265,9 +304,11 @@
   panel.append(scroller, compose);
 
   const isOpen = () => panel.classList.contains('rux--header-panel--expanded');
-  // A shut panel's controls leave the tab order, as the shell does for its own.
+  // A shut panel's controls leave the tab order, as the shell does for its own; of the two tabs only the one in view is in it.
   const tabStops = open => {
-    for (const n of panel.querySelectorAll('a, button, input, textarea')) n.tabIndex = open ? 0 : -1;
+    for (const n of panel.querySelectorAll('a, button, input, textarea')) {
+      n.tabIndex = open && (n.getAttribute('role') !== 'tab' || n.dataset.tab === tab) ? 0 : -1;
+    }
   };
 
   /* SOUND AND NOTIFICATIONS. The sound is two short notes drawn by the
@@ -351,6 +392,8 @@
     return DATE.format(d);
   }
   const sorted = () => [...messages.values()].sort((a, b) => a.id - b.id);
+  // The messages of one tab, the one in view unless another is named.
+  const rowsOf = (which = tab) => sorted().filter(m => tabOf(m) === which);
 
   // The text, with each name the message holds marked where it is written.
   function bodyOf(msg) {
@@ -613,7 +656,7 @@
     meta.appendChild(time);
     if (msg.edited_at) meta.appendChild(el('span', 'scheduler-team-msg__edited', 'Edited'));
     if (msg.urgent) meta.appendChild(el('span', 'scheduler-team-msg__urgent', 'Urgent'));
-    if (msg.to_rux) meta.appendChild(el('span', 'scheduler-team-msg__to-rux', 'To Rux'));
+    if (msg.to_rux && !msg.private_to) meta.appendChild(el('span', 'scheduler-team-msg__to-rux', 'To Rux'));
     main.append(meta, bodyOf(msg));
     if (msg.links?.length) {
       const links = el('div', 'scheduler-team-msg__links');
@@ -627,7 +670,8 @@
     if (asking === msg.id) main.appendChild(askOf(msg));
     item.append(face, main);
 
-    if ((mine || owner) && asking !== msg.id) {
+    // The sender, an owner in the room, and a person anywhere in their own thread may delete.
+    if ((mine || owner || msg.private_to) && asking !== msg.id) {
       const tools = el('div', 'scheduler-team-msg__tools');
       if (mine) {
         const edit = iconButton('#i-edit', 'Edit message');
@@ -644,8 +688,8 @@
 
   function draw() {
     const atFoot = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 40;
-    const all = sorted();
-    const spots = readSpots(all);
+    const all = rowsOf();
+    const spots = tab === 'team' ? readSpots(all) : new Map();
     const frag = document.createDocumentFragment();
     let prev = null;
     let day = '';
@@ -660,40 +704,50 @@
       prev = msg;
     }
     list.replaceChildren(frag);
+    empty.textContent = EMPTY[tab];
     empty.hidden = all.length > 0;
-    earlier.hidden = !more;
+    earlier.hidden = !pages[tab].more;
     if (!isOpen()) tabStops(false);
     if (atFoot) scroller.scrollTop = scroller.scrollHeight;
   }
 
-  /* THE DOT. Messages from someone else past this person's newest read,
-     urgent in colour when one of them is urgent for this person or names
-     them. */
+  /* THE DOT. Messages from someone else past this person's newest read, in
+     the room or in their thread, urgent in colour when one of them is urgent
+     for this person or names them; each tab has a dot for its own. */
+  const readTo = which => (which === 'team' ? reads.get(me.id) ?? 0 : threadRead);
+  const unreadIn = which => rowsOf(which).filter(m => m.id > readTo(which) && m.author_id !== me.id);
   function drawDot() {
-    const mine = reads.get(me.id) ?? 0;
-    const unread = sorted().filter(m => m.id > mine && m.author_id !== me.id);
-    dot.hidden = !unread.length;
-    dot.dataset.tone = unread.some(m => urgentForMe(m) || forMe(m)) ? 'urgent' : '';
-    action.setAttribute('aria-label', unread.length ? `Team chat, ${unread.length} unread` : 'Team chat');
+    const unread = { team: unreadIn('team'), rux: unreadIn('rux') };
+    const count = unread.team.length + unread.rux.length;
+    dot.hidden = !count;
+    dot.dataset.tone = unread.team.some(m => urgentForMe(m) || forMe(m)) ? 'urgent' : '';
+    action.setAttribute('aria-label', count ? `Team chat, ${count} unread` : 'Team chat');
+    for (const which of ['team', 'rux']) {
+      tabDots[which].hidden = !unread[which].length;
+      tabButtons[which].setAttribute('aria-label', unread[which].length
+        ? `${which === 'team' ? 'Team' : 'Rux'}, ${unread[which].length} unread` : which === 'team' ? 'Team' : 'Rux');
+    }
   }
 
-  /* SEEN. Every message shown is marked read while the panel is open on a
-     page in view and the person is at this screen: at once when they opened
-     the panel or sent, and otherwise at their next press, key, wheel or
-     pointer move, so a message that opened the panel by itself, or came
-     while it stood open, is not counted read at an empty desk. */
-  let marking = null;
+  /* SEEN. Every message of the tab in view is marked read while the panel is
+     open on a page in view and the person is at this screen: at once when
+     they opened the panel, changed tab or sent, and otherwise at their next
+     press, key, wheel or pointer move, so a message that opened the panel by
+     itself, or came while it stood open, is not counted read at an empty
+     desk. The room and the thread each keep their own mark. */
+  const marking = { team: null, rux: null };
   let waiting = false;
   function markRead() {
     waiting = false;
     if (!isOpen() || document.hidden) return;
-    const newest = Math.max(0, ...messages.keys());
-    if (newest <= (reads.get(me.id) ?? 0)) return;
-    reads.set(me.id, newest);
+    const which = tab;
+    const newest = Math.max(0, ...rowsOf(which).map(m => m.id));
+    if (newest <= readTo(which)) return;
+    if (which === 'team') reads.set(me.id, newest); else threadRead = newest;
     drawDot();
-    clearTimeout(marking);
-    marking = setTimeout(() => {
-      client.rpc('chat_mark_read', { upto: newest }).then(({ error }) => {
+    clearTimeout(marking[which]);
+    marking[which] = setTimeout(() => {
+      client.rpc('chat_mark_read', { upto: newest, thread: which === 'rux' }).then(({ error }) => {
         if (error) console.info('scheduler: the chat could not mark messages read --', error.message);
       });
     }, 300);
@@ -702,46 +756,52 @@
     document.addEventListener(type, () => { if (waiting) markRead(); }, { capture: true, passive: true });
   }
 
-  /* READING. The newest page on opening, each earlier page on asking, and
-     the newest page again after the page wakes, which also picks up edits
-     made while it slept and lets go of what was deleted. */
-  async function readPage(before = null) {
+  /* READING. Each tab's newest page on opening, each earlier page on asking,
+     and the newest pages again after the page wakes, which also picks up
+     edits made while it slept and lets go of what was deleted. The room's
+     rows are those private to no one; the thread's are the rest the database
+     shows this person, which are their own. */
+  async function readPage(which, before = null) {
+    const page = pages[which];
     let query = client.from('chat_messages').select('*').order('id', { ascending: false }).limit(PAGE);
+    query = which === 'team' ? query.is('private_to', null) : query.not('private_to', 'is', null);
     if (before) query = query.lt('id', before);
     const { data, error } = await query;
     if (error) throw error;
     // Whether there is more is known from the first page and each earlier one, not a page read on waking.
-    if (before || !Number.isFinite(oldest)) more = data.length === PAGE;
+    if (before || !Number.isFinite(page.oldest)) page.more = data.length === PAGE;
     if (!before) {
       const here = new Set(data.map(m => m.id));
       const floor = data.length === PAGE ? data[data.length - 1].id : -Infinity;
-      for (const id of [...messages.keys()]) if (id >= floor && !here.has(id)) forget(id);
+      for (const m of rowsOf(which)) if (m.id >= floor && !here.has(m.id)) forget(m.id);
     }
     for (const msg of data) messages.set(msg.id, msg);
-    if (data.length) oldest = Math.min(oldest, data[data.length - 1].id);
+    if (data.length) page.oldest = Math.min(page.oldest, data[data.length - 1].id);
     await readRecords(data.flatMap(m => m.links ?? []));
     return data;
   }
+  const readPages = async () => (await Promise.all([readPage('team'), readPage('rux')])).flat();
   // A read mark only moves forward, as `chat_mark_read` keeps it.
   function noteRead(r) {
+    if (r.profile_id === me.id) threadRead = Math.max(threadRead, Number(r.private_read_id ?? 0));
     if (Number(r.last_read_id) < (reads.get(r.profile_id) ?? 0)) return;
     reads.set(r.profile_id, Number(r.last_read_id));
     if (r.read_at) readAt.set(r.profile_id, r.read_at);
   }
   async function readReads() {
-    const { data } = await client.from('chat_reads').select('profile_id,last_read_id,read_at');
+    const { data } = await client.from('chat_reads').select('profile_id,last_read_id,private_read_id,read_at');
     for (const r of data ?? []) noteRead(r);
   }
   earlier.addEventListener('click', async () => {
     const top = scroller.scrollHeight - scroller.scrollTop;
     earlier.disabled = true;
-    try { await readPage(oldest); } catch { /* the button stays to try again */ }
+    try { await readPage(tab, pages[tab].oldest); } catch { /* the button stays to try again */ }
     earlier.disabled = false;
     draw();
     scroller.scrollTop = scroller.scrollHeight - top;
   });
 
-  // A message deleted, here or elsewhere: gone from the room, and from the box if it was being edited.
+  // A message deleted, here or elsewhere: gone from its tab, and from the box if it was being edited.
   function forget(id) {
     messages.delete(id);
     if (asking === id) asking = null;
@@ -790,7 +850,7 @@
     }
     try {
       const before = Math.max(0, ...messages.keys());
-      const fresh = await readPage();
+      const fresh = await readPages();
       await readReads();
       draw();
       for (const msg of fresh) if (msg.id > before && msg.author_id !== me.id && before) arrive(msg);
@@ -801,9 +861,12 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { wake(); } });
   window.addEventListener('online', wake);
 
-  // A message from someone else, as it reaches this page.
+  /* A message from someone else, as it reaches this page. An urgent one
+     opens the panel on the Team tab; Rux's answer in this person's thread is
+     a toast that says so. */
   function arrive(msg) {
     if (urgentForMe(msg)) {
+      setTab('team');
       if (!isOpen()) openPanel(false);
       chime();
       notify(msg);
@@ -814,9 +877,45 @@
     const toastEl = document.getElementById('scheduler-toast');
     if (toastEl && !toastEl.hidden) return;
     const firstLine = msg.body.split('\n')[0];
-    window.SchedulerToast?.toast('info', `${nameOf(msg.author_id)} in Team chat`,
+    window.SchedulerToast?.toast('info', msg.private_to ? 'Rux answered' : `${nameOf(msg.author_id)} in Team chat`,
       firstLine.length > 90 ? `${firstLine.slice(0, 89)}…` : firstLine);
   }
+
+  /* THE TABS. The Rux tab is offered to someone with a key; the tab last in
+     view is the one the panel opens on, kept in this browser. Changing tab
+     lets go of an edit, since its message is not in the other one. */
+  const ruxTab = () => !!rux && !!ruxKey;
+  function setTab(which) {
+    const to = which === 'rux' && ruxTab() ? 'rux' : 'team';
+    tabsEl.hidden = !ruxTab();
+    for (const [name, b] of Object.entries(tabButtons)) {
+      b.classList.toggle('rux--tabs__nav-item--selected', name === to);
+      b.setAttribute('aria-selected', String(name === to));
+    }
+    const moved = to !== tab;
+    tab = to;
+    if (moved && draft.editing) resetDraft();
+    if (moved) { asking = null; setToRux(false); closePicker(); }
+    if (tab === 'rux') setUrgent(false);
+    urgent.hidden = tab === 'rux';
+    box.placeholder = tab === 'rux' || toRux ? 'Ask Rux' : 'Message the team';
+    box.title = tab === 'rux' ? 'Type # to link a trip, driver, vehicle or customer'
+      : 'Type @ to name someone, # to link a trip, driver, vehicle or customer';
+    drawRux();
+    tabStops(isOpen());
+    if (!moved) return;
+    draw();
+    scroller.scrollTop = scroller.scrollHeight;
+  }
+  // A press on a tab, or an arrow key through Design's tabs.js, which selects it.
+  function pickTab(which) {
+    if (which === tab) return;
+    store(TAB_KEY, which);
+    setTab(which);
+    markRead();
+  }
+  tabList.addEventListener('click', e => { const b = e.target.closest('[role="tab"]'); if (b) pickTab(b.dataset.tab); });
+  tabList.addEventListener('rux:tab-selected', e => pickTab(e.detail.tab.dataset.tab));
 
   /* OPENING. A press on the action opens it through the shell and puts the
      cursor in the box; an urgent message opens it and leaves the focus where
@@ -879,21 +978,16 @@
   }
   editingCancel.addEventListener('click', () => { resetDraft(); box.focus(); });
 
-  /* TO RUX. The face, or @Rux picked from the list, makes the message one to
-     Rux; so does @Rux typed out. An edit stays what it was. */
+  /* TO RUX. In the Team tab, @Rux picked from the list makes the message one
+     to Rux, which the room reads; so does @Rux typed out. In the Rux tab
+     every new message is. An edit stays what it was. */
   function setToRux(on) {
-    toRux = on && !!ruxKey && !draft.editing;
+    toRux = on && !!ruxKey && !draft.editing && tab === 'team';
     askingBar.hidden = !toRux;
-    ruxBtn.setAttribute('aria-pressed', String(toRux));
-    box.placeholder = toRux ? 'Ask Rux' : 'Message the team';
+    box.placeholder = tab === 'rux' || toRux ? 'Ask Rux' : 'Message the team';
   }
-  ruxBtn.addEventListener('click', () => {
-    if (draft.editing) resetDraft();
-    setToRux(!toRux);
-    if (!isOpen()) openPanel(true); else box.focus();
-  });
   askingCancel.addEventListener('click', () => { setToRux(false); box.focus(); });
-  const asksRux = body => !!ruxKey && !draft.editing && (toRux || /(^|\s)@rux\b/i.test(body));
+  const asksRux = body => !!ruxKey && !draft.editing && (tab === 'rux' || toRux || /(^|\s)@rux\b/i.test(body));
 
   // Asks Rux to answer a message, and says so when it cannot.
   const RUX_REFUSED = {
@@ -915,24 +1009,26 @@
     ruxWaiting.delete(id);
     if (!answer) window.SchedulerToast?.toast('error', 'Rux could not answer', RUX_REFUSED[said?.error] ?? 'Try again in a minute.');
     draw();
+    drawDot();
+    waiting = true;
     readRux();
   }
 
-  /* Rux's profile, and the key that pays and its credit, read from the
-     function that holds the keys; no key, no face. */
+  /* The key that pays and its credit, read from the function that holds the
+     keys; no key, no Rux tab. Once it is known the panel takes the tab it was
+     last on. */
   async function readRux() {
     let r;
     try { r = await client.functions.invoke('trip-file-reader', { body: { action: 'status' } }); } catch { return; }
     if (r.error) return;
+    const had = ruxTab();
     ruxKey = r.data?.own ?? r.data?.company ?? null;
-    drawRux();
+    if (ruxTab() !== had) setTab(ruxTab() && !isOpen() ? stored(TAB_KEY) : tab); else drawRux();
   }
   const MONEY = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   function drawRux() {
-    ruxBtn.hidden = !rux || !ruxKey;
-    if (rux) account.drawAvatar(ruxFace, rux, 'sm');
     const c = ruxKey?.credit;
-    credit.hidden = ruxBtn.hidden || !c || !(c.amount > 0);
+    credit.hidden = tab !== 'rux' || !c || !(c.amount > 0);
     if (!credit.hidden) {
       const share = Math.min(Math.max(c.left / c.amount, 0), 1);
       creditFill.style.transform = `scaleX(${share})`;
@@ -955,7 +1051,9 @@
     if (!body) { box.focus(); return; }
     const row = { body, urgent: urgentOn, mentions: mentionsIn(body), links: draft.links };
     const forRux = asksRux(body);
-    if (forRux) row.to_rux = true;
+    // The database makes a row of this person's thread one to Rux; an edit stays where it is.
+    if (tab === 'rux' && !draft.editing) row.private_to = me.id;
+    else if (forRux) row.to_rux = true;
     sending = true;
     drawSend();
     const write = draft.editing
@@ -1063,6 +1161,8 @@
     pick.mark = mark;
     pick.start = before.length - word.length - 1;
     pick.active = 0;
+    // The thread has one reader, so nobody is named in it.
+    if (mark === '@' && tab === 'rux') { closePicker(); return; }
     if (mark === '@') {
       const w = word.toLowerCase();
       pick.items = [...people.values()]
@@ -1187,6 +1287,7 @@
       if (link.kind === 'trip' && record.start_date) clean.date = record.start_date;
       addLink(clean);
     }
+    setTab('team');
     openPanel(true);
   }
 
@@ -1214,11 +1315,12 @@
         const { data: r } = await client.from('profiles').select('id,photo_path,avatar_color').eq('id', ruxId).maybeSingle();
         if (r) rux = { id: r.id, name: 'Rux', photoPath: r.photo_path, colour: r.avatar_color };
       }
-      await Promise.all([readPage(), readReads()]);
+      await Promise.all([readPages(), readReads()]);
     } catch (error) {
       console.info('scheduler: the team chat could not be read --', error?.message ?? error);
       return;
     }
+    setTab('team');
     draw();
     drawDot();
     listen();

@@ -58,7 +58,7 @@ forwards.
 | Label | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
 | Search trips | header, or ⌘K | — | `data.js` |
-| Team chat | header; Ask Rux in its head | Ask Rux needs a Claude key | `team-chat.js` |
+| Team chat | header; a Team tab and a Rux tab under its head | the Rux tab needs a Claude key | `team-chat.js`, `app.css` |
 | Face pile | Team chat's head, after its title; wide screens only | someone else in the Scheduler | `people.js`, `team-chat.js`, `app.css` |
 | Date: the month in view, and its calendar | toolbar's first button, a calendar glyph and the month, over the days, after the title Fleet over the buses, which a phone leaves out, or in Rux 100 over the buses, Fleet being on the row below; a press opens the calendar, and a swipe on it, or M or Y held with ←/→, turns a month or a year, its tooltip saying so | — | `data.js`, `app.css` |
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); a phone has no arrows: a finger scrolls By bus across the days, and a swipe across By day steps it a week | Today is wide screens and phones | `data.js` |

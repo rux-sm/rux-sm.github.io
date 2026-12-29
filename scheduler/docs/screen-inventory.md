@@ -69,8 +69,12 @@ shows who else has the Scheduler open, three at most and then a count, each
 4px over the one before, and faces on a bar show who has that trip, each 16px at the destination row's end, two at most and then a count.
 
 **Team chat** (`team-chat.js`, on every page): one room for
-the staff, a header action opening a header panel, 24rem
-wide and the whole screen on a phone. Messages run oldest to newest, by day,
+the staff and each person's own thread with Rux, a header action opening a
+header panel, 24rem wide and the whole screen on a phone. Someone with a
+Claude key has two tabs under the panel's head, a window's tab strip: Team,
+the room, and Rux, their thread, which nobody else reads, an owner
+included. The panel opens on the tab last in view in that browser, and a
+tab with something unread carries a dot. Messages run oldest to newest, by day,
 each with the sender's face, name and time; Show earlier reads a hundred
 more. A person's text is a bubble as wide as its words: anyone else's grey
 beside their face, the reader's own on the primary fill at the right with no
@@ -84,27 +88,32 @@ opens it, a trip on the board in its editor and a Missive thread in a new
 tab; a removed record is struck through, and a driver's link has Call and
 Text. Send to chat, on a trip bar's menu with the trip's email thread and
 beside History on a customer, contact, driver, bus or location, opens the
-chat with that link in the box. The sender edits or deletes their own
-message, an owner deletes any: the bin asks Delete this message? with Cancel
-and Delete, and a deleted one is gone from every open page at once. An
+chat on its Team tab with that link in the box. The sender edits or deletes
+their own message, an owner deletes any in the room, and a person deletes
+any in their own thread, Rux's answers too: the bin asks Delete this
+message? with Cancel and Delete, and a deleted one is gone from every open
+page at once. An
 unread message puts a dot on the action, in the urgent colour when it is
 urgent or names the person, and a toast while no other toast is up. An
-urgent message opens the panel for everyone it names, or everyone when it
+urgent message opens the panel on its Team tab for everyone it names, or everyone when it
 names no one, without moving the focus, plays two notes unless the panel's
 sound is off, and says how many of those it is for have seen it. Under each
 message are the 16px faces of those who stopped reading there, three and
 then a count, each saying when. A message is seen once it is in the open
-panel on a page in view and the person has pressed, typed, scrolled or moved
-the pointer since it came, so one that opened the panel by itself is not
-seen at an empty desk. The bell turns on the browser's notifications for
+panel's tab in view, on a page in view, and the person has pressed, typed,
+scrolled or moved the pointer since it came, so one that opened the panel by
+itself is not seen at an empty desk; the room and the thread each keep
+their own mark. The bell turns on the browser's notifications for
 urgent messages and names while the tab is behind others.
 
 **Rux in the team chat:** for someone with a Claude key, their own or the
-company's, Rux's face sits in the panel's head, with Carbon's small progress
-bar of the key's credit left beside it once a credit is typed in Settings.
-Pressing the face, or picking Rux from the `@` list or typing @Rux, makes the
-message one to Rux: the box says To Rux, with Cancel, and the message shows
-To Rux. Under it, Rux is answering… stands until Rux's answer arrives as
+company's. In the Rux tab every message is a question to Rux in the person's
+own thread: the box says Ask Rux and has no Urgent and no `@` list, and the
+head shows Carbon's small progress bar of the key's credit left once a
+credit is typed in Settings. In the Team tab, picking Rux from the `@` list
+or typing @Rux makes the message one to Rux that the room reads: the box
+says To Rux, with Cancel, and the message shows To Rux. Under a question,
+Rux is answering… stands until Rux's answer arrives where the question is, as
 Rux's message, from the `scheduler-chat` function, with its links and
 buttons: Open goes to a filled-in trip change, new trip or time off for the
 person's own Save or Done; Add to to do list adds the task Rux wrote; a reply to a

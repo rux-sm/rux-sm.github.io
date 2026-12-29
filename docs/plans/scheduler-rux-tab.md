@@ -59,18 +59,9 @@ None are open.
 
 ## Tasks
 
-- [ ] On rux's yes, apply the migration, and check as two accounts that
-      neither reads the other's private row.
-- [ ] Change `scheduler-chat`'s `history` to read only the question's
-      thread, the room for a room question, and deploy it; the trigger
-      already puts its answer where the question is, and nothing else reads
-      `chat_messages`.
-- [ ] Add the tabs to `team-chat.js` and `app.css`: each tab's own read,
-      Show earlier and empty words, the Rux tab's box without Urgent and
-      `@`, the credit bar in it, no Ask Rux face in the head, and delete on
-      every row of the person's own thread.
-- [ ] Keep `arrive`, the dot and the read mark right for both tabs, and
-      prove a private question shows nothing on a second account's page.
-- [ ] Correct `scheduler/docs/screen-inventory.md`,
-      `scheduler/docs/feature-map.md`, `scheduler/docs/database-inventory.md`
-      and `docs/database-access.md` in the commits that change what they say.
+- [ ] Deploy `scheduler-chat` from `scheduler/chat/`, whose `history` reads
+      only the question's own thread, the room for a room question; the
+      deployed one still reads the asker's exchanges from both.
+- [ ] After the deploy, ask Rux one real question in the Rux tab and one
+      with @Rux in the Team tab, and read each answer's `private_to` and
+      what a second account's page shows.

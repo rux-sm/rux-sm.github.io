@@ -3834,6 +3834,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    group's menu does, and a 24px switch 1px. */
 .scheduler-panel-section__head > .rux--btn { margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
 .scheduler-panel-section__head > .rux--toggle { margin-block: -0.0625rem; }
+/* Two buttons, as the Estimate's PDFs and its menu, stand together at
+   the line's end, 8px apart. */
+.scheduler-panel-section__head > .rux--btn:has(+ .rux--btn) { margin-inline: auto calc(-1 * var(--rux-spacing-03)); }
 /* With no title, the control still sits at the line's end. */
 .scheduler-panel-section__head > :only-child { margin-inline-start: auto; }
 /* A switch's heading is its label and takes the rest of the row, full height,
@@ -3951,17 +3954,26 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   color: var(--rux-icon-secondary);
 }
 .scheduler-billing-step--done .scheduler-billing-step__mark { color: var(--rux-support-success); }
-/* A step with a paper, as the signed quote's PDF, is an item with the paper's
-   button over its end, as a record's menu is, and its words stop short of
-   it. The row fills the item, so a last one holds the tile's space under its
-   words itself, and the button stays centred on the words. */
+/* The amount leads the state in the name's size and colour, on a line no
+   taller than the date's, so every row is one height. */
+.scheduler-billing-step--marked .scheduler-item__much {
+  font-size: var(--rux-body-compact-01-font-size);
+  line-height: 1;
+  letter-spacing: var(--rux-body-compact-01-letter-spacing);
+}
+/* A step with something to open is an item with its button over the end, as
+   a record's menu is, and its words stop short of it. The row fills the
+   item, so a first or last one holds the tile's space itself, and the button
+   stays centred on the words. */
 .scheduler-billing-steps > .scheduler-item { padding-block: 0; }
 .scheduler-item > .scheduler-billing-step {
   padding-inline-end: var(--rux-spacing-09);
   border-radius: inherit;
 }
+.scheduler-item:first-child > .scheduler-billing-step { padding-block-start: calc(var(--rux-spacing-05) - 1px); }
 .scheduler-item:last-child > .scheduler-billing-step { padding-block-end: calc(var(--rux-spacing-05) - 1px); }
-.scheduler-billing-steps > .scheduler-item:last-child > .scheduler-item__menu { margin-block-start: calc(-1 * var(--rux-spacing-02)); }
+:where(.scheduler-billing-steps) > .scheduler-item:first-child:not(:last-child) > .scheduler-item__menu { margin-block-start: var(--rux-spacing-02); }
+:where(.scheduler-billing-steps) > .scheduler-item:last-child:not(:first-child) > .scheduler-item__menu { margin-block-start: calc(-1 * var(--rux-spacing-02)); }
 .scheduler-billing-step:hover { background-color: var(--rux-layer-hover); }
 .scheduler-billing-step:focus-visible {
   outline: 2px solid var(--rux-focus);

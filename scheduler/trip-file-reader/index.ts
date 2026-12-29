@@ -98,6 +98,38 @@ const INVOICE_ASK = [
   'sentence. Leave out the payments themselves, terms, addresses, the date format, or anything already in the fields.',
 ].join('\n')
 
+// What a payment reading answers, each part null where the paper does not say.
+const PAYMENT_SHAPE = jsonSchemaOutputFormat({
+  type: 'object',
+  properties: {
+    amount: { type: ['number', 'null'] },
+    date: { type: ['string', 'null'] },
+    method: { type: 'string', enum: ['Cash', 'Check', 'Card', 'ACH', 'Zelle', 'Other', ''] },
+    ref: { type: ['string', 'null'] },
+    payer: { type: ['string', 'null'] },
+    notes: { type: ['string', 'null'] },
+  },
+  required: ['amount', 'date', 'method', 'ref', 'payer', 'notes'],
+  additionalProperties: false,
+} as const)
+
+const PAYMENT_ASK = [
+  'This PDF shows a payment a customer made to a passenger transport company: a copy of a check, a card or transaction',
+  'receipt, or the remittance of a bank transfer.',
+  'Answer from the paper alone, and use null for anything it does not show; never guess.',
+  'amount: what was paid in all, in dollars, as a number.',
+  'date: the day the check is dated or the payment was made, as YYYY-MM-DD. Dates on these papers are written month first, as in the US.',
+  'method: Check, Card for a credit or debit card, ACH for a bank transfer, Zelle, Cash or Other, or an empty string.',
+  'ref: the check number, or the receipt\'s own transaction, confirmation or authorization number, as printed. Never a bank',
+  'account number, a routing number or any part of a card number, here or in the notes.',
+  'payer: the organization or person who paid, as printed, never the transport company.',
+  'notes: the office reads this beside the filled-in fields before saving them, so it is for what they must act on, or null.',
+  'Write a note only where the paper changes what the office would record: it pays more than one invoice or trip, the',
+  'payment was declined, voided, refunded or is still pending, a check\'s amount in words is not its amount in figures, or a',
+  'number you filled in is hard to read. Say it in one short plain sentence. Leave out addresses, the date format, or',
+  'anything already in the fields.',
+].join('\n')
+
 /* What an itinerary reading answers, each part empty where the paper does
    not say: an empty string, a headcount of 0 or an empty list. The API takes
    at most 16 parts that may be null, which a list of stops passes, so none is. */
@@ -319,6 +351,7 @@ const ASKS = {
   itinerary: { ask: ITINERARY_ASK, shape: ITINERARY_SHAPE },
   contract: { ask: CONTRACT_ASK, shape: CONTRACT_SHAPE },
   invoice: { ask: INVOICE_ASK, shape: INVOICE_SHAPE },
+  payment: { ask: PAYMENT_ASK, shape: PAYMENT_SHAPE },
   certificate: { ask: '', shape: CERTIFICATE_SHAPE },
   medical: { ask: MEDICAL_ASK, shape: MEDICAL_SHAPE },
   licence: { ask: LICENCE_ASK, shape: LICENCE_SHAPE },

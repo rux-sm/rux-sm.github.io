@@ -468,7 +468,7 @@ scope only when the API takes it, else answers `refused`, `no-model`,
 `key-shape` or `unavailable`; `credit` sets or clears a linked key's credit
 from now on; `remove` takes the key for that scope away; and
 `read` takes a `trip_documents` id, fetches the file as the caller, and sends
-a PO, an itinerary, a contract or an invoice to the Claude API with the caller's own key or else the
+a PO, an itinerary, a contract, an invoice or a payment to the Claude API with the caller's own key or else the
 company's, in a fixed answer shape for each with the API's own fallback
 model. A PO answers its `purchase_order` `{ ref, date, amount }`, the
 `customer` it is made out to and `notes`; an itinerary answers `fields` in a
@@ -478,7 +478,7 @@ the group is let off elsewhere, each `{ name, address }`, and `notes`; a
 contract answers whether it is `signed`, its `contract` `{ signed_on,
 signed_by }` when it is, the trip's first `day` and `total` it agrees to, and
 `notes`; an invoice answers its `invoice` `{ number, date, amount }`, the
-`customer` it bills, the `payments` it shows received, each `{ method, amount, date, ref }`, and `notes`. `read-paper` takes a file the Documents page's form has picked and
+`customer` it bills, the `payments` it shows received, each `{ method, amount, date, ref }`, and `notes`; a payment, a check, a receipt or a remittance, answers its one payment in `payments`, its `payer` and `notes`. `read-paper` takes a file the Documents page's form has picked and
 not saved, as base64 in the body, a PDF up to 32 MB or a JPEG or PNG up to
 5 MB, with the `paper` it is: a `certificate`, sent with the names of its
 kind's `parts`, answers its `holder`, the `insured` and each of those parts

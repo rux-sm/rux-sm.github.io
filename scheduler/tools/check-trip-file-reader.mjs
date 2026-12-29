@@ -22,7 +22,7 @@ process.removeAllListeners('warning');
 const scratch = mkdtempSync(join(tmpdir(), 'check-trip-file-reader-'));
 const file = join(scratch, 'handler.mjs');
 writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/handler.ts', import.meta.url), 'utf8')));
-const { cleanCertificate, cleanContract, cleanInvoice, cleanItinerary, cleanLicence, cleanMedical, cleanPo, cleanRequest, costOf, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
+const { cleanCertificate, cleanContract, cleanInvoice, cleanItinerary, cleanLicence, cleanMedical, cleanPayment, cleanPo, cleanRequest, costOf, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -38,11 +38,12 @@ const OTHER = 'sk-ant-test-other-key-1111-wxyz';
 const AT = '2026-12-10T15:00:00.000Z';
 
 // A stand-in table, caller and Claude API.
-// Invented stored files: a PO, an itinerary, an invoice, a hotel confirmation, a contract and a PO that is not a PDF.
+// Invented stored files: a PO, an itinerary, an invoice, a payment, a hotel confirmation, a contract and a PO that is not a PDF.
 const PO_ID = '11111111-1111-4111-8111-111111111111';
 const ITIN_ID = '22222222-2222-4222-8222-222222222222';
 const PNG_ID = '33333333-3333-4333-8333-333333333333';
 const INVOICE_ID = '55555555-5555-4555-8555-555555555555';
+const PAYMENT_ID = '88888888-8888-4888-8888-888888888888';
 const HOTEL_ID = '77777777-7777-4777-8777-777777777777';
 const CONTRACT_ID = '66666666-6666-4666-8666-666666666666';
 const PDF = new TextEncoder().encode('%PDF-1.7 an invented PO');
@@ -50,6 +51,7 @@ const FILES = {
   [PO_ID]: { label: 'PO', bytes: PDF },
   [ITIN_ID]: { label: 'Itinerary', bytes: PDF },
   [INVOICE_ID]: { label: 'Invoice', bytes: PDF },
+  [PAYMENT_ID]: { label: 'Payment', bytes: PDF },
   [HOTEL_ID]: { label: 'Hotel confirmation', bytes: PDF },
   [CONTRACT_ID]: { label: 'Contract', bytes: PDF },
   [PNG_ID]: { label: 'PO', bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]) },
@@ -57,6 +59,8 @@ const FILES = {
 const BILLED = { number: ' 15831 ', date: '2026-12-01', amount: 1400.004, customer: 'Example ISD', notes: null,
   payments: [{ amount: 400, date: '2026-12-02', method: 'Check', ref: ' 1001 ' }, { amount: 0, date: '', method: '', ref: '' },
     { amount: 1000, date: 'soon', method: 'Wire', ref: '' }] };
+// An invented check.
+const PAID = { amount: 1137.504, date: '2026-12-04', method: 'Check', ref: ' 2044 ', payer: ' Example ISD ', notes: '' };
 const READ = { ref: ' PO-2026-0412 ', date: '2026-11-02', amount: 1705.004, customer: 'Example Independent School District', notes: null };
 // An invented two-day itinerary, with a night at a hotel and parts the answer must drop.
 const TRIP = {
@@ -95,7 +99,7 @@ const SIGNED = { signed: true, signed_on: '2026-02-20', signed_by: ' Pat Example
 
 // What every stand-in reading used: 3,000 tokens in and 200 out, about 1.6 cents.
 const USED = { model: 'claude-opus-5-5', input_tokens: 3000, output_tokens: 200 };
-function world({ staff = { id: 'staff-a', name: 'Pat Example', profile: 'profile-a' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, invoice: BILLED, certificate: CERT, medical: MED, licence: LIC, request: ASKED }[kind], usage: USED }), spendFails = false } = {}) {
+function world({ staff = { id: 'staff-a', name: 'Pat Example', profile: 'profile-a' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, invoice: BILLED, payment: PAID, certificate: CERT, medical: MED, licence: LIC, request: ASKED }[kind], usage: USED }), spendFails = false } = {}) {
   const rows = [];
   const checked = [];
   const reads = [];
@@ -213,6 +217,8 @@ console.log('\n── trip-file-reader');
     { invoice: { number: '15831', date: '2026-12-01', amount: 1400 },
       payments: [{ method: 'Check', amount: 400, date: '2026-12-02', ref: '1001' }, { method: null, amount: 1000, date: null, ref: null }],
       customer: 'Example ISD', notes: null });
+  expect('a payment is read into a payment row, with who paid', (await ask(w, { action: 'read', document: PAYMENT_ID })).body,
+    { payments: [{ method: 'Check', amount: 1137.5, date: '2026-12-04', ref: '2044' }], payer: 'Example ISD', notes: null });
   expect('an itinerary is read as one', (await ask(w, { action: 'read', document: ITIN_ID })).body, {
     fields: {
       departure_time: '05:30', return_time: '19:30', passengers: 48,
@@ -241,6 +247,9 @@ for (const [error, status] of [['key-refused', 400], ['no-credit', 400], ['decli
 
 expect('an invoice with no total and an odd day keeps neither', cleanInvoice({ ...BILLED, amount: -1, date: '12/01/2026' }).invoice,
   { number: '15831', date: null, amount: null });
+expect('a payment with no amount is none', cleanPayment({ ...PAID, amount: null }).payments, []);
+expect('a payment keeps only a method the editor has, and a day that is one', cleanPayment({ ...PAID, method: '', date: '12/04/2026' }).payments,
+  [{ method: null, amount: 1137.5, date: null, ref: '2044' }]);
 expect('a day that is not one is left out', cleanPo({ ...READ, date: '11/02/2026' }).purchase_order.date, null);
 expect('a day that cannot be is left out', cleanPo({ ...READ, date: '2026-13-45' }).purchase_order.date, null);
 expect('an amount below zero is left out', cleanPo({ ...READ, amount: -5 }).purchase_order.amount, null);

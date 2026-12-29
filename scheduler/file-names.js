@@ -33,6 +33,7 @@
     contract: 'ctr',
     'purchase-order': 'pur',
     invoice: 'inv',
+    payment: 'pay',
     'hotel-confirmation': 'htl',
   };
 
@@ -43,6 +44,7 @@
     po: CODES['purchase-order'],
     'purchase order': CODES['purchase-order'],
     invoice: CODES.invoice,
+    payment: CODES.payment,
     'hotel confirmation': CODES['hotel-confirmation'],
   };
 

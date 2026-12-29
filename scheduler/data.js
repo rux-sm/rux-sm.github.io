@@ -2768,11 +2768,11 @@
   const barShortcuts = document.getElementById('scheduler-bar-shortcuts');
   const unsavedModal = document.getElementById('scheduler-unsaved-modal');
 
-  /* A section can carry one control on its heading line, as the Quote and
-     Miles menus do. The head is app markup rather than a `contained-list`
+  /* A section carries its controls on its heading line, as the Estimate's
+     PDFs and menu do. The head is app markup rather than a `contained-list`
      header, because a section can hold form fields, not only list rows;
      every section uses it, so the controls share one right edge. */
-  const section = (title, node, action) => {
+  const section = (title, node, action, ...more) => {
     const wrap = el('div', 'scheduler-panel-section');
     // A titleless section still keeps the section's spacing above it.
     if (!title && !action) { wrap.appendChild(node); return wrap; }
@@ -2790,7 +2790,7 @@
     if (sw) head.htmlFor = sw.id;
     if (!action) { wrap.append(head, node); return wrap; }
     const bar = el('div', 'scheduler-panel-section__head');
-    bar.append(head, action);
+    bar.append(head, action, ...more);
     wrap.append(bar, ...(node ? [node] : []));
     return wrap;
   };
@@ -4923,7 +4923,7 @@
      name typed. */
   const DOC_TYPES = [
     ['Itinerary', 'Itinerary'], ['Contract', 'Signed contract'], ['PO', 'Purchase order'],
-    ['Invoice', 'Invoice'], ['Hotel confirmation', 'Hotel confirmation'],
+    ['Invoice', 'Invoice'], ['Payment', 'Payment'], ['Hotel confirmation', 'Hotel confirmation'],
   ];
   const DOC_OTHER = 'other';
   const DOC_REQUEST = 'request';
@@ -5024,7 +5024,7 @@
           : twoWaySplit(trip) ? fileLegName(trip, place.legId).toLowerCase() : fileLegName(trip, place.legId)}`,
       run: () => moveFrom(trip, doc, place),
     })) : [];
-    // Read the PO, itinerary, contract or invoice, for someone with a Claude key, to fill the editor from the file again.
+    // Read the PO, itinerary, contract, invoice or payment, for someone with a Claude key, to fill the editor from the file again.
     const paper = PAPERS[doc.label];
     const reads = paper && readerKnown ? [{ label: `Read the ${paper.name}`, run: () => readFile(trip.id, doc) }] : [];
     const li = listRow({
@@ -5214,7 +5214,7 @@
      rows, whether they go to the new trip in the editor, whether their leg
      and route are a bar's, and the promise to answer. */
   let fileAsk = null;
-  // Whether Claude reads a kind of file: an itinerary, a contract, a PO or an invoice.
+  // Whether Claude reads a kind of file: an itinerary, a contract, a PO, an invoice or a payment.
   const readsKind = label => label === DOC_REQUEST || Object.hasOwn(PAPERS, label);
   /* An itinerary added in the editor is the leg on screen's, and the dialog
      says which on a split trip. On a leg of more than one route it asks For:
@@ -5277,13 +5277,15 @@
   });
 
   /* The type a file's name says, for the dialog to start on: an invoice or a
-     contract first, since either may also name its PO, then a PO, a hotel's
-     confirmation and an itinerary, after a customer's request where the
-     dialog offers one. A name that says none starts on none. */
+     contract first, since either may also name its PO, then a payment's
+     check, receipt or remittance, a PO, a hotel's confirmation and an
+     itinerary, after a customer's request where the dialog offers one. A
+     background check is no payment. A name that says none starts on none. */
   const FILE_GUESSES = [
     [DOC_REQUEST, /request|inquiry|enquiry/i],
     ['Invoice', /invoice/i],
     ['Contract', /contract|agreement|signed/i],
+    ['Payment', /^(?!.*(background|bg)).*(payment|receipt|remit|zelle|(^|[^a-z])(ach|check|cheque)([^a-z]|$))/i],
     ['PO', /(^|[^a-z])(p\.?o|purchase[\s_-]*order)([^a-z]|$)/i],
     ['Hotel confirmation', /hotel/i],
     ['Itinerary', /itinerar|schedule|agenda/i],
@@ -5332,7 +5334,7 @@
     else if (!can) note = 'This trip is filled in already, so files are only added. Read one from its menu once the trip is saved.';
     else if (!readable.length) {
       const which = fileAsk.many ? 'These files are' : kinds[0] === DOC_OTHER ? 'This file is' : `${kindsPhrase(kinds).replace(/^t/, 'T')} is`;
-      note = `Claude reads itineraries, contracts, purchase orders and invoices. ${which} only uploaded.`;
+      note = `Claude reads itineraries, contracts, purchase orders, invoices and payments. ${which} only uploaded.`;
     } else if (fileAsk.many) {
       const read = fileAsk.newTrip ? readable.slice(0, 1) : readable;
       const rest = [...kinds];
@@ -12577,15 +12579,15 @@
         }
       };
       // The customer's quote opens from the saved trip, in the panel beside the board.
-      const previewQuote = () => {
+      const previewQuote = (opener = quoteMenu) => {
         if (editing?.creating || changed()) {
           toast('info', 'Save the trip first', 'The customer quote opens from the saved trip.');
           return;
         }
-        openTripForm({ form: 'customer-quote', trip: editing.id }, quoteMenu);
+        openTripForm({ form: 'customer-quote', trip: editing.id }, opener);
       };
       quoteMenu.addEventListener('click', () => openItemsMenu(quoteMenu, [
-        { label: 'Preview and print customer quote', run: previewQuote },
+        { label: 'Preview and print customer quote', run: () => previewQuote() },
         { label: 'Calculator', run: () => openCalculator() },
         { label: 'Copy for QuickBooks', run: copyForQuickBooks },
         { label: 'Copy for invoice', run: copyForInvoice },
@@ -12613,38 +12615,63 @@
         needsLine.hidden = !missing.length;
         needsLine.textContent = missing.length ? `Still needed: ${missing.join(', ')}.` : '';
       };
-      // Each Billing section is its heading over its rows, in a tile, and its add.
-      billingViews.quote.appendChild(section('Estimate', linesBody, quoteMenu));
       // A kind's saved PDFs, each as something to open.
-      const paperItems = (labels, shown) => {
-        const docs = (trip.trip_documents || []).filter(doc => labels.includes(String(doc.label || '').toLowerCase()));
+      const paperItems = (type, shown) => {
+        const docs = (trip.trip_documents || []).filter(doc => String(doc.label || '').toLowerCase() === type);
         return docs.map(doc => ({
-          label: docs.length > 1 ? `${shown} · ${doc.created_at ? readDay(doc.created_at) : 'file'}` : shown,
+          label: docs.length > 1 ? `${shown[0].toUpperCase()}${shown.slice(1)} · ${doc.created_at ? readDay(doc.created_at) : 'file'}` : `Open ${shown}`,
           run: opener => openDocument(doc, opener, trip),
         }));
       };
-      /* What a section has to open, its saved PDFs and a customer form, is one
-         icon button on its heading: a press opens the only one, or a menu of
-         several. Null when there is nothing. */
-      const openButton = (items, label) => {
-        if (!items.length) return null;
+      /* What a row or a section has to open, its saved PDFs and the form the
+         app makes for it, is one icon button: a press opens the only one, or
+         a menu of several. `fill` gives it what it opens now, and it is
+         hidden while that is nothing. */
+      const openButton = label => {
         const button = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm');
         button.type = 'button';
-        const one = items.length === 1;
-        button.title = one ? items[0].label : label;
-        button.setAttribute('aria-label', button.title);
         button.appendChild(svgUse('#i-document', '16', '0 0 32 32'));
         button.lastChild.setAttribute('class', 'rux--btn__icon');
-        if (one) button.addEventListener('click', () => items[0].run(button));
-        else {
-          button.classList.add('rux--menu-button__trigger');
-          button.setAttribute('aria-haspopup', 'true');
-          button.setAttribute('aria-expanded', 'false');
-          button.addEventListener('click', () => openItemsMenu(button,
-            items.map(item => ({ label: item.label, run: () => item.run(button) })), label));
-        }
-        return button;
+        let items = [];
+        const fill = now => {
+          items = now;
+          const several = items.length > 1;
+          button.hidden = !items.length;
+          button.title = several ? label : items[0]?.label ?? '';
+          button.setAttribute('aria-label', button.title);
+          button.classList.toggle('rux--menu-button__trigger', several);
+          for (const [name, value] of [['aria-haspopup', 'true'], ['aria-expanded', 'false']]) {
+            if (several) button.setAttribute(name, value);
+            else button.removeAttribute(name);
+          }
+        };
+        button.addEventListener('click', () => {
+          if (items.length > 1) openItemsMenu(button, items.map(item => ({ label: item.label, run: () => item.run(button) })), label);
+          else items[0]?.run(button);
+        });
+        fill([]);
+        return { button, fill };
       };
+      /* A row with something to open is an item with the button over its end,
+         beside the row's own press, since a button cannot hold another. */
+      const withOpen = (row, items, label) => {
+        if (!items.length) return row;
+        const { button, fill } = openButton(label);
+        fill(items);
+        button.classList.add('scheduler-item__menu');
+        const item = el('div', 'scheduler-item');
+        item.append(row, button);
+        return item;
+      };
+      /* A saved PDF names its kind and not which PO, invoice or payment it is,
+         so it opens from its row while that is the only one, and from the
+         section's heading while there is none or several. */
+      const headPapers = {
+        contract: openButton('Signed quote PDFs'), po: openButton('Purchase order PDFs'),
+        invoice: openButton('Invoice documents'), payment: openButton('Payment PDFs'),
+      };
+      // Each Billing section is its heading over its rows, in a tile, and its add.
+      billingViews.quote.appendChild(section('Estimate', linesBody, headPapers.contract.button, quoteMenu));
 
       /* QUOTE SENT: the price the customer was sent, and the day, kept for
          Save from its dialog, and the Billing tile's first row. The quote
@@ -13009,35 +13036,32 @@
         const mark = svgUse(done ? '#i-checkmark--filled' : '#i-radio-button', '16', '0 0 32 32');
         mark.classList.add('scheduler-billing-step__mark');
         const top = el('span', 'scheduler-item__line');
-        top.append(el('span', `scheduler-item__name${done ? '' : ' scheduler-fleet-tile__none'}`, name),
-          el('span', 'scheduler-item__much', much));
-        row.append(mark, top, el('span', 'scheduler-item__meta', meta));
-        row.title = [name, meta, much].filter(Boolean).join(' · ');
+        top.append(el('span', `scheduler-item__name${done ? '' : ' scheduler-fleet-tile__none'}`, name));
+        // The amount leads the second line, which leaves the row's end to what it opens.
+        const state = el('span', 'scheduler-item__meta');
+        if (much) state.append(el('span', 'scheduler-item__much', much), ' · ');
+        state.append(meta);
+        row.append(mark, top, state);
+        row.title = [name, much, meta].filter(Boolean).join(' · ');
         row.addEventListener('click', () => press(row));
         return row;
       };
       const drawBilling = () => {
         const quoteRows = [], poRows = [], invoiceRows = [], paymentRows = [];
         const sent = editing.quoteSent;
-        quoteRows.push(step({ id: 'scheduler-f-bill-quotesent', name: 'Estimate sent', done: !!sent,
+        // The customer's quote is made from the saved trip, so a new one has none.
+        quoteRows.push(withOpen(step({ id: 'scheduler-f-bill-quotesent', name: 'Estimate sent', done: !!sent,
           much: sent ? usd(sent.price) : '', meta: sent ? (sent.on ? readDay(sent.on) : 'No date') : 'Not sent',
-          press: () => openQuoteSentDialog() }));
+          press: () => openQuoteSentDialog() }),
+        editing.creating ? [] : [{ label: 'Open customer quote', run: previewQuote }], 'Customer quote'));
+        const signed = paperItems('contract', 'signed quote');
+        headPapers.contract.fill(stepOn('contractSigned') ? [] : signed);
         if (stepOn('contractSigned')) {
           const contract = contractNow();
-          const row = step({ id: 'scheduler-f-bill-contract', name: 'Signed quote', done: !!contract,
+          quoteRows.push(withOpen(step({ id: 'scheduler-f-bill-contract', name: 'Signed quote', done: !!contract,
             meta: contract ? [contract.on ? readDay(contract.on) : 'No date', contract.note].filter(Boolean).join(' · ') : 'Not signed',
             // A contract a draft set is marked to check until its window is Done.
-            drafted: contract?.drafted, press: () => openContractDialog() });
-          /* The signed PDF opens from the button the other sections' papers
-             have, over the row's end and beside its press, since a button
-             cannot hold another. It shows whether or not the step is marked. */
-          const paper = openButton(paperItems(['contract'], 'Open signed quote'), 'Signed quote PDFs');
-          if (paper) {
-            paper.classList.add('scheduler-item__menu');
-            const item = el('div', 'scheduler-item');
-            item.append(row, paper);
-            quoteRows.push(item);
-          } else quoteRows.push(row);
+            drafted: contract?.drafted, press: () => openContractDialog() }), signed, 'Signed quote PDFs'));
         }
         /* Then the approval to run before the trip is paid, which the owner
            alone sets: everyone else sees it once it is given, and cannot
@@ -13056,26 +13080,40 @@
         /* Each PO, invoice and payment is its own row, said as its window
            heads it, and opens that window on it. The first row of a list
            carries the list's id, where a warning's fix starts. */
-        const entryRows = (kind, rows, id) => rows.map((e, i) => {
-          const said = ENTRY_KINDS[kind].said(e);
-          return step({ id: i ? null : id, ...said, done: true, drafted: e.drafted,
-            press: () => openEntriesDialog(kind, { entry: e }) });
-        });
+        const entryRows = (kind, rows, id, papers, label, formOf = () => []) => {
+          const only = rows.length === 1;
+          headPapers[kind].fill(only ? [] : papers);
+          return rows.map((e, i) => {
+            const said = ENTRY_KINDS[kind].said(e);
+            return withOpen(step({ id: i ? null : id, ...said, done: true, drafted: e.drafted,
+              press: () => openEntriesDialog(kind, { entry: e }) }), [...formOf(e), ...(only ? papers : [])], label);
+          });
+        };
         // A list's add row opens its window on a new entry.
         const addRow = (kind, id) => {
           const { list, body } = rowList();
           body.appendChild(listAddRow({ label: ENTRY_KINDS[kind].add, id, onClick: () => openEntriesDialog(kind) }).li);
           return list;
         };
-        if (stepOn('poReceived')) poRows.push(...entryRows('po', poPending, 'scheduler-f-bill-po'));
+        poRows.push(...entryRows('po', stepOn('poReceived') ? poPending : [], 'scheduler-f-bill-po',
+          paperItems('po', 'purchase order PDF'), 'Purchase order PDFs'));
         /* The invoice in use, then any typed by hand, which a linked
            QuickBooks invoice leaves read-only, then any QuickBooks deleted or
            voided, kept for history. */
         const quickBooksNow = activeQuickBooksInvoice();
-        if (stepOn('invoiced')) invoiceRows.push(...entryRows('invoice', [...(quickBooksNow ? [quickBooksNow] : []),
+        const invoicePapers = paperItems('invoice', 'saved invoice PDF');
+        // The customer invoice is the QuickBooks invoice's own, so it opens from that row.
+        const customerInvoice = { label: 'View and print customer invoice',
+          run: opener => openTripForm({ form: 'customer-invoice', trip: editing.id }, opener) };
+        const invoices = [...(quickBooksNow ? [quickBooksNow] : []),
           ...invPending.filter(row => !row.qb_id && (row.number || row.amount != null || row.date)),
-          ...invPending.filter(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'))], 'scheduler-f-bill-invoices'));
-        paymentRows.push(...entryRows('payment', payPending, 'scheduler-f-bill-payment'));
+          ...invPending.filter(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'))];
+        if (stepOn('invoiced')) {
+          invoiceRows.push(...entryRows('invoice', invoices, 'scheduler-f-bill-invoices', invoicePapers, 'Invoice documents',
+            e => (e === quickBooksNow ? [customerInvoice] : [])));
+        } else headPapers.invoice.fill([...(quickBooksNow ? [customerInvoice] : []), ...invoicePapers]);
+        paymentRows.push(...entryRows('payment', payPending, 'scheduler-f-bill-payment',
+          paperItems('payment', 'payment PDF'), 'Payment PDFs'));
         quoteSteps.replaceChildren(...quoteRows);
         poSteps.replaceChildren(...poRows);
         invoiceSteps.replaceChildren(...invoiceRows);
@@ -13084,7 +13122,7 @@
           ...(stepOn('poReceived') ? [addRow('po', 'scheduler-f-bill-pos')] : []));
         paymentBox.replaceChildren(...(paymentRows.length ? [paymentSteps] : []), addRow('payment', 'scheduler-f-bill-payments'));
         // A section with nothing in it is not shown.
-        poSection.hidden = !poBox.hasChildNodes() && !poPapers;
+        poSection.hidden = !poBox.hasChildNodes() && headPapers.po.button.hidden;
         invoiceSteps.hidden = !invoiceRows.length;
         drawSummary();
       };
@@ -13100,13 +13138,11 @@
 
       // Sent and signed are the estimate's own steps, a card under its lines.
       linesBody.appendChild(quoteSteps);
-      const poPapers = openButton(paperItems(['po'], 'Open purchase order PDF'), 'Purchase order PDFs');
-      const poSection = section('Purchase orders', poBox, poPapers);
+      const poSection = section('Purchase orders', poBox, headPapers.po.button);
       billingViews.po.appendChild(poSection);
 
       /* THE INVOICE IS ONE SECTION: its rows and, with no QuickBooks invoice,
-         the two ways to add one, made there or typed in by hand. Its heading
-         opens the customer invoice QuickBooks made and any saved PDF. */
+         the two ways to add one, made there or typed in by hand. */
       const invoiceBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       invoiceBody.appendChild(invoiceSteps);
       const quickBooksInvoice = activeQuickBooksInvoice();
@@ -13118,14 +13154,9 @@
           onClick: () => openEntriesDialog('invoice') }).li);
         invoiceBody.appendChild(list);
       }
-      const invoiceOpen = openButton([
-        ...(quickBooksInvoice ? [{ label: 'View and print customer invoice',
-          run: opener => openTripForm({ form: 'customer-invoice', trip: editing.id }, opener) }] : []),
-        ...paperItems(['invoice'], 'Open saved invoice PDF'),
-      ], 'Invoice documents');
-      const invoiceSection = section('Invoice', invoiceBody, invoiceOpen);
+      const invoiceSection = section('Invoice', invoiceBody, headPapers.invoice.button);
       invoiceSection.id = 'scheduler-billing-invoice';
-      billingViews.invoice.append(invoiceSection, section('Payments', paymentBox));
+      billingViews.invoice.append(invoiceSection, section('Payments', paymentBox, headPapers.payment.button));
 
       /* What is filled in once the trip is back, shown from its first day,
          or before it when actual miles are already in. */
@@ -19445,8 +19476,9 @@
   }
 
   /* After a change: the trip's documents are read again, the open editor's
-     Files list redraws from them without touching the form, and the board
-     reads its week, so the bar's mark and Open itinerary follow. */
+     Files list and Billing's rows, which open them, redraw from them without
+     touching the form, and the board reads its week, so the bar's mark and
+     Open itinerary follow. */
   async function refreshDocuments(tripId) {
     try {
       const { data, error } = await withTimeout(client.from('trip_documents')
@@ -19455,7 +19487,10 @@
       for (const trip of [panelArgs?.trip, panelIndex.trips.get(tripId)]) {
         if (trip?.id === tripId) trip.trip_documents = data || [];
       }
-      if (editing?.id === tripId && !panelEl.hidden) drawFiles(panelArgs?.trip);
+      if (editing?.id === tripId && !panelEl.hidden) {
+        drawFiles(panelArgs?.trip);
+        redrawContract();
+      }
     } catch { /* the week's read below brings the list back */ }
     await show();
   }
@@ -19526,7 +19561,7 @@
     });
   }
 
-  /* READING A PO, AN ITINERARY, A CONTRACT OR AN INVOICE, by the
+  /* READING A PO, AN ITINERARY, A CONTRACT, AN INVOICE OR A PAYMENT, by the
      trip-file-reader Edge Function with the reader's own Claude key or else
      the company's, both linked in Settings. Nothing is read by itself: a
      paper is read by Upload and read as it goes up, or by Read on the
@@ -19536,7 +19571,8 @@
      not the trip's; a contract the customer signed as Billing's Contract
      signed row, with who signed and when, and one not signed as a note
      saying so; an invoice as an invoice recorded by hand, or only compared
-     where the trip's invoice is in QuickBooks; and an itinerary on the Route
+     where the trip's invoice is in QuickBooks; a check, receipt or
+     remittance as a payment on Payments; and an itinerary on the Route
      tab of the leg and route it was handed, its stops replacing the leg's
      after the editor asks. A paper read where its trip is not open, as from
      the bar menu, opens the trip on that tab. A new trip's files go up with
@@ -19551,6 +19587,8 @@
       done: ['The contract is read', 'Check Contract signed on Billing, then Save.'] },
     Invoice: { name: 'invoice', tab: 'billing', lay: answer => layInvoiceReading(answer),
       done: ['The invoice is read', 'Check Invoices and Payments on Billing, then Save.'] },
+    Payment: { name: 'payment', tab: 'billing', lay: answer => layPaymentReading(answer),
+      done: ['The payment is read', 'Check Payments on Billing, then Save.'] },
   };
   const READ_FAILED = {
     'no-key': () => ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
@@ -19619,9 +19657,7 @@
      invoice recorded by hand with its number, else the first with none,
      else a new one, and says a total that is not the quoted price or a
      customer who is not the trip's. Each payment the paper shows received
-     is added to Payments, marked to check, unless one with its reference,
-     or its amount on its day, is there already; on a trip whose invoice or
-     payments are in QuickBooks, which keeps them, it is only said. */
+     is laid as `layPayments` says. */
   async function layInvoiceReading(answer) {
     const result = await applyDraft({}, true);
     const { said } = result;
@@ -19657,24 +19693,47 @@
         said.push(`The invoice is for ${usdCents(fill.amount)} and the quoted price is ${usdCents(price)}. Check which is right.`);
       }
     }
-    const paid = answer.payments || [];
+    layPayments(answer.payments || [], said);
+    const onTrip = document.getElementById(DRAFT_CONTROLS.customer?.id)?.value.trim();
+    if (answer.customer && onTrip && !namesAgree(answer.customer, onTrip)) {
+      said.push(`The invoice bills ${answer.customer}, and this trip's customer is ${onTrip}. Check it is this trip's invoice.`);
+    }
+    if (!number && amount == null) said.push('No invoice number or total was found on it. Type them by hand.');
+    draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-billing'));
+  }
+
+  /* The payments a paper shows, onto Payments: each is added, marked to
+     check, unless one with its reference, or its amount on its day, is there
+     already; on a trip whose invoice or payments are in QuickBooks, which
+     keeps them, it is only said. Answers how many were there already. */
+  function layPayments(paid, said) {
     const kept = p => payPending.some(row => (p.ref && row.ref && folded(row.ref) === folded(p.ref))
       || (row.amount != null && round2(Number(row.amount)) === round2(p.amount) && (!p.date || !row.date || row.date === p.date)));
     const fresh = paid.filter(p => !kept(p));
     const paymentWords = p => [usdCents(p.amount), p.method && p.method.toLowerCase(), p.date && `on ${legDay(p.date)}`,
       p.ref && `ref ${p.ref}`].filter(Boolean).join(' ');
-    if (fresh.length && (books || payPending.some(row => row.qb_id))) {
+    if (fresh.length && (activeQuickBooksInvoice() || payPending.some(row => row.qb_id))) {
       for (const p of fresh) said.push(`The paper shows a payment of ${paymentWords(p)} that QuickBooks does not have here. Check it in QuickBooks.`);
     } else if (fresh.length) {
       payPending.push(...fresh.map(p => ({ method: p.method, amount: money(String(p.amount)), date: p.date, ref: p.ref, drafted: true })));
       redrawPayments();
       refreshDirty();
     }
+    return paid.length - fresh.length;
+  }
+
+  /* A check's, receipt's or remittance's reading onto Payments, with the
+     notice above it, which says a payment that is there already, one with
+     no amount, and a payer who is not the trip's customer. */
+  async function layPaymentReading(answer) {
+    const result = await applyDraft({}, true);
+    const { said } = result;
+    if (layPayments(answer.payments || [], said)) said.push('This payment is on Payments already, so it was not added again.');
+    if (!answer.payments?.length) said.push('No amount was found on it. Add the payment by hand.');
     const onTrip = document.getElementById(DRAFT_CONTROLS.customer?.id)?.value.trim();
-    if (answer.customer && onTrip && !namesAgree(answer.customer, onTrip)) {
-      said.push(`The invoice bills ${answer.customer}, and this trip's customer is ${onTrip}. Check it is this trip's invoice.`);
+    if (answer.payer && onTrip && !namesAgree(answer.payer, onTrip)) {
+      said.push(`The payment is from ${answer.payer}, and this trip's customer is ${onTrip}. Check it is this trip's payment.`);
     }
-    if (!number && amount == null) said.push('No invoice number or total was found on it. Type them by hand.');
     draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-billing'));
   }
 

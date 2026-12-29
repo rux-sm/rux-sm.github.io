@@ -2,7 +2,7 @@
 // Edge runtime and under Node, where scheduler/tools/check-trip-file-reader.mjs
 // sends it a stand-in table and a stand-in Claude API. It keeps the Claude API
 // keys that turn on reading a trip's files, by the Settings page's Claude tile,
-// and reads a trip's PO, itinerary or contract with them for the trip editor,
+// and reads a trip's PO, itinerary, contract, invoice or payment with them for the trip editor,
 // and an insurance certificate, medical card or licence copy for the
 // Documents page's form, and a customer's quote request for a new trip.
 //
@@ -34,7 +34,8 @@
 // order with each one's day and times, where and when it is let off at the
 // end, the headcount and the day-of contacts, in the fields a draft carries;
 // a contract answers whether it is signed, on what day and by whom, and the
-// trip's day and total it agrees to.
+// trip's day and total it agrees to; and a payment's check, receipt or
+// remittance answers its amount, day, method, reference and who paid.
 //
 // A PAPER READING takes a file the Documents page's form has picked and not
 // saved, sent in the body, and the kind of paper it is: a certificate answers
@@ -154,9 +155,14 @@ export type InvoiceRead = {
   number: string | null; date: string | null; amount: number | null; customer: string | null; notes: string | null
   payments: { amount: number; date: string; method: string; ref: string }[]
 }
+// What a payment reading answers: a check, a receipt or a transfer's remittance, as the one payment it shows.
+export type PaymentRead = {
+  amount: number | null; date: string | null; method: string | null; ref: string | null
+  payer: string | null; notes: string | null
+}
 // The ways the editor records a payment.
 export const PAYMENT_METHODS = ['Cash', 'Check', 'Card', 'ACH', 'Zelle', 'Other']
-export type Kind = 'po' | 'itinerary' | 'contract' | 'invoice' | 'certificate' | 'medical' | 'licence' | 'request'
+export type Kind = 'po' | 'itinerary' | 'contract' | 'invoice' | 'payment' | 'certificate' | 'medical' | 'licence' | 'request'
 // The most of a pasted request that is read.
 export const MAX_WORDS = 20_000
 // The office's own papers a reading takes, named by the page from what their kind does.
@@ -164,7 +170,7 @@ export const PAPER_KINDS = new Set<Kind>(['certificate', 'medical', 'licence'])
 // The endorsements the driver profile keeps.
 const ENDORSEMENTS = ['P', 'S', 'H', 'N', 'T', 'X']
 // The papers a reading takes, by their Files tab label.
-export const KINDS: Record<string, Kind> = { PO: 'po', Itinerary: 'itinerary', Contract: 'contract', Invoice: 'invoice' }
+export const KINDS: Record<string, Kind> = { PO: 'po', Itinerary: 'itinerary', Contract: 'contract', Invoice: 'invoice', Payment: 'payment' }
 // A reading, or why there is none: the key refused, no credit left on it,
 // the API declined the paper, its answer could not be read, or not reached.
 // `usage` is what it used, when the API answered at all.
@@ -287,20 +293,27 @@ export function cleanPo(read: PoRead) {
   }
 }
 
+const dollars = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null
+
+/* Payments kept to a payment row's shape, `{ method, amount, date, ref }`: up
+   to 10, each with an amount above nothing, a method of the editor's or
+   none, and the rest null where the paper does not say. */
+const cleanPayments = (read: { method: unknown; amount: unknown; date: unknown; ref: unknown }[]) => read
+  .map(p => ({ method: PAYMENT_METHODS.includes(p?.method as string) ? p.method as string : null, amount: dollars(p?.amount),
+    date: day(p?.date), ref: words(p?.ref, 60) }))
+  .filter(p => p.amount != null && p.amount > 0).slice(0, 10)
+
+// A check, receipt or remittance as the payment it shows, none without an amount, with who paid it.
+export function cleanPayment(read: PaymentRead) {
+  return { payments: cleanPayments([read]), payer: words(read.payer, 200), notes: words(read.notes, 500) }
+}
+
 /* An invoice kept to an invoice row's shape, `{ number, date, amount }`, with
-   whom it bills and each payment it shows received as a payment row's
-   shape, `{ method, amount, date, ref }`: up to 10, each with an amount above
-   nothing, a method of the editor's or none, and the rest null where the
-   paper does not say. */
+   whom it bills and each payment it shows received. */
 export function cleanInvoice(read: InvoiceRead) {
-  const dollars = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null
-  const payments = (Array.isArray(read.payments) ? read.payments : [])
-    .map(p => ({ method: PAYMENT_METHODS.includes(p?.method) ? p.method : null, amount: dollars(p?.amount),
-      date: day(p?.date), ref: words(p?.ref, 60) }))
-    .filter(p => p.amount != null && p.amount > 0).slice(0, 10)
   return {
     invoice: { number: words(read.number, 60), date: day(read.date), amount: dollars(read.amount) },
-    payments,
+    payments: cleanPayments(Array.isArray(read.payments) ? read.payments : []),
     customer: words(read.customer, 200),
     notes: words(read.notes, 500),
   }
@@ -521,6 +534,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if ('error' in got) return reply(got.error === 'unavailable' ? 502 : 400, { error: got.error })
       return reply(200, kind === 'po' ? cleanPo(got.ok as PoRead)
         : kind === 'invoice' ? cleanInvoice(got.ok as InvoiceRead)
+          : kind === 'payment' ? cleanPayment(got.ok as PaymentRead)
           : kind === 'itinerary' ? cleanItinerary(got.ok as ItineraryRead) : cleanContract(got.ok as ContractRead))
     }
 

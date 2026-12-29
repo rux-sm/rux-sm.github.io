@@ -1443,8 +1443,12 @@
   background-clip: border-box;
 }
 [data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-quote-total { padding: var(--rux-spacing-03); }
+/* A row's button stands 16px from the card's edge in either card, and the
+   row's words stop 8px short of it. */
 [data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-item > .scheduler-billing-step { padding-inline-end: var(--rux-spacing-09); }
 [data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-item > .scheduler-item__menu { margin-block-start: 0; }
+[data-theme="rux-100"] .scheduler-billing-steps > .scheduler-item:only-child > .scheduler-billing-step { padding-inline-end: calc(var(--rux-spacing-09) + var(--rux-spacing-03)); }
+[data-theme="rux-100"] .scheduler-billing-steps > .scheduler-item:only-child > .scheduler-item__menu { inset-inline-end: var(--rux-spacing-05); }
 [data-theme="rux-100"] .scheduler-to-do--pane .rux--layer-three {
   --rux-field: var(--scheduler-raised);
   --rux-field-hover: var(--scheduler-raised-hover);

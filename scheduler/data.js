@@ -1332,8 +1332,6 @@
     // What the bar says for the trip's customer in place of its name, or null.
     shortNameOf: trip => (lists.customers || []).find(c => c.id === trip.customer_id)?.short_name ?? null,
     staffedUntil: iso(addDays(firstDayOf(new Date()), 14)),
-    // Each seat a button that fills it, logged in.
-    seatButtons: !!client,
     roadOf: (trip, key, id) => roadSaid.get(roadKeyOf(trip.id, key, id)) ?? null,
   });
   function barEl(b, driversById, busesById, statuses) {
@@ -2450,12 +2448,8 @@
     if (!bar.dataset.tripId) return;
     bar.addEventListener('pointerdown', down => {
       if (down.button !== 0 || down.target.closest('[data-card-opener], [data-back-ask]')) return;
-      // A finger's hold on a driver's name opens their seat menu instead.
-      const seat = down.pointerType === 'touch' ? seatUnder(down.target) : null;
-      if (seat) { holdSeat(seat, down); return; }
-      // A seat button and the +1 are pressed for their list, as a mark is for its tip.
-      if (down.target.closest('[data-menu-opener]')) return;
-      carryTrip(bar, down);
+      // A trip that cannot be carried opens its menu once a finger has held it.
+      if (carryTrip(bar, down) === null && down.pointerType === 'touch' && !barsInHand) holdBar(bar, down);
     });
   }
 
@@ -2463,8 +2457,10 @@
      keyboard, with `down` null: a held Space lifts the selected trip as a
      held mouse button does, ↑ and ↓ carry it a row at a time, and letting go
      drops it through the same drop, with its warnings, its saving mark and
-     its Undo. Escape while it is held puts it back unsaved. For the keyboard
-     it answers `{ step, finish }`, or null for a trip that cannot move. */
+     its Undo. Escape while it is held puts it back unsaved. A finger that
+     holds a trip and lets it go where it was opens its menu, which a finger
+     has no right-click for. For the keyboard
+     it answers `{ step, finish }`, and for either null for a trip that cannot move. */
   function carryTrip(bar, down) {
     /* The trip open in the editor is locked on the board, and so is a trip
        that is back. A bus a partner covers is taken back on the Assign tab,
@@ -2481,7 +2477,7 @@
     const startX = down?.clientX ?? 0, startY = down?.clientY ?? 0;
     const start = +bar.dataset.start, span = +bar.dataset.span;
     const fromBus = bar.dataset.busId || null;
-    let moved = false, done = false, target = null, tracks = [], unassignedRow = null, hold = 0;
+    let moved = false, strayed = false, done = false, target = null, tracks = [], unassignedRow = null, hold = 0;
     // The copy that rides with the pointer, where the bar sat when it lifted,
     // how far below the bar's top the pointer holds it, and the bar's height
     // above its track's top, which is where it lands in any row.
@@ -2636,6 +2632,8 @@
         // A draw or a read the drag held is owed now that nothing is in hand.
         if (drawOwed) drawHeld();
         if (liveHeld) setTimeout(liveRefresh, 0);
+        const held = touch && release && !strayed ? findBar(barRef(bar)) : null;
+        if (held) openBarMenu(held, down);
         return;
       }
       /* The copy settles flat into the row and the bar fades from where it
@@ -2669,6 +2667,7 @@
         if (dy < DRAG_THRESHOLD) return;
         lift();
       }
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > TOUCH_SLOP) strayed = true;
       ev.preventDefault();
       // Measured on every move, so a board wheeled while a bar is carried
       // still drops the trip on the row under the pointer.
@@ -14488,9 +14487,6 @@
     for (const bar of gridEl.querySelectorAll('.scheduler-bar[data-trip-id]')) {
       const open = isEditorTrip(bar);
       bar.classList.toggle('scheduler-bar--open', open);
-      /* The trip in the editor holds its drivers unsaved there, so its seats
-         and "+1" are no buttons: inert, a press on one is a press on the bar. */
-      for (const seat of bar.querySelectorAll('[data-menu-opener]')) if (seat.inert !== open) seat.inert = open;
       const ring = bar.querySelector(':scope > .scheduler-bar__open-ring');
       if (open && !ring) bar.append(openRing());
       else if (!open) ring?.remove();
@@ -16272,11 +16268,8 @@
      `Rux.anchorTo` places one with `fit`, so it never covers its button.
      `grows` marks a list that fills after it opens, which takes its side
      for the size it can grow to, so it does not cross its button once
-     filled. `beside` opens it at its button's end side instead, level with
-     the button's top and slid up as far as it needs to fit, or at its start
-     side where the end has no room, as a bar's pill opens its list beside
-     itself, where the bar's cards open. */
-  function placeMenu(menu, e, from, { end = false, matchWidth = false, grows = false, beside = false } = {}) {
+     filled. */
+  function placeMenu(menu, e, from, { end = false, matchWidth = false, grows = false } = {}) {
     const page = pageEl?.getBoundingClientRect() ?? { top: 0, left: 0 };
     menu.classList.add('rux--layer-two');
     menu.hidden = false;
@@ -16311,15 +16304,7 @@
     const vh = document.documentElement.clientHeight;
     let x = fit(px, width, vw);
     let y = fit(py, height, vh);
-    if (from && beside) {
-      const r = from.getBoundingClientRect();
-      const gap = window.Rux?.floatGap?.(menu) ?? 0;
-      const tall = grows ? Math.max(height, parseFloat(getComputedStyle(menu).maxBlockSize) || 0) : height;
-      x = r.right + gap + width <= vw - MENU_SPACING ? r.right + gap : Math.max(0, r.left - gap - width);
-      y = Math.max(0, Math.min(r.top, vh - MENU_SPACING - tall));
-      const room = Math.floor(vh - MENU_SPACING - y);
-      if (height > room) menu.style.maxBlockSize = `${room}px`;
-    } else if (from) {
+    if (from) {
       const r = from.getBoundingClientRect();
       const gap = window.Rux?.floatGap?.(menu) ?? 0;
       const fitsStart = r.left + width <= vw - MENU_SPACING;
@@ -16413,19 +16398,48 @@
     // On touch a hold lifts the bar for dragging and can also fire this event,
     // so the menu stays shut while a finger carries a bar.
     if (touchDragging) return;
-    // A driver's name opens their seat menu, which a finger's hold has opened already.
-    const seat = seatUnder(e.target);
-    if (seat) { if (!(heldSeat && e.pointerType === 'touch')) openSeatMenu(seat, e); return; }
-    /* The menu acts on the bar under the pointer, so that bar is the one
-       picked, and its card waits until the menu shuts, so one thing floats
-       over the week at a time. */
+    openBarMenu(bar, e);
+  });
+  /* The menu acts on the bar under the pointer, so that bar is the one
+     picked, and its card waits until the menu shuts, so one thing floats
+     over the week at a time. */
+  function openBarMenu(bar, e) {
     menuHidesCard = true;
     selectBar(bar);
     placeBarOpen();
     prepareBarMenu(bar);
     stowBarTitles(bar);
     popMenuAt(barMenu, e);
-  });
+  }
+  /* A finger holding still on a trip that cannot be carried, one that is
+     back or a partner's, opens its menu, timed and bounded as an empty
+     cell's hold is. The tap that ends the hold selects nothing. A trip that
+     can be carried opens it from `carryTrip`. */
+  let heldBar = false;
+  function holdBar(bar, down) {
+    heldBar = false;
+    const mine = ev => ev.pointerId === down.pointerId;
+    const move = ev => {
+      if (mine(ev) && Math.hypot(ev.clientX - down.clientX, ev.clientY - down.clientY) > TOUCH_SLOP) end();
+    };
+    const up = ev => { if (mine(ev)) end(); };
+    const end = () => {
+      clearTimeout(hold);
+      gridEl.removeEventListener('pointermove', move);
+      gridEl.removeEventListener('pointerup', up);
+      gridEl.removeEventListener('pointercancel', up);
+    };
+    const hold = setTimeout(() => { end(); heldBar = true; openBarMenu(bar, down); }, TOUCH_HOLD_MS);
+    gridEl.addEventListener('pointermove', move);
+    gridEl.addEventListener('pointerup', up);
+    gridEl.addEventListener('pointercancel', up);
+  }
+  gridEl.addEventListener('click', e => {
+    if (!heldBar || !e.target.closest('.scheduler-bar')) return;
+    heldBar = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 
   /* The browser leaves a tooltip under the pointer showing when the menu
      opens there, over its first items, so the bar's tooltips are put away
@@ -16455,6 +16469,9 @@
     if (item.id !== 'scheduler-bar-menu-open' && !barMenuFromScreen) cardAwayFor = barKey(bar);
     window.Rux?.menu?.close?.(barMenu);
     barMenu.hidden = true;
+
+    const line = item.closest('[data-menu-seat]');
+    if (line) { pressSeatItem(bar, line, item); return; }
 
     if (item.id === 'scheduler-bar-menu-open') {
       const ref = barRef(bar);
@@ -16612,7 +16629,7 @@
   function openScreenMenu(bar, btn) {
     if (!barMenu) return;
     prepareBarMenu(bar);
-    for (const item of barMenu.querySelectorAll(':scope > .rux--menu-item')) if (!SCREEN_MENU.has(item.id)) item.hidden = true;
+    for (const item of barMenu.querySelectorAll(':scope > :is(.rux--menu-item, .rux--menu-item-group)')) if (!SCREEN_MENU.has(item.id)) item.hidden = true;
     for (const rule of barMenu.querySelectorAll(':scope > .rux--menu-item-divider')) rule.hidden = true;
     const cancel = document.getElementById('scheduler-bar-menu-cancel');
     let rule = cancel?.previousElementSibling;
@@ -16682,6 +16699,7 @@
     drawSheetItem(bar);
     drawQuoteItem(bar);
     drawInvoiceItem(bar);
+    drawSeatItems(bar);
     if (bar.dataset.cancelled != null) readOnlyMenu(bar);
     // Call or text rings the card's Needs bell while a driver on this bus is to be told of a change.
     const tells = barFacts.get(bar)?.tells ?? [];
@@ -16758,9 +16776,10 @@
   }
 
   /* Saves one driver's status: the seat's, which for a relief is the
-     person's at either end of the bus. */
+     person's at either end of the bus, and for a co-driver riding from
+     another bus is theirs there. */
   async function setDriverStatus(bar, driverId, role, value) {
-    const found = barCrew(bar);
+    const found = barCrew(bar, { riders: true });
     const target = found?.crew.find(c => !c.needed && String(c.driverId) === driverId && c.role === role);
     if (!target || target.status.value === value) return;
     const { trip } = found;
@@ -17240,10 +17259,13 @@
     return svg;
   }
 
-  // A row of a list dropped from the board, its `data` the dataset a pick reads.
-  function menuItem(label, { data, icon, note, title, checked, disabled } = {}) {
+  /* A row of a list dropped from the board, its `data` the dataset a pick
+     reads. `radio` makes it one of a group, `sub` is the menu it opens, and
+     `bare` leaves out the check's column, for a menu that has none. */
+  function menuItem(label, { data, icon, note, title, checked, disabled, radio, sub, bare } = {}) {
     const item = el('li', disabled ? 'rux--menu-item rux--menu-item--disabled' : 'rux--menu-item');
-    item.setAttribute('role', 'menuitem');
+    item.setAttribute('role', radio ? 'menuitemradio' : 'menuitem');
+    if (radio) item.setAttribute('aria-checked', String(!!checked));
     item.tabIndex = -1;
     if (disabled) item.setAttribute('aria-disabled', 'true');
     Object.assign(item.dataset, data);
@@ -17252,19 +17274,22 @@
     if (checked) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
     const mark = el('div', 'rux--menu-item__icon');
     if (icon) mark.appendChild(typeof icon === 'string' ? svgUse(icon, '16', '0 0 32 32') : icon);
-    item.append(check, mark, el('div', 'rux--menu-item__label', label));
-    if (note) item.appendChild(el('div', 'rux--menu-item__shortcut', note));
+    if (!bare) item.append(check);
+    item.append(mark, el('div', 'rux--menu-item__label', label));
+    if (note || sub) {
+      const end = el('div', 'rux--menu-item__shortcut', note);
+      if (sub) end.replaceChildren(svgUse('#i-caret--right', '16', '0 0 32 32'));
+      item.appendChild(end);
+    }
+    if (sub) {
+      item.setAttribute('aria-haspopup', 'true');
+      item.setAttribute('aria-expanded', 'false');
+      item.appendChild(sub);
+    }
     return item;
   }
+  const menuRule = () => { const r = el('li', 'rux--menu-item-divider'); r.setAttribute('role', 'separator'); return r; };
   const assignItem = (label, { id, ...rest } = {}) => menuItem(label, { ...rest, data: id != null ? { assignDriver: id } : null });
-
-  // A pick from a seat's list of drivers, for the seat `role`: answers whether it was one.
-  async function pickDriverItem(item, bar, role = 'driver') {
-    if (item.dataset.assignDriver) await assignDriver(bar, item.dataset.assignDriver, role);
-    else if (item.hasAttribute('data-assign-remove')) removeDriver(bar, false, role);
-    else return false;
-    return true;
-  }
 
   /* A seat of the bar's bus, the Driver seat unless `role` names another,
      where the board can fill it: a seat the bus has on, on a leg with dates,
@@ -17279,25 +17304,24 @@
   const seatsDriver = bar => !!bar.dataset.assignmentId && !isEditorTrip(bar)
     && !bar.classList.contains('scheduler-bar--saving') && !bar.classList.contains('scheduler-bar--back')
     && !!barSeat(bar)?.range;
-  /* Fills a list with the drivers for a seat `seatToFill` found, a seat
-     button's on the bar or the phone sheet's Change driver: the driver in
+  /* Fills a list with the drivers for a seat `seatToFill` found, one in the
+     bar's menu or the phone sheet's Change driver: with `lead`, the driver in
      the seat now, checked, then every free driver in rank order, one whose
      licence or medical card runs out before the seat's days end marked with
      a red alert, and one kept apart from a driver on the trip or
      back-to-back short of rest with a warning, then the busy ones, greyed with what they
      are on. A filled seat's driver and Take off this seat lead the list,
-     above a rule, so neither is scrolled past. A relief's seat is ranked on its own hours, as a driver is checked for
+     above a rule, so neither is scrolled past; the bar's menu has both
+     already, so its list goes without them. A relief's seat is ranked on its own hours, as a driver is checked for
      it. The list says it is looking while the trips around the leg are
      read. */
-  async function fillAssignItems(found, list) {
+  async function fillAssignItems(found, list, { lead = true } = {}) {
     const { seat, range, assign, role } = found;
-    const rule = () => { const r = el('li', 'rux--menu-item-divider'); r.setAttribute('role', 'separator'); return r; };
-    const filled = seat?.driver_id != null;
     const current = [];
-    if (filled) {
+    if (lead && seat?.driver_id != null) {
       const remove = assignItem('Take off this seat', { icon: '#i-subtract' });
       remove.dataset.assignRemove = '';
-      current.push(assignItem(histDriverName(seat.driver_id), { checked: true, disabled: true, title: 'In this seat now' }), remove, rule());
+      current.push(assignItem(histDriverName(seat.driver_id), { checked: true, disabled: true, title: 'In this seat now' }), remove, menuRule());
     }
     const seq = ++assignSeq;
     list.replaceChildren(...current, assignItem('Finding free drivers…', { disabled: true }));
@@ -17330,7 +17354,7 @@
     const busy = ranked.filter(r => r.busy).map(pick);
     const picks = [
       ...(free.length ? free : [assignItem('No free drivers', { disabled: true })]),
-      ...(busy.length ? [rule(), ...busy] : []),
+      ...(busy.length ? [menuRule(), ...busy] : []),
     ];
     list.replaceChildren(...current, ...picks);
   }
@@ -17407,7 +17431,7 @@
 
   /* Seats a driver in `found`, a seat as `barSeat` gives it, saved at once,
      like a colour. `left` is the seat of the same trip a driver moves out of
-     for it, from the seat menu's Move to seat, and the two seats are one
+     for it, from the bar menu's Move to seat, and the two seats are one
      save. `caution` is what the notice says of the driver, which the list
      shows beside the name before the pick, and the notice names a driver
      the seat was taken from.
@@ -17523,7 +17547,7 @@
         ? { ...a, trip_drivers: (a.trip_drivers || []).filter(d => (RELIEF.has(role) ? d.role !== 'relief' : (d.role || 'driver') !== role)) } : a)) })),
   });
 
-  /* MOVE TO SEAT, from a driver's seat menu: the driver leaves their seat,
+  /* MOVE TO SEAT, from a driver's line in the bar's menu: the driver leaves their seat,
      `from`, the bar as `barRef` gives it with the `role` of the seat they
      are in, for the seat `role` of the same bus, held to a seat list's rules:
      a driver already in another seat of this bus is not seated, nor one on
@@ -17888,142 +17912,118 @@
     document.getElementById('scheduler-unassign-ok').textContent = 'Remove';
   });
 
-  /* A DRIVER'S SEAT MENU, from a right-click or a finger's hold on their name
-     in a seat on a bar, in place of the bar's menu, because the name is what
-     was pressed. Open driver, Call and Text as the roster's menu has them,
-     and Remind, or Tell while the leg changed for them since they said yes,
-     which press the Contact list's button for their seat, asking first as it
-     does; then their answer, the five dispatch sets on the Assign tab, saved
-     at once; then Move to seat, the bus's other seats that are on, and Take
-     off this vehicle, which is a seat list's Take off this seat. The trip
-     open in the editor keeps the bar's menu, whose drivers it holds. */
-  const seatMenu = document.getElementById('scheduler-seat-menu');
-  let seatMenuFor = null;
-  const seatUnder = target => {
-    const crew = target.closest?.('.scheduler-bar__crew > .scheduler-crew[data-seat][data-driver-id]');
-    const bar = crew?.closest('.scheduler-bar');
-    return bar?.dataset.tripId && gridEl.contains(bar) && !isEditorTrip(bar) && seatMenu ? crew : null;
+  /* THE BAR MENU'S DRIVERS, a line for each seat on the bar's bus. A filled
+     one says who is in it behind the mark of their answer, and opens what can
+     be done with them: their answer, the five dispatch sets on the Assign
+     tab, saved at once; Change driver, the seat's ranked drivers; Move to
+     seat, the bus's other seats that are on; Take off this seat; Open
+     driver, Call and Text as the roster's menu has them; and Remind, or Tell
+     while the leg changed for them since they said yes, which press the
+     Contact list's button for their seat, asking first as it does. A seat to
+     fill opens its ranked drivers. The trip open in the editor has none,
+     since the editor holds its drivers, nor has a cancelled one. */
+  const barSeats = document.getElementById('scheduler-bar-menu-seats');
+  const subMenu = (label, items, cls = '') => {
+    const menu = el('ul', `rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items ${cls}`.trim());
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', label);
+    menu.tabIndex = -1;
+    menu.append(...items);
+    return menu;
   };
-  function openSeatMenu(crew, e) {
-    const bar = crew.closest('.scheduler-bar');
-    const role = crew.dataset.seat;
-    const found = barCrew(bar);
-    const c = found?.crew.find(x => !x.needed && String(x.driverId) === crew.dataset.driverId && x.role === role);
-    const driver = c?.who ?? driverById(crew.dataset.driverId);
-    if (!c || !driver) return;
-    seatMenuFor = { ref: barRef(bar), role, driverId: String(c.driverId), driver };
-    seatMenu.setAttribute('aria-label', crewName(c));
-    const byId = id => document.getElementById(`scheduler-seat-menu-${id}`);
-    byId('call').hidden = !driver.phone;
-    byId('text').hidden = !driver.phone && !chatOf(driver);
-    byId('phone').textContent = driver.phone ? showPhone(driver.phone) : '';
+  // The ranked drivers for a seat, read each time the list opens.
+  const driversMenu = label => {
+    const menu = subMenu(label, [], 'scheduler-long-menu');
+    menu.dataset.menuDrivers = '';
+    return menu;
+  };
+  function drawSeatItems(bar) {
+    const found = isEditorTrip(bar) || bar.dataset.cancelled != null ? null : barCrew(bar, { riders: true });
+    const placeholder = !!found && window.SchedulerBilling.placeholder(found.trip);
+    const writes = !!client && !!found && seatsDriver(bar);
+    const lines = (found?.crew ?? []).map(c => {
+      const fills = writes && !!seatToFill(bar, c.role);
+      if (c.needed && (placeholder || !fills)) return null;
+      const seat = SEAT_LABEL[c.role];
+      const label = c.needed ? `Assign ${seat.toLowerCase()}` : `${seat} · ${crewName(c)}`;
+      return menuItem(label, {
+        bare: true,
+        data: { menuSeat: c.role, ...(c.needed ? {} : { menuDriver: c.driverId }) },
+        icon: c.needed ? '#i-add' : Bar.answerMark(c, null) ?? '#i-user',
+        sub: c.needed ? driversMenu(label) : seatActions(bar, found, c, writes, fills),
+      });
+    }).filter(Boolean);
+    barSeats.replaceChildren(...lines);
+    barSeats.parentElement.hidden = !lines.length;
+  }
+  // What a filled seat's line opens.
+  function seatActions(bar, found, c, writes, fills) {
+    const driver = c.who ?? driverById(c.driverId);
+    // Their answer, a radio group of the five, theirs checked, each with the mark the bar shows for it; it saves, so it needs the log-in.
+    const answers = el('li', 'rux--menu-item-radio-group');
+    answers.setAttribute('role', 'none');
+    const group = el('ul');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Their answer');
+    group.append(...DRIVER_STATUSES.map(st => {
+      const mark = Bar.answerMark({ ...c, status: st }, null);
+      // The label says it already, so a screen reader hears it once.
+      mark?.setAttribute('aria-hidden', 'true');
+      return menuItem(st.label, { radio: true, checked: st.value === c.status.value, icon: mark, data: { driverStatus: st.value } });
+    }));
+    answers.append(group);
+
+    // The bus's other seats that are on, each with who is in it now. A relief's is on where the Route tab marks one on this bus.
+    const rows = seatRowsOf(found.trip, found.assign);
+    const seats = writes ? ROLES.filter(r => r.role !== c.role
+      && (RELIEF.has(r.role) ? rows.some(d => d.role === r.role) : activeRolesOf(found.assign).has(r.role))) : [];
+    const move = seats.map(r => {
+      const now = rows.find(d => (d.role || 'driver') === r.role)?.driver_id;
+      return menuItem(now != null ? `${r.label} · ${histDriverName(now)}` : r.label,
+        { icon: svgUse(r.icon, '16', r.box), data: { seatRole: r.role } });
+    });
+
     const changed = window.SchedulerDriverJob?.changesSince(found.trip, c.legKey, c.driverId, c.row,
       { busesById: panelIndex.buses, driversById: panelIndex.driversById, nameOf: requirementLabel }) ?? [];
-    const reached = !!client && (!!driver.phone || !!chatOf(driver));
-    byId('remind').hidden = !reached || changed.length > 0;
-    byId('tell').hidden = !reached || !changed.length;
-
-    /* Their answer, a radio group of the five, theirs checked, each with the
-       mark or icon the seat wears for it on the bar;
-       it saves, so it needs the log-in. */
-    const answers = byId('answers');
-    answers.replaceChildren(...DRIVER_STATUSES.map(st => {
-      const on = st.value === c.status.value;
-      const opt = el('li', 'rux--menu-item');
-      opt.setAttribute('role', 'menuitemradio');
-      opt.setAttribute('aria-checked', String(on));
-      opt.tabIndex = -1;
-      opt.dataset.driverStatus = st.value;
-      const check = el('div', 'rux--menu-item__selection-icon');
-      if (on) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
-      const mark = el('div', 'rux--menu-item__icon');
-      const glyph = Bar.crewGlyph({ ...c, status: st }, null);
-      if (glyph) mark.appendChild(Bar.glyphEl(glyph));
-      opt.append(check, mark, el('div', 'rux--menu-item__label', st.label));
-      const state = Bar.answerMark({ ...c, status: st }, null);
-      if (state) {
-        // The label says it already, so a screen reader hears it once.
-        const end = el('div', 'rux--menu-item__shortcut');
-        end.setAttribute('aria-hidden', 'true');
-        end.appendChild(state);
-        opt.appendChild(end);
-      }
-      return opt;
-    }));
-    answers.parentElement.hidden = !client;
-
-    // The bus's other seats that are on, each with who is in it now.
-    const writes = seatsDriver(bar);
-    // A relief's seat is on where the Route tab marks one on this bus.
-    const rows = seatRowsOf(found.trip, found.assign);
-    const seats = writes ? ROLES.filter(r => r.role !== role
-      && (RELIEF.has(r.role) ? rows.some(d => d.role === r.role) : activeRolesOf(found.assign).has(r.role))) : [];
-    byId('seats').replaceChildren(...seats.map(r => {
-      const now = rows.find(d => (d.role || 'driver') === r.role)?.driver_id;
-      const item = el('li', 'rux--menu-item');
-      item.setAttribute('role', 'menuitem');
-      item.tabIndex = -1;
-      item.dataset.seatRole = r.role;
-      const icon = el('div', 'rux--menu-item__icon');
-      icon.appendChild(svgUse(r.icon, '16', r.box));
-      item.append(el('div', 'rux--menu-item__selection-icon'), icon,
-        el('div', 'rux--menu-item__label', now != null ? `${r.label} · ${histDriverName(now)}` : r.label));
-      return item;
-    }));
-    byId('move').hidden = !seats.length;
-    byId('remove').hidden = !writes;
-    tidyRules(seatMenu);
-    popMenuAt(seatMenu, e);
+    const texts = !!driver?.phone || !!chatOf(driver);
+    const act = (label, seatAct, icon, note) => menuItem(label, { icon, note, data: { seatAct } });
+    const menu = subMenu(crewName(c), [
+      ...(client ? [answers] : []),
+      menuRule(),
+      ...(fills ? [menuItem('Change driver', { icon: '#i-user', sub: driversMenu('Change driver') })] : []),
+      ...(move.length ? [menuItem('Move to seat', { icon: '#i-arrows--horizontal', sub: subMenu('Seats', move) })] : []),
+      ...(writes ? [act('Take off this seat', 'remove', '#i-subtract')] : []),
+      menuRule(),
+      act('Open driver', 'open', '#i-launch'),
+      ...(driver?.phone ? [act('Call', 'call', '#i-phone', showPhone(driver.phone))] : []),
+      ...(texts ? [act('Text', 'text', '#i-chat')] : []),
+      ...(client && texts ? [changed.length ? act('Tell', 'tell', '#r-notification--important') : act('Remind', 'remind', '#i-notification')] : []),
+    ]);
+    tidyRules(menu);
+    return menu;
   }
-  seatMenu?.addEventListener('click', e => {
-    const item = e.target.closest('.rux--menu-item');
-    if (!item || !seatMenuFor || item.getAttribute('aria-haspopup') === 'true') return;
-    const { ref, role, driverId, driver } = seatMenuFor;
-    window.Rux?.menu?.close?.(seatMenu);
-    seatMenu.hidden = true;
-    const bar = findBar(ref);
-    if (item.id === 'scheduler-seat-menu-open') openDriver(driverId);
-    else if (item.id === 'scheduler-seat-menu-call') follow(`tel:${dial(driver.phone)}`);
-    else if (item.id === 'scheduler-seat-menu-text') {
-      const to = chatOf(driver);
-      if (to) follow(to.link(), true);
-      else follow(`sms:${dial(driver.phone)}`);
-    } else if (!bar) toast('info', 'That trip is no longer on the board.');
-    else if (item.id === 'scheduler-seat-menu-remind' || item.id === 'scheduler-seat-menu-tell') {
-      openContactsFrom(bar, bar, barSeat(bar, role)?.seat?.id ?? null);
-    } else if (item.dataset.driverStatus) setDriverStatus(bar, driverId, role, item.dataset.driverStatus);
-    else if (item.dataset.seatRole) moveDriver(bar, driverId, false, { ...ref, role }, item.dataset.seatRole);
-    else if (item.id === 'scheduler-seat-menu-remove') removeDriver(bar, false, role);
+  // One item of a seat's line in the bar's menu, pressed.
+  function pressSeatItem(bar, line, item) {
+    const { menuSeat: role, menuDriver: driverId } = line.dataset;
+    const { assignDriver: picked, driverStatus, seatRole, seatAct } = item.dataset;
+    if (picked) assignDriver(bar, picked, role);
+    else if (driverStatus) setDriverStatus(bar, driverId, role, driverStatus);
+    else if (seatRole) moveDriver(bar, driverId, false, { ...barRef(bar), role }, seatRole);
+    else if (seatAct === 'remove') removeDriver(bar, false, role);
+    else if (seatAct === 'open') openDriver(driverId);
+    else if (seatAct === 'call') follow(`tel:${dial(driverById(driverId).phone)}`);
+    else if (seatAct === 'text') {
+      const link = textLinkOf(driverById(driverId));
+      if (link) follow(link.href, link.away);
+    } else if (seatAct === 'remind' || seatAct === 'tell') openContactsFrom(bar, bar, barSeat(bar, role)?.seat?.id ?? null);
+  }
+  barMenu?.addEventListener('rux:menu-opened', e => {
+    const list = e.target;
+    if (list.dataset.menuDrivers == null) return;
+    const found = seatToFill(barMenuFor, list.closest('[data-menu-seat]').dataset.menuSeat);
+    if (!found) { list.replaceChildren(assignItem('This seat cannot be changed just now', { disabled: true })); return; }
+    fillAssignItems(found, list, { lead: false }).then(() => window.Rux.menu.refilled(list));
   });
-  seatMenu?.addEventListener('rux:menu-closed', e => { if (e.target === seatMenu) seatMenu.hidden = true; });
-  /* A finger holding still on a name in a seat opens its menu, timed and
-     bounded as a bar's hold is, in place of lifting the bar; `installDrag`
-     hands the press here. The tap that ends the hold selects nothing. */
-  let heldSeat = false;
-  function holdSeat(crew, down) {
-    heldSeat = false;
-    const mine = ev => ev.pointerId === down.pointerId;
-    const move = ev => {
-      if (mine(ev) && Math.hypot(ev.clientX - down.clientX, ev.clientY - down.clientY) > TOUCH_SLOP) end();
-    };
-    const up = ev => { if (mine(ev)) end(); };
-    const end = () => {
-      clearTimeout(hold);
-      gridEl.removeEventListener('pointermove', move);
-      gridEl.removeEventListener('pointerup', up);
-      gridEl.removeEventListener('pointercancel', up);
-    };
-    const hold = setTimeout(() => { end(); heldSeat = true; openSeatMenu(crew, down); }, TOUCH_HOLD_MS);
-    gridEl.addEventListener('pointermove', move);
-    gridEl.addEventListener('pointerup', up);
-    gridEl.addEventListener('pointercancel', up);
-  }
-  gridEl.addEventListener('click', e => {
-    if (!heldSeat || !seatUnder(e.target)) return;
-    heldSeat = false;
-    e.preventDefault();
-    e.stopPropagation();
-  }, true);
 
   // Opens the bar's trip on Details with the Email thread box asking, whose
   // Done fills the field for the trip's Save to write.
@@ -19844,7 +19844,7 @@
      disabled, with the reason as its label. `short` is the word under
      Itinerary, where a phone has no hover to show the name. */
   const SHORTCUT_ACTIONS = [
-    // A vehicle or a driver from a list, since a phone has no bar to drag or right-click, nor its seat buttons.
+    // A vehicle or a driver from a list, since a phone has no bar to drag or right-click.
     { id: 'move', get label() { return `Move to ${vehicleNoun(1)}`; }, icon: '#i-bus', get short() { return vehicleNoun(1, { capital: true }); }, keeps: true,
       blocked: () => null, run: (bar, slot) => openPick('bus', bar, slot) },
     { id: 'driver', label: 'Change driver', icon: '#i-user', short: 'Driver', keeps: true,
@@ -19859,24 +19859,16 @@
       run: bar => (bar.dataset.itineraryId ? openItinerary(bar)
         : uploadAsked(bar.dataset.tripId, 'Itinerary', barLeg(bar), barRoute(bar))) },
   ];
-  /* THE LISTS DROPPED FROM A BUTTON: a seat's drivers, from a seat on a
-     bar or the phone sheet's Driver row, which fill that seat alone; the
-     seats a bar's "+1" stands for, each of which drops its own drivers from
-     the same "+1"; and the vehicles, from the sheet's Bus row. A list from a
-     bar puts the trip's card away while it is open, as the bar's menu does,
-     so one thing floats over the week at a time. */
+  /* THE LISTS DROPPED FROM THE TRIP'S SCREEN: the Driver seat's drivers,
+     from its Driver row, and the vehicles, from its Bus row. */
   const pickMenu = document.getElementById('scheduler-pick-menu');
   let pickFor = null;
-  function openPick(kind, bar, slot, role = 'driver') {
+  function openPick(kind, bar, slot) {
     if (!pickMenu) return;
-    const filled = kind === 'driver' ? fillAssignItems(seatToFill(bar, role), pickMenu)
-      : kind === 'seats' ? fillSeatItems(bar, pickMenu) : fillBusItems(bar, pickMenu);
-    pickFor = { kind, bar, slot, role };
+    const filled = kind === 'driver' ? fillAssignItems(seatToFill(bar), pickMenu) : fillBusItems(bar, pickMenu);
+    pickFor = { kind, bar, slot };
     slot.setAttribute('aria-expanded', 'true');
-    // A pill on the bar opens its list beside itself, the card's buttons below.
-    const beside = !!slot.closest('.scheduler-bar');
-    if (beside) { menuHidesCard = true; placeBarOpen(); }
-    popMenuAt(pickMenu, { target: slot }, slot, { grows: !!filled, beside });
+    popMenuAt(pickMenu, { target: slot }, slot, { grows: !!filled });
     /* The drivers are read first, so their list is placed again once it
        holds them, on the side it opened on, and the focus goes to the first
        driver who can be picked, not to Take off this seat above them, which
@@ -19884,7 +19876,7 @@
        replaced, so the arrows and Escape still work in it. */
     filled?.then(() => {
       if (pickFor?.slot !== slot) return;
-      placeMenu(pickMenu, { target: slot }, slot, { grows: true, beside });
+      placeMenu(pickMenu, { target: slot }, slot, { grows: true });
       if (document.activeElement?.dataset?.assignDriver && pickMenu.contains(document.activeElement)) return;
       const rows = [...pickMenu.querySelectorAll('.rux--menu-item')]
         .filter(item => item.getAttribute('aria-disabled') !== 'true');
@@ -19898,10 +19890,13 @@
   pickMenu?.addEventListener('click', async e => {
     const item = e.target.closest('.rux--menu-item');
     if (!item || item.getAttribute('aria-disabled') === 'true' || !pickFor) return;
-    const { kind, bar, slot, role } = pickFor;
+    const { kind, bar } = pickFor;
     window.Rux?.menu?.close?.(pickMenu);
-    if (kind === 'seats') { openPick('driver', bar, slot, item.dataset.pickSeat); return; }
-    if (kind === 'driver') { await pickDriverItem(item, bar, role); return; }
+    if (kind === 'driver') {
+      if (item.dataset.assignDriver) await assignDriver(bar, item.dataset.assignDriver);
+      else if (item.hasAttribute('data-assign-remove')) removeDriver(bar);
+      return;
+    }
     const write = startBusMove(bar, item.dataset.moveBus);
     write.hold();
     await write.end();
@@ -19911,36 +19906,6 @@
     pickMenu.hidden = true;
     pickFor?.slot.setAttribute('aria-expanded', 'false');
     pickFor = null;
-    if (menuHidesCard) { menuHidesCard = false; placeBarOpen(); }
-  });
-  /* The seats a bar's "+1" stands for, the ones its drivers row has no room
-     for, in role order: each its seat's mark as the bar draws it, its name
-     and who is in it. One the board cannot fill shows greyed. */
-  function fillSeatItems(bar, list) {
-    const hidden = [...bar.querySelectorAll(':scope > .scheduler-bar__drivers > .scheduler-bar__crew:not(.scheduler-bar__crew--day) > .scheduler-crew[data-seat]')].slice(2);
-    list.replaceChildren(...hidden.map(seat => {
-      const role = seat.dataset.seat;
-      const fills = !!seatToFill(bar, role);
-      return menuItem(`${SEAT_LABEL[role] ?? 'Seat'} · ${seat.dataset.name}`, {
-        data: fills ? { pickSeat: role } : null,
-        icon: seat.querySelector(':scope > .scheduler-crew__mark svg')?.cloneNode(true),
-        disabled: !fills,
-      });
-    }));
-  }
-  /* A SEAT BUTTON ON A BAR drops that seat's drivers, and the "+1" the
-     seats it stands for; a second press on the one that is open puts its
-     list away. A seat the board cannot fill, as on a bus being saved, says
-     so. The press selects the trip, as a mark's does, in app.js. */
-  gridEl.addEventListener('click', e => {
-    const opener = e.target.closest('.scheduler-bar [data-menu-opener]');
-    const bar = opener?.closest('.scheduler-bar[data-trip-id]');
-    if (!bar || !gridEl.contains(bar)) return;
-    if (pickFor?.slot === opener) { window.Rux?.menu?.close?.(pickMenu); return; }
-    if (opener.matches('.scheduler-bar__more')) { openPick('seats', bar, opener); return; }
-    const role = opener.dataset.seat;
-    if (seatToFill(bar, role) && seatsDriver(bar)) openPick('driver', bar, opener, role);
-    else toast('info', 'This seat cannot be changed from the board just now. Open the trip to change it.');
   });
   /* The vehicles a trip can move to, in the board's order, so grouped by
      type: the free ones, each with its type's drawing or initial and its
@@ -19963,10 +19928,9 @@
       return off ? 'Out of service' : null;
     };
     const marked = rows.map(r => [r, busyOf(r)]);
-    const rule = () => { const r = el('li', 'rux--menu-item-divider'); r.setAttribute('role', 'separator'); return r; };
     const free = marked.filter(([, busy]) => !busy).map(([r]) => item(r, null));
     const busy = marked.filter(([, b]) => b).map(([r, b]) => item(r, b));
-    list.replaceChildren(...(free.length ? free : [assignItem(`No free ${vehicleNoun(2)}`, { disabled: true })]), ...(busy.length ? [rule(), ...busy] : []));
+    list.replaceChildren(...(free.length ? free : [assignItem(`No free ${vehicleNoun(2)}`, { disabled: true })]), ...(busy.length ? [menuRule(), ...busy] : []));
   }
 
   // The trip whose card shows all its updates, kept until the card leaves it.

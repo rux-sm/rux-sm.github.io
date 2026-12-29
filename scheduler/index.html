@@ -1216,55 +1216,6 @@
     </li>
   </ul>
 
-  <!-- A driver's seat menu, opened by right-clicking or holding their name
-       on a bar: the driver, then reaching them, then their answer, then
-       their seat. data.js fills the answers and the other seats, names
-       Remind Tell while the leg changed for them, and hides what cannot act. -->
-  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items" id="scheduler-seat-menu" role="menu" tabindex="-1" hidden>
-    <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-seat-menu-open">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-launch"/></svg></div>
-      <div class="rux--menu-item__label">Open driver</div>
-    </li>
-    <li class="rux--menu-item-divider" role="separator"></li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-seat-menu-call">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-phone"/></svg></div>
-      <div class="rux--menu-item__label">Call</div>
-      <div class="rux--menu-item__shortcut" id="scheduler-seat-menu-phone"></div>
-    </li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-seat-menu-text">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chat"/></svg></div>
-      <div class="rux--menu-item__label">Text</div>
-    </li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-seat-menu-remind">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-notification"/></svg></div>
-      <div class="rux--menu-item__label">Remind</div>
-    </li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-seat-menu-tell">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#r-notification--important"/></svg></div>
-      <div class="rux--menu-item__label">Tell</div>
-    </li>
-    <li class="rux--menu-item-divider" role="separator"></li>
-    <li class="rux--menu-item-radio-group" role="none"><ul role="group" aria-label="Their answer" id="scheduler-seat-menu-answers"></ul></li>
-    <li class="rux--menu-item-divider" role="separator"></li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" aria-haspopup="true" aria-expanded="false" id="scheduler-seat-menu-move">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--horizontal"/></svg></div>
-      <div class="rux--menu-item__label">Move to seat</div>
-      <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
-      <ul class="rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items" role="menu" aria-label="Seats" tabindex="-1" id="scheduler-seat-menu-seats"></ul>
-    </li>
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-seat-menu-remove">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-subtract"/></svg></div>
-      <div class="rux--menu-item__label">Take off this vehicle</div>
-    </li>
-  </ul>
-
   <!-- The selected trip's card: on a wider board a small card that floats
        clear of the trip, placed the way a tooltip is, so a selected trip
        loses none of its width or height, and on a phone the trip's screen
@@ -1272,9 +1223,8 @@
        beside the trip's bar and draws it. It lives here until then. -->
   <div class="scheduler-bar-shortcuts" id="scheduler-bar-shortcuts" role="group" aria-label="Trip shortcuts" hidden></div>
 
-  <!-- A list dropped from a button: a seat's drivers, from a seat on a bar or
-       the phone sheet's Change driver, the seats a bar's "+1" stands for, and
-       the sheet's Move to bus. data.js fills and places it. -->
+  <!-- A list dropped from a row of the trip's screen: Change driver's
+       drivers and Move to bus's vehicles. data.js fills and places it. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items scheduler-long-menu" id="scheduler-pick-menu" role="menu" tabindex="-1" aria-label="Pick" hidden></ul>
 
   <!-- The bar's context menu, opened by right-clicking a bar. data.js places
@@ -1296,6 +1246,11 @@
       <div class="rux--menu-item__label">Open trip</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-open-note" hidden></div>
     </li>
+    <li class="rux--menu-item-divider" role="separator"></li>
+    <!-- A line for each seat on the bar's bus: its driver, whose submenu holds
+         their answer, Change driver and the rest, or Assign driver, whose
+         submenu is the seat's ranked drivers. data.js draws them. -->
+    <li class="rux--menu-item-group" role="none" hidden><ul role="group" aria-label="Drivers" id="scheduler-bar-menu-seats"></ul></li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <!-- The worksheet that shows the price is right: the itinerary form's
          Detailed layout of the bar's leg, its miles a day, hours and price,

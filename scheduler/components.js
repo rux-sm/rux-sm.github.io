@@ -88,8 +88,6 @@
       saving: () => !!spec.state?.saving,
       // What the road says of a sample out, as the board's `roadOf` does.
       roadOf: () => spec.road ?? null,
-      // Seats as the full board draws them, buttons that fill each one.
-      seatButtons: true,
     });
     if (spec.state?.pressed) bar.setAttribute('aria-current', 'true');
     for (const c of spec.state?.classes ?? []) bar.classList.add(c);

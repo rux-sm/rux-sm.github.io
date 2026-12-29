@@ -388,16 +388,13 @@
     const mark = stage ? null : c.status?.mark;
     return mark ? stateMark(mark, c.status.label) : null;
   }
-  /* A SEAT, its answer's mark and who is in it. `press` makes it a button,
-     as the bar's Updates mark is, which opens data.js's list of
-     drivers for this seat alone; one that is not is the seat read. The mark
-     says who and how they answered, so a seat button is named by it, or by
-     the same words where it has none, and an empty one by its words. */
-  function crewEl(c, stage, press = false) {
+  /* A SEAT, its answer's mark and who is in it, read and never pressed: a
+     press on it is a press on the bar, and the bar's menu holds what can be
+     done with it. The mark says who and how they answered. */
+  function crewEl(c, stage) {
     const staged = !c.needed && stage;
-    const item = el(press ? 'button' : 'span', ['scheduler-crew', isRelief(c) && 'scheduler-crew--relief',
+    const item = el('span', ['scheduler-crew', isRelief(c) && 'scheduler-crew--relief',
       c.status?.value === 'declined' && !stage && 'scheduler-crew--declined'].filter(Boolean).join(' '));
-    if (press) menuOpener(item);
     const said = c.needed ? null
       : staged ? [c.label, c.who ? (c.who.name || c.who.short_name) : 'Unknown driver', STAGES[stage].words].join(' · ') : crewText(c);
     const glyph = crewGlyph(c, stage);
@@ -416,26 +413,15 @@
     item.appendChild(name);
     const state = answerMark(c, stage);
     if (state) item.appendChild(state);
-    if (press && said) {
-      if (glyph) name.setAttribute('aria-hidden', 'true');
-      else item.setAttribute('aria-label', said);
-    }
     // What crew-tip.js says of the seat where the row cuts it.
     item.dataset.name = c.needed ? name.textContent : c.who ? (c.who.name || c.who.short_name) : 'Unknown driver';
     item.dataset.said = c.needed ? `${c.label} · Seat to fill` : `${c.label} · ${staged ? STAGES[stage].words : c.status.label}`;
     if (c.driverId != null) item.dataset.driverId = c.driverId;
     // Where a relief at start hands the bus over, the stop road-bar.js marks their part done at.
     if (c.role === 'relief-start' && c.swapStop != null) item.dataset.handoff = String(c.swapStop);
-    // The seat it is, which its list fills and its menu acts on.
+    // The seat it is.
     item.dataset.seat = c.role;
     return item;
-  }
-  // Marks a button as one that drops a menu from the bar, which data.js opens and app.css fills under the pointer.
-  function menuOpener(button) {
-    button.type = 'button';
-    button.dataset.menuOpener = '';
-    button.setAttribute('aria-haspopup', 'menu');
-    button.setAttribute('aria-expanded', 'false');
   }
 
   /* A BUS A PARTNER COVERS has no seat of ours: the drivers row names the
@@ -838,9 +824,6 @@
     if (cancelled) crewBox.appendChild(noteEl('#i-error--outline', trip.cancellation_reason || 'No reason was written.', 'Reason'));
     else if (!assign && !placeholder) crewBox.appendChild(noteEl('#i-bus', `Needs a ${vehicleWord(1)}`, 'Crew'));
     const stage = stageOf(trip, leg, assign);
-    /* Every seat is a button on a board that asks for them, `seatButtons`,
-       a trip out on the road too, and not on a cancelled trip or one back. */
-    const press = !!board.seatButtons && !cancelled && !bar.classList.contains('scheduler-bar--back');
     /* A RELIEF STANDS ON THE DAY THEY DRIVE, a relief at start on the
        leg's first day and a relief at end on its last, counted from the
        bar's first day; the driver and co-driver stand in the head. standCrew
@@ -851,13 +834,13 @@
       if (!spread || !isRelief(c)) return null;
       return (c.role === 'relief-end' ? dayNumber(leg.to) - dayNumber(leg.from) : 0) - (place.cut ?? 0);
     };
-    const seats = crew.map(c => ({ c, el: crewEl(c, stage, press), day: dayOf(c) }));
+    const seats = crew.map(c => ({ c, el: crewEl(c, stage), day: dayOf(c) }));
     if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, stage));
     if (isSelfDrive(assign)) crewBox.appendChild(noteEl('#i-car', SELF_DRIVE_TEXT, 'Crew'));
     // Who drives this bar, for the driver grid to pick out.
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
     addRow(bar, 'scheduler-bar__drivers', crewBox);
-    crewLines.set(bar, { head: crewBox, seats, press, day: null });
+    crewLines.set(bar, { head: crewBox, seats, day: null });
     standCrew(bar, 0);
 
     bar.setAttribute('aria-label', [
@@ -884,7 +867,7 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   /* THE DRIVERS ROW, the bar's footer, as `draw` hands it over: each bar's
-     head crew, its seats and whether they are buttons, and the day the head
+     head crew, its seats and the day the head
      stood on when they were last stood. */
   const crewLines = new WeakMap();
   // A day, an ISO date, as a whole number of days, so two are counted apart.
@@ -897,8 +880,7 @@
      relief whose day it is, stand in the head in the order they drive. Two
      show there; past them the rest are a count, "+1", so two names read
      whole where three would each be cut, and crew-tip.js lists every seat
-     under the pointer. Where the seats are buttons the count is one too,
-     which drops a list of the seats it stands for. Every other relief
+     under the pointer. Every other relief
      stands on their own day, after the swap arrows, one at start from the
      day's start and one at end ending on the bar's end, as they get off
      early and on late, and the line over them stays empty. A relief whose day is not drawn, on a bar cut at the
@@ -908,7 +890,7 @@
     const line = crewLines.get(bar);
     if (!line || line.day === headDay) return;
     line.day = headDay;
-    const { head, seats, press } = line;
+    const { head, seats } = line;
     const row = head.parentElement;
     for (const n of line.stood ?? []) n.remove();
     for (const s of seats) s.el.remove();
@@ -924,11 +906,7 @@
     });
     const more = shown.length - 2;
     if (more > 0) {
-      const count = el(press ? 'button' : 'span', 'scheduler-bar__more', `+${more}`);
-      if (press) {
-        menuOpener(count);
-        count.setAttribute('aria-label', `${more} more ${more === 1 ? 'seat' : 'seats'}`);
-      }
+      const count = el('span', 'scheduler-bar__more', `+${more}`);
       head.appendChild(count);
       stood.push(count);
     }

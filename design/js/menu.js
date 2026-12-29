@@ -474,6 +474,15 @@
       if (s) close(s, { restoreFocus: true });
     },
     isOpen: surface => live.has(surface),
+    // A menu whose items arrived after it opened is placed again at its new
+    // size, and its first item takes the focus the opener was left holding.
+    refilled: surface => {
+      const state = live.get(surface);
+      if (!state) return;
+      anchor(surface, state.trigger);
+      const first = items(surface)[0];
+      if (first && document.activeElement === state.trigger) rove(surface, first);
+    },
     join,
     part,
   };

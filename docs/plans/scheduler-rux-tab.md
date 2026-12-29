@@ -59,9 +59,6 @@ None are open.
 
 ## Tasks
 
-- [ ] Deploy `scheduler-chat` from `scheduler/chat/`, whose `history` reads
-      only the question's own thread, the room for a room question; the
-      deployed one still reads the asker's exchanges from both.
-- [ ] After the deploy, ask Rux one real question in the Rux tab and one
-      with @Rux in the Team tab, and read each answer's `private_to` and
-      what a second account's page shows.
+- [ ] Ask Rux one real question in the Rux tab and one with @Rux in the Team
+      tab, and read each answer's `private_to` and what a second account's
+      page shows.

@@ -3951,14 +3951,17 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   color: var(--rux-icon-secondary);
 }
 .scheduler-billing-step--done .scheduler-billing-step__mark { color: var(--rux-support-success); }
-/* A step's files, as the signed quote's PDF, a line of links under the
-   steps, set in past the mark as the names are. */
-.scheduler-billing-step-files {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rux-spacing-02) var(--rux-spacing-05);
-  padding: var(--rux-spacing-02) var(--rux-spacing-05) var(--rux-spacing-03) calc(var(--rux-spacing-05) + 1rem + var(--rux-spacing-03));
+/* A step with a paper, as the signed quote's PDF, is an item with the paper's
+   button over its end, as a record's menu is, and its words stop short of
+   it. The row fills the item, so a last one holds the tile's space under its
+   words itself, and the button stays centred on the words. */
+.scheduler-billing-steps > .scheduler-item { padding-block: 0; }
+.scheduler-item > .scheduler-billing-step {
+  padding-inline-end: var(--rux-spacing-09);
+  border-radius: inherit;
 }
+.scheduler-item:last-child > .scheduler-billing-step { padding-block-end: calc(var(--rux-spacing-05) - 1px); }
+.scheduler-billing-steps > .scheduler-item:last-child > .scheduler-item__menu { margin-block-start: calc(-1 * var(--rux-spacing-02)); }
 .scheduler-billing-step:hover { background-color: var(--rux-layer-hover); }
 .scheduler-billing-step:focus-visible {
   outline: 2px solid var(--rux-focus);
@@ -7411,8 +7414,7 @@ html[data-scheduler-takeover] {
 .scheduler-thread-add,
 .scheduler-customer-near > button,
 .scheduler-files-earlier > button,
-.scheduler-files-note > button,
-.scheduler-billing-step-files > button {
+.scheduler-files-note > button {
   appearance: none;
   background: none;
   border: 0;
@@ -7425,8 +7427,8 @@ html[data-scheduler-takeover] {
    takes a press 44px tall, unseen above and below its line of words, which
    alone is too thin for a finger. */
 @media (pointer: coarse) {
-  :is(.scheduler-route-open, .scheduler-thread-add, .scheduler-thread-link, .scheduler-saved, .scheduler-customer-near > button, .scheduler-files-earlier > button, .scheduler-files-note > button, .scheduler-billing-step-files > button) { position: relative; }
-  :is(.scheduler-route-open, .scheduler-thread-add, .scheduler-thread-link, .scheduler-saved, .scheduler-customer-near > button, .scheduler-files-earlier > button, .scheduler-files-note > button, .scheduler-billing-step-files > button)::after {
+  :is(.scheduler-route-open, .scheduler-thread-add, .scheduler-thread-link, .scheduler-saved, .scheduler-customer-near > button, .scheduler-files-earlier > button, .scheduler-files-note > button) { position: relative; }
+  :is(.scheduler-route-open, .scheduler-thread-add, .scheduler-thread-link, .scheduler-saved, .scheduler-customer-near > button, .scheduler-files-earlier > button, .scheduler-files-note > button)::after {
     position: absolute;
     content: "";
     inset-block: min(0px, (100% - 2.75rem) / 2);

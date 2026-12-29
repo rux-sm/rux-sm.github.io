@@ -1436,15 +1436,15 @@
   gap: 2px;
   padding: var(--rux-spacing-03);
 }
-[data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-billing-step {
+[data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-billing-step,
+[data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-item > .scheduler-billing-step {
   padding: calc(var(--rux-spacing-03) - 1px);
   border-radius: var(--frame-radius-item);
   background-clip: border-box;
 }
 [data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-quote-total { padding: var(--rux-spacing-03); }
-[data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-billing-step-files {
-  padding: var(--rux-spacing-02) var(--rux-spacing-03) var(--rux-spacing-03) calc(2 * var(--rux-spacing-03) + 1rem);
-}
+[data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-item > .scheduler-billing-step { padding-inline-end: var(--rux-spacing-09); }
+[data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-item > .scheduler-item__menu { margin-block-start: 0; }
 [data-theme="rux-100"] .scheduler-to-do--pane .rux--layer-three {
   --rux-field: var(--scheduler-raised);
   --rux-field-hover: var(--scheduler-raised-hover);

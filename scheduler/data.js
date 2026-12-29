@@ -13024,28 +13024,24 @@
           press: () => openQuoteSentDialog() }));
         if (stepOn('contractSigned')) {
           const contract = contractNow();
-          quoteRows.push(step({ id: 'scheduler-f-bill-contract', name: 'Signed quote', done: !!contract,
+          const row = step({ id: 'scheduler-f-bill-contract', name: 'Signed quote', done: !!contract,
             meta: contract ? [contract.on ? readDay(contract.on) : 'No date', contract.note].filter(Boolean).join(' · ') : 'Not signed',
             // A contract a draft set is marked to check until its window is Done.
-            drafted: contract?.drafted, press: () => openContractDialog() }));
+            drafted: contract?.drafted, press: () => openContractDialog() });
+          /* The signed PDF opens from the button the other sections' papers
+             have, over the row's end and beside its press, since a button
+             cannot hold another. It shows whether or not the step is marked. */
+          const paper = openButton(paperItems(['contract'], 'Open signed quote'), 'Signed quote PDFs');
+          if (paper) {
+            paper.classList.add('scheduler-item__menu');
+            const item = el('div', 'scheduler-item');
+            item.append(row, paper);
+            quoteRows.push(item);
+          } else quoteRows.push(row);
         }
-        /* The signed quote's PDF opens from its line in the tile, under the
-           step it proves, the words in line with the steps' names. */
-        const signedDocs = (trip.trip_documents || []).filter(doc => String(doc.label || '').toLowerCase() === 'contract');
-        if (signedDocs.length) {
-          const files = el('div', 'scheduler-billing-step-files');
-          for (const doc of signedDocs) {
-            const link = el('button', 'rux--link', signedDocs.length > 1
-              ? `Open signed quote · ${doc.created_at ? readDay(doc.created_at) : 'file'}` : 'Open signed quote');
-            link.type = 'button';
-            link.addEventListener('click', () => openDocument(doc, link, trip));
-            files.appendChild(link);
-          }
-          quoteRows.push(files);
-        }
-        /* Then the approval to run before the trip is paid, under the signed
-           quote's files, which the owner alone sets: everyone else sees it
-           once it is given, and cannot press it. */
+        /* Then the approval to run before the trip is paid, which the owner
+           alone sets: everyone else sees it once it is given, and cannot
+           press it. */
         const approval = editing.payTerms;
         if (ownerNow || approval) {
           const terms = approval ? window.SchedulerBilling.TERMS[approval.terms] : null;

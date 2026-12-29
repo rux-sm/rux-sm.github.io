@@ -132,7 +132,7 @@ cancelled trip.
 | Route complete | Route, the switch at the foot | the route lacks nothing | `data.js` |
 | Vehicles, drivers | Assign: Assign best, a vehicle tile, Add vehicle | — | `data.js` |
 | Relief driver | Route: a stop's, the Pickup's or the Drop-off's window, Relief driver and Vehicle; Assign: Reliefs, a relief's tile | a vehicle saved, for the Vehicle select | `data.js`, `leg-facts.js` |
-| Estimate | Billing → Estimate: lines, Quoted price, Estimate sent, Signed quote, Approved to run unpaid | the approval is the owner's; a warning shows while a stop has no place on the map | `data.js`, `quote-lines.js` |
+| Estimate | Billing → Estimate: lines, Quoted price, Estimate sent, Signed quote with its PDF's button, Approved to run unpaid | the approval is the owner's; a warning shows while a stop has no place on the map; the PDF's button shows once a signed quote is in Files | `data.js`, `quote-lines.js` |
 | Purchase orders | Billing | the office asks for POs, or a PO is filed | `data.js`, `billing.js` |
 | Invoice | Billing: Invoice in QuickBooks, Manually enter invoice; Refresh from QuickBooks in its window; the heading's document icon for the customer invoice and saved PDFs | QuickBooks connected for the QuickBooks ones | `data.js`, `invoice-copy.js` |
 | Payments, Miles, Driver pay | Billing | Miles from the trip's first day; Get from Samsara, which fills each driver's, co-driver's and relief's miles; a bus marked Check miles is not filled, as Samsara's figures for it do not match | `data.js`, `billing.js` |

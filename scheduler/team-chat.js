@@ -153,7 +153,8 @@
 
   /* THE ACTION AND THE PANEL. The action sits before the Account action and
      is claimed by the shell like any header action, opening the panel that
-     its aria-controls names. */
+     its aria-controls names. The shell turns it into an X while the panel is
+     open, so the panel has no close button of its own. */
   const action = el('button', 'rux--header__action rux--btn rux--layout--size-lg rux--btn--ghost rux--btn--icon-only scheduler-team-action');
   action.type = 'button';
   action.setAttribute('aria-label', 'Team chat');
@@ -199,8 +200,7 @@
   credit.hidden = true;
   const soundBtn = iconButton('#i-volume--up', 'Sound for urgent messages');
   const notifyBtn = iconButton('#i-notification', 'Notifications');
-  const closeBtn = iconButton('#i-close', 'Close team chat');
-  bar.append(lead, credit, soundBtn, notifyBtn, closeBtn);
+  bar.append(lead, credit, soundBtn, notifyBtn);
   /* The tabs are a window's tab strip, `scheduler-record-switch`, built as
      Design's contained tabs; each carries a dot while it holds something
      unread. */
@@ -937,10 +937,6 @@
   panel.addEventListener('rux:header-panel-closed', () => {
     tabStops(false);
     closePicker();
-  });
-  closeBtn.addEventListener('click', () => {
-    if (isOpen()) action.click();
-    action.focus();
   });
 
   /* WRITING. The box grows with what is typed, up to a third of the panel.

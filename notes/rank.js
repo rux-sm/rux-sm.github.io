@@ -28,14 +28,16 @@
   const LENGTH = 0.75;  // how much a long name or text is held back
   const KEEP = 0.5;     // a row short of a word stays if it scores this much of the best
 
-  // What people and other systems call a thing, and the library's word for it.
+  // What people and other systems call a thing, and the library's words for it.
   // check-search.mjs fails on a right-hand word the library does not use.
   const ALSO = {
-    authorization: 'role', authorisation: 'role', bin: 'location', bom: 'bill material',
-    customer: 'business partner', delete: 'remove', dropship: 'direct delivery', 'drop ship': 'direct delivery',
-    gray: 'greyed', hold: 'blocked', inventory: 'stock', mrp: 'order planning', pallet: 'handling unit',
-    permission: 'role', po: 'purchase order', qty: 'quantity', reverse: 'correct', reversal: 'correct', rma: 'return', scrap: 'rejected',
-    so: 'sales order', spreadsheet: 'excel', stock: 'inventory', subcontractor: 'subcontract', undo: 'cancel', vendor: 'supplier', wo: 'production order',
+    add: ['create'], approval: ['approve'], authorization: ['role'], authorisation: ['role'], back: ['return'], bin: ['location'], bom: ['bill material'],
+    customer: ['business partner'], delete: ['remove'], deliver: ['delivery'], disappeared: ['hidden'], dropship: ['direct delivery'], 'drop ship': ['direct delivery'],
+    gray: ['greyed'], hold: ['blocked'], inventory: ['stock'], job: ['production order'], mrp: ['order planning'], new: ['create'],
+    outside: ['subcontract'], pallet: ['handling unit'], part: ['item'], permission: ['role'], plant: ['site'], po: ['purchase order'], qty: ['quantity'],
+    reverse: ['correct', 'cancel'], reversal: ['correct', 'cancel'], rma: ['return'], scrap: ['rejected'], 'set up': ['create'], setup: ['set up', 'create'],
+    so: ['sales order'], spreadsheet: ['excel'], stock: ['inventory'], subcontractor: ['subcontract'], suggested: ['planned'], supplier: ['business partner'],
+    undo: ['cancel', 'correct'], vendor: ['supplier', 'business partner'], wo: ['production order'],
   };
 
   // A word less its ending, so "receiving", "received" and "receives" are one.
@@ -103,8 +105,9 @@
       const also = [one, stem(one)].find((w) => Object.hasOwn(ALSO, w));
       if (one === pair) i += 1;
       const part = (word, last) => ({ word: stem(word), last });
-      const ways = one === pair ? [] : [[part(one, i === words.length - 1)]];
-      if (also) ways.push(split(ALSO[also]).map((word) => part(word, false)));
+      const end = i === words.length - 1;
+      const ways = [one.split(' ').map((word, k, both) => part(word, end && k === both.length - 1))];
+      if (also) for (const ours of ALSO[also]) ways.push(ours.split(' ').map((word) => part(word, false)));
       out.set(one, ways);
     }
     return [...out.values()];
@@ -120,21 +123,28 @@
       for (const [w, c] of words) if (same(w, word, last)) n += c;
       return n;
     };
-    const holding = (ways) => rows.map((r, i) => {
-      const most = (field) => Math.max(...ways.map((way) => Math.min(...way.map((part) => times(part, field)))));
-      return { i, name: most(r.name), text: most(r.text) };
-    }).filter((h) => h.name || h.text);
+    const part = (n, { held }) => n * (SATURATE + 1) / (n + held);
+    // What each row scores for one way of saying a word: more when few rows hold it.
+    const scored = (way) => {
+      const hits = rows.map((r, i) => {
+        const least = (field) => Math.min(...way.map((word) => times(word, field)));
+        return { i, name: least(r.name), text: least(r.text) };
+      }).filter((h) => h.name || h.text);
+      const rare = Math.log(1 + (rows.length - hits.length + 0.5) / (hits.length + 0.5));
+      return hits.map((h) => [h.i, rare * (NAME * part(h.name, rows[h.i].name) + part(h.text, rows[h.i].text))]);
+    };
     for (const ways of asked) {
-      let hits = holding(ways);
+      let hits = ways.flatMap(scored);
       if (!hits.length) {
         const meant = nearest(ways[0][0].word, rows);
-        if (meant) hits = holding([[{ word: meant, last: false }]]);
+        if (meant) hits = scored([{ word: meant, last: false }]);
       }
-      const rare = Math.log(1 + (rows.length - hits.length + 0.5) / (hits.length + 0.5));
-      const part = (n, { held }) => n * (SATURATE + 1) / (n + held);
-      for (const h of hits) {
-        found[h.i].score += rare * (NAME * part(h.name, rows[h.i].name) + part(h.text, rows[h.i].text));
-        found[h.i].words += 1;
+      // A row that holds a word two ways counts the better one, not both.
+      const most = new Map();
+      for (const [i, score] of hits) most.set(i, Math.max(score, most.get(i) ?? 0));
+      for (const [i, score] of most) {
+        found[i].score += score;
+        found[i].words += 1;
       }
     }
     const best = Math.max(0, ...found.map((f) => f.score));

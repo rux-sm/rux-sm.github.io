@@ -644,7 +644,7 @@
     {
       "code": "tdsls4534s000",
       "name": "Sales Order Line Status",
-      "purpose": "Lists a sales order line's activities and shows the next step to carry out.",
+      "purpose": "Shows how far a sales order line has got, such as whether it has shipped, and the next step to carry out.",
       "route": "Order Intake Workbench ➔ Order Lines ➔ References ➔ Status"
     },
     {

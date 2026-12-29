@@ -1315,7 +1315,7 @@ const ideaIndex = () => indexPage('Ideas', 'What a word means in LN, and why LN 
   ...[...concepts].sort(byName).map((c) => `<li><b><a class="rux--link" href="${hrefIdea(c.id)}"><span>${esc(c.name)}</span></a></b><p class="notes-quiet">${esc(c.purpose)}</p></li>`)]);
 
 // ---- search: one file, read by search.html ------------------------------------------
-// A problem is found by its symptom, a task by its title and the words of its
+// A problem is found by its symptom, a task by its title, its purpose and the words of its
 // steps, a screen by its name, code, route and purpose, an idea by its terms.
 // `n` is what names the row, a problem by its symptom, and rank.js counts a word
 // in it above one in the text.
@@ -1323,7 +1323,7 @@ const fold = (text) => text.toLowerCase().replace(/\s+/g, ' ').trim();
 const hit = (kind, name, text, href, title, rest) => ({ k: kind, n: fold(name), x: fold(text), h: href, t: title, r: rest });
 const searchIndex = () => [
   ...processes.flatMap((s) => tasksOf(s).flatMap((t) => drawing(s, t, () => [
-    hit('Task', t.title, `${s.title} ${t.title} ${t.session ?? ''} ${t.sessionCode ?? ''} ${(t.codes ?? []).join(' ')} ${rowsOf(t).map((r) => r.cells.map((c) => c.text).join(' ')).join(' ')}`,
+    hit('Task', t.title, `${s.title} ${t.title} ${t.session ?? ''} ${t.sessionCode ?? ''} ${(t.codes ?? []).join(' ')} ${t.achieves?.text ?? ''} ${rowsOf(t).map((r) => r.cells.map((c) => c.text).join(' ')).join(' ')}`,
       hrefTask(t.id), esc(t.title), esc(s.title)),
     ...t.problems.rows.map((row) => hit('Problem', row.cells[0].text, `${row.cells[0].text} ${row.cells[1].text}`, hrefTask(t.id), plainly(() => tokens(row.cells[0].tokens)), `<p>${tokens(row.cells[1].tokens)}</p>`)),
   ]))),

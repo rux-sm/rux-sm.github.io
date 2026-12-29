@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-22",
+  "updated": "2026-12-28",
   "route": "Procurement ➔ Orders ➔ Order Intake Workbench",
   "session": "Purchase Order Intake Workbench",
   "sessionCode": "tdpur4601m200",
@@ -24,10 +24,10 @@
     "tokens": [
       {
         "t": "text",
-        "v": "A list opens showing only the records you want, in the order you want, every time."
+        "v": "A list opens showing only the records you want, such as your own warehouse's, in the order you want, without typing the filter every time."
       }
     ],
-    "text": "A list opens showing only the records you want, in the order you want, every time."
+    "text": "A list opens showing only the records you want, such as your own warehouse's, in the order you want, without typing the filter every time."
   },
   "before": [],
   "why": {

@@ -27,7 +27,7 @@ const problems = [];
 
 // The rules rank.js states, each on rows small enough to read.
 const row = (n, x = '') => ({ n, x: `${n} ${x}`, h: n });
-const small = ready([row('receive the goods', 'take in what a supplier sent'), row('picking list whinh4525m100', 'print the list'), row('ship', 'send the goods out'), row('supplier', 'who sells it'), row('direct delivery', 'it goes past the warehouse')]);
+const small = ready([row('receive the goods', 'take in what a supplier sent'), row('picking list whinh4525m100', 'print the list'), row('ship', 'send the goods out'), row('supplier', 'who sells it'), row('direct delivery', 'it goes past the warehouse'), row('correct a count'), row('ship part of it'), row('item'), row('copy an item'), row('item group')]);
 const first = (typed) => rank(small, typed)[0]?.h ?? null;
 for (const [typed, want, rule] of [
   ['how do I receive it', 'receive the goods', 'common words count for nothing'],
@@ -37,6 +37,8 @@ for (const [typed, want, rule] of [
   ['4525', 'picking list whinh4525m100', 'part of a code is found'],
   ['vendor', 'supplier', "a word people use finds the library's"],
   ['drop ship', 'direct delivery', 'so do two words said together'],
+  ['undo', 'correct a count', 'a word can stand for more than one of them'],
+  ['spare part', 'ship part of it', 'the word typed counts for more than one it stands for'],
   ['recieve it', 'receive the goods', 'a typo is read as the nearest word'],
   ['payroll', null, 'a word no row holds finds nothing'],
   ['', null, 'nothing typed finds nothing'],
@@ -45,7 +47,7 @@ for (const [typed, want, rule] of [
 const questions = json('tools/search-questions.json'), rows = json('search.json');
 const index = ready(rows), pageOf = new Set(rows.map((r) => r.h));
 // A word the library stopped using leaves its row in the table finding nothing.
-for (const [said, ours] of Object.entries(ALSO)) for (const word of ours.split(' ')) {
+for (const [said, all] of Object.entries(ALSO)) for (const ours of all) for (const word of ours.split(' ')) {
   if (!rank(index, `${word} `).length) problems.push(`rank.js: ALSO reads "${said}" as "${ours}", and no row holds "${word}"`);
 }
 const asked = questions.filter((q) => q.pages.length), missed = [];

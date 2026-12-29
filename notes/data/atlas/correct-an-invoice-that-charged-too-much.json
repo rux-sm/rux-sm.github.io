@@ -24,10 +24,10 @@
     "tokens": [
       {
         "t": "text",
-        "v": "The customer has a credit note for the wrong invoice and a new invoice for the right amount."
+        "v": "A customer who was billed too much has a credit note for the wrong invoice and a new invoice for the right amount."
       }
     ],
-    "text": "The customer has a credit note for the wrong invoice and a new invoice for the right amount."
+    "text": "A customer who was billed too much has a credit note for the wrong invoice and a new invoice for the right amount."
   },
   "before": [
     {

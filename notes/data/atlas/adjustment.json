@@ -17,7 +17,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-23",
+  "updated": "2026-12-28",
   "route": "Warehousing ➔ Cycle Counting/Adjustment Orders ➔ Adjustment Orders",
   "session": "Adjustment Orders",
   "sessionCode": "whinh5120m000",
@@ -26,10 +26,10 @@
     "tokens": [
       {
         "t": "text",
-        "v": "The stock LN holds at a location is set to what is really there, with a reason, and the change is valued and posted."
+        "v": "The stock LN holds at a location is set to what is really on the shelf, with a reason, and the change is valued and posted."
       }
     ],
-    "text": "The stock LN holds at a location is set to what is really there, with a reason, and the change is valued and posted."
+    "text": "The stock LN holds at a location is set to what is really on the shelf, with a reason, and the change is valued and posted."
   },
   "before": [],
   "why": {

@@ -19,7 +19,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-23",
+  "updated": "2026-12-28",
   "route": "Manufacturing ➔ Job Shop ➔ Production Subcontracting ➔ Generate Subcontracting Purchase Documents",
   "session": "Generate Subcontracting Purchase Documents",
   "sessionCode": "tisfc2250m000",
@@ -28,10 +28,10 @@
     "tokens": [
       {
         "t": "text",
-        "v": "A production order's subcontracted operation gets a purchase order, its material is shipped to the subcontractor, and what comes back is received and used."
+        "v": "An outside company does one operation of a production order: it gets a purchase order, the parts are sent to it, and what comes back is received and used."
       }
     ],
-    "text": "A production order's subcontracted operation gets a purchase order, its material is shipped to the subcontractor, and what comes back is received and used."
+    "text": "An outside company does one operation of a production order: it gets a purchase order, the parts are sent to it, and what comes back is received and used."
   },
   "before": [
     {

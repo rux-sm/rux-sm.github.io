@@ -33,7 +33,7 @@
     "Manufacturing Engineer"
   ],
   "status": "draft",
-  "updated": "2026-12-23",
+  "updated": "2026-12-28",
   "route": "Manufacturing ➔ Job Shop ➔ Engineering ➔ Job Shop Routings",
   "session": "Job Shop Routings",
   "sessionCode": "tirou4100m000",
@@ -941,6 +941,44 @@
               }
             ],
             "text": "Use one that already exists at your site. Don't make a work center, task or machine here"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You need to change the steps or run times of an approved routing"
+              }
+            ],
+            "text": "You need to change the steps or run times of an approved routing"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Tick it on "
+              },
+              {
+                "t": "chip",
+                "v": "Job Shop Routings"
+              },
+              {
+                "t": "text",
+                "v": " and click "
+              },
+              {
+                "t": "button",
+                "label": "New Revision"
+              },
+              {
+                "t": "text",
+                "v": ". Change the new revision, then approve it and set both uses, as in steps 13 to 15"
+              }
+            ],
+            "text": "Tick it on Job Shop Routings and click New Revision. Change the new revision, then approve it and set both uses, as in steps 13 to 15"
           }
         ]
       },

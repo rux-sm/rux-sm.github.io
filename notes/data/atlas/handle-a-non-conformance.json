@@ -20,7 +20,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-11-12",
+  "updated": "2026-12-28",
   "route": "Manufacturing ➔ Job Shop ➔ Production Control ➔ Report Operations",
   "session": "Report Operations Completed",
   "sessionCode": "tisfc0130m000",
@@ -29,10 +29,10 @@
     "tokens": [
       {
         "t": "text",
-        "v": "A part rejected at an operation is recorded, reviewed, dispositioned and scrapped, with the write-off linked to the report."
+        "v": "A part rejected on the shop floor is recorded, reviewed, dispositioned and scrapped, with the write-off linked to the report."
       }
     ],
-    "text": "A part rejected at an operation is recorded, reviewed, dispositioned and scrapped, with the write-off linked to the report."
+    "text": "A part rejected on the shop floor is recorded, reviewed, dispositioned and scrapped, with the write-off linked to the report."
   },
   "before": [],
   "why": {

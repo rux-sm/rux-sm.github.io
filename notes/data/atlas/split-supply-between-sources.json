@@ -15,7 +15,7 @@
   "role": null,
   "roles": [],
   "status": null,
-  "updated": "2026-12-23",
+  "updated": "2026-12-28",
   "route": "Planning ➔ Master Data ➔ Sourcing ➔ Sourcing Strategy",
   "session": "Sourcing Strategy",
   "sessionCode": "cprpd7110m000",
@@ -24,10 +24,10 @@
     "tokens": [
       {
         "t": "text",
-        "v": "Planning covers one item from more than one source, such as making most of it and buying the rest."
+        "v": "Planning covers one item from more than one source, such as making most of it in house and buying the rest."
       }
     ],
-    "text": "Planning covers one item from more than one source, such as making most of it and buying the rest."
+    "text": "Planning covers one item from more than one source, such as making most of it in house and buying the rest."
   },
   "before": [
     {

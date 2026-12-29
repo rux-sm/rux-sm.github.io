@@ -1,9 +1,9 @@
-commit   68f8f92ab15c76d87f3fd5f42c7ade21be7eeb1f
-date     2026-12-29T05:03:52Z
-subject  docs(tasks): Write requisition and variance pages
+commit   8e049b27327cfca4c874565f26643d448291a043
+date     2026-12-29T05:23:44Z
+subject  docs(tasks): Name who an invoice fix is for
 contract 28 contract 
 tier     export
-sha256   26ad6a51f648c671a998f45954abbd39344479869b585e764cd048a8a46888b1
+sha256   fb6e6070ac8c6fc3af9041248d6547d42e423507bf2cccfa87627cdfa1c909e6
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --topics --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

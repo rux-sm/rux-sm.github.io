@@ -102,9 +102,9 @@ header's bar spans the window, with its menu button and name at the left and
 its actions at the right; the side nav stands at the left edge and the
 header's panels open at the right one. They are there on every page and in
 every theme, as Carbon's UI shell has them, so what a person reaches for never
-moves from one app to the next. Geist dark's bar keeps its own 16px
-around its 32px buttons. CSS draws all of it, so the first paint is
-the final layout. A narrow page's content is 76.25rem (1220px) centred in the
+moves from one app to the next. Geist dark's bar, and Rux 100's from 672px
+up, keep 16px around their 32px buttons. CSS draws all of it, so the first
+paint is the final layout. A narrow page's content is 76.25rem (1220px) centred in the
 window, as Geist's pages are, or the window where it is narrower: a reading
 width, right for prose and forms, and the default on every template. Beside a
 nav that stands open its text stands in the middle of the room beside the
@@ -126,10 +126,12 @@ Wide is one attribute on `<html>`, beside the grid's own modifier.
 
 A theme's corners are six values it says once in `css/rux-theme.css`, which
 Design's rules and an app's own parts read, each with a fallback of `0px`, so
-a theme that says none is square. An app's own parts read two of them:
+a theme that says none is square. An app's own parts read them by role:
 `--frame-radius-surface` for a box that stands on the page, such as a pane or
-a board, and `--frame-radius-item` for one that stands on a surface, such as
-a tile, a row, a cover or a picture. An app sets no corner of its own for a
+a board; `--frame-radius-item` for one that stands on a surface, such as a
+tile, a row, a cover or a picture; `--frame-radius-card` for a card;
+`--frame-radius-control` for a button or a field; and `--frame-radius-small`
+for a mark or a swatch. An app sets no corner of its own for a
 theme. A pane's edge is the theme's too: `--frame-edge-surface`, read with
 `0 solid transparent` to fall back on, so an app sets no line of its own for
 a theme either.

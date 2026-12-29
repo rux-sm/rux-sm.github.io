@@ -43,11 +43,12 @@
   families — white and g10 are identical to each other for all 62, and
   g90 and g100 are identical for 58 — so a dark theme has one set to take,
   not a palette to invent.
-  GEIST-DARK'S AND RUX 100'S TAGS ARE THE EXCEPTION. Their fill, hover and
-  ink are Geist's quiet badge, its subtle variant, as the scheduler's trips
+  GEIST-DARK'S AND RUX 100'S TAGS ARE THE EXCEPTION, both Geist's quiet
+  badge. Rux 100's are the hue's own 200, 300 and 900 steps, and its greys
+  the theme's. Geist dark's are its subtle variant, as the scheduler's trips
   already wear it: the hue's 200 step (300 for pink and teal) at 27%
   lightness with its chroma raised by 30%, 29% on hover, under the hue's
-  900 step, 4.57 to 1 at worst. Carbon's cyan
+  900 step, 4.57 to 1 at worst. In both, Carbon's cyan
   is Geist's blue, its magenta Geist's pink, and its three greys Geist's one.
 
   THE FOUR THAT ARE NOT COPIED are the only place a choice existed.
@@ -57,9 +58,10 @@
   exactly their own layer-01 — so each dark theme here takes its own. An
   inline notification sits on the page's own raised surface, which is what
   those themes redefine.
-  ANT-DARK AND GEIST-DARK ARE THE EXCEPTION: both draw a notification as an alert,
-  a tint of the kind's own hue inside a border of it, so their four are tints
-  rather than one neutral surface. Ant-dark takes Ant Design's own alert
+  ANT-DARK, GEIST-DARK AND RUX 100 ARE THE EXCEPTION: each draws a
+  notification as an alert, on a tint of the kind's own hue, so their four are
+  tints rather than one neutral surface. Rux 100 takes the hue's Geist 100
+  step. Ant-dark takes Ant Design's own alert
   fills; Geist publishes none, so each of its four is that theme's own support
   colour mixed 15% into its #000 page — measured at 14.7:1 or better for the
   text and 4.8:1 or better for the glyph.
@@ -71,9 +73,10 @@
   the root element rather than on it — copying Carbon verbatim keeps that
   identical rather than quietly improving it.
 
-  WHAT NONE OF THEM TOUCH. `syntax-*` (code-block colours) is not part of
-  any supplied palette, so every theme here leaves it alone: a dark theme
-  reads g100's values and Apple light white's.
+  `syntax-*`, THE CODE-BLOCK COLOURS, is not part of any supplied palette,
+  so every theme here but Rux 100 leaves it alone: a dark theme reads g100's
+  values and Apple light white's. Rux 100 sets each to the
+  nearest Geist step or its own white.
 
   `ai-*`, CARBON'S AI-FEATURE IDENTITY, IS CARBON'S DARK SET in geist-dark,
   ant-dark and apple-dark, copied from
@@ -1542,9 +1545,11 @@
 }
 
 /* ==========================================================================
-   RUX 100, rux's own theme: CARBON'S GEOMETRY ON ONE FLAT DARK GREY, with
-   white words. Its type, sizes and spacing are Carbon's Gray 100, and its
-   corners Geist's. Its surfaces, lines and main words are its own neutral greys, and
+   RUX 100, rux's own theme: CARBON'S PARTS ARRANGED AS GEIST'S ARE, ON ONE
+   FLAT DARK GREY, with white words. Its type, its control heights and its
+   steps of space are Carbon's; its corners, its top bar, its menus and its
+   nav's rows are Geist's, and docs/layout.md says which goes where. Its
+   surfaces, lines and main words are its own neutral greys, and
    every colour, the quiet greys and the light surfaces are Geist's.
 
    THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in two sets. `--r100-*` are the

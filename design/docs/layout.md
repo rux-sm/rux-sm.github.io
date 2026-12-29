@@ -30,7 +30,9 @@ A menu is the one exception, Geist's own: its rows stand 6px in from its
 edge, a row's first part 8px in from the row's, and the line between two
 groups runs the menu's full width, 6px clear of the rows. The account's panel
 is a menu too. A side nav, beside a page or behind the hamburger, is a list of
-places to go: its rows stand 8px in from its edge and 2px apart.
+places to go: its rows stand 8px in from its edge and 2px apart. A field's
+list has a menu's edge and rows, and its words start 16px from the list's
+edge, level with the field's.
 
 ## Three densities
 
@@ -59,7 +61,7 @@ surfaces side by side may differ; one surface never mixes two.
 
 | Height | What takes it |
 | :--- | :--- |
-| 48px | a table's row; every control on a phone, the top bar and its buttons among them |
+| 48px | a table's row; a large menu's row, which holds more than a line |
 | 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it; a side nav's row, beside a page or behind the hamburger |
 | 32px | a button in a head, a toolbar, a page's title row or the top bar; a menu's row, the account panel's among them; a small action inside content, such as a section's menu |
 | 24px | a tag, and a small avatar; a small tag is 18px |
@@ -125,12 +127,18 @@ once the page has scrolled under the bar, drawn in over the first 8px. A
 page that scrolls inside a box of its own, and not as a whole, never shows
 it.
 
-## A phone
+## A phone and a finger
 
-Below 672px every button and field in a head is 48px, for a finger, and a
-window's sides are 16px. The top bar is Carbon's there: 48px tall, on the
-window's edges, its buttons 48px squares. The 32px, the 12px and the 64px
-bar above are a pointer's.
+The heights above are a pointer's on a wide window. A narrow window and a
+touch screen each change them, and a phone is both.
+
+| | |
+| :--- | :--- |
+| Below 672px, touched or not | the top bar is Carbon's: 48px tall, on the window's edges, its buttons 48px squares; a head's or a toolbar's 32px buttons are 48px, with no 12px round them |
+| On a touch screen, at any width | a field and a 40px button are 48px, so a window's foot is 72px; a small button and every row of a menu, a field's list, a side nav and the account panel are 44px |
+| On a phone with no mouse | a window's sides are 16px |
+
+The top bar goes by width alone, so on a touch tablet its buttons stay 32px.
 
 ## Placing a new part
 

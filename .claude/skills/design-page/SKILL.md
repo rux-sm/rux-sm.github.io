@@ -66,7 +66,7 @@ call", take the default and say which one you took.
 | # | Question | The only answers | What it changes | Default |
 | :-- | :--- | :--- | :--- | :--- |
 | 1 | Page shape | the rows in §1 | which template you copy | the nearest row in §1 |
-| 2 | Theme | `white` `g10` `g90` `g100` `rux` | `data-theme` on `<html>` | `white`; `g10` when cards should stand off the page; `g90`/`g100` for a dark tool |
+| 2 | Theme | the ten in `design/docs/choices.md`, such as `white` `g10` `g90` `g100` `rux-100` | `data-theme` on `<html>` | `white`; `g10` when cards should stand off the page; `g90`/`g100` for a dark tool |
 | 3 | Header nav links | present, absent | the `<nav class="rux--header__nav">` block | present |
 | 4 | Field style | regular, fluid | the ten controls that have both: text input, text area, select, number input, search, date picker, time picker, dropdown, combo box, multi-select | regular |
 | 5 | Button kinds | primary, secondary, tertiary, ghost, danger, danger tertiary, danger ghost | the modifier on each `rux--btn` | one primary per view, secondary beside it, ghost for the quiet action |

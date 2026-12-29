@@ -3087,10 +3087,17 @@ a.rux--header__name,
    row's, and the line between two groups runs the menu's full width, 6px
    clear of the rows. A row is 32px, the height of the theme's buttons, where
    Geist's is 36px. A menu at Carbon's large size keeps it, since its rows
-   hold more than a line. */
+   hold more than a line. On a touch screen every row is 44px: a menu's grows
+   by the rule every theme has, above, and a list's and an overflow menu's
+   here, where their height is set. */
 [data-theme="rux-100"] .rux--menu:where(:not(.rux--menu--lg)) .rux--menu-item { block-size: 2rem; }
 [data-theme="rux-100"] :is(.rux--list-box__menu-item, .rux--overflow-menu-options__option) {
   --rux-layout-size-height-local: 2rem;
+}
+@media (pointer: coarse) {
+  [data-theme="rux-100"] :is(.rux--list-box__menu-item, .rux--overflow-menu-options__option) {
+    --rux-layout-size-height-local: 2.75rem;
+  }
 }
 [data-theme="rux-100"] :is(.rux--menu .rux--menu-item, .rux--overflow-menu-options__btn) { padding-inline: 8px; }
 [data-theme="rux-100"] .rux--menu-item-divider {

@@ -182,7 +182,7 @@ const mark = bar => {
   if (!['error', 'warning'].includes(m?.dataset.tone) || !said.startsWith('Alerts: ')) return null;
   return `${m.dataset.tone === 'error' ? 'red' : 'amber'} ${said.slice(8).split('. Updates: ')[0]}`;
 };
-const hue = bar => bar.classes().find(c => /^scheduler-bar--(blue|red|teal|green|purple|magenta|amber)$/.test(c))?.slice(15);
+const hue = bar => bar.classes().find(c => /^scheduler-bar--(blue|red|green|amber)$/.test(c))?.slice(15);
 
 let failed = 0;
 function expect(name, got, want) {
@@ -193,10 +193,10 @@ function expect(name, got, want) {
 
 console.log('\n  The trip bar');
 expect('each colour paints its hue, with no alert', drawn('trip-bar', 'Colours').map(b => [hue(b), mark(b)]),
-  [['blue', null], ['red', null], ['teal', null], ['green', null], ['purple', null], ['amber', null], ['blue', null]]);
+  [['blue', null], ['red', null], ['amber', null], ['green', null], ['blue', null]]);
 expect('only a trip that is back is marked back, which app.css draws outlined in place of its hue',
   drawn('trip-bar', 'Colours').map(b => b.classList.contains('scheduler-bar--back')),
-  [false, false, false, false, false, false, true]);
+  [false, false, false, false, true]);
 const [holder] = drawn('trip-bar', 'A placeholder');
 expect('a placeholder: no times, the named driver, no empty seat, no alert',
   [text(holder, '.scheduler-bar__dest > .scheduler-bar__at'), [...holder.querySelectorAll('.scheduler-crew__name')].map(n => n.textContent), mark(holder)],
@@ -656,7 +656,7 @@ expect('a trip late to the spot says how late after its times, and nothing once 
   })(), [['12', '12m late'], false]);
 expect('a trip in progress is green while its tag shows, and its own colour again once it goes',
   (() => {
-    const bar = lit('At the wheel'), hue = () => ['blue', 'red', 'teal', 'green', 'purple', 'amber'].filter(h => bar.classList.contains(`scheduler-bar--${h}`));
+    const bar = lit('At the wheel'), hue = () => ['blue', 'red', 'green', 'amber'].filter(h => bar.classList.contains(`scheduler-bar--${h}`));
     const was = [hue(), !!progress(bar)];
     RoadBar.draw(bar, null);
     return [was, hue(), bar.dataset.hueHeld ?? null];

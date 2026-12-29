@@ -245,7 +245,7 @@
    dark green, orange and red, each lightened to make 4.7 to 1 on its
    brightest bar, the amber.
    Geist's green and amber marks are already its text steps, and its red is
-   lifted a tenth toward white to clear the teal bar. Ant's bars are bright
+   lifted a tenth toward white to read on every bar. Ant's bars are bright
    enough that white itself
    holds only 4.5 to 5.2 on four of them, so their words take the palest
    tints that still show a hue, 4.7 to 1 or more on the blue and red bars,
@@ -387,9 +387,7 @@
 /* A LIGHT THEME'S TRIP BAR IS ITS LOW-CONTRAST NOTIFICATION: the notification's
    pale fill in place of the tag's stronger one, which becomes the hover step.
    Red, blue and green take the error, info and success fills, and amber the
-   warning one, above. A hue no notification has takes the same step of its own
-   colour: Carbon's 10 in white and g10, and in apple-light the tag tint
-   lightened as far as its red and blue fills are. The greys keep the tag fill,
+   warning one, above. The greys keep the tag fill,
    because their paler step is the board's own colour. */
 :is([data-theme="white"], [data-theme="g10"], [data-theme="apple-light"]) .scheduler-bar--red {
   --scheduler-bg: var(--rux-notification-background-error); --scheduler-hover: var(--rux-tag-background-red);
@@ -405,18 +403,6 @@
 :is([data-theme="white"], [data-theme="g10"], [data-theme="apple-light"]) {
   --scheduler-free-fill: var(--rux-notification-background-success);
 }
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--teal {
-  --scheduler-bg: var(--rux-teal-10); --scheduler-hover: var(--rux-tag-background-teal);
-}
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--purple {
-  --scheduler-bg: var(--rux-purple-10); --scheduler-hover: var(--rux-tag-background-purple);
-}
-[data-theme="apple-light"] .scheduler-bar--teal {
-  --scheduler-bg: color-mix(in srgb, var(--rux-tag-background-teal) 70%, #fff); --scheduler-hover: var(--rux-tag-background-teal);
-}
-[data-theme="apple-light"] .scheduler-bar--purple {
-  --scheduler-bg: color-mix(in srgb, var(--rux-tag-background-purple) 70%, #fff); --scheduler-hover: var(--rux-tag-background-purple);
-}
 /* APPLE-DARK'S BOARD IS CALENDAR'S, measured beside it: the trips lie on the
    window's own colour, which is this theme's page, where every other region
    is the raised grey. So the schedule's toolbar, bands and grid take the
@@ -427,7 +413,7 @@
    between days as between weeks. So every line in the schedule is that grey,
    and a day's rule is drawn at its whole strength where the other themes
    halve it. */
-[data-theme="apple-dark"] .scheduler-frame {
+[data-theme="apple-dark"] :is(.scheduler-frame, .scheduler-components__board) {
   --rux-layer: var(--rux-background);
   --rux-border-subtle-01: #404040;
   --scheduler-band-surface: var(--rux-background);
@@ -474,16 +460,12 @@
    whose 80 is its board, and its blue, red and green, whose heads are 60. */
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--gray      { --scheduler-tail: var(--rux-gray-30); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--blue      { --scheduler-tail: var(--rux-blue-20); }
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--teal      { --scheduler-tail: var(--rux-teal-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--green     { --scheduler-tail: var(--rux-green-20); }
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--purple    { --scheduler-tail: var(--rux-purple-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--red       { --scheduler-tail: var(--rux-red-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--amber     { --scheduler-tail: var(--rux-yellow-20); }
 :is([data-theme="g100"], [data-theme="g110"]) .scheduler-bar--gray      { --scheduler-tail: var(--rux-gray-80); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--blue      { --scheduler-tail: var(--rux-blue-70); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--teal      { --scheduler-tail: var(--rux-teal-80); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--green     { --scheduler-tail: var(--rux-green-70); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--purple    { --scheduler-tail: var(--rux-purple-80); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--red       { --scheduler-tail: var(--rux-red-70); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar--amber     { --scheduler-tail: var(--rux-yellow-80); }
 /* A DARK CARBON THEME'S BLUE, RED AND GREEN TRIPS ARE STEP 60, the
@@ -710,12 +692,12 @@
   margin-inline-end: -10px;
 }
 /* GEIST'S BARS ARE ITS SUBTLE BADGE, which Geist asks for on a dense surface:
-   the hue's 200 step (300 for pink and teal) at 27% lightness with its chroma
+   the hue's 200 step at 27% lightness with its chroma
    raised by 30%, under the hue's 900 step, read from Geist's own badge. Geist
    has no hover for a badge, so a hovered bar lifts two points of lightness,
-   the most the red and pink bars take with their text still at 4.5 to 1, and
-   the edge of a bar that runs on takes the text colour. Magenta is
-   Geist's pink and the greys its grey. */
+   the most the red bar takes with its text still at 4.5 to 1, and
+   the edge of a bar that runs on takes the text colour. The greys are
+   Geist's grey. */
 [data-theme="geist-dark"] {
   --scheduler-amber-bg: oklch(27% 0.0835 64.78);
   --scheduler-amber-fg: oklch(77.21% 0.1991 64.28);
@@ -734,17 +716,9 @@
   --scheduler-bg: var(--rux-tag-background-blue); --scheduler-hover: var(--rux-tag-hover-blue);
   --scheduler-fg: var(--rux-tag-color-blue); --scheduler-border: var(--rux-tag-color-blue);
 }
-[data-theme="geist-dark"] .scheduler-bar--teal {
-  --scheduler-bg: var(--rux-tag-background-teal); --scheduler-hover: var(--rux-tag-hover-teal);
-  --scheduler-fg: var(--rux-tag-color-teal); --scheduler-border: var(--rux-tag-color-teal);
-}
 [data-theme="geist-dark"] .scheduler-bar--green {
   --scheduler-bg: var(--rux-tag-background-green); --scheduler-hover: var(--rux-tag-hover-green);
   --scheduler-fg: var(--rux-tag-color-green); --scheduler-border: var(--rux-tag-color-green);
-}
-[data-theme="geist-dark"] .scheduler-bar--purple {
-  --scheduler-bg: var(--rux-tag-background-purple); --scheduler-hover: var(--rux-tag-hover-purple);
-  --scheduler-fg: var(--rux-tag-color-purple); --scheduler-border: var(--rux-tag-color-purple);
 }
 [data-theme="geist-dark"] .scheduler-bar--gray {
   --scheduler-bg: var(--rux-tag-background-gray); --scheduler-hover: var(--rux-tag-hover-gray);
@@ -795,7 +769,7 @@
   opacity: 1;
   color: var(--geist-gray-900);
 }
-[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal) :is(.scheduler-bar__times, .scheduler-bar__drivers) {
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green) :is(.scheduler-bar__times, .scheduler-bar__drivers) {
   color: var(--scheduler-fg);
 }
 /* Its rest meter is Geist's purple 400, the step its edges take, so a
@@ -1168,7 +1142,7 @@
    so is the header over them.
    Unassigned, a darker tint of the board elsewhere, is the same sheet, its
    italic No bus saying what the row is. */
-[data-theme="rux-100"] :is(.rux--header, .scheduler-frame, .scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, .scheduler-record .rux--side-panel, #scheduler-view-menu, #scheduler-panel-menu),
+[data-theme="rux-100"] :is(.rux--header, .scheduler-frame, .scheduler-components__board, .scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, .scheduler-record .rux--side-panel, #scheduler-view-menu, #scheduler-panel-menu),
 [data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print {
   --rux-border-subtle-01: var(--r100-line);
   --scheduler-region: var(--r100-page);
@@ -1184,7 +1158,7 @@
   --rux-layer: var(--scheduler-region);
   --rux-layer-hover: var(--scheduler-region-hover);
 }
-[data-theme="rux-100"] :is(.scheduler-frame, .scheduler-aside, .scheduler-to-do--pane) {
+[data-theme="rux-100"] :is(.scheduler-frame, .scheduler-aside, .scheduler-to-do--pane, .scheduler-components__board) {
   --rux-layer: var(--scheduler-region);
   --rux-layer-hover: var(--scheduler-region-hover);
   --scheduler-band-surface: var(--scheduler-region);
@@ -1285,7 +1259,7 @@
    writing. At the lowest weight, so the selection, the same trip's ring
    and focus draw over it. A grey trip, in Carbon's grey, keeps none. A
    trip that is back or cancelled has its bus tile's, below. */
-:where([data-theme="rux-100"]) .scheduler-bar:where(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
+:where([data-theme="rux-100"]) .scheduler-bar:where(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
   outline: 1px solid var(--scheduler-border);
   outline-offset: -1px;
 }
@@ -1440,18 +1414,6 @@
   --scheduler-border: var(--geist-red-400);
   --scheduler-strong: var(--geist-red-1000);
 }
-/* THE COLOURS THE OFFICE PICKS ARE GEIST'S OWN PAIRS, as the status
-   colours are: each hue's 100 for the surface, its 900 for the words and
-   marks, its 1000 for the destination, its 200 on hover, its 400 for the
-   edge and its 600 for a stop ahead. */
-[data-theme="rux-100"] .scheduler-bar--purple {
-  --scheduler-dim: var(--geist-purple-600);
-  --scheduler-bg: var(--geist-purple-100);
-  --scheduler-fg: var(--geist-purple-900);
-  --scheduler-hover: var(--geist-purple-200);
-  --scheduler-border: var(--geist-purple-400);
-  --scheduler-strong: var(--geist-purple-1000);
-}
 /* Rux 100's open slot in the roster is Geist's green, as its green trip is:
    green 100 for the fill, 400 for the edge and 900 for the check. */
 [data-theme="rux-100"] {
@@ -1475,14 +1437,6 @@
 /* A relief on a later day of a trip in progress stands on its tail, so what
    their seat cuts out of is the tail's green. */
 [data-theme="rux-100"] .scheduler-bar--green[data-progress] > .scheduler-bar__drivers > .scheduler-bar__crew--day { --scheduler-fill: var(--scheduler-tail); }
-[data-theme="rux-100"] .scheduler-bar--teal {
-  --scheduler-dim: var(--geist-teal-600);
-  --scheduler-bg: var(--geist-teal-100);
-  --scheduler-fg: var(--geist-teal-900);
-  --scheduler-hover: var(--geist-teal-200);
-  --scheduler-border: var(--geist-teal-400);
-  --scheduler-strong: var(--geist-teal-1000);
-}
 
 /* Gray 90's sheet holds its card on the sheet's own layer, layer-01: Carbon's link blue is 3.3 to 1 on Gray 90's layer-02 and 4.9 here, as on
    Gray 100's card, and the card's rules part its rows. */

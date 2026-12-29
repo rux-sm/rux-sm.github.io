@@ -309,7 +309,7 @@
   const lateOf = next => (!next.at && next.late > 0 && next.stop?.type === 'pickup' ? next.late : 0);
   /* A TRIP IN PROGRESS IS GREEN, whatever its own colour, while the bus is
      out on it; its own colour waits in `data-hue-held` and comes back then. */
-  const HUES = ['blue', 'red', 'teal', 'green', 'purple', 'amber'].map(h => `scheduler-bar--${h}`);
+  const HUES = ['blue', 'red', 'amber'].map(h => `scheduler-bar--${h}`);
   function liveHue(bar, on) {
     const held = bar.dataset.hueHeld;
     if (on && held == null) {

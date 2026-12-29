@@ -124,8 +124,8 @@ expect('a payment added says what it holds',
   said(changes(base, trip({ trip_payments: [{ id: 'p1', trip_id: 't', position: 0, amount: 500, method: 'Check', date: '2027-01-05', ref: '1042' }] }), names)),
   ['Payment: 1042: ∅ → Amount $500.00, Date 2027-01-05, Method Check']);
 expect('a change from the board is a line as a save writes it, and none when nothing changed',
-  [line('trip_bar_color', null, 'green'), line('hotel_booked_return', false, true), line('confirmed', true, true)],
-  [{ field: 'trip_bar_color', label: 'Trip color', before: null, after: 'green' },
+  [line('trip_bar_color', null, 'amber'), line('hotel_booked_return', false, true), line('confirmed', true, true)],
+  [{ field: 'trip_bar_color', label: 'Trip color', before: null, after: 'amber' },
     { field: 'hotel_booked_return', label: 'Inbound hotel booked', before: 'No', after: 'Yes' }, null]);
 
 console.log(failed ? `\n  ${failed} trip history case(s) failed` : '\n  trip history: every case passed');

@@ -82,16 +82,12 @@
   };
 
   // -- placing -----------------------------------------------------------------
-  /* The board's colours, as week.js's `hueFor` picks them: the trip's chosen
-     colour, or else red for an unconfirmed trip and blue for the rest.
+  /* The board's colours, as week.js's `hueFor` picks them: amber for a trip
+     the office marked a placeholder, or else red for an unconfirmed trip and blue for the rest.
      `confirmed` is the function's own reading, which also counts a signed
      contract, a covering PO, a deposit or a payment. */
-  const HUE_CLASS = {
-    teal: 'scheduler-bar--teal', green: 'scheduler-bar--green', purple: 'scheduler-bar--purple',
-    amber: 'scheduler-bar--amber',
-  };
-  const hueClass = trip => HUE_CLASS[String(trip.tripBarColor || '').toLowerCase()]
-    ?? (trip.confirmed === false ? 'scheduler-bar--red' : 'scheduler-bar--blue');
+  const hueClass = trip => (String(trip.tripBarColor || '').toLowerCase() === 'amber' ? 'scheduler-bar--amber'
+    : trip.confirmed === false ? 'scheduler-bar--red' : 'scheduler-bar--blue');
 
   /* A vehicle's leg, its days and its yard times, through trip-shape.js: the
      leg its route is on, that leg's own days, and the route's first pickup's

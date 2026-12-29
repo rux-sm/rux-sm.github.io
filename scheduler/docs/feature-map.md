@@ -122,7 +122,7 @@ cancelled trip.
 | :--- | :--- | :--- | :--- |
 | Leg tags | under the tabs | a saved trip of more than one leg | `trip-shape.js` |
 | From a request | Details, top | an empty new trip and a Claude key | `claude-file.js` |
-| Trip bar color | Details → Trip information menu: Standard, Teal, Green, Purple, Placeholder | saves with the trip | `data.js` |
+| Trip bar color | Details → Trip information menu: Standard, Placeholder | saves with the trip | `data.js` |
 | Add legs, Remove leg | Details → Trip information menu | Add on a saved trip, Remove on more than one leg | `data.js` |
 | Booking contact, email thread | Details → Booking contact | — | `data.js` |
 | Usual pickup, Bill address | Details, under Customer: This trip's pickup, Another place, None, they book for others | a new customer, or one missing either, on a new trip or a changed Customer; This trip's pickup needs the Route tab's pickup | `data.js` |

@@ -189,18 +189,59 @@
     const coveredBack = trip({ customer: 'Harbor Tours', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850,
       buses: [{ partner: answered }] });
 
+    // ── A trip out now ──────────────────────────────────────────────────────
+    const yard = [26.2034, -98.2300];
+    const away = [26.9000, -98.4000];
+    /* A trip out now, three hours gone and five to go, and what live-trip.js
+       reads of its bus: on its way from the pickup to the Alamodome. */
+    const liveStops = () => [
+      { key: 'p', type: 'pickup', name: 'Lakeview High School', point: [26.25, -98.2], due: now - 2 * HOUR },
+      { key: 's', type: 'stop', name: 'Alamodome', town: 'San Antonio', point: [29.41, -98.48], due: now + 2 * HOUR },
+      { key: 'y', type: 'return', name: 'Yard', point: yard, due: now + 5 * HOUR },
+    ];
+    const toStop = (over = {}) => {
+      const stops = liveStops();
+      return { stops, where: { reached: 0, at: false, next: 1 }, stop: stops[1], at: false, arrival: now + 50 * MIN, late: 0, ...over };
+    };
+    const atStop = () => { const stops = liveStops(); return { stops, where: { reached: 1, at: true, next: 2 }, stop: stops[1], at: true }; };
+    const driver = (id, over = {}) => ({ driver_id: id, name: driversById.get(id)?.name ?? 'Omar Diaz', duty: 'driving', left_ms: 7 * HOUR, wheel: true, ...over });
+    const samsara = (over = {}) => ({
+      bus_id: 'b101', engine: 'on', engine_at: new Date(now - 2 * HOUR).toISOString(), mph: 64, heading: 20, place: 'I-37 N near Three Rivers',
+      fuel: 72, fault: null, faults: [], seen: new Date(now - MIN).toISOString(), lat: away[0], lng: away[1], drivers: [driver('d1')], path: [], ...over,
+    });
+    function live(customer, o = {}) {
+      const out = o.yardOut ?? now - 3 * HOUR;
+      const back = o.back ?? now + 5 * HOUR;
+      const t = trip({
+        customer, start_date: dateAt(out), end_date: dateAt(back), depart: clockAt(out), back: clockAt(back),
+        buses: [{ bus: 'b101', crew: o.crew ?? [['d1', 'driver', 'confirmed']] }],
+        ...o.trip,
+      });
+      // Each sample its own bus to Samsara, since the brake lights compare a bus with its last answer.
+      const busId = `sam-${++ids}`;
+      const bus = samsara({ bus_id: busId, ...o.bus });
+      // The midway stop the bus reads is the trip's own, where a relief hands it over.
+      const next = o.next ?? toStop();
+      const swap = t.trip_stops.find(st => st.relief_swaps?.length);
+      if (swap) next.stops[1].key = String(swap.id);
+      const look = {
+        bus, next, named: (o.crew ?? [['d1']]).map(c => c[0]), now, yard, yardOut: out,
+        others: o.others ?? [], buses: o.buses ?? new Map(), numberOf: id => busesById.get(id)?.number ?? null, drives: o.drives ?? [], day: o.day ?? 0,
+      };
+      return bar(t, { span: o.span ?? 2, live: { bus, look, drivers: o.drivers ?? [] }, road: { passed: [], hours: null, out: true } });
+    }
+
     // ── The trip bar ────────────────────────────────────────────────────────
     const colours = [
       ['Standard, confirmed', {}],
       ['Standard, unconfirmed', { confirmed: false, start_date: day(90), end_date: day(91) }],
-      ['Teal', { trip_bar_color: 'teal' }],
-      ['Green', { trip_bar_color: 'green' }],
-      ['Purple', { trip_bar_color: 'purple' }],
       ['Placeholder', { trip_bar_color: 'amber', confirmed: false, start_date: day(90), end_date: day(91) }],
+      ['Out on the road', null],
       ['Back from its trip', { start_date: day(-3), end_date: day(-3) }],
     ].map(([customer, o], i) => {
-      const bus = BUSES[i % BUSES.length];
-      return row(bus.number, bar(trip({ customer, buses: [crewed(bus.id)], ...o })));
+      const bus = BUSES[i];
+      const buses = [crewed(bus.id)];
+      return row(bus.number, o ? bar(trip({ customer, buses, ...o })) : live(customer, { trip: { buses } }));
     });
 
     const split = trip({
@@ -241,7 +282,7 @@
       id: 'trip-bar', title: 'The trip bar',
       intro: 'One vehicle on one leg of a trip: where, who booked it, the times, the newest update and the crew.',
       samples: [
-        { name: 'Colours', note: 'Blue, red until confirmed, a colour the office paints, amber for a placeholder and grey once back.', days: 3, rows: colours },
+        { name: 'Colours', note: 'Blue, red until confirmed, amber for a placeholder, green while out on the road and grey once back.', days: 3, rows: colours },
         { name: 'A placeholder', note: 'Amber, with no times, empty seats or alerts, and a driver someone named still shown.', days: 3,
           rows: [row('104', bar(trip({ trip_bar_color: 'amber', confirmed: false, customer: 'Mesa Robotics Club', destination: 'Houston, TX', depart: null, back: null,
             start_date: day(40), end_date: day(41), buses: [{ bus: 'b104', crew: [['d4', 'driver']], roles: ['driver', 'co-driver'] }] })))] },
@@ -364,46 +405,6 @@
     };
 
     // ── Out on the road ─────────────────────────────────────────────────────
-    const yard = [26.2034, -98.2300];
-    const away = [26.9000, -98.4000];
-    /* A trip out now, three hours gone and five to go, and what live-trip.js
-       reads of its bus: on its way from the pickup to the Alamodome. */
-    const liveStops = () => [
-      { key: 'p', type: 'pickup', name: 'Lakeview High School', point: [26.25, -98.2], due: now - 2 * HOUR },
-      { key: 's', type: 'stop', name: 'Alamodome', town: 'San Antonio', point: [29.41, -98.48], due: now + 2 * HOUR },
-      { key: 'y', type: 'return', name: 'Yard', point: yard, due: now + 5 * HOUR },
-    ];
-    const toStop = (over = {}) => {
-      const stops = liveStops();
-      return { stops, where: { reached: 0, at: false, next: 1 }, stop: stops[1], at: false, arrival: now + 50 * MIN, late: 0, ...over };
-    };
-    const atStop = () => { const stops = liveStops(); return { stops, where: { reached: 1, at: true, next: 2 }, stop: stops[1], at: true }; };
-    const driver = (id, over = {}) => ({ driver_id: id, name: driversById.get(id)?.name ?? 'Omar Diaz', duty: 'driving', left_ms: 7 * HOUR, wheel: true, ...over });
-    const samsara = (over = {}) => ({
-      bus_id: 'b101', engine: 'on', engine_at: new Date(now - 2 * HOUR).toISOString(), mph: 64, heading: 20, place: 'I-37 N near Three Rivers',
-      fuel: 72, fault: null, faults: [], seen: new Date(now - MIN).toISOString(), lat: away[0], lng: away[1], drivers: [driver('d1')], path: [], ...over,
-    });
-    function live(customer, o = {}) {
-      const out = o.yardOut ?? now - 3 * HOUR;
-      const back = o.back ?? now + 5 * HOUR;
-      const t = trip({
-        customer, start_date: dateAt(out), end_date: dateAt(back), depart: clockAt(out), back: clockAt(back),
-        buses: [{ bus: 'b101', crew: o.crew ?? [['d1', 'driver', 'confirmed']] }],
-        ...o.trip,
-      });
-      // Each sample its own bus to Samsara, since the brake lights compare a bus with its last answer.
-      const busId = `sam-${++ids}`;
-      const bus = samsara({ bus_id: busId, ...o.bus });
-      // The midway stop the bus reads is the trip's own, where a relief hands it over.
-      const next = o.next ?? toStop();
-      const swap = t.trip_stops.find(st => st.relief_swaps?.length);
-      if (swap) next.stops[1].key = String(swap.id);
-      const look = {
-        bus, next, named: (o.crew ?? [['d1']]).map(c => c[0]), now, yard, yardOut: out,
-        others: o.others ?? [], buses: o.buses ?? new Map(), numberOf: id => busesById.get(id)?.number ?? null, drives: o.drives ?? [], day: o.day ?? 0,
-      };
-      return bar(t, { span: o.span ?? 2, live: { bus, look, drivers: o.drivers ?? [] }, road: { passed: [], hours: null, out: true } });
-    }
     const one = (name, note, b, more = {}) => ({ name, note, days: 3, rows: [row('101', b)], ...more });
     const road = {
       id: 'road', title: 'Out on the road',

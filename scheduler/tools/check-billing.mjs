@@ -76,9 +76,9 @@ const amber = { trip_bar_color: 'amber', confirmed: false };
 expect('an amber trip not confirmed or sent is a placeholder, whatever the case of its name',
   [Billing.placeholder(amber), Billing.placeholder({ ...amber, trip_bar_color: 'Amber' })],
   [true, true]);
-expect('confirmed, a quote marked sent at a price or on a day, or another colour, is not',
+expect('confirmed, a quote marked sent at a price or on a day, or no colour, is not',
   [Billing.placeholder({ ...amber, confirmed: true }), Billing.placeholder({ ...amber, quote_sent_price: 1200 }),
-    Billing.placeholder({ ...amber, quote_sent_on: '2026-10-01' }), Billing.placeholder({ ...amber, trip_bar_color: 'teal' })],
+    Billing.placeholder({ ...amber, quote_sent_on: '2026-10-01' }), Billing.placeholder({ ...amber, trip_bar_color: null })],
   [false, false, false, false]);
 
 console.log(failed ? `\n  billing: ${failed} case(s) failed` : '\n  billing: every case passed');

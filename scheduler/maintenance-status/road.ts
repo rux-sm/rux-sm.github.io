@@ -300,16 +300,14 @@ const window = {};
       : (d.getDay() + 6) % 7));
 
   // -- the palette ----------------------------------------------------------
-  /* The trip colours, read by the board, the editor and the printed
-     week. `value` is what `trips.trip_bar_color` stores and `hue` is
-     the `scheduler-bar--*` class that paints it. Amber is the office's
-     placeholder colour, for a trip not yet quoted or one whose customer has
-     not settled its date or destination; billing.js says when an amber trip
-     is a placeholder. */
+  /* The colours the office can give a trip in place of its status colour,
+     read by the board, the editor and the printed week. `value` is what
+     `trips.trip_bar_color` stores and `hue` is the `scheduler-bar--*` class
+     that paints it. Amber is the only one, the placeholder, for a trip not
+     yet quoted or one whose customer has not settled its date or
+     destination; billing.js says when an amber trip is a placeholder. Green
+     is never given: road-bar.js paints it on a trip whose bus is out. */
   const TRIP_COLORS = [
-    { value: 'teal', label: 'Teal', hue: 'teal' },
-    { value: 'green', label: 'Green', hue: 'green' },
-    { value: 'purple', label: 'Purple', hue: 'purple' },
     { value: 'amber', label: 'Placeholder', hue: 'amber' },
   ];
   // The colour a trip paints as, by its current name, or null for standard.

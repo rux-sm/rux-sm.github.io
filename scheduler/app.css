@@ -1521,16 +1521,14 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 
 .scheduler-bar--gray      { --scheduler-bg: var(--rux-tag-background-gray);      --scheduler-fg: var(--rux-tag-color-gray);      --scheduler-hover: var(--rux-tag-hover-gray);      --scheduler-border: var(--rux-tag-border-gray); }
 .scheduler-bar--blue      { --scheduler-bg: var(--rux-tag-background-blue);      --scheduler-fg: var(--rux-tag-color-blue);      --scheduler-hover: var(--rux-tag-hover-blue);      --scheduler-border: var(--rux-tag-border-blue); }
-.scheduler-bar--teal      { --scheduler-bg: var(--rux-tag-background-teal);      --scheduler-fg: var(--rux-tag-color-teal);      --scheduler-hover: var(--rux-tag-hover-teal);      --scheduler-border: var(--rux-tag-border-teal); }
 .scheduler-bar--green     { --scheduler-bg: var(--rux-tag-background-green);     --scheduler-fg: var(--rux-tag-color-green);     --scheduler-hover: var(--rux-tag-hover-green);     --scheduler-border: var(--rux-tag-border-green); }
-.scheduler-bar--purple    { --scheduler-bg: var(--rux-tag-background-purple);    --scheduler-fg: var(--rux-tag-color-purple);    --scheduler-hover: var(--rux-tag-hover-purple);    --scheduler-border: var(--rux-tag-border-purple); }
 .scheduler-bar--red       { --scheduler-bg: var(--rux-tag-background-red);       --scheduler-fg: var(--rux-tag-color-red);       --scheduler-hover: var(--rux-tag-hover-red);       --scheduler-border: var(--rux-tag-border-red); }
 /* Amber is the placeholder colour, a trip not yet quoted. Carbon's tags have
    no yellow, so theme.css sets its colours per theme, in yellow's own steps
    by the rule the theme's other trips follow. */
 .scheduler-bar--amber     { --scheduler-bg: var(--scheduler-amber-bg);           --scheduler-fg: var(--scheduler-amber-fg);       --scheduler-hover: var(--scheduler-amber-hover);   --scheduler-border: var(--scheduler-amber-border); }
 /* A TRIP THAT IS BACK HAS ANSWERED WHAT ITS COLOUR ASKED, whether it was
-   confirmed, a placeholder or a colour someone gave it, so it gives the
+   confirmed or a placeholder, so it gives the
    colour up and stands as Carbon's operable tiles above the board: its head
    is Layer 03's fill and hover and its tail Layer 02, a step lighter where
    the words are as a coloured bar's head is, since the step below Layer 02
@@ -8314,8 +8312,15 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 }
 /* A sample board stands at its full height in a page that scrolls, so it
    hands the wheel on to the page, as the static week does: the board's own
-   stop at its edges would hold the page still under the pointer. */
-.scheduler-components__board { max-block-size: none; overscroll-behavior: auto; }
+   stop at its edges would hold the page still under the pointer. It is the
+   board's own surface, which theme.css sets with the frame's, so a bar looks
+   as it does on the schedule, in the edge and corners the frame wears. */
+.scheduler-components__board {
+  max-block-size: none;
+  overscroll-behavior: auto;
+  border: var(--frame-edge-surface, 0 solid transparent);
+  border-radius: var(--frame-radius-surface, 0);
+}
 /* A sample has no day band, so no corner sets its bus column, and the heads
    size to nothing: the column takes the corner's own floor instead. */
 .scheduler-components__board { --scheduler-head-w: var(--scheduler-head-min); }

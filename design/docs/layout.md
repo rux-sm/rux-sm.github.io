@@ -108,7 +108,8 @@ over it, and one section of a window from the next.
 
 ## The top bar
 
-The top bar is the first row of the page: 32px buttons, 8px apart, 16px
+The top bar is the first row of the page: 32px buttons with 16px icons, as
+every 32px button has, 8px apart, 16px
 from the window's top and sides and 16px over what stands under the bar, so
 the bar is 64px, `--frame-header`. That 16px is the bar's own, so a pane
 starts at the bar's foot with no gap of its own, `--frame-header-gap`, and

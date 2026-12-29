@@ -549,11 +549,11 @@
 [data-theme="geist-dark"] { --scheduler-head-inset: var(--rux-spacing-05); --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme="ant-dark"] { --scheduler-head-inset: 8px; --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme^="apple-"] { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
-/* Rux 100's windows and panels alone hold their buttons as Geist's do, its
-   square 40px ones 12px in, so a head is 64px, as tall as the row of buttons
-   at the foot. The board's two title rows take Geist's inset, below. */
+/* Rux 100's windows and panels hold their buttons as Geist's do, its 40px
+   ones 12px in, so a head is 64px, as tall as the row of buttons at the foot,
+   and 8px apart. The board's two title rows take Geist's inset, below. */
 @media (min-width: 42rem) {
-  [data-theme="rux-100"] .rux--side-panel { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: 0px; }
+  [data-theme="rux-100"] .rux--side-panel { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
 }
 /* The themes whose toolbar buttons stand apart need no divider beside Fleet. */
 :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) { --scheduler-toolbar-rule-w: 0px; }
@@ -598,8 +598,8 @@
     inline-size: var(--rux-layout-size-height-md);
     border-radius: var(--frame-radius-control, 0);
   }
-  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) .scheduler-page :is(.scheduler-toolbar, .scheduler-aside__head) :is(.rux--btn, .scheduler-weekbtn) {
-    border-radius: 6px;
+  :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .scheduler-page :is(.scheduler-toolbar, .scheduler-aside__head) :is(.rux--btn, .scheduler-weekbtn) {
+    border-radius: var(--frame-radius-control);
   }
   /* Geist's bar buttons are its outlined button: the quiet ring Design gives
      the secondary button, on the 1px border a ghost button already carries,
@@ -874,6 +874,8 @@
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn[aria-expanded="true"] {
     border-color: var(--rux-border-subtle-01);
     border-block-end-color: transparent;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
     box-shadow: 0 2px 6px var(--rux-shadow);
   }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-view-menu[data-attached] { margin-block-start: 0; margin-inline-start: -1px; }
@@ -1038,7 +1040,7 @@
 [data-theme="geist-dark"] .scheduler-call-button:not(:focus-visible) {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02);
 }
-:is([data-theme="geist-dark"], [data-theme="ant-dark"]) .scheduler-call-button { border-radius: 6px; }
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="rux-100"]) .scheduler-call-button { border-radius: var(--frame-radius-control); }
 [data-theme^="apple-"] .scheduler-call-button { border-radius: 10px; }
 
 /* THE CONTACT LIST'S MENU STANDS BESIDE THE CLOSE BUTTON AS ITS TWIN on the
@@ -1077,7 +1079,7 @@
    their footer buttons and button sets: Carbon's 1px is the seam between two
    squares, and between two rounded buttons it reads as one control split in
    half. */
-:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-contact__actions, .scheduler-contact__tasks) {
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.scheduler-contact__actions, .scheduler-contact__tasks) {
   column-gap: var(--rux-spacing-03);
 }
 
@@ -1289,7 +1291,7 @@
     margin-block: calc(-1 * var(--frame-header-gap, var(--rux-spacing-05))) calc(-1 * var(--rux-spacing-07));
     margin-inline-end: calc(-1 * var(--rux-spacing-05));
   }
-  [data-theme="rux-100"] .scheduler-record:not(.scheduler-record-window) > .rux--side-panel { border: 0; border-inline-start: 1px solid var(--rux-border-subtle-01); }
+  [data-theme="rux-100"] .scheduler-record:not(.scheduler-record-window) > .rux--side-panel { border: 0; border-inline-start: 1px solid var(--rux-border-subtle-01); border-radius: 0; }
 }
 /* The Forms list is print.html framed in the document panel, its own page,
    so it takes the panel's sheet, and its rows stand on it as the panel's;

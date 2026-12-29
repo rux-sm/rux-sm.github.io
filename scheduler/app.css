@@ -3156,7 +3156,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* What a region holds rounds inside its line: the region's corner less the
    line's width, so the curve of the head and the week meets the line's inner
    curve and no sliver of the page shows between them at the corners. */
-:root { --scheduler-inner-radius: max(0px, calc(var(--frame-radius-surface, 0px) - var(--frame-edge-surface-width, 0px))); }
+:root,
+.scheduler-frame,
+.scheduler-aside,
+.scheduler-to-do--pane { --scheduler-inner-radius: max(0px, calc(var(--frame-radius-surface, 0px) - var(--frame-edge-surface-width, 0px))); }
 /* The schedule gives way to the drivers' week beside it, down to 19.5rem: the width the
    tight toolbar below is measured to read at, so the week never goes narrower
    than its own controls. It spends its days to get there and scrolls to fewer

@@ -1541,8 +1541,8 @@
 
 /* ==========================================================================
    RUX 100, rux's own theme: CARBON'S GEOMETRY ON ONE FLAT DARK GREY, with
-   white words. Its type, sizes, spacing and square corners are Carbon's Gray
-   100. Its surfaces, lines and main words are its own neutral greys, and
+   white words. Its type, sizes and spacing are Carbon's Gray 100, and its
+   corners Geist's. Its surfaces, lines and main words are its own neutral greys, and
    every colour, the quiet greys and the light surfaces are Geist's.
 
    THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in two sets. `--r100-*` are the
@@ -1583,6 +1583,14 @@
    the nearest Geist token to Carbon's.
    ========================================================================== */
 [data-theme="rux-100"] {
+  /* corners, Geist's own (see THE CORNERS above) */
+  --frame-radius-control: 6px;
+  --frame-radius-item: 6px;
+  --frame-radius-card: 8px;
+  --frame-radius-float: 12px;
+  --frame-radius-surface: 12px;
+  --frame-radius-small: 4px;
+
   --r100-page: #121212;
   --r100-raised: hsl(0 0% 10%);
   --r100-fill-1: hsl(0 0% 14%);

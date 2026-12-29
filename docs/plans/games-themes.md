@@ -17,11 +17,9 @@ follows the theme.
 
 ## Decisions
 
-- **What the page takes from a theme today is its colours alone.** The
-  Library's 209 rules name no colour of their own, but none of its 20
-  corners reads the theme, its buttons are its own pills in every theme,
-  its 14 weights are written as 600, and the ring on what the arrows are on
-  is the text colour where a theme has a focus colour.
+- **The page's own parts take a theme's colours, corners and focus
+  colour.** Its buttons, ticks, tags and panels are still its own in every
+  theme, pills among them, and its 14 weights are written as 600.
 - **A part Carbon has is built as Carbon's,** with its `rux--` classes: a
   button, a checkbox, a text field, a selectable tag and a side panel. Every
   rule a theme writes for that part then reaches Games with no copy of it
@@ -36,6 +34,9 @@ follows the theme.
   it is read from a couch. A Carbon part on it is sized in that unit by
   `games/overrides.css`, at Carbon's specificity; a theme's corner stays the
   theme's pixels on every screen.
+- **A button is the theme's in every theme,** so no pill is kept: Play is a
+  square blue button in Carbon's four and a white one with 6px corners in
+  Rux 100, and the buttons beside it square or 6px as it is.
 - **Games names no theme for any of this.** Where a theme lacks a value the
   page needs, the theme gains it in Design, for every app.
 - **Show's three choices are Carbon's selectable tags,** which is what a
@@ -49,19 +50,11 @@ follows the theme.
 
 ## Questions
 
-- **Do the pill buttons go in every theme?** Following the theme makes Play
-  a square blue button in Carbon's four and a white one with 6px corners in
-  Rux 100, and Saves, the controller's state, Show and Sort square or 6px
-  beside it. Suggested: yes, since a pill kept in every theme is the page
-  not following the theme.
 - **Does the chosen cover's ring take the focus colour?** It is white in
   Gray 90 and 100 and blue in White, Gray 10 and Rux 100. Suggested: yes.
 
 ## Tasks
 
-- [ ] Give every own part the theme's corner and focus colour: covers, the
-      screen, the rail's rows, the band, hints, the keys and the rows of
-      the three panels.
 - [ ] Build the game's buttons and the band's as Carbon buttons: Play or
       Download as primary, Saves, the controller's state and options as
       secondary or ghost, and a question's answers.

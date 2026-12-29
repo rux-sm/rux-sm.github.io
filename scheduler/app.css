@@ -8730,8 +8730,11 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 }
 .scheduler-team-action__dot[data-tone="urgent"] { background: var(--rux-support-error); }
 .scheduler-team-action__dot[hidden] { display: none; }
+/* Its width and height are the room's own, inside whatever line a theme
+   draws round a panel, so no part of the room is under that line. */
 .scheduler-team.rux--header-panel {
   --scheduler-team-width: 24rem;
+  box-sizing: content-box;
   display: flex;
   flex-direction: column;
   align-items: flex-end;

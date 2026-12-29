@@ -1547,6 +1547,14 @@
    Carbon's four. */
 [data-theme="g110"] .scheduler-team.rux--header-panel { background-color: var(--frame-float); }
 
+/* RUX 100'S CHAT PANEL opens level with its own button, as a top bar's panel
+   does: the Team chat action stands one button from the bar's end, so the
+   panel stands in from the window by the bar's 16px, the Account button's
+   32px and the 8px between them. */
+@media (min-width: 42rem) {
+  [data-theme="rux-100"] .scheduler-team.rux--header-panel { inset-inline-end: calc(var(--rux-spacing-05) + 2rem + var(--rux-spacing-03)); }
+}
+
 /* A LIST'S BAND. Geist-dark parts the band's controls 8px apart,
    so the row count keeps no margin of its own there, where the other
    themes' band has no gap and needs it. */

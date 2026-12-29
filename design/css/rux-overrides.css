@@ -2993,8 +2993,13 @@ a.rux--header__name,
   }
   [data-theme="geist-dark"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     max-block-size: calc(100dvh - 5rem - 1px);
-    box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02);
     inset-block-start: calc(4.5rem + 1px);
+  }
+  /* An open one's line is a border inside its edge and not an inset shadow,
+     which a row with a surface of its own, such as a sticky head, would
+     paint over. Shut, it has no width and so no line. */
+  [data-theme="geist-dark"] :is(.rux--side-nav--expanded.rux--side-nav--hidden, .rux--header-panel--expanded) {
+    border: 1px solid var(--rux-border-subtle-02);
   }
   [data-theme="ant-dark"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     box-shadow: 0 2px 6px var(--rux-shadow);
@@ -3002,7 +3007,10 @@ a.rux--header__name,
   /* Rux 100's is one of its menus: their raised surface, line and shadow. */
   [data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     background-color: var(--r100-raised);
-    box-shadow: inset 0 0 0 1px var(--r100-line), 0 2px 6px var(--rux-shadow);
+    box-shadow: 0 2px 6px var(--rux-shadow);
+  }
+  [data-theme="rux-100"] :is(.rux--side-nav--expanded.rux--side-nav--hidden, .rux--header-panel--expanded) {
+    border: 1px solid var(--r100-line);
   }
   :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: var(--rux-spacing-03); }
   :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--header-panel { inset-inline-end: var(--rux-spacing-03); }

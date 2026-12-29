@@ -80,7 +80,7 @@ the board's day names.
 
 **In Rux 100 from 672px up each panel is a title row over a row of column
 labels,** as Geist's are, on one 1px line of the panels' grey between them. Both
-title rows are 64px, as a window's head is, 40px buttons 12px in from every side, so the two panels'
+title rows are 56px, as a window's head is, 32px buttons 12px in from every side, so the two panels'
 rows are level. The week's is the toolbar, its first button on the bus tiles'
 edge, its buttons 8px apart, each in a 1px border of that grey; the drivers' is
 Drivers, 12px in on the tiles' edge, as Fleet and Name are under the title rows, and the chevron at its end. The label

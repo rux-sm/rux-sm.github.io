@@ -550,10 +550,13 @@
 [data-theme="ant-dark"] { --scheduler-head-inset: 8px; --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme^="apple-"] { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
 /* Rux 100's windows, list panes and the board's two title rows all hold their
-   40px buttons 12px in and 8px apart, so every head is 64px, as tall as the
-   row of buttons at a window's foot. */
+   buttons 12px in and 8px apart. A head's buttons are 32px, Carbon's sm, as
+   the tabs and a menu's rows are, so every head is 56px: the head redefines
+   the md token its buttons and its own height read, as a phone's does in
+   app.css. A window's foot keeps the fields' 40px for the buttons that save. */
 @media (min-width: 42rem) {
   [data-theme="rux-100"] :is(.rux--side-panel, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside, .scheduler-to-do--pane)) { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
+  [data-theme="rux-100"] :is(.rux--side-panel .rux--side-panel__header--has-title, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside__head)) { --rux-layout-size-height-md: var(--rux-layout-size-height-sm); }
 }
 /* The themes whose toolbar buttons stand apart need no divider beside Fleet. */
 :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) { --scheduler-toolbar-rule-w: 0px; }
@@ -856,10 +859,10 @@
    and its labels are Fleet, with a count while a pick narrows it, and the
    days. The drivers' title row is Drivers and the chevron, and its labels are
    Name and the day letters. The orders and what the fleet shows are in the
-   toolbar's ⋮. Both title rows are a window head's 64px, so the panels' rows
+   toolbar's ⋮. Both title rows are a window head's 56px, so the panels' rows
    are level. A phone's week has its own bar and no columns to name. */
 @media (min-width: 42rem) {
-  /* ITS BUTTONS ARE GEIST'S OUTLINED ONES, 40px and 8px apart, each in the
+  /* ITS BUTTONS ARE GEIST'S OUTLINED ONES, 32px and 8px apart, each in the
      panels' own grey, on the 1px border a ghost button already carries. A
      focused button has Carbon's ring in its place. */
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: var(--frame-edge-surface); }
@@ -1274,8 +1277,8 @@
   [data-theme="rux-100"] .scheduler-record .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title { padding-inline-end: var(--scheduler-panel-side); }
   [data-theme="rux-100"] .scheduler-record .rux--side-panel__inner-content { padding-inline: var(--scheduler-panel-side); }
   /* The toolbar's first words start there too, and its last icon stands under
-     the close button's, which is 8px wider than it. */
-  [data-theme="rux-100"] .scheduler-viewer__toolbar { padding-inline-end: calc(var(--scheduler-head-inset, 0px) + var(--rux-spacing-02)); }
+     the close button, which is as wide as it. */
+  [data-theme="rux-100"] .scheduler-viewer__toolbar { padding-inline-end: var(--scheduler-head-inset, 0px); }
   [data-theme="rux-100"] .scheduler-viewer__toolbar > :is(.scheduler-print__pick, .scheduler-print__cell--label):nth-child(1 of :not(.rux--menu, [hidden])) { padding-inline-start: var(--scheduler-panel-side); }
 }
 /* A document's title and its toolbar read as one heading, so the line stands

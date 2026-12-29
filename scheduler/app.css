@@ -4259,10 +4259,12 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   color: var(--rux-text-primary);
   overflow: hidden;
 }
-/* A tile whose card is open rises over the board's bus column and day header,
-   as a trip's shortcuts do, because the card is fixed beside the tile and
-   would otherwise sit under the board. */
-.scheduler-avail__name:has(.rux--popover--open) { z-index: 6; }
+/* The rail rises over the board's bus column and day header while a tile's
+   card is open, because the card is fixed beside the tile and would otherwise
+   sit under the board. The rail rises whole, so the tile still scrolls under
+   the rail's own day band, and stands over the other tiles. */
+.scheduler-aside:has(.scheduler-avail__card.rux--popover--open) { position: relative; z-index: 6; }
+.scheduler-avail__name:has(.rux--popover--open) { z-index: 3; }
 /* The header row, on the header band's accent, as tall as the board's day
    band whatever the row height. */
 .scheduler-avail__days > .scheduler-avail__day {

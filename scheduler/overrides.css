@@ -880,23 +880,21 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    not the container, is the positioned box the press covers. Its popover is
    placed as a trip's tip is: data.js's `placeBusTip` fixes it to the window
    across the head at the number's line, so it points at the number rather
-   than at the middle of a tall row, and picks the side where the tip fits
-   the board, which never cuts it. Scrolled out of the board, it hides. A
-   driver's card from their tile in the rail is placed the same way, by
-   `placeDriverCard`, beside the tile. */
+   than at the middle of a tall row. A driver's card from their tile in the
+   rail is placed the same way, by `placeDriverCard`. The box is the tile
+   drawn in the head, not the head, which keeps the surface inset either side
+   of it, so the card stands off the tile as a trip's tip does off its icon,
+   Carbon's offset from both. */
 :is(.scheduler-row-head, .scheduler-avail__name) .rux--popover-container { position: static; }
 :is(.scheduler-row-head, .scheduler-avail__name) .rux--popover {
   position: fixed;
   inset-block: var(--scheduler-open-top, 0px) auto;
-  inset-inline: var(--scheduler-open-start, 0px) auto;
-  inline-size: var(--scheduler-open-w, 0px);
+  inset-inline: calc(var(--scheduler-open-start, 0px) + var(--scheduler-surface-inset)) auto;
+  inline-size: calc(var(--scheduler-open-w, 0px) - 2 * var(--scheduler-surface-inset));
   block-size: var(--scheduler-open-h, 0px);
 }
-/* With the rail's week open a driver's tile runs to its cell's end, where with
-   it shut, and on a bus, the cell keeps the surface inset past the tile. The
-   box the card stands off takes that inset back, so every tile's card stands
-   the same space from its tile. */
-.scheduler-aside[data-week] .scheduler-avail__name .rux--popover { inline-size: calc(var(--scheduler-open-w, 0px) + var(--scheduler-surface-inset)); }
+/* With the rail's week open a driver's tile runs to its cell's end. */
+.scheduler-aside[data-week] .scheduler-avail__name .rux--popover { inline-size: calc(var(--scheduler-open-w, 0px) - var(--scheduler-surface-inset)); }
 :is(.scheduler-row-head, .scheduler-avail__name) .rux--popover-container[data-out] > .rux--popover { visibility: hidden; }
 
 /* An update's author on the trip card is 16px, a step under Carbon's

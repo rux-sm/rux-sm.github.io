@@ -1813,6 +1813,8 @@
     const corner = bandEl?.querySelector('.scheduler-corner');
     return corner ? corner.offsetWidth + (parseFloat(getComputedStyle(corner).marginInlineEnd) || 0) : 0;
   }
+  // Where a pane's rows come into sight: the foot of the day band over it, whose height is the pane's top padding.
+  const rowsTop = pane => pane.getBoundingClientRect().top + (parseFloat(getComputedStyle(pane).paddingBlockStart) || 0);
   /* The strip's days on screen, counted from its first and in parts of a day:
      the first and the last. It reads the layout, so a step that writes reads
      it once before and hands it on. */
@@ -2684,8 +2686,8 @@
       const at = rows.indexOf(target ?? bar.parentElement);
       const next = rows[Math.max(0, Math.min(rows.length - 1, at + dir))];
       if (!next) return;
-      const box = next.getBoundingClientRect(), pane = schEl.getBoundingClientRect();
-      if (box.top < pane.top) schEl.scrollTop -= pane.top - box.top + TIP_GAP;
+      const box = next.getBoundingClientRect(), pane = schEl.getBoundingClientRect(), top = rowsTop(schEl);
+      if (box.top < top) schEl.scrollTop -= top - box.top + TIP_GAP;
       else if (box.bottom > pane.bottom) schEl.scrollTop += box.bottom - pane.bottom + TIP_GAP;
       aim(next);
     };
@@ -14161,85 +14163,87 @@
      needs. A tip is 33rem tall at most, or the board's room; one that fits
      no side whole goes where it runs least past the board, its body, the
      updates or the route's table, shortened by that much to scroll under
-     its heading and over its footer. `tip` is the container, `box` the
-     rectangle on screen it points at; a bus number's tip is placed the same
-     way, `placeBusTip`, its `box` in the sticky column, `inColumn`. */
+     its heading and over its footer. Whatever still runs past the board's
+     top or foot is clipped there, as the row it points at is, and the tip
+     goes once the middle it points at has. `tip` is the container, `box` the
+     rectangle on screen it points at; a bus's tip and a driver's card are
+     placed the same way, `inColumn`, and stay beside their tile while a side
+     has the width, so they never cover the tiles above and below. */
   const TIP_PLACEMENTS = [
     'rux--popover--right', 'rux--popover--right-start', 'rux--popover--right-end',
     'rux--popover--left', 'rux--popover--left-start', 'rux--popover--left-end',
     'rux--popover--top', 'rux--popover--top-start', 'rux--popover--top-end',
     'rux--popover--bottom', 'rux--popover--bottom-start', 'rux--popover--bottom-end',
   ];
-  function placeTip(tip, box, inColumn = false, roomIn = null) {
-    const pane = schEl.getBoundingClientRect();
-    /* The board's room, its days, under its day band, which the pane starts
-       under, or for a bus number's tip right of its tile, unless the tip is given its own. */
-    const room = roomIn ?? { top: pane.top + TIP_GAP, bottom: pane.bottom - TIP_GAP,
-      left: inColumn ? box.right + TIP_GAP : pane.left + daysEdge(), right: pane.right - TIP_GAP };
+  const TIP_SIDES = TIP_PLACEMENTS.slice(0, 6);
+  function placeTip(tip, box, { inColumn = false, within = schEl, across = null } = {}) {
+    const pane = within.getBoundingClientRect();
+    const top = rowsTop(within), bottom = Math.min(pane.bottom, innerHeight);
+    // The board's room: its days, under its day band, or the width `across` gives.
+    const room = { top: top + TIP_GAP, bottom: bottom - TIP_GAP,
+      left: pane.left + (inColumn ? 0 : daysEdge()), right: pane.right - TIP_GAP, ...across };
     /* An icon scrolled out of the board's room leaves nothing to point at, as
-       a card's trip does. The column never scrolls across, so a bus number
-       goes only up or down. */
-    const gone = box.bottom <= room.top || box.top >= room.bottom
+       a card's trip does. A column never scrolls across, so its tile goes
+       only up or down. A tip with the keyboard in it stays, since hiding it
+       would drop the focus. */
+    const middle = box.top + box.height / 2;
+    const gone = middle <= top || middle >= bottom
       || (!inColumn && (box.right <= room.left || box.left >= room.right));
-    tip.toggleAttribute('data-out', gone && !tip.contains(document.activeElement));
+    const surface = tip.querySelector('.rux--popover-content');
+    tip.toggleAttribute('data-out', gone && !surface?.contains(document.activeElement));
     for (const [name, px] of [['top', box.top], ['start', box.left], ['w', box.width], ['h', box.height]]) {
       tip.style.setProperty(`--scheduler-open-${name}`, `${px}px`);
     }
-    const surface = tip.querySelector('.rux--popover-content');
     if (!surface) return;
     const body = surface.querySelector(':scope > .scheduler-tip > :is(.scheduler-tip__list, .scheduler-route)');
     // Every tip is 33rem tall at most, or the board's room where that is less.
     const cap = Math.min(33 * parseFloat(getComputedStyle(document.documentElement).fontSize), room.bottom - room.top);
     // The body as tall as it is, or as the cap allows.
-    const whole = () => {
-      body?.style.removeProperty('max-block-size');
-      const over = surface.offsetHeight - cap;
-      if (body && over > 0) body.style.maxBlockSize = `${Math.max(48, body.offsetHeight - over)}px`;
-    };
-    whole();
-    const fits = () => {
+    body?.style.removeProperty('max-block-size');
+    const over = surface.offsetHeight - cap;
+    if (body && over > 0) body.style.maxBlockSize = `${Math.max(48, body.offsetHeight - over)}px`;
+    // How far the tip runs past the room's top and foot, or null where its width does not fit.
+    const past = () => {
       const r = surface.getBoundingClientRect();
-      return r.top >= room.top && r.bottom <= room.bottom && r.left >= room.left && r.right <= room.right;
+      if (r.left < room.left || r.right > room.right) return null;
+      return Math.max(0, r.bottom - room.bottom) + Math.max(0, room.top - r.top);
     };
     const place = placement => {
       tip.classList.remove(...TIP_PLACEMENTS);
       tip.classList.add(placement);
     };
-    // The placement it has already, while it still fits, so a scroll does not flip it.
-    if (TIP_PLACEMENTS.some(p => tip.classList.contains(p)) && fits()) return;
-    for (const placement of TIP_PLACEMENTS) {
-      place(placement);
-      if (fits()) return;
-    }
-    /* Whole, it fits nowhere: of the placements whose width fits, the one
-       that runs least past the board takes it, its body shortened by that
-       much, so the most of it shows and the body scrolls. */
-    if (body) {
+    // Takes the first placement that fits whole, else the one that runs least past, and says by how much.
+    const settle = placements => {
       let best = null;
-      for (const placement of TIP_PLACEMENTS) {
+      for (const placement of placements) {
         place(placement);
-        const r = surface.getBoundingClientRect();
-        if (r.left < room.left || r.right > room.right) continue;
-        const past = Math.max(0, r.bottom - room.bottom) + Math.max(0, room.top - r.top);
-        if (!best || past < best.past) best = { placement, past };
+        const by = past();
+        if (by === 0) return 0;
+        if (by != null && (!best || by < best.by)) best = { placement, by };
       }
-      if (best) {
-        place(best.placement);
-        body.style.maxBlockSize = `${Math.max(48, body.offsetHeight - best.past)}px`;
-        if (fits()) return;
-        // Shortened, a centred tip runs past each edge by half as much, so another placement may hold it now.
-        for (const placement of TIP_PLACEMENTS) {
-          place(placement);
-          if (fits()) return;
-        }
-        place(best.placement);
-        return;
+      if (best) place(best.placement);
+      return best?.by ?? null;
+    };
+    // The placement it has already, while it still fits, so a scroll does not flip it.
+    if (!(TIP_PLACEMENTS.some(p => tip.classList.contains(p)) && past() === 0)) {
+      const placements = inColumn && settle(TIP_SIDES) != null ? TIP_SIDES : TIP_PLACEMENTS;
+      const by = settle(placements);
+      if (by == null) place('rux--popover--right-start');
+      else if (by > 0 && body) {
+        /* Shortened by what runs past, so the body scrolls; a centred tip
+           then runs past each edge by half as much, so another placement may
+           hold it now. */
+        body.style.maxBlockSize = `${Math.max(48, body.offsetHeight - by)}px`;
+        settle(placements);
       }
     }
-    place('rux--popover--right-start');
+    // The clip, on the popover, whose box is `box`, so the caret is cut with the surface.
+    const popover = surface.parentElement, r = surface.getBoundingClientRect();
+    popover.style.clipPath = r.top < top || r.bottom > bottom
+      ? `inset(${top - box.top}px -100vw ${box.bottom - bottom}px)` : '';
   }
   /* A BUS NUMBER'S TIP, the one open, is placed as a trip's is, pointing at
-     the number's line across the whole head, so a tip on a bus low on the
+     the number's line across the whole tile, so a tip on a bus low on the
      board opens upward rather than run past the board's foot. It is placed
      as it opens, as the board scrolls or changes size, and as Samsara's
      answer changes what it says. */
@@ -14247,8 +14251,9 @@
     const tip = gridEl?.querySelector('.scheduler-row-head .rux--toggletip.rux--popover--open');
     if (!tip) return;
     const line = tip.querySelector('.scheduler-row-head__num').getBoundingClientRect();
-    const head = tip.closest('.scheduler-row-head').getBoundingClientRect();
-    placeTip(tip, new DOMRect(head.left, line.top, head.width, line.height), true);
+    const head = tip.closest('.scheduler-row-head');
+    // The head less its rule, which overrides.css takes in to the tile drawn in it.
+    placeTip(tip, new DOMRect(head.getBoundingClientRect().left, line.top, head.clientWidth, line.height), { inColumn: true });
   }
   gridEl?.addEventListener('rux:popover-opened', e => { if (e.target.closest('.scheduler-row-head')) placeBusTip(); });
 
@@ -14350,9 +14355,7 @@
     const tip = availGrid?.querySelector('.scheduler-avail__card.rux--popover--open');
     if (!tip) return;
     const tile = tip.closest('.scheduler-avail__name');
-    const pane = availEl.getBoundingClientRect();
-    placeTip(tip, tile.getBoundingClientRect(), true,
-      { top: pane.top + TIP_GAP, bottom: Math.min(pane.bottom, innerHeight) - TIP_GAP, left: TIP_GAP, right: innerWidth - TIP_GAP });
+    placeTip(tip, tile.getBoundingClientRect(), { inColumn: true, within: availEl, across: { left: TIP_GAP, right: innerWidth - TIP_GAP } });
   }
   availGrid?.addEventListener('rux:popover-opened', e => {
     const tile = e.target.closest('.scheduler-avail__name');

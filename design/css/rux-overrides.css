@@ -743,6 +743,26 @@ a.rux--header__name,
 [data-theme="geist-dark"] .rux--menu-item--danger:not(.rux--menu-item--disabled):is(:hover, :focus-visible) {
   color: #ffffff;
 }
+/* RUX 100'S DANGER BUTTON IS A TINT, as its red tags and red trips are, so the
+   one solid button in a dialog is the primary: Geist's red 200 for the fill,
+   from rux-theme.css, inside a red 400 edge, since the fill alone is 1.2 to 1
+   on the page, with red 900 words, 5.2 to 1. The words are red 1000 on the
+   hover's red 300 and the press's red 400, where the 900 falls under 4.5. The
+   edge gives way to the focus ring, which is that same border. */
+[data-theme="rux-100"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled) {
+  color: var(--geist-red-900);
+}
+[data-theme="rux-100"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled):not(:focus-visible) {
+  border-color: var(--geist-red-400);
+}
+[data-theme="rux-100"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled):active {
+  color: var(--geist-red-1000);
+}
+@media (any-hover: hover) {
+  [data-theme="rux-100"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled):hover {
+    color: var(--geist-red-1000);
+  }
+}
 /* The ring that makes the outline. Carbon already draws a 1px border on the
    secondary button and leaves it transparent, so only its colour is named.
    Disabled is excluded from both, as it is for the ghost above: Carbon's

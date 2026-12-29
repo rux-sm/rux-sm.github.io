@@ -2198,13 +2198,13 @@
   --rux-button-primary: var(--r100-words);
   --rux-button-secondary: var(--r100-raised);
   --rux-button-tertiary: var(--r100-words);
-  --rux-button-danger-primary: var(--geist-red-800);
+  --rux-button-danger-primary: var(--geist-red-200);
   --rux-button-danger-secondary: var(--geist-red-900);
   --rux-button-danger-active: var(--geist-red-400);
   --rux-button-primary-active: var(--geist-gray-700);
   --rux-button-secondary-active: var(--r100-fill-2);
   --rux-button-tertiary-active: var(--geist-gray-900);
-  --rux-button-danger-hover: var(--geist-red-500);
+  --rux-button-danger-hover: var(--geist-red-300);
   --rux-button-primary-hover: var(--geist-gray-900);
   --rux-button-secondary-hover: var(--r100-fill-1);
   --rux-button-tertiary-hover: var(--r100-words);

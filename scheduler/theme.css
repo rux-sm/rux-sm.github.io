@@ -551,12 +551,15 @@
 [data-theme^="apple-"] { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
 /* Rux 100's windows, list panes and the board's two title rows all hold their
    buttons 12px in and 8px apart. A head's buttons are 32px, Carbon's sm, as
-   the tabs and a menu's rows are, so every head is 56px: the head redefines
+   a menu's rows are, so every head is 56px: the head redefines
    the md token its buttons and its own height read, as a phone's does in
-   app.css. A window's foot keeps the fields' 40px for the buttons that save. */
+   app.css. A window's foot keeps the fields' 40px for the buttons that save.
+   A window's tab strip is the board's label row, the band's height with its
+   two lines, so under a head level with the toolbar both lines meet the row's. */
 @media (min-width: 42rem) {
   [data-theme="rux-100"] :is(.rux--side-panel, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside, .scheduler-to-do--pane)) { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
   [data-theme="rux-100"] :is(.rux--side-panel .rux--side-panel__header--has-title, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside__head)) { --rux-layout-size-height-md: var(--rux-layout-size-height-sm); }
+  [data-theme="rux-100"] :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs { --rux-layout-size-height: calc(var(--scheduler-band-h) - 2 * var(--scheduler-band-rule-w)); }
 }
 /* The themes whose toolbar buttons stand apart need no divider beside Fleet. */
 :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) { --scheduler-toolbar-rule-w: 0px; }

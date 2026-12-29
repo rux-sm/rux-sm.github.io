@@ -57,8 +57,8 @@ surfaces side by side may differ; one surface never mixes two.
 | Height | What takes it |
 | :--- | :--- |
 | 48px | the top bar and its buttons; a table's row; every control on a phone |
-| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs |
-| 32px | a button in a head, a toolbar or a page's title row; a menu's row; a side nav's row; a window's tabs; a small action inside content, such as a section's menu |
+| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it |
+| 32px | a button in a head, a toolbar or a page's title row; a menu's row; a side nav's row; a small action inside content, such as a section's menu |
 | 24px | a tag, and a small avatar; a small tag is 18px |
 
 **A bar's height is its control and 12px above and below, never a number of

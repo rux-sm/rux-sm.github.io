@@ -517,11 +517,11 @@
   // typed in the view by `type`.
   const listNew = () => (listsRead ? [{ group: 'words', id: 'name', words: 'Name', type: () => listTyped('', newList) }] : []);
   // The view is told once what it draws of the playlists has changed: one
-  // added or gone, a name, or a picture.
+  // added or gone, a name, a picture, or how many games one has.
   let listsSaid = '';
   function tellLists() {
     if (!listsRead) return;
-    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))])]);
+    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p))), gamesIn(p).length])]);
     if (said === listsSaid) return;
     listsSaid = said;
     toFace('lists');
@@ -2465,8 +2465,8 @@
     letters: KEYS,
     pixels: pixelsWhenSmall,
     clipWait: CLIP_WAIT,
-    consoles: () => consoles().map(id => ({ id, name: R.systemName(id), state: stateOf(id) })),
-    lists: () => own.map(p => ({ id: p.id, name: p.name, words: p.words ?? '' })),
+    consoles: () => consoles().map(id => ({ id, name: R.systemName(id), state: stateOf(id), count: games.filter(g => g.system === id).length })),
+    lists: () => own.map(p => ({ id: p.id, name: p.name, words: p.words ?? '', count: gamesIn(p).length })),
     // A playlist's options, by its id; none for one that is gone.
     listOptions: id => (ownOf(id) ? listActs(ownOf(id)) : []),
     listNew,

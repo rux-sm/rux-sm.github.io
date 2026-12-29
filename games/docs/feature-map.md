@@ -45,8 +45,8 @@ controller is.
 
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
-| Playlists, New playlist, Consoles | the row across the top; a faded console is not set up. New playlist, the plus, opens a panel at the right where its name is typed as a save's is, kept by Return or Start and dropped by Esc or B | — | `library-view.js`, `library.js` |
-| The chosen game | under the top row, over its fan art: its facts, logo and description, the owner's note on it, three lines at most, a line for when it was last played, whether its saves are carried and its version, its screenshot and then its clip, and its actions: Play or Download, Saves, the controller's status and ⋮. Past it as the page scrolls, a band under the top row stands for it, with its cover, logo, facts and the same actions | the actions but ⋮ need the helper, as does what the line says of its saves, which it says only of a game with a save; a Mac at a desk without one is told so over them, with Start; a window under 56rem has no screen beside the game | `library-view.js`, `library.js`, `helper.js` |
+| Playlists, New playlist, Consoles | the rail at the left, each a picture, a name and how many games it has; a faded console is not set up. A window narrower than 1280 pixels puts the rail away, and a button over the game, named for the place chosen, opens it over the page. New playlist, the plus, opens a panel at the right where its name is typed as a save's is, kept by Return or Start and dropped by Esc or B | — | `library-view.js`, `library.js` |
+| The chosen game | beside the rail, over its fan art: its facts, logo and description, the owner's note on it, three lines at most, a line for when it was last played, whether its saves are carried and its version, its screenshot and then its clip, and its actions: Play or Download, Saves, the controller's status and ⋮. Past it as the page scrolls, a band at the page's top stands for it, with its cover, logo, facts and the same actions | the actions but ⋮ need the helper, as does what the line says of its saves, which it says only of a game with a save; a Mac at a desk without one is told so over them, with Start; a window under 56rem has no screen beside the game | `library-view.js`, `library.js`, `helper.js` |
 | The wall | under the game: the chosen console's or playlist's games in rows of covers, in Sort's order, under its head | a window under 42rem has three covers across | `library-view.js` |
 | The wall's head | the wall's name and how many, a playlist's line of words under its name, and at its end Play next, Set up, Show, Sort, the emulator's Settings and the playlist's ⋮ | — | `library-view.js`, `library.js` |
 | Show: All, Installed, Favorites | the wall's head; one with no games says how one gets there | Installed needs the helper | `library.js` |
@@ -56,7 +56,7 @@ controller is.
 | Emulator's Settings window | the gear in the wall's head; tabs Settings, Version (Install, Remove), Files (Console saves, the console's memory cards, backups, files it needs, Every file it writes) and About; drag its head, size its corner; under 56rem the gear opens the Emulators page | the helper | `library.js`, `emulator-profile.js` |
 | The playlist's ⋮ | the wall's head, over a playlist; a panel at the right: Rename and its line of words, each typed as a save's name is, its picture, chosen in this Mac's file window, Remove the picture where it has one, and Delete, which asks first with Keep it chosen | a playlist chosen | `library-view.js`, `library.js` |
 | A cover | a press chooses it where the page stands, and two play or download it; a right-click opens the game's options; a bar fills along one that is downloading | play and download need the helper | `library-view.js` |
-| Drag a cover | onto its own console in the top row to play, or download and then play, or onto another cover of its playlist to take its place; a word under the pointer says which or why not | the helper; a mouse | `library-view.js`, `library.js` |
+| Drag a cover | onto its own console in the rail to play, or download and then play, or onto another cover of its playlist to take its place; a word under the pointer says which or why not | the helper; a mouse | `library-view.js`, `library.js` |
 | Play, Download <size> | the first of the game's actions, or A; a download asks before it stops. Play shows its steps over the game's title screen, its questions answered by left, right and A, and while the game plays the screen says so, how to quit, and Stop; once it quits the controller moves the page again at once | the helper; a sign-in to download | `library-view.js`, `library.js`, `this-mac.js`; `helper/main.swift` puts the browser in front again |
 | Saves | the second action, or X; a panel at the right: the save in use marked, Start a new save, Add a save from a file, which opens this Mac's file window, and the saves in the bin with the day each goes. A on a save offers Use this save, Rename and its note, Duplicate, Earlier copies, where A brings one back as a new save, Download and Delete, which asks first with Keep it chosen; A on one in the bin offers Bring back | the helper; a console whose saves can move | `library-view.js`, `library.js`, `saves-rules.js` |
 | Controllers | the third action, the controller's status, or Y; a panel at the right, under the game's console: every controller kept, on or off, with its place, the player it plays as, its battery, and Ready, New, or Needs a fix and why. A on one offers Buttons, which opens its map, Fix it where it needs one, Set up, Rename, First to Fourth, and Same as another or Its own controller | the helper; the owner for all but Buttons | `library-view.js`, `library.js`, `pads.js`, `gamepad.js` |
@@ -70,9 +70,10 @@ controller is.
 A controller, while the helper runs, and the keyboard move the page. The
 arrows choose a cover and the page scrolls so it shows. Up from the first
 row goes to the wall's head, where left and right move over its parts and
-A presses one, and up again to the top row, where left and right move
-over the playlists and consoles and A chooses one; down goes back a row
-and B to the covers, or from a lower row to the wall's top. A trigger
+A presses one. Left from a row's first cover, or from the head's first
+part, goes to the rail, where up and down move over the playlists and
+consoles and A chooses one; right or B goes back to the covers, and B
+from a lower row to the wall's top. A trigger
 chooses the console before or after; a bumper the next letter, or three
 rows on where the wall is not A to Z. The left stick pressed in turns
 Show, Select makes a favorite, and the right stick scrolls the page, or

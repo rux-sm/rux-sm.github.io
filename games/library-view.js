@@ -1,14 +1,15 @@
 /* ==========================================================================
    library-view.js — the Library's page, one layout on every window
    --------------------------------------------------------------------------
-   One page for a controller and a pointer alike. The playlists and the
-   consoles stand in a row across the top. Under it the chosen game fills
+   One page for a controller and a pointer alike. The chosen game fills
    the page over its fan art: its facts, its logo, its description, when it
    was last played and its actions at the left, and at the right a screen
    with a moment in play and then its clip. Under the game is the wall, the
    chosen console's or playlist's games as rows of covers under its name
-   and how many there are. The page scrolls: past the game, a band under
-   the top row stands for it, its cover, its name and the same actions, so
+   and how many there are. A rail at the left lists the playlists and then
+   the consoles, a picture, a name and how many games each; a narrow window
+   puts it away behind a button over the game. The page scrolls: past the
+   game, a band at its top stands for it, its cover, its name and the same actions, so
    Play is never off the screen. One line at the foot is the page's place
    for words and, under it, what the buttons do while a controller or the
    keyboard is in use.
@@ -28,9 +29,10 @@
 
    The arrows choose a cover, and the page scrolls so it shows: to its top
    for a cover in the first row, else past the game. Up from the first row
-   goes to the wall's head, Show, Sort and the console's settings, and up
-   again to the top row, where left and right move over the playlists and
-   consoles and A chooses one; down goes back a row and B to the covers. A
+   goes to the wall's head, Show, Sort and the console's settings. Left
+   from a row's first cover, or from the head's first part, goes to the
+   rail, where up and down move over the playlists and consoles and A
+   chooses one; right or B goes back to the covers. A
    trigger chooses the console before or after, a bumper the first game of
    the letter before or after, or three rows on where the wall is not A to
    Z, and A is the game's next move; the left stick pressed in turns Show,
@@ -61,10 +63,10 @@
   let L = null;
   let on = false;
   // Where the arrows are: on the wall's covers, in the wall's head, on the
-  // part `headAt` names, or in the top row, on the place `topAt` counts to;
+  // part `headAt` names, or in the rail, on the place `railAt` counts to;
   // and whether the page is scrolled past the game, so the band stands for it.
   let zone = 'wall';
-  let topAt = 0;
+  let railAt = 0;
   let headAt = null;
   let banded = false;
   const page = $('games-view-page');
@@ -105,12 +107,12 @@
     drawWall();
   }
 
-  // THE TOP ROW, the playlists and then the consoles: a playlist its
-  // picture and a console its drawing, each with its name while it is
-  // chosen, under the pointer or under the arrows; a console this Mac is
-  // not set up for is faded. It is drawn again only where its places or how
-  // they stand have changed, and scrolled sideways so the one the arrows
-  // are on, else the chosen one, shows.
+  // THE RAIL, the playlists and then the consoles, each under its own
+  // word: a playlist its picture and a console its drawing, with its name
+  // and how many games it has; a console this Mac is not set up for is
+  // faded. It is drawn again only where its places or how they stand have
+  // changed, and scrolled so the one the arrows are on, else the chosen
+  // one, shows.
   const said = { places: '', wall: '', head: '', acts: '', play: '', answers: '', asked: '' };
   const places = () => [...L.lists().map(p => ({ ...p, list: true })), ...(L.listNew().length ? [{ id: '', name: 'New playlist', make: true }] : []), ...L.consoles()];
   const isNow = p => (p.list ? p.id === L.list() : !L.list() && p.id === L.chosen());
@@ -120,41 +122,58 @@
     const row = $('games-view-places');
     if (key !== said.places) {
       said.places = key;
-      row.replaceChildren(...all.map((p, i) => {
-        // New playlist, after the last playlist, stands apart from the first console.
-        const li = el('li', p.make ? 'games-view__place-last' : '');
+      const head = words => { const li = el('li', 'games-view__places-h', words); li.setAttribute('role', 'presentation'); return li; };
+      row.replaceChildren(...all.flatMap((p, i) => {
+        const li = el('li');
         const away = p.state === 'away';
         const b = el('button', `games-view__place${away ? ' games-view__place--away' : ''}`);
         b.type = 'button';
         b.tabIndex = -1;
-        b.setAttribute('aria-label', `${p.name}${away ? ', not set up' : ''}`);
-        if (p.list) b.append(L.listPicture(p.id));
-        else if (p.make) { const mark = el('span', 'games-list__icon'); mark.append(iconOf('#i-add', '')); b.append(mark); }
+        b.title = p.name;
+        b.setAttribute('aria-label', `${p.name}${away ? ', not set up' : ''}${p.count == null ? '' : `, ${p.count} ${p.count === 1 ? 'game' : 'games'}`}`);
+        const pic = el('span', 'games-view__place-pic');
+        if (p.list) pic.append(L.listPicture(p.id));
+        else if (p.make) { const mark = el('span', 'games-list__icon'); mark.append(iconOf('#i-add', '')); pic.append(mark); }
         else {
           b.dataset.console = p.id;
           const art = el('img', 'games-view__place-art');
           Object.assign(art, { src: `brand/consoles/${p.id}.png`, alt: '', decoding: 'async' });
-          art.addEventListener('error', () => { art.remove(); b.classList.add('games-view__place--word'); });
-          b.append(art);
+          art.addEventListener('error', () => art.remove());
+          pic.append(art);
         }
-        b.append(el('span', 'games-view__place-name', p.name));
+        b.append(pic, el('span', 'games-view__place-name', p.name), ...(p.count == null ? [] : [el('span', 'games-view__place-count', String(p.count))]));
         b.addEventListener('click', () => { back(); toPlace(p, true); });
         li.append(b);
-        return li;
+        // The playlists stand first under their own word, then the consoles under theirs.
+        const mine = Boolean(p.list || p.make), before = i ? Boolean(all[i - 1].list || all[i - 1].make) : null;
+        return mine === before ? [li] : [head(mine ? 'Playlists' : 'Consoles'), li];
       }));
     }
-    root.classList.toggle('games-view--top', zone !== 'wall');
-    let shows = null;
-    [...row.children].forEach((li, i) => {
-      const at = zone === 'top' && i === topAt;
-      li.firstChild.setAttribute('aria-pressed', String(isNow(all[i])));
-      li.firstChild.classList.toggle('is-at', at);
-      if (at || (!shows && zone !== 'top' && isNow(all[i]))) shows = li;
+    root.classList.toggle('games-view--off-wall', zone !== 'wall');
+    root.classList.toggle('games-view--rail', zone === 'rail');
+    let shows = null, now = null;
+    [...row.querySelectorAll('.games-view__place')].forEach((b, i) => {
+      const at = zone === 'rail' && i === railAt;
+      b.setAttribute('aria-pressed', String(isNow(all[i])));
+      b.classList.toggle('is-at', at);
+      if (isNow(all[i])) now = all[i];
+      if (at || (!shows && zone !== 'rail' && isNow(all[i]))) shows = b.parentElement;
     });
+    // In a narrow window the rail is put away, and a button over the game
+    // names the place chosen and opens it.
+    const open = $('games-view-now');
+    open.hidden = !now;
+    if (now) {
+      const pic = el('span', 'games-view__place-pic');
+      if (now.list) pic.append(L.listPicture(now.id));
+      else { const art = el('img', 'games-view__place-art'); Object.assign(art, { src: `brand/consoles/${now.id}.png`, alt: '' }); art.addEventListener('error', () => art.remove()); pic.append(art); }
+      open.replaceChildren(pic, el('span', 'games-view__place-name', now.name), iconOf('#i-chevron--down', 'games-view__now-mark'));
+      open.setAttribute('aria-expanded', String(zone === 'rail'));
+    }
     if (!shows) return;
-    const from = shows.offsetLeft, to = from + shows.offsetWidth;
-    if (from < row.scrollLeft) row.scrollLeft = from - shows.offsetWidth;
-    else if (to > row.scrollLeft + row.clientWidth) row.scrollLeft = to + shows.offsetWidth - row.clientWidth;
+    const from = shows.offsetTop, to = from + shows.offsetHeight;
+    if (from < row.scrollTop) row.scrollTop = from - shows.offsetHeight;
+    else if (to > row.scrollTop + row.clientHeight) row.scrollTop = to + shows.offsetHeight - row.clientHeight;
   }
 
   // THE COVERS. A download's bar fills along its cover's foot.
@@ -267,8 +286,8 @@
     }));
   }
   // In the wall's head: left and right move over its parts, A presses the
-  // one the arrows are on, up goes to the top row, and down or B back to
-  // the covers.
+  // one the arrows are on, left from its first part goes to the rail, and
+  // down or B back to the covers.
   function toHead(quiet = false) {
     if (!quiet) L.sound('pick');
     zone = 'head';
@@ -288,9 +307,9 @@
   function onHead(move) {
     const { parts } = headParts();
     const at = Math.max(0, parts.findIndex(p => p.id === headAt));
-    if (move === 'left' || move === 'right') turn(at, parts.length, move, to => { headAt = parts[to].id; drawHead(); });
+    if (move === 'left' && !at) toRail();
+    else if (move === 'left' || move === 'right') turn(at, parts.length, move, to => { headAt = parts[to].id; drawHead(); });
     else if (move === 'a') { if (parts[at].off) L.sound('no'); else parts[at].run(false); }
-    else if (move === 'up') toTop();
     else if (move === 'down' || move === 'b') toWall();
   }
   // A pointer's press on a cover, a place or an action puts the arrows back on the covers.
@@ -311,7 +330,7 @@
   const coverAt = () => $('games-view-grid').querySelector('[aria-pressed="true"]')?.parentElement ?? null;
   const low = () => { const at = coverAt(); return Boolean(at) && at.offsetTop > at.parentElement.firstElementChild.offsetTop; };
   // How far the page scrolls before the wall's head meets the band.
-  const past = () => $('games-view-hero').offsetHeight - $('games-view-places').offsetHeight - $('games-view-band').offsetHeight;
+  const past = () => $('games-view-hero').offsetHeight - $('games-view-band').offsetHeight;
   // THE PAGE SCROLLED SO THE CHOSEN COVER SHOWS: to its top for a cover in
   // the first row, where the game stands whole, else past the game, so the
   // band stands for it, and from there only as far as the cover needs. The
@@ -323,7 +342,7 @@
       const r = at.getBoundingClientRect();
       const top = r.top - page.getBoundingClientRect().top + page.scrollTop;
       const gap = r.height * 0.12;
-      const head = $('games-view-places').offsetHeight + $('games-view-band').offsetHeight;
+      const head = $('games-view-band').offsetHeight;
       const least = Math.max(past(), top + r.height + gap + $('games-view-foot').offsetHeight - page.clientHeight);
       to = Math.min(Math.max(page.scrollTop, least), top - head - gap);
     }
@@ -333,7 +352,6 @@
   // Past the game's own actions the band is in, and the clip waits.
   function scrolled() {
     if (!on) return;
-    root.classList.toggle('games-view--scrolled', page.scrollTop > 1);
     const now = page.scrollTop > past() - $('games-view-band').offsetHeight;
     if (now === banded) return;
     banded = now;
@@ -343,12 +361,12 @@
   }
   page.addEventListener('scroll', scrolled, { passive: true });
   // An arrow on the wall: the cover before or after, or the one nearest
-  // above or below; up from the first row goes to the wall's head, and up
-  // from there to the top row.
-  function toTop() {
+  // above or below; up from the first row goes to the wall's head, and
+  // left from a row's first cover to the rail.
+  function toRail() {
     L.sound('pick');
-    zone = 'top';
-    topAt = Math.max(0, places().findIndex(isNow));
+    zone = 'rail';
+    railAt = Math.max(0, places().findIndex(isNow));
     drawPlaces();
     drawHead();
     drawHints();
@@ -357,7 +375,8 @@
     const all = games();
     const items = [...$('games-view-grid').children];
     const at = all.indexOf(L.game());
-    if (at < 0) { if (move === 'up') toHead(); else if (all.length) pick(all[0]); return; }
+    if (at < 0) { if (move === 'up') toHead(); else if (move === 'left') toRail(); else if (all.length) pick(all[0]); return; }
+    if (move === 'left' && items[at].offsetLeft === items[0].offsetLeft) { toRail(); return; }
     if (move === 'left' || move === 'right') { const to = all[at + (move === 'right' ? 1 : -1)]; if (to) pick(to); return; }
     const tops = [...new Set(items.map(li => li.offsetTop))].sort((a, b) => a - b);
     const row = tops.indexOf(items[at].offsetTop) + (move === 'down' ? 1 : -1);
@@ -368,16 +387,17 @@
     items.forEach((li, i) => { if (li.offsetTop === tops[row] && (to < 0 || Math.abs(middle(li) - middle(items[at])) < Math.abs(middle(items[to]) - middle(items[at])))) to = i; });
     pick(all[to]);
   }
-  // In the top row: left and right move over its places, A chooses the one
-  // the arrows are on, down goes to the wall's head and B back to the covers.
-  function onTop(move) {
+  // In the rail: up and down move over its places, A chooses the one the
+  // arrows are on, and right or B goes back to the covers.
+  function onRail(move) {
     const all = places();
-    if (move === 'left' || move === 'right') turn(topAt, all.length, move, to => { topAt = to; drawPlaces(); });
-    else if (move === 'a' && all[topAt].make) toPlace(all[topAt]);
-    else if (move === 'a') { zone = 'wall'; toPlace(all[topAt]); drawPlaces(); drawHead(); drawHints(); }
-    else if (move === 'down') toHead(true);
-    else if (move === 'b') toWall();
+    if (move === 'up' || move === 'down') turn(railAt, all.length, move, to => { railAt = to; drawPlaces(); });
+    else if (move === 'a' && all[railAt].make) toPlace(all[railAt]);
+    else if (move === 'a') { zone = 'wall'; toPlace(all[railAt]); drawPlaces(); drawHead(); drawHints(); }
+    else if (move === 'right' || move === 'b') toWall();
   }
+  $('games-view-now').addEventListener('click', toRail);
+  $('games-view-places-shade').addEventListener('click', toWall);
 
   // A PICTURE TAKES ITS PLACE ONCE IT HAS LOADED, over the one before it,
   // which goes when the new one is in: on Carbon's moderate-02 productive
@@ -1043,7 +1063,7 @@
   // one that opens something of its own closes the panel for it, and
   // Remove from this Mac and Delete are asked first, with Keep it chosen.
   // B goes back a step and then closes, as Start does. New playlist, in
-  // the top row, opens it on one row, a name being typed, and it closes as
+  // the rail, opens it on one row, a name being typed, and it closes as
   // the name is kept or dropped. `opts` is the playlist it is of, or null
   // for the game, whether it makes a playlist, its rows, the row it is on,
   // by its id and its place, whether its question is asked and chosen, and
@@ -1143,9 +1163,9 @@
         const text = opts.edit.typed, had = opts.make ? L.lists().length : Infinity;
         if (opts.make) closeOptions(true); else again({ edit: null });
         // What was kept shows over the wall, and its row says what it offers
-        // now; a playlist made has the arrows, where they are in the top row.
+        // now; a playlist made has the arrows, where they are in the rail.
         const kept = typing.keep(text);
-        if (kept) Promise.resolve(kept).then(() => { if (!on) return; if (L.lists().length > had && zone === 'top') { topAt = L.lists().length - 1; drawPlaces(); } drawWall(); drawGame(); if (opts) readOptions(); });
+        if (kept) Promise.resolve(kept).then(() => { if (!on) return; if (L.lists().length > had && zone === 'rail') { railAt = L.lists().length - 1; drawPlaces(); } drawWall(); drawGame(); if (opts) readOptions(); });
       } else if (did === 'b' && opts.make) closeOptions();
       else if (did === 'b') { L.sound('drop'); again({ edit: null }); }
       else again({});
@@ -1293,7 +1313,7 @@
     else if (ctl) onControllers(move);
     else if (panel) onSaves(move);
     else if (asked()) onAsked(move);
-    else if (zone === 'top') onTop(move);
+    else if (zone === 'rail') onRail(move);
     else if (zone === 'head') onHead(move);
     else if (['left', 'right', 'up', 'down'].includes(move)) onWall(move);
     else if (move === 'start') openOptions();
@@ -1312,8 +1332,8 @@
     else if (move === 'x') { if (L.helper()) openSaves(); }
     else if (move === 'y') { if (L.helper()) openControllers(); }
   }
-  // THE DRAG, with the mouse. A cover let go on its own console in the top
-  // row plays, or downloads and then plays, and one let go on another cover
+  // THE DRAG, with the mouse. A cover let go on its own console in the
+  // rail plays, or downloads and then plays, and one let go on another cover
   // of its playlist takes its place; the Library answers what letting go
   // will do, so the word under the pointer never disagrees with the drop.
   // A press that does not move is the cover's own click.
@@ -1350,7 +1370,7 @@
       const r = held.src.getBoundingClientRect();
       Object.assign(held, { dx: held.x - r.left, dy: held.y - r.top, home: r });
       // What is picked up is held as a copy under the pointer, a third its
-      // size, so the console it is held over, small in the top row, still
+      // size, so the console it is held over, small in the rail, still
       // shows around it.
       const ghost = el('div', 'games-ghost');
       ghost.style.transformOrigin = `${held.dx}px ${held.dy}px`;

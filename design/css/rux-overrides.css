@@ -3180,6 +3180,24 @@ a.rux--header__name,
 [data-theme="rux-100"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   border-radius: var(--frame-radius-float) / calc(var(--frame-radius-float) + var(--float-gap));
 }
+/* ITS TOP BAR SHOWS ITS LINE ONLY OVER A PAGE THAT HAS SCROLLED. The bar and
+   the page are one sheet, and a page's panes and cards carry their own
+   edges, so at rest the bar needs none; once the page moves under it the
+   line is the bar's edge. The page's own scroll draws it, over the first
+   8px, so it follows the hand and takes none of Carbon's durations. A page
+   that cannot scroll never draws it, and a browser without scroll timelines
+   keeps the line always. */
+@supports (animation-timeline: scroll()) {
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) {
+    border-block-end-color: transparent;
+    animation: rux-100-bar-line linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 var(--rux-spacing-03);
+  }
+  @keyframes rux-100-bar-line {
+    to { border-block-end-color: var(--rux-border-subtle); }
+  }
+}
 /* A table is one rounded box with its toolbar and its foot in it, on the
    surface it already has. */
 [data-theme="rux-100"] .rux--data-table-container {

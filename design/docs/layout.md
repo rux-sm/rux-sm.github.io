@@ -109,7 +109,10 @@ over it, and one section of a window from the next.
 ## The top bar
 
 The top bar is Carbon's and keeps Carbon's shape: 48px tall, on the window's
-edges, its buttons 48px squares.
+edges, its buttons 48px squares. It is the page's own sheet with no line
+under it at rest; the line shows once the page has scrolled under the bar,
+drawn in over the first 8px. A page that scrolls inside a box of its own,
+and not as a whole, never shows it.
 
 ## A phone
 

@@ -15522,8 +15522,9 @@
         : item.dataset.weekStart ? view.weekStart === item.dataset.weekStart
         : !!view[key];
       item.setAttribute('aria-checked', String(on));
-      const slot = item.querySelector('.rux--menu-item__selection-icon');
-      if (slot) { if (on) slot.replaceChildren(svgUse('#i-checkmark', '16', '0 0 20 20')); else slot.replaceChildren(); }
+      // The menu's own switches have no icon, so their check stands in its place; a submenu's choices have the check's column.
+      const slot = item.querySelector(':scope > :is(.rux--menu-item__selection-icon, .rux--menu-item__icon)');
+      slot.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
     }
     window.Rux?.schedule?.fit?.();
   }

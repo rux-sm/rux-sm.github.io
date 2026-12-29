@@ -955,16 +955,11 @@
       <div class="rux--menu-item__label">Time left</div>
     </li>
   </ul>
-  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items scheduler-view-menu" id="scheduler-view-menu" role="menu" tabindex="-1" hidden>
+  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons scheduler-view-menu" id="scheduler-view-menu" role="menu" tabindex="-1" hidden>
     <!-- New trip opens a blank editor. Right-clicking or holding an empty cell
          prefills the bus and the day, but the Unassigned row hides when it is
          empty, so this item stays wherever the toolbar's button does not. -->
     <li class="rux--menu-item scheduler-menu-item--new" role="menuitem" tabindex="0" id="scheduler-menu-new-trip">
-      <!-- An empty selection slot. In a menu with selectable items every row
-           keeps the checkmark column, or its label lands in that column and
-           truncates. -->
-      <div class="rux--menu-item__selection-icon"></div>
-      
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></div>
       <div class="rux--menu-item__label">New trip</div>
     </li>
@@ -974,45 +969,38 @@
          to-do-list.js works; Forms and the calculator open on the selected
          trip, the editor's, or none, and data.js makes their panels. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-waiting">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#r-event--busy"/></svg></div>
       <div class="rux--menu-item__label">Waiting</div>
     </li>
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-forms">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-document"/></svg></div>
       <div class="rux--menu-item__label">Forms</div>
     </li>
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-calc">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-calculator"/></svg></div>
       <div class="rux--menu-item__label">Quote calculator</div>
     </li>
     <!-- Suggest drivers lists the buses on the board whose Driver seat wants
          one, with the driver the Assign tab ranks first, to tick and apply. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-suggest">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-user--filled"/></svg></div>
       <div class="rux--menu-item__label">Suggest drivers…</div>
     </li>
     <!-- Print week opens the week on screen as the printed schedule, in a tab
          of its own: it is a Legal sheet, too wide for the panel. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-print-week">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-printer"/></svg></div>
       <div class="rux--menu-item__label">Print week</div>
     </li>
     <!-- What each colour of the bus column's gauges means, in a window of
          its own; see data.js. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-lights">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-color-palette"/></svg></div>
       <div class="rux--menu-item__label">What the colours mean</div>
     </li>
     <!-- Today shows here only below md, where its toolbar button hides, so one
          of the pair is on screen. -->
     <li class="rux--menu-item scheduler-menu-item--sm-only" role="menuitem" tabindex="0" id="scheduler-menu-today">
-      <div class="rux--menu-item__selection-icon"></div>
       
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-calendar"/></svg></div>
       <div class="rux--menu-item__label">Today</div>
@@ -1020,21 +1008,18 @@
     <!-- Cancelled shows and hides the row of cancelled trips under No bus;
          its words say what a press does, and data.js reads the trips. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-cancelled">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-misuse--outline"/></svg></div>
       <div class="rux--menu-item__label">Show cancelled trips</div>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <!-- A card between a bus's trips with its hours at the yard; see data.js. -->
     <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-view="yard">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Time at the yard</div>
     </li>
     <!-- Confirmed trips in the theme's gray trip colour rather than blue, so
          an unconfirmed trip's red and a chosen colour stand out; see week.js. -->
     <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-view="grayConfirmed">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Confirmed trips in gray</div>
     </li>
@@ -1043,14 +1028,12 @@
          them with no Sort or ⋮ of their own; data.js fills each from those
          buttons' menus. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" aria-haspopup="true" aria-expanded="false" id="scheduler-menu-fleet" hidden>
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Fleet</div>
       <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
       <ul class="rux--menu rux--menu--sm rux--menu--with-selectable-items" role="menu" aria-label="Fleet" tabindex="-1"></ul>
     </li>
     <li class="rux--menu-item" role="menuitem" tabindex="0" aria-haspopup="true" aria-expanded="false" id="scheduler-menu-drivers" hidden>
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Drivers</div>
       <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
@@ -1061,7 +1044,6 @@
          day, where Today starts each week on today's weekday, and how much a
          bus out on its trip moves on its bar, kept with the view; see data.js. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" aria-haspopup="true" aria-expanded="false">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Week starts</div>
       <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
@@ -1085,7 +1067,6 @@
       </ul>
     </li>
     <li class="rux--menu-item" role="menuitem" tabindex="0" aria-haspopup="true" aria-expanded="false">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Motion</div>
       <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
@@ -1111,7 +1092,6 @@
     <li class="rux--menu-item-divider" role="separator"></li>
     <!-- Whether the board is up to date, in the header; see activity.js. -->
     <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-view="activity">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Activity</div>
     </li>

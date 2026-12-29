@@ -27,7 +27,8 @@ number between them.
 | 32px | `--rux-spacing-07` | the sections of a page |
 
 A menu is the one exception, Geist's own: its rows stand 6px in from its
-edge and a row's words 10px in from the row's.
+edge, a row's first part 8px in from the row's, and the line between two
+groups runs the menu's full width, 6px clear of the rows.
 
 ## Three densities
 

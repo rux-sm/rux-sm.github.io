@@ -15,3 +15,5 @@
    others the select has no edge and its chevron ends where the line does. */
 :is([data-theme="rux-100"], [data-theme="geist-dark"], [data-theme^="apple-"]) .games-set__row .rux--select--inline .rux--select-input { padding-inline-end: var(--rux-spacing-07); }
 :is([data-theme="rux-100"], [data-theme="geist-dark"], [data-theme^="apple-"]) .games-set__row .rux--select--inline .rux--select__arrow { inset-inline-end: var(--rux-spacing-03); }
+/* A heading in a Pokémon box menu starts where its rows' parts do. */
+[data-theme="rux-100"] .games-pk-menu-h { padding-inline: 8px; }

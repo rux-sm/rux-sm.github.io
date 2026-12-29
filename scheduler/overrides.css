@@ -624,7 +624,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   padding-inline-end: 6rem;
   border-block-end: 1px solid var(--rux-border-subtle);
 }
-.scheduler-modal--contacts .rux--modal-content { padding-block-end: var(--rux-spacing-03); }
+.scheduler-modal--contacts .rux--modal-content { padding-block: var(--rux-spacing-03); }
 /* From md up the window is at least 41rem wide, where the booking contact's
    four buttons stand beside a name: Carbon's small window is 36% of a wide
    screen, which on a laptop sets every row's buttons under its person. */
@@ -1174,7 +1174,19 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 /* The print question is Carbon's extra-small dialog, 363px on a 1512px
    window, and its two buttons carry no icon: each ends as far from its
    words as it begins, so Print and mark printed stands on one line. */
-:is(#scheduler-print-ask-modal, #scheduler-print-mark-modal) .rux--modal-footer .rux--btn { padding-inline-end: calc(var(--rux-layout-density-padding-inline-local) - 0.0625rem); }
+:is(#scheduler-print-ask-modal, #scheduler-print-mark-modal, #scheduler-file-type-modal) .rux--modal-footer .rux--btn { padding-inline-end: calc(var(--rux-layout-density-padding-inline-local) - 0.0625rem); }
+/* The file question is extra-small too, and its three buttons share the
+   foot evenly, where Carbon gives each a quarter and leaves the first
+   quarter empty. From md up it is at least 29rem wide, where Upload and
+   read stands on one line in its third, and it keeps the small dialog's
+   height, since several files are a field each. */
+#scheduler-file-type-modal .rux--modal-footer--three-button .rux--btn { flex: 1 1 0; }
+@media (min-width: 42rem) {
+  #scheduler-file-type-modal .rux--modal-container { min-inline-size: 29rem; }
+}
+@media (min-width: 66rem) {
+  #scheduler-file-type-modal .rux--modal-container { max-block-size: 72%; }
+}
 /* An open row's worded ghost buttons keep 8px either side of their words,
    not Carbon's 15px, so Done, I'm on it, Email or Start trip, and the More
    menu stand on the one line the row's 288px holds, where Carbon's measure

@@ -32,6 +32,8 @@ take its own height; it still takes the gaps below.
 - **Groups part by free space**, not by a wider fixed gap: a toolbar's spacer
   takes what is left, and a foot of three buttons sends the first to the
   start, so a destructive action stands away from the safe pair.
+- **A narrow foot is a full row in Rux 100.** One or two buttons in a panel's
+  foot, and every button in an extra-small dialog's, share its whole width.
 - **Never touching, never 1px apart.** Carbon's 1px is the seam between two
   square buttons; between two rounded ones it reads as one control split in
   half, and two rings touching draw a doubled line.

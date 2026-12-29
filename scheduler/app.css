@@ -3703,9 +3703,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-/* The type dialog's Name field while another type is picked; a form item's
-   flex display would beat `[hidden]`. */
-#scheduler-file-type-other[hidden] { display: none; }
+/* The type dialog's Name field while another type is picked, and its list of
+   several files while there is one; a form item's flex display and a stack's
+   grid would beat `[hidden]`. */
+:is(#scheduler-file-type-other, #scheduler-file-type-many)[hidden] { display: none; }
 /* A file dragged over the Files tab lights Add file the way a hover does,
    because the whole tab takes the drop. */
 .scheduler-panel--drop .scheduler-list-additem .scheduler-list-add {

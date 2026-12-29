@@ -2327,7 +2327,7 @@ a.rux--header__name,
    notification's sits in the top corner only; it is 48px tall in a taller
    surface, so its lower corners stay square. */
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-panel__close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-close-button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.rux--modal-close-button, .rux--modal-close) {
   border-start-end-radius: var(--frame-radius-surface);
 }
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-panel__navigation-back-button {
@@ -2469,8 +2469,8 @@ a.rux--header__name,
 }
 /* RUX 100'S PANEL ENDS IN A FULL ROW: one button takes the foot's whole width
    and two share it evenly, their words centred, since a panel is one narrow
-   column and its foot reads as that column's last row. A dialog is wider than
-   its buttons need and keeps them gathered at the end. */
+   column and its foot reads as that column's last row. A dialog wider than
+   its buttons need keeps them gathered at the end. */
 [data-theme="rux-100"] .rux--side-panel .rux--action-set:not(:has(> :nth-child(3 of :not([hidden])))) {
   grid-auto-columns: minmax(0, 1fr);
   justify-content: stretch;
@@ -2478,6 +2478,20 @@ a.rux--header__name,
 [data-theme="rux-100"] .rux--side-panel .rux--action-set:not(:has(> :nth-child(3 of :not([hidden])))) > .rux--action-set__action-button {
   inline-size: 100%;
   max-inline-size: none;
+  justify-content: center;
+}
+/* AN EXTRA-SMALL DIALOG IS AS NARROW AS A PANEL, so in Rux 100 its foot is a
+   full row too, however many buttons it shows: they share it evenly, and one
+   whose words need more than its share takes what they need. Each selector
+   names a shown button to meet the three-button rules above. */
+[data-theme="rux-100"] .rux--modal-container--xs > .rux--modal-footer:has(> :not([hidden])) {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(max-content, 1fr);
+  justify-content: stretch;
+}
+[data-theme="rux-100"] .rux--modal-container--xs > .rux--modal-footer:has(> :not([hidden])) > .rux--btn:not([hidden]) {
+  inline-size: 100%;
+  justify-self: stretch;
   justify-content: center;
 }
 /* A button set on a page is the same buttons, the same 8px apart. Carbon

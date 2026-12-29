@@ -1235,6 +1235,66 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
   background-color: var(--rux-layer);
 }
+/* A DIALOG IS FRAMED AS THE TRIP EDITOR IS: the page's sheet in the one grey
+   line, a head and a foot each ruled off from what is between them, the
+   title in the editor's 16px semibold, and what it holds standing clear of
+   both lines by its side inset, a phone's 16px or 24px from md up. */
+[data-theme="rux-100"] .rux--modal-container {
+  --scheduler-dialog-side: var(--rux-spacing-05);
+  --rux-layer: var(--r100-page);
+  --rux-layer-hover: var(--rux-background-hover);
+}
+[data-theme="rux-100"] .rux--modal-header {
+  margin-block-end: 0;
+  padding-block: var(--rux-spacing-05);
+  padding-inline-start: var(--scheduler-dialog-side);
+  border-block-end: 1px solid var(--rux-border-subtle-01);
+}
+[data-theme="rux-100"] .rux--modal-header__heading {
+  padding-inline-end: 0;
+  font-size: var(--rux-heading-02-font-size);
+  font-weight: var(--rux-heading-02-font-weight);
+  line-height: var(--rux-heading-02-line-height);
+  letter-spacing: var(--rux-heading-02-letter-spacing);
+}
+[data-theme="rux-100"] .rux--modal-content { padding: var(--scheduler-dialog-side); }
+[data-theme="rux-100"] .rux--modal-footer { border-block-start: 1px solid var(--rux-border-subtle-01); }
+/* Its close button is the editor's: 32px, 12px in from the corner, in a head
+   56px tall where the title is one line. */
+@media (min-width: 42rem) {
+  [data-theme="rux-100"] .rux--modal-container { --scheduler-dialog-side: var(--rux-spacing-06); }
+  [data-theme="rux-100"] .rux--modal-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: calc(var(--rux-layout-size-height-sm) + 2 * var(--rux-spacing-04) + 1px);
+    padding-block: var(--rux-spacing-04);
+    padding-inline-end: calc(var(--rux-layout-size-height-sm) + 2 * var(--rux-spacing-04));
+  }
+  [data-theme="rux-100"] .rux--modal-close-button {
+    inset-block-start: var(--rux-spacing-04);
+    inset-inline-end: var(--rux-spacing-04);
+  }
+  [data-theme="rux-100"] .rux--modal-close {
+    block-size: var(--rux-layout-size-height-sm);
+    inline-size: var(--rux-layout-size-height-sm);
+    padding: calc((var(--rux-layout-size-height-sm) - 1rem) / 2 - 2px);
+    border-radius: var(--frame-radius-control);
+  }
+  /* The contact list's menu is the same button, 8px before the close one, as
+     the editor's ⋮ is, and its head is as deep below the title as above. */
+  [data-theme="rux-100"] .scheduler-modal--contacts .rux--modal-header { padding-block-end: var(--rux-spacing-04); }
+  [data-theme="rux-100"] .scheduler-contacts__menu {
+    inset-block-start: var(--rux-spacing-04);
+    inset-inline-end: calc(var(--rux-spacing-04) + var(--rux-layout-size-height-sm) + var(--rux-spacing-03));
+  }
+  [data-theme="rux-100"] .scheduler-contacts__menu .rux--overflow-menu {
+    block-size: var(--rux-layout-size-height-sm);
+    inline-size: var(--rux-layout-size-height-sm);
+    min-block-size: 0;
+    border-radius: var(--frame-radius-control);
+  }
+}
 
 /* The raised surface a panel's tiles and fields take, told from the page
    by its line more than its fill, and fill 1 on hover. */

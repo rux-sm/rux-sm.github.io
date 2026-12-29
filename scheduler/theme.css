@@ -549,11 +549,11 @@
 [data-theme="geist-dark"] { --scheduler-head-inset: var(--rux-spacing-05); --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme="ant-dark"] { --scheduler-head-inset: 8px; --scheduler-head-gap: var(--rux-spacing-03); }
 [data-theme^="apple-"] { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
-/* Rux 100's windows and panels hold their buttons as Geist's do, its 40px
-   ones 12px in, so a head is 64px, as tall as the row of buttons at the foot,
-   and 8px apart. The board's two title rows take Geist's inset, below. */
+/* Rux 100's windows, list panes and the board's two title rows all hold their
+   40px buttons 12px in and 8px apart, so every head is 64px, as tall as the
+   row of buttons at a window's foot. */
 @media (min-width: 42rem) {
-  [data-theme="rux-100"] .rux--side-panel { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
+  [data-theme="rux-100"] :is(.rux--side-panel, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside, .scheduler-to-do--pane)) { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
 }
 /* The themes whose toolbar buttons stand apart need no divider beside Fleet. */
 :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) { --scheduler-toolbar-rule-w: 0px; }
@@ -856,10 +856,9 @@
    and its labels are Fleet, with a count while a pick narrows it, and the
    days. The drivers' title row is Drivers and the chevron, and its labels are
    Name and the day letters. The orders and what the fleet shows are in the
-   toolbar's ⋮. Both title rows hold 40px buttons 16px in, so the panels' rows
+   toolbar's ⋮. Both title rows are a window head's 64px, so the panels' rows
    are level. A phone's week has its own bar and no columns to name. */
 @media (min-width: 42rem) {
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside) { --scheduler-head-inset: var(--rux-spacing-05); --scheduler-head-gap: var(--rux-spacing-03); }
   /* ITS BUTTONS ARE GEIST'S OUTLINED ONES, 40px and 8px apart, each in the
      panels' own grey, on the 1px border a ghost button already carries. A
      focused button has Carbon's ring in its place. */
@@ -1359,9 +1358,9 @@
 [data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
 /* RUX 100'S BUSES AND DRIVERS ARE CARDS ON THE PANEL, the raised surface a
    panel's tiles have, 8px apart as two trips are and with no line between
-   two rows, so a quiet week is a quiet board. A card stands 16px in from its
-   panel's edges and its words 24px, as the trip editor's do, with a bus's
-   number level with its trips' destinations. A phone's screen keeps the 8px.
+   two rows, so a quiet week is a quiet board. A card stands 12px in from its
+   panel's edges, under the title row's buttons, and its words 20px, with a
+   bus's number level with its trips' destinations. A phone's screen keeps the 8px.
    The green of a bus or driver on the road and the grey of a driver on the
    job are the same card in another colour. */
 /* A card is 144px, which holds a driver's whole status line, such as time off
@@ -1372,7 +1371,7 @@
   --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 2px + var(--scheduler-scrollbar-w));
 }
 @media (min-width: 42rem) {
-  :root[data-theme="rux-100"] { --scheduler-surface-inset: var(--rux-spacing-05); }
+  :root[data-theme="rux-100"] { --scheduler-surface-inset: var(--rux-spacing-04); }
   /* A worded button at either end of a list's tools puts its words over the
      cards' words, less the button's own 1px border. */
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:not(.rux--btn--icon-only):first-child { padding-inline-start: calc(var(--scheduler-pane-side) - 1px); }

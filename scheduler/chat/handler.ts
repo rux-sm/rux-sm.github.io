@@ -3,12 +3,13 @@
 // Edge runtime and under Node, where scheduler/tools/check-chat.mjs sends it
 // a stand-in database and a stand-in Claude.
 //
-// A STAFF MEMBER ASKS RUX by posting a team chat message marked `to_rux`,
-// then sending its id here. The question must be theirs and not yet
-// answered. Rux reads it with their last few exchanges with Rux, answers
-// through the connector's tools, run as the asker so it sees only what their
-// pages show, and the answer is posted in the room as Rux's message, which
-// only this function can write.
+// A STAFF MEMBER ASKS RUX by posting a chat message marked `to_rux`, in the
+// team room or in their own thread, `private_to` them, then sending its id
+// here. The question must be theirs and not yet answered. Rux reads it with
+// their last few exchanges with Rux in the same place, answers through the
+// connector's tools, run as the asker so it sees only what their pages show,
+// and the answer is posted as Rux's message, which only this function can
+// write and the database puts where its question is.
 //
 // RUX CHANGES NOTHING BY ITSELF. A trip change, a new trip or a driver's time
 // off comes back as a button on Rux's message that opens it filled in for the
@@ -26,7 +27,7 @@ export const ORIGINS = new Set(['https://ruxio.net', 'https://rux-sm.github.io',
 const HOME = 'https://ruxio.net'
 // A chat message holds at most this many characters.
 export const MAX_BODY = 2000
-// How many of the asker's earlier exchanges with Rux it reads.
+// How many of the asker's earlier exchanges with Rux, in the question's place, it reads.
 export const HISTORY = 3
 // The kinds of record a message links to, as the team chat draws them.
 export const LINK_KINDS = new Set(['trip', 'customer', 'contact', 'driver', 'bus', 'location'])
@@ -34,7 +35,7 @@ const MAX_LINKS = 8
 const MAX_ACTIONS = 4
 
 export type Staff = { id: string; name: string | null; profile: string }
-export type Question = { id: number; author_id: string | null; body: string; to_rux: boolean }
+export type Question = { id: number; author_id: string | null; body: string; to_rux: boolean; private_to: string | null }
 export type Exchange = { question: string; answer: string }
 export type Link = { kind: string; id: string; label: string; date?: string | null }
 // A button on Rux's message: a link that opens something filled in, a task to
@@ -56,10 +57,11 @@ export type Deps = {
   answered(id: number): Promise<boolean>
   // The company's key and the asker's own, whichever are linked.
   keys(user: string): Promise<Row[]>
-  // The asker's last exchanges with Rux before this question, oldest first.
-  history(profile: string, before: number, count: number): Promise<Exchange[]>
+  // The asker's last exchanges with Rux before this question, oldest first:
+  // those of their own thread when `thread` names it, else those in the room.
+  history(profile: string, thread: string | null, before: number, count: number): Promise<Exchange[]>
   ask(key: string, input: { question: string; history: Exchange[]; asker: string; today: string }): Promise<Asked>
-  // Posts Rux's message in the room and answers its id.
+  // Posts Rux's message, where its question is, and answers its id.
   post(row: { body: string; reply_to: number; links: Link[]; actions: Action[] }): Promise<number>
   spend(row: { connection_id: string; kind: 'answer'; model: string; input_tokens: number
     output_tokens: number; cost_usd: number; profile_id: string | null }): Promise<void>
@@ -172,7 +174,7 @@ export async function handle(req: Request, deps: Deps, scheduler: string): Promi
     const key = keyFor(await deps.keys(staff.id), staff.id)
     if (!key) return reply(400, { error: 'no-key' })
 
-    const history = await deps.history(staff.profile, id, HISTORY)
+    const history = await deps.history(staff.profile, question.private_to, id, HISTORY)
     const asked = await deps.ask(key.api_key, {
       question: question.body, history, asker: staff.name ?? 'A staff member', today: deps.today(),
     })

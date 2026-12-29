@@ -1,6 +1,6 @@
 // Runs the scheduler-chat function's handler, Rux in the team chat, against a
 // stand-in database and a stand-in Claude: who may ask, which message may be
-// asked about and only once, which key pays, what an answer cost, an answer
+// asked about and only once, which earlier exchanges it reads, which key pays, what an answer cost, an answer
 // kept to a chat message with only the links and buttons the chat draws, and
 // what Rux says when Claude refuses the key, has no credit or cannot be
 // reached. The handler and the file reader's rules it imports are TypeScript;
@@ -40,10 +40,11 @@ const USED = { model: 'claude-opus-5-5', input_tokens: 4000, output_tokens: 200,
 function world(over = {}) {
   const w = {
     staff: ME,
-    messages: { 7: { id: 7, author_id: 'profile-1', body: 'Is a bus free May 14?', to_rux: true },
+    messages: { 7: { id: 7, author_id: 'profile-1', body: 'Is a bus free May 14?', to_rux: true, private_to: null },
       8: { id: 8, author_id: 'profile-2', body: 'Someone else asks', to_rux: true },
-      9: { id: 9, author_id: 'profile-1', body: 'Just chatting', to_rux: false } },
-    keys: [COMPANY], replies: new Set(), posts: [], spends: [], asked: [], history: [],
+      9: { id: 9, author_id: 'profile-1', body: 'Just chatting', to_rux: false },
+      10: { id: 10, author_id: 'profile-1', body: 'Which driver is off Friday?', to_rux: true, private_to: 'profile-1' } },
+    keys: [COMPANY], replies: new Set(), posts: [], spends: [], asked: [], history: [], read: [],
     answer: { ok: { text: 'Yes, 3 buses are free on Thu, May 14.', links: [{ kind: 'trip', id: 't1', label: '#100948', date: '2027-05-15' }], actions: [] }, usage: [USED] },
     staffFails: false, spendFails: false,
     ...over,
@@ -53,7 +54,7 @@ function world(over = {}) {
     async question(id) { return w.messages[id] ?? null; },
     async answered(id) { return w.replies.has(id); },
     async keys() { return w.keys; },
-    async history() { return w.history; },
+    async history(profile, thread, before, count) { w.read.push({ profile, thread, before, count }); return w.history; },
     async ask(key, input) { w.asked.push({ key, input }); return w.answer; },
     async post(row) { w.posts.push(row); w.replies.add(row.reply_to); return 100 + w.posts.length; },
     async spend(row) { if (w.spendFails) throw new Error('lost'); w.spends.push(row); },
@@ -97,6 +98,10 @@ async function call(w, body, { auth = 'Bearer a-session', method = 'POST', origi
   expect('the answer is posted', r, { status: 200, body: { answer: 101 }, allow: 'https://ruxio.net' });
   expect('Claude was asked with the company key, the question, who asked and today', w.asked[0],
     { key: 'sk-ant-test-company', input: { question: 'Is a bus free May 14?', history: [], asker: 'Pat', today: '2026-12-10' } });
+  expect('a room question reads the asker\'s earlier exchanges in the room', w.read[0], { profile: 'profile-1', thread: null, before: 7, count: 3 });
+  const thread = world();
+  await call(thread, { message: 10 });
+  expect('a question in the asker\'s own thread reads only that thread', thread.read[0], { profile: 'profile-1', thread: 'profile-1', before: 10, count: 3 });
   expect('Rux\'s message answers the question with its links', w.posts[0],
     { body: 'Yes, 3 buses are free on Thu, May 14.', reply_to: 7, links: [{ kind: 'trip', id: 't1', label: '#100948', date: '2027-05-15' }], actions: [] });
   expect('what it cost is written against the key and the asker', w.spends[0],

@@ -1,6 +1,7 @@
 // The Edge Function `scheduler-chat`: Rux, the assistant in the team chat;
 // what it answers is `handler.ts`. The page posts a message marked `to_rux`
-// and sends its id here, and Rux's answer is posted in the room.
+// and sends its id here, and Rux's answer is posted where the question is,
+// the room or the asker's own thread.
 //
 // The caller is checked on their own log-in, and every tool runs on a
 // database client made with that log-in, so Rux reads what the asker's pages
@@ -258,7 +259,7 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
       return profile?.id ? { id: who.user.id, name: profile.display_name ?? null, profile: profile.id } : null
     },
     async question(id) {
-      return orThrow(await db.from('chat_messages').select('id,author_id,body,to_rux').eq('id', id).maybeSingle())
+      return orThrow(await db.from('chat_messages').select('id,author_id,body,to_rux,private_to').eq('id', id).maybeSingle())
     },
     async answered(id) {
       return orThrow(await service.from('chat_messages').select('id').eq('reply_to', id).limit(1)).length > 0
@@ -266,8 +267,9 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
     async keys(user) {
       return orThrow(await service.from('claude_connections').select(COLUMNS).or(`user_id.is.null,user_id.eq.${user}`)) ?? []
     },
-    async history(profile, before, count) {
-      const asked = orThrow(await db.from('chat_messages').select('id,body').eq('author_id', profile).eq('to_rux', true)
+    async history(profile, thread, before, count) {
+      const mine = db.from('chat_messages').select('id,body').eq('author_id', profile).eq('to_rux', true)
+      const asked = orThrow(await (thread ? mine.eq('private_to', thread) : mine.is('private_to', null))
         .lt('id', before).order('id', { ascending: false }).limit(count)) ?? []
       if (!asked.length) return []
       const answers = orThrow(await db.from('chat_messages').select('reply_to,body').in('reply_to', asked.map(q => q.id))) ?? []

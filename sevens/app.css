@@ -76,7 +76,7 @@
 
 /* THE TABLES PAGE. */
 .sevens-tables { display: grid; gap: .5rem; }
-.sevens-open { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .75rem; padding: .75rem 1rem; background: var(--rux-layer-01); }
+.sevens-open { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .75rem; padding: .75rem 1rem; border-radius: var(--frame-radius-item, 0px); background: var(--rux-layer-01); }
 .sevens-open small { display: block; color: var(--rux-text-secondary); margin-block-start: .25rem; }
 
 /* THE CHAT. */

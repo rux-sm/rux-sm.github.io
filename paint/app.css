@@ -33,7 +33,7 @@
    groups stand apart by a full-height hairline, as Carbon's do, Mirror
    counting as one of the tools and Save, a filled button, needing none; the
    editor's bar is ruled off from the drawing under it by the same line. */
-.paint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0; background: var(--rux-layer); }
+.paint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0; border-radius: var(--frame-radius-item, 0px); background: var(--rux-layer); }
 .paint-bar__group { display: flex; align-items: center; }
 .paint-bar__group + .paint-bar__group:not(.paint-bar__mirror, .paint-bar__save) { border-inline-start: 1px solid var(--rux-border-subtle-01); }
 .paint-bar--editor { border-block-end: 1px solid var(--rux-border-subtle-01); }
@@ -80,7 +80,7 @@
 /* The work pane does not clip, so the settings open out of it; the bar
    takes the pane's top corners instead, and overrides.css its two corner
    buttons. */
-.paint-bar--editor { border-start-start-radius: var(--frame-radius-surface, 0px); border-start-end-radius: var(--frame-radius-surface, 0px); }
+.paint-bar--editor { border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
 @media (min-width: 66rem) {
   .paint-editor {
     grid-template-columns: max-content minmax(0, 1fr);

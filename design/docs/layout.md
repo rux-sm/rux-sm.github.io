@@ -56,9 +56,9 @@ surfaces side by side may differ; one surface never mixes two.
 
 | Height | What takes it |
 | :--- | :--- |
-| 48px | the top bar and its buttons; a table's row; every control on a phone |
-| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it |
-| 32px | a button in a head, a toolbar or a page's title row; a menu's row; a side nav's row; a small action inside content, such as a section's menu |
+| 48px | a table's row; every control on a phone, the top bar and its buttons among them |
+| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it; a side nav's row and an app's row in the account's panel |
+| 32px | a button in a head, a toolbar, a page's title row or the top bar; a menu's row; a small action inside content, such as a section's menu |
 | 24px | a tag, and a small avatar; a small tag is 18px |
 
 **A bar's height is its control and 12px above and below, never a number of
@@ -94,7 +94,7 @@ and the button or field keeps its own four corners while it is open.
 | Side | below; above, at the same 8px, where there is no room below; the roomier of the two, scrolling inside itself, where neither holds it |
 | Edge | its left edge level with the opener's left; its right edge level with the opener's right when the opener is at the end of its bar or pane, so it opens back toward the start |
 | Width | a field's list and a single date's calendar are as wide as the field, so both edges are level; a menu is as wide as its rows |
-| The window | never past the window's edge: it slides back in; a top bar's panel stands 8px under the bar and 8px from the window's side |
+| The window | never past the window's edge: it slides back in; a top bar's panel stands 8px under its button, its edge level with the button's |
 | A menu in a menu | 8px to the right of its menu, or to the left where the right has no room |
 
 `js/overlay.js` places them, and `css/rux-overrides.css` holds the gap for
@@ -108,16 +108,25 @@ over it, and one section of a window from the next.
 
 ## The top bar
 
-The top bar is Carbon's and keeps Carbon's shape: 48px tall, on the window's
-edges, its buttons 48px squares. It is the page's own sheet with no line
-under it at rest; the line shows once the page has scrolled under the bar,
-drawn in over the first 8px. A page that scrolls inside a box of its own,
-and not as a whole, never shows it.
+The top bar is the first row of the page: 32px buttons, 8px apart, 16px
+from the window's top and sides and 16px over what stands under the bar, so
+the bar is 64px, `--frame-header`. That 16px is the bar's own, so a pane
+starts at the bar's foot with no gap of its own, `--frame-header-gap`, and
+a page that keeps Carbon's 32px over its content keeps 16px of it. The menu
+button's left edge is level with the left pane's, and the account's button,
+a round face, with the right pane's.
+
+It is the page's own sheet with no line under it at rest; the line shows
+once the page has scrolled under the bar, drawn in over the first 8px. A
+page that scrolls inside a box of its own, and not as a whole, never shows
+it.
 
 ## A phone
 
 Below 672px every button and field in a head is 48px, for a finger, and a
-window's sides are 16px. The 32px and the 12px above are a pointer's.
+window's sides are 16px. The top bar is Carbon's there: 48px tall, on the
+window's edges, its buttons 48px squares. The 32px, the 12px and the 64px
+bar above are a pointer's.
 
 ## Placing a new part
 

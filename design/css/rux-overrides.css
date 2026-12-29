@@ -1986,21 +1986,19 @@ a.rux--header__name,
    44px, as every side-nav row is above. The switcher's item is Carbon's
    fixed 32px, so it gives way to the row and its gap, and its link centres
    its words as the nav's links do. */
-[data-theme="geist-dark"] :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
   block-size: 2.5rem;
   min-block-size: 2.5rem;
-}
-:is([data-theme="geist-dark"], [data-theme="rux-100"]) :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
   margin: 1px 8px;
   padding-inline: 8px;
 }
 @media (pointer: coarse) {
-  [data-theme="geist-dark"] :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
+  :is([data-theme="geist-dark"], [data-theme="rux-100"]) :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
     block-size: 2.75rem;
     min-block-size: 2.75rem;
   }
 }
-[data-theme="geist-dark"] .rux--switcher__item-link {
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--switcher__item-link {
   display: flex;
   align-items: center;
   padding-block: 0;
@@ -3196,6 +3194,63 @@ a.rux--header__name,
   }
   @keyframes rux-100-bar-line {
     to { border-block-end-color: var(--rux-border-subtle); }
+  }
+}
+/* ITS TOP BAR IS A ROW OF THE PAGE from 672px up, a pointer's width: 32px
+   buttons on a control's corner, 8px apart, 16px from the window's top and
+   sides and 16px over what stands under the bar. So the bar is 64px
+   (`--frame-header`, css/rux-theme.css) and holds the 16px a page kept
+   under Carbon's 48px bar. Its 1px line is inside that 64px, so 1px over
+   its parts stands them 16px from its top and from its foot alike. The
+   account's button is the face itself, round, and the search is one of the
+   buttons while it is shut, as in Geist dark's bar. What a button opens
+   stands 8px under it with its edge level with the button's, as every menu
+   does. A phone keeps Carbon's 48px bar and 48px buttons, for a finger. */
+@media (min-width: 42rem) {
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) {
+    padding-block-start: 1px;
+    padding-inline: var(--rux-spacing-05);
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) :is(.rux--header__name, .rux--header__global, .rux--header__menu-toggle) {
+    align-self: center;
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__global {
+    align-items: center;
+    gap: var(--rux-spacing-03);
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action {
+    block-size: 2rem;
+    min-block-size: 2rem;
+    inline-size: 2rem;
+    min-inline-size: 2rem;
+    border-radius: var(--frame-radius-control);
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .frame-search .rux--search {
+    --rux-layout-size-height: var(--rux-layout-size-height-sm);
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .frame-search .rux--search-magnifier {
+    border-radius: var(--frame-radius-control);
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action:has(.rux--user-avatar) {
+    border-radius: 50%;
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action:has(.rux--user-avatar):focus-visible {
+    outline: 2px solid var(--rux-focus);
+    outline-offset: 2px;
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action .rux--user-avatar {
+    flex: none;
+  }
+  :is([data-theme="rux-100"] .rux--header, .rux--header[data-theme="rux-100"]) .rux--header__action .rux--badge-indicator--count {
+    margin-block-start: -0.375rem;
+    margin-inline-end: -0.5rem;
+  }
+  [data-theme="rux-100"] .rux--side-nav.rux--side-nav--hidden { inset-inline-start: var(--rux-spacing-05); }
+  [data-theme="rux-100"] .rux--header-panel { inset-inline-end: var(--rux-spacing-05); }
+  /* A page that keeps Carbon's 2rem over its content gives up the 16px the
+     bar holds, so what is on it stands where it stood. */
+  .rux--content:where([data-theme="rux-100"] :is(.rux--header, div:has(> .rux--header)) ~ *) {
+    padding-block-start: calc(2rem - var(--rux-spacing-05));
   }
 }
 /* A table is one rounded box with its toolbar and its foot in it, on the

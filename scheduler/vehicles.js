@@ -144,13 +144,13 @@
     return { type, number: number.toLowerCase() === type.toLowerCase() ? '' : number };
   }
 
-  /* "Coach 218": a vehicle named in full, by its type's name and its number.
-     A vehicle with no type takes the word, "Vehicle 218", one with no number
-     its type alone, and one with neither the word. */
+  /* "Coach 218": a vehicle named in full, by its two parts, its type's name
+     and its number. A vehicle with no type takes the word, "Vehicle 218",
+     one with no number of its own its type alone, as a Sprinter numbered
+     Sprinter is "Sprinter", and one with neither the word. */
   function name(vehicle, { lang = 'en' } = {}) {
-    const { type, number: own } = parts(vehicle);
-    const number = String(vehicle?.number ?? '').trim();
-    if (own && type) return `${type} ${number}`;
+    const { type, number } = parts(vehicle);
+    if (number && type) return `${type} ${number}`;
     if (number) return `${wordFor(1, { capital: true, lang })} ${number}`;
     return type || wordFor(1, { capital: true, lang });
   }

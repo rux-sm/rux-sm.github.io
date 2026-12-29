@@ -52,6 +52,7 @@ expect('the word is vehicle by default', [V.word(1), V.word(2, { capital: true }
 expect('a vehicle is its type and number', V.name({ type: 'coach', number: '218' }), 'Coach 218');
 expect('a vehicle with no type takes the word', V.name({ number: '7' }), 'Vehicle 7');
 expect('a vehicle with no number is its type', V.name({ type: 'Van' }), 'Van');
+expect('a vehicle numbered as its type is its type once', [V.name({ type: 'Sprinter', number: 'Sprinter' }), V.name({ type: 'sprinter', number: 'SPRINTER' })], ['Sprinter', 'Sprinter']);
 expect('a count of a type reads in a sentence',
   [V.count(2, 'Coach'), V.count(1, 'Van'), V.count(3, 'SUV'), V.count(2, 'Party bus'), V.count(2, null)],
   ['2 coaches', '1 van', '3 SUVs', '2 party buses', '2 vehicles']);

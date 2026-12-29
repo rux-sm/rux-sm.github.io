@@ -21,6 +21,11 @@ follows the theme.
   colour, and the game's buttons and a question's answers are Carbon's.**
   The wall's head, the ticks, the tags and the panels are still the page's
   own in every theme, pills among them.
+- **The page is two panels on the theme's background,** the rail and the
+  games, as the Scheduler's board and its drivers are: each on
+  `--rux-layer` with the theme's surface corner and edge, 16px between and
+  round them, in every theme. A window too narrow for the rail beside the
+  games has one page, edge to edge.
 - **A part Carbon has is built as Carbon's,** with its `rux--` classes: a
   button, a checkbox, a text field, a selectable tag and a side panel. Every
   rule a theme writes for that part then reaches Games with no copy of it
@@ -58,7 +63,7 @@ follows the theme.
 
 - [ ] Build the wall's head from Carbon: Show as selectable tags, Sort and
       the console's settings as buttons.
-- [ ] Give the rail the theme's surfaces: its fill, a row under the pointer
+- [ ] Give the rail's rows the theme's surfaces: a row under the pointer
       and the chosen row.
 - [ ] Build the three panels from Design's side panel, their ticks as
       Carbon's checkbox and their typed field as Carbon's text field.

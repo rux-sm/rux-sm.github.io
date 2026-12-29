@@ -517,10 +517,10 @@
 /* TODAY IS A 24PX MARK in the day bands, the board's a pill round the weekday
    and its number and the roster's a circle round its letter, on the theme's
    brand fill in its on-colour words: Carbon's blue 60 under white at 5 to 1,
-   and every other theme's brand under its own words at 4.5 or more; Rux 100
-   marks it its own way in theme.css. It stands 4px clear
-   of the band's edges, 3px of its rules where a theme draws them, on the
-   day's own surface. Forced colours drop the
+   and every other theme's brand under its own words at 4.5 or more; Rux 100,
+   which keeps colour for statuses, fills it with its primary text under the
+   inverse ink. It stands 4px clear of the band's edges, 3px of its rules
+   where a theme draws them, on the day's own surface. Forced colours drop the
    fill and draw the outline. data.js also sets `aria-current="date"` on the
    cell. */
 .scheduler-day--today .scheduler-day__date,

@@ -878,9 +878,6 @@
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: var(--frame-edge-surface); }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(:focus-visible) { border-color: var(--rux-border-subtle-01); }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__fleet { display: none; }
-  /* Each column's name starts over what the column holds: a day's over its
-     trips' words. */
-  [data-theme="rux-100"] .scheduler-band__strip .scheduler-day { justify-content: flex-start; }
   /* A column is headed by its name alone, on its cards' edge, in the days'
      grey. */
   [data-theme="rux-100"] :is(#scheduler-fleet-sort, #scheduler-fleet-more, #scheduler-rail-sort) { display: none; }
@@ -1073,18 +1070,8 @@
   column-gap: var(--rux-spacing-03);
 }
 
-/* RUX 100 MARKS TODAY IN ITS OWN INK, not in a colour: colour is a trip's
-   status here, red time off and amber an alert, so today's date sits in a
-   block of the primary text with the page's black on it, as a primary button
-   does, its weekday staying grey, and the roster's letter in a square of the
-   same. Its column keeps its day's stripe, so the pattern runs unbroken
-   through it. */
-[data-theme="rux-100"] .scheduler-day--today .scheduler-day__date {
-  padding-inline: 0;
-  outline: 0;
-  background: none;
-  color: inherit;
-}
+/* Today's column in the roster keeps its day's stripe, so the pattern runs
+   unbroken through it. */
 [data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day--today { background: var(--scheduler-band-surface); }
 /* The week's calendar is one of Rux 100's menus, on their raised surface
    rather than the board's. */
@@ -1510,25 +1497,16 @@
 }
 [data-theme="rux-100"] .scheduler-tip { --tip-rule: var(--geist-invert-gray-400); }
 
-/* RUX 100'S TODAY IS A PILL, since its accent is white and white words alone
-   would not part today from the other days: the date on the board's header
-   and in a phone's week is set in the inverse ink on a capsule of the
-   primary text, as a calendar marks today, and the roster's letter on a
-   disc of it, both 20px tall. */
-[data-theme="rux-100"] .scheduler-day--today { color: var(--rux-text-primary); }
+/* A PHONE'S WEEK MARKS TODAY'S NUMBER WITH A PILL IN RUX 100, since its accent
+   is white and white words alone would not part today from the other days: the
+   inverse ink on a capsule of the primary text, today's mark in the day
+   bands. */
 [data-theme="rux-100"] .scheduler-weekstrip__day[data-today] .scheduler-weekstrip__num,
-[data-theme="rux-100"] .scheduler-wk__col[data-today] .scheduler-wk__num,
-[data-theme="rux-100"] .scheduler-day--today .scheduler-day__num {
+[data-theme="rux-100"] .scheduler-wk__col[data-today] .scheduler-wk__num {
   padding-inline: var(--rux-spacing-03);
   border-radius: 999px;
   background: var(--scheduler-today-fill);
   color: var(--scheduler-today-ink);
-}
-[data-theme="rux-100"] .scheduler-day--today .scheduler-day__num { line-height: 1.25rem; }
-[data-theme="rux-100"] .scheduler-avail__day--today .scheduler-avail__letter {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  border-radius: 50%;
 }
 
 /* THE PAGE'S FRAME, ITS HEADER AND THE TEAM'S CHAT. */

@@ -875,27 +875,6 @@
      focused button has Carbon's ring in its place. */
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: var(--frame-edge-surface); }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(:focus-visible) { border-color: var(--rux-border-subtle-01); }
-  /* An open one keeps that line up its sides and over its top, and what it
-     opened hangs with its outline on the same line: a menu's and a calendar's
-     are drawn outside their boxes, so each stands 1px in from the button's
-     side and level with its foot, and its strip runs between the button's
-     lines. */
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar > .rux--btn--ghost[data-attached],
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn[aria-expanded="true"] {
-    border-color: var(--rux-border-subtle-01);
-    border-block-end-color: transparent;
-    border-end-start-radius: 0;
-    border-end-end-radius: 0;
-    box-shadow: 0 2px 6px var(--rux-shadow);
-  }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-view-menu[data-attached] { margin-block-start: 0; margin-inline-start: -1px; }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-view-menu[data-attached]::before {
-    inset-inline-start: calc(var(--attach-x) + 2px);
-    inline-size: calc(var(--attach-w) - 2px);
-  }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-week-picker .rux--date-picker__calendar-container { margin-block-start: 0; margin-inline-start: 1px; }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-week-picker .rux--date-picker__calendar { box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow); }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) #scheduler-week-picker:has(.rux--date-picker__calendar-container)::after { inset-block-start: calc(100% - 1px); inset-inline: 1px; }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__fleet { display: none; }
   /* Each column's name starts over what the column holds: a day's over its
      trips' words. */
@@ -1106,53 +1085,9 @@
   color: inherit;
 }
 [data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day--today { background: var(--scheduler-band-surface); }
-/* Rux 100's menus and calendars are its raised surface in its line, from
-   Design. An open ⋮ or Sort and the open week's name
-   join the menu and the calendar they open in it, so they take that sheet
+/* The week's calendar is one of Rux 100's menus, on their raised surface
    rather than the board's. */
-[data-theme="rux-100"] :is(.scheduler-weekbtn[aria-expanded="true"], #scheduler-week-picker .rux--date-picker__calendar-container) {
-  --scheduler-region: var(--r100-raised);
-}
-[data-theme="rux-100"] .scheduler-weekbtn[aria-expanded="true"] { --rux-layer: var(--scheduler-region); }
-[data-theme="rux-100"] .scheduler-weekbtn[aria-expanded="true"] { background: var(--scheduler-region); }
-/* Its outline runs up the ⋮'s sides and over its top, and the menu's strip
-   covers the menu's outline under the ⋮, so one line goes round the two.
-   The menu hangs 1px lower than the ⋮'s foot, so its outline runs along
-   the toolbar's foot, as the shell's panels lie on the header's, and the strip
-   covers it under the ⋮. */
-[data-theme="rux-100"] :is(.scheduler-view-menu, .scheduler-panel-menu)[data-attached] { margin-block-start: 1px; }
-/* A form's open pick cell does the same with its menu, in the menu's own
-   surface and line, which Design gives every Rux 100
-   menu, on the form's page and in the board's panel alike. */
-[data-theme="rux-100"] .scheduler-print__pick[data-attached] {
-  --rux-layer: var(--r100-raised);
-  box-shadow: 0 0 0 1px var(--r100-line), 0 2px 6px var(--rux-shadow);
-}
-/* The week's calendar hangs from the date's button as the ⋮'s menu does from
-   the ⋮: the button takes the surface's outline and shadow up its sides and
-   over its top, stopping at its foot, and stands over the surface's top, so
-   one line goes round the two. The calendar is wider than its button, so it
-   hangs 1px lower, its own top line along the toolbar's foot, and a strip
-   the button's width in the button's surface covers that line under the
-   button; only its shadow stops there. */
-[data-theme="rux-100"] .scheduler-weekbtn[aria-expanded="true"] {
-  box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow);
-  clip-path: inset(-6px -6px 0 -6px);
-}
-[data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar {
-  box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow);
-  clip-path: inset(-1px -6px -6px -6px);
-}
-[data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar-container { margin-block-start: 1px; }
-[data-theme="rux-100"] #scheduler-week-picker:has(.rux--date-picker__calendar-container)::after {
-  position: absolute;
-  z-index: 100000;
-  content: "";
-  inset-block-start: 100%;
-  inset-inline: 0;
-  block-size: 1px;
-  background-color: var(--r100-raised);
-}
+[data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar-container { --scheduler-region: var(--r100-raised); }
 
 /* The footer's grey and ink outside a bar; a bar sets its footer to its own
    fill below. The state fills lighten the footer in its own hue, as Carbon's

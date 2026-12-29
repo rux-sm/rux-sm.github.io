@@ -205,13 +205,6 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
   box-shadow: 0 2px 6px var(--rux-shadow);
 }
 .rux--dropdown--inline.rux--dropdown--open[data-attached] > .rux--list-box__menu { clip-path: inset(0 -6px -6px -6px); }
-/* Rux 100's menus are its raised surface in its line, so a joined
-   button takes that sheet, its outline running up its sides and over its top, and the menu's strip covering the menu's outline under it, so one
-   line goes round the two. */
-[data-theme="rux-100"] .rux--btn[data-attached] {
-  --rux-layer: var(--r100-raised);
-  box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow);
-}
 
 /* A HIDDEN MODAL FOOTER MUST NOT RENDER, the same rule again: a window that
    has buttons in one use and none in another hides its footer, and Carbon's
@@ -483,14 +476,13 @@ a.rux--header__name,
    button's foot, and the button stands over the panel, which the header
    otherwise paints above it, so the panel's shadow does not fall across the
    button's foot. Carbon's menus draw no line, so the panel's edges and the
-   button's open side go, kept in colour only so nothing moves; Rux 100's
-   menus carry Geist's line, so its panel and button keep theirs. A theme
+   button's open side go, kept in colour only so nothing moves. A theme
    whose menus float clear sets its own below. */
 @media (min-width: 42rem) {
   :is(.rux--side-nav.rux--side-nav--hidden.rux--side-nav--expanded, .rux--header-panel.rux--header-panel--expanded) {
     box-shadow: 0 2px 6px var(--rux-shadow);
   }
-  :is(.rux--side-nav.rux--side-nav--hidden.rux--side-nav--expanded, .rux--header-panel.rux--header-panel--expanded):not([data-theme="rux-100"] *) {
+  :is(.rux--side-nav.rux--side-nav--hidden.rux--side-nav--expanded, .rux--header-panel.rux--header-panel--expanded) {
     border-color: transparent;
   }
   .rux--header__action.rux--header__action--active {
@@ -498,7 +490,7 @@ a.rux--header__name,
     box-shadow: 0 2px 6px var(--rux-shadow);
     clip-path: inset(-6px -6px 0 -6px);
   }
-  .rux--header__action.rux--header__action--active:not([data-theme="rux-100"] *) { background-image: none; }
+  .rux--header__action.rux--header__action--active { background-image: none; }
 }
 
 /* A FILTERED LIST'S FIRST ROW DRAWS A LINE ABOVE ITSELF. Carbon separates
@@ -850,9 +842,9 @@ a.rux--header__name,
 /* The field keeps its 2px focus ring while an option is active. Carbon thins
    it to 1px so the field and the menu read as one box; ant-dark's are two
    rounded boxes, and a thin ring only reads as the field losing focus. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--combo-box.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) .rux--combo-box--input--focus.rux--text-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--list-box--expanded .rux--list-box__field--wrapper:has(button[aria-activedescendant]:not([aria-activedescendant=""])),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--combo-box.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) .rux--combo-box--input--focus.rux--text-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--multi-select.rux--list-box--expanded .rux--list-box__field--wrapper:has(button[aria-activedescendant]:not([aria-activedescendant=""])),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--multi-select--filterable.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) {
   outline-offset: -2px;
   outline-width: 2px;
 }
@@ -2068,8 +2060,8 @@ a.rux--header__name,
    menu, an overflow menu, a dropdown's or combo box's list and a date
    picker's calendar open 8px below their button or field, or 8px above it,
    and a submenu 8px to the right of its menu or the left, in ant-dark,
-   geist-dark and the Apple themes; Carbon lays them against it, and its own
-   themes, Gray 110 and Rux 100 keep that.
+   geist-dark, the Apple themes and Rux 100; Carbon lays them against it, and
+   its own themes and Gray 110 keep that.
 
    A MENU'S PLACEMENT LEAVES THE SPACE: `--float-gap`, which Design's
    menu script and the scheduler's menus add as they place one, so the menu's
@@ -2077,14 +2069,15 @@ a.rux--header__name,
    menu, the lists and the calendar are placed by CSS, under or over their
    trigger, so their space is a transparent band above and below the surface
    instead: the fill and the ring stop at the band, and the corners are 8px
-   taller to keep their shape inside it. The Apple themes' shadow is drawn 8px
-   in on every side, so it falls from the fill and not from the band;
+   taller to keep their shape inside it. The Apple themes' shadow and Rux
+   100's are drawn 8px in on every side, so each falls from the fill and not
+   from the band;
    ant-dark's falls on its black page, where it shows nowhere. Carbon's tab
    joining an overflow menu to its trigger would fill the band, so it goes. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) {
   --float-gap: 8px;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   border-block: 8px solid transparent;
   background-clip: padding-box;
 }
@@ -2098,7 +2091,7 @@ a.rux--header__name,
 [data-theme^="apple-"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), 0 8px 24px -8px var(--rux-shadow);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--overflow-menu-options:not(.rux--breadcrumb-menu-options)::after {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--overflow-menu-options:not(.rux--breadcrumb-menu-options)::after {
   display: none;
 }
 /* The side panel is a pane, so it wears the theme's edge for one,
@@ -2974,9 +2967,9 @@ a.rux--header__name,
    the hamburger and the account's panel are each a menu under the button
    that opened it, in the theme's own menu look, where Carbon draws them as
    drawers the window's full height. Under a theme whose menus join what
-   opens them, Carbon's four and Rux 100 among them, it stays on the bar as
+   opens them, Carbon's four among them, it stays on the bar as
    Carbon's header panel does, with a line under its last row. A theme whose menus round and float
-   -- ant-dark, geist-dark and the Apple pair -- floats it 8px clear
+   -- ant-dark, geist-dark, the Apple pair and Rux 100 -- floats it 8px clear
    of the bar and of the window's edge, on its menus' corner and with the
    ring or shadow they carry; the Apple themes' shadow is with their other
    panels. It dims nothing, since a press outside already closes it. It
@@ -2994,7 +2987,7 @@ a.rux--header__name,
   .rux--side-nav.rux--side-nav--hidden { padding-block: var(--rux-spacing-03); }
   .rux--side-nav.rux--side-nav--hidden .rux--side-nav__items { padding-block-start: 0; }
   .rux--side-nav__overlay:has(~ .rux--side-nav--hidden) { display: none; }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     max-block-size: calc(100dvh - 4rem);
     border: 0;
     border-radius: var(--frame-radius-float);
@@ -3008,11 +3001,16 @@ a.rux--header__name,
   [data-theme="ant-dark"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     box-shadow: 0 2px 6px var(--rux-shadow);
   }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: var(--rux-spacing-03); }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--header-panel { inset-inline-end: var(--rux-spacing-03); }
+  /* Rux 100's is one of its menus: their raised surface, line and shadow. */
+  [data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
+    background-color: var(--r100-raised);
+    box-shadow: inset 0 0 0 1px var(--r100-line), 0 2px 6px var(--rux-shadow);
+  }
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: var(--rux-spacing-03); }
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--header-panel { inset-inline-end: var(--rux-spacing-03); }
   /* A panel that floats clear of its button keeps no line or shadow on the
      button. */
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--header__action.rux--header__action--active {
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--header__action.rux--header__action--active {
     background-image: none;
     box-shadow: none;
     clip-path: none;
@@ -3046,8 +3044,8 @@ a.rux--header__name,
    picker's calendar are the one raised grey wherever they open, with their
    groups parted in the theme's line. A row under the pointer takes fill 1, a
    pressed or selected one fill 2, and a selected one under the pointer fill
-   3. An open overflow trigger joins its menu in it. */
-[data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar, .rux--overflow-menu.rux--overflow-menu--open) {
+   3. */
+[data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   --rux-layer: var(--r100-raised);
   --rux-layer-hover: var(--r100-fill-1);
   --rux-layer-active: var(--r100-fill-2);
@@ -3056,11 +3054,16 @@ a.rux--header__name,
   --rux-layer-accent: var(--r100-fill-2);
   --rux-border-subtle: var(--r100-line);
 }
-/* Each wears a 1px outline in that line, as Geist edges every floating
-   surface, so a menu still stands off what it opens
-   over, a panel, a tile or a trip. Carbon's sizes and shadow stay. */
-[data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
-  box-shadow: 0 0 0 1px var(--rux-border-subtle), 0 2px 6px var(--rux-shadow);
+/* Each wears a 1px ring in that line inside its edge, as Geist edges every
+   floating surface, so a menu still stands off what it opens over, a panel,
+   a tile or a trip, and its edge is level with its button's. Carbon's sizes
+   and shadow stay; the three whose space is a clear band draw the shadow 8px
+   in, so it falls from the fill. */
+[data-theme="rux-100"] .rux--menu {
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle), 0 2px 6px var(--rux-shadow);
+}
+[data-theme="rux-100"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle), 0 2px 6px -8px var(--rux-shadow);
 }
 /* A menu's chosen choice stands on that selected colour, as a dropdown's
    chosen option does, where Carbon's menu marks it with its check alone,
@@ -3166,64 +3169,16 @@ a.rux--header__name,
   border-end-end-radius: 0;
 }
 
-/* RUX 100 IS ROUNDED AS GEIST IS AND JOINED AS CARBON IS. Its corners are
-   Geist's six (css/rux-theme.css), and what a button or a field opens still
-   hangs from it as one surface, where Geist floats its menus clear. So the
-   two corners that meet at a join are square and every other one keeps its
-   curve. A menu's rows are pills inside its corner, as Geist's are, 6px in
-   from its edge, and their words keep Carbon's 16px. */
+/* RUX 100 IS ROUNDED AS GEIST IS, AND ITS MENUS FLOAT AS GEIST'S DO. Its
+   corners are Geist's six (css/rux-theme.css), and what a button or a field
+   opens stands 8px clear of it with every corner curved, the float corner
+   inside its clear band. A menu's rows are pills inside its corner, as
+   Geist's are, 6px in from its edge, and their words keep Carbon's 16px. */
 [data-theme="rux-100"] :is(.rux--menu .rux--menu-item, .rux--overflow-menu-options__btn) { padding-inline: 10px; }
 [data-theme="rux-100"] .rux--list-box__menu-item__option { margin-inline: 10px; }
-/* A joined menu is square where its button's side runs into it. The menu
-   carries where the button stands over it, so each top corner is as wide as
-   the menu reaches past the button on that side, up to the curve. */
-[data-theme="rux-100"] .rux--menu[data-attached] {
-  border-start-start-radius: clamp(0px, var(--attach-x), var(--frame-radius-float)) var(--frame-radius-float);
-  border-start-end-radius: clamp(0px, 100% - var(--attach-x) - var(--attach-w), var(--frame-radius-float)) var(--frame-radius-float);
-}
-[data-theme="rux-100"] :is(.rux--btn[data-attached], .rux--overflow-menu.rux--overflow-menu--open) {
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-}
 [data-theme="rux-100"] .rux--overflow-menu { border-radius: var(--frame-radius-control); }
-[data-theme="rux-100"] .rux--overflow-menu-options[data-floating-menu-direction="bottom"]:not(.rux--overflow-menu--flip, .rux--breadcrumb-menu-options) { border-start-start-radius: 0; }
-[data-theme="rux-100"] .rux--overflow-menu-options[data-floating-menu-direction="bottom"].rux--overflow-menu--flip { border-start-end-radius: 0; }
-/* A list is as wide as its field, so the field's foot and the list's top are
-   square while it is open, or the other way about where the list opens
-   upward. An inline dropdown's list reaches past it, and keeps that corner. */
-[data-theme="rux-100"] .rux--list-box--expanded:not(.rux--list-box--up),
-[data-theme="rux-100"] .rux--list-box--expanded:not(.rux--list-box--up) .rux--text-input {
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-}
-[data-theme="rux-100"] .rux--list-box--expanded:not(.rux--list-box--up) > .rux--list-box__menu { border-start-start-radius: 0; }
-[data-theme="rux-100"] .rux--list-box--expanded:not(.rux--list-box--up, .rux--dropdown--inline) > .rux--list-box__menu { border-start-end-radius: 0; }
-[data-theme="rux-100"] .rux--list-box--expanded.rux--list-box--up,
-[data-theme="rux-100"] .rux--list-box--expanded.rux--list-box--up .rux--text-input {
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-}
-[data-theme="rux-100"] .rux--list-box--expanded.rux--list-box--up > .rux--list-box__menu {
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-}
-/* A calendar is as wide as a single date's field, and hangs from it the same
-   way. Under a range it starts at the first date's side and reaches past it. */
-[data-theme="rux-100"] .rux--date-picker--single:has(.rux--date-picker__calendar-container) .rux--date-picker__input {
-  border-end-start-radius: 0;
-  border-end-end-radius: 0;
-}
-[data-theme="rux-100"] .rux--date-picker--single .rux--date-picker__calendar {
-  border-start-start-radius: 0;
-  border-start-end-radius: 0;
-}
-[data-theme="rux-100"] .rux--date-picker--range:has(.rux--date-picker__calendar-container) .rux--date-picker-container--from .rux--date-picker__input { border-end-start-radius: 0; }
-[data-theme="rux-100"] .rux--date-picker--range .rux--date-picker__calendar { border-start-start-radius: 0; }
-/* The header's nav and account panel hang from the bar with one side on the
-   window's edge, so the one corner that stands free is the one that curves. */
-@media (min-width: 42rem) {
-  [data-theme="rux-100"] .rux--side-nav.rux--side-nav--hidden { border-end-end-radius: var(--frame-radius-float); }
-  [data-theme="rux-100"] .rux--header-panel { border-end-start-radius: var(--frame-radius-float); }
+[data-theme="rux-100"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+  border-radius: var(--frame-radius-float) / calc(var(--frame-radius-float) + var(--float-gap));
 }
 /* A table is one rounded box with its toolbar and its foot in it, on the
    surface it already has. */

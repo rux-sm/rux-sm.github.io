@@ -20,7 +20,7 @@ number between them.
 | Space | Token | What it parts |
 | :--- | :--- | :--- |
 | 4px | `--rux-spacing-02` | an icon and its word in a tile or a trip bar |
-| 8px | `--rux-spacing-03` | buttons side by side; tiles in a list; a label and its field; a tile's or a trip bar's words from its edge; an icon and its word in a button or a menu's row |
+| 8px | `--rux-spacing-03` | a menu, a calendar or a list from what opened it; buttons side by side; tiles in a list; a label and its field; a tile's or a trip bar's words from its edge; an icon and its word in a button or a menu's row |
 | 12px | `--rux-spacing-04` | a bar's buttons from the bar's edge; a dense pane's tiles from the pane's edge |
 | 16px | `--rux-spacing-05` | the page from the window; panes from each other; cards from each other; a card's, a field's and a table cell's words from its edge; fields in a window |
 | 24px | `--rux-spacing-06` | a window's title and fields from its sides; fields on a page; a section from the line over it |
@@ -82,6 +82,23 @@ role's token and sets no corner of its own.
 pane's head is 11px inside the pane's 12px and its 1px line, and a menu's
 row is 6px inside the menu's 12px and its 6px edge. A part 12px or more from
 a surface's corner takes its own role's corner.
+
+## What a button or a field opens
+
+A menu, a calendar, a field's list and the top bar's two panels float: each
+stands 8px clear of what opened it, `--float-gap`, with every corner curved,
+and the button or field keeps its own four corners while it is open.
+
+| | |
+| :--- | :--- |
+| Side | below; above, at the same 8px, where there is no room below; the roomier of the two, scrolling inside itself, where neither holds it |
+| Edge | its left edge level with the opener's left; its right edge level with the opener's right when the opener is at the end of its bar or pane, so it opens back toward the start |
+| Width | a field's list and a single date's calendar are as wide as the field, so both edges are level; a menu is as wide as its rows |
+| The window | never past the window's edge: it slides back in; a top bar's panel stands 8px under the bar and 8px from the window's side |
+| A menu in a menu | 8px to the right of its menu, or to the left where the right has no room |
+
+`js/overlay.js` places them, and `css/rux-overrides.css` holds the gap for
+every floating theme.
 
 ## Lines
 

@@ -501,6 +501,14 @@
   --scheduler-road-error: var(--rux-red-30);
   --scheduler-road-sign-inner: none;
 }
+/* Its orange and its yellow are one amber, which is kept for what asks
+   something of the office, so a duty that works, the ordinary one on the
+   road, is white, 14.4 to 1 on the tint, and one that does not is the
+   neutral grey, 5.6. */
+[data-theme="rux-100"] {
+  --scheduler-duty-working: var(--rux-text-on-color);
+  --scheduler-duty-idle: var(--rux-status-gray);
+}
 [data-theme="rux-100"] .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--geist-green-100); }
 /* A swatch has the edge its trip has, and a phone's 4px band is the words'
    green on every day, since the tint is too near the page to be seen there. */

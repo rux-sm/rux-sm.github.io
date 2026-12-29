@@ -2806,9 +2806,11 @@ svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
 svg[data-badge="blue"] { --rux-icon-badge: var(--rux-status-blue); }
 svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }
 svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
-/* A duty that uses no hours is the light text's white, no status colour, as nothing is running. */
-svg[data-badge="light"] { --rux-icon-badge: var(--rux-text-on-color); }
-svg[data-badge="orange"] { --rux-icon-badge: var(--rux-status-orange); }
+/* A duty that works is orange, not green, as the bar is green while the bus
+   is out, and one that does not is the light text's white, as nothing is
+   running. A theme whose orange is its yellow sets its own pair. */
+svg[data-badge="working"] { --rux-icon-badge: var(--scheduler-duty-working, var(--rux-status-orange)); }
+svg[data-badge="idle"] { --rux-icon-badge: var(--scheduler-duty-idle, var(--rux-text-on-color)); }
 /* The symbol in a badge is the mark inside every filled
    status icon, the one dark ink overrides.css gives Carbon's, so a seat's
    badge and the tip's alerts read as one set in every theme. */

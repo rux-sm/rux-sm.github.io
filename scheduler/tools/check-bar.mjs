@@ -713,17 +713,17 @@ expect('a relief at start is the outline check once the vehicle reaches the stop
     RoadBar.draw(b, { drivers: [{ driver_id: 'd1', wheel: true, duty: 'driving' }] }, { next: { stops: ['p', at, 'y'].map((key, i) => ({ key, type: ['pickup', 'stop', 'return'][i], due: Date.now() + i * 3600e3 })), where: { reached: 0, next: 1 } } });
     return [done, pills(b)];
   })(), [['COMP', 'D'], ['?', 'D']]);
-expect('a duty\'s square is in its status colour, its full word its tooltip and its name',
+expect('a duty\'s square is in its kind\'s colour, its full word its tooltip and its name',
   (p => [badgeOf(p), p.title, p.getAttribute('aria-label')])(lit('Two drivers').querySelector('.scheduler-crew__state')),
-  ['orange', 'Driving', 'Driving']);
-expect('a duty whose clock runs is in a status colour, D, ON and YM orange, SB blue; one using no hours, OFF, PC and a ? not logged in, the light text\'s white; a ? not in Samsara red',
+  ['working', 'Driving', 'Driving']);
+expect('a duty that works, D, ON and YM, is told from one that does not, OFF, PC and a ? not logged in, for the theme to colour; SB is blue and a ? not in Samsara red',
   Object.fromEntries(Object.entries(RoadBar.STATES).map(([k, v]) => [k, [v.badge, v.href]])),
-  { driving: ['orange', '#r-duty--driving'], on: ['orange', '#r-duty--on'], yard: ['orange', '#r-duty--yard'], sleeper: ['blue', '#r-duty--sleeper'],
-    off: ['light', '#r-duty--off'], personal: ['light', '#r-duty--personal'], unknown: ['light', '#r-duty--none'], none: ['red', '#r-duty--none'] });
+  { driving: ['working', '#r-duty--driving'], on: ['working', '#r-duty--on'], yard: ['working', '#r-duty--yard'], sleeper: ['blue', '#r-duty--sleeper'],
+    off: ['idle', '#r-duty--off'], personal: ['idle', '#r-duty--personal'], unknown: ['idle', '#r-duty--none'], none: ['red', '#r-duty--none'] });
 expect('a seat out says its duty in its words too, for the crew tip, and a driver resting under eight hours when the eight hours end, on the rest blue',
   [...lit('Two drivers').querySelectorAll('.scheduler-crew')].map(c => [c.dataset.said.split(' · ').at(-1).replace(/ \d+:\d\d[ap]$/, ' …'),
     c.querySelector('[data-duty] svg')?.dataset.badge ?? null]),
-  [['Driving', 'orange'], ['Sleeper, resting to …', 'blue']]);
+  [['Driving', 'working'], ['Sleeper, resting to …', 'blue']]);
 expect('a bar out draws no hours, meters or rest of its drivers: those are their tiles\' in the driver rail',
   ['At the wheel', 'Two drivers', 'Resting', 'Off duty', 'Wrong vehicle'].map(n =>
     has(lit(n), '.scheduler-crew__hours, .scheduler-crew__left, .scheduler-crew__rest, .scheduler-crew__rest-time')), [false, false, false, false, false]);

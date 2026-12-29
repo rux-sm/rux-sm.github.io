@@ -91,7 +91,7 @@ it lasts until the page closes. Every row is `learn.js`, over markup from
 
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
-| Results as you type | Search: names first, then Tasks, Processes, Problems, Sessions, Ideas, ten each with Show all | — | `app.js` |
+| Results as you type, for a question or a name | Search: the best eight first, then the rest as Tasks, Processes, Problems, Sessions, Ideas, ten each with Show all | — | `app.js`, `rank.js` |
 | Code copy chip | a session's page | — | `build-views.mjs` |
 | The full text | a session's or idea's page | the owner | `data.js` |
 | The order-to-shipment grid | the first idea on Ideas, its lines drawn in the browser | — | `app.js` |

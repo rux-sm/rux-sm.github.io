@@ -1,8 +1,8 @@
 // app.js -- the behaviour of Notes' pages. Each page is complete as
 // tools/build-views.mjs wrote it. This picks a task page's view and walks
 // Guided one step at a time, keeps where the reader stopped in this browser
-// and offers it back on Home, keeps the values a reader writes down, reads
-// search.json for search.html, and reads a step aloud. For the owner, logged in, data.js adds two
+// and offers it back on Home, keeps the values a reader writes down, searches
+// search.json for search.html by rank.js, and reads a step aloud. For the owner, logged in, data.js adds two
 // things from the database: a screen's or an idea's whole text, and the
 // answers given where a step is unconfirmed.
 
@@ -244,13 +244,16 @@
     resume.querySelector('[data-forget]').addEventListener('click', () => { remember({ last: null }); resume.hidden = true; });
   }
 
-  // ---- Search: one file, every result, the matches shown as you type -----------
-  // A page the query names comes first, on its own; the rest are grouped by
-  // kind, each group showing its first ten and a button for the others.
+  // ---- Search: one file, the matches shown as you type, best first -------------
+  // rank.js says which rows answer what was typed, and in what order. The best
+  // eight come first, on their own; the rest are grouped by kind, each group
+  // showing its first ten and a button for the others.
   const results = document.getElementById('results');
   if (results) {
     const input = document.querySelector('[data-search]'), heading = document.querySelector('[data-count]');
     const KINDS = [['Task', 'Tasks'], ['Process', 'Processes'], ['Problem', 'Problems'], ['Session', 'Sessions'], ['Idea', 'Ideas']];
+    const BEST = 8;
+    const search = window.Rux.search;
     let index = [];
     const row = (e, k) => `<li${k >= 10 ? ' hidden' : ''}><span class="notes-quiet">${esc(e.k)}</span><b><a class="rux--link" href="${esc(e.h)}"><span>${e.t}</span></a></b>${e.r ? `<p>${e.r}</p>` : ''}</li>`;
     const more = (n) => n > 10 ? `<button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" data-more>Show all ${n}</button>` : '';
@@ -262,19 +265,16 @@
       button.remove();
     });
     const draw = () => {
-      const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-      const hits = words.length ? index.filter((e) => words.every((w) => e.x.includes(w))) : [];
-      const named = hits.filter((e) => e.n && words.every((w) => e.n.includes(w)));
-      const rest = hits.filter((e) => !named.includes(e));
-      results.innerHTML = group('', named) + KINDS.map(([k, title]) => group(title, rest.filter((e) => e.k === k))).join('');
-      heading.textContent = words.length ? (hits.length === 1 ? '1 result' : `${hits.length} results`) : '';
-      heading.hidden = !words.length;
+      const typed = input.value.trim(), hits = search.rank(index, typed), rest = hits.slice(BEST);
+      results.innerHTML = group('', hits.slice(0, BEST)) + KINDS.map(([k, title]) => group(title, rest.filter((e) => e.k === k))).join('');
+      heading.textContent = typed ? (hits.length === 1 ? '1 result' : `${hits.length} results`) : '';
+      heading.hidden = !typed;
       document.querySelector('[data-clear]').classList.toggle('rux--search-close--hidden', !input.value);
       const url = input.value ? `?q=${encodeURIComponent(input.value)}` : location.pathname;
       history.replaceState(null, '', url);
     };
     input.value = params().get('q') ?? '';
-    fetch('search.json').then((r) => r.json()).then((list) => { index = list; draw(); input.focus(); });
+    fetch('search.json').then((r) => r.json()).then((list) => { index = search.ready(list); draw(); input.focus(); });
     input.addEventListener('input', draw);
     document.addEventListener('submit', (event) => { if (event.target.matches('.notes-find')) { event.preventDefault(); draw(); } });
   }

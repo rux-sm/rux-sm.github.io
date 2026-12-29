@@ -33,6 +33,7 @@ const GATES = [
   ['check-links',       []],
   ['check-ancestry',    []],
   ['check-data',        []],
+  ['check-search',      []],
   ['check-publishable', []],
 ];
 

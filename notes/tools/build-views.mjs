@@ -429,7 +429,7 @@ const searchBox = (id) => `<form class="notes-find" action="${at('search.html')}
   <div class="rux--search rux--layout--size-lg">
     <div class="rux--search-magnifier"><svg class="rux--search-magnifier-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></div>
     <label class="rux--label" for="${id}">Search</label>
-    <input id="${id}" class="rux--search-input" type="text" name="q" role="searchbox" placeholder="A task, a session or a problem" autocomplete="off" data-search>
+    <input id="${id}" class="rux--search-input" type="text" name="q" role="searchbox" placeholder="A question, a task or a session" autocomplete="off" data-search>
     <button type="button" class="rux--search-close rux--search-close--hidden" aria-label="Clear" data-clear>
       <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg>
     </button>
@@ -497,7 +497,8 @@ ${body}
 <script src="/design/js/popover.js"></script>
 <script src="/design/js/copy-button.js"></script>
 <script src="${at('data.js')}"></script>
-<script src="${at('app.js')}"></script>${learns ? `
+${active === 'search' ? `<script src="${at('rank.js')}"></script>
+` : ''}<script src="${at('app.js')}"></script>${learns ? `
 <script src="${at('learn.js')}"></script>` : ''}
 </body>
 </html>
@@ -1316,15 +1317,15 @@ const ideaIndex = () => indexPage('Ideas', 'What a word means in LN, and why LN 
 // ---- search: one file, read by search.html ------------------------------------------
 // A problem is found by its symptom, a task by its title and the words of its
 // steps, a screen by its name, code, route and purpose, an idea by its terms.
-// `n` is what names the page: a query every word of which is in it puts the
-// page first. A problem is a row, not a page, so nothing names it.
+// `n` is what names the row, a problem by its symptom, and rank.js counts a word
+// in it above one in the text.
 const fold = (text) => text.toLowerCase().replace(/\s+/g, ' ').trim();
 const hit = (kind, name, text, href, title, rest) => ({ k: kind, n: fold(name), x: fold(text), h: href, t: title, r: rest });
 const searchIndex = () => [
   ...processes.flatMap((s) => tasksOf(s).flatMap((t) => drawing(s, t, () => [
     hit('Task', t.title, `${s.title} ${t.title} ${t.session ?? ''} ${t.sessionCode ?? ''} ${(t.codes ?? []).join(' ')} ${rowsOf(t).map((r) => r.cells.map((c) => c.text).join(' ')).join(' ')}`,
       hrefTask(t.id), esc(t.title), esc(s.title)),
-    ...t.problems.rows.map((row) => hit('Problem', '', `${row.cells[0].text} ${row.cells[1].text}`, hrefTask(t.id), plainly(() => tokens(row.cells[0].tokens)), `<p>${tokens(row.cells[1].tokens)}</p>`)),
+    ...t.problems.rows.map((row) => hit('Problem', row.cells[0].text, `${row.cells[0].text} ${row.cells[1].text}`, hrefTask(t.id), plainly(() => tokens(row.cells[0].tokens)), `<p>${tokens(row.cells[1].tokens)}</p>`)),
   ]))),
   ...processes.map((s) => hit('Process', s.title, `${s.title} ${s.summary ?? ''} ${s.modules.join(' ')} ${(s.codes ?? []).join(' ')}`, hrefProcess(s.id), esc(s.title), sentence(esc(s.summary ?? '')))),
   ...loose.map((t) => hit('Task', t.title, `${t.title} ${t.sessionCode ?? ''} ${(t.codes ?? []).join(' ')} ${t.achieves?.text ?? ''} ${rowsOf(t).map((r) => r.cells.map((c) => c.text).join(' ')).join(' ')}`, hrefTask(t.id), esc(t.title), 'A task on its own')),

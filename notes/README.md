@@ -25,8 +25,11 @@ A documentation site, one file per page, with a walked mode inside it:
   in six steps and keeps what they wrote, and `learn/index.html` lists them.
   It is an atlas experiment with a `topic`, and is drawn only once its answers
   have been read there. `learn.js` is its behaviour.
-- **Search**, `search.html`, reads `search.json`, the one file that indexes
-  every task, problem, process, session and idea.
+- **Search**, `search.html`, takes a plain question or a name. It reads
+  `search.json`, the one file that indexes every task, problem, process,
+  session and idea, and `rank.js` puts the best answers first.
+  `tools/check-search.mjs` asks it the questions in
+  `tools/search-questions.json`; a question that found nothing is added there.
 - **A task's screenshot** shows under its step, in the Document and Guided,
   to an account that can open Notes; `data.js` reads it from the private
   `ln-screens` bucket, which atlas's `tools/sync.py` fills.

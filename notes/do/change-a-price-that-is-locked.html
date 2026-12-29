@@ -113,7 +113,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="d841406902b9f1f0f5406f5cf238bac0ee303ae0">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="4412b150609c330047f665b221b976e98dee9b96">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -150,8 +150,8 @@
 <tr id="step-1"><td data-k="Step"><b>1</b></td><td data-k="Action">Find the order, open the <span class="notes-t-named">Order Lines</span> tab and tick the line</td><td data-k="You should see"></td></tr>
 <tr id="step-2"><td data-k="Step"><b>2</b></td><td data-k="Action">Click <span class="notes-t-route"><span class="notes-t-whole">References</span><span class="sep">➔</span><span class="dest notes-t-whole">Status</span></span> and see what is done</td><td data-k="You should see">How far the line has gone</td></tr>
 <tr id="step-3"><td data-k="Step"><b>3</b></td><td data-k="Action">If it isn't delivered and the order is approved, <a class="rux--link" href="../do/change-an-approved-sales-order.html">start a change request</a> and change the price there</td><td data-k="You should see">The new price, once the request is processed</td></tr>
-<tr id="step-4"><td data-k="Step"><b>4</b></td><td data-k="Action">If it's delivered but not invoiced, click <span class="notes-t-route"><span class="notes-t-whole">Options</span><span class="sep">➔</span><span class="dest notes-t-whole">Run Program</span></span>, open <span class="notes-t-named">Change Prices and Discounts after Delivery</span> (<span class="notes-t-exact notes-t-word">tdsls4122m000</span>) by its code and find the order</td><td data-k="You should see">The delivered line, with a price you can change</td></tr>
-<tr id="step-5"><td data-k="Step"><b>5</b></td><td data-k="Action">Type the new price and save</td><td data-k="You should see">The new amount on the line</td></tr>
+<tr id="step-4"><td data-k="Step"><b>4</b></td><td data-k="Action">If it's delivered but not invoiced, click <span class="notes-t-route"><span class="notes-t-whole">Options</span><span class="sep">➔</span><span class="dest notes-t-whole">Run Program</span></span>, open <span class="notes-t-named">Change Prices and Discounts after Delivery</span> (<span class="notes-t-exact notes-t-word">tdsls4122m000</span>) by its code, click the magnifier and enter the order</td><td data-k="You should see">Your order number at the top, and the delivered line</td></tr>
+<tr id="step-5"><td data-k="Step"><b>5</b></td><td data-k="Action">Open the line with its arrow, type the new price and save</td><td data-k="You should see">The new amount on the line</td></tr>
 <tr id="step-6"><td data-k="Step"><b>6</b></td><td data-k="Action">If the invoice is already posted, <a class="rux--link" href="../do/correct-an-invoice-that-charged-too-much.html">correct the invoice</a> instead</td><td data-k="You should see"></td></tr>
 </tbody>
 </table></div>
@@ -164,7 +164,8 @@
 <thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
 <tbody>
 <tr><td data-k="Symptom">The line isn't delivered and the order isn't approved, but the price is still grey</td><td data-k="What to do">Someone may have made the field read-only on this screen. See <a class="rux--link" href="../do/show-a-hidden-field-or-button.html">Show a hidden field or button</a></td></tr>
-<tr><td data-k="Symptom">Your line isn't in Change Prices and Discounts after Delivery</td><td data-k="What to do">It may be a split line or a back order. Use <span class="notes-t-named">Change Sales Order Invoice Lines</span> (<span class="notes-t-exact notes-t-word">tdsls4132m000</span>)</td></tr>
+<tr><td data-k="Symptom">The number at the top isn't your order</td><td data-k="What to do">LN has no line of yours to change here, and doesn't say so. The order may be invoiced already, or not delivered</td></tr>
+<tr><td data-k="Symptom">The line went out in several deliveries, or part is on back order</td><td data-k="What to do">Use <span class="notes-t-named">Change Sales Order Invoice Lines</span> (<span class="notes-t-exact notes-t-word">tdsls4132m000</span>), which has a price for each delivery</td></tr>
 <tr><td data-k="Symptom">You want to change the price unit</td><td data-k="What to do">It can't be changed by hand on the line</td></tr>
 <tr><td data-k="Symptom">The invoice is made but not posted</td><td data-k="What to do">It must be decomposed in Invoicing, which undoes the invoice, before the price can change</td></tr>
 </tbody>
@@ -234,11 +235,11 @@
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>The new price, once the request is processed</p></div>
   </li>
   <li data-k="4" data-ref="4" hidden>
-    <div class="notes-step__main"><h1 class="notes-step__do">If it's delivered but not invoiced, click <span class="notes-t-named">Run Program</span>, open <span class="notes-t-named">Change Prices and Discounts after Delivery</span> (<span class="notes-t-exact notes-t-word">tdsls4122m000</span>) by its code and find the order</h1><p class="notes-step__route"><span class="notes-t-route"><span class="notes-t-whole">Options</span><span class="sep">➔</span><span class="dest notes-t-whole">Run Program</span></span></p></div>
-    <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>The delivered line, with a price you can change</p></div>
+    <div class="notes-step__main"><h1 class="notes-step__do">If it's delivered but not invoiced, click <span class="notes-t-named">Run Program</span>, open <span class="notes-t-named">Change Prices and Discounts after Delivery</span> (<span class="notes-t-exact notes-t-word">tdsls4122m000</span>) by its code, click the magnifier and enter the order</h1><p class="notes-step__route"><span class="notes-t-route"><span class="notes-t-whole">Options</span><span class="sep">➔</span><span class="dest notes-t-whole">Run Program</span></span></p></div>
+    <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>Your order number at the top, and the delivered line</p></div>
   </li>
   <li data-k="5" data-ref="5" hidden>
-    <div class="notes-step__main"><h1 class="notes-step__do">Type the new price and save</h1></div>
+    <div class="notes-step__main"><h1 class="notes-step__do">Open the line with its arrow, type the new price and save</h1></div>
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>The new amount on the line</p></div>
   </li>
   <li data-k="6" data-ref="6" hidden>
@@ -273,11 +274,12 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 4</div>
+      <div class="rux--accordion__title">Stuck? · 5</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
   <li><b>The line isn't delivered and the order isn't approved, but the price is still grey</b><p>Someone may have made the field read-only on this screen. See <a class="rux--link" href="../do/show-a-hidden-field-or-button.html">Show a hidden field or button</a></p></li>
-  <li><b>Your line isn't in Change Prices and Discounts after Delivery</b><p>It may be a split line or a back order. Use <span class="notes-t-named">Change Sales Order Invoice Lines</span> (<span class="notes-t-exact notes-t-word">tdsls4132m000</span>)</p></li>
+  <li><b>The number at the top isn't your order</b><p>LN has no line of yours to change here, and doesn't say so. The order may be invoiced already, or not delivered</p></li>
+  <li><b>The line went out in several deliveries, or part is on back order</b><p>Use <span class="notes-t-named">Change Sales Order Invoice Lines</span> (<span class="notes-t-exact notes-t-word">tdsls4132m000</span>), which has a price for each delivery</p></li>
   <li><b>You want to change the price unit</b><p>It can't be changed by hand on the line</p></li>
   <li><b>The invoice is made but not posted</b><p>It must be decomposed in Invoicing, which undoes the invoice, before the price can change</p></li>
 </ul></div></div>

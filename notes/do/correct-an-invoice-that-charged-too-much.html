@@ -113,7 +113,7 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content notes-pages" data-ln-commit="d841406902b9f1f0f5406f5cf238bac0ee303ae0">
+<main id="main-content" class="rux--content notes-pages" data-ln-commit="4412b150609c330047f665b221b976e98dee9b96">
 <div class="rux--css-grid">
 <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-16" data-view="full">
 <div class="rux--stack-vertical rux--stack-scale-6">
@@ -151,9 +151,9 @@
 <table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
 <thead><tr><th scope="col" style="width:4rem"><span class="rux--table-header-label">Step</span></th><th scope="col"><span class="rux--table-header-label">Action</span></th><th scope="col" style="width:40%"><span class="rux--table-header-label">You should see</span></th></tr></thead>
 <tbody>
-<tr id="step-1"><td data-k="Step"><b>1</b></td><td data-k="Action">Find the customer, open the <span class="notes-t-named">Invoices</span> tab and tick the wrong invoice</td><td data-k="You should see">Status Posted</td></tr>
-<tr id="step-2"><td data-k="Step"><b>2</b></td><td data-k="Action">Click <span class="notes-t-press">Credit and Rebill</span></td><td data-k="You should see"><span class="notes-t-named">Credit and Rebill</span> (<span class="notes-t-exact notes-t-word">cisli3205m100</span>) opens</td></tr>
-<tr id="step-3"><td data-k="Step"><b>3</b></td><td data-k="Action">Check it's the right invoice and run it</td><td data-k="You should see">A credit note for the full amount, and a new line to invoice for each line of the old invoice</td></tr>
+<tr id="step-1"><td data-k="Step"><b>1</b></td><td data-k="Action">Open the search, choose your financial company, then open the <span class="notes-t-named">Invoices</span> tab and tick the wrong invoice</td><td data-k="You should see">Status Posted, and <span class="notes-t-press">Credit and Rebill</span> turns on</td></tr>
+<tr id="step-2"><td data-k="Step"><b>2</b></td><td data-k="Action">Check the invoice number, the customer and the amount before you go on. The next click may start the credit</td><td data-k="You should see">The invoice you mean, and no other row ticked</td></tr>
+<tr id="step-3"><td data-k="Step"><b>3</b></td><td data-k="Action">Click <span class="notes-t-press">Credit and Rebill</span>, and run it if <span class="notes-t-named">Credit and Rebill</span> (<span class="notes-t-exact notes-t-word">cisli3205m100</span>) opens</td><td data-k="You should see">A credit note for the full amount, and a new line to invoice for each line of the old invoice</td></tr>
 <tr id="step-4"><td data-k="Step"><b>4</b></td><td data-k="Action">Click <span class="notes-t-route"><span class="notes-t-whole">Options</span><span class="sep">➔</span><span class="dest notes-t-whole">Run Program</span></span>, open <span class="notes-t-named">Change Prices and Discounts after Delivery</span> (<span class="notes-t-exact notes-t-word">tdsls4122m000</span>) by its code, and correct the price or discount on the new line</td><td data-k="You should see">The new amount on the line</td></tr>
 <tr id="step-5"><td data-k="Step"><b>5</b></td><td data-k="Action"><a class="rux--link" href="../do/invoice-a-shipped-order.html">Invoice the order</a> again</td><td data-k="You should see">A new invoice with the right amount</td></tr>
 </tbody>
@@ -166,7 +166,9 @@
 <table class="rux--data-table rux--data-table--sm rux--data-table--static rux--data-table--top-aligned-body">
 <thead><tr><th scope="col" style="width:36%"><span class="rux--table-header-label">Symptom</span></th><th scope="col"><span class="rux--table-header-label">What to do</span></th></tr></thead>
 <tbody>
-<tr><td data-k="Symptom"><span class="notes-t-press">Credit and Rebill</span> is grey, or LN refuses</td><td data-k="What to do">Check that the invoice is posted and unpaid, that the sales order isn't closed, and that your user may change invoicing data</td></tr>
+<tr><td data-k="Symptom">The <span class="notes-t-named">Invoices</span> tab is empty</td><td data-k="What to do">You're in the wrong financial company. See <a class="rux--link" href="#step-1">step 1</a></td></tr>
+<tr><td data-k="Symptom"><span class="notes-t-press">Credit and Rebill</span> is grey</td><td data-k="What to do">Tick the invoice first</td></tr>
+<tr><td data-k="Symptom">LN refuses the credit</td><td data-k="What to do">Check that the invoice is posted and unpaid, that the sales order isn't closed, and that your user may change invoicing data</td></tr>
 </tbody>
 </table></div>
 </section>
@@ -232,15 +234,15 @@
 </div>
 <ol class="notes-steps">
   <li data-k="1" data-ref="1" hidden>
-    <div class="notes-step__main"><p class="notes-step__route">This task starts at <span class="notes-t-route"><span class="notes-t-whole">Invoicing</span><span class="sep">➔</span><span class="dest notes-t-whole">Invoicing 360</span></span> (<span class="notes-t-exact notes-t-word">cisli3600m000</span>)</p><h1 class="notes-step__do">Find the customer, open the <span class="notes-t-named">Invoices</span> tab and tick the wrong invoice</h1></div>
-    <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>Status Posted</p></div>
+    <div class="notes-step__main"><p class="notes-step__route">This task starts at <span class="notes-t-route"><span class="notes-t-whole">Invoicing</span><span class="sep">➔</span><span class="dest notes-t-whole">Invoicing 360</span></span> (<span class="notes-t-exact notes-t-word">cisli3600m000</span>)</p><h1 class="notes-step__do">Open the search, choose your financial company, then open the <span class="notes-t-named">Invoices</span> tab and tick the wrong invoice</h1></div>
+    <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>Status Posted, and <span class="notes-t-press">Credit and Rebill</span> turns on</p></div>
   </li>
   <li data-k="2" data-ref="2" hidden>
-    <div class="notes-step__main"><h1 class="notes-step__do">Click <span class="notes-t-press">Credit and Rebill</span></h1></div>
-    <div class="notes-step__see"><span class="notes-quiet">You should see</span><p><span class="notes-t-named">Credit and Rebill</span> (<span class="notes-t-exact notes-t-word">cisli3205m100</span>) opens</p></div>
+    <div class="notes-step__main"><h1 class="notes-step__do">Check the invoice number, the customer and the amount before you go on</h1><p class="notes-step__note">The next click may start the credit</p></div>
+    <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>The invoice you mean, and no other row ticked</p></div>
   </li>
   <li data-k="3" data-ref="3" hidden>
-    <div class="notes-step__main"><h1 class="notes-step__do">Check it's the right invoice and run it</h1></div>
+    <div class="notes-step__main"><h1 class="notes-step__do">Click <span class="notes-t-press">Credit and Rebill</span>, and run it if <span class="notes-t-named">Credit and Rebill</span> (<span class="notes-t-exact notes-t-word">cisli3205m100</span>) opens</h1></div>
     <div class="notes-step__see"><span class="notes-quiet">You should see</span><p>A credit note for the full amount, and a new line to invoice for each line of the old invoice</p></div>
   </li>
   <li data-k="4" data-ref="4" hidden>
@@ -280,10 +282,12 @@
   <li class="rux--accordion__item" id="stuck">
     <button type="button" class="rux--accordion__heading" aria-expanded="false">
       <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
-      <div class="rux--accordion__title">Stuck? · 1</div>
+      <div class="rux--accordion__title">Stuck? · 3</div>
     </button>
     <div class="rux--accordion__wrapper"><div class="rux--accordion__content notes-fold"><ul class="notes-list">
-  <li><b><span class="notes-t-press">Credit and Rebill</span> is grey, or LN refuses</b><p>Check that the invoice is posted and unpaid, that the sales order isn't closed, and that your user may change invoicing data</p></li>
+  <li><b>The <span class="notes-t-named">Invoices</span> tab is empty</b><p>You're in the wrong financial company. See step 1</p></li>
+  <li><b><span class="notes-t-press">Credit and Rebill</span> is grey</b><p>Tick the invoice first</p></li>
+  <li><b>LN refuses the credit</b><p>Check that the invoice is posted and unpaid, that the sales order isn't closed, and that your user may change invoicing data</p></li>
 </ul></div></div>
   </li>
   <li class="rux--accordion__item" id="why-guided">

@@ -73,7 +73,7 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Find the customer, open the "
+                  "v": "Open the search, choose your financial company, then open the "
                 },
                 {
                   "t": "chip",
@@ -84,16 +84,24 @@
                   "v": " tab and tick the wrong invoice"
                 }
               ],
-              "text": "Find the customer, open the Invoices tab and tick the wrong invoice"
+              "text": "Open the search, choose your financial company, then open the Invoices tab and tick the wrong invoice"
             },
             {
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Status Posted"
+                  "v": "Status Posted, and "
+                },
+                {
+                  "t": "button",
+                  "label": "Credit and Rebill"
+                },
+                {
+                  "t": "text",
+                  "v": " turns on"
                 }
               ],
-              "text": "Status Posted"
+              "text": "Status Posted, and Credit and Rebill turns on"
             }
           ],
           "id": "1",
@@ -115,28 +123,19 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Click "
-                },
-                {
-                  "t": "button",
-                  "label": "Credit and Rebill"
+                  "v": "Check the invoice number, the customer and the amount before you go on. The next click may start the credit"
                 }
               ],
-              "text": "Click Credit and Rebill"
+              "text": "Check the invoice number, the customer and the amount before you go on. The next click may start the credit"
             },
             {
               "tokens": [
                 {
-                  "t": "session",
-                  "code": "cisli3205m100",
-                  "name": "Credit and Rebill"
-                },
-                {
                   "t": "text",
-                  "v": " opens"
+                  "v": "The invoice you mean, and no other row ticked"
                 }
               ],
-              "text": "Credit and Rebill (cisli3205m100) opens"
+              "text": "The invoice you mean, and no other row ticked"
             }
           ],
           "id": "2",
@@ -158,10 +157,27 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Check it's the right invoice and run it"
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Credit and Rebill"
+                },
+                {
+                  "t": "text",
+                  "v": ", and run it if "
+                },
+                {
+                  "t": "session",
+                  "code": "cisli3205m100",
+                  "name": "Credit and Rebill"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
                 }
               ],
-              "text": "Check it's the right invoice and run it"
+              "text": "Click Credit and Rebill, and run it if Credit and Rebill (cisli3205m100) opens"
             },
             {
               "tokens": [
@@ -288,15 +304,67 @@
           {
             "tokens": [
               {
+                "t": "text",
+                "v": "The "
+              },
+              {
+                "t": "chip",
+                "v": "Invoices"
+              },
+              {
+                "t": "text",
+                "v": " tab is empty"
+              }
+            ],
+            "text": "The Invoices tab is empty"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You're in the wrong financial company. See step 1"
+              }
+            ],
+            "text": "You're in the wrong financial company. See step 1"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
                 "t": "button",
                 "label": "Credit and Rebill"
               },
               {
                 "t": "text",
-                "v": " is grey, or LN refuses"
+                "v": " is grey"
               }
             ],
-            "text": "Credit and Rebill is grey, or LN refuses"
+            "text": "Credit and Rebill is grey"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Tick the invoice first"
+              }
+            ],
+            "text": "Tick the invoice first"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN refuses the credit"
+              }
+            ],
+            "text": "LN refuses the credit"
           },
           {
             "tokens": [

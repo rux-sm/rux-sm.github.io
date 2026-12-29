@@ -207,19 +207,19 @@
                 },
                 {
                   "t": "text",
-                  "v": " by its code and find the order"
+                  "v": " by its code, click the magnifier and enter the order"
                 }
               ],
-              "text": "If it's delivered but not invoiced, click Options ➔ Run Program, open Change Prices and Discounts after Delivery (tdsls4122m000) by its code and find the order"
+              "text": "If it's delivered but not invoiced, click Options ➔ Run Program, open Change Prices and Discounts after Delivery (tdsls4122m000) by its code, click the magnifier and enter the order"
             },
             {
               "tokens": [
                 {
                   "t": "text",
-                  "v": "The delivered line, with a price you can change"
+                  "v": "Your order number at the top, and the delivered line"
                 }
               ],
-              "text": "The delivered line, with a price you can change"
+              "text": "Your order number at the top, and the delivered line"
             }
           ],
           "id": "4",
@@ -241,10 +241,10 @@
               "tokens": [
                 {
                   "t": "text",
-                  "v": "Type the new price and save"
+                  "v": "Open the line with its arrow, type the new price and save"
                 }
               ],
-              "text": "Type the new price and save"
+              "text": "Open the line with its arrow, type the new price and save"
             },
             {
               "tokens": [
@@ -352,24 +352,50 @@
             "tokens": [
               {
                 "t": "text",
-                "v": "Your line isn't in Change Prices and Discounts after Delivery"
+                "v": "The number at the top isn't your order"
               }
             ],
-            "text": "Your line isn't in Change Prices and Discounts after Delivery"
+            "text": "The number at the top isn't your order"
           },
           {
             "tokens": [
               {
                 "t": "text",
-                "v": "It may be a split line or a back order. Use "
+                "v": "LN has no line of yours to change here, and doesn't say so. The order may be invoiced already, or not delivered"
+              }
+            ],
+            "text": "LN has no line of yours to change here, and doesn't say so. The order may be invoiced already, or not delivered"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line went out in several deliveries, or part is on back order"
+              }
+            ],
+            "text": "The line went out in several deliveries, or part is on back order"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use "
               },
               {
                 "t": "session",
                 "code": "tdsls4132m000",
                 "name": "Change Sales Order Invoice Lines"
+              },
+              {
+                "t": "text",
+                "v": ", which has a price for each delivery"
               }
             ],
-            "text": "It may be a split line or a back order. Use Change Sales Order Invoice Lines (tdsls4132m000)"
+            "text": "Use Change Sales Order Invoice Lines (tdsls4132m000), which has a price for each delivery"
           }
         ]
       },

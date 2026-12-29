@@ -11,9 +11,14 @@ done and how.
   `design/docs/screen-reader-pass.md`.
 - **ant-dark's menu is not compared with Ant's.** Its Dropdown and Menu pages
   have not been measured; every other ant-dark shape is read from Ant's own.
+- **`design/docs/button-spacing.md` is titled for Rux Dark,** a theme that is
+  gone; its numbers need measuring again on Geist dark, which it says shares them.
 
 ## Scheduler
 
+- Two parts break `design/docs/layout.md` in Rux 100: Add contact in the trip
+  editor has a 12px corner where a button's is 6px, and the two buttons at the end
+  of a trip's or a record's head touch where buttons stand 8px apart.
 - The quote calculator's eight spreadsheet quirks are kept until rux and the
   manager decide them. The list is on the calculator's Rules tab.
 - An uploaded certificate's four part dates are typed by hand. Every

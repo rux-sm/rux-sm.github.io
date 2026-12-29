@@ -57,6 +57,7 @@ harder version of this job; it is a request to `design/docs/choices.md` first.
 
 Buttons an app places itself, in its own bars and rows, take the sizes and
 gaps in `design/docs/button-spacing.md`: 36px, 8px apart, 12px from a bar's edge.
+In Rux 100 every space, corner and height is placed by `design/docs/layout.md`.
 
 Ask only what is still undecided. A brief that already names the shape and the
 theme has answered rows 1 and 2; do not re-ask them. When the answer is "your

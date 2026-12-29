@@ -1,0 +1,112 @@
+---
+type: reference
+---
+
+# Layout in Rux 100
+
+Which space, corner and height goes where in Rux 100, measured on the
+Scheduler and the kitchen sink. A new part is placed by these rules, and a
+part that breaks one is a fault to fix, not a second rule.
+
+The corner tokens and a pane's edge are a theme's own, said once in
+`css/rux-theme.css` and described in `choices.md`. The other rounded themes'
+buttons are in `button-spacing.md`. A motion is in `motion.md`.
+
+## The steps
+
+Every space is one of six steps, each a Carbon spacing token. No part uses a
+number between them.
+
+| Space | Token | What it parts |
+| :--- | :--- | :--- |
+| 4px | `--rux-spacing-02` | an icon and its word in a tile or a trip bar |
+| 8px | `--rux-spacing-03` | buttons side by side; tiles in a list; a label and its field; a tile's or a trip bar's words from its edge; an icon and its word in a button or a menu's row |
+| 12px | `--rux-spacing-04` | a bar's buttons from the bar's edge; a dense pane's tiles from the pane's edge |
+| 16px | `--rux-spacing-05` | the page from the window; panes from each other; cards from each other; a card's, a field's and a table cell's words from its edge; fields in a window |
+| 24px | `--rux-spacing-06` | a window's title and fields from its sides; fields on a page; a section from the line over it |
+| 32px | `--rux-spacing-07` | the sections of a page |
+
+A menu is the one exception, Geist's own: its rows stand 6px in from its
+edge and a row's words 10px in from the row's.
+
+## Three densities
+
+A surface takes one density and keeps it for everything it holds. Two
+surfaces side by side may differ; one surface never mixes two.
+
+| | Dense | Regular | Roomy |
+| :--- | :--- | :--- | :--- |
+| Where | the board, a rail, a list in a pane | a page: its cards, tables, settings and dialogs | a window that holds a form |
+| From the surface's edge | 12px | 16px | 24px |
+| Between its items | 8px | 16px | 16px |
+| Between its fields | none | 24px | 16px |
+| Inside an item | 8px | 16px | a field's own 16px |
+| Its controls | 32px | 40px | 40px |
+
+- **The space round a group is never smaller than the space inside it.** A
+  bar stands 12px round buttons 8px apart, and the page 16px round panes whose
+  tiles stand 12px in.
+- **Nearer means closer.** Things that belong together take the smaller
+  step, and each level out takes the next: 4, 8, 12, 16.
+- **One left edge to a surface.** A dense pane's first button, its column
+  label and its tiles all start 12px in. A window's title and its fields all
+  start 24px in.
+
+## Heights
+
+| Height | What takes it |
+| :--- | :--- |
+| 48px | the top bar and its buttons; a table's row; every control on a phone |
+| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs |
+| 32px | a button in a head, a toolbar or a page's title row; a menu's row; a side nav's row; a window's tabs; a small action inside content, such as a section's menu |
+| 24px | a tag, and a small avatar; a small tag is 18px |
+
+**A bar's height is its control and 12px above and below, never a number of
+its own.** A head is 56px, 32 and 24. A window's foot and a list's toolbar
+are 64px, 40 and 24.
+
+## Corners
+
+Each corner is one of the theme's six tokens, read by role. A part takes its
+role's token and sets no corner of its own.
+
+| Corner | Token | What takes it |
+| :--- | :--- | :--- |
+| 12px | `--frame-radius-surface`, `--frame-radius-float` | a pane, a window, a side panel, a dialog; a menu, a popover, a calendar |
+| 8px | `--frame-radius-card` | a tile, a card, a table, a tooltip |
+| 6px | `--frame-radius-control`, `--frame-radius-item` | a button, a field, a menu's row, a side nav's row, a bus's or driver's tile, a trip bar, a notification |
+| 4px | `--frame-radius-small` | a checkbox, a calendar's day |
+| round | the part's own | a tag, a count, today's date, an avatar, a radio button, a toggle |
+
+**A corner inside a corner is the outer one less the space between them.** A
+pane's head is 11px inside the pane's 12px and its 1px line, and a menu's
+row is 6px inside the menu's 12px and its 6px edge. A part 12px or more from
+a surface's corner takes its own role's corner.
+
+## Lines
+
+A pane is the page's own sheet, parted from it by a 1px line and not by a
+fill. The same line parts a head from what is under it, a foot from what is
+over it, and one section of a window from the next.
+
+## The top bar
+
+The top bar is Carbon's and keeps Carbon's shape: 48px tall, on the window's
+edges, its buttons 48px squares.
+
+## A phone
+
+Below 672px every button and field in a head is 48px, for a finger, and a
+window's sides are 16px. The 32px and the 12px above are a pointer's.
+
+## Placing a new part
+
+1. **Which surface holds it?** That gives the density: its edge, its gap and
+   its control size.
+2. **Does it stand with fields or in a bar?** With fields it is 40px; in a
+   head, a toolbar or a title row it is 32px.
+3. **What is its role?** That gives the corner token.
+4. **What does it belong with?** The nearest thing takes the smallest step
+   that still reads, and each level out the next.
+5. **Where is the surface's edge?** It starts on that edge, with everything
+   else on the surface.

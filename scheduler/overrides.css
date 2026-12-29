@@ -21,6 +21,9 @@
 /* A record's tab is its own layer, as the trip editor's form is, so a date
    field's raised icon passes under the tab strip's glass. */
 .scheduler-record .rux--tab-content { isolation: isolate; }
+/* An open list leaves that layer, so its options stand over Cancel and Save
+   at the panel's foot rather than behind them. */
+.scheduler-record .rux--tab-content:has(.rux--list-box--expanded) { isolation: auto; }
 
 /* `.rux--text-area` sets no width, so inside its flex wrapper it sits at the
    browser's default `cols` width; in a panel or a modal it grows to fill the
@@ -372,18 +375,18 @@
    row, and a hidden one leaves an empty row rather than taking the content's
    height. */
 #scheduler-panel { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
-/* THE EDITOR'S SIDES ARE 24px, and a driver's and a vehicle's with them, a step over
-   Carbon's 16px, the same on both,
+/* THE EDITOR'S SIDES ARE 24px, and those of a record in a window with them, a
+   driver's, a vehicle's and a customer's, a step over Carbon's 16px, the same on both,
    for its title, its fields and its buttons' words alike. A scrollbar that
    floats widens to 16px under a pointer, and stands 8px clear of the fields.
    A phone keeps the 16px, its width being short and a finger never widening
    the bar. */
 @media (min-width: 42rem), (any-hover: hover) {
-  :is(#scheduler-panel, #scheduler-driver, #scheduler-bus) { --scheduler-panel-side: var(--rux-spacing-06); }
+  :is(#scheduler-panel, #scheduler-driver, #scheduler-bus, :where(.scheduler-record-window) #scheduler-customer) { --scheduler-panel-side: var(--rux-spacing-06); }
 }
 #scheduler-panel > .rux--side-panel__header { grid-row: 1; }
-:is(#scheduler-panel, #scheduler-driver, #scheduler-bus) > .rux--side-panel__header { padding-inline: var(--scheduler-panel-side); }
-:is(#scheduler-driver, #scheduler-bus) > .rux--side-panel__inner-content { padding-inline: var(--scheduler-panel-side); }
+:is(#scheduler-panel, #scheduler-driver, #scheduler-bus, :where(.scheduler-record-window) #scheduler-customer) > .rux--side-panel__header { padding-inline: var(--scheduler-panel-side); }
+:is(#scheduler-driver, #scheduler-bus, :where(.scheduler-record-window) #scheduler-customer) > .rux--side-panel__inner-content { padding-inline: var(--scheduler-panel-side); }
 #scheduler-presence-note { grid-row: 2; }
 #scheduler-panel-switch { grid-area: 3 / 1; z-index: 1; }
 /* The form starts in the tab bar's row, under it, so what scrolls up passes

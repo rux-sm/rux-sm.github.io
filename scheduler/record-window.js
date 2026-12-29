@@ -1,10 +1,11 @@
 /* ==========================================================================
-   Rux Scheduler — A DRIVER'S OR A VEHICLE'S RECORD, IN A WINDOW OVER THE BOARD
+   Rux Scheduler — A DRIVER'S, A VEHICLE'S OR A CUSTOMER'S RECORD, IN A WINDOW OVER THE BOARD
    --------------------------------------------------------------------------
-   The board opens a driver or a vehicle without leaving it: the Drivers page's
-   own record, driver-record.js's, or the Fleet page's, bus-record.js's, in a
-   window as the trip editor's is, in the middle of the page or beside the trip
-   that is open, and in front of a narrow board. One record is open at a time.
+   The board opens a driver, a vehicle or a customer without leaving it: the
+   Drivers page's own record, driver-record.js's, the Fleet page's,
+   bus-record.js's, or the Customers page's, customer-record.js's, in a window
+   as the trip editor's is, in the middle of the page or beside the trip that is
+   open, and in front of a narrow board. One record is open at a time.
 
    ONE RECORD, ONE MARKUP. A record's markup and dialogs are its own page's
    alone. The first of its kind opened reads that page, brings those parts and
@@ -13,9 +14,10 @@
    was published after this board and so is not its version, the record's own
    page opens instead.
 
-   WHAT OPENS ONE: `SchedulerRecordWindow.open(name, id, tab)`, `name` driver or
-   bus and `tab` as driver-record.js names them, from the board's menus; and
-   any link to a record on its page, a card's or the chat's, pressed plainly.
+   WHAT OPENS ONE: `SchedulerRecordWindow.open(name, id, tab)`, `name` driver,
+   bus or customer and `tab` as driver-record.js names them, from the board's
+   menus; and any link to a record on its page, a card's, the trip editor's or
+   the chat's, pressed plainly.
    It answers false on a phone's board, which has no windows, and the link is
    followed.
 
@@ -36,14 +38,22 @@
       scripts: ['document-status.js', 'driver-record.js', 'driver-forms.js', 'share/driver.js', 'driver-send.js'] },
     bus: { page: 'fleet.html', record: () => window.SchedulerBusRecord, label: () => `the ${window.SchedulerVehicles.word(1)}`,
       scripts: ['inspection-items.js', 'bus-record.js'] },
+    customer: { page: 'customers.html', record: () => window.SchedulerCustomerRecord, label: () => 'the customer',
+      scripts: ['document-status.js', 'customer-record.js'] },
   };
 
-  const run = src => new Promise((done, failed) => {
+  // Each script a record brought, by its address, so two that share one both wait for it.
+  const brought = new Map();
+  const run = src => {
+    if (!brought.has(src)) brought.set(src, load(src));
+    return brought.get(src);
+  };
+  const load = src => new Promise((done, failed) => {
     if (document.querySelector(`script[src="${src}"]`)) { done(); return; }
     const script = document.createElement('script');
     script.src = src;
     script.addEventListener('load', () => done());
-    script.addEventListener('error', () => { script.remove(); failed(new Error(`${src} did not load.`)); });
+    script.addEventListener('error', () => { script.remove(); brought.delete(src); failed(new Error(`${src} did not load.`)); });
     document.body.append(script);
   });
 
@@ -75,13 +85,13 @@
       window.SchedulerWindows.floatingWindow(host, '.rux--side-panel__header', label(), panels.recordPlace);
     }
 
-    let brought = null;
+    let ready = null;
     let opener = null;
     async function show(id, tab, from) {
       try {
-        await (brought ??= bring());
+        await (ready ??= bring());
       } catch {
-        brought = null;
+        ready = null;
         location.href = address(id, tab);
         return;
       }

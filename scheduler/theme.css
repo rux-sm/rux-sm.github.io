@@ -656,7 +656,7 @@
      line up with the fields above them, on the panel's side inset
      (overrides.css). geist-dark keeps Design's 12px on every side, its one
      inset for a bar of buttons. */
-  [data-theme="ant-dark"] :is(#scheduler-panel, #scheduler-driver, #scheduler-bus) .rux--action-set {
+  [data-theme="ant-dark"] :is(#scheduler-panel, #scheduler-driver, #scheduler-bus, :where(.scheduler-record-window) #scheduler-customer) .rux--action-set {
     padding-inline: var(--scheduler-panel-side);
   }
   /* The viewer and the editors each fill their own
@@ -676,7 +676,7 @@
 /* Ant's tab is 46px (Design's rux-overrides.css), so an editor's tab
    strip and the chat's, which overrides.css sizes from the control height,
    take the tab's height in its place. */
-[data-theme="ant-dark"] :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs, #scheduler-team-tabs) .rux--tabs {
+[data-theme="ant-dark"] :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs, :where(.scheduler-record-window) #scheduler-customer-tabs, #scheduler-team-tabs) .rux--tabs {
   block-size: 2.875rem;
 }
 /* GEIST'S, ANT'S AND APPLE'S TABS ARE AS WIDE AS THEIR WORDS in Design, 24px
@@ -684,10 +684,10 @@
    them instead, so all five stay in view on a phone, and a tab scrolled out
    of sight is one nobody opens. The gap and the list's inset Design gives these themes
    are taken back, so each share is a fifth. */
-:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs, #scheduler-team-tabs) .rux--tabs__nav-link {
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs, :where(.scheduler-record-window) #scheduler-customer-tabs, #scheduler-team-tabs) .rux--tabs__nav-link {
   margin-inline-start: 0;
 }
-:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs, #scheduler-team-tabs) .rux--tab--list {
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(#scheduler-panel-switch, #scheduler-driver-tabs, #scheduler-bus-tabs, :where(.scheduler-record-window) #scheduler-customer-tabs, #scheduler-team-tabs) .rux--tab--list {
   padding-inline-start: 0;
 }
 /* A button's inset is 9px and its border here, where Carbon's is 15px, so
@@ -933,8 +933,8 @@
 }
 /* One record's form is a region of its page, as the list it came from is:
    its fill on the page, on the surface's corner, 16px under the tab strip, its
-   fields 24px in as the trip editor's are. A driver's and a vehicle's window
-   has that inset and that fill of its own. */
+   fields 24px in as the trip editor's are. A record's window has that inset and
+   that fill of its own. */
 [data-theme^="apple-"] .scheduler-pair-page .rux--tab-content:not(.scheduler-record-window *) {
   margin-block-start: var(--rux-spacing-05);
   padding: var(--rux-spacing-06);

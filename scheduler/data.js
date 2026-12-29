@@ -312,6 +312,17 @@
   // So is a driver or a vehicle saved in its window.
   document.addEventListener('scheduler:driver-saved', () => { liveSoon({ table: 'drivers' }); liveSoon({ table: 'driver_time_off' }); });
   document.addEventListener('scheduler:bus-saved', () => { liveSoon({ table: 'buses' }); liveSoon({ table: 'bus_out_of_service' }); });
+  /* A customer saved, merged or deleted in its window changes the lists at
+     once, since a trip being edited beside it holds back a read, then its
+     contacts, whose organization follows its name, are read with it. */
+  document.addEventListener('scheduler:customer-saved', e => {
+    const { customer, gone } = e.detail;
+    if (gone) dropFromList('customers', gone);
+    if (customer) keepInList('customers', customer);
+    syncSaved();
+    liveSoon({ table: 'customers' });
+    liveSoon({ table: 'contacts' });
+  });
 
   // Carbon's small loading spinner, the inline loading's and the file item's.
   function loadingSpinner(extra = '') {
@@ -678,10 +689,17 @@
     }
   }
 
-  // A row the editor added to a list, kept where the next draw finds it.
+  // A row added or changed from the board, kept in its list where the next
+  // draw finds it, and one deleted, taken out.
   function keepInList(name, row) {
+    dropFromList(name, row.id);
     lists = { ...lists, [name]: [...lists[name], row] };
-    panelIndex[name] = [...(panelIndex[name] || []), row];
+    panelIndex[name] = [...panelIndex[name], row];
+  }
+  function dropFromList(name, id) {
+    const others = rows => (rows || []).filter(r => String(r.id) !== String(id));
+    lists = { ...lists, [name]: others(lists[name]) };
+    panelIndex[name] = others(panelIndex[name]);
   }
 
   // Writes the moves still held into a payload, and lets go of each one a read
@@ -6007,17 +6025,17 @@
 
   /* A SAVED RECORD'S MARK. A name, customer or place picked from the saved
      lists says so right after its label, on the label's line, as a small link
-     that opens that
-     record on the Contacts, Customers or Locations page in a new tab, so the
-     trip open here keeps its edits. It stays out of the field, where the value
-     is read and copied. One typed by hand shows none, so the label says
+     that opens that record, so the trip open here keeps its edits: a customer
+     in its window beside the trip, record-window.js's, and a contact or a
+     location on its own page in a new tab, as a customer is on a phone. It
+     stays out of the field, where the value is read and copied. One typed by hand shows none, so the label says
      whether Save will link it or offer to add it. The mark follows the field's
      `data-contact-id`, `data-customer-id` or `data-location-id`, which a pick
      sets and typing clears. */
   const SAVED = {
-    contact: { data: 'contactId', page: 'contacts.html', word: 'Saved contact' },
-    customer: { data: 'customerId', page: 'customers.html', word: 'Saved customer' },
-    location: { data: 'locationId', page: 'locations.html', word: 'Saved location' },
+    contact: { data: 'contactId', page: 'contacts.html', word: 'Saved contact', where: 'in a new tab' },
+    customer: { data: 'customerId', page: 'customers.html', word: 'Saved customer', where: 'beside this trip' },
+    location: { data: 'locationId', page: 'locations.html', word: 'Saved location', where: 'in a new tab' },
   };
   function withSaved(item, id, kind) {
     const input = item.querySelector(`#${id}`);
@@ -6028,7 +6046,7 @@
     link.dataset.savedKind = kind;
     link.target = '_blank';
     link.rel = 'noopener';
-    link.title = `Open the ${SAVED[kind].word.toLowerCase()} in a new tab`;
+    link.title = `Open the ${SAVED[kind].word.toLowerCase()} ${SAVED[kind].where}`;
     const row = el('div', 'scheduler-label-row');
     label.replaceWith(row);
     row.append(label, link);
@@ -15105,9 +15123,10 @@
   let viewers = {};
   const prepPane = document.getElementById('scheduler-prep-panel');
   const waitingPane = document.getElementById('scheduler-waiting-panel');
-  // The driver's window and the vehicle's, each empty until record-window.js first opens it.
+  // The driver's window, the vehicle's and the customer's, each empty until record-window.js first opens it.
   const driverEl = document.getElementById('scheduler-driver-column');
   const busEl = document.getElementById('scheduler-bus-column');
+  const customerEl = document.getElementById('scheduler-customer-column');
 
   // A document panel's width is read off the panel, whose size is its own.
   const ownWidth = (el, name) => (el ? toPx(getComputedStyle(el).getPropertyValue(name).trim()) : 0);
@@ -15117,7 +15136,7 @@
      list it put away comes back as it was left, and whether something typed
      in it would be lost. The board never closes the trip editor, nor the
      rail, which is no panel but the board's own. */
-  const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', driver: 'the driver', get bus() { return `the ${vehicleNoun(1)}`; }, editor: 'the trip editor' };
+  const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', driver: 'the driver', get bus() { return `the ${vehicleNoun(1)}`; }, customer: 'the customer', editor: 'the trip editor' };
   /* A list's form holds something typed once a field of it has changed, which
      the form is marked with, and it goes with the form. */
   const typedIn = pane => !!pane?.querySelector('.scheduler-to-do__form[data-typed]');
@@ -15138,6 +15157,7 @@
       close: () => v.close(false), dirty: () => v.dirty })),
     recordPanel('driver', driverEl, () => window.SchedulerDriverRecord),
     recordPanel('bus', busEl, () => window.SchedulerBusRecord),
+    recordPanel('customer', customerEl, () => window.SchedulerCustomerRecord),
     { name: 'editor', el: tripEl, kind: 'editor', open: !!tripEl && !tripEl.hidden },
   ];
   // The rail's width, its week shut or open, with the gap beside it; none on a board that has no rail.
@@ -15263,7 +15283,7 @@
     // On a narrow board the one opened last is in front of the board.
     const front = overlay && openOrder.length ? openOrder.at(-1) : null;
     frontPanel = front;
-    const shown = front && viewers[front] ? 'viewer' : front === 'prep' || front === 'waiting' ? 'to-do' : front === 'driver' || front === 'bus' ? 'record' : front;
+    const shown = front && viewers[front] ? 'viewer' : front === 'prep' || front === 'waiting' ? 'to-do' : all.some(p => p.name === front && p.kind === 'record') ? 'record' : front;
     if (shown) pageEl.setAttribute('data-takeover', shown);
     else pageEl.removeAttribute('data-takeover');
     // Said on the root too, for app.css's rules on the page's frame: read
@@ -15285,7 +15305,7 @@
        the board rather than the room, because the drivers' week opening never
        makes the week itself a different week. */
     const compact = phoneBoard.matches;
-    if (driverEl?.hidden && busEl?.hidden) recordBeside = false;
+    if (!open.some(p => p.kind === 'record')) recordBeside = false;
     for (const w of floatingWindows) w.float(!overlay);
     const kind = compact ? 'compact' : overlay ? 'narrow' : null;
     if (kind !== pageEl.getAttribute('data-board')) {
@@ -21990,7 +22010,8 @@
   const liveTrips = new Set();
   const livePending = () => liveTrips.size > 0 || liveWindows || liveListsAsked;
   // A pair kept apart, and the trips it is allowed on, are read with the drivers, so a change owes their list.
-  const LIVE_LISTS = { buses: 'buses', drivers: 'drivers', partners: 'partners', partner_drivers: 'partners', settings: 'settings', driver_kept_apart: 'drivers', driver_kept_apart_allowed: 'drivers' };
+  // The customers and their contacts are read again only after a save in the customer's window.
+  const LIVE_LISTS = { customers: 'customers', contacts: 'contacts', buses: 'buses', drivers: 'drivers', partners: 'partners', partner_drivers: 'partners', settings: 'settings', driver_kept_apart: 'drivers', driver_kept_apart_allowed: 'drivers' };
   // The tables embedded in a trip whose rows carry `trip_id`.
   const TRIP_ROWS = ['trip_assignments', 'trip_stops', 'trip_updates', 'trip_payments', 'trip_pos', 'trip_invoices', 'trip_quote_lines',
     'trip_documents', 'trip_contacts', 'trip_legs'];

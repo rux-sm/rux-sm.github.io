@@ -334,7 +334,9 @@
        The record panel, the trip editor's panel standing as a column beside
        the list: customers.html?id=<customer id> opens a customer in it and
        customers.html?new a new one. One form on its Details tab; the other
-       tabs hold what is only read, and have nothing to save. -->
+       tabs hold what is only read, and have nothing to save. record-window.js
+       brings this column and the page's dialogs to the board, which opens a
+       customer in a window. -->
   <div class="scheduler-record" id="scheduler-customer-column" hidden>
   <aside class="rux--side-panel rux--side-panel--md rux--side-panel--condensed-actions" id="scheduler-customer" aria-labelledby="scheduler-customer-h" hidden>
     <div class="rux--side-panel__header rux--side-panel__header--has-title rux--side-panel__header--no-title-animation">
@@ -679,7 +681,7 @@
 <script src="phone.js"></script>
 <script src="toast.js"></script>
 <script src="pair.js"></script>
-<!-- Before customers.js, which reads the office's needs and bus types and a
+<!-- Before customer-record.js, which reads the office's needs and bus types and a
      trip's money through these. -->
 <script src="vehicles.js"></script>
 <script src="trip-shape.js"></script>
@@ -692,6 +694,7 @@
 <script src="document-status.js"></script>
 <script src="customer-names.js"></script>
 <script src="/design/js/frame-sticky.js"></script>
+<script src="customer-record.js"></script>
 <script src="customers.js"></script>
 <script src="place-bar.js"></script>
 </body>

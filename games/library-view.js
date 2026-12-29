@@ -350,13 +350,13 @@
     if (Math.abs(to - row.scrollLeft) < 1) return;
     row.scrollTo({ left: to, behavior });
   }
-  // A wheel turned up or down moves the row along where the page itself has
-  // nowhere to scroll, since the row is what there is more of; a wheel or a
-  // pad moved sideways is the row's own scroll already.
-  page.addEventListener('wheel', e => {
+  // A wheel turned up or down over the row moves it along, where the page
+  // itself has nowhere to scroll; a wheel or a pad moved sideways is the
+  // row's own scroll already.
+  $('games-view-grid').addEventListener('wheel', e => {
     if (!on || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || page.scrollHeight > page.clientHeight + 1) return;
     e.preventDefault();
-    $('games-view-grid').scrollBy({ left: e.deltaY * (e.deltaMode === 1 ? 40 : 1), behavior: 'instant' });
+    e.currentTarget.scrollBy({ left: e.deltaY * (e.deltaMode === 1 ? 40 : 1), behavior: 'instant' });
   }, { passive: false });
   // Past the game's own actions the band is in, and the clip waits.
   function scrolled() {

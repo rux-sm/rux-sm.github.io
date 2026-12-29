@@ -326,29 +326,38 @@
     const [words, run] = L.next(g);
     if (words === 'Play') run?.();
   }
-  // The chosen game's cover on the wall, and whether it is under the first row.
+  // The chosen game's cover in the row, and whether it is past the row's first.
   const coverAt = () => $('games-view-grid').querySelector('[aria-pressed="true"]')?.parentElement ?? null;
-  const low = () => { const at = coverAt(); return Boolean(at) && at.offsetTop > at.parentElement.firstElementChild.offsetTop; };
+  const low = () => { const at = coverAt(); return Boolean(at) && at !== at.parentElement.firstElementChild; };
   // How far the page scrolls before the wall's head meets the band.
   const past = () => $('games-view-hero').offsetHeight - $('games-view-band').offsetHeight;
-  // THE PAGE SCROLLED SO THE CHOSEN COVER SHOWS: to its top for a cover in
-  // the first row, where the game stands whole, else past the game, so the
-  // band stands for it, and from there only as far as the cover needs. The
-  // browser times that scroll, which Carbon has no curve for.
+  // THE ROW SCROLLED SO THE CHOSEN COVER SHOWS, only as far as the cover
+  // needs, with the row's own side room kept beside it; and the page back
+  // at its top, where the game stands whole, in a window too short to hold
+  // the game and the row at once. The browser times those scrolls, which
+  // Carbon has no curve for.
   function follow(jump = false) {
+    const behavior = jump || calm() ? 'auto' : 'smooth';
+    if (page.scrollTop >= 1) page.scrollTo({ top: 0, behavior });
+    const row = $('games-view-grid');
     const at = coverAt();
-    let to = 0;
-    if (at && low()) {
-      const r = at.getBoundingClientRect();
-      const top = r.top - page.getBoundingClientRect().top + page.scrollTop;
-      const gap = r.height * 0.12;
-      const head = $('games-view-band').offsetHeight;
-      const least = Math.max(past(), top + r.height + gap + $('games-view-foot').offsetHeight - page.clientHeight);
-      to = Math.min(Math.max(page.scrollTop, least), top - head - gap);
-    }
-    if (Math.abs(to - page.scrollTop) < 1) return;
-    page.scrollTo({ top: to, behavior: jump || calm() ? 'auto' : 'smooth' });
+    if (!at) { row.scrollTo({ left: 0, behavior: 'auto' }); return; }
+    const r = at.getBoundingClientRect();
+    const side = parseFloat(getComputedStyle(row).paddingInlineStart) || 0;
+    const left = r.left - row.getBoundingClientRect().left + row.scrollLeft;
+    const to = at === row.firstElementChild ? 0 : left - side < row.scrollLeft ? left - side
+      : left + r.width + side > row.scrollLeft + row.clientWidth ? left + r.width + side - row.clientWidth : row.scrollLeft;
+    if (Math.abs(to - row.scrollLeft) < 1) return;
+    row.scrollTo({ left: to, behavior });
   }
+  // A wheel turned up or down moves the row along where the page itself has
+  // nowhere to scroll, since the row is what there is more of; a wheel or a
+  // pad moved sideways is the row's own scroll already.
+  page.addEventListener('wheel', e => {
+    if (!on || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY) || page.scrollHeight > page.clientHeight + 1) return;
+    e.preventDefault();
+    $('games-view-grid').scrollBy({ left: e.deltaY * (e.deltaMode === 1 ? 40 : 1), behavior: 'instant' });
+  }, { passive: false });
   // Past the game's own actions the band is in, and the clip waits.
   function scrolled() {
     if (!on) return;
@@ -360,9 +369,10 @@
     if (banded) stopClip(); else if (shown && !stage && !panel && !opts && !ctl) waitClip(shown);
   }
   page.addEventListener('scroll', scrolled, { passive: true });
-  // An arrow on the wall: the cover before or after, or the one nearest
-  // above or below; up from the first row goes to the wall's head, and
-  // left from a row's first cover to the rail.
+  // An arrow on the wall: the cover before or after in its row; up goes to
+  // the wall's head, and left from the row's first cover to the rail. In a
+  // wall of more rows than one, up and down go to the cover nearest above
+  // or below.
   function toRail() {
     L.sound('pick');
     zone = 'rail';
@@ -1205,7 +1215,7 @@
       : [...(save ? [[['a'], save.run ? save.name : 'Options']] : []), [['b'], 'Close']])
       : stage ? (at ? [...(at.answers.length ? [[['a'], 'Choose']] : []), ...(STOPPED.has(at.state) ? [[['b'], 'Close']] : [])] : byPad && padOn() ? [] : [[['a'], 'Stop']])
       : asked() ? [[['a'], 'Choose'], [['b'], L.said().answers[0][0]]]
-        : zone !== 'wall' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, ...(low() ? [[['b'], 'Top']] : [])];
+        : zone !== 'wall' ? [[['a'], 'Choose'], [['b'], 'Back']] : [...both, ...(low() ? [[['b'], 'First']] : [])];
     $('games-view-hints').replaceChildren(...hints.map(([moves, words]) => {
       const hint = el('span', 'games-view__hint');
       const one = moves.length === 1;
@@ -1245,7 +1255,7 @@
     if (p.list) L.chooseList(p.id); else L.choose(p.id);
     drawPlaces();
     drawWall();
-    if (atTop) page.scrollTo({ top: 0, behavior: 'auto' }); else follow(true);
+    if (atTop) { page.scrollTo({ top: 0, behavior: 'auto' }); $('games-view-grid').scrollTo({ left: 0, behavior: 'auto' }); } else follow(true);
     drawGame();
     drawActs();
     drawHints();
@@ -1254,16 +1264,17 @@
   const lettered = () => L.sorts().some(o => o.on && o.id === 'name');
   // The first game of the letter after, or before: of the chosen game's own
   // letter where it is not that letter's first. In another order a bumper
-  // goes three rows of covers on, or back.
+  // goes as many covers on, or back, as the row shows at once.
   function letter(after) {
     const all = games();
     const of = x => x.title.charAt(0).toUpperCase();
     const at = all.indexOf(L.game());
     if (at < 0) return;
     if (!lettered()) {
-      const items = [...$('games-view-grid').children];
-      const across = items.filter(li => li.offsetTop === items[0].offsetTop).length;
-      const far = Math.max(0, Math.min(all.length - 1, at + (after ? 3 : -3) * across));
+      const row = $('games-view-grid');
+      const each = row.children.length > 1 ? row.children[1].offsetLeft - row.children[0].offsetLeft : row.clientWidth;
+      const across = Math.max(1, Math.floor(row.clientWidth / Math.max(1, each)));
+      const far = Math.max(0, Math.min(all.length - 1, at + (after ? across : -across)));
       if (far !== at) pick(all[far]);
       return;
     }
@@ -1325,7 +1336,7 @@
       const [, run] = L.next(g);
       if (run) run(); else if (L.stands(g).state === 'arriving') L.stop(g);
     } else if (move === 'b') {
-      // From a lower row, back to the wall's top and its first game.
+      // From a cover along the row, back to its first game.
       if (low()) { L.sound('drop'); pick(games()[0], { quiet: true }); }
     } else if (move === 'lt' || move === 'rt') {
       const all = L.consoles();
@@ -1470,8 +1481,13 @@
     const at = document.activeElement;
     if (on && (at === document.body || e.target.contains(at))) root.focus({ preventScroll: true });
   });
-  // The right stick scrolls the page while nothing is open over it.
-  R.onScroll(by => { if (on && !stage && !panel && !opts && !ctl) page.scrollBy({ top: by, behavior: 'instant' }); });
+  // The right stick scrolls the page while nothing is open over it, and
+  // the row where the page has nowhere to scroll.
+  R.onScroll(by => {
+    if (!on || stage || panel || opts || ctl) return;
+    if (page.scrollHeight > page.clientHeight + 1) page.scrollBy({ top: by, behavior: 'instant' });
+    else $('games-view-grid').scrollBy({ left: by, behavior: 'instant' });
+  });
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { if (on) { said.acts = ''; drawActs(); drawPlay(); drawHints(); } });
   document.addEventListener('visibilitychange', () => { if (!on) return; stopClip(); if (!document.hidden && shown) waitClip(shown); });
 

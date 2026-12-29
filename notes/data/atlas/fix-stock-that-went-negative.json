@@ -1,0 +1,501 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "fix-stock-that-went-negative",
+  "title": "Fix stock that went negative",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Transactions ➔ Item - Warehouse - Inventory Transactions",
+  "session": "Item - Warehouse - Inventory Transactions",
+  "sessionCode": "whinr1510m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You know why an item's stock is below zero, it is back at zero or more, and you've decided whether it may happen again."
+      }
+    ],
+    "text": "You know why an item's stock is below zero, it is back at zero or more, and you've decided whether it may happen again."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Stock goes negative when LN issues more than it has recorded. LN can allow this on purpose, so work doesn't stop when the goods are on the shelf but the receipt isn't confirmed yet. Confirming the late receipt brings the stock back up. It can only happen where negative stock is switched on for the whole warehouse system and also allowed for the item."
+      }
+    ],
+    "text": "Stock goes negative when LN issues more than it has recorded. LN can allow this on purpose, so work doesn't stop when the goods are on the shelf but the receipt isn't confirmed yet. Confirming the late receipt brings the stock back up. It can only happen where negative stock is switched on for the whole warehouse system and also allowed for the item."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find your item and warehouse, and read the newest transactions first"
+                }
+              ],
+              "text": "Find your item and warehouse, and read the newest transactions first"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The issue that took the stock below zero, and the order it belongs to"
+                }
+              ],
+              "text": "The issue that took the stock below zero, and the order it belongs to"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Look for a receipt for the same item that has arrived but isn't confirmed"
+                }
+              ],
+              "text": "Look for a receipt for the same item that has arrived but isn't confirmed"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If there is one, "
+                },
+                {
+                  "t": "link",
+                  "v": "confirm the receipt",
+                  "href": "confirm-the-receipt.md"
+                }
+              ],
+              "text": "If there is one, confirm the receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The stock goes up by the quantity received"
+                }
+              ],
+              "text": "The stock goes up by the quantity received"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If there isn't, count the shelf and correct the stock with an "
+                },
+                {
+                  "t": "link",
+                  "v": "adjustment order",
+                  "href": "adjustment.md"
+                }
+              ],
+              "text": "If there isn't, count the shelf and correct the stock with an adjustment order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The stock matches the shelf"
+                }
+              ],
+              "text": "The stock matches the shelf"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "To stop it happening again for this item, open the item in "
+                },
+                {
+                  "t": "session",
+                  "code": "whwmd4500m000",
+                  "name": "Items"
+                },
+                {
+                  "t": "text",
+                  "v": ", "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Items ➔ Items"
+                },
+                {
+                  "t": "text",
+                  "v": ", and read "
+                },
+                {
+                  "t": "field",
+                  "v": "Allow Negative Inventory"
+                }
+              ],
+              "text": "To stop it happening again for this item, open the item in Items (whwmd4500m000), Warehousing ➔ Master Data ➔ Items ➔ Items, and read Allow Negative Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "literal",
+                  "v": "No"
+                },
+                {
+                  "t": "text",
+                  "v": ", or a setting that lets stock go below zero"
+                }
+              ],
+              "text": "No, or a setting that lets stock go below zero"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Set it to "
+                },
+                {
+                  "t": "literal",
+                  "v": "No"
+                },
+                {
+                  "t": "text",
+                  "v": " and save"
+                }
+              ],
+              "text": "Set it to No and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Later issues stop at the stock you have"
+                }
+              ],
+              "text": "Later issues stop at the stock you have"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item says negative stock is allowed, but LN still issues only what is there"
+              }
+            ],
+            "text": "The item says negative stock is allowed, but LN still issues only what is there"
+          },
+          {
+            "tokens": [
+              {
+                "t": "field",
+                "v": "Negative Inventory"
+              },
+              {
+                "t": "text",
+                "v": " is cleared in the parameters, or one of the two shortage boxes is. All of them must be on"
+              }
+            ],
+            "text": "Negative Inventory is cleared in the parameters, or one of the two shortage boxes is. All of them must be on"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You can't allow it on the item"
+              }
+            ],
+            "text": "You can't allow it on the item"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item keeps its serial numbers in inventory, or its type can't go negative"
+              }
+            ],
+            "text": "The item keeps its serial numbers in inventory, or its type can't go negative"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Stop it everywhere"
+              }
+            ],
+            "text": "Stop it everywhere"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Clear "
+              },
+              {
+                "t": "field",
+                "v": "Negative Inventory"
+              },
+              {
+                "t": "text",
+                "v": " in "
+              },
+              {
+                "t": "session",
+                "code": "whinh0100m000",
+                "name": "Inventory Handling Parameters"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Parameters ➔ Inventory Handling Parameters"
+              },
+              {
+                "t": "text",
+                "v": ". Stock that is already negative stays until receipts bring it back up"
+              }
+            ],
+            "text": "Clear Negative Inventory in Inventory Handling Parameters (whinh0100m000), Warehousing ➔ Parameters ➔ Inventory Handling Parameters. Stock that is already negative stays until receipts bring it back up"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Stop it in one warehouse"
+              }
+            ],
+            "text": "Stop it in one warehouse"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set it in "
+              },
+              {
+                "t": "chip",
+                "v": "Item Data by Warehouse"
+              },
+              {
+                "t": "text",
+                "v": " instead of on the item"
+              }
+            ],
+            "text": "Set it in Item Data by Warehouse instead of on the item"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You want LN to issue stock you don't have yet"
+              }
+            ],
+            "text": "You want LN to issue stock you don't have yet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Switch on "
+              },
+              {
+                "t": "field",
+                "v": "Negative Inventory"
+              },
+              {
+                "t": "text",
+                "v": " in the parameters, allow it on the item, tick "
+              },
+              {
+                "t": "field",
+                "v": "Create Outbound Advice Despite Inventory Shortage"
+              },
+              {
+                "t": "text",
+                "v": " on the item, and tick the same box in "
+              },
+              {
+                "t": "session",
+                "code": "whinh4201m000",
+                "name": "Generate Outbound Advice"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Outbound/Inspections ➔ Generate Outbound Advice"
+              }
+            ],
+            "text": "Switch on Negative Inventory in the parameters, allow it on the item, tick Create Outbound Advice Despite Inventory Shortage on the item, and tick the same box in Generate Outbound Advice (whinh4201m000), Warehousing ➔ Outbound/Inspections ➔ Generate Outbound Advice"
+          }
+        ]
+      }
+    ]
+  }
+}

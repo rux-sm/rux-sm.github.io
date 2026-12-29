@@ -1,0 +1,415 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "give-a-discount-on-one-sales-line",
+  "title": "Give a discount on one sales order line",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Sales",
+  "modules": [
+    "Sales"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Sales ➔ Orders ➔ Order Intake Workbench",
+  "session": "Sales Order Intake Workbench",
+  "sessionCode": "tdsls4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "One line of a sales order is cheaper, and the other lines keep their price."
+      }
+    ],
+    "text": "One line of a sales order is cheaper, and the other lines keep their price."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The line isn't delivered yet, and the order isn't approved."
+        }
+      ],
+      "text": "The line isn't delivered yet, and the order isn't approved."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Each line has a discount of its own, as a percentage or as an amount off the price of one unit. LN may already have filled one in from a price book or a discount agreement. What you type is for this line only."
+      }
+    ],
+    "text": "Each line has a discount of its own, as a percentage or as an amount off the price of one unit. LN may already have filled one in from a price book or a discount agreement. What you type is for this line only."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the order and open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Order Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " tab"
+                }
+              ],
+              "text": "Find the order and open the Order Lines tab"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order's lines"
+                }
+              ],
+              "text": "The order's lines"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click the icon at the start of your line"
+                }
+              ],
+              "text": "Click the icon at the start of your line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tdsls4101m000",
+                  "name": "Sales Order Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " opens on that line"
+                }
+              ],
+              "text": "Sales Order Lines (tdsls4101m000) opens on that line"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the discount fields"
+                }
+              ],
+              "text": "Find the discount fields"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "Discount %"
+                },
+                {
+                  "t": "text",
+                  "v": " and "
+                },
+                {
+                  "t": "field",
+                  "v": "Discount Amount"
+                }
+              ],
+              "text": "Discount % and Discount Amount"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type a percentage in "
+                },
+                {
+                  "t": "field",
+                  "v": "Discount %"
+                },
+                {
+                  "t": "text",
+                  "v": ", or an amount for one unit in "
+                },
+                {
+                  "t": "field",
+                  "v": "Discount Amount"
+                }
+              ],
+              "text": "Type a percentage in Discount %, or an amount for one unit in Discount Amount"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Save, and read "
+                },
+                {
+                  "t": "field",
+                  "v": "Line Discount Amount"
+                }
+              ],
+              "text": "Save, and read Line Discount Amount"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The discount for the whole line"
+                }
+              ],
+              "text": "The discount for the whole line"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "More than one discount on the same line"
+              }
+            ],
+            "text": "More than one discount on the same line"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use "
+              },
+              {
+                "t": "session",
+                "code": "tdpcg0200m200",
+                "name": "Line Discounts"
+              },
+              {
+                "t": "text",
+                "v": ", where each discount is a level. "
+              },
+              {
+                "t": "field",
+                "v": "Multi Level Discount"
+              },
+              {
+                "t": "text",
+                "v": " then shows as ticked on the line"
+              }
+            ],
+            "text": "Use Line Discounts (tdpcg0200m200), where each discount is a level. Multi Level Discount then shows as ticked on the line"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order is approved"
+              }
+            ],
+            "text": "The order is approved"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Start a change request",
+                "href": "change-an-approved-sales-order.md"
+              },
+              {
+                "t": "text",
+                "v": " and give the discount there"
+              }
+            ],
+            "text": "Start a change request and give the discount there"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line is already delivered"
+              }
+            ],
+            "text": "The line is already delivered"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Change the price in the right place",
+                "href": "change-a-price-that-is-locked.md"
+              },
+              {
+                "t": "text",
+                "v": ". The same sessions change the discount"
+              }
+            ],
+            "text": "Change the price in the right place. The same sessions change the discount"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer should always get it"
+              }
+            ],
+            "text": "The customer should always get it"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Put it in a "
+              },
+              {
+                "t": "link",
+                "v": "price matrix",
+                "href": "price-an-item-by-a-matrix.md"
+              },
+              {
+                "t": "text",
+                "v": " instead, so nobody has to type it"
+              }
+            ],
+            "text": "Put it in a price matrix instead, so nobody has to type it"
+          }
+        ]
+      }
+    ]
+  }
+}

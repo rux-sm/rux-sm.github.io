@@ -1,0 +1,477 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "make-a-receipt-ask-for-serial-numbers",
+  "title": "Make a receipt ask for serial numbers",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Warehousing",
+  "modules": [
+    "Warehousing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Warehousing ➔ Master Data ➔ Items ➔ Items",
+  "session": "Items",
+  "sessionCode": "whwmd4500m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "When you receive a serialized item, LN has you enter its serial numbers."
+      }
+    ],
+    "text": "When you receive a serialized item, LN has you enter its serial numbers."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The item is serialized. If "
+        },
+        {
+          "t": "field",
+          "v": "Serialized"
+        },
+        {
+          "t": "text",
+          "v": " is cleared on the item, LN never asks."
+        }
+      ],
+      "text": "The item is serialized. If Serialized is cleared on the item, LN never asks."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "LN can follow serial numbers in two ways. If serials are kept in inventory, each piece is stored under its own number, and every receipt needs one. If they aren't, LN counts only the quantity, and the item says at which moments to ask for numbers. When the receipt isn't one of those moments, you can receive the item without being asked."
+      }
+    ],
+    "text": "LN can follow serial numbers in two ways. If serials are kept in inventory, each piece is stored under its own number, and every receipt needs one. If they aren't, LN counts only the quantity, and the item says at which moments to ask for numbers. When the receipt isn't one of those moments, you can receive the item without being asked."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open your item and find its serial number settings"
+                }
+              ],
+              "text": "Open your item and find its serial number settings"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "field",
+                  "v": "Serials in Inventory"
+                },
+                {
+                  "t": "text",
+                  "v": " and "
+                },
+                {
+                  "t": "field",
+                  "v": "Serial Number Entry During Receipt"
+                }
+              ],
+              "text": "Serials in Inventory and Serial Number Entry During Receipt"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Read "
+                },
+                {
+                  "t": "field",
+                  "v": "Serials in Inventory"
+                }
+              ],
+              "text": "Read Serials in Inventory"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Ticked means every receipt already needs a serial number. Cleared means the next field decides"
+                }
+              ],
+              "text": "Ticked means every receipt already needs a serial number. Cleared means the next field decides"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it's cleared, set "
+                },
+                {
+                  "t": "field",
+                  "v": "Serial Number Entry During Receipt"
+                },
+                {
+                  "t": "text",
+                  "v": " to "
+                },
+                {
+                  "t": "literal",
+                  "v": "Yes"
+                },
+                {
+                  "t": "text",
+                  "v": " and save"
+                }
+              ],
+              "text": "If it's cleared, set Serial Number Entry During Receipt to Yes and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A warning, if the item already has stock"
+                }
+              ],
+              "text": "A warning, if the item already has stock"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Receive the item, and open "
+                },
+                {
+                  "t": "session",
+                  "code": "whinh3123m000",
+                  "name": "Receipt Line Stock Point Details"
+                },
+                {
+                  "t": "text",
+                  "v": " from the receipt line"
+                }
+              ],
+              "text": "Receive the item, and open Receipt Line Stock Point Details (whinh3123m000) from the receipt line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A place for the serial numbers"
+                }
+              ],
+              "text": "A place for the serial numbers"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type the numbers, or click "
+                },
+                {
+                  "t": "button",
+                  "label": "Generate Serials"
+                }
+              ],
+              "text": "Type the numbers, or click Generate Serials"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "One number for each piece"
+                }
+              ],
+              "text": "One number for each piece"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Confirm the receipt",
+                  "href": "confirm-the-receipt.md"
+                }
+              ],
+              "text": "Confirm the receipt"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The receipt is confirmed with its serial numbers"
+                }
+              ],
+              "text": "The receipt is confirmed with its serial numbers"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The setting is greyed"
+              }
+            ],
+            "text": "The setting is greyed"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "If it reads "
+              },
+              {
+                "t": "literal",
+                "v": "Not Applicable"
+              },
+              {
+                "t": "text",
+                "v": ", serials are kept in inventory and the receipt already needs them. If not, the item has stock or open receipts, and the change is made in "
+              },
+              {
+                "t": "session",
+                "code": "whwmd4200m000",
+                "name": "Change Item Lot and Serial Registration"
+              },
+              {
+                "t": "text",
+                "v": ", which has no menu entry. Switching a setting off there also deletes the serial numbers already typed on open receipts and shipments"
+              }
+            ],
+            "text": "If it reads Not Applicable, serials are kept in inventory and the receipt already needs them. If not, the item has stock or open receipts, and the change is made in Change Item Lot and Serial Registration (whwmd4200m000), which has no menu entry. Switching a setting off there also deletes the serial numbers already typed on open receipts and shipments"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "There are no serial settings to change"
+              }
+            ],
+            "text": "There are no serial settings to change"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item isn't serialized. That is set on the item in "
+              },
+              {
+                "t": "session",
+                "code": "tcibd0501m000",
+                "name": "Items"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Master Data ➔ Items ➔ Items"
+              }
+            ],
+            "text": "The item isn't serialized. That is set on the item in Items (tcibd0501m000), Master Data ➔ Items ➔ Items"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "literal",
+                "v": "Receipt line stock point details are incomplete"
+              }
+            ],
+            "text": "Receipt line stock point details are incomplete"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "LN wants the serial numbers now. Enter them as in steps 4 and 5, then confirm again"
+              }
+            ],
+            "text": "LN wants the serial numbers now. Enter them as in steps 4 and 5, then confirm again"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Every new item of a kind should ask"
+              }
+            ],
+            "text": "Every new item of a kind should ask"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Set it in "
+              },
+              {
+                "t": "session",
+                "code": "whwmd4501m000",
+                "name": "Item Defaults"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Warehousing ➔ Master Data ➔ Items ➔ Item Defaults"
+              },
+              {
+                "t": "text",
+                "v": ". Items that already exist don't change"
+              }
+            ],
+            "text": "Set it in Item Defaults (whwmd4501m000), Warehousing ➔ Master Data ➔ Items ➔ Item Defaults. Items that already exist don't change"
+          }
+        ]
+      }
+    ]
+  }
+}

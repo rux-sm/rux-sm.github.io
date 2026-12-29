@@ -1,0 +1,459 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "close-a-shipped-sales-order",
+  "title": "Close a shipped sales order",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Sales",
+  "modules": [
+    "Sales"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Sales ➔ Orders ➔ Order Intake Workbench",
+  "session": "Sales Order Intake Workbench",
+  "sessionCode": "tdsls4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You know what a shipped sales order is still waiting for, and the order is "
+      },
+      {
+        "t": "literal",
+        "v": "Closed"
+      },
+      {
+        "t": "text",
+        "v": "."
+      }
+    ],
+    "text": "You know what a shipped sales order is still waiting for, and the order is Closed."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Shipping doesn't close a sales order. The order closes when its last activity, Process Delivered Sales Orders, has run, and that comes after the invoice. The order type decides which activities LN runs by itself and which wait for a person. One line that isn't finished keeps the whole order open. Check the invoice before the order closes, because after that it may be too late to "
+      },
+      {
+        "t": "link",
+        "v": "credit it and bill it again",
+        "href": "correct-an-invoice-that-charged-too-much.md"
+      },
+      {
+        "t": "text",
+        "v": "."
+      }
+    ],
+    "text": "Shipping doesn't close a sales order. The order closes when its last activity, Process Delivered Sales Orders, has run, and that comes after the invoice. The order type decides which activities LN runs by itself and which wait for a person. One line that isn't finished keeps the whole order open. Check the invoice before the order closes, because after that it may be too late to credit it and bill it again."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the order, open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Order Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " tab and tick the line"
+                }
+              ],
+              "text": "Find the order, open the Order Lines tab and tick the line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Status"
+                }
+              ],
+              "text": "Click References ➔ Status"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tdsls4534s000",
+                  "name": "Sales Order Line Status"
+                },
+                {
+                  "t": "text",
+                  "v": ", with a row for each activity"
+                }
+              ],
+              "text": "Sales Order Line Status (tdsls4534s000), with a row for each activity"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the first row that reads Free"
+                }
+              ],
+              "text": "Find the first row that reads Free"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The activity the line is waiting for, and under Automatic whether LN runs it by itself"
+                }
+              ],
+              "text": "The activity the line is waiting for, and under Automatic whether LN runs it by itself"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If the line is waiting for invoicing, "
+                },
+                {
+                  "t": "link",
+                  "v": "invoice the shipped order",
+                  "href": "invoice-a-shipped-order.md"
+                }
+              ],
+              "text": "If the line is waiting for invoicing, invoice the shipped order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The invoice is posted"
+                }
+              ],
+              "text": "The invoice is posted"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Do the same for every other line on the order"
+                }
+              ],
+              "text": "Do the same for every other line on the order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Each line has only Process Delivered Sales Orders left, or nothing"
+                }
+              ],
+              "text": "Each line has only Process Delivered Sales Orders left, or nothing"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If Process Delivered Sales Orders is still Free, tick the order on the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Sales Orders"
+                },
+                {
+                  "t": "text",
+                  "v": " tab, click "
+                },
+                {
+                  "t": "command",
+                  "route": "Actions ➔ Process Delivered Orders…"
+                },
+                {
+                  "t": "text",
+                  "v": " and run it for your order only"
+                }
+              ],
+              "text": "If Process Delivered Sales Orders is still Free, tick the order on the Sales Orders tab, click Actions ➔ Process Delivered Orders… and run it for your order only"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open the order again"
+                }
+              ],
+              "text": "Open the order again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status "
+                },
+                {
+                  "t": "literal",
+                  "v": "Closed"
+                }
+              ],
+              "text": "Status Closed"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Part of the quantity never shipped"
+              }
+            ],
+            "text": "Part of the quantity never shipped"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The rest is a back order and keeps the line open. Ship it, or "
+              },
+              {
+                "t": "link",
+                "v": "cancel it",
+                "href": "change-order-line.md"
+              }
+            ],
+            "text": "The rest is a back order and keeps the line open. Ship it, or cancel it"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "An extra cost line, such as freight, isn't finished"
+              }
+            ],
+            "text": "An extra cost line, such as freight, isn't finished"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "A sales line can't be processed until its linked cost lines are ready too. Check their status the same way"
+              }
+            ],
+            "text": "A sales line can't be processed until its linked cost lines are ready too. Check their status the same way"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The order was invoiced, but the line still waits for invoicing"
+              }
+            ],
+            "text": "The order was invoiced, but the line still waits for invoicing"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Read the invoice's status in "
+              },
+              {
+                "t": "session",
+                "code": "cisli3600m000",
+                "name": "Invoicing 360"
+              },
+              {
+                "t": "text",
+                "v": ", "
+              },
+              {
+                "t": "path",
+                "route": "Invoicing ➔ Invoicing 360"
+              },
+              {
+                "t": "text",
+                "v": ". It must be posted"
+              }
+            ],
+            "text": "Read the invoice's status in Invoicing 360 (cisli3600m000), Invoicing ➔ Invoicing 360. It must be posted"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

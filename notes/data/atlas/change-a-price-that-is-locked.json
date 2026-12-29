@@ -1,0 +1,427 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "change-a-price-that-is-locked",
+  "title": "Change a sales price that is locked",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Sales",
+  "modules": [
+    "Sales"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Sales ➔ Orders ➔ Order Intake Workbench",
+  "session": "Sales Order Intake Workbench",
+  "sessionCode": "tdsls4601m200",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You know why you can't type a new price on a sales order line, and the price is corrected in the right place."
+      }
+    ],
+    "text": "You know why you can't type a new price on a sales order line, and the price is corrected in the right place."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You can change a line's price until the line is delivered. After that the order line keeps its price, and you change it in a separate session until the invoice is made. Once the invoice is posted, only a credit can correct it. So the right place depends on how far the line has gone."
+      }
+    ],
+    "text": "You can change a line's price until the line is delivered. After that the order line keeps its price, and you change it in a separate session until the invoice is made. Once the invoice is posted, only a credit can correct it. So the right place depends on how far the line has gone."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the order, open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Order Lines"
+                },
+                {
+                  "t": "text",
+                  "v": " tab and tick the line"
+                }
+              ],
+              "text": "Find the order, open the Order Lines tab and tick the line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "command",
+                  "route": "References ➔ Status"
+                },
+                {
+                  "t": "text",
+                  "v": " and see what is done"
+                }
+              ],
+              "text": "Click References ➔ Status and see what is done"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "How far the line has gone"
+                }
+              ],
+              "text": "How far the line has gone"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it isn't delivered and the order is approved, "
+                },
+                {
+                  "t": "link",
+                  "v": "start a change request",
+                  "href": "change-an-approved-sales-order.md"
+                },
+                {
+                  "t": "text",
+                  "v": " and change the price there"
+                }
+              ],
+              "text": "If it isn't delivered and the order is approved, start a change request and change the price there"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new price, once the request is processed"
+                }
+              ],
+              "text": "The new price, once the request is processed"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it's delivered but not invoiced, click "
+                },
+                {
+                  "t": "command",
+                  "route": "Options ➔ Run Program"
+                },
+                {
+                  "t": "text",
+                  "v": ", open "
+                },
+                {
+                  "t": "session",
+                  "code": "tdsls4122m000",
+                  "name": "Change Prices and Discounts after Delivery"
+                },
+                {
+                  "t": "text",
+                  "v": " by its code and find the order"
+                }
+              ],
+              "text": "If it's delivered but not invoiced, click Options ➔ Run Program, open Change Prices and Discounts after Delivery (tdsls4122m000) by its code and find the order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The delivered line, with a price you can change"
+                }
+              ],
+              "text": "The delivered line, with a price you can change"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type the new price and save"
+                }
+              ],
+              "text": "Type the new price and save"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new amount on the line"
+                }
+              ],
+              "text": "The new amount on the line"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If the invoice is already posted, "
+                },
+                {
+                  "t": "link",
+                  "v": "correct the invoice",
+                  "href": "correct-an-invoice-that-charged-too-much.md"
+                },
+                {
+                  "t": "text",
+                  "v": " instead"
+                }
+              ],
+              "text": "If the invoice is already posted, correct the invoice instead"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The line isn't delivered and the order isn't approved, but the price is still grey"
+              }
+            ],
+            "text": "The line isn't delivered and the order isn't approved, but the price is still grey"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Someone may have made the field read-only on this screen. See "
+              },
+              {
+                "t": "link",
+                "v": "Show a hidden field or button",
+                "href": "show-a-hidden-field-or-button.md"
+              }
+            ],
+            "text": "Someone may have made the field read-only on this screen. See Show a hidden field or button"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Your line isn't in Change Prices and Discounts after Delivery"
+              }
+            ],
+            "text": "Your line isn't in Change Prices and Discounts after Delivery"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It may be a split line or a back order. Use "
+              },
+              {
+                "t": "session",
+                "code": "tdsls4132m000",
+                "name": "Change Sales Order Invoice Lines"
+              }
+            ],
+            "text": "It may be a split line or a back order. Use Change Sales Order Invoice Lines (tdsls4132m000)"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "You want to change the price unit"
+              }
+            ],
+            "text": "You want to change the price unit"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It can't be changed by hand on the line"
+              }
+            ],
+            "text": "It can't be changed by hand on the line"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The invoice is made but not posted"
+              }
+            ],
+            "text": "The invoice is made but not posted"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "It must be decomposed in Invoicing, which undoes the invoice, before the price can change"
+              }
+            ],
+            "text": "It must be decomposed in Invoicing, which undoes the invoice, before the price can change"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

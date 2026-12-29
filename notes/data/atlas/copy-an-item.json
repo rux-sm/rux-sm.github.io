@@ -1,0 +1,356 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "copy-an-item",
+  "title": "Copy an item",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Master Data",
+  "modules": [
+    "Master Data"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Master Data ➔ Items ➔ Items",
+  "session": "Items",
+  "sessionCode": "tcibd0501m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A new item exists with the same settings as one you already have."
+      }
+    ],
+    "text": "A new item exists with the same settings as one you already have."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "An item's settings are spread over many sessions, such as purchasing, warehousing and planning. Copying takes them from an item that already works, so you don't type them again. You choose which parts to copy, and the old item doesn't change."
+      }
+    ],
+    "text": "An item's settings are spread over many sessions, such as purchasing, warehousing and planning. Copying takes them from an item that already works, so you don't type them again. You choose which parts to copy, and the old item doesn't change."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the item to copy and tick its row"
+                }
+              ],
+              "text": "Find the item to copy and tick its row"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Duplicate"
+                }
+              ],
+              "text": "Click Duplicate"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "tcibd0205m000",
+                  "name": "Copy Item Data"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Copy Item Data (tcibd0205m000) opens"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Type the code for the new item"
+                }
+              ],
+              "text": "Type the code for the new item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Choose what to copy, such as the bill of material, the routing and the suppliers"
+                }
+              ],
+              "text": "Choose what to copy, such as the bill of material, the routing and the suppliers"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Copy"
+                }
+              ],
+              "text": "Click Copy"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the new item in "
+                },
+                {
+                  "t": "chip",
+                  "v": "Items"
+                },
+                {
+                  "t": "text",
+                  "v": " and open it"
+                }
+              ],
+              "text": "Find the new item in Items and open it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new code, with the old item's settings"
+                }
+              ],
+              "text": "The new code, with the old item's settings"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Correct what is different, starting with the description"
+                }
+              ],
+              "text": "Correct what is different, starting with the description"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new item is ready to use"
+                }
+              ],
+              "text": "The new item is ready to use"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [],
+    "rows": []
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Many new items at once"
+              }
+            ],
+            "text": "Many new items at once"
+          },
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Import them from Excel",
+                "href": "import-records-from-excel.md"
+              }
+            ],
+            "text": "Import them from Excel"
+          }
+        ]
+      }
+    ]
+  }
+}

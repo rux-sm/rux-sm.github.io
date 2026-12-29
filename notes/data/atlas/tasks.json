@@ -758,6 +758,75 @@
           "tokens": [
             {
               "t": "session",
+              "code": "tcibd0501m000",
+              "name": "copy-item · Items"
+            },
+            {
+              "t": "text",
+              "v": " · stage 1 · step"
+            }
+          ],
+          "text": "copy-item · Items (tcibd0501m000) · stage 1 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Master Data ➔ Items ➔ Items"
+                }
+              ],
+              "text": "Route — Master Data ➔ Items ➔ Items"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — make a new item from one you already have"
+                }
+              ],
+              "text": "Does — make a new item from one you already have"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Copy an item",
+                  "href": "copy-an-item.md"
+                }
+              ],
+              "text": "Do - Copy an item"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
               "code": "tcibd0150m000",
               "name": "revisions · Item Engineering Revisions"
             },
@@ -1550,6 +1619,246 @@
                 }
               ],
               "text": "Do - Invoice a shipped order"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "cisli3600m000",
+              "name": "correct-invoice · Correct a posted invoice"
+            },
+            {
+              "t": "text",
+              "v": " · stage 6 · step"
+            }
+          ],
+          "text": "correct-invoice · Correct a posted invoice (cisli3600m000) · stage 6 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Invoicing ➔ Invoicing 360"
+                }
+              ],
+              "text": "Route — Invoicing ➔ Invoicing 360"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — credit a wrong invoice and invoice the order again"
+                }
+              ],
+              "text": "Does — credit a wrong invoice and invoice the order again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Correct an invoice that charged too much",
+                  "href": "correct-an-invoice-that-charged-too-much.md"
+                }
+              ],
+              "text": "Do - Correct an invoice that charged too much"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "close-sales-order · Close a sales order"
+            },
+            {
+              "t": "text",
+              "v": " · stage 6 · step"
+            }
+          ],
+          "text": "close-sales-order · Close a sales order · stage 6 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — find what a shipped order still waits for, and close it"
+                }
+              ],
+              "text": "Does — find what a shipped order still waits for, and close it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Close a shipped sales order",
+                  "href": "close-a-shipped-sales-order.md"
+                }
+              ],
+              "text": "Do - Close a shipped sales order"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "strong",
+              "v": "sales-price · Change a locked price"
+            },
+            {
+              "t": "text",
+              "v": " · stage 7 · step"
+            }
+          ],
+          "text": "sales-price · Change a locked price · stage 7 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — change a sales price after the line is approved, delivered or invoiced"
+                }
+              ],
+              "text": "Does — change a sales price after the line is approved, delivered or invoiced"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Change a sales price that is locked",
+                  "href": "change-a-price-that-is-locked.md"
+                }
+              ],
+              "text": "Do - Change a sales price that is locked"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "tdsls4601m200",
+              "name": "line-discount · Discount one line"
+            },
+            {
+              "t": "text",
+              "v": " · stage 2 · step"
+            }
+          ],
+          "text": "line-discount · Discount one line (tdsls4601m200) · stage 2 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Sales ➔ Orders ➔ Order Intake Workbench"
+                }
+              ],
+              "text": "Route — Sales ➔ Orders ➔ Order Intake Workbench"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — make one line of a sales order cheaper"
+                }
+              ],
+              "text": "Does — make one line of a sales order cheaper"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Give a discount on one sales order line",
+                  "href": "give-a-discount-on-one-sales-line.md"
+                }
+              ],
+              "text": "Do - Give a discount on one sales order line"
             }
           ]
         },
@@ -3042,6 +3351,75 @@
                 }
               ],
               "text": "Under — Demand to shipment 5"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "cprrp0520m000",
+              "name": "why-planned · Item Order Plan"
+            },
+            {
+              "t": "text",
+              "v": " · stage 3 · step"
+            }
+          ],
+          "text": "why-planned · Item Order Plan (cprrp0520m000) · stage 3 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Planning ➔ Order Planning ➔ Item Order Plan"
+                }
+              ],
+              "text": "Route — Planning ➔ Order Planning ➔ Item Order Plan"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — find why planning suggests more of an item already on order"
+                }
+              ],
+              "text": "Does — find why planning suggests more of an item already on order"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Find why planning says to buy more",
+                  "href": "find-why-planning-wants-more.md"
+                }
+              ],
+              "text": "Do - Find why planning says to buy more"
             }
           ]
         },
@@ -4728,6 +5106,144 @@
           "tokens": [
             {
               "t": "session",
+              "code": "whinr1510m000",
+              "name": "negative-stock · Item - Warehouse - Inventory Transactions"
+            },
+            {
+              "t": "text",
+              "v": " · stage 7 · step"
+            }
+          ],
+          "text": "negative-stock · Item - Warehouse - Inventory Transactions (whinr1510m000) · stage 7 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Transactions ➔ Item - Warehouse - Inventory Transactions"
+                }
+              ],
+              "text": "Route — Warehousing ➔ Inventory Reporting ➔ Inventory Transactions ➔ Item - Warehouse - Inventory Transactions"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — bring stock below zero back up, and stop it happening again"
+                }
+              ],
+              "text": "Does — bring stock below zero back up, and stop it happening again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Fix stock that went negative",
+                  "href": "fix-stock-that-went-negative.md"
+                }
+              ],
+              "text": "Do - Fix stock that went negative"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
+              "code": "whwmd4500m000",
+              "name": "receipt-serials · Items"
+            },
+            {
+              "t": "text",
+              "v": " · stage 1 · step"
+            }
+          ],
+          "text": "receipt-serials · Items (whwmd4500m000) · stage 1 · step"
+        },
+        {
+          "kind": "list",
+          "ordered": false,
+          "items": [
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Route"
+                },
+                {
+                  "t": "text",
+                  "v": " — "
+                },
+                {
+                  "t": "path",
+                  "route": "Warehousing ➔ Master Data ➔ Items ➔ Items"
+                }
+              ],
+              "text": "Route — Warehousing ➔ Master Data ➔ Items ➔ Items"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Does"
+                },
+                {
+                  "t": "text",
+                  "v": " — make a receipt ask for serial numbers"
+                }
+              ],
+              "text": "Does — make a receipt ask for serial numbers"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "strong",
+                  "v": "Do"
+                },
+                {
+                  "t": "text",
+                  "v": " - "
+                },
+                {
+                  "t": "link",
+                  "v": "Make a receipt ask for serial numbers",
+                  "href": "make-a-receipt-ask-for-serial-numbers.md"
+                }
+              ],
+              "text": "Do - Make a receipt ask for serial numbers"
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "tokens": [
+            {
+              "t": "session",
               "code": "whinh2205m000",
               "name": "ocb · Generate Orders (OCB)"
             },
@@ -6202,6 +6718,54 @@
         }
       },
       {
+        "id": "copy-item",
+        "session": "Items",
+        "lane": "Master Data",
+        "stage": 1,
+        "kind": "step",
+        "code": "tcibd0501m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Master Data ➔ Items ➔ Items"
+            }
+          ],
+          "text": "Master Data ➔ Items ➔ Items"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "make a new item from one you already have"
+            }
+          ],
+          "text": "make a new item from one you already have"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Copy an item",
+                "href": "copy-an-item.md"
+              }
+            ],
+            "text": "Copy an item"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Copy an item",
+              "href": "copy-an-item.md"
+            }
+          ],
+          "text": "Copy an item"
+        }
+      },
+      {
         "id": "revisions",
         "session": "Item Engineering Revisions",
         "lane": "Master Data",
@@ -6685,6 +7249,178 @@
             }
           ],
           "text": "Invoice a shipped order"
+        }
+      },
+      {
+        "id": "correct-invoice",
+        "session": "Correct a posted invoice",
+        "lane": "Sales",
+        "stage": 6,
+        "kind": "step",
+        "code": "cisli3600m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Invoicing ➔ Invoicing 360"
+            }
+          ],
+          "text": "Invoicing ➔ Invoicing 360"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "credit a wrong invoice and invoice the order again"
+            }
+          ],
+          "text": "credit a wrong invoice and invoice the order again"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Correct an invoice that charged too much",
+                "href": "correct-an-invoice-that-charged-too-much.md"
+              }
+            ],
+            "text": "Correct an invoice that charged too much"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Correct an invoice that charged too much",
+              "href": "correct-an-invoice-that-charged-too-much.md"
+            }
+          ],
+          "text": "Correct an invoice that charged too much"
+        }
+      },
+      {
+        "id": "close-sales-order",
+        "session": "Close a sales order",
+        "lane": "Sales",
+        "stage": 6,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "find what a shipped order still waits for, and close it"
+            }
+          ],
+          "text": "find what a shipped order still waits for, and close it"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Close a shipped sales order",
+                "href": "close-a-shipped-sales-order.md"
+              }
+            ],
+            "text": "Close a shipped sales order"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Close a shipped sales order",
+              "href": "close-a-shipped-sales-order.md"
+            }
+          ],
+          "text": "Close a shipped sales order"
+        }
+      },
+      {
+        "id": "sales-price",
+        "session": "Change a locked price",
+        "lane": "Sales",
+        "stage": 7,
+        "kind": "step",
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "change a sales price after the line is approved, delivered or invoiced"
+            }
+          ],
+          "text": "change a sales price after the line is approved, delivered or invoiced"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Change a sales price that is locked",
+                "href": "change-a-price-that-is-locked.md"
+              }
+            ],
+            "text": "Change a sales price that is locked"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Change a sales price that is locked",
+              "href": "change-a-price-that-is-locked.md"
+            }
+          ],
+          "text": "Change a sales price that is locked"
+        }
+      },
+      {
+        "id": "line-discount",
+        "session": "Discount one line",
+        "lane": "Sales",
+        "stage": 2,
+        "kind": "step",
+        "code": "tdsls4601m200",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Sales ➔ Orders ➔ Order Intake Workbench"
+            }
+          ],
+          "text": "Sales ➔ Orders ➔ Order Intake Workbench"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "make one line of a sales order cheaper"
+            }
+          ],
+          "text": "make one line of a sales order cheaper"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Give a discount on one sales order line",
+                "href": "give-a-discount-on-one-sales-line.md"
+              }
+            ],
+            "text": "Give a discount on one sales order line"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Give a discount on one sales order line",
+              "href": "give-a-discount-on-one-sales-line.md"
+            }
+          ],
+          "text": "Give a discount on one sales order line"
         }
       },
       {
@@ -7638,6 +8374,54 @@
             }
           ],
           "text": "Exception Messages by Planner"
+        }
+      },
+      {
+        "id": "why-planned",
+        "session": "Item Order Plan",
+        "lane": "Enterprise Planning",
+        "stage": 3,
+        "kind": "step",
+        "code": "cprrp0520m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Planning ➔ Order Planning ➔ Item Order Plan"
+            }
+          ],
+          "text": "Planning ➔ Order Planning ➔ Item Order Plan"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "find why planning suggests more of an item already on order"
+            }
+          ],
+          "text": "find why planning suggests more of an item already on order"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Find why planning says to buy more",
+                "href": "find-why-planning-wants-more.md"
+              }
+            ],
+            "text": "Find why planning says to buy more"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Find why planning says to buy more",
+              "href": "find-why-planning-wants-more.md"
+            }
+          ],
+          "text": "Find why planning says to buy more"
         }
       },
       {
@@ -8650,6 +9434,102 @@
             }
           ],
           "text": "Adjustment Orders"
+        }
+      },
+      {
+        "id": "negative-stock",
+        "session": "Item - Warehouse - Inventory Transactions",
+        "lane": "Warehousing",
+        "stage": 7,
+        "kind": "step",
+        "code": "whinr1510m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Warehousing ➔ Inventory Reporting ➔ Inventory Transactions ➔ Item - Warehouse - Inventory Transactions"
+            }
+          ],
+          "text": "Warehousing ➔ Inventory Reporting ➔ Inventory Transactions ➔ Item - Warehouse - Inventory Transactions"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "bring stock below zero back up, and stop it happening again"
+            }
+          ],
+          "text": "bring stock below zero back up, and stop it happening again"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Fix stock that went negative",
+                "href": "fix-stock-that-went-negative.md"
+              }
+            ],
+            "text": "Fix stock that went negative"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Fix stock that went negative",
+              "href": "fix-stock-that-went-negative.md"
+            }
+          ],
+          "text": "Fix stock that went negative"
+        }
+      },
+      {
+        "id": "receipt-serials",
+        "session": "Items",
+        "lane": "Warehousing",
+        "stage": 1,
+        "kind": "step",
+        "code": "whwmd4500m000",
+        "route": {
+          "tokens": [
+            {
+              "t": "path",
+              "route": "Warehousing ➔ Master Data ➔ Items ➔ Items"
+            }
+          ],
+          "text": "Warehousing ➔ Master Data ➔ Items ➔ Items"
+        },
+        "does": {
+          "tokens": [
+            {
+              "t": "text",
+              "v": "make a receipt ask for serial numbers"
+            }
+          ],
+          "text": "make a receipt ask for serial numbers"
+        },
+        "steps": [
+          {
+            "tokens": [
+              {
+                "t": "link",
+                "v": "Make a receipt ask for serial numbers",
+                "href": "make-a-receipt-ask-for-serial-numbers.md"
+              }
+            ],
+            "text": "Make a receipt ask for serial numbers"
+          }
+        ],
+        "do": {
+          "tokens": [
+            {
+              "t": "link",
+              "v": "Make a receipt ask for serial numbers",
+              "href": "make-a-receipt-ask-for-serial-numbers.md"
+            }
+          ],
+          "text": "Make a receipt ask for serial numbers"
         }
       },
       {

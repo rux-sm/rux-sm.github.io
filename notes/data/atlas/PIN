@@ -1,9 +1,9 @@
-commit   10dc7d42bbc3fa38269d294fc564b7577c9b9d7d
-date     2026-12-28T07:02:39Z
-subject  feat(maps): Draw TPOP's two warehouses
+commit   d841406902b9f1f0f5406f5cf238bac0ee303ae0
+date     2026-12-29T03:48:46Z
+subject  docs(tasks): Answer eight questions Notes missed
 contract 28 contract 
 tier     export
-sha256   d1cb4c97bec6358d01c0306bcc6bdeb9975d7c28bf23b021341282a28cdef57d
+sha256   71428384ec9854dc4199dec2deefed933ab3af85766023fbd78192bae305628e
 
 Emitted by tools/sync-export.sh via atlas tools/emit.py --all --references --topics --screens --glossary.
 These files are INPUTS, not source. Do not hand-edit them -- the next sync

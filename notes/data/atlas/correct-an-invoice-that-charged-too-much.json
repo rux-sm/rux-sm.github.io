@@ -1,0 +1,407 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "correct-an-invoice-that-charged-too-much",
+  "title": "Correct an invoice that charged too much",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Invoicing",
+  "modules": [
+    "Invoicing"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Invoicing ➔ Invoicing 360",
+  "session": "Invoicing 360",
+  "sessionCode": "cisli3600m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "The customer has a credit note for the wrong invoice and a new invoice for the right amount."
+      }
+    ],
+    "text": "The customer has a credit note for the wrong invoice and a new invoice for the right amount."
+  },
+  "before": [
+    {
+      "tokens": [
+        {
+          "t": "text",
+          "v": "The invoice is posted and the customer hasn't paid it. If it isn't posted yet, you don't need a credit note, only the right price."
+        }
+      ],
+      "text": "The invoice is posted and the customer hasn't paid it. If it isn't posted yet, you don't need a credit note, only the right price."
+    }
+  ],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "A posted invoice can't be edited. Credit and Rebill cancels the whole invoice with a credit note, then puts its lines back as ready to invoice. You correct the price on those lines and invoice them again. It always reverses the full invoice, even if only one line was wrong."
+      }
+    ],
+    "text": "A posted invoice can't be edited. Credit and Rebill cancels the whole invoice with a credit note, then puts its lines back as ready to invoice. You correct the price on those lines and invoice them again. It always reverses the full invoice, even if only one line was wrong."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the customer, open the "
+                },
+                {
+                  "t": "chip",
+                  "v": "Invoices"
+                },
+                {
+                  "t": "text",
+                  "v": " tab and tick the wrong invoice"
+                }
+              ],
+              "text": "Find the customer, open the Invoices tab and tick the wrong invoice"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Status Posted"
+                }
+              ],
+              "text": "Status Posted"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "button",
+                  "label": "Credit and Rebill"
+                }
+              ],
+              "text": "Click Credit and Rebill"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "session",
+                  "code": "cisli3205m100",
+                  "name": "Credit and Rebill"
+                },
+                {
+                  "t": "text",
+                  "v": " opens"
+                }
+              ],
+              "text": "Credit and Rebill (cisli3205m100) opens"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Check it's the right invoice and run it"
+                }
+              ],
+              "text": "Check it's the right invoice and run it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A credit note for the full amount, and a new line to invoice for each line of the old invoice"
+                }
+              ],
+              "text": "A credit note for the full amount, and a new line to invoice for each line of the old invoice"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Click "
+                },
+                {
+                  "t": "command",
+                  "route": "Options ➔ Run Program"
+                },
+                {
+                  "t": "text",
+                  "v": ", open "
+                },
+                {
+                  "t": "session",
+                  "code": "tdsls4122m000",
+                  "name": "Change Prices and Discounts after Delivery"
+                },
+                {
+                  "t": "text",
+                  "v": " by its code, and correct the price or discount on the new line"
+                }
+              ],
+              "text": "Click Options ➔ Run Program, open Change Prices and Discounts after Delivery (tdsls4122m000) by its code, and correct the price or discount on the new line"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The new amount on the line"
+                }
+              ],
+              "text": "The new amount on the line"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "link",
+                  "v": "Invoice the order",
+                  "href": "invoice-a-shipped-order.md"
+                },
+                {
+                  "t": "text",
+                  "v": " again"
+                }
+              ],
+              "text": "Invoice the order again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A new invoice with the right amount"
+                }
+              ],
+              "text": "A new invoice with the right amount"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "button",
+                "label": "Credit and Rebill"
+              },
+              {
+                "t": "text",
+                "v": " is grey, or LN refuses"
+              }
+            ],
+            "text": "Credit and Rebill is grey, or LN refuses"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Check that the invoice is posted and unpaid, that the sales order isn't closed, and that your user may change invoicing data"
+              }
+            ],
+            "text": "Check that the invoice is posted and unpaid, that the sales order isn't closed, and that your user may change invoicing data"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [
+      "Variant",
+      "What changes"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The invoice isn't made yet"
+              }
+            ],
+            "text": "The invoice isn't made yet"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Correct the price in "
+              },
+              {
+                "t": "session",
+                "code": "tdsls4122m000",
+                "name": "Change Prices and Discounts after Delivery"
+              },
+              {
+                "t": "text",
+                "v": ", then invoice as usual"
+              }
+            ],
+            "text": "Correct the price in Change Prices and Discounts after Delivery (tdsls4122m000), then invoice as usual"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The invoice is made but not posted"
+              }
+            ],
+            "text": "The invoice is made but not posted"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Decompose it in Invoicing, which undoes the invoice, then correct the price"
+              }
+            ],
+            "text": "Decompose it in Invoicing, which undoes the invoice, then correct the price"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The customer sends goods back"
+              }
+            ],
+            "text": "The customer sends goods back"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Use a "
+              },
+              {
+                "t": "link",
+                "v": "return order",
+                "href": "returns.md"
+              },
+              {
+                "t": "text",
+                "v": ". Its invoice is the credit"
+              }
+            ],
+            "text": "Use a return order. Its invoice is the credit"
+          }
+        ]
+      }
+    ]
+  }
+}

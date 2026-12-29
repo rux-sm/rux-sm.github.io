@@ -1,0 +1,409 @@
+{
+  "contract": 28,
+  "tier": "export",
+  "kind": "task",
+  "id": "find-why-planning-wants-more",
+  "title": "Find why planning says to buy more",
+  "process": null,
+  "previous": null,
+  "next": null,
+  "module": "Enterprise Planning",
+  "modules": [
+    "Enterprise Planning"
+  ],
+  "codes": [],
+  "role": null,
+  "roles": [],
+  "status": null,
+  "updated": "2026-12-28",
+  "route": "Planning ➔ Order Planning ➔ Item Order Plan",
+  "session": "Item Order Plan",
+  "sessionCode": "cprrp0520m000",
+  "walked": null,
+  "achieves": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "You know why planning suggests buying an item that is already on order, and whether to buy it."
+      }
+    ],
+    "text": "You know why planning suggests buying an item that is already on order, and whether to buy it."
+  },
+  "before": [],
+  "why": {
+    "tokens": [
+      {
+        "t": "text",
+        "v": "Planning does count the orders you already have. It lays stock, incoming orders and demand out by date, and walks forward. Where stock would drop too low, it first looks for an order coming later and tells you to move it. It suggests a new order only for what is still missing. So a new suggestion means the orders you have are too small, or the plan is older than the order."
+      }
+    ],
+    "text": "Planning does count the orders you already have. It lays stock, incoming orders and demand out by date, and walks forward. Where stock would drop too low, it first looks for an order coming later and tells you to move it. It suggests a new order only for what is still missing. So a new suggestion means the orders you have are too small, or the plan is older than the order."
+  },
+  "blocks": [
+    {
+      "kind": "steps",
+      "columns": [
+        "#",
+        "Do this",
+        "You should see"
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "1"
+                }
+              ],
+              "text": "1"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Open your item's plan and find the order you already have"
+                }
+              ],
+              "text": "Open your item's plan and find the order you already have"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A row for it, with its date and quantity"
+                }
+              ],
+              "text": "A row for it, with its date and quantity"
+            }
+          ],
+          "id": "1",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "2"
+                }
+              ],
+              "text": "2"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If it isn't there, "
+                },
+                {
+                  "t": "link",
+                  "v": "run planning for the item",
+                  "href": "run-mrp_run-order-planning-for-one-item.md"
+                },
+                {
+                  "t": "text",
+                  "v": " and look again"
+                }
+              ],
+              "text": "If it isn't there, run planning for the item and look again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The order as a row. A suggestion the order covers is gone"
+                }
+              ],
+              "text": "The order as a row. A suggestion the order covers is gone"
+            }
+          ],
+          "id": "2",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "3"
+                }
+              ],
+              "text": "3"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Find the planned order LN suggests, and look at "
+                },
+                {
+                  "t": "field",
+                  "v": "Planned Available"
+                },
+                {
+                  "t": "text",
+                  "v": " on the rows before it"
+                }
+              ],
+              "text": "Find the planned order LN suggests, and look at Planned Available on the rows before it"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Where the stock drops too low, and the demand that causes it"
+                }
+              ],
+              "text": "Where the stock drops too low, and the demand that causes it"
+            }
+          ],
+          "id": "3",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "4"
+                }
+              ],
+              "text": "4"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Compare the date of your order with that demand"
+                }
+              ],
+              "text": "Compare the date of your order with that demand"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Your order comes in time, or too late"
+                }
+              ],
+              "text": "Your order comes in time, or too late"
+            }
+          ],
+          "id": "4",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "5"
+                }
+              ],
+              "text": "5"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "Read the "
+                },
+                {
+                  "t": "link",
+                  "v": "exception messages",
+                  "href": "exception-messages.md"
+                },
+                {
+                  "t": "text",
+                  "v": " for the item"
+                }
+              ],
+              "text": "Read the exception messages for the item"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "A message to move, change or cancel an order, if LN has one"
+                }
+              ],
+              "text": "A message to move, change or cancel an order, if LN has one"
+            }
+          ],
+          "id": "5",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "6"
+                }
+              ],
+              "text": "6"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If a message says to bring your order forward, change the date on that order and run planning again"
+                }
+              ],
+              "text": "If a message says to bring your order forward, change the date on that order and run planning again"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "The suggestion is gone or smaller"
+                }
+              ],
+              "text": "The suggestion is gone or smaller"
+            }
+          ],
+          "id": "6",
+          "optional": false,
+          "produces": false
+        },
+        {
+          "cells": [
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "7"
+                }
+              ],
+              "text": "7"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "If your order is in time and the suggestion stays, treat it as a real need"
+                }
+              ],
+              "text": "If your order is in time and the suggestion stays, treat it as a real need"
+            },
+            {
+              "tokens": [
+                {
+                  "t": "text",
+                  "v": "—"
+                }
+              ],
+              "text": "—"
+            }
+          ],
+          "id": "7",
+          "optional": false,
+          "produces": false
+        }
+      ]
+    }
+  ],
+  "example": {
+    "kind": "example",
+    "columns": [],
+    "rows": []
+  },
+  "screenshot": null,
+  "problems": {
+    "kind": "troubleshooting",
+    "columns": [
+      "Symptom",
+      "What to check or do"
+    ],
+    "rows": [
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The suggested quantity is bigger than the need"
+              }
+            ],
+            "text": "The suggested quantity is bigger than the need"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The item has a minimum or fixed quantity, or orders are rounded up. See "
+              },
+              {
+                "t": "link",
+                "v": "Set the item's order quantities",
+                "href": "set-the-items-order-quantities.md"
+              }
+            ],
+            "text": "The item has a minimum or fixed quantity, or orders are rounded up. See Set the item's order quantities"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The suggestion covers no order at all"
+              }
+            ],
+            "text": "The suggestion covers no order at all"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "Look at the item's safety stock"
+              }
+            ],
+            "text": "Look at the item's safety stock"
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "The messages don't move your order by themselves"
+              }
+            ],
+            "text": "The messages don't move your order by themselves"
+          },
+          {
+            "tokens": [
+              {
+                "t": "text",
+                "v": "They're advice, unless Auto Process is on for that message in the planner's profile. Someone has to change the order"
+              }
+            ],
+            "text": "They're advice, unless Auto Process is on for that message in the planner's profile. Someone has to change the order"
+          }
+        ]
+      }
+    ]
+  },
+  "variants": {
+    "kind": "variants",
+    "columns": [],
+    "rows": []
+  }
+}

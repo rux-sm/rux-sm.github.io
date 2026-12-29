@@ -409,9 +409,18 @@
               {
                 "t": "button",
                 "label": "Credit and Rebill"
+              },
+              {
+                "t": "text",
+                "v": ". See "
+              },
+              {
+                "t": "link",
+                "v": "Correct an invoice that charged too much",
+                "href": "correct-an-invoice-that-charged-too-much.md"
               }
             ],
-            "text": "Correct it from the Invoices tab with Credit and Rebill"
+            "text": "Correct it from the Invoices tab with Credit and Rebill. See Correct an invoice that charged too much"
           }
         ]
       }

@@ -94,8 +94,8 @@ the question goes home to atlas as something to find out.
 
 ### How we know it works
 
-- **The questions are `notes/tools/search-questions.json`,** 30 of them, each
-  with the pages that answer it. Five have no answer in the library, and must
+- **The questions are `notes/tools/search-questions.json`,** each with the pages
+  that answer it. Those with no page have no answer in the library, and must
   get the not-in-the-library reply.
 - **A free check of the handler runs on every commit,** beside Search's own.
 - **The paid run asks Claude all 30,** only when rux says yes, and reports what
@@ -139,7 +139,7 @@ the question goes home to atlas as something to find out.
 - [ ] Run atlas's `tools/sync.py`, so the shelf holds every session and idea.
 - [ ] Build `notes-ask` with its check, and deploy it.
 - [ ] Put Ask on the Search page, with its answer, links and Not right.
-- [ ] Make the paid run of the 30 questions on rux's yes, and settle the model
+- [ ] Make a paid run of about 30 of the questions on rux's yes, and settle the model
       and effort.
 - [ ] Put Ask about this step in Guided's Stuck? fold.
 - [ ] Bring unanswered and Not right questions home in `tools/sync.py`.

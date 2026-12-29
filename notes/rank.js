@@ -13,7 +13,9 @@
 
    The last word is matched by its start, because it may still be being typed.
    Four characters or more with a digit among them match inside a word,
-   because a session's code is often typed in part.
+   because a session's code is often typed in part. A word people use for one
+   of LN's finds LN's too, by the table below, and a word no row holds is read
+   as the nearest one some row does, because it is most often a typo.
    ========================================================================== */
 ((page) => {
   'use strict';
@@ -26,10 +28,20 @@
   const LENGTH = 0.75;  // how much a long name or text is held back
   const KEEP = 0.5;     // a row short of a word stays if it scores this much of the best
 
+  // What people and other systems call a thing, and the library's word for it.
+  // check-search.mjs fails on a right-hand word the library does not use.
+  const ALSO = {
+    authorization: 'role', authorisation: 'role', bin: 'location', bom: 'bill material',
+    customer: 'business partner', delete: 'remove', dropship: 'direct delivery', 'drop ship': 'direct delivery',
+    gray: 'greyed', hold: 'blocked', inventory: 'stock', mrp: 'order planning', pallet: 'handling unit',
+    permission: 'role', po: 'purchase order', qty: 'quantity', reverse: 'correct', reversal: 'correct', rma: 'return', scrap: 'rejected',
+    so: 'sales order', spreadsheet: 'excel', stock: 'inventory', subcontractor: 'subcontract', undo: 'cancel', vendor: 'supplier', wo: 'production order',
+  };
+
   // A word less its ending, so "receiving", "received" and "receives" are one.
   const stem = (word) => {
     if (/\d/.test(word) || word.length < 4) return word;
-    const short = word.replace(/ies$/, 'y').replace(/(ing|ed|es|s)$/, '');
+    const short = word.replace(/ies$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(....)ment$/, '$1');
     return (short.length < 3 ? word : short).replace(/e$/, '').replace(/([^aeiouls])\1$/, '$1');
   };
   const split = (text) => text.toLowerCase().replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu) ?? [];
@@ -58,20 +70,66 @@
   const same = (word, root, last) => word === root || (isCode(root) && word.includes(root))
     || (last && (word.startsWith(root) || (word.length > 3 && root.startsWith(word) && root.length - word.length < 4)));
 
+  // How many slips part two words: a letter wrong, missing, extra, or two swapped.
+  const slips = (a, b) => {
+    const rows = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+    for (let i = 1; i <= a.length; i += 1) {
+      rows[i] = [i];
+      for (let j = 1; j <= b.length; j += 1) {
+        rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+      }
+    }
+    return rows[a.length][b.length];
+  };
+  // The word some row holds that a typo was meant to be, or null. One slip in
+  // a word of five letters or more, two in one of eight; the commonest wins.
+  const nearest = (word, rows) => {
+    const most = word.length > 7 ? 2 : word.length > 4 ? 1 : 0;
+    if (!most) return null;
+    const seen = new Map();
+    for (const { text } of rows) for (const w of text.words.keys()) if (w[0] === word[0] && Math.abs(w.length - word.length) <= most) seen.set(w, (seen.get(w) ?? 0) + 1);
+    return [...seen].map(([w, n]) => [w, slips(word, w), n]).filter(([, far]) => far <= most)
+      .sort((a, b) => a[1] - b[1] || b[2] - a[2])[0]?.[0] ?? null;
+  };
+
+  // What was typed as the things it asks for. Each is the ways a row can hold
+  // it, and a way is the words it takes: the one typed, or the library's.
+  const asks = (typed) => {
+    const all = split(typed), told = all.filter((word) => !COMMON.has(word)), words = told.length ? told : all;
+    const out = new Map();
+    for (let i = 0; i < words.length; i += 1) {
+      const pair = `${words[i]} ${words[i + 1]}`, one = Object.hasOwn(ALSO, pair) ? pair : words[i];
+      const also = [one, stem(one)].find((w) => Object.hasOwn(ALSO, w));
+      if (one === pair) i += 1;
+      const part = (word, last) => ({ word: stem(word), last });
+      const ways = one === pair ? [] : [[part(one, i === words.length - 1)]];
+      if (also) ways.push(split(ALSO[also]).map((word) => part(word, false)));
+      out.set(one, ways);
+    }
+    return [...out.values()];
+  };
+
   // The rows that answer `typed`, best first.
   function rank(rows, typed) {
-    const all = split(typed), told = all.filter((word) => !COMMON.has(word));
-    const words = told.length ? told : all, asked = [...new Set(words)];
+    const asked = asks(typed);
     const found = rows.map((r, i) => ({ row: r.row, score: 0, words: 0, i }));
-    for (const word of asked) {
-      const last = word === words.at(-1), begun = stem(word);
-      const times = ({ words: map }) => {
-        if (!last && !isCode(word)) return map.get(begun) ?? 0;
-        let n = 0;
-        for (const [w, c] of map) if (same(w, begun, last)) n += c;
-        return n;
-      };
-      const hits = rows.map((r, i) => ({ i, name: times(r.name), text: times(r.text) })).filter((h) => h.name || h.text);
+    const times = ({ word, last }, { words }) => {
+      if (!last && !isCode(word)) return words.get(word) ?? 0;
+      let n = 0;
+      for (const [w, c] of words) if (same(w, word, last)) n += c;
+      return n;
+    };
+    const holding = (ways) => rows.map((r, i) => {
+      const most = (field) => Math.max(...ways.map((way) => Math.min(...way.map((part) => times(part, field)))));
+      return { i, name: most(r.name), text: most(r.text) };
+    }).filter((h) => h.name || h.text);
+    for (const ways of asked) {
+      let hits = holding(ways);
+      if (!hits.length) {
+        const meant = nearest(ways[0][0].word, rows);
+        if (meant) hits = holding([[{ word: meant, last: false }]]);
+      }
       const rare = Math.log(1 + (rows.length - hits.length + 0.5) / (hits.length + 0.5));
       const part = (n, { held }) => n * (SATURATE + 1) / (n + held);
       for (const h of hits) {
@@ -85,7 +143,7 @@
       .map((f) => f.row);
   }
 
-  const api = { ready, rank };
+  const api = { ready, rank, ALSO };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else page.Rux = Object.assign(page.Rux || {}, { search: api });
 })(typeof window === 'object' ? window : globalThis);

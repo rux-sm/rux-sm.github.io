@@ -65,13 +65,13 @@ The table is generated on every `npm run verify`. Do not edit it by hand.
 | Components | **82 / 87 compiled** in 85 `@use` lines — `data-table` is four of them — and `docs/inventory.md` decides all 87, which `check-inventory` fails if it stops |
 | Themes | 4 — white, g10, g90, g100 — plus `geist-dark`, `ant-dark`, `apple-light`, `apple-dark`, `rux-100` and `g110`, token override blocks in `css/rux-theme.css`, not a compile |
 | Tokens · classes | **882** `--rux-*` defined, 9 more read through a fallback · **1,944** `.rux--*` |
-| Kitchen sink | **73** sections · **1,127** classes with `templates/` and `js/` |
+| Kitchen sink | **74** sections · **1,127** classes with `templates/` and `js/` |
 | Class coverage | **1,066 / 1,520 (70%)** — ratcheted in `data/coverage.json` |
 | Spacing scale | 13 `--rux-spacing-*` tokens, demoed in the `spacing` section |
-| Markup provenance | **84 `rendered-dom` · 6 `source` · 0 `inferred`** across 90 files |
+| Markup provenance | **84 `rendered-dom` · 7 `source` · 0 `inferred`** across 91 files |
 | Icons | 444 symbols in a 159.4 KB sprite — 68 referenced, 376 nothing points at |
 | Size | 1119.0 KB raw · 1007.2 KB min · **104 KB gzipped** |
-| Behaviour JS | **26** modules · **94 KB gzipped** · 308.8 KB raw, 57% of it comment · 132.8 KB of code |
+| Behaviour JS | **26** modules · **94 KB gzipped** · 309.1 KB raw, 57% of it comment · 132.9 KB of code |
 
 **Every figure above is generated** by `tools/build-readme.mjs` from
 `tools/lib/stats.mjs`, rewritten on every `npm run verify`, and CI fails if the

@@ -8,7 +8,7 @@ Which space, corner and height goes where in Rux 100, measured on the
 Scheduler and the kitchen sink. A new part is placed by these rules, and a
 part that breaks one is a fault to fix, not a second rule.
 
-The corner tokens and a pane's edge are a theme's own, said once in
+The corner and shadow tokens and a pane's edge are a theme's own, said once in
 `css/rux-theme.css` and described in `choices.md`. The other rounded themes'
 buttons are in `button-spacing.md`. A motion is in `motion.md`.
 
@@ -88,6 +88,23 @@ role's token and sets no corner of its own.
 pane's head is 11px inside the pane's 12px and its 1px line, and a menu's
 row is 6px inside the menu's 12px and its 6px edge. A part 12px or more from
 a surface's corner takes its own role's corner.
+
+## Shadows
+
+How far a part stands over the page is one of the theme's three tokens, read
+by role, each deeper than the last. The kitchen sink's Shadows section shows
+them in every theme.
+
+| Down, blur | Token | What takes it |
+| :--- | :--- | :--- |
+| 2px, 6px | `--frame-shadow-low` | a notice, a tip, a label on a map |
+| 10px, 28px | `--frame-shadow-lifted` | a window, a panel in front of the page, a selected or held trip |
+| 4px, 12px with 16px, 48px | `--frame-shadow-menu` | a menu, a field's list, a calendar, the top bar's two panels |
+
+**What opens over a part casts a deeper shadow than it does,** so a menu
+reads as over the trip or the window it opened from. A part level with the
+page casts none. A bar that stays while its content scrolls under it takes
+`frame-sticky`'s own shadow, which says only that something is under it.
 
 ## What a button or a field opens
 

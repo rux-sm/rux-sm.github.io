@@ -80,7 +80,7 @@
    `frame-window`, whose hidden box hides it, so it fades out with it whole. A
    file opened larger has left the window. It floats over the board, so it
    takes an edge in every theme, the board under it being its own colour in
-   some, and the theme's lift. */
+   some, and the lifted shadow. */
 @media (min-width: 42rem) {
   :is(.scheduler-trip, .scheduler-viewer, .scheduler-record-window).frame-window > .rux--side-panel:not(.rux--side-panel--has-overlay, [popover]) {
     display: grid;
@@ -88,7 +88,7 @@
     max-inline-size: none;
     min-inline-size: 0;
     border: 1px solid var(--rux-border-subtle-01);
-    box-shadow: var(--scheduler-lift, 0 2px 6px var(--rux-shadow));
+    box-shadow: var(--frame-shadow-lifted);
   }
 }
 
@@ -117,8 +117,8 @@
   /* Over the scrim at 1000, and under the shell's header and its panels (8000)
      and Carbon's menus and modals (9000). */
   z-index: 1001;
-  /* Carbon's own shadow for a panel that floats, which this one does. */
-  box-shadow: 0 2px 6px var(--rux-shadow);
+  /* It floats over the board, as a window does. */
+  box-shadow: var(--frame-shadow-lifted);
   transition: none;
 }
 /* The trip editor and a record dock to the right and a document to the left. Both insets are

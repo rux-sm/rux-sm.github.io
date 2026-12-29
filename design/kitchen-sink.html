@@ -556,7 +556,7 @@
 
 <main id="main-content" class="rux--content ks-main">
   <h1>Kitchen sink</h1>
-  <p class="ks-count">73 sections · every component this system compiles, on one page</p>
+  <p class="ks-count">74 sections · every component this system compiles, on one page</p>
 
   <!-- THE SECTION INDEX, IN THE PAGE WHERE IT BELONGS. Not a shell part and
        not pretending to be one: ks- chrome, 19px rows, sorted by title while
@@ -615,6 +615,7 @@
     <a href="#scroll-gradient">Scroll gradient</a>
     <a href="#search">Search</a>
     <a href="#select">Select</a>
+    <a href="#shadows">Shadows</a>
     <a href="#shape-indicator">Shape indicator</a>
     <a href="#side-panel">Side panel</a>
     <a href="#skeleton">Skeleton</a>
@@ -4695,6 +4696,114 @@
 
     <code>--rux-spacing-13</code><div>10</div><div>160</div>
     <div class="ks-swatch" style="--ks-swatch: var(--rux-spacing-13)"></div>
+  </div>
+</section>
+
+<section class="ks-sec" id="shadows">
+  <h2>Shadows</h2><p>the three levels · every theme at once · down, then blur</p>
+  <!-- PROVENANCE: source · css/rux-theme.css, THE SHADOWS, 2026-12-29 · the three
+       values are this system's own, since Carbon has one shadow, the
+       `box-shadow` mixin in @carbon/styles/scss/utilities/_box-shadow.scss, which
+       the low level is. -->
+  <!--
+    A FOUNDATION, NOT A COMPONENT, as Spacing is, so it carries no `rux--`
+    element. Each zone is a theme of its own whatever the page is on, and each
+    box casts the token it names, so a missing token shows as a flat box. The
+    figures are read off the page by harness.js and are never typed here.
+
+    The coloured band is what makes a shadow visible: black on a black page
+    shows nothing, and on a real page a part floats over a trip, a tile or a
+    pane.
+  -->
+  <div class="ks-scale ks-scale--words">
+    <div class="ks-label">Token</div>
+    <div class="ks-label">What takes it</div>
+
+    <code>--frame-shadow-low</code><div>a notice, a tip, a label on a map</div>
+    <code>--frame-shadow-lifted</code><div>a window, a dialog, what is selected or held</div>
+    <code>--frame-shadow-menu</code><div>a menu, a list, a calendar, the header's panels</div>
+  </div>
+  <div class="ks-shadow-zones">
+    <div class="ks-shadow-zone" data-theme="white">
+      <div class="ks-label">White</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="g10">
+      <div class="ks-label">Gray 10</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="g90">
+      <div class="ks-label">Gray 90</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="g100">
+      <div class="ks-label">Gray 100</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="g110">
+      <div class="ks-label">Gray 110</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="geist-dark">
+      <div class="ks-label">Geist dark</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="ant-dark">
+      <div class="ks-label">Ant dark</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="apple-light">
+      <div class="ks-label">Apple light</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="apple-dark">
+      <div class="ks-label">Apple dark</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
+    <div class="ks-shadow-zone" data-theme="rux-100">
+      <div class="ks-label">Rux 100</div>
+      <div class="ks-shadow-row">
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-low)">Low<code data-ks-shadow="--frame-shadow-low"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-lifted)">Lifted<code data-ks-shadow="--frame-shadow-lifted"></code></div>
+        <div class="ks-shadow" style="--ks-shadow: var(--frame-shadow-menu)">Menu<code data-ks-shadow="--frame-shadow-menu"></code></div>
+      </div>
+    </div>
   </div>
 </section>
 

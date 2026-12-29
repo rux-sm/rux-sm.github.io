@@ -136,6 +136,12 @@ theme. A pane's edge is the theme's too: `--frame-edge-surface`, read with
 `0 solid transparent` to fall back on, so an app sets no line of its own for
 a theme either.
 
+A shadow is one of three, by what the part stands over:
+`--frame-shadow-low` for a notice, a tip or a label on a map;
+`--frame-shadow-lifted` for a window, a dialog and what is selected or held;
+and `--frame-shadow-menu` for what opens over those. Every theme has all
+three, so they need no fallback, and an app types no shadow of its own.
+
 ## Fields — regular or fluid
 
 Ten controls exist in both styles: text input, text area, select, number

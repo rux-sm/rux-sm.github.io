@@ -425,7 +425,7 @@ export const GATES = [
     // Both bite an operator. The theme reset is not a restore: it writes
     // 'white' whatever the page was on before.
     sideEffects: 'writes documentElement.dataset.theme twice and resets to "white" regardless of the prior value',
-    baseline: 'uaStyled 0 · collapsed none · escaped none · nothingToMeasure ["spacing"]',
+    baseline: 'uaStyled 0 · collapsed none · escaped none · nothingToMeasure ["spacing","shadows"]',
   },
   {
     id: 'check-runtime-classes',

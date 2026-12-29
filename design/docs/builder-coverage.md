@@ -39,6 +39,7 @@ a judgement rather than a rule, and it says so.
 
 *Foundations — no component to mark, as `spacing` already is:*
 
+- `shadows` — the shadow scale, which carries zero `rux--` elements.
 - `grid` — a layout primitive. It has no component of its own to stand in a page.
 - `stack` — the same; `stack-vertical` is what a SLOT carries, not a block.
 - `aspect-ratio` — a ratio applied to something else.
@@ -169,7 +170,7 @@ one. **Its three CONTAINED specimens cannot be marked** — lines 151, 219
   of those three."
 
 <!-- COVERAGE:BEGIN -->
-_73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 302 candidate regions in the 52 unmarked._
+_74 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 302 candidate regions in the 53 unmarked._
 
 | fragment | components | blocks | candidates | text | variants | behaviour | in the builder |
 |---|---|---|---|---|---|---|---|
@@ -224,6 +225,7 @@ _73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 3
 | `scroll-gradient` | scroll-gradient | — | 1 | — | — | scroll-gradient | no |
 | `search` | search | 1 | 3 | 1 | 0 | form-controls, frame-search, tag-overflow | yes |
 | `select` | form, select | — | 5 | — | — | form-controls | no |
+| `shadows` | — | — | 0 | — | — | — | no |
 | `shape-indicator` | shape-indicator | — | 13 | — | — | — | no |
 | `side-panel` | action-set, ai-label, button, popover, side-panel, toggletip, tooltip | — | 1 | — | — | coachmark, copy-button, form-controls, guidebanner, popover, tag-overflow | no |
 | `skeleton` | breadcrumb, button, link, skeleton-styles | — | 13 | — | — | guidebanner | no |

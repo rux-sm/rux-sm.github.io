@@ -883,32 +883,20 @@
 }
 /* The Apple themes' regions are a fill on the page, so each is told apart by
    that fill. Their day band is the region's own surface over a rule, as
-   geist-dark's is. On apple-light a soft lift takes the place of the dark
-   themes' hard shadow, which apple-dark keeps. */
+   geist-dark's is. */
 [data-theme^="apple-"] {
   --scheduler-band-surface: var(--rux-layer);
   --scheduler-band-rule-w: 1px;
 }
-[data-theme="apple-light"] { --scheduler-lift: 0 8px 24px rgb(0 0 0 / .16); }
-/* Rux 100's lift is its own shadow token, Geist's backdrop black. */
-[data-theme="rux-100"] { --scheduler-lift: 0 10px 28px var(--rux-shadow); }
 /* Design gives every side panel in these themes a line, for a panel that
    slides over a page of its own colour; here the grey page already shows a
    panel's shape. A window floats over the board and keeps the line. */
 [data-theme^="apple-"] .scheduler-page :not(.frame-window) > .rux--side-panel { border: 0; }
-/* A panel brought in front of the board floats, and takes this theme's lift
-   in place of the hard shadow Carbon casts. */
-[data-theme^="apple-"] .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
-[data-theme^="apple-"] .scheduler-page[data-takeover="record"] .scheduler-record-window .rux--side-panel,
-[data-theme^="apple-"] .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel,
-[data-theme^="apple-"] .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
-  box-shadow: var(--scheduler-lift);
-}
-/* On apple-dark it takes a line too, as Design's dialog does there. The line
-   is a border and not a ring inside the edge, because each panel's head and
-   the editor's tab strip paint their own fill to that edge and would cover
-   one. Every box here is sized from its border, so the 1px comes out of the
-   panel's width. */
+/* A panel brought in front of the board takes a line on apple-dark, as
+   Design's dialog does there. The line is a border and not a ring inside the
+   edge, because each panel's head and the editor's tab strip paint their own
+   fill to that edge and would cover one. Every box here is sized from its
+   border, so the 1px comes out of the panel's width. */
 [data-theme="apple-dark"] .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
 [data-theme="apple-dark"] .scheduler-page[data-takeover="record"] .scheduler-record-window .rux--side-panel,
 [data-theme="apple-dark"] .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel,

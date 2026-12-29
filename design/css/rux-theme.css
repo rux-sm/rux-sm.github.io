@@ -98,6 +98,19 @@
   0px to fall back on. A part round by its shape, such as a radio, a toggle
   or Apple's pill buttons, keeps its own value where it is drawn.
 
+  THE SHADOWS. How far a part stands over the page is one of three values,
+  each deeper than the last, in the theme's own `--rux-shadow`:
+  `--frame-shadow-low` for a notice, a tip and a label on a map,
+  `--frame-shadow-lifted` for a window, a dialog and what is selected or
+  held, and `--frame-shadow-menu` for a menu, a list, a calendar and the
+  header's panels, which open over all of those. A list placed by CSS keeps
+  its space from its field as a clear band, so it takes
+  `--frame-shadow-menu-inset`, the menu's drawn 8px in. Carbon has one
+  shadow, the low one, and its own themes and Gray 110 keep it for a menu,
+  because there a menu joins its button and a deeper one would fall across
+  the button. Each value is declared on every theme zone, so it reads that
+  zone's shadow colour.
+
   THE PANE'S EDGE. A theme that edges an app's pane, the box
   `--frame-radius-surface` rounds, says the whole border here as
   `--frame-edge-surface`: Geist dark its subtle border, since it tells a
@@ -225,6 +238,17 @@
   --rux-border-subtle-selected: var(--rux-border-subtle-selected-01);
   --rux-border-strong: var(--rux-border-strong-01);
   --rux-border-tile: var(--rux-border-tile-01);
+}
+
+/* shadows (see THE SHADOWS above) */
+:where(:root, [data-theme]) {
+  --frame-shadow-low: 0 2px 6px var(--rux-shadow);
+  --frame-shadow-lifted: 0 10px 28px var(--rux-shadow);
+  --frame-shadow-menu: var(--frame-shadow-low);
+}
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) {
+  --frame-shadow-menu: 0 4px 12px var(--rux-shadow), 0 16px 48px var(--rux-shadow);
+  --frame-shadow-menu-inset: 0 4px 12px -8px var(--rux-shadow), 0 16px 48px -8px var(--rux-shadow);
 }
 
 [data-theme="geist-dark"] {
@@ -886,6 +910,8 @@
   --frame-radius-float: 12px;
   --frame-radius-surface: 12px;
   --frame-radius-small: 4px;
+  /* a Mac's window shadow, closer and softer (see THE SHADOWS above) */
+  --frame-shadow-lifted: 0 8px 24px var(--rux-shadow);
 
   --rux-display-02-font-weight: 700;
   --rux-expressive-heading-01-font-weight: 700;

@@ -60,6 +60,23 @@
   if (top && index && 'IntersectionObserver' in window)
     new IntersectionObserver(([entry]) => { top.hidden = entry.isIntersecting; }).observe(index);
 
+  // ---- the shadow scale ----------------------------------------------------
+  // Carbon declares White on :root alone, so inside a page in another theme a
+  // White zone has no values of its own and would draw that theme. It takes
+  // them from the same :root rules here.
+  const white = document.querySelector('.ks-shadow-zone[data-theme="white"]');
+  const carbon = [...document.styleSheets].find(s => /\/css\/rux\.css/.test(s.href ?? ''));
+  for (const rule of (white && carbon?.cssRules) || []) {
+    if (rule.selectorText !== ':root') continue;
+    for (const name of rule.style)
+      if (name.startsWith('--rux-')) white.style.setProperty(name, rule.style.getPropertyValue(name));
+  }
+  // Each box says its theme's own figures, its colour left out: every level in
+  // a theme casts the one colour.
+  for (const code of document.querySelectorAll('[data-ks-shadow]'))
+    code.textContent = getComputedStyle(code).getPropertyValue(code.dataset.ksShadow)
+      .replace(/\s*(?:rgba?|hsla?)\([^)]*\)/g, '').trim();
+
   // ---- dismissal is not this file's job any more --------------------------
   // Escape and outside-press both lived here and both are gone. js/overlay.js
   // owns them for every registered surface, dismisses only the TOPMOST rather

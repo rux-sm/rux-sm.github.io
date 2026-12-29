@@ -310,13 +310,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    the panes' own, the settings' tabs sharing the width and what the chosen
    one holds scrolling under them. The one used last stands over the other,
    both under the header and its menus. It floats over
-   panes of its own colour, so it takes an edge in every theme, and Carbon's
+   panes of its own colour, so it takes an edge in every theme, and the lifted
    shadow. It fades over the 150ms and on the curves the scheduler's trip
    editor does, opacity alone. */
 .games-window { transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete; --games-head: var(--rux-layout-size-height-lg); }
 .games-window[hidden] { opacity: 0; transition-timing-function: cubic-bezier(.2, 0, 1, .9); }
 @starting-style { .games-window { opacity: 0; } }
-.games-window__pane { block-size: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--rux-layer-01); border: 1px solid var(--rux-border-subtle-01); border-radius: var(--frame-radius-surface, 0px); box-shadow: 0 2px 6px var(--rux-shadow); }
+.games-window__pane { block-size: 100%; display: flex; flex-direction: column; overflow: hidden; background: var(--rux-layer-01); border: 1px solid var(--rux-border-subtle-01); border-radius: var(--frame-radius-surface, 0px); box-shadow: var(--frame-shadow-lifted); }
 .games-window--front { z-index: 1003; }
 /* Over the Library, which is over the header while a controller is in use. */
 .games-view ~ .games-window { z-index: 8600; }

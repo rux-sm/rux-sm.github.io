@@ -187,7 +187,7 @@
    over the dropdown as a dark line. */
 button[data-attached] {
   background-color: var(--rux-layer);
-  box-shadow: 0 2px 6px var(--rux-shadow);
+  box-shadow: var(--frame-shadow-menu);
   clip-path: inset(-6px -6px 0 -6px);
 }
 button[data-attached]:hover { background-color: var(--rux-layer); }
@@ -202,7 +202,7 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
 }
 .rux--dropdown--inline.rux--dropdown--open[data-attached] {
   background-color: var(--rux-layer);
-  box-shadow: 0 2px 6px var(--rux-shadow);
+  box-shadow: var(--frame-shadow-menu);
 }
 .rux--dropdown--inline.rux--dropdown--open[data-attached] > .rux--list-box__menu { clip-path: inset(0 -6px -6px -6px); }
 
@@ -471,7 +471,7 @@ a.rux--header__name,
 /* A MENU THE HEADER OPENS CASTS A MENU'S SHADOW. Above a phone's width it is
    as tall as its rows, a menu under its button rather than Carbon's drawer
    the window's height (see below), so it floats over the page as every
-   other menu does, in Carbon's menu shadow, and its open button joins it as
+   other menu does, in the theme's menu shadow, and its open button joins it as
    an open overflow button joins its menu: the same shadow, stopping at the
    button's foot, and the button stands over the panel, which the header
    otherwise paints above it, so the panel's shadow does not fall across the
@@ -480,14 +480,14 @@ a.rux--header__name,
    whose menus float clear sets its own below. */
 @media (min-width: 42rem) {
   :is(.rux--side-nav.rux--side-nav--hidden.rux--side-nav--expanded, .rux--header-panel.rux--header-panel--expanded) {
-    box-shadow: 0 2px 6px var(--rux-shadow);
+    box-shadow: var(--frame-shadow-menu);
   }
   :is(.rux--side-nav.rux--side-nav--hidden.rux--side-nav--expanded, .rux--header-panel.rux--header-panel--expanded) {
     border-color: transparent;
   }
   .rux--header__action.rux--header__action--active {
     z-index: 8001;
-    box-shadow: 0 2px 6px var(--rux-shadow);
+    box-shadow: var(--frame-shadow-menu);
     clip-path: inset(-6px -6px 0 -6px);
   }
   .rux--header__action.rux--header__action--active { background-image: none; }
@@ -2092,11 +2092,9 @@ a.rux--header__name,
    menu, the lists and the calendar are placed by CSS, under or over their
    trigger, so their space is a transparent band above and below the surface
    instead: the fill and the ring stop at the band, and the corners are 8px
-   taller to keep their shape inside it. The Apple themes' shadow and Rux
-   100's are drawn 8px in on every side, so each falls from the fill and not
-   from the band;
-   ant-dark's falls on its black page, where it shows nowhere. Carbon's tab
-   joining an overflow menu to its trigger would fill the band, so it goes. */
+   taller to keep their shape inside it. Their shadow is the menu's drawn 8px
+   in on every side, so it falls from the fill and not from the band. Carbon's
+   tab joining an overflow menu to its trigger would fill the band, so it goes. */
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) {
   --float-gap: 8px;
 }
@@ -2111,8 +2109,17 @@ a.rux--header__name,
 [data-theme="ant-dark"] :is(.rux--list-box__menu, .rux--date-picker__calendar) {
   border-radius: 8px / 16px;
 }
-[data-theme^="apple-"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), 0 8px 24px -8px var(--rux-shadow);
+[data-theme="ant-dark"] .rux--menu {
+  box-shadow: var(--frame-shadow-menu);
+}
+[data-theme="ant-dark"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+  box-shadow: var(--frame-shadow-menu-inset);
+}
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--menu {
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), var(--frame-shadow-menu);
+}
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), var(--frame-shadow-menu-inset);
 }
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--overflow-menu-options:not(.rux--breadcrumb-menu-options)::after {
   display: none;
@@ -2830,20 +2837,10 @@ a.rux--header__name,
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
-/* WHAT FLOATS CASTS A SHADOW. A menu, a dropdown's list, a popover and the
-   calendar stand over the page, and the ring the rounded themes give them
-   replaced the shadow Carbon casts, so here they lay flat on what they
-   covered. They keep the ring and take the theme's shadow, soft and low. A
-   tooltip is the inverse surface and needs neither. */
-[data-theme^="apple-"] :is(.rux--popover-content:not(.rux--tooltip-content), .rux--list-box__menu, .rux--menu, .rux--overflow-menu-options, .rux--date-picker__calendar) {
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), 0 8px 24px var(--rux-shadow);
-}
-/* So does a panel that opens over the page from the header: the nav behind
-   the hamburger, and the switcher's and the account's panels. Each is the
-   colour of the region it opens over, where its 1px edge alone does not
-   show. */
-[data-theme^="apple-"] :is(.rux--side-nav--hidden.rux--side-nav--expanded, .rux--header-panel--expanded) {
-  box-shadow: 0 8px 24px var(--rux-shadow);
+/* A POPOVER FLOATS AS A MENU DOES, so it keeps its ring and casts the menu's
+   shadow. A tooltip is the inverse surface and needs neither. */
+[data-theme^="apple-"] .rux--popover-content:not(.rux--tooltip-content) {
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), var(--frame-shadow-menu);
 }
 /* THE NAV'S ROWS ARE ROUNDED AND STAND OFF ITS EDGES, and the page you are
    on is the row's fill alone: a Mac's sidebar marks its selection with a
@@ -2883,12 +2880,12 @@ a.rux--header__name,
 [data-theme="apple-dark"] a.rux--side-nav__link:is([aria-current=page], .rux--side-nav__link--current) {
   background-color: var(--rux-background-active);
 }
-/* A DIALOG FLOATS TOO, over the dimmed page, and casts the same shadow. Its
+/* A DIALOG FLOATS TOO, over the dimmed page, and casts a window's shadow. Its
    close button stands 12px clear of the corner as a circle, the theme's
    control size, as a Mac's dialog keeps its close: Carbon's fills the corner
    as a 48px square. */
 [data-theme^="apple-"] .rux--modal-container {
-  box-shadow: 0 8px 24px var(--rux-shadow);
+  box-shadow: var(--frame-shadow-lifted);
 }
 [data-theme^="apple-"] .rux--modal-close-button {
   inset-block-start: var(--rux-spacing-04);
@@ -2904,8 +2901,11 @@ a.rux--header__name,
 /* ON APPLE-DARK EACH OF THOSE TAKES A LINE AS WELL. A shadow hardly shows on
    a dark page, so a dialog and a panel from the header are told apart from
    what they cover by the 1px edge a menu already has. */
-[data-theme="apple-dark"] :is(.rux--side-nav--hidden.rux--side-nav--expanded, .rux--header-panel--expanded, .rux--modal-container) {
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), 0 8px 24px var(--rux-shadow);
+[data-theme="apple-dark"] :is(.rux--side-nav--hidden.rux--side-nav--expanded, .rux--header-panel--expanded) {
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), var(--frame-shadow-menu);
+}
+[data-theme="apple-dark"] .rux--modal-container {
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), var(--frame-shadow-lifted);
 }
 /* A TILE ON THE PAGE IS TOLD APART BY ITS FILL, as a table's box and every
    other region of the page is, so it draws no ring.
@@ -3054,13 +3054,9 @@ a.rux--header__name,
   [data-theme="geist-dark"] :is(.rux--side-nav--expanded.rux--side-nav--hidden, .rux--header-panel--expanded) {
     border: 1px solid var(--rux-border-subtle-02);
   }
-  [data-theme="ant-dark"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
-    box-shadow: 0 2px 6px var(--rux-shadow);
-  }
-  /* Rux 100's is one of its menus: their raised surface, line and shadow. */
+  /* Rux 100's is one of its menus: their raised surface and line. */
   [data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     background-color: var(--r100-raised);
-    box-shadow: 0 2px 6px var(--rux-shadow);
   }
   [data-theme="rux-100"] :is(.rux--side-nav--expanded.rux--side-nav--hidden, .rux--header-panel--expanded) {
     border: 1px solid var(--r100-line);
@@ -3117,13 +3113,12 @@ a.rux--header__name,
 /* Each wears a 1px ring in that line inside its edge, as Geist edges every
    floating surface, so a menu still stands off what it opens over, a panel,
    a tile or a trip, and its edge is level with its button's. Carbon's sizes
-   and shadow stay; the three whose space is a clear band draw the shadow 8px
-   in, so it falls from the fill. */
+   stay, and the shadow is the theme's menu shadow. */
 [data-theme="rux-100"] .rux--menu {
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle), 0 2px 6px var(--rux-shadow);
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle), var(--frame-shadow-menu);
 }
 [data-theme="rux-100"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle), 0 2px 6px -8px var(--rux-shadow);
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle), var(--frame-shadow-menu-inset);
 }
 /* A menu's chosen choice stands on that selected colour, as a dropdown's
    chosen option does, where Carbon's menu marks it with its check alone,
@@ -3459,7 +3454,7 @@ a.rux--header__name,
 /* A Rux 100 toast's shadow is the theme's shadow token, Geist's backdrop
    black, where Carbon names a black of its own. */
 [data-theme="rux-100"] .rux--toast-notification {
-  box-shadow: 0 2px 6px 0 var(--rux-shadow);
+  box-shadow: var(--frame-shadow-low);
 }
 
 /* AN ICON ANSWERS THE POINTER, once each time it arrives, on a button that is

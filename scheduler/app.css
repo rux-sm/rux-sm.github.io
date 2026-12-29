@@ -8,14 +8,6 @@
    `--scheduler-row-h`, so a bar is its row count times that plus its block
    padding; `scheduler/docs/board-layout.md` has every measure. */
 
-/* The lift a trip held in a drag wears, and the selected trip and its card
-   wear too, so what is picked up stands over the week the same way: Carbon's
-   shadow colour, further off than its one 2px shadow, since Carbon has no
-   second elevation. This is
-   the default, and carries no weight of its own: theme.css loads before this
-   file, and a `:root` here would outrank the lift a theme sets there. */
-:where(:root) { --scheduler-lift: 0 10px 28px var(--rux-shadow); }
-
 /* The phone's safe areas: the home bar under the page, and the camera cutout
    beside it in landscape. Zero everywhere else. */
 :root {
@@ -1296,7 +1288,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    Carbon's controls beside the board fade theirs. */
 .scheduler-bar { transition: transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9), --scheduler-fill var(--scheduler-hover-fade) cubic-bezier(0.2, 0, 0.38, 0.9); }
 .scheduler-bar.scheduler-bar--pressed { z-index: 2; transform: translateY(calc(-1 * var(--rux-spacing-01))); }
-.scheduler-bar.scheduler-bar--pressed:not([aria-current="true"]) { box-shadow: var(--scheduler-lift); }
+.scheduler-bar.scheduler-bar--pressed:not([aria-current="true"]) { box-shadow: var(--frame-shadow-lifted); }
 .scheduler-bar--dragging { opacity: .4; cursor: grabbing; }
 .scheduler-bar--leaving { opacity: 0; transition: opacity 150ms cubic-bezier(0.2, 0, 1, 0.9); }
 .scheduler-bar.scheduler-ghost {
@@ -1304,10 +1296,10 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   inset: auto;
   z-index: 1000;
   pointer-events: none;
-  box-shadow: var(--scheduler-lift);
+  box-shadow: var(--frame-shadow-lifted);
   transition: transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
-.scheduler-bar.scheduler-ghost--lifted { transform: translateY(calc(-1 * var(--rux-spacing-01))); box-shadow: var(--scheduler-lift); }
+.scheduler-bar.scheduler-ghost--lifted { transform: translateY(calc(-1 * var(--rux-spacing-01))); box-shadow: var(--frame-shadow-lifted); }
 /* Over a row, the copy glides from the last one; between rows it is on the
    pointer and has no glide to lag behind it. */
 .scheduler-bar.scheduler-ghost--snapped {
@@ -1494,7 +1486,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    hover under the pointer, as Carbon's selected tile does. Every bar of the selected trip is lifted as a dragged one is, a
    layer over the other bars so its shadow falls on them, and under the bus
    column and day header it scrolls beneath. */
-.scheduler-bar[aria-current="true"] { box-shadow: var(--scheduler-lift); }
+.scheduler-bar[aria-current="true"] { box-shadow: var(--frame-shadow-lifted); }
 /* THE SELECTED BAR'S RING is drawn over its content, not under it: a live
    bar's green band runs over the bar's top edge and would hide a line drawn
    beneath it. A bar at rest has no edge, its fill alone; a selected bar wears
@@ -1517,7 +1509,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar[aria-current="true"],
 .scheduler-bar.scheduler-bar--same-trip,
 .scheduler-bar.scheduler-bar--open { z-index: 2; }
-.scheduler-bar.scheduler-bar--same-trip { box-shadow: var(--scheduler-lift); }
+.scheduler-bar.scheduler-bar--same-trip { box-shadow: var(--frame-shadow-lifted); }
 
 .scheduler-bar--gray      { --scheduler-bg: var(--rux-tag-background-gray);      --scheduler-fg: var(--rux-tag-color-gray);      --scheduler-hover: var(--rux-tag-hover-gray);      --scheduler-border: var(--rux-tag-border-gray); }
 .scheduler-bar--blue      { --scheduler-bg: var(--rux-tag-background-blue);      --scheduler-fg: var(--rux-tag-color-blue);      --scheduler-hover: var(--rux-tag-hover-blue);      --scheduler-border: var(--rux-tag-border-blue); }
@@ -2025,7 +2017,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    someone else has open wears, because this one is yours. With less motion,
    by the view menu or the system, it stands still at full strength. */
 @keyframes scheduler-open-breathe { 0%, 100% { stroke-opacity: .35; } 50% { stroke-opacity: 1; } }
-.scheduler-bar.scheduler-bar--open { box-shadow: var(--scheduler-lift); }
+.scheduler-bar.scheduler-bar--open { box-shadow: var(--frame-shadow-lifted); }
 .scheduler-bar__open-ring {
   position: absolute;
   inset: 0;
@@ -2725,7 +2717,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   pointer-events: none;
   color: var(--rux-text-primary);
   background: var(--rux-layer-02);
-  box-shadow: 0 2px 6px var(--rux-shadow);
+  box-shadow: var(--frame-shadow-low);
   transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9);
 }
 @starting-style { .scheduler-crew-tip:popover-open { opacity: 0; } }
@@ -3340,7 +3332,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The week's calendar joined to its button casts the menus' shadow, not the
    fainter one Carbon's calendar keeps, so the three surfaces the toolbar
    opens read as one kind. */
-#scheduler-week-picker[data-attached] .rux--date-picker__calendar { box-shadow: 0 2px 6px var(--rux-shadow); }
+#scheduler-week-picker[data-attached] .rux--date-picker__calendar { box-shadow: var(--frame-shadow-menu); }
 .scheduler-toolbar__weekrow {
   /* One width for every month, so moving through them moves nothing: the
      button is as wide as its widest name (see `.scheduler-weekbtn__name`),
@@ -5676,7 +5668,7 @@ button.scheduler-wk__head {
   z-index: 1001;
   overscroll-behavior: none;
   background: var(--rux-layer);
-  box-shadow: 0 2px 6px var(--rux-shadow);
+  box-shadow: var(--frame-shadow-lifted);
 }
 /* the to do list and Trip prep are both the lists' pane to the rules above, which the board
    names `to-do` whichever is in front, so the one shut stays shut rather than
@@ -7484,11 +7476,11 @@ html[data-scheduler-takeover] {
   background: var(--rux-layer);
 }
 /* Over the board it takes an edge in every theme, as the trip editor's window
-   does, the board under it being its own colour in some, and the theme's
-   lift. */
+   does, the board under it being its own colour in some, and the lifted
+   shadow. */
 .scheduler-to-do--pane.frame-window {
   border: 1px solid var(--rux-border-subtle-01);
-  box-shadow: var(--scheduler-lift, 0 2px 6px var(--rux-shadow));
+  box-shadow: var(--frame-shadow-lifted);
 }
 /* Each list fills the pane under its head; its tiles stand 8px in from
    the pane's sides. */
@@ -7953,7 +7945,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 /* Leaflet sets its own face on the map; the pins take the page's. */
 /* A MAP'S CONTROLS ARE DESIGN'S, on every map places.js makes: the page's
    type in place of Leaflet's; the zoom two ghost icon buttons on the layer
-   under Carbon's one shadow, where Leaflet draws a white rounded box; and
+   under the low shadow, where Leaflet draws a white rounded box; and
    the credit Geoapify's free plan asks for in label-01 on the layer, its
    links the page's. */
 .scheduler-map.leaflet-container { font: inherit; }
@@ -7961,7 +7953,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   display: flex;
   flex-direction: column;
   background: var(--rux-layer);
-  box-shadow: 0 2px 6px var(--rux-shadow);
+  box-shadow: var(--frame-shadow-low);
 }
 .scheduler-map.leaflet-container .leaflet-control-attribution {
   padding: 0 var(--rux-spacing-02);
@@ -8171,7 +8163,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   font-weight: var(--rux-heading-compact-01-font-weight);
   line-height: 1.5rem;
   white-space: nowrap;
-  box-shadow: 0 2px 6px var(--rux-shadow);
+  box-shadow: var(--frame-shadow-low);
   cursor: pointer;
 }
 .scheduler-live-pin--chosen { outline: 2px solid var(--rux-focus); outline-offset: 1px; }

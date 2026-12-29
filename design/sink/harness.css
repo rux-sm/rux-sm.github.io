@@ -152,6 +152,28 @@ body { min-height: 100vh; background: var(--rux-background);
 .ks-scale code { font-size: .75rem; color: var(--rux-text-secondary); }
 .ks-swatch { inline-size: var(--ks-swatch); block-size: var(--ks-swatch);
              background: var(--rux-interactive); }
+/* A scale said in words: the token and what takes it. */
+.ks-scale--words { grid-template-columns: max-content 1fr; }
+
+/* THE SHADOW SCALE. Each zone is one theme's page, and each box in it a
+   surface of that theme casting the shadow it names. The band behind the
+   boxes' lower half is the theme's blue, so a shadow falls on something. The
+   corner starts square, or a zone whose theme rounds nothing would take the
+   page's. */
+.ks-shadow-zones { --frame-radius-float: 0px;
+                   display: grid; gap: 1rem; margin-block-start: 1.5rem;
+                   grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); }
+.ks-shadow-zone { padding: 1rem 1.5rem 2.5rem; background: var(--rux-background);
+                  color: var(--rux-text-primary); border: 1px solid var(--rux-border-subtle); }
+.ks-shadow-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem;
+                 margin-inline: -1.5rem; padding: 1rem 1.5rem 2.5rem;
+                 background: linear-gradient(to bottom, transparent 3rem, var(--rux-tag-background-blue) 3rem); }
+.ks-shadow { display: flex; flex-direction: column; gap: .25rem; min-block-size: 5.5rem;
+             padding: .75rem; font-size: .875rem; line-height: 1.25rem;
+             background: var(--rux-layer-01); box-shadow: var(--ks-shadow);
+             border-radius: var(--frame-radius-float, 0px); }
+.ks-shadow code { font-size: .75rem; line-height: 1rem; color: var(--rux-text-secondary); }
+
 .ks-dark { padding: 1rem; background: var(--rux-background-inverse); }
 
 /* A SCROLL GRADIENT FADES TO layer-01, SO ITS SPECIMEN HAS TO SIT ON ONE.
@@ -196,7 +218,8 @@ body { min-height: 100vh; background: var(--rux-background);
   .ks-scroll, .ks-scale { overflow-x: auto; max-inline-size: 100%; min-inline-size: 0; }
   /* The spacing table's first three columns shrink to their words, so the
      swatches they describe are on the screen and not only behind a scroll. */
-  .ks-scale { grid-template-columns: 8rem 2.5rem 2rem 1fr; gap: .5rem .75rem; }
+  .ks-scale:not(.ks-scale--words) { grid-template-columns: 8rem 2.5rem 2rem 1fr; gap: .5rem .75rem; }
+  .ks-shadow-row { gap: 1rem; }
   /* The floating coachmark is dragged, so it cannot sit in a box that scrolls.
      It opens to its own end and needs none of the room's inset, which is for
      the beacon's coachmark, centred under its beacon. */

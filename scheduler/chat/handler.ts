@@ -123,6 +123,18 @@ export function cleanActions(actions: unknown, scheduler: string): Action[] {
   return out.slice(0, MAX_ACTIONS)
 }
 
+// The words of an answer, from the rounds Claude took to make it, oldest
+// first: the last round's, or, when that one says nothing, those of the
+// latest round that put a link or a button on the message. Claude often
+// writes its whole answer beside those calls and then ends with nothing, as
+// it has said it all; words beside a look-up are about the looking, so they
+// are no answer.
+export function answerWords(rounds: { text: string; dressed: boolean }[]): string {
+  const last = rounds.at(-1)?.text.trim() ?? ''
+  if (last) return last
+  return rounds.findLast(r => r.dressed && r.text.trim())?.text.trim() ?? ''
+}
+
 // What Rux says in the room when it could not answer.
 export const SORRY: Record<string, string> = {
   'key-refused': "I couldn't answer: Claude refused the linked key. Link a new one in Settings → Office → Claude.",

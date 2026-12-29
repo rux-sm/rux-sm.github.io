@@ -59,6 +59,7 @@ None are open.
 
 ## Tasks
 
-- [ ] Ask Rux one real question in the Rux tab and one with @Rux in the Team
-      tab, and read each answer's `private_to` and what a second account's
-      page shows.
+- [ ] Deploy `scheduler-chat` with the answer's words kept from the round
+      that linked its records, and ask the question that got no words again.
+- [ ] Ask Rux one real question with @Rux in the Team tab, and read the
+      answer's `private_to` and what a second account's page shows.

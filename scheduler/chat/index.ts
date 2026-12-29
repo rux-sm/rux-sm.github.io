@@ -21,7 +21,7 @@ import { z } from 'npm:zod@4.6.5'
 import { registerTools, type ToolServer } from '../connector/tools.ts'
 import type { Usage } from '../trip-file-reader/handler.ts'
 import OFFICE_RULES from './office-rules.ts'
-import { handle, LINK_KINDS, MAX_BODY, type Action, type Asked, type Deps, type Exchange, type Link } from './handler.ts'
+import { answerWords, handle, LINK_KINDS, MAX_BODY, type Action, type Asked, type Deps, type Exchange, type Link } from './handler.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://ruxio.net/scheduler/'
@@ -120,6 +120,8 @@ const OWN_TOOLS = [
     },
   },
 ]
+// The calls that put a link or a button on Rux's message: the chat's own and the drafts.
+const DRESSERS = new Set([...OWN_TOOLS.map(t => t.name), ...Object.keys(DRAFTS)])
 
 type Registered = { schema: z.ZodType; description: string; run: (args: unknown, extra: unknown) => Promise<{ content: { type: string; text: string }[] }> }
 
@@ -155,6 +157,8 @@ async function ask(db: SupabaseClient, key: string, input: { question: string; h
   const links: Link[] = []
   const actions: Action[] = []
   const usage: Usage[] = []
+  // What each round said, and whether it put a link or a button on the message.
+  const rounds: { text: string; dressed: boolean }[] = []
   const messages: Anthropic.Beta.Messages.BetaMessageParam[] = []
   for (const x of input.history) {
     messages.push({ role: 'user', content: `${input.asker} asked: ${x.question}` }, { role: 'assistant', content: x.answer })
@@ -225,8 +229,14 @@ async function ask(db: SupabaseClient, key: string, input: { question: string; h
       // A reply cut off at max_tokens, its thinking included, is logged as its own case.
       if (res.stop_reason === 'max_tokens') console.warn(`scheduler-chat: cut off at max_tokens on round ${turn + 1}`)
       const calls = res.content.filter((b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === 'tool_use')
+      rounds.push({
+        text: res.content.filter(b => b.type === 'text').map(b => (b as { text: string }).text).join('\n').trim(),
+        dressed: calls.some(c => DRESSERS.has(c.name)),
+      })
       if (res.stop_reason !== 'tool_use' || !calls.length) {
-        const text = res.content.filter(b => b.type === 'text').map(b => (b as { text: string }).text).join('\n').trim()
+        const text = answerWords(rounds)
+        // An answer with no words is logged, since the office only reads that Rux found nothing to say.
+        if (!text) console.warn(`scheduler-chat: no words after ${rounds.length} round(s), stopped on ${res.stop_reason}`)
         return { ok: { text: text.slice(0, MAX_BODY * 2), links, actions }, usage }
       }
       messages.push({ role: 'assistant', content: res.content })

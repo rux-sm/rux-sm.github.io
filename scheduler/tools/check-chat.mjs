@@ -1,7 +1,7 @@
 // Runs the scheduler-chat function's handler, Rux in the team chat, against a
 // stand-in database and a stand-in Claude: who may ask, which message may be
 // asked about and only once, which earlier exchanges it reads, which key pays, what an answer cost, an answer
-// kept to a chat message with only the links and buttons the chat draws, and
+// kept to a chat message with only the links and buttons the chat draws, which round's words are the answer, and
 // what Rux says when Claude refuses the key, has no credit or cannot be
 // reached. The handler and the file reader's rules it imports are TypeScript;
 // their types are taken off and the rest is run as modules.
@@ -20,7 +20,7 @@ for (const [folder, name] of [['trip-file-reader', 'handler'], ['chat', 'handler
   const ts = readFileSync(new URL(`../${folder}/${name}.ts`, import.meta.url), 'utf8');
   writeFileSync(join(scratch, folder, `${name}.mjs`), stripTypeScriptTypes(ts).replace(/(from '\.\.\/[a-z-]+\/[a-z-]+)\.ts'/g, "$1.mjs'"));
 }
-const { MAX_BODY, SORRY, cleanActions, cleanLinks, fit, handle, spentOn } = await import(pathToFileURL(join(scratch, 'chat', 'handler.mjs')).href);
+const { MAX_BODY, SORRY, answerWords, cleanActions, cleanLinks, fit, handle, spentOn } = await import(pathToFileURL(join(scratch, 'chat', 'handler.mjs')).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -145,6 +145,14 @@ expect('a button opens only the scheduler, and a task or a reply needs its words
 ], SCHEDULER), [{ type: 'open', label: 'Open the change', href: `${SCHEDULER}?draft=d1` },
   { type: 'copy', label: 'Copy the reply', text: 'Hello' }, { type: 'task', label: 'Add to to do list', task: { body: 'Send the PO' } }]);
 expect('an answer that made no call costs nothing', spentOn([]), null);
+expect("an answer is its last round's words", answerWords([
+  { text: 'Only the Sprinter is free.', dressed: true }, { text: 'Only the Sprinter is free on Fri, May 7.', dressed: false },
+]), 'Only the Sprinter is free on Fri, May 7.');
+expect('an answer written beside its links, then nothing, keeps those words', answerWords([
+  { text: 'Checking the calendar.', dressed: false }, { text: 'Only the Sprinter is free.', dressed: true }, { text: '', dressed: false },
+]), 'Only the Sprinter is free.');
+expect('words beside a look-up are no answer', answerWords([{ text: 'Checking the calendar.', dressed: false }, { text: ' ', dressed: false }]), '');
+expect('no rounds are no words', answerWords([]), '');
 
 if (failed) { console.log(`\n  FAIL  chat  ${failed} case(s)`); process.exit(1); }
 console.log('   ok   chat');

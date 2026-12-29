@@ -42,8 +42,8 @@
 /* The roster, the lists' windows and the Forms and Quote
    calculator panels open at Carbon's `sm`, 20rem, since what they hold reads
    the same narrower: the roster is a table
-   edge to edge, a name beside a week of 32px squares. The document viewer
-   opens at 24rem. The trip editor's window opens at 24rem, and in front of
+   edge to edge, a name beside a week of 32px squares. A page, a stored file
+   or a form, opens at its paper's width. The trip editor's window opens at 24rem, and in front of
    a narrow board it is 22rem, between Carbon's `sm` and `md`, with Destination, Type and each contact's name and phone on rows of
    their own, the narrowest at which the dates and the passenger and bus
    counts still stand two to a row. A document's window is sized by hand, since its width is
@@ -72,13 +72,14 @@
   --scheduler-scrollbar-w: 0px;
   --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + var(--scheduler-scrollbar-w));
   --scheduler-rail-week-w: calc(var(--scheduler-rail-w) - var(--scheduler-surface-inset) + 7 * var(--rux-layout-size-height-md) + var(--scheduler-week-start) + var(--scheduler-week-end));
-  /* The document viewer; opened larger it leaves its window for one
-     centred over the page (see `.scheduler-viewer[data-expanded]`). */
-  --scheduler-viewer-sm-w: 24rem;
-  --scheduler-viewer-w: var(--scheduler-viewer-sm-w);
-  /* A form on paper wider than the envelope, such as Letter, opens at 36rem,
-     where its 11pt text renders near 8px; the width its window is given replaces it. */
+  /* A document panel, at the lists' width until data.js gives it its page's. */
+  --scheduler-viewer-w: var(--scheduler-list-w);
+  /* A stored file and a form open at 36rem, where a Letter page's 11pt text
+     renders near 8px and the whole page shows in a tall window, and the
+     6 by 9 inch envelope at 32rem, where it does; the width a window is given
+     replaces either. */
   --scheduler-viewer-page-w: 36rem;
+  --scheduler-viewer-envelope-w: 32rem;
   /* The trip editor in front of a narrow board, and its window over any
      other, until it is sized. */
   --scheduler-editor-w: 22rem;
@@ -3237,9 +3238,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 
 /* Each document panel's box: a stored file's, the forms list's and the
    calculator's, Design's `frame-window` over the board as the trip editor's
-   is, beside which data.js places it, at 24rem for a file and the lists'
-   20rem for the forms list and the calculator, which have no expand button. */
-.scheduler-viewer--list { --scheduler-viewer-w: var(--scheduler-list-w); }
+   is, beside which data.js places it, at its page's width for a file or a
+   form and the lists' 20rem for the forms list and the calculator. */
 .scheduler-viewer { --rux-side-panel-modified-size: var(--scheduler-viewer-w); }
 /* A STORED FILE OPENED LARGER stands in a window centred over the page, as
    Carbon's modal stands, a letter page's reading width and the window's

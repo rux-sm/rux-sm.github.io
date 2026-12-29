@@ -18145,8 +18145,6 @@
       column.querySelector(`#${prefix}-close`)?.setAttribute('aria-label', `Close ${VIEWER_NAMES[key].toLowerCase()}`);
       // Only a stored file opens larger, so the copies have no expand button.
       column.querySelector(`#${prefix}-expand`)?.remove();
-      // The forms list and the calculator open at the lists' width, their title level with what they hold; see app.css and overrides.css.
-      column.classList.add('scheduler-viewer--list');
     }
     const byId = part => document.getElementById(part ? `${prefix}-${part}` : prefix);
   const viewerEl = byId();
@@ -18263,13 +18261,12 @@
      OPEN IN NEW TAB IS A STORED FILE'S ALONE. A form opened as a page took the
      board's place and the week with it, and everything the page offers the
      panel already does; the link stays set, as the tab a print falls back to. */
-  function setViewerMode(mode) {
+  function setViewerMode(mode, page) {
     const form = mode === 'form';
     viewerMark = null;
     printOnShow = false;
-    // The page names its form once it draws, so a drag before then keeps no width.
-    viewerForm = null;
-    setToolbarShown(true);
+    setViewerPage(page);
+    setToolbarShown(!!page);
     setViewerBack(null);
     viewerDownload.hidden = form;
     viewerNewTab.hidden = form;
@@ -18386,7 +18383,6 @@
      says so; opening anything else brings the row back. */
   function setToolbarShown(shown) {
     if (viewerToolbar) viewerToolbar.hidden = !shown;
-    showsPage(shown && key !== 'calc');
   }
   /* The page under the toolbar starts below it: the frame's page is told the
      toolbar's height, none while it is hidden, as it loads and whenever the
@@ -18398,62 +18394,53 @@
   }
   if (viewerToolbar) new ResizeObserver(bandToFrame).observe(viewerToolbar);
 
-  /* A FILE OR A FORM IS A PAGE, `paged`, and its window is tall for it; the
-     forms list and the calculator have nothing to read at length and open at
-     the lists' width. The width is the panel's own `--scheduler-viewer-w`,
-     which a person sets by sizing the window. It lasts as long as the page is
-     showing: closing the panel, or going back to the list, returns the panel
-     to its width. */
-  let paged = false;
-  const viewerWindow = floatingWindow(viewerEl, '.rux--side-panel__header', { doc: 'the document', forms: 'Forms', calc: 'the quote calculator' }[key], () => besideEditor(viewerEl, paged), {
-    sized: px => { setViewerWidth(px); keepFormWidth(px); },
-    reset: () => { forgetFormWidth(); setViewerWidth(formWidth()); },
+  /* A FILE OR A FORM IS A PAGE, `viewerPage`, a form's id or FILE_PAGE for any
+     stored file, and its window is tall for it; the forms list and the
+     calculator have nothing to read at length and open at the lists' width.
+     A page opens at the width it reads at: the one last given to its window,
+     kept in this browser, else its paper's, the envelope's own and every
+     other's `--scheduler-viewer-page-w`. The opener names the page before the
+     panel shows, so the window opens at its size, and print.html names it
+     again as the frame moves between the list and a form. A double-click on
+     the window's head, which puts it back in its place, forgets the kept
+     width too. */
+  const FORM_WIDTHS_KEY = 'scheduler.form-widths';
+  const FILE_PAGE = 'file';
+  let viewerPage = null;
+  const viewerWindow = floatingWindow(viewerEl, '.rux--side-panel__header', { doc: 'the document', forms: 'Forms', calc: 'the quote calculator' }[key], () => besideEditor(viewerEl, !!viewerPage), {
+    sized: px => { setViewerWidth(px); keepPageWidth(px); },
+    reset: () => { forgetPageWidth(); setViewerWidth(pageWidth()); },
   });
-  // None is the panel's own width.
+  // None is the panel's own width, the lists'.
   function setViewerWidth(px) {
     if (px) viewerEl.style.setProperty('--scheduler-viewer-w', `${px / remPx()}rem`);
     else viewerEl.style.removeProperty('--scheduler-viewer-w');
   }
-  function showsPage(on) {
-    if (!viewerEl) return;
-    paged = on;
-    if (!on) setViewerWidth(0);
-    viewerWindow?.fit();
-  }
-  /* A FORM OPENS AT THE WIDTH IT READS AT. The width last given to a form's
-     window is kept in this browser by the form's id, so the next quote opens
-     where the last one was left; a form never sized opens by its paper,
-     at `--scheduler-viewer-page-w` when the paper is wider than the 6-inch
-     envelope and at the panel's own width otherwise. The page hands the form
-     up as it draws it, and a stored file, which has none, keeps the panel's
-     width. A double-click on the window's head, which puts it back in its
-     place, forgets the form's kept width too. */
-  const FORM_WIDTHS_KEY = 'scheduler.form-widths';
-  let viewerForm = null;
-  const formWidths = () => {
+  const pageWidths = () => {
     try { return JSON.parse(localStorage.getItem(FORM_WIDTHS_KEY) || '{}') || {}; } catch { return {}; }
   };
-  function storeFormWidths(widths) {
+  function storePageWidths(widths) {
     try { localStorage.setItem(FORM_WIDTHS_KEY, JSON.stringify(widths)); } catch { /* kept for this page only */ }
   }
-  function keepFormWidth(px) {
-    if (!viewerForm) return;
-    storeFormWidths({ ...formWidths(), [viewerForm.id]: Math.round(px / remPx() * 10) / 10 });
+  function keepPageWidth(px) {
+    if (!viewerPage) return;
+    storePageWidths({ ...pageWidths(), [viewerPage]: Math.round(px / remPx() * 10) / 10 });
   }
-  function forgetFormWidth() {
-    if (!viewerForm) return;
-    const { [viewerForm.id]: _, ...rest } = formWidths();
-    storeFormWidths(rest);
+  function forgetPageWidth() {
+    if (!viewerPage) return;
+    const { [viewerPage]: _, ...rest } = pageWidths();
+    storePageWidths(rest);
   }
-  function formWidth() {
-    if (!viewerForm) return 0;
-    const kept = Number(formWidths()[viewerForm.id]);
-    return kept > 0 ? kept * remPx() : viewerForm.inches > 6 ? panelWidth('--scheduler-viewer-page-w') : 0;
+  function pageWidth() {
+    if (!viewerPage) return 0;
+    const kept = Number(pageWidths()[viewerPage]);
+    return kept > 0 ? kept * remPx() : panelWidth(viewerPage === 'envelope' ? '--scheduler-viewer-envelope-w' : '--scheduler-viewer-page-w');
   }
-  function setFormPaper(form) {
-    viewerForm = form?.id ? { id: String(form.id), inches: parseFloat(form.width) || 0 } : null;
-    if (!viewerForm || !paged) return;
-    setViewerWidth(formWidth());
+  // The page the panel shows, or none for the forms list and the calculator.
+  function setViewerPage(page) {
+    if (!viewerEl) return;
+    viewerPage = page || null;
+    setViewerWidth(pageWidth());
     viewerWindow?.fit();
   }
 
@@ -18503,7 +18490,7 @@
   }
 
   // And it says what it did in the board's toast, as the board does.
-  const host = { setFormControls, setFormNote, setViewerHead, setToolbarShown, setViewerBack, setFormLink, setFormPaper, askPrint,
+  const host = { setFormControls, setFormNote, setViewerHead, setToolbarShown, setViewerBack, setFormLink, setViewerPage, askPrint,
     report: window.SchedulerToast.report, setTrip };
 
   // Shows the panel, which the opener has already made room for.
@@ -18554,7 +18541,7 @@
     // Following the trip in focus, with no opener, keeps whose errand the panel is.
     setTrip(trip);
     dropShown();
-    setViewerMode('form');
+    setViewerMode('form', new URL(url, location.href).searchParams.get('form'));
     viewerKind = kind;
     // The controls belong to the frame being replaced, so they go with it and
     // the page hands its own up once it has drawn.
@@ -18596,7 +18583,7 @@
     const from = listOf(opener);
     if (viewerEl && viewerEl.hidden && !(await makeRoom(key, from))) return;
     if (asked !== viewerAsked) return;
-    setViewerMode('file');
+    setViewerMode('file', FILE_PAGE);
     const url = await signedDocumentUrl(doc.file_path);
     if (asked !== viewerAsked) return;
     if (!viewerEl || !url) {
@@ -18701,8 +18688,7 @@
     if (!viewerEl || viewerEl.hidden) return;
     viewerEl.hidden = true;
     viewerEl.removeAttribute('data-expanded');
-    paged = false;
-    setViewerWidth(0);
+    setViewerPage(null);
     viewerDocId = null;
     viewerType = null;
     viewerMark = null;
@@ -18734,7 +18720,7 @@
     viewerAsked++;
     viewerSeq++;
     dropShown();
-    setViewerMode('file');
+    setViewerMode('file', FILE_PAGE);
     setViewerHead(kind);
     setTrip(tripId);
     viewerDocId = null;

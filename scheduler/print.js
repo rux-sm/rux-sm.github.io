@@ -3522,8 +3522,8 @@
       if (value) root.setProperty(prop, value);
       else root.removeProperty(prop);
     }
-    // The panel sizes itself to the form and its paper, or to none on the list.
-    host?.setFormPaper?.(form ? { id: form.id, width: paper?.width } : null);
+    // The panel sizes itself to the form, or to the list.
+    host?.setViewerPage?.(form?.id ?? null);
   }
 
   /* THE SHEET AT THE SIZE THE ROOM ALLOWS. A form keeps the paper's own width

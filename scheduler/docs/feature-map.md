@@ -142,7 +142,7 @@ browser:
 - `scheduler.view`: the bar's rows, Time at the yard, gray confirmed
   trips, Activity, the Cancelled band, Motion, Week starts and the rail's
   sort. Read by the board, the Live map and `components.html`.
-- `scheduler.form-widths`: the width each form's window was last sized to.
+- `scheduler.form-widths`: the width each form's window was last sized to, and a stored file's.
 - `scheduler.chat.sound` and `scheduler.chat.notify`: the team chat's.
 - The theme, which follows the account.
 

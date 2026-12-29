@@ -224,6 +224,8 @@
    bars, so it takes Ant Dark's step. Their green and Apple Light's bars stand
    under 5 to 1 at full ink, so they have no quiet step. */
 [data-theme="rux-100"] { --scheduler-quiet: .94; }
+/* A trip colour chip is rounded as the theme's smallest parts are. */
+[data-theme="rux-100"] .scheduler-swatch { border-radius: var(--frame-radius-small); }
 [data-theme="geist-dark"] { --scheduler-quiet: .94; }
 [data-theme="ant-dark"] { --scheduler-quiet: .92; }
 [data-theme="ant-dark"] .scheduler-bar--green { --scheduler-quiet: 1; }

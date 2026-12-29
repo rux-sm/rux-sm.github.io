@@ -899,7 +899,7 @@
        blocks. -->
   <!-- The documents the head's title lists, filled by data.js from what the
        framed form says it has: every envelope on the trip, one of them ticked. -->
-  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items scheduler-viewer-copies" id="scheduler-viewer-copies" role="menu" tabindex="-1" hidden></ul>
+  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items scheduler-viewer-copies" id="scheduler-viewer-copies" role="menu" tabindex="-1" hidden></ul>
 
 
   <!-- Trip prep's day, opened from its toolbar, filled by departures-panel.js: the days to prep for, then each day of the week ahead. -->
@@ -1296,19 +1296,19 @@
 
   <!-- The bar's context menu, opened by right-clicking a bar. data.js places
        and opens it the same way as the board's menu. -->
-  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items" id="scheduler-bar-menu" role="menu" tabindex="-1" hidden>
-    <!-- Seven groups, parted by rules, the most used first: the trip, with
-         its number beside Open trip; the papers the office makes (its
-         worksheet, quote and invoice); the papers that come back and are
-         uploaded (its itinerary, signed contract and PO), the only items
-         that wear a check; the day on the road (its email thread, the people
-         to call or text, the tracking link, the map and its driver); what
-         the office marks on it; what opens elsewhere; and taking it away.
-         Every item carries the icon its shortcut carries, so the two read
-         alike. data.js hides what cannot act on the bar, and a rule left with
-         nothing between it and the next. -->
+  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons scheduler-bar-menu" id="scheduler-bar-menu" role="menu" tabindex="-1" hidden>
+    <!-- Five groups, parted by rules, the most used first: the trip, with
+         its number beside Open trip; its papers, the ones the office makes
+         (its worksheet, quote and invoice), then the ones that come back and
+         are uploaded (its itinerary, signed contract and PO), the only items
+         that wear a check; the people and the road (its email thread, the
+         people to call or text, the tracking link, the map and the team
+         chat); what the office keeps on it (its marks, its colour, its
+         history and a copy); and taking it away. Every item carries the icon
+         its shortcut carries, so the two read alike. data.js hides what
+         cannot act on the bar, and a rule left with nothing between it and
+         the next. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-open">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-launch"/></svg></div>
       <div class="rux--menu-item__label">Open trip</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-open-note" hidden></div>
@@ -1319,7 +1319,6 @@
          as the Route tab's menu opens it, with the miles its bus rental is
          priced on beside the word, which data.js sets. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-sheet">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-printer"/></svg></div>
       <div class="rux--menu-item__label">Worksheet</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-sheet-note" hidden></div>
@@ -1328,7 +1327,6 @@
          Back returns to that list, with the price sent beside the word once
          Quote sent on the Billing tab records it, which data.js sets. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-quote">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-request-quote"/></svg></div>
       <div class="rux--menu-item__label">Quote</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-quote-note" hidden></div>
@@ -1342,12 +1340,10 @@
          note and whether the item shows. Only the uploaded papers below wear
          a check. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-invoice">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-document"/></svg></div>
       <div class="rux--menu-item__label">Invoice</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-invoice-note" hidden></div>
     </li>
-    <li class="rux--menu-item-divider" role="separator"></li>
     <!-- The trip's three papers, each with the check a confirmed driver
          wears once its file is uploaded, which a press opens: the leg's
          itinerary, the newest signed contract and the newest PO. Without
@@ -1355,19 +1351,16 @@
          upload icon, Upload beside the word, and a press files a PDF as it.
          data.js swaps the icon and the note. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-itinerary">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="rux--icon-indicator--succeeded scheduler-status-icon"><use href="#i-checkmark--filled"/></svg></div>
       <div class="rux--menu-item__label">Itinerary</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-itinerary-note" hidden></div>
     </li>
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-contract">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="rux--icon-indicator--succeeded scheduler-status-icon"><use href="#i-checkmark--filled"/></svg></div>
       <div class="rux--menu-item__label">Contract</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-contract-note" hidden></div>
     </li>
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-po">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="rux--icon-indicator--succeeded scheduler-status-icon"><use href="#i-checkmark--filled"/></svg></div>
       <div class="rux--menu-item__label">PO</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-po-note" hidden></div>
@@ -1377,7 +1370,6 @@
          Email thread link uses, or on a trip without one, with Add beside the
          word, opens the trip on Details with the Email thread box asking. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-thread">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-email"/></svg></div>
       <div class="rux--menu-item__label">Email</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-thread-note" hidden></div>
@@ -1385,7 +1377,6 @@
     <!-- Opens the Contacts window: everyone to call or text about this bar.
          The bell shows while a driver on the bus is to be told of a change. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-contacts">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-phone"/></svg></div>
       <div class="rux--menu-item__label">Call or text</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__due" id="scheduler-bar-menu-contacts-due" hidden><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-notification--filled"/></svg><span class="rux--visually-hidden"></span></div>
@@ -1394,21 +1385,30 @@
          details carry, to text on the day. Hidden by data.js on a bar with no
          bus of the company's. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-track" hidden>
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-copy"/></svg></div>
       <div class="rux--menu-item__label">Copy tracking link</div>
     </li>
     <!-- Opens the Live map on this bar's bus, shown while it is out. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-map">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#r-route"/></svg></div>
       <div class="rux--menu-item__label">Show on map</div>
+    </li>
+    <!-- On a phone's trip screen alone: the week by bus on the trip's week, its bar marked. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-week" hidden>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-calendar"/></svg></div>
+      <div class="rux--menu-item__label">Show in Trips</div>
+    </li>
+    <!-- Opens the team chat with this trip, and its email thread when it has
+         one, as links above the box; team-chat.js. Hidden while the chat is
+         not on the page. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-chat" hidden>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chat"/></svg></div>
+      <div class="rux--menu-item__label">Send to chat</div>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <!-- Shown by data.js once the bar's leg has begun, while Samsara has no
          return for its bus. Its label changes once a person has marked one. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-back" hidden>
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-location"/></svg></div>
       <div class="rux--menu-item__label">Mark as back</div>
     </li>
@@ -1416,7 +1416,6 @@
          open in the editor, as Color is. Its label says which way it marks the
          bar's leg. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-hotel" hidden>
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-building"/></svg></div>
       <div class="rux--menu-item__label">Mark hotel booked</div>
     </li>
@@ -1426,7 +1425,6 @@
          paints Standard with the trip's standard hue, and hides the item for
          the trip open in the editor. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" aria-haspopup="true" aria-expanded="false" id="scheduler-bar-menu-color" data-color-part>
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><span class="scheduler-swatch scheduler-bar--blue" aria-hidden="true"></span></div>
       <div class="rux--menu-item__label">Color</div>
       <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
@@ -1462,41 +1460,22 @@
         </li>
       </ul>
     </li>
-    <li class="rux--menu-item-divider" role="separator"></li>
-    <!-- On a phone's trip screen alone: the week by bus on the trip's week, its bar marked. -->
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-week" hidden>
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-calendar"/></svg></div>
-      <div class="rux--menu-item__label">Show in Trips</div>
-    </li>
-    <!-- Opens the team chat with this trip, and its email thread when it has
-         one, as links above the box; team-chat.js. Hidden while the chat is
-         not on the page. -->
-    <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-chat" hidden>
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chat"/></svg></div>
-      <div class="rux--menu-item__label">Send to chat</div>
-    </li>
     <!-- Opens the History page on this trip's changes alone. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-history">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-recently-viewed"/></svg></div>
       <div class="rux--menu-item__label">History</div>
     </li>
     <!-- A new trip made from this one, on a first day the office gives. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-copy">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-copy"/></svg></div>
       <div class="rux--menu-item__label">Copy trip…</div>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-unassign">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-subtract"/></svg></div>
       <div class="rux--menu-item__label">Take off this vehicle</div>
     </li>
     <li class="rux--menu-item rux--menu-item--danger" role="menuitem" tabindex="0" id="scheduler-bar-menu-cancel">
-      <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-misuse--outline"/></svg></div>
       <div class="rux--menu-item__label">Cancel trip…</div>
     </li>

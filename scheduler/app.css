@@ -3130,6 +3130,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    colour, while a driver on the bus is to be told of a change; its Open trip,
    Invoice, Itinerary and Email carry a note beside the word, such as the
    trip's number, the invoice's number or Upload. */
+.scheduler-bar-menu { min-inline-size: 14rem; }
 .scheduler-bar-menu__due { color: var(--scheduler-mark-warning); }
 .scheduler-bar-menu__due[hidden],
 .scheduler-bar-menu__note[hidden] { display: none; }

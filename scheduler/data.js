@@ -3070,9 +3070,10 @@
     }
     const menu = itemsMenuEl;
     const radio = items.some(i => i.checked !== undefined || i.items);
-    menu.className = radio
-      ? 'rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items'
-      : 'rux--menu rux--menu--sm rux--menu--open rux--menu--shown';
+    // The check's column shows only where an item of the menu itself can be checked; a submenu has its own.
+    menu.className = 'rux--menu rux--menu--sm rux--menu--open rux--menu--shown'
+      + (radio ? ' rux--menu--with-icons' : '')
+      + (items.some(i => i.checked !== undefined) ? ' rux--menu--with-selectable-items' : '');
     menu.setAttribute('aria-label', label);
     const build = (it, radio) => {
       const li = el('li', it.danger ? 'rux--menu-item rux--menu-item--danger' : 'rux--menu-item');
@@ -18346,15 +18347,9 @@
       row.tabIndex = 0;
       row.dataset.viewerPick = String(i);
       row.append(
-        el('div', 'rux--menu-item__selection-icon',
-          ...(pick.checked ? [] : [])),
-        el('div', 'rux--menu-item__icon'),
+        el('div', 'rux--menu-item__selection-icon', ...(pick.checked ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : [])),
         el('div', 'rux--menu-item__label', pick.label),
       );
-      if (pick.checked) {
-        row.querySelector('.rux--menu-item__selection-icon')
-          .replaceChildren(svgUse('#i-checkmark', '16', '0 0 20 20'));
-      }
       return row;
     }));
   }

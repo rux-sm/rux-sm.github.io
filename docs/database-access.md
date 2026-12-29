@@ -41,7 +41,10 @@ ask `is_owner()` in `owner_read` and `owner_all`, and so does their private
 bucket `ln-confirmations`: a screen's whole text rests on Infor's help, so no
 other account reads it. What a reader writes in Learn, `platform.ln_learning`,
 asks in `own_all` that the row is the reader's and that
-`can_open_app('notes')` lets the account in.
+`can_open_app('notes')` lets the account in. What the owner asked in Ask,
+`platform.ln_questions`, is read by its asker in `own_read` and written only by
+the `notes-ask` function, which alone reads the Claude keys in
+`platform.claude_keys`, a table with no rule and no grant to any account.
 
 Games' own rows, in `emu_saves`, `emu_macs`, `emu_cards`, `emu_playlists`,
 `emu_pokemon_banks` and `emu_files`, carry the account they belong to and ask, in `own_all`, that it is the

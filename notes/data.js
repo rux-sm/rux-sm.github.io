@@ -18,6 +18,10 @@
    every account that can open Notes reads. Atlas sends them; a page asks
    for links that last ten minutes and draws them.
 
+   WHAT WAS ASKED, the function notes-ask: the owner's question goes to it and
+   its answer comes back from the library through Claude, with the pages it
+   cites. The function keeps the key, the monthly limit and each question.
+
    WHAT A READER STUDIES, platform.ln_learning: one row for each account and
    topic on the Learn page, holding what they wrote and where they are. Every
    account that can open Notes reads and changes its own rows and no others.
@@ -61,6 +65,16 @@
       const { data: row, error } = await db().from('ln_private').select('body').eq('id', id).maybeSingle();
       fail(error);
       return row?.body ?? null;
+    },
+
+    // What the function answers, or {error} with its word for what went wrong.
+    async ask(body) {
+      try {
+        const { data: answer, error } = await client.functions.invoke('notes-ask', { body });
+        if (!error) return answer;
+        const said = await error.context?.json?.().catch(() => null);
+        return { error: said?.error || 'unavailable' };
+      } catch { return { error: 'unavailable' }; }
     },
 
     // Every topic this account has started on the Learn page.

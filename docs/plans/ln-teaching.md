@@ -114,7 +114,7 @@ asked again beside new ones.
 
 ### Left out
 
-Scores and streaks, an answer from Claude inside Notes, locked topics,
+Scores and streaks, an answer from Claude in a topic, locked topics,
 reminders by email or phone, and a topic the reader writes on the page.
 
 ## Questions

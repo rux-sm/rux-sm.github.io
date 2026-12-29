@@ -30,6 +30,11 @@ A documentation site, one file per page, with a walked mode inside it:
   session and idea, and `rank.js` puts the best answers first.
   `tools/check-search.mjs` asks it the questions in
   `tools/search-questions.json`; a question that found nothing is added there.
+- **Ask**, on Search, answers the owner's question from the guides and the
+  private shelf, with links to the pages it cites. `ask.js` is its behaviour and
+  `ask/` the Edge Function `notes-ask`, which runs on `ruxio-apps`, keeps the
+  Claude key linked on Account settings, and stops at a monthly limit.
+  `tools/check-ask.mjs` runs it against a stand-in Claude.
 - **A task's screenshot** shows under its step, in the Document and Guided,
   to an account that can open Notes; `data.js` reads it from the private
   `ln-screens` bucket, which atlas's `tools/sync.py` fills.

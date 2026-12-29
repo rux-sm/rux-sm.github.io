@@ -499,7 +499,8 @@ ${body}
 <script src="${at('data.js')}"></script>
 ${active === 'search' ? `<script src="${at('rank.js')}"></script>
 ` : ''}<script src="${at('app.js')}"></script>${learns ? `
-<script src="${at('learn.js')}"></script>` : ''}
+<script src="${at('learn.js')}"></script>` : ''}${active === 'search' ? `
+<script src="${at('ask.js')}"></script>` : ''}
 </body>
 </html>
 `;
@@ -1336,6 +1337,10 @@ const searchIndex = () => [
 ];
 const searchPage = () => page('Search — Notes', 'search', column(`<h1 class="rux--type-productive-heading-05">Search</h1>
 ${searchBox('find')}
+<section class="notes-answer" data-asks hidden>
+<div><button type="button" class="rux--btn rux--btn--primary rux--btn--md rux--layout--size-md" data-ask disabled>Ask</button></div>
+<div class="notes-answer__out" data-answer role="status"></div>
+</section>
 <h2 class="rux--type-productive-heading-03" data-count hidden></h2>
 <div class="notes-results" id="results"></div>`, 'full'));
 

@@ -57,8 +57,8 @@ never changes leaves only the topic to learn.
   after it, so no step of a guide is written twice.
 - **My card is a page of its own,** opened from any step, and shows everything
   the reader wrote for the topic. **Copy for Claude** copies it to paste into a
-  chat, where Claude says what is missing; an answer inside Notes would cost
-  money each time and need a secret key on a server.
+  chat, where Claude says what is missing; Ask, in
+  [notes-ask.md](notes-ask.md), answers questions and does not mark Learn's.
 
 ### Where the content comes from
 

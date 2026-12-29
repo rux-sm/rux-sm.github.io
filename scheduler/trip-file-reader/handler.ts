@@ -93,11 +93,11 @@ export type Usage = {
   cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null
 }
 
-// Dollars per million tokens, in and out, by the model the API says answered.
-// Dollars per million tokens: read fresh, written out, and read from the
-// cache where a model's price is not a tenth of reading fresh.
+// Dollars per million tokens, by the model the API says answered: read fresh,
+// written out, and read from the cache where that is not a tenth of reading
+// fresh.
 export const PRICES: Record<string, [number, number, number?]> = {
-  'claude-opus-5-5': [4, 20, 0.2], 'claude-opus-5': [5, 25], 'claude-opus-4-8': [5, 25], 'claude-opus-4-7': [5, 25],
+  'claude-opus-5-6': [4, 20, 0.2], 'claude-opus-5-5': [4, 20, 0.2], 'claude-opus-5': [5, 25], 'claude-opus-4-8': [5, 25], 'claude-opus-4-7': [5, 25],
   'claude-sonnet-5-5': [2, 10, 0.1], 'claude-sonnet-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5],
   'claude-fable-5-2': [8, 40, 0.2], 'claude-fable-5-1': [10, 50, 0.25],
 }

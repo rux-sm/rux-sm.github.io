@@ -180,6 +180,14 @@
 .notes-list small { display: block; margin-block-end: .125rem; font-size: .8125rem; }
 .notes-list .rux--tag { margin-block-start: .25rem; }
 .notes-results { display: grid; gap: 1.5rem; }
+/* Ask, under the search box: its button, then the answer over the pages it
+   came from. An answer's lines are its own, a step to a line. */
+.notes-answer, .notes-answer__out { display: grid; gap: 1rem; }
+.notes-answer[hidden], .notes-answer__out:empty { display: none; }
+.notes-answer__said { display: grid; gap: .75rem; }
+.notes-answer__said p { margin: 0; line-height: 1.5; white-space: pre-line; }
+/* The button's own padding stands outside, so its words line up with the answer. */
+.notes-answer__mark { margin-inline-start: -1rem; }
 .notes-fold { display: grid; gap: .75rem; padding-inline-end: 1rem; }
 .notes-fold p { margin: 0; line-height: 1.5; }
 /* A section a link opens stops below the page's header, not under it. */

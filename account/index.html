@@ -229,6 +229,36 @@
             </div>
           </fieldset>
 
+          <!-- The Claude key that Notes' Ask uses, for the owner only: which key
+               is linked by its last four characters, this month's spending,
+               and Link or Remove, by claude.js. A div carries `hidden`, since
+               Carbon styles the fieldset. -->
+          <div id="acct-claude" hidden>
+            <fieldset class="rux--fieldset">
+              <legend class="rux--label rux--type-heading-compact-01">Claude</legend>
+              <div class="rux--stack-vertical rux--stack-scale-5">
+                <p class="rux--type-body-01" id="acct-claude-status" role="status">Checking…</p>
+                <div id="acct-claude-link" hidden>
+                  <form class="rux--stack-vertical rux--stack-scale-5">
+                    <div class="rux--form-item rux--text-input-wrapper">
+                      <div class="rux--text-input__label-wrapper">
+                        <label class="rux--label" for="acct-claude-key">Claude API key</label>
+                      </div>
+                      <div class="rux--text-input__field-outer-wrapper">
+                        <div class="rux--text-input__field-wrapper">
+                          <input id="acct-claude-key" class="rux--text-input" type="password" autocomplete="off" spellcheck="false">
+                        </div>
+                      </div>
+                      <div class="rux--form__helper-text">Make one in the Claude Console under API keys. It's checked before it's kept.</div>
+                    </div>
+                    <div><button type="submit" class="rux--btn rux--btn--tertiary rux--btn--sm" id="acct-claude-save">Link key</button></div>
+                  </form>
+                </div>
+                <div id="acct-claude-linked" hidden><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm" id="acct-claude-remove">Remove key</button></div>
+              </div>
+            </fieldset>
+          </div>
+
           <!-- Access, for the owner only: every account with a checkbox per
                app, filled and saved by data.js. A div carries `hidden`, since
                the table container inside is styled by Carbon. The table is
@@ -338,5 +368,6 @@
 
 <script src="/account/app.js"></script>
 <script src="/account/data.js"></script>
+<script src="/account/claude.js"></script>
 </body>
 </html>

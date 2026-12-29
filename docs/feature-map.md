@@ -24,7 +24,7 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 | Log in | `/login/?next=<path>` | open to anyone | `login/app.js`, `account.js` |
 | About | `/login/about.html`, from About on the log-in page | open to anyone | `login/about.html` |
 | Privacy | `/login/privacy.html`, from Privacy on the log-in page | open to anyone | `login/privacy.html` |
-| Account settings | `/account/` | a log-in | `account/app.js`, `account/data.js` |
+| Account settings | `/account/` | a log-in | `account/app.js`, `account/data.js`, `account/claude.js` |
 | Allow access | `/oauth/consent/?authorization_id=` | a Scheduler log-in; sent there by an app asking | `oauth/consent/app.js` |
 | Not found | any address with no file; old app folders forward | — | `404.html` |
 
@@ -65,6 +65,7 @@ logged out at once.
 | Display name | Profile | — | `account/app.js` |
 | Theme | seven radios, fewer than the panel's select | — | `account/app.js` |
 | Log out | Account | a log-in | `account/app.js` |
+| Claude: Link key, Remove key, this month's spending | above Access on `/account/`, not on the Scheduler's | the owner | `account/claude.js`, `notes/ask/` |
 | Access | a table of people and apps, Discard and Save, and a question before a tick is taken away | the owner | `account/data.js` |
 
 Access saves through `set_account_apps`; a test never presses its Save.

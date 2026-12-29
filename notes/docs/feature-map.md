@@ -92,6 +92,7 @@ it lasts until the page closes. Every row is `learn.js`, over markup from
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
 | Results as you type, for a question or a name | Search: the best eight first, then the rest as Tasks, Processes, Problems, Sessions, Ideas, ten each with Show all | — | `app.js`, `rank.js` |
+| Ask, with its pages and Not right | under the search box; an answer sits above the results, and the next question may follow on from it | the owner, and a Claude key linked on Account settings | `ask.js`, `ask/`, `data.js` |
 | Code copy chip | a session's page | — | `build-views.mjs` |
 | The full text | a session's or idea's page | the owner | `data.js` |
 | The order-to-shipment grid | the first idea on Ideas, its lines drawn in the browser | — | `app.js` |

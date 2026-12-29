@@ -65,8 +65,11 @@ the question goes home to atlas as something to find out.
 - **It reads the pages the site already publishes,** `notes/search.json` and
   `notes/data/atlas/`, so an answer matches the page and nothing is copied into
   the database.
+- **It reads the published guides and the private shelf, and nothing else of
+  atlas.** Reviews, open questions and settings stay home, because they can name
+  people and hold what is not proven, and `evidence/` never leaves.
 - **The private shelf is read with the asker's own log-in,** so
-  `platform.ln_private`'s rule decides who sees it. It is searched by heading
+  `platform.ln_private`'s rule decides who sees it. It is searched by section
   and sent one section at a time, because its longest page is about 70,000
   characters.
 - **The model is `claude-opus-5-6` at `medium` effort, with fallbacks on,** and
@@ -86,7 +89,7 @@ the question goes home to atlas as something to find out.
 - **It may be the same key the Scheduler uses,** pasted again here, because the
   two projects share nothing. A second key from the same Console account is
   better: it costs nothing, and either can be turned off alone.
-- **The function keeps the monthly limit itself,** by adding up what its own
+- **The function keeps the monthly limit itself, $10,** by adding up what its own
   answers cost and refusing the next one at the limit, so it holds even when
   the key is shared. The Account page shows what is spent this month.
 - **Each question is a row in one new table, `platform.ln_questions`:** the
@@ -128,25 +131,11 @@ the question goes home to atlas as something to find out.
 
 ## Questions
 
-1. [notes-learn.md](notes-learn.md) and [ln-teaching.md](ln-teaching.md) both
-   leave out answers from Claude inside Notes, for the cost and the secret key.
-   Does this plan replace that?
-2. What is the most it may spend in a month? $10 is suggested.
-3. May it read the private shelf for the owner? That text rests on Infor's
-   help, it would go to the Claude API, and this model keeps it for 30 days.
-   Without it, Ask knows the guides but not what each field means.
+None open.
 
 ## Tasks
 
-- [ ] Change the lines in notes-learn.md and ln-teaching.md that question 1
-      names, and keep Learn's own rules there.
-- [ ] Add `platform.ln_questions` and `platform.claude_keys`, their SQL shown to
-      rux first, and add them to `docs/database-access.md`.
-- [ ] Run atlas's `tools/sync.py`, so the shelf holds every session and idea.
-- [ ] Build `notes-ask` with its check, and deploy it.
-- [ ] Put the Claude part on the Account page, with Link, Remove and this
-      month's spending, and rux links a key.
-- [ ] Put Ask on the Search page, with its answer, links and Not right.
+- [ ] rux links a key on the Account page.
 - [ ] Make a paid run of about 30 of the questions on rux's yes, and settle the model
       and effort.
 - [ ] Put Ask about this step in Guided's Stuck? fold.

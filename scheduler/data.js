@@ -15235,30 +15235,56 @@
   }
   window.SchedulerPanels = { room: makeRoom, press: pressToggle, place: placeRoom, listOf, recordPlace, phone: phoneBoard };
 
-  /* THE TOOLBAR IS TIGHT where its controls do not all fit at their full
-     size: `Today` and New trip then give way to their rows in the ⋮, and the
-     week's buttons take less inset, in app.css. What fits depends on the
-     theme's buttons and the month's name as much as on the width, so it is
-     measured rather than set at a width: the toolbar is laid out loose and
-     read, then marked, in one pass, so no frame shows the loose row and the
-     decision never reads its own outcome. It runs whenever the room changes
-     and whenever a control's own size does, as a theme or a font changes it.
-     The mark is on the toolbar, so the pass restyles the toolbar alone, and
-     on the root for the ⋮'s rows, which stand outside the page. */
+  /* THE BAR SHOWS THE SHORTCUTS TICKED IN THE ⋮ THAT IT HAS ROOM FOR. Where
+     they do not all fit they leave from the menu's last to its first, New
+     trip, each still a row of the ⋮. Where even none leaves too little room
+     the toolbar is tight: `Today` gives way to its row and the week's button
+     takes less inset, in app.css, and the shortcuts come back into what that
+     frees. What fits depends on the theme's buttons and the month's name as
+     much as on the width, so it is measured rather than set at a width: the
+     toolbar is laid out loose and read, then marked, in one pass, so no frame
+     shows the loose row and the decision never reads its own outcome. It runs
+     whenever the room changes and whenever a control's own size does, as a
+     theme or a font changes it. The mark is on the toolbar, so the pass
+     restyles the toolbar alone, and on the root for the ⋮'s Today, which
+     stands outside the page. A phone's bar has its two views in the
+     shortcuts' place. `scheduler:shortcuts` says the bar shows others than it
+     did, which to-do-list.js follows with the ⋮'s dot. */
   const toolbarEl = document.querySelector('.scheduler-toolbar');
   const stripEl = document.getElementById('scheduler-toolbar-strip');
+  const shortcutButton = name => toolbarEl.querySelector(`[data-shortcut="${name}"]`);
+  let barShows = null;   // what the last pass left on the bar
   function fitToolbar() {
     if (!toolbarEl || !stripEl) return;
+    const over = () => stripEl.scrollWidth > stripEl.clientWidth;
+    const ticked = phoneBoard.matches ? [] : SHORTCUTS.filter(name => view.shortcuts.includes(name));
+    const put = (name, on) => { shortcutButton(name).hidden = !on; };
     toolbarEl.removeAttribute('data-room');
-    const tight = stripEl.scrollWidth > stripEl.clientWidth;
-    if (tight) toolbarEl.setAttribute('data-room', 'tight');
+    for (const name of SHORTCUTS) put(name, ticked.includes(name));
+    const fits = [...ticked];
+    while (fits.length && over()) put(fits.pop(), false);
+    const tight = over();
+    if (tight) {
+      toolbarEl.setAttribute('data-room', 'tight');
+      for (const name of ticked) {
+        put(name, true);
+        if (over()) { put(name, false); break; }
+        fits.push(name);
+      }
+    }
     if (tight !== document.documentElement.hasAttribute('data-scheduler-room')) {
       if (tight) document.documentElement.setAttribute('data-scheduler-room', 'tight');
       else document.documentElement.removeAttribute('data-scheduler-room');
     }
+    const now = `${phoneBoard.matches} ${fits}`;
+    if (now === barShows) return;
+    barShows = now;
+    document.dispatchEvent(new CustomEvent('scheduler:shortcuts'));
   }
   if (toolbarEl && 'ResizeObserver' in window) {
     const sized = new ResizeObserver(() => fitToolbar());
+    // Its own width too, which the drivers' week takes from and gives back over its motion.
+    sized.observe(toolbarEl);
     for (const control of toolbarEl.querySelectorAll('button')) sized.observe(control);
   }
 
@@ -15317,7 +15343,6 @@
     for (const p of all) if (p.el) p.el.inert = !!front && p.name !== front;
 
     frameEl.style.setProperty('--scheduler-room', `${Math.max(0, Math.round(board - railWidth(railWeek)))}px`);
-    fitToolbar();
 
     /* WHICH BOARD IT IS, `data-board` on the page: compact on a phone, whose
        week week-views.js draws; narrow where three of the strip's days do not
@@ -15326,6 +15351,7 @@
        makes the week itself a different week. */
     const compact = phoneBoard.matches;
     if (!open.some(p => p.kind === 'record')) recordBeside = false;
+    for (const p of all) if (!p.open) viewersBeside.delete(p.el);
     for (const w of floatingWindows) w.float(!overlay);
     const kind = compact ? 'compact' : overlay ? 'narrow' : null;
     if (kind !== pageEl.getAttribute('data-board')) {
@@ -15345,6 +15371,8 @@
     else document.documentElement.removeAttribute('data-scheduler-board');
     askWeek();
     dressRail();
+    // Once the board is the kind it is, since a narrow one gives the toolbar the drivers' room.
+    fitToolbar();
 
     /* The drivers' week opening or closing moves the board without always
        resizing its grid, so the trip card, fixed to the window, is placed again once the
@@ -15389,15 +15417,21 @@
       right: Math.min(editor.x + editor.w + rem, document.documentElement.clientWidth - rem - w),
     };
   }
-  /* A document panel's is beside the editor's, on its left, or on its right
-     where another stands there: a file or a form is read while its trip is edited.
-     Showing a page, `paged`, it is as tall as the editor, and otherwise a
-     list's height from the same top. */
-  function besideEditor(el, paged) {
+  /* A document panel's is the middle of the page, or beside a record that
+     stands there, on its left and then its right; and where a trip is open or
+     opens while the panel is, beside the trip, since a file or a form is read
+     while its trip is edited. It stays there once the trip closes. Showing a
+     page, `paged`, it is as tall as the editor, and otherwise a list's height
+     from the same top. */
+  const viewersBeside = new Set();
+  function viewerPlace(el, paged) {
     const w = ownWidth(el, '--scheduler-viewer-w');
     const { y, h } = windowTall();
+    if (tripEl && !tripEl.hidden) viewersBeside.add(el);
     const { left, right } = editorSides(w);
-    return [left, right].map(x => ({ x, w, y, h: paged ? h : Math.min(panelWidth('--scheduler-window-h'), h) }));
+    const middle = (document.documentElement.clientWidth - w) / 2;
+    return (viewersBeside.has(el) ? [left, right] : [middle, left, right])
+      .map(x => ({ x, w, y, h: paged ? h : Math.min(panelWidth('--scheduler-window-h'), h) }));
   }
   /* A record's is the editor's own, a second and a third standing right and
      left of it, and where a trip is open or opens while a record is, beside the
@@ -15496,11 +15530,18 @@
      still; or off, nothing moving. It starts calm for a computer set to
      reduce motion. */
   const MOTIONS = ['full', 'calm', 'off'];
+  /* `shortcuts` is which of the ⋮'s rows have a button on the bar too, by the
+     `data-shortcut` each carries, in the menu's order. */
+  const viewMenu = document.getElementById('scheduler-view-menu');
+  const viewTrigger = document.getElementById('scheduler-view-trigger');
+  const shortcutRows = [...viewMenu?.querySelectorAll(':scope > [data-shortcut]') || []];
+  const SHORTCUTS = shortcutRows.map(row => row.dataset.shortcut);
   /* `weekStart` is the week's first day, one of week.js's WEEK_STARTS.
      `sunday` is the key it replaced, still written beside it so a tab running
      the older script reads a Sunday start. */
   const view = { weekStart: 'monday', sunday: false,
     yard: false, grayConfirmed: false, activity: false, equipment: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority',
+    shortcuts: ['new', 'tasks', 'prep'],
     // A phone's week, as its buses or its trips.
     week: 'buses' };
   const { VIEW_KEY } = window.SchedulerWeek;
@@ -15510,6 +15551,7 @@
     if (MOTIONS.includes(saved.motion)) view.motion = saved.motion;
     if (['priority', 'name', 'left'].includes(saved.railSort)) view.railSort = saved.railSort;
     if (['trips', 'buses'].includes(saved.week)) view.week = saved.week;
+    if (Array.isArray(saved.shortcuts)) view.shortcuts = SHORTCUTS.filter(name => saved.shortcuts.includes(name));
     view.weekStart = window.SchedulerWeek.weekStartOf(saved);
   } catch { /* no storage, or nothing worth reading: the defaults stand */ }
   // Set before `cursor` is first computed below, because `firstDayOf` reads it
@@ -15527,22 +15569,56 @@
     } catch { /* no storage: kept for this page only */ }
   }
 
-  /* CANCELLED, the ⋮'s row for the row of cancelled trips under No bus, whose
-     words say what a press does. Like every toggle in the bar it starts off
-     on each load and is not kept with the view. Turning it on reads the
-     cancelled trips with the week, so the board is drawn afresh. */
+  // A menu's check: whether it is on, said and drawn.
+  const tickItem = (item, on) => {
+    item.setAttribute('aria-checked', String(on));
+    item.querySelector('.rux--menu-item__selection-icon')?.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
+  };
+
+  /* CANCELLED, the check in the ⋮'s Show for the row of cancelled trips under
+     No bus. Like every toggle in the bar it starts off on each load and is
+     not kept with the view. Turning it on reads the cancelled trips with the
+     week, so the board is drawn afresh. */
   const cancelledRow = document.getElementById('scheduler-menu-cancelled');
   function setShowCancelled(on) {
     showCancelled = on;
-    const label = cancelledRow?.querySelector('.rux--menu-item__label');
-    if (label) label.textContent = on ? 'Hide cancelled trips' : 'Show cancelled trips';
+    if (cancelledRow) tickItem(cancelledRow, on);
     stripData = null;
     show();
   }
-  cancelledRow?.addEventListener('click', () => { closeViewMenu(); setShowCancelled(!showCancelled); });
+  cancelledRow?.addEventListener('click', () => setShowCancelled(!showCancelled));
 
-  const viewMenu = document.getElementById('scheduler-view-menu');
-  const viewTrigger = document.getElementById('scheduler-view-trigger');
+  /* A ROW OF THE ⋮ AND ITS SHORTCUT ON THE BAR DO ONE THING, `run`, handed the
+     button the focus goes back to: the shortcut itself, or a row's ⋮. */
+  const closeViewMenu = () => { if (viewMenu) { window.Rux?.menu?.close?.(viewMenu); viewMenu.hidden = true; } };
+  function onShortcut(name, run) {
+    shortcutRows.find(row => row.dataset.shortcut === name)?.addEventListener('click', () => { closeViewMenu(); run(viewTrigger); });
+    toolbarEl?.querySelector(`[data-shortcut="${name}"]`)?.addEventListener('click', e => run(e.currentTarget));
+  }
+
+  /* BAR SHORTCUTS, a check for each row that can have a button on the bar, in
+     the row's own words. The bar follows each press, and the choice is kept
+     with the view. */
+  const shortcutsMenu = document.getElementById('scheduler-shortcuts-menu');
+  shortcutsMenu?.append(...shortcutRows.map(row => {
+    const item = el('li', 'rux--menu-item');
+    item.setAttribute('role', 'menuitemcheckbox');
+    item.tabIndex = -1;
+    item.dataset.pick = row.dataset.shortcut;
+    item.append(el('div', 'rux--menu-item__selection-icon'),
+      el('div', 'rux--menu-item__label', row.querySelector('.rux--menu-item__label').textContent));
+    tickItem(item, view.shortcuts.includes(item.dataset.pick));
+    return item;
+  }));
+  shortcutsMenu?.addEventListener('click', e => {
+    const item = e.target.closest('[data-pick]');
+    if (!item) return;
+    const on = item.getAttribute('aria-checked') !== 'true';
+    view.shortcuts = SHORTCUTS.filter(name => (name === item.dataset.pick ? on : view.shortcuts.includes(name)));
+    tickItem(item, on);
+    saveView('shortcuts');
+    fitToolbar();
+  });
 
   /* The week picker starts its calendar's rows on Sunday for a Sunday start
      and on Monday otherwise; `setRange` sets how many days it marks, the
@@ -15572,13 +15648,9 @@
     window.SchedulerActivity?.show(view.activity);
     for (const item of viewMenu?.querySelectorAll('[data-view], [data-motion], [data-week-start]') || []) {
       const key = item.dataset.view;
-      const on = item.dataset.motion ? view.motion === item.dataset.motion
+      tickItem(item, item.dataset.motion ? view.motion === item.dataset.motion
         : item.dataset.weekStart ? view.weekStart === item.dataset.weekStart
-        : !!view[key];
-      item.setAttribute('aria-checked', String(on));
-      // The menu's own switches have no icon, so their check stands in its place; a submenu's choices have the check's column.
-      const slot = item.querySelector(':scope > :is(.rux--menu-item__selection-icon, .rux--menu-item__icon)');
-      slot.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
+        : !!view[key]);
     }
     window.Rux?.schedule?.fit?.();
   }
@@ -15631,10 +15703,6 @@
      the corner as the rail's Sort does, and where the theme draws none of the
      three, the toolbar's ⋮ holds their rows in a submenu a column. A pick
      sorts at once and shuts the menu, as every menu's does. */
-  const tickItem = (item, on) => {
-    item.setAttribute('aria-checked', String(on));
-    item.querySelector('.rux--menu-item__selection-icon')?.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
-  };
   function tickFleetMenu(menu) {
     const most = window.SchedulerFleetSort.mostSeats(stripRows.filter(r => r.bus).map(r => r.bus));
     for (const item of menu.querySelectorAll('.rux--menu-item')) {
@@ -17660,230 +17728,6 @@
     ringBar(ref, seated ? 'scheduler-bar--saved' : 'scheduler-bar--refused');
   }
 
-  /* ── Suggest drivers, for the board's range ──
-     Every bus whose Driver seat wants a driver is a row: empty, declined and
-     pending assignment ticked; not sent unticked, and listed only while a free
-     driver of better priority exists. Pending response and confirmed are left
-     alone, as are a vehicle with no bus yet, since a driver is chosen for a
-     bus, a placeholder trip, which is not booked yet, and the trip in the
-     editor, which holds its drivers unsaved. The rows are planned earliest
-     leg first, each ticked suggestion standing in its seat for the rows after
-     it, so no driver is suggested for two buses on one day and the days it
-     adds count. A tick or a pick plans again. Apply saves a trip at a time. */
-  const suggestModal = document.getElementById('scheduler-suggest-modal');
-  const suggestList = document.getElementById('scheduler-suggest-list');
-  const suggestText = document.getElementById('scheduler-suggest-text');
-  const suggestApply = document.getElementById('scheduler-suggest-apply');
-  const suggestDay = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-  let suggest = null;
-  let suggestSeq = 0;
-
-  function suggestRows(range) {
-    const rows = [];
-    for (const trip of panelIndex.trips.values()) {
-      if (trip.cancelled_at || window.SchedulerBilling.placeholder(trip)) continue;
-      if (editing?.id != null && String(editing.id) === String(trip.id)) continue;
-      const legs = legsOf(trip);
-      for (const l of legs) {
-        if (!datesOverlap(range, l)) continue;
-        for (const assign of trip.trip_assignments || []) {
-          if (legKeyOfVehicle(trip, assign) !== l.key || assign.bus_id == null) continue;
-          const now = crewOf(trip, assign, panelIndex.driversById, panelIndex.statuses)
-            .find(c => c.role === 'driver' && !c.needed) ?? null;
-          const state = now ? now.status.value : 'empty';
-          if (state === 'pending-response' || state === 'confirmed') continue;
-          rows.push({
-            key: String(assign.id), trip, assign, now, state, split: legs.length > 1,
-            leg: { leg: l.leg, from: l.from, to: l.to, ends: l.ends, depart: l.depart, back: l.back, backDays: l.backDays, departDays: l.departDays },
-            ticked: state !== 'off', choice: null, pick: null, options: [], error: null,
-          });
-        }
-      }
-    }
-    return rows.sort((a, b) => a.leg.from.localeCompare(b.leg.from)
-      || String(a.trip.destination ?? '').localeCompare(String(b.trip.destination ?? ''))
-      || (a.assign.position ?? 0) - (b.assign.position ?? 0));
-  }
-
-  // The trips read around the range, with each ticked suggestion so far in its seat.
-  const withStand = (nearby, stand) => (!stand.size ? nearby : {
-    ...nearby,
-    trips: nearby.trips.map(t => ({ ...t, trip_assignments: (t.trip_assignments || []).map(a => {
-      if (!stand.has(String(a.id))) return a;
-      const others = (a.trip_drivers || []).filter(d => (d.role || 'driver') !== 'driver');
-      return { ...a, trip_drivers: [...others, { driver_id: stand.get(String(a.id)), role: 'driver' }] };
-    }) })),
-  });
-
-  function planSuggest() {
-    const stand = new Map();
-    const active = [...panelIndex.driversById.values()].filter(d => !d.status || d.status === 'active');
-    for (const row of suggest.rows) {
-      const fit = fitFor(withStand(suggest.nearby, stand), row.leg, { assignmentId: row.assign.id });
-      // Never the driver there now, nor one already in another seat on this bus.
-      const skip = new Set((row.assign.trip_drivers || []).map(d => String(d.driver_id)));
-      // The trip's crew beside this Driver seat, each ticked suggestion on it in its seat.
-      const [planned] = withStand({ trips: [row.trip] }, stand).trips;
-      row.crew = tripCrew(planned, row.leg)
-        .filter(c => !(String(c.assignmentId) === String(row.assign.id) && c.role === 'driver'))
-        .map(c => panelIndex.driversById.get(c.driverId)).filter(Boolean);
-      row.options = rankDrivers(active.filter(d => !skip.has(String(d.id))), fit, row.crew, row.trip.id).filter(r => !r.busy);
-      if (row.choice != null && !row.options.some(r => String(r.d.id) === row.choice)) row.choice = null;
-      // A pick by hand stands; otherwise the automatic order, which may find no one rested.
-      row.pick = (row.choice != null ? row.options.find(r => String(r.d.id) === row.choice) : autoPicks(row.options)[0]) ?? null;
-      if (row.ticked && row.pick) stand.set(row.key, row.pick.d.id);
-    }
-  }
-
-  const suggestDates = l => (l.from === l.to ? suggestDay.format(parseISO(l.from))
-    : `${suggestDay.format(parseISO(l.from))} – ${suggestDay.format(parseISO(l.to))}`);
-  const SUGGEST_STATE = { empty: 'No driver', off: 'Not sent', declined: 'Declined', 'pending-assignment': 'Pending assignment' };
-
-  function drawSuggest(focusId) {
-    const { rows } = suggest;
-    suggestList.replaceChildren(...rows.map(row => {
-      const id = `scheduler-suggest-${row.key}`;
-      const li = el('li', 'scheduler-suggest__row');
-      const where = [
-        row.split ? (row.leg.leg === 'return' ? 'Pickup' : 'Drop-off') : null,
-        histBusName(row.assign.bus_id),
-      ].filter(Boolean).join(' · ');
-      const check = checkField(id, `${row.trip.destination || 'Trip'} · ${suggestDates(row.leg)} · ${where}`, row.ticked && !!row.pick);
-      const box = check.querySelector('input');
-      box.dataset.suggestRow = row.key;
-      box.disabled = !row.pick;
-      const body = el('div', 'scheduler-suggest__body');
-      body.appendChild(el('p', 'rux--type-helper-text-01 scheduler-suggest__now', row.now
-        ? `Now: ${crewName(row.now)} · ${SUGGEST_STATE[row.state]}` : 'Now: no driver'));
-      if (row.options.length) {
-        // With no one free and rested, the select opens on a blank, and a pick by hand is the only way.
-        const pick = selectField(`${id}-driver`, 'Suggested driver', row.pick ? String(row.pick.d.id) : '', [
-          ...(row.pick ? [] : [['', 'No rested driver: choose one']]),
-          ...row.options.map(r => [String(r.d.id),
-            [r.d.name || r.d.short_name || 'Unnamed driver', r.lapse, r.apart, r.detail, r.near].filter(Boolean).join(' · ')]),
-        ]);
-        pick.querySelector('select').dataset.suggestPick = row.key;
-        body.appendChild(pick);
-      } else {
-        body.appendChild(el('p', 'rux--type-helper-text-01', 'No driver is free on these days.'));
-      }
-      if (row.error) body.appendChild(el('p', 'rux--type-helper-text-01 scheduler-suggest__error', `Not saved: ${row.error}`));
-      li.append(check, body);
-      return li;
-    }));
-    const n = rows.filter(r => r.ticked && r.pick).length;
-    suggestApply.disabled = !n;
-    suggestApply.textContent = n ? `Apply ${n}` : 'Apply';
-    if (focusId) document.getElementById(focusId)?.focus();
-  }
-
-  /* Reads the trips around the board's range and lists the rows. `keep`
-     names rows to keep, by bus row, with their pick and error, after an Apply
-     that saved only some: those are the only rows then. */
-  async function loadSuggest(keep) {
-    if (!availAll) return;
-    const seq = ++suggestSeq;
-    // A strip's suggestions are for the week in view, not the weeks either side of it.
-    const range = stripStart ? { from: iso(cursor), to: iso(lastShown(cursor)) }
-      : { from: iso(availAll.weekStart), to: iso(addDays(availAll.weekStart, availAll.days - 1)) };
-    suggestText.textContent = 'Finding free drivers…';
-    suggestList.replaceChildren();
-    suggestApply.disabled = true;
-    suggestApply.textContent = 'Apply';
-    let nearby;
-    try {
-      nearby = await readNearby(range.from, range.to);
-    } catch (err) {
-      if (seq === suggestSeq) suggestText.textContent = `The drivers could not be read. ${err.message}`;
-      return;
-    }
-    if (seq !== suggestSeq) return;
-    let rows = suggestRows(range);
-    if (keep) {
-      rows = rows.filter(r => keep.has(r.key));
-      for (const r of rows) Object.assign(r, keep.get(r.key));
-    }
-    suggest = { nearby, rows };
-    planSuggest();
-    if (!keep) {
-      // A not-sent driver is listed only while a free driver of better priority exists.
-      const rank = d => d?.priority ?? 9;
-      suggest.rows = rows.filter(r => r.state !== 'off' || (r.pick && rank(r.pick.d) < rank(r.now.who)));
-      planSuggest();
-    }
-    const inEditor = editing?.id != null && [...panelIndex.trips.values()].some(t => String(t.id) === String(editing.id));
-    suggestText.textContent = !suggest.rows.length
-      ? `Every ${vehicleNoun(1)} here has a driver, or one who has been sent the trip.${inEditor ? ' The trip open in the editor is left out.' : ''}`
-      : keep ? 'These were not saved. Apply tries them again.'
-      : 'Empty, declined and pending seats are ticked; a not-sent driver shows only when someone of better priority is free. '
-        + `Applying saves at once and sends nothing to drivers.${inEditor ? ' The trip open in the editor is left out.' : ''}`;
-    drawSuggest();
-  }
-
-  function openSuggest() {
-    if (!client) { toast('info', 'Log in to suggest drivers'); return; }
-    window.Rux?.modal?.open?.(suggestModal);
-    loadSuggest();
-  }
-
-  suggestList?.addEventListener('change', e => {
-    const t = e.target;
-    const row = suggest?.rows.find(r => r.key === (t.dataset.suggestRow ?? t.dataset.suggestPick));
-    if (!row) return;
-    if (t.dataset.suggestRow) row.ticked = t.checked;
-    else {
-      row.choice = t.value || null;
-      // A driver chosen by hand is meant to be applied.
-      if (row.choice) row.ticked = true;
-    }
-    planSuggest();
-    drawSuggest(t.id);
-  });
-
-  suggestApply?.addEventListener('click', async () => {
-    const todo = suggest?.rows.filter(r => r.ticked && r.pick) ?? [];
-    if (!todo.length) return;
-    /* A driver chosen beside one they are kept apart from asks first, for
-       every such pick at once; Assign anyway allows each pair on its trip. */
-    const apart = todo.map(r => ({ row: r, driver: r.pick.d, pairs: apartPairs(r.pick.d, r.crew, r.trip.id) })).filter(x => x.pairs.length);
-    if (apart.length && !(await askApart(apart, suggestApply))) return;
-    suggestApply.disabled = true;
-    const byTrip = new Map();
-    for (const r of todo) {
-      if (!byTrip.has(r.trip)) byTrip.set(r.trip, []);
-      byTrip.get(r.trip).push(r);
-    }
-    toast('working', 'Assigning drivers…');
-    let saved = 0;
-    const failed = new Map();
-    for (const [trip, rows] of byTrip) {
-      try {
-        await saveSeats(trip, rows.map(r => ({ assign: r.assign, driver: r.pick.d })));
-        saved += rows.length;
-        await allowPairs(trip.id, apart.filter(x => x.row.trip === trip))
-          .catch(err => toast('warning', 'A pair kept apart was not allowed on its trip', err.message));
-      } catch (err) {
-        for (const r of rows) failed.set(r.key, { error: err.message, choice: String(r.pick.d.id), ticked: true });
-      }
-    }
-    assignRead = null;
-    await show();
-    const drivers = n => `${n} ${n === 1 ? 'driver' : 'drivers'}`;
-    if (!failed.size) {
-      window.Rux?.modal?.close?.(suggestModal);
-      toast('success', `Assigned ${drivers(saved)}`, 'Each starts at Not sent.');
-      return;
-    }
-    toast('warning', saved ? `Assigned ${drivers(saved)}; ${failed.size} not saved` : 'No drivers were saved');
-    loadSuggest(failed);
-  });
-
-  document.getElementById('scheduler-menu-suggest')?.addEventListener('click', () => {
-    const menu = document.getElementById('scheduler-view-menu');
-    if (menu) { window.Rux?.menu?.close?.(menu); menu.hidden = true; }
-    openSuggest();
-  });
-
   /* Takes a driver off the bar's bus, saved at once: the one in the Driver
      seat, unless `role` names another. A driver who has been sent the trip
      or has confirmed it is asked about first, because removing them here
@@ -18462,7 +18306,7 @@
   const FORM_WIDTHS_KEY = 'scheduler.form-widths';
   const FILE_PAGE = 'file';
   let viewerPage = null;
-  const viewerWindow = floatingWindow(viewerEl, '.rux--side-panel__header', { doc: 'the document', forms: 'Forms', calc: 'the quote calculator' }[key], () => besideEditor(viewerEl, !!viewerPage), {
+  const viewerWindow = floatingWindow(viewerEl, '.rux--side-panel__header', { doc: 'the document', forms: 'Forms', calc: 'the quote calculator' }[key], () => viewerPlace(viewerEl, !!viewerPage), {
     sized: px => { setViewerWidth(px); keepPageWidth(px); },
     reset: () => { forgetPageWidth(); setViewerWidth(pageWidth()); },
   });
@@ -18860,29 +18704,26 @@
 
   const openGenerated = ({ kind, ...rest }) => (kind === 'Quote calculator' ? viewers.calc : viewers.forms).openGenerated({ kind, ...rest });
 
-  /* THE ⋮'S FORMS AND QUOTE CALCULATOR. Forms opens the selected trip's
+  /* FORMS AND THE QUOTE CALCULATOR, each a row of the ⋮ and a shortcut. Forms opens the selected trip's
      forms, or the trip's in the editor, and with neither the forms list
      itself, every form blank. The calculator opens filled from the selected
      trip, or from the editor's, as the bar menu's Quote calculator does, and
      with neither, empty. An open panel opens again on what is in focus now;
-     its own × shuts it, and the focus then goes back to the ⋮. */
-  const closeViewMenu = () => { if (viewMenu) { window.Rux?.menu?.close?.(viewMenu); viewMenu.hidden = true; } };
-  document.getElementById('scheduler-menu-forms')?.addEventListener('click', () => {
-    closeViewMenu();
+     its own × shuts it, and the focus then goes back to what opened it. */
+  onShortcut('forms', opener => {
     const bar = selectedBar();
-    if (bar) openForms(bar, bar.dataset.tripId, viewTrigger);
-    else if (editing?.id) openForms(null, editing.id, viewTrigger);
-    else openGenerated({ url: 'print.html', kind: 'Forms', note: '', opener: viewTrigger });
+    if (bar) openForms(bar, bar.dataset.tripId, opener);
+    else if (editing?.id) openForms(null, editing.id, opener);
+    else openGenerated({ url: 'print.html', kind: 'Forms', note: '', opener });
   });
-  document.getElementById('scheduler-menu-calc')?.addEventListener('click', () => {
-    closeViewMenu();
+  onShortcut('calc', opener => {
     const id = tripInFocus();
     const bar = selectedBar();
-    if (id && editorOn(id)) openCalculator(viewTrigger);
-    else if (id) openSavedCalculator(panelIndex.trips.get(id), bar?.dataset.tripId === id ? bar.dataset.legKey : null, viewTrigger);
+    if (id && editorOn(id)) openCalculator(opener);
+    else if (id) openSavedCalculator(panelIndex.trips.get(id), bar?.dataset.tripId === id ? bar.dataset.legKey : null, opener);
     else {
       calcFor = null;
-      openGenerated({ url: 'quote.html', kind: 'Quote calculator', note: '', opener: viewTrigger });
+      openGenerated({ url: 'quote.html', kind: 'Quote calculator', note: '', opener });
     }
   });
 
@@ -21207,9 +21048,9 @@
   cellMenu?.addEventListener('rux:menu-closed', () => { cellMenu.hidden = true; unmarkCell(); });
 
   /* The overflow menu's actions. Today shows where its toolbar button is
-     hidden -- below md, and where the schedule is too narrow for five controls
-     -- and does what that button does. New trip lives only in this menu and
-     opens a blank trip; the cell menu's New trip prefills the bus and the day. */
+     hidden, which is where the bar has no room for it, and does what that
+     button does. New trip opens a blank trip; the cell menu's New trip
+     prefills the bus and the day. */
   document.getElementById('scheduler-menu-today')?.addEventListener('click', () => {
     const menu = document.getElementById('scheduler-view-menu');
     if (menu) { window.Rux?.menu?.close?.(menu); menu.hidden = true; }
@@ -21295,9 +21136,7 @@
     if (modal) window.Rux?.modal?.open?.(modal);
   });
   // The week on screen as the forms page's week schedule, in its own tab.
-  document.getElementById('scheduler-menu-print-week')?.addEventListener('click', () => {
-    const menu = document.getElementById('scheduler-view-menu');
-    if (menu) { window.Rux?.menu?.close?.(menu); menu.hidden = true; }
+  onShortcut('print-week', () => {
     // A strip's week in view can start mid-week, so the sheet takes the week it falls in.
     window.open(`print.html?form=week-schedule&week=${iso(stripStart ? firstDayOf(cursor) : cursor)}`, '_blank', 'noopener');
   });
@@ -24192,8 +24031,8 @@
   }
   document.getElementById('scheduler-today')?.addEventListener('click', goToday);
 
-  /* The toolbar's row of controls scrolls sideways where it has no room for
-     them. A mouse has no swipe, so a wheel turned over the row moves it
+  /* The toolbar's row of controls scrolls sideways where it has no room even
+     for what never leaves it, as on a narrow phone. A mouse has no swipe, so a wheel turned over the row moves it
      along; a sideways scroll of the hand's own, and a pinch, are left be. */
   const toolbarStrip = document.getElementById('scheduler-toolbar-strip');
   toolbarStrip?.addEventListener('wheel', e => {

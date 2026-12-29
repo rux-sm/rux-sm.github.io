@@ -3556,9 +3556,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* Everything before this sits left, everything after it right. */
 .scheduler-toolbar__spacer { flex: 1; }
 /* The controls between the week and the menu, as one row: the toolbar's own
-   row carried on, so nothing about them changes where they fit. Where they do
-   not, on a phone and beside the drivers' week, the row scrolls sideways under a
-   finger or a wheel and shows no bar of its own, while the week before it and
+   row carried on, so nothing about them changes where they fit. Shortcuts
+   that do not fit leave it for the ⋮, and where what stays still does not, on
+   a narrow phone, the row scrolls sideways under a finger or a wheel and shows no bar of its own, while the week before it and
    the menu after it hold still. A control keeps its size, so the room the row
    lacks is scrolled to and never squeezed out of a button. The padding, and
    the margin that takes it back, leave every control where it was and move
@@ -5611,9 +5611,9 @@ button.scheduler-wk__head {
    it the companions leave the board's row, and the week stays a week that
    scrolls sideways under its sticky bus column. */
 /* `Today` is a toolbar button where the toolbar has room for it and a menu row
-   where it has not: below md, and where the toolbar's controls do not all fit,
-   which data.js measures and marks on the toolbar with `data-room="tight"`. Each
-   hides where the other is used. `display: none`, so the hidden one leaves the
+   where it has not: below md, and where the toolbar's controls do not all fit
+   even with its shortcuts gone, which data.js measures and marks on the
+   toolbar with `data-room="tight"`. Each hides where the other is used. `display: none`, so the hidden one leaves the
    accessibility tree too, and Carbon's own display is untouched where each is
    shown. */
 /* The view menu is laid out beside the board rather than inside it, so a rule
@@ -5629,18 +5629,13 @@ button.scheduler-wk__head {
    that stood in for it goes. */
 .scheduler-page[data-board="compact"] .scheduler-toolbar__step { display: none; }
 :root[data-scheduler-board="compact"] .scheduler-menu-item--sm-only { display: none; }
-/* A phone's week has two views, which two toggles pick in the place the To
-   do list's and Trip prep's buttons leave: those two lists are panes beside
-   the board, which a phone has no room for. The To do page, More's first,
-   has the to do list there and Waiting, so Waiting's row goes too. */
+/* A phone's week has two views, which two toggles pick in the place the
+   shortcuts leave: data.js shows none there, so Bar shortcuts goes. The three
+   lists are panes beside the board, which a phone has no room for, and the To
+   do page, More's first, has the to do list and Waiting. New trip is the
+   header's there. */
 .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__view { display: none; }
-.scheduler-page[data-board="compact"] .scheduler-toolbar__list,
-:root[data-scheduler-board="compact"] #scheduler-menu-waiting { display: none; }
-/* New trip is the menu's first row on a tight toolbar, where the week
-   label needs the 40px; on a phone's compact board it is the header's. */
-.scheduler-toolbar[data-room="tight"] .scheduler-toolbar__new,
-.scheduler-page[data-board="compact"] .scheduler-toolbar__new { display: none; }
-:root:is(:not([data-scheduler-room="tight"]), [data-scheduler-board="compact"]) .scheduler-menu-item--new { display: none; }
+:root[data-scheduler-board="compact"] :is(#scheduler-menu-new-trip, #scheduler-menu-tasks, #scheduler-menu-prep, #scheduler-menu-waiting, #scheduler-menu-shortcuts) { display: none; }
 /* In the same state, and on the compact board, the date's button gives up
    its room, as the insets come down from 16px to 8px and the glyph's gap
    from 8px to 4px, so "Nov" and "2026"
@@ -7449,24 +7444,6 @@ html[data-scheduler-takeover] {
 }
 /* On the pickup Location's label line it ends the line. */
 .scheduler-label-row > .scheduler-route-open { margin-inline-start: auto; }
-
-/* ── Suggest drivers ──
-   One row per bus: its checkbox naming the trip, then the driver there now
-   and the picker, set in under the checkbox's label text, which Carbon starts
-   1.625rem in. */
-.scheduler-suggest { list-style: none; margin: var(--rux-spacing-05) 0 0; padding: 0; }
-.scheduler-suggest__row {
-  border-block-start: 1px solid var(--rux-border-subtle-01);
-  padding-block: var(--rux-spacing-05);
-}
-.scheduler-suggest__body {
-  display: grid;
-  gap: var(--rux-spacing-03);
-  /* Under the checkbox's words: Carbon's 20px box and the 6px to its text. */
-  padding-inline-start: 1.625rem;
-}
-.scheduler-suggest__now { color: var(--rux-text-secondary); }
-.scheduler-suggest__error { color: var(--rux-text-error); }
 
 /* ══ the to do list and Trip prep ══════════════════════════════════════════════
    The pane of each of the board's three lists, over the week,

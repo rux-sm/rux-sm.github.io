@@ -346,6 +346,10 @@
       else if (items(sub)[0]) rove(sub, items(sub)[0]);
       return;
     }
+    // OURS, NOT CARBON'S, whose every item closes its menu: a menu carrying
+    // `data-rux-stay` stays open as its items are pressed, for a list of
+    // checks somebody ticks several of. It closes as any menu does otherwise.
+    if (ownSurface(item)?.hasAttribute('data-rux-stay')) return;
     for (const surface of [...live.keys()]) {
       if (surface.contains(item)) close(surface, { restoreFocus: true });
     }

@@ -18,7 +18,8 @@
    row added by mistake, Deleted in red, which removes nothing. Close says
    so in a toast whose Undo opens it again. One row is open at a time.
 
-   Waiting is opened from a row of the toolbar's ⋮, which carries no count. A
+   Waiting is opened from its row of the toolbar's ⋮ or its shortcut on the
+   bar, which say how many rows now have their buses free, `free()`. A
    change to a row arrives on the `scheduler-waiting` channel, and a change to
    a trip, a bus or its days out on the board's own, so a cancelled trip
    lights a row at once. On a phone's To do page the list stands on the
@@ -424,11 +425,12 @@
     listen();
   })();
 
-  /* Which rows wait on a range of days, for the cancel dialog's toast, and
-     how to show the pane and shut it. */
+  /* Which rows wait on a range of days, for the cancel dialog's toast, how
+     many now have their buses free, and how to show the pane and shut it. */
   window.SchedulerWaitingList = {
     open, close,
     on: (from, to) => Waiting.on(rows, from, to),
+    free: () => rows.filter(row => row.bus_free).length,
     reload: load,
   };
 })();

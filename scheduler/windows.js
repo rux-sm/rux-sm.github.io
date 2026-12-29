@@ -15,7 +15,8 @@
    wanted: the first where its head hides no other window's, and with none free,
    down from the first by a head at a time, so every head shows to be taken hold
    of. Moved or sized, it stays so until it is closed, and one not moved keeps
-   its place as the page changes under it. `sized` hears the width a person
+   its place as the page changes under it, unless `at` has it move over another
+   window's head, when it takes the first place free again. `sized` hears the width a person
    gives it, and `reset` that it goes back to its own place.
 
    Needs Design's frame-window.js, loaded first.
@@ -52,6 +53,8 @@
     let put = null;
     let wide = 0;
     let shown = false;
+    // The place last drawn, by its corner.
+    let drawn = '';
     // Which of its places it took as it opened, counted on past the last by those a head further down.
     let turn = 0;
     const own = () => {
@@ -71,7 +74,8 @@
         return Math.min(mine.x + mine.w, its.x + its.w) - Math.max(mine.x, its.x) > its.w / 2;
       });
     };
-    const draw = to => { wide = win.held(to).w; win.place(to); };
+    const corner = to => { const { x, y } = win.held(to); return `${x},${y}`; };
+    const draw = to => { wide = win.held(to).w; drawn = corner(to); win.place(to); };
     const place = () => {
       put = null;
       turn = 0;
@@ -82,7 +86,8 @@
     // One just opened goes to its own place, over the rest.
     const sync = () => {
       const on = !el.hidden && el.classList.contains('frame-window');
-      if (on && !shown) { place(); win.raise(); } else if (on && !put) draw(own());
+      if (on && !shown) { place(); win.raise(); }
+      else if (on && !put) { if (corner(own()) !== drawn && hidesHead()) place(); else draw(own()); }
       shown = on;
     };
     const fit = () => {

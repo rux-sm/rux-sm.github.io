@@ -87,7 +87,7 @@ the lists (lines 38 to 745), Samsara on the road (745), the yard (946), the
 board's draw (1020), moves and drags (1357), the strip (1456), the trip
 panel and editor (2194 to about 7400), drivers (10051), selection and the
 card (11067), the panels beside the week (11826), view options (12094), the
-cell menu (12731), QuickBooks, assigning and suggesting drivers (13226),
+cell menu (12731), QuickBooks, assigning drivers (13226),
 the document viewer (14015), files (15138), presence and the live board
 (17500), the week picker (18100) and the strip's scroll (18290).
 

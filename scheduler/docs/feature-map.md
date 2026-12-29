@@ -66,14 +66,15 @@ forwards.
 | Date: the month in view, and its calendar | toolbar's first button, a calendar glyph and the month, over the days, after the title Fleet over the buses, which a phone leaves out, or in Rux 100 over the buses, Fleet being on the row below; a press opens the calendar, and a swipe on it, or M or Y held with ←/→, turns a month or a year, its tooltip saying so | — | `data.js`, `app.css` |
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); a phone has no arrows: a finger scrolls By bus across the days, and a swipe across By day steps it a week | Today is wide screens and phones | `data.js` |
 | By bus, By day | on a phone, two toggle icon buttons at the toolbar's end, a bus and a list, the one shown pressed; the week stands in place of the board, By bus first. By bus: a row a bus, its number over its type opening the vehicle's screen, a bar a trip, green while its bus is out, today the brighter, where it goes over who drives it, today's column shaded down the rows, an empty day starting New trip on that bus and day, No bus yet's counts opening By day at that day. By day: the week's seven days, a tap bringing a day to the top, then each day's head with its trips and free buses and a row a trip, which opens the trip's screen | a phone | `week-views.js`, `data.js` |
-| To do list | toolbar; window over the board, dragged by its head and sized from its corner | not on a phone, where it is More → To do | `to-do-list.js`, `to-do-rows.js` |
-| Trip prep | toolbar, the clipboard; window over the board, as the to do list's; day menu, every leg leaving that day | not on a phone | `departures-panel.js`, `departures.js` |
-| Waiting | ⋮ → Waiting; window over the board, as the to do list's, shut by its × | not on a phone, where it is More → To do | `waiting-list.js`, `waiting.js` |
-| Cancelled trips | ⋮ → Show cancelled trips; a band under No bus, its × hiding it again | — | `data.js` |
-| Forms | ⋮ → Forms: Worksheet, Quote, Invoice, Card authorization, Trip sheet, Envelope, Hours of service and the customer's driver forms; window over the board beside the trip editor's, framing `print.html`, sized from its corner | opens on the selected trip, else the editor's, else the list; Invoice needs a QuickBooks invoice | `data.js`, `print.js` |
-| Quote calculator | ⋮ → Quote calculator; window over the board, as Forms', framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
-| New trip | toolbar; header on a phone | — | `data.js` |
-| More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, Show cancelled trips, Time at the yard, Confirmed trips in gray, in Rux 100 Fleet and Drivers, Week starts, Motion, Activity | the row switches hide on a phone | `data.js` |
+| To do list | ⋮ → To do list, saying how many are due, and its shortcut; window over the board, dragged by its head and sized from its corner | not on a phone, where it is More → To do | `to-do-list.js`, `to-do-rows.js` |
+| Trip prep | ⋮ → Trip prep, saying how many are not ready, and its shortcut, the clipboard; window over the board, as the to do list's; day menu, every leg leaving that day | not on a phone | `departures-panel.js`, `departures.js` |
+| Waiting | ⋮ → Waiting, saying how many are free, and its shortcut; window over the board, as the to do list's, shut by its × | not on a phone, where it is More → To do | `waiting-list.js`, `waiting.js` |
+| Cancelled trips | ⋮ → Show → Cancelled trips; a band under No bus, its × hiding it again | — | `data.js` |
+| Forms | ⋮ → Forms, and its shortcut: Worksheet, Quote, Invoice, Card authorization, Trip sheet, Envelope, Hours of service and the customer's driver forms; window in the middle of the board, or beside the trip editor or a record where one is open, framing `print.html`, sized from its corner | opens on the selected trip, else the editor's, else the list; Invoice needs a QuickBooks invoice | `data.js`, `print.js` |
+| Quote calculator | ⋮ → Quote calculator, and its shortcut; window over the board, as Forms', framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
+| New trip | ⋮ → New trip, and its shortcut, the +; header on a phone | — | `data.js` |
+| More ⋮ | toolbar's end: Today where the bar has no room, New trip, To do list, Trip prep, Waiting, Forms, Quote calculator, Print week; Show (Cancelled trips, Time at the yard, Confirmed trips in gray, Activity), in Rux 100 Fleet and Drivers, Week starts, Motion; Bar shortcuts, What the colours mean. A dot on it while a list off the bar has something due | New trip, the three lists and Bar shortcuts are not on a phone | `data.js` |
+| Bar shortcuts | ⋮ → Bar shortcuts: which of New trip, To do list, Trip prep, Waiting, Forms, Quote calculator and Print week have a button on the bar too; the first three until changed. Those the bar has no room for leave it, the last first | not on a phone | `data.js` |
 | Sort the fleet | the button under Fleet, Newest or a count, `2 match`, or in Rux 100 the toolbar's ⋮ → Fleet, the count beside the column's name: Newest first, Free these days, Sleeper, Wheelchair lift, `56 seats`; the ⋮ beside it, or in Rux 100 the same submenu: Show equipment | not on a phone | `data.js`, `fleet-sort.js` |
 | Drivers rail | right of the week; sort, in Rux 100 the toolbar's ⋮ → Drivers, Show the week; a solid person before a full-time driver, outline for the rest, green while their bus is out on their trip; the driver's worst alert under the name, its icon and words in yellow or red, or its icon alone with the week shown; a moon and `Ready at 2:53p` while they rest under eight hours, and a bar that fills as they rest and empties as they drive | not on a phone or a small tablet; the week, room beside the board | `data.js`, `driver-head.js` |
 
@@ -144,7 +145,7 @@ cancelled trip.
 What a session finds changed on screen may be rux's own choice, kept per
 browser:
 
-- `scheduler.view`: the bar's rows, Time at the yard, gray confirmed
+- `scheduler.view`: the bar's rows, Bar shortcuts, Time at the yard, gray confirmed
   trips, Activity, the Cancelled band, Motion, Week starts and the rail's
   sort. Read by the board, the Live map and `components.html`.
 - `scheduler.form-widths`: the width each form's window was last sized to, and a stored file's.

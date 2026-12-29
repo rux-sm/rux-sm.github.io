@@ -153,7 +153,7 @@ server**.
 
 When the office tells a customer it is fully booked, Claude keeps them on the
 waiting list, by their days, once that reply has gone out. The board's
-⋮ → Waiting opens the list; each row says the customer's days and buses,
+⋮ → Waiting opens the list and says how many are free; each row says the customer's days and buses,
 and a row whose days now have its vehicles free leads the list with Vehicle free,
 however the bus came free. Ask in plain words:
 

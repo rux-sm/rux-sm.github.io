@@ -1,11 +1,12 @@
 /* ==========================================================================
    to-do-list.js — THE TO DO LIST, AND THE PANES OF THE BOARD'S THREE LISTS
    --------------------------------------------------------------------------
-   The board has three lists, each opening its own pane, a window over the board:
-   the to do list and Trip prep from buttons in the toolbar, and Waiting,
-   seldom used, from a row of the toolbar's ⋮. This shows and hides the
-   panes, says on each button how many are due, and fills the to do list. Trip prep is departures-panel.js's and Waiting is waiting-list.js's.
-   A pane stays until its button, its close or Escape in it shuts it, and all
+   The board has three lists, each opening its own pane, a window over the board,
+   from its row of the toolbar's ⋮ and from its shortcut on the bar where
+   that is ticked. This shows and hides the
+   panes, says on each row and button how many are due, with a dot on the ⋮
+   for a list with no button on the bar, and fills the to do list. Trip prep is departures-panel.js's and Waiting is waiting-list.js's.
+   A pane stays until its shortcut, its close or Escape in it shuts it, and all
    three can be open. On a narrow board, where one panel is
    open at a time, the board also closes it for room, and brings it back as
    it was once a panel opened from it shuts.
@@ -63,12 +64,12 @@
   const Rows = window.SchedulerToDoRows;
   const panel = document.getElementById('scheduler-to-do-panel');
   /* The three lists, each in a pane of its own: the pane, its name to the
-     board's room, and what opens it: a toolbar button with its name and what
-     its count is of, or Waiting's row in the ⋮, which carries no count. */
+     board's room, the shortcut on the bar and the row in the ⋮ that open it,
+     and its name and what its count is of. */
   const LISTS = {
-    tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), name: 'To do list', due: 'due' },
-    prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), name: 'Trip prep', due: 'not ready' },
-    waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', row: document.getElementById('scheduler-menu-waiting') },
+    tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), row: document.getElementById('scheduler-menu-tasks'), name: 'To do list', due: 'due' },
+    prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), row: document.getElementById('scheduler-menu-prep'), name: 'Trip prep', due: 'not ready' },
+    waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', button: document.getElementById('scheduler-waiting-toggle'), row: document.getElementById('scheduler-menu-waiting'), name: 'Waiting', due: 'free' },
   };
   // The lists another file draws, which this only shows and hides.
   const drawer = name => (name === 'prep' ? window.SchedulerDeparturesPanel : name === 'waiting' ? window.SchedulerWaitingList : null);
@@ -675,19 +676,40 @@
     menuItem('Delete', true, row => { openId = null; remove(row); }));
   document.body.appendChild(menu);
 
-  /* Whether any are due, on each list's button: Design's plain badge dot,
-     and how many the button's name and tooltip say. The to do list counts the
-     rows to-do-due.js says are due. */
-  function drawCount(list, n) {
-    const { button, name, due } = LISTS[list];
-    if (!button) return;
+  /* Whether any are due, on each list's shortcut: Design's plain badge dot,
+     and how many the button's name and tooltip say, as its row does at its
+     end. The to do list counts the rows to-do-due.js says are due, and
+     Waiting the customers whose vehicles are now free. */
+  const counts = { tasks: 0, prep: 0, waiting: 0 };
+  function mark(button, on, said) {
     button.querySelector('.rux--badge-indicator')?.remove();
-    if (n) button.appendChild(el('div', 'rux--badge-indicator'));
-    const said = n ? `${name}, ${n} ${due}` : name;
+    if (on) button.appendChild(el('div', 'rux--badge-indicator'));
     button.setAttribute('aria-label', said);
     button.title = said;
   }
+  const saidOf = list => { const { name, due } = LISTS[list]; return counts[list] ? `${name}, ${counts[list]} ${due}` : name; };
+  function drawCount(list, n) {
+    const { button, row, due } = LISTS[list];
+    counts[list] = n;
+    if (button) mark(button, n, saidOf(list));
+    if (row) {
+      row.querySelector('.rux--menu-item__shortcut')?.remove();
+      if (n) row.appendChild(el('div', 'rux--menu-item__shortcut', `${n} ${due}`));
+    }
+    drawMoreDot();
+  }
+  /* The ⋮ carries the dot of a list whose shortcut is off the bar, so work
+     that is due shows whatever the bar holds. A phone's ⋮ has no row for a
+     list, and its More has the dot. */
+  function drawMoreDot() {
+    const more = document.getElementById('scheduler-view-trigger');
+    if (!more) return;
+    const off = window.SchedulerPanels?.phone.matches ? []
+      : Object.keys(LISTS).filter(list => counts[list] && LISTS[list].button?.hidden);
+    mark(more, off.length, off.length ? `More: ${off.map(saidOf).join('; ')}` : 'More');
+  }
   const drawPrepCount = () => drawCount('prep', window.SchedulerDeparturesPanel?.summary().due ?? 0);
+  const drawWaitingCount = () => drawCount('waiting', window.SchedulerWaitingList?.free() ?? 0);
 
   /* The list: one list of the rows the toolbar lists, a row being added
      first, then the groups in their order with no heading between, since
@@ -731,6 +753,8 @@
   });
 
   document.addEventListener('scheduler:departures-summary', drawPrepCount);
+  document.addEventListener('scheduler:to-do-changed', drawWaitingCount);
+  document.addEventListener('scheduler:shortcuts', drawMoreDot);
   // A task's trip is read by to-do-rows.js, so its words come with that reading.
   document.addEventListener('scheduler:to-do-rows', () => draw());
 
@@ -767,11 +791,12 @@
     }
     document.dispatchEvent(new CustomEvent('scheduler:to-do-pane'));
   }
-  // Shuts a pane and hands the focus back to its button, or Waiting's to the ⋮ that holds its row.
+  // Shuts a pane and hands the focus back to its shortcut, or to the ⋮ that holds its row where the bar shows none.
   function shut(name) {
     if (!shown[name]) return;
     setPane(name, false);
-    (LISTS[name].button ?? document.getElementById('scheduler-view-trigger'))?.focus();
+    const { button } = LISTS[name];
+    (button && !button.hidden ? button : document.getElementById('scheduler-view-trigger'))?.focus();
   }
   for (const [name, { button, row }] of Object.entries(LISTS)) {
     // Trip prep and Waiting are lists only where their files loaded to draw them.
@@ -804,6 +829,7 @@
     await readStaff().catch(() => {});
     await loadStored();
     drawPrepCount();
+    drawWaitingCount();
     listen();
   })();
 

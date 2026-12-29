@@ -15097,7 +15097,7 @@
      of the strip's days, wide enough to read a week's bars by. A board that
      cannot show those three days, `isNarrow`, has no rail either, and its
      days are fitted to its width by app.js. */
-  const { remPx, toPx, panelWidth, floatingWindow, windowMiddle, floatingWindows, WINDOW_CLEAR } = window.SchedulerWindows;
+  const { remPx, toPx, panelWidth, floatingWindow, windowTall, windowMiddle, floatingWindows } = window.SchedulerWindows;
   const weekMin = () => (schEl ? toPx(getComputedStyle(schEl).getPropertyValue('--scheduler-week-min')) : 0);
   const boardEl = document.querySelector('.scheduler-board');
   /* What a phone is to the board, whose week week-views.js draws: a window
@@ -15358,16 +15358,15 @@
   }
   /* A document panel's is beside the editor's, on its left, 16px from it and
      never over the buses: a file or a form is read while its trip is edited.
-     Showing a page, `paged`, it is as tall as leaves the same 32px, since a
-     page is longer than a list. */
+     Showing a page, `paged`, it is as tall as the editor, and otherwise a
+     list's height from the same top. */
   function besideEditor(el, paged) {
     const rem = remPx();
     const editor = windowMiddle();
     const w = ownWidth(el, '--scheduler-viewer-w');
     const heads = (bandEl?.querySelector('.scheduler-corner') ?? frameEl).getBoundingClientRect();
-    const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
-    const tall = paged ? { y: top + WINDOW_CLEAR, h: window.innerHeight - top - 2 * WINDOW_CLEAR } : { y: editor.y, h: editor.h };
-    return { x: Math.max(heads.right + rem, editor.x - rem - w), w, ...tall };
+    const { y, h } = windowTall();
+    return { x: Math.max(heads.right + rem, editor.x - rem - w), w, y, h: paged ? h : Math.min(panelWidth('--scheduler-window-h'), h) };
   }
   /* A record's is the editor's own, and beside it, 16px from it on its right,
      where a trip is open or opens while the record is, so both are read. It

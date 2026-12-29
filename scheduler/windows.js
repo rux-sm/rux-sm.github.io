@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Rux Scheduler — THE WINDOWS OVER A PAGE
+   Rux Scheduler — THE WINDOWS OVER THE BOARD
    --------------------------------------------------------------------------
-   Design's `frame-window` as the board and the Drivers and Fleet pages use
-   it: when a window takes its own place, when it keeps the one a person gave
-   it, and the middle of the page, where the trip editor and a record open.
+   Design's `frame-window` as the board uses it: when a window takes its own
+   place, when it keeps the one a person gave it, and the middle of the page,
+   where the trip editor and a record open.
 
    `floatingWindow(el, headClass, label, at, { sized, reset })` makes `el` one,
    dragged by the head it holds, and returns { el, float, sync, fit }:
@@ -14,10 +14,6 @@
    so until it is closed, and one not moved keeps its place as the page changes
    under it. `sized` hears the width a person gives it, and `reset` that it
    goes back to its own place.
-
-   `overList(name, label, panel)` makes a record's column a window over its own
-   list, `name` the record's as pair.js has it and `panel` what `records`
-   returned.
 
    Needs Design's frame-window.js, loaded first.
    ========================================================================== */
@@ -33,7 +29,7 @@
   // A panel's width, from the token app.css gives it.
   const panelWidth = name => toPx(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
 
-  // How far a window stands from the header and the page's foot, at least.
+  // How far a tall window stands from the header and the page's foot.
   const WINDOW_CLEAR = 32;
   const floatingWindows = [];
   function floatingWindow(el, headClass, label, at, { sized = null, reset = null } = {}) {
@@ -70,41 +66,18 @@
     floatingWindows.push(made);
     return made;
   }
-  /* The middle of the page under the header, 32px clear of the header and the
-     window's foot at least, as Carbon's modal stands. */
-  function windowMiddle() {
+  /* As tall as leaves 32px clear under the header and above the page's foot:
+     an editor, a record and a page to read are each longer than the screen. */
+  function windowTall() {
     const top = document.querySelector('.rux--header')?.getBoundingClientRect().bottom ?? 0;
-    const w = panelWidth('--scheduler-window-w');
-    const h = Math.min(panelWidth('--scheduler-window-h'), window.innerHeight - top - 2 * WINDOW_CLEAR);
-    return { x: (document.documentElement.clientWidth - w) / 2, y: top + (window.innerHeight - top - h) / 2, w, h };
+    return { y: top + WINDOW_CLEAR, h: window.innerHeight - top - 2 * WINDOW_CLEAR };
   }
-  /* A record stands over its list as it stands over the board, in the middle
-     of the page, takes the focus as it opens and gives it back, and Escape in
-     it closes it. A phone keeps it over the whole page. */
-  function overList(name, label, panel) {
-    const column = document.getElementById(`scheduler-${name}-column`);
-    const phone = matchMedia('(max-width: 41.98rem)');
-    const win = floatingWindow(column, '.rux--side-panel__header', `the ${label}`, windowMiddle);
-    const float = () => win?.float(!phone.matches);
-    float();
-    phone.addEventListener('change', float);
-    let opener = null;
-    document.addEventListener(`scheduler:${name}-shown`, e => {
-      win?.sync();
-      if (phone.matches) return;
-      if (!e.detail.open) { opener?.focus({ preventScroll: true }); opener = null; return; }
-      if (column.contains(document.activeElement)) return;
-      opener = document.activeElement;
-      document.getElementById(`scheduler-${name}-close`).focus({ preventScroll: true });
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key !== 'Escape' || e.defaultPrevented || phone.matches || !column.contains(document.activeElement)
-        || document.querySelector('.rux--modal.is-visible')) return;
-      e.preventDefault();
-      panel.open(undefined);
-    });
+  // The middle of the page, where an editor opens.
+  function windowMiddle() {
+    const w = panelWidth('--scheduler-window-w');
+    return { x: (document.documentElement.clientWidth - w) / 2, w, ...windowTall() };
   }
   window.addEventListener('resize', () => { for (const w of floatingWindows) w.sync(); });
 
-  window.SchedulerWindows = { remPx, toPx, panelWidth, WINDOW_CLEAR, floatingWindow, floatingWindows, windowMiddle, overList };
+  window.SchedulerWindows = { remPx, toPx, panelWidth, floatingWindow, floatingWindows, windowTall, windowMiddle };
 })();

@@ -27,12 +27,12 @@ a trip that is back stops moving, its bar marks what close-out still asks, and i
 `docs/screen-inventory.md` says what it shows and where it opens from.
 
 `fleet.html` lists every unit, a coach, van or any vehicle, by its type and
-then its model year, and opens one at `fleet.html?id=` in a window over the list, the one the board opens over itself. Its Vehicle types
+then its model year, and opens one at `fleet.html?id=` in a side panel beside the list, the one the board opens in a window over itself. Its Vehicle types
 dialog edits the office's own list of types, and `vehicles.js` names a unit
 everywhere as its type and number. `buses.html` forwards to it.
 
 `drivers.html` lists every driver, each licence and medical card opening its
-paper or upload and flagged within 30 days, and opens one at `drivers.html?id=` in a window over the list, the one the board opens over itself:
+paper or upload and flagged within 30 days, and opens one at `drivers.html?id=` in a side panel beside the list, the one the board opens in a window over itself:
 details, photo, time off, the drivers they are kept apart from, which the board
 warns of on one trip, a Trips tab, a Page tab with the driver's page as they see it, and a Documents tab. A driver is set Inactive, never
 deleted, and the schedule link is made on the record's Trips tab. A trip in a

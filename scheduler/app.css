@@ -80,10 +80,12 @@
      replaces either. */
   --scheduler-viewer-page-w: 36rem;
   --scheduler-viewer-envelope-w: 32rem;
-  /* The trip editor in front of a narrow board, and its window over any
-     other, until it is sized. */
+  /* The trip editor in front of a narrow board, and its window and a record's
+     over any other, until it is sized: windows.js makes them as tall as the
+     page allows. */
   --scheduler-editor-w: 22rem;
   --scheduler-window-w: 24rem;
+  /* How tall a list's window is, the forms list's and the calculator's, at most. */
   --scheduler-window-h: 40rem;
   /* What a panel keeps either side of its title, its fields and its buttons'
      words, Carbon's 16px. The trip editor sets its own, in overrides.css. */
@@ -5821,19 +5823,19 @@ html[data-scheduler-takeover] {
     transition: flex-basis 240ms cubic-bezier(.2, 0, .38, .9);
   }
 }
-/* A window over the board, or a record's over its list, fades in and out,
+/* A window over the board fades in and out,
    over moderate-01, 150ms, on the productive entrance and exit curves, with less motion asked for too. It does
    not slide: it is not attached to a side. Opacity alone, since a transform
    would place what is fixed inside it against it. */
-:is(.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]), .scheduler-records) .frame-window {
+.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window {
   transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
 }
-:is(.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]), .scheduler-records) .frame-window[hidden] {
+.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window[hidden] {
   opacity: 0;
   transition-timing-function: cubic-bezier(.2, 0, 1, .9);
 }
 @starting-style {
-  :is(.scheduler-page:not([data-takeover], [data-board], [data-motion="off"]), .scheduler-records) .frame-window { opacity: 0; }
+  .scheduler-page:not([data-takeover], [data-board], [data-motion="off"]) .frame-window { opacity: 0; }
 }
 /* In front of the board a list's pane slides in over the
    scrim as a left-placed side panel does, the scrim fading up under it, by
@@ -6872,7 +6874,7 @@ html[data-scheduler-takeover] {
   .scheduler-pair-checks { grid-template-columns: minmax(0, 1fr); }
   .scheduler-pair-grid__wide { grid-column: auto; }
 }
-/* The record panel is 30rem beside the list, and a driver's or a vehicle's window the trip
+/* The record panel is 30rem beside the list, and its window over the board the trip
    editor's 24rem, so its rows are pairs, as the trip editor's fields are, and
    a wide field takes its row alone. On a phone
    it is one column, as every form is. */

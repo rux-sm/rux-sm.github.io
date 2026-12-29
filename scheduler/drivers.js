@@ -2,8 +2,9 @@
    drivers.js — THE DRIVERS PAGE
    --------------------------------------------------------------------------
    drivers.html lists every driver. drivers.html?id=<driver id> opens one in
-   driver-record.js's record and drivers.html?new a new one, in a window over
-   the list, as the board opens it, and over the whole page on a phone.
+   driver-record.js's record and drivers.html?new a new one, in a panel
+   beside the list, and over the whole page on a phone. The board opens the
+   same record in a window.
 
    The list sorts itself rather than through js/data-table.js, because the
    Licence and Medical card columns sort by the date each describes, not its
@@ -186,9 +187,6 @@
     drivers = [...drivers.filter(d => d.id !== e.detail.id), e.detail];
     drawList();
   });
-
-  // The record stands in a window over the list, windows.js's.
-  if (panel) window.SchedulerWindows.overList('driver', 'driver', panel);
 
   /* ══ Start ══════════════════════════════════════════════════════════════ */
   pair.start(async signedIn => {

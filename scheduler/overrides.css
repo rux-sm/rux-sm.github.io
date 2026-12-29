@@ -382,11 +382,11 @@
    A phone keeps the 16px, its width being short and a finger never widening
    the bar. */
 @media (min-width: 42rem), (any-hover: hover) {
-  :is(#scheduler-panel, #scheduler-driver, #scheduler-bus, :where(.scheduler-record-window) #scheduler-customer) { --scheduler-panel-side: var(--rux-spacing-06); }
+  :is(#scheduler-panel, :where(.scheduler-record-window) :is(#scheduler-driver, #scheduler-bus, #scheduler-customer)) { --scheduler-panel-side: var(--rux-spacing-06); }
 }
 #scheduler-panel > .rux--side-panel__header { grid-row: 1; }
-:is(#scheduler-panel, #scheduler-driver, #scheduler-bus, :where(.scheduler-record-window) #scheduler-customer) > .rux--side-panel__header { padding-inline: var(--scheduler-panel-side); }
-:is(#scheduler-driver, #scheduler-bus, :where(.scheduler-record-window) #scheduler-customer) > .rux--side-panel__inner-content { padding-inline: var(--scheduler-panel-side); }
+:is(#scheduler-panel, :where(.scheduler-record-window) :is(#scheduler-driver, #scheduler-bus, #scheduler-customer)) > .rux--side-panel__header { padding-inline: var(--scheduler-panel-side); }
+:where(.scheduler-record-window) :is(#scheduler-driver, #scheduler-bus, #scheduler-customer) > .rux--side-panel__inner-content { padding-inline: var(--scheduler-panel-side); }
 #scheduler-presence-note { grid-row: 2; }
 #scheduler-panel-switch { grid-area: 3 / 1; z-index: 1; }
 /* The form starts in the tab bar's row, under it, so what scrolls up passes

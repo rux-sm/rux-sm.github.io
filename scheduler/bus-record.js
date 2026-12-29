@@ -2,7 +2,7 @@
    bus-record.js — ONE VEHICLE'S RECORD
    --------------------------------------------------------------------------
    The panel that holds one vehicle, a unit: its Details, Trips and
-   Maintenance, on the Fleet page over its list and on the board, where
+   Maintenance, on the Fleet page beside its list and on the board, where
    record-window.js opens it. fleet.html holds its markup, which the board
    borrows, so there is one of it. It reads and writes `buses`, which keeps
    its name, `bus_out_of_service`, `bus_inspections` and

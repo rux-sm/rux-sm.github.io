@@ -435,11 +435,11 @@
   </div>
 
   <!-- ── One driver ─────────────────────────────────────────────────────
-       The record, a window over the list as the trip editor is over the
-       board: drivers.html?id=<driver id> opens a driver in it and
+       The record panel, the trip editor's panel standing as a column beside
+       the list: drivers.html?id=<driver id> opens a driver in it and
        drivers.html?new a new one. record-window.js brings this column and the
-       page's dialogs to the board, which opens a driver in the same window. -->
-  <div class="scheduler-record scheduler-record-window" id="scheduler-driver-column" hidden>
+       page's dialogs to the board, which opens a driver in a window. -->
+  <div class="scheduler-record" id="scheduler-driver-column" hidden>
   <aside class="rux--side-panel rux--side-panel--md rux--side-panel--condensed-actions" id="scheduler-driver" aria-labelledby="scheduler-driver-h" hidden>
     <div class="rux--side-panel__header rux--side-panel__header--has-title rux--side-panel__header--no-title-animation">
       <div class="rux--side-panel__title">
@@ -1163,9 +1163,7 @@
 <script src="road-bar.js"></script>
 <script src="driver-head.js"></script>
 <script src="screens.js"></script>
-<script src="/design/js/frame-window.js"></script>
 <script src="/design/js/frame-sticky.js"></script>
-<script src="windows.js"></script>
 <script src="driver-record.js"></script>
 <script src="drivers.js"></script>
 <script src="driver-forms.js"></script>

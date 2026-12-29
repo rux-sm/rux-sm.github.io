@@ -26,7 +26,7 @@
    History link, and the staff gate at start-up.
 
    THE RECORD PANEL. A record list's record opens in a side panel beside the
-   list, or in a window over it. `records({ load, dirty, save,
+   list, or in a window over the board. `records({ load, dirty, save,
    reload })` keeps which record it holds in the address, `?id=` or `?new`,
    so a link opens it and Back closes it; marks that record's row; and asks
    before unsaved changes are closed or swapped for another record. `load(id)`

@@ -2,10 +2,11 @@
    fleet.js — THE FLEET PAGE
    --------------------------------------------------------------------------
    fleet.html lists every vehicle, a unit. fleet.html?id=<bus id> opens one in
-   bus-record.js's record and fleet.html?new a new one, in a window over the
-   list, as the board opens it, and over the whole page on a phone. A unit's
-   type is one of the office's own list, which the Vehicle types dialog edits,
-   and vehicles.js names a unit everywhere.
+   bus-record.js's record and fleet.html?new a new one, in a
+   panel beside the list, and over the whole page on a phone. The board opens
+   the same record in a window. A unit's type is one of the office's own list,
+   which the Vehicle types dialog edits, and vehicles.js names a unit
+   everywhere.
 
    The list sorts itself rather than through js/data-table.js, because the
    fleet's own order is by type and model year and two columns sort by the
@@ -279,7 +280,6 @@
     client = signedIn;
     await Promise.all([Vehicles.read(client).catch(() => {}), readRequirements().catch(() => {})]);
     record.connect(client);
-    window.SchedulerWindows.overList('bus', noun(1), panel);
     await loadList();
     await panel.begin();
   });

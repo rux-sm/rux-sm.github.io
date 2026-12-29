@@ -3048,10 +3048,11 @@ a.rux--header__name,
    arrangement, set here for Rux 100 alone so its tokens and every other theme stay
    as they are: an overflow menu, a context menu, a dropdown's list and a date
    picker's calendar are the one raised grey wherever they open, with their
-   groups parted in the theme's line. A row under the pointer takes fill 1, a
+   groups parted in the theme's line, and so are the nav behind the hamburger
+   and the account panel's lists. A row under the pointer takes fill 1, a
    pressed or selected one fill 2, and a selected one under the pointer fill
    3. */
-[data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+[data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar, .rux--side-nav--hidden, .rux--header-panel > .rux--switcher) {
   --rux-layer: var(--r100-raised);
   --rux-layer-hover: var(--r100-fill-1);
   --rux-layer-active: var(--r100-fill-2);
@@ -3104,13 +3105,14 @@ a.rux--header__name,
 /* The words are what a menu is read by, so they rest in the page's own text,
    as Geist's do, and a row's icon and the note at its end in the secondary
    grey. The note is a label's size. An icon or a note with a status colour of
-   its own keeps it, so these two rules weigh one class. */
+   its own keeps it, so these two rules weigh one class. A switch with no
+   icon wears its check in the icon's place, in the words' ink. */
 [data-theme="rux-100"] .rux--menu-item:not(.rux--menu-item--disabled),
 [data-theme="rux-100"] .rux--list-box__menu-item:not([disabled]) .rux--list-box__menu-item__option,
 [data-theme="rux-100"] .rux--overflow-menu-options__option:not(.rux--overflow-menu-options__option--disabled) .rux--overflow-menu-options__btn {
   color: var(--rux-text-primary);
 }
-:where([data-theme="rux-100"] .rux--menu-item:not(.rux--menu-item--disabled, .rux--menu-item--danger, :hover)) > .rux--menu-item__icon {
+:where([data-theme="rux-100"] .rux--menu-item:not(.rux--menu-item--disabled, .rux--menu-item--danger, [role="menuitemcheckbox"], :hover)) > .rux--menu-item__icon {
   color: var(--rux-icon-secondary);
 }
 :where([data-theme="rux-100"] .rux--menu-item:not(.rux--menu-item--disabled, .rux--menu-item--danger)) > .rux--menu-item__shortcut {
@@ -3137,6 +3139,53 @@ a.rux--header__name,
   box-shadow: none;
 }
 [data-theme="rux-100"] .rux--overflow-menu-options__option--danger .rux--overflow-menu-options__btn svg { fill: currentColor; }
+/* THE TWO MENUS ITS HEADER OPENS ARE ARRANGED THE SAME WAY, the nav behind
+   the hamburger and the account's panel: 32px rows edge to edge, 6px in from
+   the menu's edge, their words regular and in the page's own text, their
+   icons grey and 8px before the word, and the panel's line its full width. A
+   nav that stands beside a page keeps the 40px rows above. The 6px is 5px
+   and the 1px line each wears as a border. On a touch screen a row is 44px,
+   as every side-nav row is. */
+[data-theme="rux-100"] .rux--side-nav--hidden {
+  --rux-background-hover: var(--r100-fill-1);
+  --rux-background-selected: var(--r100-fill-2);
+}
+[data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel:has(> .rux--switcher)) { padding-block: 5px; }
+[data-theme="rux-100"] :is(.rux--side-nav--hidden :is(a.rux--side-nav__link, a.rux--header__menu-item, .rux--side-nav__submenu), .rux--header-panel .rux--switcher__item-link) {
+  margin: 0 5px;
+  block-size: 2rem;
+  min-block-size: 2rem;
+}
+@media (pointer: coarse) {
+  [data-theme="rux-100"] :is(.rux--side-nav--hidden :is(a.rux--side-nav__link, a.rux--header__menu-item, .rux--side-nav__submenu), .rux--header-panel .rux--switcher__item-link) {
+    block-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+}
+[data-theme="rux-100"] .rux--side-nav--hidden .rux--side-nav__submenu { inline-size: calc(100% - 10px); }
+[data-theme="rux-100"] :is(.rux--side-nav--hidden :is(.rux--side-nav__link-text, .rux--side-nav__submenu, a.rux--header__menu-item .rux--text-truncate-end), .rux--header-panel .rux--switcher__item-link) {
+  color: var(--rux-text-primary);
+  font-weight: 400;
+  letter-spacing: var(--rux-body-compact-01-letter-spacing);
+}
+[data-theme="rux-100"] .rux--side-nav--hidden .rux--side-nav__icon:not(.rux--side-nav__submenu-chevron) { margin-inline-end: var(--rux-spacing-03); }
+[data-theme="rux-100"] .rux--side-nav--hidden a.rux--side-nav__link:hover > .rux--side-nav__icon > svg { fill: var(--rux-icon-primary); }
+[data-theme="rux-100"] .rux--switcher__item-link:not(.rux--switcher__item-link--selected, :hover) > [aria-hidden="true"] { color: var(--rux-icon-secondary); }
+[data-theme="rux-100"] .rux--side-nav--hidden :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current):hover,
+[data-theme="rux-100"] .rux--switcher__item-link--selected:hover {
+  background-color: var(--rux-layer-selected-hover);
+}
+[data-theme="rux-100"] .rux--header-panel > .rux--stack-vertical { padding: 8px 13px; }
+[data-theme="rux-100"] .rux--header-panel > .rux--switcher > .rux--switcher__item { margin-block-start: 0; }
+[data-theme="rux-100"] .rux--header-panel > .rux--switcher > li:has(> .rux--form-item) { padding: var(--rux-spacing-02) 13px; }
+[data-theme="rux-100"] .rux--header-panel > .rux--switcher .rux--select--inline .rux--label {
+  color: var(--rux-text-primary);
+  font-weight: 400;
+}
+[data-theme="rux-100"] .rux--switcher__item--divider {
+  inline-size: 100%;
+  margin: 6px 0;
+}
 
 /* RUX 100'S FIELDS ARE RINGED AS GEIST'S ARE. Carbon underlines every field
    with the strong border; here the line goes all the way round, a 1px ring

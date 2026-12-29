@@ -969,18 +969,23 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    the light themes' green.
    Carbon gives a status colour no hover, so hovered or selected it takes
    the trip bar's hover on that green. Its tip is no part of the card and keeps its own
-   inks. */
+   inks.
+   A theme whose road green is a tint, where colours do read, gives its own
+   inks in theme.css: `--scheduler-road-ink` for the readings,
+   `--scheduler-road-strong` for the number and the name, and
+   `--scheduler-road-low`, `-warning` and `-error` for what asks something of
+   the office, with `--scheduler-road-sign-inner` for the inside of a sign. */
 :is(.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id], .scheduler-avail__name)[data-on-trip] {
-  --scheduler-on-road-ink: var(--scheduler-ink-on-green, var(--rux-text-inverse));
+  --scheduler-on-road-ink: var(--scheduler-road-ink, var(--scheduler-ink-on-green, var(--rux-text-inverse)));
   --scheduler-tile-fill: var(--scheduler-road-fill, var(--rux-status-green));
   --scheduler-tile-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--scheduler-road-fill, var(--rux-status-green)), var(--scheduler-on-road-ink) 12%));
   --scheduler-tile-selected: var(--scheduler-tile-hover);
-  --scheduler-fuel-low: var(--scheduler-on-road-ink);
-  --scheduler-fuel-critical: var(--scheduler-on-road-ink);
+  --scheduler-fuel-low: var(--scheduler-road-low, var(--scheduler-on-road-ink));
+  --scheduler-fuel-critical: var(--scheduler-road-error, var(--scheduler-on-road-ink));
   --scheduler-head-quiet-ink: var(--scheduler-on-road-ink);
   --scheduler-head-moving: var(--scheduler-on-road-ink);
-  --scheduler-head-low: var(--scheduler-on-road-ink);
-  --scheduler-head-critical: var(--scheduler-on-road-ink);
+  --scheduler-head-low: var(--scheduler-road-warning, var(--scheduler-on-road-ink));
+  --scheduler-head-critical: var(--scheduler-road-error, var(--scheduler-on-road-ink));
   --scheduler-quiet: 1;
 }
 .scheduler-avail__name[data-on-trip] > :is(.scheduler-avail__kind, .scheduler-avail__who, .scheduler-avail__sign, .scheduler-avail__status, .scheduler-avail__meter),
@@ -991,6 +996,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --rux-icon-secondary: var(--scheduler-on-road-ink);
   color: var(--scheduler-on-road-ink);
 }
+.scheduler-avail__name[data-on-trip] > :is(.scheduler-avail__kind, .scheduler-avail__who),
+.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] .scheduler-row-head__num { color: var(--scheduler-road-strong, var(--scheduler-on-road-ink)); }
 /* A BUS AT REST OFF A TRIP, its engine off, keeps every reading in its
    place and quiets what asks nothing of the office. The percent of a tank
    that is not low and the engine's figure take the head's dim ink,
@@ -1071,10 +1078,10 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-row-head__signs > svg[data-tone="error"] { color: var(--rux-support-error); }
 .scheduler-row-head__signs > svg[data-tone="warning"] { color: var(--scheduler-head-low); }
 .scheduler-avail__name[data-on-trip] > .scheduler-avail__sign:not([data-tone="quiet"]) > svg,
-.scheduler-row-head[data-on-trip] :is(.scheduler-row-head__signs > svg[data-tone], .scheduler-row-head__fuel:is([data-level="low"], [data-level="critical"]) > .scheduler-row-head__fuel-icon) { color: var(--rux-gray-100); --rux-icon-inner: var(--rux-status-yellow); }
-.scheduler-row-head[data-on-trip] .scheduler-row-head__fuel[data-level="low"] > .scheduler-row-head__fuel-icon { --rux-icon-inner: var(--rux-status-orange); }
+.scheduler-row-head[data-on-trip] :is(.scheduler-row-head__signs > svg[data-tone], .scheduler-row-head__fuel:is([data-level="low"], [data-level="critical"]) > .scheduler-row-head__fuel-icon) { color: var(--scheduler-road-warning, var(--rux-gray-100)); --rux-icon-inner: var(--scheduler-road-sign-inner, var(--rux-status-yellow)); }
+.scheduler-row-head[data-on-trip] .scheduler-row-head__fuel[data-level="low"] > .scheduler-row-head__fuel-icon { color: var(--scheduler-road-low, var(--rux-gray-100)); --rux-icon-inner: var(--scheduler-road-sign-inner, var(--rux-status-orange)); }
 .scheduler-avail__name[data-on-trip] > .scheduler-avail__sign[data-tone="error"] > svg,
-.scheduler-row-head[data-on-trip] :is(.scheduler-row-head__signs > svg[data-tone="error"], .scheduler-row-head__fuel[data-level="critical"] > .scheduler-row-head__fuel-icon) { --rux-icon-inner: var(--scheduler-fill-critical, var(--rux-support-error)); }
+.scheduler-row-head[data-on-trip] :is(.scheduler-row-head__signs > svg[data-tone="error"], .scheduler-row-head__fuel[data-level="critical"] > .scheduler-row-head__fuel-icon) { color: var(--scheduler-road-error, var(--rux-gray-100)); --rux-icon-inner: var(--scheduler-road-sign-inner, var(--scheduler-fill-critical, var(--rux-support-error))); }
 /* THE TILE HAS A SIGN FOR EACH KIND OF THE BUS'S OWN ALERTS at the
    number's line end, bus-head.js's SIGNS: a document for its papers and an
    engine for the bus itself, 16px and 4px apart, each in its kind's
@@ -1753,17 +1760,18 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    its own. Carbon gives a status colour no hover, so hovered it takes
    the hover its palette pairs with that green, `--scheduler-road-hover`,
    which theme.css sets where the theme has one, and an eighth of that ink
-   where it has none. road-bar.js sets `data-progress` while the bus is
-   out. */
+   where it has none. A theme whose road green is a tint gives the inks its
+   bus's card takes, `--scheduler-road-ink`, `-strong` and `-warning`.
+   road-bar.js sets `data-progress` while the bus is out. */
 .scheduler-bar.scheduler-bar--green[data-progress] {
-  --scheduler-live-ink: var(--scheduler-ink-on-green, var(--rux-text-inverse));
+  --scheduler-live-ink: var(--scheduler-road-ink, var(--scheduler-ink-on-green, var(--rux-text-inverse)));
   --scheduler-bg: var(--scheduler-road-fill, var(--rux-status-green));
   --scheduler-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--scheduler-road-fill, var(--rux-status-green)), var(--scheduler-live-ink) 12%));
   --scheduler-fg: var(--scheduler-live-ink);
-  --scheduler-strong: var(--scheduler-live-ink);
+  --scheduler-strong: var(--scheduler-road-strong, var(--scheduler-live-ink));
   --scheduler-quiet: 1;
 }
-.scheduler-bar[data-progress] .scheduler-bar__late { color: var(--scheduler-live-ink); }
+.scheduler-bar[data-progress] .scheduler-bar__late { color: var(--scheduler-road-warning, var(--scheduler-live-ink)); }
 /* "Back not set" in place of the yard-back a trip out lacks, road-bar.js's,
    at the late words' weight, since the board cannot time the trip without it. */
 .scheduler-bar__unset { font-weight: var(--rux-heading-compact-01-font-weight); }
@@ -4999,7 +5007,7 @@ button.scheduler-wk__head {
   background:
     linear-gradient(var(--scheduler-road-fill, var(--rux-status-green)) 0 0) calc(var(--scheduler-wk-out) * var(--scheduler-wk-day)) 0 / calc(var(--scheduler-wk-day) - 2px) 100% no-repeat padding-box,
     var(--scheduler-bg) padding-box;
-  color: var(--scheduler-ink-on-green, var(--rux-text-inverse));
+  color: var(--scheduler-road-strong, var(--scheduler-ink-on-green, var(--rux-text-inverse)));
 }
 .scheduler-wk__bar[data-out] > .scheduler-wk__words {
   margin-inline-start: calc(var(--scheduler-wk-out) * var(--scheduler-wk-day));

@@ -502,14 +502,28 @@
 /* There a trip in progress, its head the status green, Green 40, has the
    next step it skips, Green 60, for its tail. */
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--rux-green-60); }
-/* RUX 100'S ROAD GREEN IS GEIST'S SOLID FILL, green 700, since its status
-   green is the 900 Geist keeps for words. A trip in progress wears it on
-   today's day alone, its tail the green 100 a tinted trip is filled with,
-   so a long trip is no brighter than a short one. Its edge is the green 900,
-   as much lighter than the solid fill as a card's line is than its own, all
-   round the trip, so its other days read as one with today. */
-[data-theme="rux-100"] { --scheduler-road-fill: var(--geist-green-700); --scheduler-road-edge: var(--geist-green-900); }
+/* RUX 100'S ROAD GREEN IS A TINT, as every trip's colour there is: Geist's
+   green 200 on today's day and on the card of its bus and its driver, and
+   the green 100 on the trip's other days. It stands out of the planned trips
+   by its edge, the green 600 where theirs is a 400, round the whole trip, so
+   its days read as one. Its words are a tinted trip's, the green 1000 for
+   the destination, the number and the name and the green 900, 6.6 to 1, for
+   the readings, and what asks something of the office keeps its colour. */
+[data-theme="rux-100"] {
+  --scheduler-road-fill: var(--geist-green-200);
+  --scheduler-road-edge: var(--geist-green-600);
+  --scheduler-road-ink: var(--geist-green-900);
+  --scheduler-road-strong: var(--geist-green-1000);
+  --scheduler-road-low: var(--rux-status-orange);
+  --scheduler-road-warning: var(--scheduler-mark-warning);
+  --scheduler-road-error: var(--rux-red-30);
+  --scheduler-road-sign-inner: none;
+}
 [data-theme="rux-100"] .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--geist-green-100); }
+/* A swatch has the edge its trip has, and a phone's 4px band is the words'
+   green on every day, since the tint is too near the page to be seen there. */
+[data-theme="rux-100"] .scheduler-legend__swatch[data-swatch="out"] { box-shadow: inset 0 0 0 1px var(--scheduler-road-edge); }
+[data-theme="rux-100"] .scheduler-wk__trip[data-out] > .scheduler-wk__pip { background: var(--scheduler-road-ink); }
 /* A phone's list has only a 4px band to say a trip's colour in, and where a
    theme fills its bars with a tint that is too near the page to be seen
    there, so the band is the ink the bar's words are in. */
@@ -517,12 +531,12 @@
 /* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
    its palette pairs with it, which keeps the words on it over 4.5 to 1:
    Carbon's Green 60 hover in the light themes and Green 40 hover in the
-   dark, Geist's green 800 for Rux 100's 700, and apple-light's, which has
+   dark, Geist's green 300 for Rux 100's 200, and apple-light's, which has
    none, its green an eighth of the way to its page, away from its black
    words. A theme not named takes app.css's eighth of the words' ink. */
 :is([data-theme="white"], [data-theme="g10"]) { --scheduler-road-hover: var(--rux-green-60-hover); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) { --scheduler-road-hover: var(--rux-green-40-hover); }
-[data-theme="rux-100"] { --scheduler-road-hover: var(--geist-green-800); }
+[data-theme="rux-100"] { --scheduler-road-hover: var(--geist-green-300); }
 [data-theme="apple-light"] { --scheduler-road-hover: color-mix(in srgb, var(--rux-status-green), var(--rux-background) 12%); }
 /* Ant's trips hover a step deeper and apple-light's to the full tag tint,
    so in ant-dark and apple-light the hover is the next step
@@ -776,13 +790,12 @@
    drivers, in the trip's own Geist 900 on its 100, the drivers' names
    white, below. A trip with no colour, a grey, keeps the grey 900 for every
    line. A mark with its own colour inside them, a driver away or short on
-   hours, keeps it. A trip on the road is the status green with one ink, as
-   in every theme, so none of this reaches it. */
-[data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__drivers) {
+   hours, keeps it. A trip on the road is a tint too, so it reads the same. */
+[data-theme="rux-100"] .scheduler-bar :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__drivers) {
   opacity: 1;
   color: var(--geist-gray-900);
 }
-[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not([data-progress])) :is(.scheduler-bar__times, .scheduler-bar__drivers) {
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal) :is(.scheduler-bar__times, .scheduler-bar__drivers) {
   color: var(--scheduler-fg);
 }
 /* Its rest meter is Geist's purple 400, the step its edges take, so a
@@ -805,7 +818,7 @@
 /* Its drivers' names are the theme's white, as every other
    theme writes them near-white on its footer, so who drives reads first
    down the bars. */
-[data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) .scheduler-crew > .scheduler-crew__name { color: var(--r100-words); }
+[data-theme="rux-100"] .scheduler-bar .scheduler-crew > .scheduler-crew__name { color: var(--r100-words); }
 /* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names on their cards and
    the days on the pane's sheet, with no line between two rows. A mark is small
    and carries no words but a rest's hours, so it is Geist's solid badge,
@@ -1289,7 +1302,7 @@
 [data-theme="rux-100"] :is(.scheduler-sheet__band, .scheduler-screen__pip) { background: var(--scheduler-fg); }
 [data-theme="rux-100"] .scheduler-bar--amber { --scheduler-dim: var(--geist-amber-600); --scheduler-border: var(--geist-amber-400); --scheduler-strong: var(--geist-amber-1000); }
 /* The destination in the trip's 1000; a grey trip keeps its own ink. */
-[data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
+[data-theme="rux-100"] .scheduler-bar > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
 /* RUX 100'S BUSES AND DRIVERS ARE CARDS ON THE PANEL, the raised surface a
    panel's tiles have, 8px apart as two trips are and with no line between
    two rows, so a quiet week is a quiet board. A card stands 12px in from its
@@ -1430,8 +1443,7 @@
   --scheduler-relief-edge: var(--geist-blue-700);
   --scheduler-relief-ink: var(--geist-blue-900);
 }
-[data-theme="rux-100"] .scheduler-bar--green,
-[data-theme="rux-100"] .scheduler-bar--green[data-progress] > .scheduler-bar__drivers > .scheduler-bar__crew--day {
+[data-theme="rux-100"] .scheduler-bar--green {
   --scheduler-dim: var(--geist-green-600);
   --scheduler-bg: var(--geist-green-100);
   --scheduler-fg: var(--geist-green-900);
@@ -1439,14 +1451,9 @@
   --scheduler-border: var(--geist-green-400);
   --scheduler-strong: var(--geist-green-1000);
 }
-/* A relief on a later day of a trip in progress stands on its tail, the
-   tinted green, so their seat takes the tinted trip's steps with it: the
-   name the theme's white and the swap arrows the green 900, as on any
-   tinted trip, where the head's dark ink would not read. */
-[data-theme="rux-100"] .scheduler-bar--green[data-progress] > .scheduler-bar__drivers > .scheduler-bar__crew--day {
-  --scheduler-fill: var(--scheduler-bg);
-  color: var(--r100-words);
-}
+/* A relief on a later day of a trip in progress stands on its tail, so what
+   their seat cuts out of is the tail's green. */
+[data-theme="rux-100"] .scheduler-bar--green[data-progress] > .scheduler-bar__drivers > .scheduler-bar__crew--day { --scheduler-fill: var(--scheduler-tail); }
 [data-theme="rux-100"] .scheduler-bar--teal {
   --scheduler-dim: var(--geist-teal-600);
   --scheduler-bg: var(--geist-teal-100);

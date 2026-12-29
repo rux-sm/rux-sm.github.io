@@ -117,10 +117,10 @@ nothing else on the bar is ever yellow for being late. GREEN IS SEEN OUT:
 once Samsara has seen the bus leave the yard, more than a quarter mile
 from it inside the leg's span, road.js's `seenOut`, the bar is green,
 whatever its own colour, its head the road green its bus's card
-wears with its words, the theme's status green, or in Rux 100 Geist's
-solid green 700 over a tail of the tinted trip's green 100, in one green 900 edge, the card green by the same rule in any week the
+wears with its words, the theme's status green, or in Rux 100 a tint as
+its other trips are, Geist's green 200 over a tail of green 100 in one green 600 edge, its words in a tinted trip's inks, the card green by the same rule in any week the
 board shows, today's bar drawn or not, an empty seat and its lateness in that card's dark
-ink, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
+ink, or in Rux 100 their own colours, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
 a bus still in the yard keeps the bar's own colour whatever the clock
 says, and a partner's never turns green. A vehicle of the office's with no
 tracker, one Samsara has no vehicle for once it has answered, as a van with
@@ -194,7 +194,10 @@ the bar's size and place, 128px wide, `--scheduler-tile-w`, as tall as the bar
 and level with it, 8px clear of the next bus's tile, as a bar is of the next bar,
 with the bar's corners. A bus seen out on a trip is a card in the status
 green, as its bar is green, its number and
-readings in the dark ink the Paid tag wears on that green.
+readings in the dark ink the Paid tag wears on that green. In Rux 100 it is
+the trip's green 200 and green 600 edge, its number in the green 1000 and its
+readings in the green 900, and its signs, a low tank and a warning keep the
+colours they have on a grey card; a driver's green card is the same.
 Its parts stand at the start, 8px in from the card's sides, 112px wide, in
 rows, sized below, from the bar's first line to its last, measured from
 the top, so a row of stacked trips keeps it on the

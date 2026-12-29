@@ -516,8 +516,7 @@
   async function save(force = false) {
     if (!validate()) return false;
     const row = readForm();
-    const saveBtn = $('scheduler-partner-save');
-    saveBtn.disabled = true;
+    panel.saving(true);
     let wrote = false;
     try {
       let id = loaded?.id;
@@ -552,7 +551,7 @@
       result('error', "The partner wasn't saved. Try again.");
       return false;
     } finally {
-      saveBtn.disabled = false;
+      panel.saving(false);
     }
   }
 

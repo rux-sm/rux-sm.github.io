@@ -1220,6 +1220,8 @@
   [data-theme="rux-100"] :is(.scheduler-viewer, .scheduler-record) .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title { padding-inline-start: var(--scheduler-panel-side); }
   [data-theme="rux-100"] .scheduler-record .rux--side-panel .rux--side-panel__header.rux--side-panel__header--has-title { padding-inline-end: var(--scheduler-panel-side); }
   [data-theme="rux-100"] .scheduler-record .rux--side-panel__inner-content { padding-inline: var(--scheduler-panel-side); }
+  /* Its buttons fill the foot, so they end on the fields' edges too. */
+  [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) .rux--action-set { padding-inline: var(--scheduler-panel-side); }
   /* The toolbar's first words start there too, and its last icon stands under
      the close button, which is as wide as it. */
   [data-theme="rux-100"] .scheduler-viewer__toolbar { padding-inline-end: var(--scheduler-head-inset, 0px); }

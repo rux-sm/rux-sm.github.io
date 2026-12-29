@@ -335,11 +335,8 @@
       </div>
     </div>
     <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md">
-      <div class="rux--stack-vertical rux--stack-scale-7">
-        <!-- The tab strip and its panels are one stack child. The strip is the
-             trip editor's: it stands at the top of what scrolls, and the
-             fields pass under its glass. A new partner has no trips or papers, so no strip. -->
-        <div>
+        <!-- The strip is the trip editor's: it stands at the top of what
+             scrolls, and the fields pass under its glass. A new partner has no trips or papers, so no strip. -->
         <div class="scheduler-record-switch frame-sticky frame-translucent" id="scheduler-partner-tabs" hidden>
         <div class="rux--tabs rux--tabs--contained rux--layout--size-sm">
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--previous rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
@@ -365,12 +362,12 @@
         </div>
 
         <div class="rux--tab-content" role="tabpanel" id="scheduler-partner-panel-details" aria-labelledby="scheduler-partner-tab-details" tabindex="0">
-        <div class="rux--stack-vertical rux--stack-scale-7">
-        <form class="rux--stack-vertical rux--stack-scale-7" id="scheduler-partner-form" novalidate autocomplete="off">
+        <div class="rux--stack-vertical rux--stack-scale-6">
+        <form class="rux--stack-vertical rux--stack-scale-6" id="scheduler-partner-form" novalidate autocomplete="off">
 
           <fieldset class="scheduler-pair-group">
             <legend class="rux--type-heading-compact-02">Partner</legend>
-            <div class="rux--stack-vertical rux--stack-scale-6">
+            <div class="rux--stack-vertical rux--stack-scale-5">
               <div class="scheduler-pair-grid">
                 <div class="rux--form-item rux--text-input-wrapper scheduler-pair-grid__wide">
                   <div class="rux--text-input__label-wrapper"><label class="rux--label" for="scheduler-pa-name">Name</label></div>
@@ -445,7 +442,7 @@
 
         <!-- Outside the form: deleting is not an edit Save writes. A partner
              a trip or a paper names stays, and is set Inactive instead. -->
-        <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-partner-delete-h" id="scheduler-partner-delete-section" hidden>
+        <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-partner-delete-h" id="scheduler-partner-delete-section" hidden>
           <h2 class="rux--type-heading-compact-02" id="scheduler-partner-delete-h">Delete</h2>
           <p class="rux--type-body-compact-01 scheduler-pair-note" id="scheduler-partner-delete-text"></p>
           <div>
@@ -461,7 +458,7 @@
              A contact is edited on the Contacts page, which Add contact opens
              with this partner filled in and comes back from. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-partner-panel-contacts" aria-labelledby="scheduler-partner-tab-contacts" tabindex="0" hidden>
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-partner-contacts-h">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-partner-contacts-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-partner-contacts-h">People at this partner</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-partner-contacts"></ul>
@@ -477,7 +474,7 @@
         <!-- Its own drivers, never ours: a row opens its window, which saves
              it at once, apart from the Details form. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-partner-panel-drivers" aria-labelledby="scheduler-partner-tab-drivers" tabindex="0" hidden>
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-partner-drivers-h">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-partner-drivers-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-partner-drivers-h">Its drivers</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-partner-drivers"></ul>
@@ -506,7 +503,7 @@
         <!-- Read only here: a paper is uploaded on the Documents page, which
              these links open for this partner and which comes back here. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-partner-panel-documents" aria-labelledby="scheduler-partner-tab-documents" tabindex="0" hidden>
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-partner-documents-h">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-partner-documents-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-partner-documents-h">Papers for this partner</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-partner-documents"></ul>
@@ -519,8 +516,6 @@
             </div>
           </section>
         </div>
-        </div>
-      </div>
     </div>
     <!-- Cancel and Save, the trip panel's pair at its foot, on every tab.
          Save sends the form, which it stands outside. -->

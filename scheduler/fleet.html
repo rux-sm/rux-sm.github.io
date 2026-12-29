@@ -449,11 +449,8 @@
       </div>
     </div>
     <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md">
-      <div class="rux--stack-vertical rux--stack-scale-7">
-        <!-- The tab strip and its panels are one stack child. The strip is the
-             trip editor's: it stands at the top of what scrolls, and the
-             fields pass under its glass. A new bus has no Trips, so no strip. -->
-        <div>
+        <!-- The strip is the trip editor's: it stands at the top of what
+             scrolls, and the fields pass under its glass. A new bus has no Trips, so no strip. -->
         <div class="scheduler-record-switch frame-sticky frame-translucent" id="scheduler-bus-tabs" hidden>
         <div class="rux--tabs rux--tabs--contained rux--layout--size-sm">
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--previous rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
@@ -473,11 +470,11 @@
         </div>
 
         <div class="rux--tab-content" role="tabpanel" id="scheduler-bus-panel-details" aria-labelledby="scheduler-bus-tab-details" tabindex="0">
-        <form class="rux--stack-vertical rux--stack-scale-7" id="scheduler-bus-form" novalidate autocomplete="off">
+        <form class="rux--stack-vertical rux--stack-scale-6" id="scheduler-bus-form" novalidate autocomplete="off">
 
           <fieldset class="scheduler-pair-group">
             <legend class="rux--type-heading-compact-02" data-scheduler-worded>Vehicle</legend>
-            <div class="rux--stack-vertical rux--stack-scale-6">
+            <div class="rux--stack-vertical rux--stack-scale-5">
               <div class="scheduler-pair-grid">
                 <div class="rux--form-item rux--text-input-wrapper">
                   <div class="rux--text-input__label-wrapper"><label class="rux--label" for="scheduler-b-number" data-scheduler-worded>Vehicle number</label></div>
@@ -647,13 +644,15 @@
           <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-bus-oos-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-bus-oos-h">Out of service</h2>
             <p class="rux--type-body-compact-01 scheduler-pair-note" data-scheduler-worded>The vehicle stays on the board and can still be assigned. These days are striped, and a trip across them warns.</p>
-            <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
-              <ul role="list" id="scheduler-bus-oos"></ul>
-            </div>
-            <div>
-              <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-bus-oos-add">Add days out
-                <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>
-              </button>
+            <div class="scheduler-list-body">
+              <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
+                <ul role="list" id="scheduler-bus-oos"></ul>
+              </div>
+              <div class="scheduler-list-additem">
+                <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-md scheduler-list-add" id="scheduler-bus-oos-add">
+                  <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>Add days out
+                </button>
+              </div>
             </div>
           </section>
 
@@ -672,7 +671,7 @@
         <!-- Read only, so no Save: trips are assigned on the board and in the
              trip editor's Fleet tab. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-bus-panel-trips" aria-labelledby="scheduler-bus-tab-trips" tabindex="0" hidden>
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-bus-trips-h">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-bus-trips-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-bus-trips-h">Upcoming trips</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-bus-trips"></ul>
@@ -684,22 +683,26 @@
              swaps the list for the form, which writes one `bus_inspections`
              row and a defect for every item not marked OK. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-bus-panel-maintenance" aria-labelledby="scheduler-bus-tab-maintenance" tabindex="0" hidden>
-          <div class="rux--stack-vertical rux--stack-scale-7" id="scheduler-maint-view">
-          <div>
-            <button type="button" class="rux--btn rux--btn--secondary rux--layout--size-md" id="scheduler-inspection-add">Add inspection
-              <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>
-            </button>
-            <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-md" id="scheduler-repair-add">Add repair
-              <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>
-            </button>
+          <div class="rux--stack-vertical rux--stack-scale-6" id="scheduler-maint-view">
+          <div class="scheduler-list-body">
+            <div class="scheduler-list-additem">
+              <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-md scheduler-list-add" id="scheduler-inspection-add">
+                <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>Add inspection
+              </button>
+            </div>
+            <div class="scheduler-list-additem">
+              <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-md scheduler-list-add" id="scheduler-repair-add">
+                <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>Add repair
+              </button>
+            </div>
           </div>
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-bus-maint-h">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-bus-maint-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-bus-maint-h">At a glance</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-bus-maint-glance"></ul>
             </div>
           </section>
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-bus-history-h">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-bus-history-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-bus-history-h">History</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-bus-maint-history"></ul>
@@ -707,10 +710,10 @@
           </section>
           </div>
 
-          <form class="rux--stack-vertical rux--stack-scale-7" id="scheduler-inspection-form" novalidate autocomplete="off" hidden>
+          <form class="rux--stack-vertical rux--stack-scale-6" id="scheduler-inspection-form" novalidate autocomplete="off" hidden>
             <fieldset class="scheduler-pair-group">
               <legend class="rux--type-heading-compact-02" id="scheduler-i-legend">Monthly inspection</legend>
-              <div class="rux--stack-vertical rux--stack-scale-6">
+              <div class="rux--stack-vertical rux--stack-scale-5">
                 <div class="scheduler-pair-grid">
               <div class="rux--form-item">
                     <div class="rux--select">
@@ -751,8 +754,8 @@
               <legend class="rux--type-heading-compact-02">Tires, PSI and tread in 32nds</legend>
               <div class="scheduler-pair-grid" id="scheduler-i-tires"></div>
             </fieldset>
-            <div class="rux--stack-vertical rux--stack-scale-7" id="scheduler-i-items"></div>
-            <div class="rux--stack-vertical rux--stack-scale-7" id="scheduler-i-exit" hidden></div>
+            <div class="rux--stack-vertical rux--stack-scale-6" id="scheduler-i-items"></div>
+            <div class="rux--stack-vertical rux--stack-scale-6" id="scheduler-i-exit" hidden></div>
             <fieldset class="scheduler-pair-group">
               <div class="rux--form-item">
                 <div class="rux--text-area__label-wrapper"><label class="rux--label" for="scheduler-i-comments">Comments and recommendations</label></div>
@@ -765,10 +768,10 @@
             </div>
           </form>
 
-          <form class="rux--stack-vertical rux--stack-scale-7" id="scheduler-repair-form" novalidate autocomplete="off" hidden>
+          <form class="rux--stack-vertical rux--stack-scale-6" id="scheduler-repair-form" novalidate autocomplete="off" hidden>
             <fieldset class="scheduler-pair-group">
               <legend class="rux--type-heading-compact-02">Repair or service</legend>
-              <div class="rux--stack-vertical rux--stack-scale-6">
+              <div class="rux--stack-vertical rux--stack-scale-5">
                 <div class="scheduler-pair-grid">
                   <div class="rux--form-item">
                     <div class="rux--select">
@@ -829,13 +832,11 @@
             </div>
           </form>
         </div>
-        </div>
-      </div>
     </div>
-    <!-- Cancel and Save, the trip panel's pair at its foot, on every tab.
+    <!-- Reset and Save, the trip panel's pair at its foot, on every tab.
          Save sends the form, which it stands outside. -->
     <div class="rux--action-set rux--side-panel__actions-container rux--action-set--row-double rux--action-set--md rux--btn-set" role="presentation">
-      <a class="rux--action-set__action-button rux--btn rux--btn--secondary" href="fleet.html" id="scheduler-bus-cancel">Cancel</a>
+      <button type="button" class="rux--action-set__action-button rux--btn rux--btn--secondary" id="scheduler-bus-reset" disabled>Reset</button>
       <button type="submit" form="scheduler-bus-form" class="rux--action-set__action-button rux--btn rux--btn--primary" id="scheduler-bus-save">Save</button>
     </div>
   </aside>

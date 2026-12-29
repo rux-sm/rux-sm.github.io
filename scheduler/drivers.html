@@ -456,11 +456,8 @@
       </div>
     </div>
     <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md">
-      <div class="rux--stack-vertical rux--stack-scale-7">
-        <!-- The tab strip and its panels are one stack child. The strip is the
-             trip editor's: it stands at the top of what scrolls, and the
-             fields pass under its glass. -->
-        <div>
+        <!-- The strip is the trip editor's: it stands at the top of what
+             scrolls, and the fields pass under its glass. -->
         <div class="scheduler-record-switch frame-sticky frame-translucent" id="scheduler-driver-tabs">
         <div class="rux--tabs rux--tabs--contained rux--layout--size-sm">
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--previous rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
@@ -483,11 +480,11 @@
         </div>
 
         <div class="rux--tab-content" role="tabpanel" id="scheduler-driver-panel-details" aria-labelledby="scheduler-driver-tab-details" tabindex="0">
-        <form class="rux--stack-vertical rux--stack-scale-7" id="scheduler-driver-form" novalidate autocomplete="off">
+        <form class="rux--stack-vertical rux--stack-scale-6" id="scheduler-driver-form" novalidate autocomplete="off">
 
           <fieldset class="scheduler-pair-group">
             <legend class="rux--type-heading-compact-02">Profile</legend>
-            <div class="rux--stack-vertical rux--stack-scale-6">
+            <div class="rux--stack-vertical rux--stack-scale-5">
               <!-- The photo writes at once, not with Save, and needs a saved
                    driver to file it under. -->
               <div class="scheduler-driver-photo">
@@ -577,7 +574,7 @@
 
           <fieldset class="scheduler-pair-group">
             <legend class="rux--type-heading-compact-02">Licence</legend>
-            <div class="rux--stack-vertical rux--stack-scale-6">
+            <div class="rux--stack-vertical rux--stack-scale-5">
               <div class="scheduler-pair-grid">
                 <div class="rux--form-item">
                   <div class="rux--select">
@@ -662,7 +659,7 @@
 
           <fieldset class="scheduler-pair-group">
             <legend class="rux--type-heading-compact-02">Employment</legend>
-            <div class="rux--stack-vertical rux--stack-scale-6">
+            <div class="rux--stack-vertical rux--stack-scale-5">
               <div class="scheduler-pair-grid">
                 <div class="rux--form-item">
                   <div class="rux--select">
@@ -778,17 +775,19 @@
              the two things the board reads to warn about a seat. Both save
              with Save, and a new driver has them before their first Save. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-driver-panel-availability" aria-labelledby="scheduler-driver-tab-availability" tabindex="0" hidden>
-          <div class="rux--stack-vertical rux--stack-scale-7">
+          <div class="rux--stack-vertical rux--stack-scale-6">
             <!-- Each range is edited in the dialog below and kept here until Save. -->
             <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-driver-off-h">
               <h2 class="rux--type-heading-compact-02" id="scheduler-driver-off-h">Time off</h2>
-              <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
-                <ul role="list" id="scheduler-driver-off"></ul>
-              </div>
-              <div>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-driver-off-add">Add time off
-                  <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>
-                </button>
+              <div class="scheduler-list-body">
+                <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
+                  <ul role="list" id="scheduler-driver-off"></ul>
+                </div>
+                <div class="scheduler-list-additem">
+                  <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-md scheduler-list-add" id="scheduler-driver-off-add">
+                    <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>Add time off
+                  </button>
+                </div>
               </div>
             </section>
 
@@ -797,13 +796,15 @@
                  in the dialog below. -->
             <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-driver-apart-h">
               <h2 class="rux--type-heading-compact-02" id="scheduler-driver-apart-h">Kept apart from</h2>
-              <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
-                <ul role="list" id="scheduler-driver-apart"></ul>
-              </div>
-              <div>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-driver-apart-add">Add driver
-                  <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>
-                </button>
+              <div class="scheduler-list-body">
+                <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
+                  <ul role="list" id="scheduler-driver-apart"></ul>
+                </div>
+                <div class="scheduler-list-additem">
+                  <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-md scheduler-list-add" id="scheduler-driver-apart-add">
+                    <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg>Add driver
+                  </button>
+                </div>
               </div>
             </section>
           </div>
@@ -816,7 +817,7 @@
              opens. Nothing here waits for Save: a switch saves as it is
              flipped. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-driver-panel-send" aria-labelledby="scheduler-driver-tab-send" tabindex="0" hidden>
-          <div class="rux--stack-vertical rux--stack-scale-6">
+          <div class="rux--stack-vertical rux--stack-scale-5">
             <!-- One notice for the tab: a link that will not load or is no
                  longer active, or a local preview, with Try again where
                  trying again can help. A plain wrapper carries `hidden`. -->
@@ -920,17 +921,17 @@
              each kind kept for every driver that is not on file links to
              its upload. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-driver-panel-documents" aria-labelledby="scheduler-driver-tab-documents" tabindex="0" hidden>
-          <div class="rux--stack-vertical rux--stack-scale-7">
+          <div class="rux--stack-vertical rux--stack-scale-6">
           <!-- The forms this driver is asked for, each with the switch that
                puts it on their link, drawn by driver-forms.js for an active
                driver; a switch saves as it is flipped. -->
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-driver-forms-h" id="scheduler-driver-forms-section" hidden>
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-driver-forms-h" id="scheduler-driver-forms-section" hidden>
             <h2 class="rux--type-heading-compact-02" id="scheduler-driver-forms-h">Forms on their link</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-driver-forms"></ul>
             </div>
           </section>
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-driver-documents-h">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-driver-documents-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-driver-documents-h">Documents for this driver</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-driver-documents"></ul>
@@ -944,13 +945,11 @@
           </section>
           </div>
         </div>
-        </div>
-      </div>
     </div>
-    <!-- Cancel and Save, the trip panel's pair at its foot, on every tab.
+    <!-- Reset and Save, the trip panel's pair at its foot, on every tab.
          Save sends the form, which it stands outside. -->
     <div class="rux--action-set rux--side-panel__actions-container rux--action-set--row-double rux--action-set--md rux--btn-set" role="presentation">
-      <a class="rux--action-set__action-button rux--btn rux--btn--secondary" href="drivers.html" id="scheduler-driver-cancel">Cancel</a>
+      <button type="button" class="rux--action-set__action-button rux--btn rux--btn--secondary" id="scheduler-driver-reset" disabled>Reset</button>
       <button type="submit" form="scheduler-driver-form" class="rux--action-set__action-button rux--btn rux--btn--primary" id="scheduler-driver-save">Save</button>
     </div>
   </aside>

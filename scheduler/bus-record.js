@@ -875,8 +875,6 @@
     if (!busId) {
       loaded = null;
       loadedOut = [];
-      out = [];
-      fillForm({ status: 'active', type: Vehicles.defaultType(), capacity: Vehicles.seatsOf(Vehicles.defaultType()) });
     } else {
       loaded = buses.find(b => b.id === busId) || null;
       if (!loaded) return false;
@@ -884,19 +882,29 @@
         .select('id,start_date,end_date,reason').eq('bus_id', busId).order('start_date');
       if (mine.error) throw mine.error;
       loadedOut = (mine.data || []).map(r => ({ ...r, start_date: day(r.start_date), end_date: day(r.end_date) }));
-      out = loadedOut.map(r => ({ ...r }));
-      fillForm(loaded);
     }
+    fill();
+    if (loaded) { loadTrips(); loadMaintenance(); loadDue(); }
+    return true;
+  }
+
+  // The panel as the vehicle was last saved, or as a new one starts.
+  function fill() {
+    out = loadedOut.map(r => ({ ...r }));
+    fillForm(loaded ?? { status: 'active', type: Vehicles.defaultType(), capacity: Vehicles.seatsOf(Vehicles.defaultType()) });
     drawOut();
     drawTitle();
     baseline = snapshot();
-    if (loaded) { loadTrips(); loadMaintenance(); loadDue(); }
-    return true;
+  }
+  function reset() {
+    fill();
+    drawTrips();
   }
 
   function changed() {
     drawColour();
     drawExpiry();
+    panel.foot();
   }
   form?.addEventListener('input', changed);
   form?.addEventListener('change', changed);
@@ -908,8 +916,7 @@
   async function save(force = false) {
     if (!validate()) return false;
     const row = readForm();
-    const saveBtn = $('scheduler-bus-save');
-    saveBtn.disabled = true;
+    panel.saving(true);
     let part = null;     // what was being written or read when it stopped, null for the vehicle itself
     try {
       let id = loaded?.id ?? newId;
@@ -965,7 +972,7 @@
       else result('error', `The ${noun(1)} saved, but ${part} didn't. Save again to finish.`);
       return false;
     } finally {
-      saveBtn.disabled = false;
+      panel.saving(false);
     }
   }
 
@@ -981,11 +988,7 @@
     if (!row) throw new Error(`${Noun(1)} not found`);
     loaded = row;
     loadedOut = (mine.data || []).map(r => ({ ...r, start_date: day(r.start_date), end_date: day(r.end_date) }));
-    out = loadedOut.map(r => ({ ...r }));
-    fillForm(loaded);
-    drawOut();
-    drawTitle();
-    baseline = snapshot();
+    fill();
     loadTrips();
     loadMaintenance();
     loadDue();
@@ -1012,7 +1015,8 @@
     showTab('details');
     return save();
   }
-  const panel = pair.records({ load: loadBus, dirty: unsaved, save: saveAll, reload, addressed, shown: on => tell('shown', { open: on }) });
+  // The foot is the vehicle's own: an inspection and a repair have a Save of theirs.
+  const panel = pair.records({ load: loadBus, dirty: unsaved, edited: dirty, save: saveAll, reset, reload, addressed, shown: on => tell('shown', { open: on }) });
 
   /* The Type select lists the types the office offers, and the unit's own
      type too where the list has hidden or lost it, so opening a unit never

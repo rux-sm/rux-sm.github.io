@@ -550,8 +550,7 @@
         return false;
       }
     }
-    const saveBtn = $('scheduler-contact-save');
-    saveBtn.disabled = true;
+    panel.saving(true);
     let wrote = false;
     try {
       let id = loaded?.id;
@@ -595,7 +594,7 @@
       result('error', "The contact wasn't saved. Try again.");
       return false;
     } finally {
-      saveBtn.disabled = false;
+      panel.saving(false);
     }
   }
 

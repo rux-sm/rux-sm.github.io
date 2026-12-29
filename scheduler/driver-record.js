@@ -617,6 +617,20 @@
     .catch(() => result('error', "The driver's documents didn't load. Reload the page to try again."));
 
   // ── load, change, save ──
+  // The panel as the driver was last saved, or as a new one starts.
+  function fill() {
+    off = loadedOff.map(r => ({ ...r })).sort((a, b) => a.start_date.localeCompare(b.start_date));
+    apart = sortApart(loadedApart.map(r => ({ ...r })));
+    fillForm(loaded ?? { status: 'active', employment_type: 'full-time', priority: 3 });
+    drawTitle();
+    drawOff();
+    drawApart();
+    baseline = snapshot();
+  }
+  function reset() {
+    fill();
+    sayAway();
+  }
   // Fills the panel with a driver, null for a new one.
   async function loadDriver(target) {
     result(null);
@@ -626,10 +640,7 @@
     if (!driverId) {
       loaded = null;
       loadedOff = [];
-      off = [];
       loadedApart = [];
-      apart = [];
-      fillForm({ status: 'active', employment_type: 'full-time', priority: 3 });
       await readEveryone();
     } else {
       const [row, times, pairs] = await Promise.all([
@@ -642,15 +653,9 @@
       if (!row.data) return false;
       loaded = row.data;
       loadedOff = (times.data || []).map(r => ({ ...r, start_date: String(r.start_date).slice(0, 10), end_date: String(r.end_date).slice(0, 10) }));
-      off = loadedOff.map(r => ({ ...r })).sort((a, b) => a.start_date.localeCompare(b.start_date));
       loadedApart = apartOf(pairs.data, driverId);
-      apart = sortApart(loadedApart.map(r => ({ ...r })));
-      fillForm(loaded);
     }
-    drawTitle();
-    drawOff();
-    drawApart();
-    baseline = snapshot();
+    fill();
     if (loaded) { loadPapers(loaded.id); sayDriver(); }
     // A paper uploaded from here comes back to the Documents tab, and Send
     // trips opens the Trips tab: the address says which, or the board does.
@@ -664,6 +669,7 @@
 
   function changed() {
     drawExpiry();
+    panel.foot();
   }
   // Every driver's name and status, for the kept-apart list and its dialog.
   async function readEveryone() {
@@ -682,8 +688,7 @@
   async function save(force = false) {
     if (!validate()) return false;
     const row = readForm();
-    const saveBtn = $('scheduler-driver-save');
-    saveBtn.disabled = true;
+    panel.saving(true);
     let part = 'the driver';  // what was being written or read when it stopped
     try {
       const id = loaded?.id ?? newId;
@@ -735,7 +740,7 @@
       else result('error', `The driver saved, but ${part} didn't. Save again to finish.`);
       return false;
     } finally {
-      saveBtn.disabled = false;
+      panel.saving(false);
     }
   }
 
@@ -747,14 +752,8 @@
     if (error || times.error || pairs.error || !row) throw error || times.error || pairs.error || new Error('Driver not found');
     loaded = row;
     loadedOff = (times.data || []).map(r => ({ ...r, start_date: String(r.start_date).slice(0, 10), end_date: String(r.end_date).slice(0, 10) }));
-    off = loadedOff.map(r => ({ ...r }));
     loadedApart = apartOf(pairs.data, id);
-    apart = sortApart(loadedApart.map(r => ({ ...r })));
-    fillForm(loaded);
-    drawTitle();
-    drawOff();
-    drawApart();
-    baseline = snapshot();
+    fill();
     loadPapers(loaded.id);
     sayDriver();
   }
@@ -766,7 +765,7 @@
 
   // The record panel, with leaving with unsaved changes and a conflict found
   // by Save. A form's own view has no panel.
-  const panel = formView ? null : pair.records({ load: loadDriver, dirty, save, reload, addressed,
+  const panel = formView ? null : pair.records({ load: loadDriver, dirty, save, reset, reload, addressed,
     shown: on => tell('shown', { open: on }) });
 
   // ── the photo ──

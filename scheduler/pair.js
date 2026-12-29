@@ -33,7 +33,17 @@
    fills the panel, `null` for a new record, and answers whether there was
    one to show. A page that is not the record's own list, the board, passes
    `addressed: false`, and the panel leaves its address, its title and its
-   links alone. `shown(open)` hears the panel open, change and close. `$`, `el` and `svgUse` build the rest,
+   links alone. `shown(open)` hears the panel open, change and close.
+
+   ITS SAVE IS LIT ONLY WITH SOMETHING TO SAVE, as the trip editor's is: once
+   the record differs from the one saved, `dirty()`, and always on a new one.
+   `edited()` is given where the foot answers for less or more than leaving
+   does. `reset()`, where the page has a Reset, puts back what was saved. An
+   edit in the panel is heard here; one made outside it, in a dialog or on a
+   map, says so with `panel.foot()`, and a save under way holds both buttons
+   with `panel.saving(on)`.
+
+   `$`, `el` and `svgUse` build the rest,
    and `textField`, `selectField`, `dateRange` and `dialogError` a dialog's fields.
    ========================================================================== */
 (() => {
@@ -577,7 +587,7 @@
     /* The record panel, `#scheduler-<one>` in its column
        `#scheduler-<one>-column`. `shown` is the record it holds: undefined
        while it is closed, null for a new record, else the record's id. */
-    function records({ load, dirty, save, reload, read, others = [], addressed = true, shown: heard = () => {} }) {
+    function records({ load, dirty, edited = dirty, save, reset, reload, read, others = [], addressed = true, shown: heard = () => {} }) {
       let shown;
 
       /* ON A PHONE A SAVED RECORD OPENS READ FIRST, where the page gives
@@ -587,9 +597,15 @@
          form. `read` gives the facts as [name, text or node] pairs, an empty
          one left out, and Cancel goes back to them. The panel carries
          `scheduler-record--reading` at any width, and app.css draws it below
-         md alone, so a wider window keeps the form. */
+         md alone, so a wider window keeps the form. The foot's buttons are
+         swapped by `hidden`, which is how Design counts the ones it lays out. */
       const form = $(id(`${one}-form`));
       let facts = null;
+      const swap = () => {
+        const readOnly = narrow.matches && $(id(one)).classList.contains('scheduler-record--reading');
+        $(id(`${one}-edit`)).hidden = !readOnly;
+        for (const button of ['cancel', 'save']) $(id(`${one}-${button}`)).hidden = readOnly;
+      };
       const reading = on => {
         if (!read || !form) return;
         if (!facts) {
@@ -604,8 +620,10 @@
             if (tabs) window.Rux?.tabs?.select?.(tabs, tabs.querySelector('[role="tab"]'));
             reading(false);
           });
+          narrow.addEventListener('change', swap);
         }
         $(id(one)).classList.toggle('scheduler-record--reading', on);
+        swap();
         if (!on) return;
         facts.replaceChildren(...read().filter(([, value]) => value != null && value !== '').map(([name, value]) => {
           const fact = el('div', 'scheduler-pair-read__fact');
@@ -625,6 +643,22 @@
       const address = target => location.pathname
         + (target === undefined ? '' : target === null ? '?new' : `?id=${encodeURIComponent(target)}`);
       const keeper = guard({ editing: isOpen, dirty, save, reload, others });
+
+      const saveBtn = $(id(`${one}-save`));
+      const resetBtn = $(id(`${one}-reset`));
+      let busy = false;
+      const foot = () => {
+        const changed = isOpen() && edited();
+        if (saveBtn) saveBtn.disabled = busy || !(changed || shown === null);
+        if (resetBtn) resetBtn.disabled = busy || !changed;
+      };
+      for (const kind of ['input', 'change', 'rux:listbox-selected']) $(id(one))?.addEventListener(kind, foot);
+      // Pressed, it goes grey and would drop the focus, so Close takes it and the keys stay in the panel.
+      resetBtn?.addEventListener('click', () => {
+        reset();
+        foot();
+        $(id(`${one}-close`))?.focus();
+      });
 
       // The open record's row is marked, and stays marked as the list is drawn again.
       const rows = $(id(`${list}-rows`));
@@ -656,6 +690,7 @@
           window.SchedulerScreen?.sync();
         }
         mark();
+        foot();
         heard(isOpen());
       }
       const go = target => keeper.ask(() => show(target));
@@ -666,13 +701,12 @@
         ...keeper,
         isOpen,
         open: go,
+        foot,
+        saving: on => { busy = on; foot(); },
         // Closed with what is typed in it dropped, its page having asked.
         shut: () => show(undefined, { push: false }),
       };
-      if (!addressed) {
-        $(id(`${one}-cancel`))?.addEventListener('click', e => { e.preventDefault(); go(undefined); });
-        return { ...panel, saved: recordId => { shown = recordId; } };
-      }
+      if (!addressed) return { ...panel, saved: recordId => { shown = recordId; } };
 
       // A link to this page's list or a record, a row's name, New or Cancel,
       // changes what the panel holds rather than loading the page again. Any

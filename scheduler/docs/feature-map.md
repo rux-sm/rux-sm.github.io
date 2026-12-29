@@ -48,7 +48,10 @@ record opens at `?id=`, a blank one at `?new`.
 Every record panel's head is the trip editor's: the name, the status, the
 History and Send to chat icons and Close, over the editor's tab strip. Its
 Close, History, Send to chat, Save and the "Someone else changed this"
-question are `pair.js`. The driver's own
+question are `pair.js`. Its foot is the editor's too on a driver, a vehicle
+and a customer: Reset puts back what was saved and Save saves, both grey until
+something is changed, Save lit from the start on a new one. A partner, a
+contact and a location have Cancel in Reset's place. The driver's own
 pages, opened from a driver's Trips tab, are in `../share/`; the link they
 are texted is `/d/?` and their token, which `d/index.html` at the root
 forwards.

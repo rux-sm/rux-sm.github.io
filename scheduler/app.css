@@ -6029,11 +6029,12 @@ html[data-scheduler-takeover] {
    are Carbon's clickable tiles, an icon or a day at the left, the words, a
    tag and a chevron at the right, set 2px apart so the page between them
    rules them. Phone first. */
-/* The Trips tab of a driver's record, the office's work in one column. */
+/* The Trips tab of a driver's record, the office's work in one column, its
+   parts spaced as a record's sections are. */
 .scheduler-send,
 .scheduler-send__work,
-.scheduler-send__part { display: grid; gap: var(--rux-spacing-04); min-inline-size: 0; }
-.scheduler-send__work { gap: var(--rux-spacing-07); }
+.scheduler-send__part { display: grid; gap: var(--rux-spacing-05); min-inline-size: 0; }
+.scheduler-send__work { gap: var(--rux-spacing-06); }
 .scheduler-send__work[hidden],
 .scheduler-send__list[hidden] { display: none; }
 .scheduler-send :is(h2, p),
@@ -6053,7 +6054,6 @@ html[data-scheduler-takeover] {
 .scheduler-send__part + .scheduler-send__part::before {
   content: "";
   margin-inline: calc(-1 * var(--scheduler-panel-side));
-  margin-block-end: var(--rux-spacing-02);
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }
 .scheduler-send__date { font-weight: 600; white-space: nowrap; }
@@ -6708,13 +6708,11 @@ html[data-scheduler-takeover] {
 /* A record read first, on a phone: its facts, a name over what it is
    beside it, ruled as Carbon's structured list is and as a trip's sheet
    draws its own, in place of the form and Delete, which Edit brings back.
-   A wider window keeps the form, so the facts and Edit are a phone's. */
-.scheduler-pair-read,
-.scheduler-pair-edit { display: none; }
+   A wider window keeps the form, so the facts are a phone's. */
+.scheduler-pair-read { display: none; }
 @media (max-width: 41.98rem) {
   .scheduler-record--reading .scheduler-pair-read { display: block; }
   .scheduler-record--reading .scheduler-pair-read ~ * { display: none; }
-  .scheduler-record--reading .scheduler-pair-edit { display: flex; }
 }
 .scheduler-pair-read { margin: 0; }
 .scheduler-pair-read__fact {
@@ -6813,8 +6811,7 @@ html[data-scheduler-takeover] {
 }
 .scheduler-pair-group > legend { margin-block-end: var(--rux-spacing-05); }
 /* A section that follows another opens with a 1px rule, 32px under what
-   precedes it (the tab's stack gap) and 24px over its heading, as the trip
-   editor's sections do. A legend floats so it sits under the rule rather than
+   precedes it (the page's stack gap) and 24px over its heading. A legend floats so it sits under the rule rather than
    on it, as a fieldset draws its legend across its top border. */
 .scheduler-pair-group > legend {
   float: inline-start;
@@ -6822,9 +6819,18 @@ html[data-scheduler-takeover] {
   padding: 0;
 }
 .scheduler-pair-group > legend + * { clear: both; }
-.scheduler-pair-group + .scheduler-pair-group {
+.scheduler-pair-group:not([hidden]) + .scheduler-pair-group {
   border-block-start: 1px solid var(--rux-border-subtle-01);
   padding-block-start: var(--rux-spacing-06);
+}
+/* A record's sections are the trip editor's: one that follows anything shown
+   on its tab opens with a rule across the panel, edge to edge, 24px under
+   what precedes it (the tab's stack gap) and 16px over its heading. */
+.scheduler-record :not([hidden]) ~ .scheduler-pair-group {
+  margin-inline: calc(-1 * var(--scheduler-panel-side));
+  padding-inline: var(--scheduler-panel-side);
+  border-block-start: 1px solid var(--rux-border-subtle-01);
+  padding-block-start: var(--rux-spacing-05);
 }
 /* Every row of fields sits on the same three columns, so field edges line
    up down the form, whatever a row holds. One column on a phone. */
@@ -6855,6 +6861,8 @@ html[data-scheduler-takeover] {
   .scheduler-record :is(.scheduler-pair-grid, .scheduler-pair-checks) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .scheduler-record .scheduler-pair-grid__wide { grid-column: 1 / -1; }
 }
+/* Its rows are the trip editor's 16px apart, not a page's 24px. */
+.scheduler-record .scheduler-pair-grid { row-gap: var(--rux-spacing-05); }
 .scheduler-pair-checks > legend { grid-column: 1 / -1; }
 .scheduler-pair-item {
   display: flex;

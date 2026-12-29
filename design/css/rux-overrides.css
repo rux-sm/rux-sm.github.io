@@ -2450,21 +2450,35 @@ a.rux--header__name,
   margin-block-start: 0;
   margin-inline-start: var(--rux-spacing-03);
 }
-/* Three or more, and the first stands away from the rest: a first action
+/* Three or more shown, and the first stands away from the rest: a first action
    that is destructive, such as Delete beside Cancel and Save, so a reach for
-   Save never crosses it. Two sit together at the end. The first
+   Save never crosses it. Two sit together at the end, whatever others the
+   footer holds hidden. The first
    column takes the free space and its button sits at the column's start,
    because a grid packed to the end leaves no space for an auto margin. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set:has(> :nth-child(3)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer:has(> :nth-child(3)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer:has(> :nth-child(3)) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set:has(> :nth-child(3 of :not([hidden]))),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer:has(> :nth-child(3 of :not([hidden]))),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer:has(> :nth-child(3 of :not([hidden]))) {
   grid-template-columns: 1fr;
   grid-auto-columns: max-content;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set:has(> :nth-child(3)) > :first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer:has(> :nth-child(3)) > :first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer:has(> :nth-child(3)) > :first-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--action-set:has(> :nth-child(3 of :not([hidden]))) > :nth-child(1 of :not([hidden])),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--modal-footer:has(> :nth-child(3 of :not([hidden]))) > :nth-child(1 of :not([hidden])),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--dialog-footer:has(> :nth-child(3 of :not([hidden]))) > :nth-child(1 of :not([hidden])) {
   justify-self: start;
+}
+/* RUX 100'S PANEL ENDS IN A FULL ROW: one button takes the foot's whole width
+   and two share it evenly, their words centred, since a panel is one narrow
+   column and its foot reads as that column's last row. A dialog is wider than
+   its buttons need and keeps them gathered at the end. */
+[data-theme="rux-100"] .rux--side-panel .rux--action-set:not(:has(> :nth-child(3 of :not([hidden])))) {
+  grid-auto-columns: minmax(0, 1fr);
+  justify-content: stretch;
+}
+[data-theme="rux-100"] .rux--side-panel .rux--action-set:not(:has(> :nth-child(3 of :not([hidden])))) > .rux--action-set__action-button {
+  inline-size: 100%;
+  max-inline-size: none;
+  justify-content: center;
 }
 /* A button set on a page is the same buttons, the same 8px apart. Carbon
    joins a set edge to edge and rules a 1px line between two square buttons;

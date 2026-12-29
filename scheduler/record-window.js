@@ -123,7 +123,7 @@
     });
     host.addEventListener('click', e => {
       const a = plain(e) && e.target.closest('a[href]');
-      if (!a || a.target || a.id === `scheduler-${name}-cancel`) return;
+      if (!a || a.target) return;
       if (!document.dispatchEvent(new CustomEvent('scheduler:open-trip', { detail: { href: a.href, opener: a }, cancelable: true }))) {
         e.preventDefault();
         return;

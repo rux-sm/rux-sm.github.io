@@ -200,6 +200,7 @@
      since it is most often that place again, but two places can be that
      close, so Save still saves it. */
   function noteAddress() {
+    panel.foot();
     if (place?.lat == null) { showAddressError(window.SchedulerPlaces.unavailable() ?? ''); return; }
     const near = window.SchedulerPlaces.nearSaved(place, places.filter(p => p.id !== loaded?.id));
     showAddressWarning(near ? `${near.loc.name} is saved ${near.away}. Save it again only if it is a different place.` : '');
@@ -328,8 +329,7 @@
   async function save(force = false) {
     if (!validate()) return false;
     const row = readForm();
-    const saveBtn = $('scheduler-location-save');
-    saveBtn.disabled = true;
+    panel.saving(true);
     let wrote = false;
     try {
       let id = loaded?.id;
@@ -366,7 +366,7 @@
       result('error', "The location wasn't saved. Try again.");
       return false;
     } finally {
-      saveBtn.disabled = false;
+      panel.saving(false);
     }
   }
 

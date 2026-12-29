@@ -220,6 +220,8 @@
       const { error } = await client.from('customer_required_kinds')
         .upsert(add.map(kind_id => ({ customer_id: id, kind_id })), { onConflict: 'customer_id,kind_id', ignoreDuplicates: true });
       if (error) throw error;
+      // On the customer already if the next write fails, so Reset keeps them.
+      required = new Set([...required, ...add]);
     }
     if (drop.length) {
       const { error } = await client.from('customer_required_kinds').delete().eq('customer_id', id).in('kind_id', drop);
@@ -710,6 +712,11 @@
   });
 
   // ── load, save ──
+  // The form as the customer was last saved, or empty for a new one.
+  function reset() {
+    fillForm(loaded ?? {});
+    baseline = snapshot();
+  }
   // Fills the panel with a customer, null for a new one.
   async function loadCustomer(target) {
     result(null);
@@ -723,17 +730,15 @@
     if (!customerId) {
       loaded = null;
       await readPapers(null);
-      fillForm({});
     } else {
       loaded = customers.find(c => String(c.id) === customerId) || null;
       if (!loaded) return false;
       await readPapers(loaded.id, loaded.part_of_id);
-      fillForm(loaded);
     }
+    reset();
     drawTitle();
     drawContacts();
     drawDocuments();
-    baseline = snapshot();
     if (loaded) { readTripCount(); readTrips(loaded.id); }
     return true;
   }
@@ -741,8 +746,7 @@
   async function save(force = false) {
     if (!validate()) return false;
     const row = readForm();
-    const saveBtn = $('scheduler-customer-save');
-    saveBtn.disabled = true;
+    panel.saving(true);
     let wrote = false;
     try {
       let id = loaded?.id;
@@ -798,7 +802,7 @@
       result('error', "The customer wasn't saved. Try again.");
       return false;
     } finally {
-      saveBtn.disabled = false;
+      panel.saving(false);
     }
   }
 
@@ -810,11 +814,10 @@
     loaded = data;
     customers = [...customers.filter(c => c.id !== id), data];
     await readPapers(id, loaded.part_of_id);
-    fillForm(loaded);
+    reset();
     drawTitle();
     drawContacts();
     drawDocuments();
-    baseline = snapshot();
     readTripCount();
     readTrips(id);
   }
@@ -826,7 +829,9 @@
 
   // The record panel: which customer it holds, leaving it with unsaved
   // changes, and a conflict found by Save.
-  const panel = pair.records({ load: loadCustomer, dirty, save, reload, addressed,
+  const panel = pair.records({ load: loadCustomer, dirty, save, reset, reload, addressed,
+    // A rename its contacts or trips missed is sent again by Save, with nothing typed.
+    edited: () => dirty() || contactsBehind,
     shown: on => tell('shown', { open: on }) });
 
   // The customer it already holds is only shown again.

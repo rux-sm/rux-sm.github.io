@@ -355,14 +355,11 @@
       </div>
     </div>
     <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md">
-      <div class="rux--stack-vertical rux--stack-scale-7">
         <!-- This record's changes, on the History page, and Send to chat.
              pair.js sets where History goes. -->
 
-        <!-- The tab strip and its panels are one stack child. The strip is the
-             trip editor's: it stands at the top of what scrolls, and the
-             fields pass under its glass. A new customer has no contacts, so no strip. -->
-        <div>
+        <!-- The strip is the trip editor's: it stands at the top of what
+             scrolls, and the fields pass under its glass. A new customer has no contacts, so no strip. -->
         <div class="scheduler-record-switch frame-sticky frame-translucent" id="scheduler-customer-tabs" hidden>
         <div class="rux--tabs rux--tabs--contained rux--layout--size-sm">
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--previous rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
@@ -385,12 +382,12 @@
         </div>
 
         <div class="rux--tab-content" role="tabpanel" id="scheduler-customer-panel-details" aria-labelledby="scheduler-customer-tab-details" tabindex="0">
-        <div class="rux--stack-vertical rux--stack-scale-7">
-        <form class="rux--stack-vertical rux--stack-scale-7" id="scheduler-customer-form" novalidate autocomplete="off">
+        <div class="rux--stack-vertical rux--stack-scale-6">
+        <form class="rux--stack-vertical rux--stack-scale-6" id="scheduler-customer-form" novalidate autocomplete="off">
 
           <fieldset class="scheduler-pair-group">
             <legend class="rux--type-heading-compact-02">Customer</legend>
-            <div class="rux--stack-vertical rux--stack-scale-6">
+            <div class="rux--stack-vertical rux--stack-scale-5">
               <div class="scheduler-pair-grid">
                 <div class="rux--form-item rux--text-input-wrapper">
                   <div class="rux--text-input__label-wrapper"><label class="rux--label" for="scheduler-cu-name">Name</label></div>
@@ -463,7 +460,7 @@
                driver forms are hidden while no such kind exists. -->
           <fieldset class="scheduler-pair-group">
             <legend class="rux--type-heading-compact-02">Usual needs</legend>
-            <div class="rux--stack-vertical rux--stack-scale-6">
+            <div class="rux--stack-vertical rux--stack-scale-5">
               <fieldset class="rux--checkbox-group scheduler-pair-checks" id="scheduler-cu-needs">
                 <legend class="rux--label">A new trip starts with</legend>
               </fieldset>
@@ -488,7 +485,7 @@
 
         <!-- Outside the form too: merging folds this customer into the one a
              duplicate should have been, and everything naming it moves there. -->
-        <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-customer-merge-h" id="scheduler-customer-merge-section" hidden>
+        <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-customer-merge-h" id="scheduler-customer-merge-section" hidden>
           <h2 class="rux--type-heading-compact-02" id="scheduler-customer-merge-h">Merge</h2>
           <p class="rux--type-body-compact-01 scheduler-pair-note">When this customer is the same as another, merge it into that one. Its trips, contacts, documents and schools move there, that customer takes any detail of this one it has empty, and this one is deleted.</p>
           <div id="scheduler-cu-merge-slot"></div>
@@ -498,7 +495,7 @@
         </section>
         <!-- Outside the form: deleting is not an edit Save writes. A customer
              a contact or a trip names stays, so the link is never lost. -->
-        <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-customer-delete-h" id="scheduler-customer-delete-section" hidden>
+        <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-customer-delete-h" id="scheduler-customer-delete-section" hidden>
           <h2 class="rux--type-heading-compact-02" id="scheduler-customer-delete-h">Delete</h2>
           <p class="rux--type-body-compact-01 scheduler-pair-note" id="scheduler-customer-delete-text"></p>
           <div>
@@ -513,7 +510,7 @@
         <!-- Read only, so no Save: a contact's customer is picked on the
              contact's own page. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-customer-panel-contacts" aria-labelledby="scheduler-customer-tab-contacts" tabindex="0" hidden>
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-customer-contacts-h">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-customer-contacts-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-customer-contacts-h">People who book for this customer</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-customer-contacts"></ul>
@@ -540,8 +537,8 @@
         <!-- Read only here: a document is uploaded and edited on the
              Documents page, which these links open for this customer. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-customer-panel-documents" aria-labelledby="scheduler-customer-tab-documents" tabindex="0" hidden>
-          <div class="rux--stack-vertical rux--stack-scale-7">
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-customer-documents-h">
+          <div class="rux--stack-vertical rux--stack-scale-6">
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-customer-documents-h">
             <h2 class="rux--type-heading-compact-02" id="scheduler-customer-documents-h">Documents issued to this customer</h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-customer-documents"></ul>
@@ -555,7 +552,7 @@
           </section>
           <!-- The documents of the customer this one is part of, which cover
                it too. Shown only where it is part of one. -->
-          <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-customer-whole-documents-h" id="scheduler-customer-whole-documents-section" hidden>
+          <section class="rux--stack-vertical rux--stack-scale-5 scheduler-pair-group" aria-labelledby="scheduler-customer-whole-documents-h" id="scheduler-customer-whole-documents-section" hidden>
             <h2 class="rux--type-heading-compact-02" id="scheduler-customer-whole-documents-h"></h2>
             <div class="rux--contained-list rux--layout--size-md rux--contained-list--on-page">
               <ul role="list" id="scheduler-customer-whole-documents"></ul>
@@ -566,13 +563,11 @@
           </section>
           </div>
         </div>
-        </div>
-      </div>
     </div>
-    <!-- Cancel and Save, the trip panel's pair at its foot, on every tab.
+    <!-- Reset and Save, the trip panel's pair at its foot, on every tab.
          Save sends the Details form, which it stands outside. -->
     <div class="rux--action-set rux--side-panel__actions-container rux--action-set--row-double rux--action-set--md rux--btn-set" role="presentation">
-      <a class="rux--action-set__action-button rux--btn rux--btn--secondary" href="customers.html" id="scheduler-customer-cancel">Cancel</a>
+      <button type="button" class="rux--action-set__action-button rux--btn rux--btn--secondary" id="scheduler-customer-reset" disabled>Reset</button>
       <button type="submit" form="scheduler-customer-form" class="rux--action-set__action-button rux--btn rux--btn--primary" id="scheduler-customer-save">Save</button>
     </div>
   </aside>

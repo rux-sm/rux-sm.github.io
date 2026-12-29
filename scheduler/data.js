@@ -15074,10 +15074,8 @@
      Fleet, the days and the drivers are the board, and nothing opened with
      them moves or narrows them. The trip editor, the three lists, Forms, the
      quote calculator and the stored file each float over it in a window of
-     their own and take no room from it. One of a kind is open at a time: one
-     list, and one of Forms, the calculator and the file, a second taking the
-     first one's place, which asks first where something typed in it would be
-     lost. The driver rail stands right of the week, and its own week opens
+     their own and take no room from it. Any number are open at once, and only
+     the person closes one. The driver rail stands right of the week, and its own week opens
      where the board keeps the week's minimum beside it; a window narrowed
      past that folds it.
 
@@ -15131,9 +15129,9 @@
   // A document panel's width is read off the panel, whose size is its own.
   const ownWidth = (el, name) => (el ? toPx(getComputedStyle(el).getPropertyValue(name).trim()) : 0);
 
-  /* EVERY PANEL OF THE BOARD: its name, its box, whether it is open, its
-     `kind`, of which one is open at a time, how the board closes it, how a
-     list it put away comes back as it was left, and whether something typed
+  /* EVERY PANEL OF THE BOARD: its name, its box, whether it is open, whether
+     it is a record's or the editor's, its `kind`, how the board closes it, how
+     a list it put away comes back as it was left, and whether something typed
      in it would be lost. The board never closes the trip editor, nor the
      rail, which is no panel but the board's own. */
   const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', driver: 'the driver', get bus() { return `the ${vehicleNoun(1)}`; }, customer: 'the customer', editor: 'the trip editor' };
@@ -15145,7 +15143,7 @@
       pane?.addEventListener(type, e => e.target.closest?.('.scheduler-to-do__form')?.setAttribute('data-typed', ''));
     }
   }
-  const listPanel = (name, key, el) => ({ name, el, kind: 'list', list: key, open: !!el && !el.hidden, dirty: () => typedIn(el),
+  const listPanel = (name, key, el) => ({ name, el, list: key, open: !!el && !el.hidden, dirty: () => typedIn(el),
     close: () => window.SchedulerToDoList?.close(key), reopen: () => window.SchedulerToDoList?.reopen(key) });
   const recordPanel = (name, el, record) => ({ name, el, kind: 'record', open: !!el && !el.hidden,
     close: () => record()?.panel.shut(), dirty: () => !!record()?.dirty(), leave: () => record()?.panel.open(undefined) });
@@ -15153,7 +15151,7 @@
     listPanel('to-do', 'tasks', toDoPane),
     listPanel('prep', 'prep', prepPane),
     listPanel('waiting', 'waiting', waitingPane),
-    ...Object.values(viewers).map(v => ({ name: v.key, el: v.el, kind: 'page', open: !!v.el && !v.el.hidden,
+    ...Object.values(viewers).map(v => ({ name: v.key, el: v.el, open: !!v.el && !v.el.hidden,
       close: () => v.close(false), dirty: () => v.dirty })),
     recordPanel('driver', driverEl, () => window.SchedulerDriverRecord),
     recordPanel('bus', busEl, () => window.SchedulerBusRecord),
@@ -15171,10 +15169,10 @@
   const listOf = el => (el?.isConnected ? panels().find(p => p.list && p.open && p.el?.contains(el))?.name ?? null : null);
 
   /* ROOM FOR A PANEL ABOUT TO OPEN, `from` a list by its name where one of its
-     lines opens it. It closes the panel of the same kind that is open, and on
-     a narrow board whichever is, asking first where something typed in it
-     would be lost; a no keeps it, and the new one does not open. The editor
-     itself always opens. The drivers' week opens only where it fits, and
+     lines opens it. Over a board with windows there always is, and nothing
+     closes. On a narrow board it closes the one open, asking first where
+     something typed in it would be lost; a no keeps it, and the new one does
+     not open. The editor itself always opens. The drivers' week opens only where it fits, and
      closes nothing. It answers whether the panel may open. */
   async function makeRoom(name, from = null) {
     placeRoom();
@@ -15184,8 +15182,8 @@
       return false;
     }
     displaced = null;
-    const { kind } = panels().find(p => p.name === name);
-    const inWay = panels().filter(p => p.open && p.name !== name && p.kind !== 'editor' && (isNarrow() || p.kind === kind));
+    if (!isNarrow()) return true;
+    const inWay = panels().filter(p => p.open && p.name !== name && p.kind !== 'editor');
     const away = [];
     for (const p of inWay) {
       if (p.dirty() && !(await ask(`Close ${PANEL_NAMES[p.name]}?`, `To open ${PANEL_NAMES[name]}, ${PANEL_NAMES[p.name]} closes, and what was typed in it is not kept.`))) {
@@ -15258,13 +15256,13 @@
     const overlay = isNarrow();
 
     /* The panel a list was put away for has shut: the list comes back, unless
-       a board since widened has another open, and its reopening lays the board
-       out again. */
+       another is open on a board still narrow, and its reopening lays the
+       board out again. */
     if (displaced) {
       if (names.includes(displaced.by)) displaced.seen = true;
       else if (displaced.seen) {
         const back = displaced.closed.map(name => all.find(p => p.name === name))
-          .filter(p => !p.open && !open.some(o => overlay || o.kind === p.kind));
+          .filter(p => !p.open && !(overlay && open.length));
         displaced = null;
         if (back.length) { for (const p of back) p.reopen(); return; }
       }
@@ -15347,37 +15345,49 @@
   /* A list's is the end of the days, 16px in from the drivers, or from the
      board's end with no rail, and 16px under the day names, near the buttons
      that open it: over the last days in view and clear of the buses, today and
-     the drivers. The rail's width is its token's, which its week opening has
-     not reached yet. */
+     the drivers. A second and a third stand beside it, each 16px further from
+     the drivers, while there is room clear of the buses. The rail's width is
+     its token's, which its week opening has not reached yet. */
   function daysEnd() {
     const rem = remPx();
     const w = panelWidth('--scheduler-list-w');
     const y = (bandEl ?? frameEl).getBoundingClientRect().bottom + rem;
     const end = boardEl.getBoundingClientRect().right - railWidth(railWeek);
-    return { x: end - rem - w, y, w, h: Math.min(panelWidth('--scheduler-window-h'), window.innerHeight - y - rem) };
+    const h = Math.min(panelWidth('--scheduler-window-h'), window.innerHeight - y - rem);
+    return [1, 2, 3].map(n => ({ x: end - n * (rem + w), y, w, h })).filter(({ x }, i) => !i || x >= busesEnd() + rem);
   }
-  /* A document panel's is beside the editor's, on its left, 16px from it and
-     never over the buses: a file or a form is read while its trip is edited.
+  // Where the buses' column ends, which no window opens over while there is room beside it.
+  const busesEnd = () => (bandEl?.querySelector('.scheduler-corner') ?? frameEl).getBoundingClientRect().right;
+  // Left and right of the editor's place, 16px from it, for a window `w` wide, held clear of the buses and on the page.
+  function editorSides(w) {
+    const rem = remPx();
+    const editor = windowMiddle();
+    return {
+      left: Math.max(busesEnd() + rem, editor.x - rem - w),
+      right: Math.min(editor.x + editor.w + rem, document.documentElement.clientWidth - rem - w),
+    };
+  }
+  /* A document panel's is beside the editor's, on its left, or on its right
+     where another stands there: a file or a form is read while its trip is edited.
      Showing a page, `paged`, it is as tall as the editor, and otherwise a
      list's height from the same top. */
   function besideEditor(el, paged) {
-    const rem = remPx();
-    const editor = windowMiddle();
     const w = ownWidth(el, '--scheduler-viewer-w');
-    const heads = (bandEl?.querySelector('.scheduler-corner') ?? frameEl).getBoundingClientRect();
     const { y, h } = windowTall();
-    return { x: Math.max(heads.right + rem, editor.x - rem - w), w, y, h: paged ? h : Math.min(panelWidth('--scheduler-window-h'), h) };
+    const { left, right } = editorSides(w);
+    return [left, right].map(x => ({ x, w, y, h: paged ? h : Math.min(panelWidth('--scheduler-window-h'), h) }));
   }
-  /* A record's is the editor's own, and beside it, 16px from it on its right,
-     where a trip is open or opens while the record is, so both are read. It
-     stays there once the trip closes. */
+  /* A record's is the editor's own, a second and a third standing right and
+     left of it, and where a trip is open or opens while a record is, beside the
+     trip, on its right and then its left, so all are read. They stay there once
+     the trip closes. */
   let recordBeside = false;
   function recordPlace() {
     const place = windowMiddle();
     if (tripEl && !tripEl.hidden) recordBeside = true;
-    if (!recordBeside) return place;
-    const rem = remPx();
-    return { ...place, x: Math.min(place.x + place.w + rem, document.documentElement.clientWidth - rem - place.w) };
+    const { left, right } = editorSides(place.w);
+    const beside = [{ ...place, x: right }, { ...place, x: left }];
+    return recordBeside ? beside : [place, ...beside];
   }
   floatingWindow(tripEl, '.rux--side-panel__header', 'the trip editor', windowMiddle);
   floatingWindow(toDoPane, '.scheduler-aside__head', 'the to do list', daysEnd);

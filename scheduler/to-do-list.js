@@ -5,8 +5,8 @@
    the to do list and Trip prep from buttons in the toolbar, and Waiting,
    seldom used, from a row of the toolbar's ⋮. This shows and hides the
    panes, says on each button how many are due, and fills the to do list. Trip prep is departures-panel.js's and Waiting is waiting-list.js's.
-   A pane stays until its button, its close or Escape in it shuts it, or
-   another list opens in its place. On a narrow board, where one panel is
+   A pane stays until its button, its close or Escape in it shuts it, and all
+   three can be open. On a narrow board, where one panel is
    open at a time, the board also closes it for room, and brings it back as
    it was once a panel opened from it shuts.
 
@@ -736,8 +736,8 @@
 
   /* Each list is its own pane, open or shut, and a list's button reads as
      pressed, as every toggle in the toolbar does, while its pane is open. Opening asks the board
-     for room first, which may close the oldest panel or say why there is
-     none; opening reads the list again, since a tab left open all morning is
+     for room first, which on a narrow board closes the panel open there;
+     opening reads the list again, since a tab left open all morning is
      hours behind, and shutting the to do list shuts its form. A pane the board closed
      for room comes back `returning`, its room already found, as it was left:
      the to do list on the row that was open and Trip prep on its leg, each scrolled

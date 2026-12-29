@@ -5,7 +5,8 @@
    Drivers page's own record, driver-record.js's, the Fleet page's,
    bus-record.js's, or the Customers page's, customer-record.js's, in a window
    as the trip editor's is, in the middle of the page or beside the trip that is
-   open, and in front of a narrow board. One record is open at a time.
+   open, and in front of a narrow board. A driver's, a vehicle's and a
+   customer's are open together, and another of the same takes its own window.
 
    ONE RECORD, ONE MARKUP. A record's markup and dialogs are its own page's
    alone. The first of its kind opened reads that page, brings those parts and

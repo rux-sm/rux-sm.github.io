@@ -215,7 +215,8 @@ Three homes, and one rule for choosing.
   editor's window and at its size, since each is looked up while a trip is worked on; beside its own
   list it keeps the side panel, so the list stays in full view as its gaps are filled in.
   On the board it stands in the middle, or 16px right of the trip editor's place while a trip is
-  open, and both stay in use, the one last used on top. On a
+  open, a second on its left, and all stay in use, the one last used on top. A driver, a
+  vehicle and a customer are open together; another driver opens in the driver's window. On a
   phone a list's band wraps to two rows, its table is the phone's width, and a driver's and a
   contact's row ends in Call and Text; a saved contact, partner or location opens read first,
   each fact under its name, with Edit at its foot.
@@ -262,20 +263,19 @@ Three homes, and one rule for choosing.
   Carbon's selected fill and its glyph turns solid; a second press shuts what
   it opened; and every one starts off when the page loads. `pressToggle` in
   `scheduler/data.js` draws it.
-- **A list floats over the board, one at a time.** The to do list, Trip prep and
+- **A list floats over the board.** The to do list, Trip prep and
   Waiting each open in Design's `frame-window`, as the trip editor does, 20rem
   wide at the end of the days, 16px from the drivers and under the day names,
   and take no room from the board. Its head drags it, its corner sizes it, and
   it stays where it was put until it is closed; the window last used stands
-  over the others. A second list takes the first one's place, asking first
-  where something typed in it would be lost. Escape in it shuts it, except
+  over the others. A second list opens beside the first, on its left. Escape in it shuts it, except
   while a form in it holds something typed.
 - **Nothing opened with the board moves it or takes room from it.** Fleet, the
-  days and the drivers are the main content, so each panel floats, and what is
-  open is at most one list, one of Forms, the calculator and a stored file, one
-  record, a driver's or a vehicle's, and the trip editor. A second of a kind takes the first one's place, asking first
-  where something typed in it would be lost, so Print on a second Trip prep
-  line replaces the first form and Trip prep stays. The drivers' week alone
+  days and the drivers are the main content, and each panel floats. Any number are open
+  at once, and opening one closes none: the person moves and closes them. Each
+  has one window, so Print on a second Trip prep line shows its form in the
+  Forms window. One that would open over another's head takes the next place
+  free, or a head lower, so every head can be reached. The drivers' week alone
   pushes the days, opening where the board keeps three of them beside it,
   saying so where it cannot, and folding when the window narrows past that.
 - **A board under 873px wide, and a phone's, has no windows:** one panel is

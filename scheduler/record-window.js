@@ -35,7 +35,7 @@
   // Each record: its page, what that page runs for it that the board does not, and what the window is called.
   const RECORDS = {
     driver: { page: 'drivers.html', record: () => window.SchedulerDriverRecord, label: () => 'the driver',
-      scripts: ['document-status.js', 'driver-record.js', 'driver-forms.js', 'share/driver.js', 'driver-send.js'] },
+      scripts: ['document-status.js', 'driver-record.js', 'driver-forms.js', 'driver-send.js'] },
     bus: { page: 'fleet.html', record: () => window.SchedulerBusRecord, label: () => `the ${window.SchedulerVehicles.word(1)}`,
       scripts: ['inspection-items.js', 'bus-record.js'] },
     customer: { page: 'customers.html', record: () => window.SchedulerCustomerRecord, label: () => 'the customer',

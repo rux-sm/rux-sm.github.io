@@ -30,7 +30,7 @@
                               or closes
 
    `window.SchedulerDriverRecord` is the record, `open(id, tab)` with `tab` one
-   of details, availability, send, page and documents, and what the Drivers
+   of details, availability, send and documents, and what the Drivers
    list draws a driver by: `expiry`, `indicator`, `uploadLink` and
    `paintAvatar`. `connect(client)` comes first, once staff are logged in.
    ========================================================================== */
@@ -96,13 +96,13 @@
     return { kind: 'ok', text: longDate(when), rank: n };
   }
 
-  // Says which driver the record holds, for the Trips, Page and Documents tabs.
+  // Says which driver the record holds, for the Trips and Documents tabs.
   const sayDriver = () => tell('loaded', loaded);
   /* What the page as it stands would leave a trip without, before Save: the
      time off on it, and the driver when Inactive is picked. The Trips tab
      marks each trip either covers. */
   const sayAway = () => tell('away', {
-    off, inactive: document.querySelector('input[name="scheduler-d-status"]:checked')?.value === 'inactive',
+    off, inactive: $('scheduler-d-status')?.value === 'inactive',
   });
 
   // Each status icon written out whole, so the class sweep can read it.
@@ -218,7 +218,7 @@
       license_exp: dateOf('lexp'),
       med_card_expiry: dateOf('medexp'),
       endorsements: endorsements.length ? endorsements : null,
-      status: document.querySelector('input[name="scheduler-d-status"]:checked')?.value || 'active',
+      status: field('status').value,
       employment_type: field('type').value || null,
       priority: Number(field('priority').value) || 3,
       hire_date: dateOf('hire'),
@@ -273,8 +273,7 @@
     set('medexp', shownDay(d.med_card_expiry ? String(d.med_card_expiry).slice(0, 10) : ''));
     const ends = new Set(d.endorsements || []);
     for (const box of document.querySelectorAll('#scheduler-d-endorsements input')) box.checked = ends.has(box.value);
-    const status = d.status === 'inactive' ? 'inactive' : 'active';
-    $(`scheduler-d-status-${status}`).checked = true;
+    set('status', d.status === 'inactive' ? 'inactive' : 'active');
     set('type', EMPLOYMENT[d.employment_type] ? d.employment_type : 'full-time');
     set('priority', String(d.priority ?? 3));
     set('hire', shownDay(d.hire_date ? String(d.hire_date).slice(0, 10) : ''));
@@ -299,11 +298,11 @@
     $('scheduler-driver-photo-remove').hidden = !loaded?.photo_path;
     $('scheduler-driver-photo-help').hidden = !!loaded;
     $('scheduler-driver-photo-add').disabled = !loaded;
-    /* A driver not yet saved has no trips, page or documents, so those tabs
+    /* A driver not yet saved has no trips or documents, so those tabs
        are Carbon's disabled ones until the first Save; Details and
        Availability are there from the start. A new driver opened while one
        of them was selected goes back to Details. */
-    const later = ['send', 'page', 'documents'].map(k => $(`scheduler-driver-tab-${k}`));
+    const later = ['send', 'documents'].map(k => $(`scheduler-driver-tab-${k}`));
     for (const tab of later) {
       tab.disabled = !loaded;
       tab.classList.toggle('rux--tabs__nav-item--disabled', !loaded);
@@ -354,7 +353,7 @@
     first ??= phone;
     const link = text('texting');
     if (link && !window.SchedulerDriverText.chat(link)) {
-      showError('texting', 'Use a Google Messages link, or https://wa.me/ and the number for WhatsApp.');
+      showError('texting', 'Use a Google Messages link, or for WhatsApp https://wa.me/ and the number with its country code.');
       first ??= field('texting');
     }
     first?.focus();
@@ -535,7 +534,7 @@
   }
 
   // Setting the driver Inactive marks every upcoming trip before Save.
-  for (const radio of document.querySelectorAll('input[name="scheduler-d-status"]')) radio.addEventListener('change', sayAway);
+  $('scheduler-d-status')?.addEventListener('change', sayAway);
 
   // ── documents, read only ──
   let papers = [];   // the driver's current documents, each with its kind's name
@@ -611,7 +610,7 @@
       a.href = `documents.html?open=${encodeURIComponent(paper.id)}`;
       a.target = '_blank';
       a.rel = 'noopener';
-      help.append(a, ' on file');
+      help.append(a);
     }
   }
   const loadPapers = id => readPapers(id).then(drawDocuments)

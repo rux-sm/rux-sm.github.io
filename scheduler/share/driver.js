@@ -43,17 +43,13 @@
    stays in English whatever the page shows, so a change of language asks
    nothing again.
 
-   Two pages load this. The public page takes the token from its address.
-   The office's, the Page tab of a driver's record, on drivers.html and on
-   the board, has the staff frame `.scheduler-leg-staff` round the screens and draws them through
-   `SchedulerDriverPage` below, with Accept and Decline disabled, because
-   staff answer from the trip; driver-send.js makes the driver's link.
+   The page takes the token from its address; driver-send.js makes the
+   driver's link.
    ========================================================================== */
 (() => {
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const staffPage = !!document.querySelector('.scheduler-leg-staff');
   const client = window.Rux?.account?.client;
   const phone = value => window.SchedulerPhone?.format(value) ?? String(value ?? '');
 
@@ -89,12 +85,10 @@
 
   // -- the language ---------------------------------------------------------------
   /* The page starts in the language the driver chose on this phone, else the
-     phone's own until the link says the profile's. The staff page shows the
-     profile's alone, so the office sees what the driver sees. */
+     phone's own until the link says the profile's. */
   const WORDS = window.SchedulerDriverWords;
   const LANG_KEY = 'scheduler-driver-language';
   const chosen = (() => {
-    if (staffPage) return null;
     try { const v = localStorage.getItem(LANG_KEY); return v === 'en' || v === 'es' ? v : null; } catch { return null; }
   })();
   let lang = chosen ?? (/^es\b/i.test(navigator.language || '') ? 'es' : 'en');
@@ -103,10 +97,8 @@
   function setLanguage(next) {
     lang = next === 'es' ? 'es' : 'en';
     w = WORDS[lang];
-    // The staff page is the office's, in English, around the driver's screens.
-    const scope = staffPage ? [$('scheduler-driver-screen')] : [document.documentElement];
-    for (const n of scope) if (n) n.lang = lang;
-    if (!staffPage) document.title = `${w.pageTitle} — Scheduler`;
+    document.documentElement.lang = lang;
+    document.title = `${w.pageTitle} — Scheduler`;
     const put = (id, text) => { const n = $(id); if (n) n.textContent = text; };
     put('scheduler-share-retry', w.tryAgain);
     put('scheduler-leg-decline-h', w.declineTitle);
@@ -114,10 +106,8 @@
     put('scheduler-leg-decline-cancel', w.goBack);
     put('scheduler-leg-decline-confirm', w.declineConfirm);
     $('scheduler-leg-decline-close')?.setAttribute('aria-label', w.declineKeep);
-    if (!staffPage) {
-      const skip = document.querySelector('.rux--skip-to-content');
-      if (skip) skip.textContent = w.skip;
-    }
+    const skip = document.querySelector('.rux--skip-to-content');
+    if (skip) skip.textContent = w.skip;
   }
   setLanguage(lang);
 
@@ -211,24 +201,10 @@
   declineModal?.addEventListener('rux:modal-closed', () => { const done = declineResolve; declineResolve = null; done?.(false); });
 
   // -- the screens' address -------------------------------------------------------
-  /* A screen is named in the hash, and a leg by its trip and leg ids. The
-     staff page keeps its own address clean, so it holds the hash in memory
-     and draws from that. */
+  /* A screen is named in the hash, and a leg by its trip and leg ids. */
   const legHash = l => `trip/${encodeURIComponent(l.trip.id)}/${encodeURIComponent(l.leg)}`;
-  let staffHash = '';
-  const currentHash = () => (staffPage ? staffHash : location.hash.replace(/^#/, ''));
-  function go(hash) {
-    if (staffPage) { staffHash = hash; draw(true); return; }
-    if (currentHash() === hash) { draw(true); return; }
-    location.hash = hash;
-  }
-  if (!staffPage) window.addEventListener('hashchange', () => draw(true));
-  // A screen's link: an address on the driver's page, a step in memory on the staff page.
-  function linkTo(a, hash) {
-    a.href = `#${hash}`;
-    if (staffPage) a.addEventListener('click', e => { e.preventDefault(); go(hash); });
-    return a;
-  }
+  const currentHash = () => location.hash.replace(/^#/, '');
+  window.addEventListener('hashchange', () => draw(true));
   function route() {
     const parts = currentHash().split('/').map(p => { try { return decodeURIComponent(p); } catch { return p; } });
     if (parts[0] === 'documents' && forms.some(f => !f.waiting)) return { screen: 'documents' };
@@ -282,7 +258,8 @@
   function head(title, facts, back) {
     const wrap = el('div', 'rux--stack-vertical rux--stack-scale-3');
     if (back) {
-      const a = linkTo(el('a', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-driver-back', back.label), back.hash);
+      const a = el('a', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-driver-back', back.label);
+      a.href = `#${back.hash}`;
       const i = icon('#i-arrow--left'); i.setAttribute('class', 'rux--btn__icon'); a.prepend(i);
       wrap.appendChild(el('div')).appendChild(a);
     }
@@ -307,9 +284,9 @@
      chevron, as a signed form's row is. */
   function row({ hash, href, newTab, lead, title, line, under, disabled }) {
     const a = disabled ? el('div', 'rux--tile scheduler-driver-row') : el('a', 'rux--tile rux--tile--clickable scheduler-driver-row');
-    if (hash) linkTo(a, hash);
+    if (hash) a.href = `#${hash}`;
     else if (href) a.href = href;
-    if (newTab || (staffPage && href)) { a.target = '_blank'; a.rel = 'noopener'; }
+    if (newTab) { a.target = '_blank'; a.rel = 'noopener'; }
     if (lead) a.appendChild(lead);
     const words = el('span', 'scheduler-driver-row__words');
     words.appendChild(el('span', 'rux--type-heading-compact-02', title));
@@ -395,7 +372,6 @@
     const toSign = forms.filter(f => f.waiting);
     if (toAnswer.length || toSign.length) {
       screen.appendChild(section(w.toDo, rows(...toAnswer.map(legRow), ...toSign.map(form => row({
-        // From the site's root, since the staff page draws this from its own folder.
         href: `/scheduler/share/sign.html?${new URLSearchParams({ s: token, form: form.id })}`,
         lead: rowIcon('#i-edit'), title: formTitle(form), line: w.signForm })))));
     }
@@ -405,20 +381,17 @@
     }
 
     /* THE SWITCH, at the foot, written in the language it switches to, so a
-       driver finds it whichever the page is in. The phone remembers it. The
-       staff page shows the profile's language alone. */
-    if (!staffPage) {
-      const other = el('button', 'rux--btn rux--btn--ghost rux--btn--md rux--layout--size-md scheduler-driver-language', w.switchTo);
-      other.type = 'button';
-      other.lang = lang === 'es' ? 'en' : 'es';
-      other.addEventListener('click', () => {
-        const next = lang === 'es' ? 'en' : 'es';
-        try { localStorage.setItem(LANG_KEY, next); } catch { /* the page still switches */ }
-        setLanguage(next);
-        draw();
-      });
-      screen.appendChild(el('div')).appendChild(other);
-    }
+       driver finds it whichever the page is in. The phone remembers it. */
+    const other = el('button', 'rux--btn rux--btn--ghost rux--btn--md rux--layout--size-md scheduler-driver-language', w.switchTo);
+    other.type = 'button';
+    other.lang = lang === 'es' ? 'en' : 'es';
+    other.addEventListener('click', () => {
+      const next = lang === 'es' ? 'en' : 'es';
+      try { localStorage.setItem(LANG_KEY, next); } catch { /* the page still switches */ }
+      setLanguage(next);
+      draw();
+    });
+    screen.appendChild(el('div')).appendChild(other);
     return screen;
   }
 
@@ -567,10 +540,6 @@
     const error = el('p', 'rux--form-requirement scheduler-driver-answer__error');
     error.setAttribute('role', 'alert');
     error.hidden = true;
-    if (staffPage) {
-      decline.disabled = accept.disabled = true;
-      buttons.title = 'Drivers answer here. Set a driver status from the trip.';
-    }
     const act = async (button, action) => {
       if (action === 'decline' && !(await confirmDecline(button))) return;
       error.hidden = true;
@@ -630,7 +599,7 @@
     if (share.error) { clear(); say('error', w.cannotLoad, w.checkConnection, load); return; }
     if (!share.data) {
       clear();
-      say('error', w.inactive, staffPage ? 'Make a new link for this driver above.' : w.inactiveText, load);
+      say('error', w.inactive, w.inactiveText, load);
       return;
     }
     const s = share.data;
@@ -700,23 +669,10 @@
     screenEl.replaceChildren(screen);
     say(null);
     if (moved) {
-      if (!staffPage) window.scrollTo(0, 0);
+      window.scrollTo(0, 0);
       $('scheduler-driver-heading')?.focus({ preventScroll: true });
     }
   }
-
-  /* The staff page draws a driver's page through this: driver-send.js
-     reads the driver's link and hands over the token.
-     A new driver starts at their home. */
-  window.SchedulerDriverPage = {
-    show: t => {
-      if (t !== token) staffHash = '';
-      token = t;
-      return load().catch(() => say('error', w.wentWrong, w.checkConnection, load));
-    },
-    clear: () => { items = null; clear(); say(null); },
-    say,
-  };
 
   // -- start ------------------------------------------------------------------------
   if (!client) {
@@ -724,13 +680,11 @@
     return;
   }
   const run = f => f().catch(() => say('error', w.wentWrong, w.checkConnection, () => run(f)));
-  if (!staffPage) {
-    token = (new URLSearchParams(location.search).get('s') ?? '').trim().toLowerCase();
-    if (!token) { say('error', w.noToken, w.noTokenText); return; }
-    run(load);
-    // Coming back to the page reads the trips again, so an open phone never shows yesterday's trip.
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && Date.now() - loadedAt > 30e3) run(load);
-    });
-  }
+  token = (new URLSearchParams(location.search).get('s') ?? '').trim().toLowerCase();
+  if (!token) { say('error', w.noToken, w.noTokenText); return; }
+  run(load);
+  // Coming back to the page reads the trips again, so an open phone never shows yesterday's trip.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - loadedAt > 30e3) run(load);
+  });
 })();

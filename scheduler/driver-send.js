@@ -6,13 +6,12 @@
    each on or off the driver's page. A switch
    saves as it is flipped, so the driver's link always shows what the
    toggles say, and a trip still being worked out stays off it until it is
-   switched on; a new trip starts off. The driver's own page, drawn on the
-   record's Page tab by share/driver.js, redraws after each save, so staff
-   read what the driver will read.
+   switched on; a new trip starts off. Open their page, beside the link,
+   shows staff what the driver reads.
 
    driver-record.js says which driver the record holds, when it loads and after
-   each save, and the Trips and Page tabs read that driver's trips and link
-   when one is next open; drivers.html?id=<id>#send
+   each save, and the tab reads that driver's trips and link when it is
+   next open; drivers.html?id=<id>#send
    opens the record on this tab, as the board's Send trips does. It also
    says the time off on the record and whether Inactive is picked, as they
    stand before Save, and each trip either would leave without the driver
@@ -41,7 +40,6 @@
   const { DRIVER_LINK: PUBLIC, messageDate, messageRange, roleLabel, legLines, wordsFor, init, chat } = window.SchedulerDriverText;
   const $ = id => document.getElementById(id);
   const client = window.Rux?.account?.client;
-  const page = window.SchedulerDriverPage;
   const clean = v => String(v ?? '').trim();
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -49,6 +47,25 @@
     if (text != null) n.textContent = text;
     return n;
   };
+
+  // -- the tab's notice -----------------------------------------------------------
+  const NOTICE = {
+    info: ['rux--inline-notification rux--inline-notification--info', '#i-information--filled'],
+    error: ['rux--inline-notification rux--inline-notification--error', '#i-error--filled'],
+  };
+  let retry = null;
+  const say = (kind, title, text, again = null) => {
+    const wrap = $('scheduler-share-notice');
+    retry = again;
+    wrap.hidden = !kind;
+    if (!kind) return;
+    $('scheduler-share-notice-box').className = NOTICE[kind][0];
+    $('scheduler-share-notice-icon').setAttribute('href', NOTICE[kind][1]);
+    $('scheduler-share-notice-title').textContent = title;
+    $('scheduler-share-notice-text').textContent = text;
+    $('scheduler-share-retry').hidden = !again;
+  };
+  $('scheduler-share-retry')?.addEventListener('click', () => retry?.());
 
   // -- words the message uses ----------------------------------------------------
   const dateOf = v => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(clean(v)); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
@@ -265,9 +282,6 @@
     $('scheduler-send-copied').textContent = '';
     offerMark();
     $('scheduler-leg-link').hidden = !link;
-    $('scheduler-send-preview').hidden = !link;
-    $('scheduler-send-preview-none').hidden = !!link;
-    $('scheduler-send-preview-h').textContent = `${nameOf(driver)}'s page`;
     if (link) {
       $('scheduler-leg-link-url').textContent = PUBLIC + encodeURIComponent(link.token);
       $('scheduler-leg-link-open').href = PUBLIC + encodeURIComponent(link.token);
@@ -310,7 +324,6 @@
     if (r.error || !r.data?.token) throw r.error || new Error('No link');
     link = r.data;
     refresh();
-    await page.show(link.token);
   }
 
   /* A link that has gone further than it should gets a new address: the old
@@ -321,7 +334,6 @@
     if (r.error || !r.data?.token) { problem("The link wasn't replaced, so the old address still works. Try again."); return; }
     link = r.data;
     refresh();
-    await page.show(link.token);
   }
 
   async function revoke() {
@@ -329,7 +341,6 @@
     window.Rux?.modal?.close($('scheduler-send-revoke-modal'));
     if (r.error) { problem("The link wasn't revoked, so it still works. Try again."); return; }
     link = null;
-    page.clear();
     refresh();
   }
 
@@ -414,16 +425,14 @@
      draws nothing. */
   async function read() {
     const id = driver.id;
-    page.clear();
+    say(null);
     problem('');
     $('scheduler-send-copied').textContent = '';
     $('scheduler-send').hidden = true;
     $('scheduler-leg-link').hidden = true;
-    $('scheduler-send-preview').hidden = true;
-    $('scheduler-send-preview-none').hidden = true;
     const [share] = await Promise.all([client.rpc('get_driver_schedule_share_for_driver', { p_driver_id: id }), loadLegs()]);
     if (driver?.id !== id) return;
-    if (share.error) { page.say('error', "The driver's link didn't load", 'Try again.', open); return; }
+    if (share.error) { say('error', "The driver's link didn't load", 'Try again.', open); return; }
     const s = share.data;
     const live = s?.token && (!s.expiresAt || new Date(s.expiresAt) > new Date());
     link = live ? s : null;
@@ -432,28 +441,25 @@
     drawList();
     refresh();
     $('scheduler-send').hidden = false;
-    // With no link, the list's own line says so.
-    if (link) await page.show(link.token);
   }
-  const open = () => read().catch(() => page.say('error', 'Something went wrong', 'Try again.', open));
+  const open = () => read().catch(() => say('error', 'Something went wrong', 'Try again.', open));
 
-  if (!client || !page) {
-    page?.say('info', 'This preview has no connection', 'Open http://localhost:8641/, the cloud preview, to send a driver their trips.');
+  if (!client) {
+    say('info', 'This preview has no connection', 'Open http://localhost:8641/, the cloud preview, to send a driver their trips.');
     return;
   }
   // The Google account a Messages link opens in, read before the record's driver is.
   init(client);
-  // The Trips tab and the Page tab both show what one read finds.
-  const tabs = [$('scheduler-driver-tab-send'), $('scheduler-driver-tab-page')];
+  const tab = $('scheduler-driver-tab-send');
   let stale = true;   // the record's driver has not been read since it was last said
   const show = () => {
-    if (!driver || !stale || !tabs.some(t => t.getAttribute('aria-selected') === 'true')) return;
+    if (!driver || !stale || tab.getAttribute('aria-selected') !== 'true') return;
     stale = false;
     open();
   };
   /* driver-record.js says which driver the record holds, when it loads and after
      each save. A save can change the name and the language the message is
-     written in, or set the driver Inactive, so the tabs read again. */
+     written in, or set the driver Inactive, so the tab reads again. */
   document.addEventListener('scheduler:driver-loaded', e => {
     driver = e.detail?.id ? e.detail : null;
     const to = chat(driver?.texting_url);
@@ -461,7 +467,7 @@
     stale = true;
     show();
   });
-  tabs[0].closest('[role="tablist"]').addEventListener('rux:tab-selected', show);
+  tab.closest('[role="tablist"]').addEventListener('rux:tab-selected', show);
   document.addEventListener('scheduler:driver-away', e => {
     away = e.detail;
     if (!$('scheduler-send').hidden) drawList();

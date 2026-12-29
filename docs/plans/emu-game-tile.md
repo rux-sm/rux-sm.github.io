@@ -6,9 +6,8 @@ type: plan
 
 ## Goal
 
-Three pieces of what the Library says of the chosen game are left:
+Two pieces of what the Library says of the chosen game are left:
 
-- **Whether its saves are carried,** with when the game was last played.
 - **The hard drive** in place of save data, for consoles that save to their
   own memory.
 - **The 3DS's version,** once its updates can be read.
@@ -20,8 +19,9 @@ The code is `games/library.js`, `games/library-view.js`,
 
 - **The Library says of a game when it was last played, whether its saves
   are carried, and its version,** the saves as `Saves carried` or `Saves on
-  this Mac`. The page says when it was last played, under the game's
-  description, and the side panel says the version.
+  this Mac`. One line of the page says all three, under the game's
+  description and rux's note, the saves only of a game with a save, and
+  the side panel says the version too.
 - **A console that saves to its own memory shows a hard drive instead of
   save data,** beside each save in the Saves panel: Wii U and Switch now,
   PS3 if Emu gains it. rux draws the hard drive at 32x32, and the
@@ -35,12 +35,6 @@ The code is `games/library.js`, `games/library-view.js`,
 
 ## Questions
 
-- **Where do the saves' words and the version stand on the page?** The
-  chosen game has one line for when it was last played, under its
-  description, and its version stands only in the side panel, from About
-  this copy in its options. Suggested: both join that line, such as
-  `Played Dec 20 · Saves carried · Version 1.2`, and the side panel keeps
-  the version.
 - **Should the Problems page stop calling an older printing a problem?** It
   says `Newer: …` today for a disc or cartridge game with a later revision,
   which goes against never warning. Suggested: yes, for those consoles only.
@@ -55,7 +49,6 @@ The code is `games/library.js`, `games/library-view.js`,
 
 ## Tasks
 
-- [ ] Say on the chosen game's page whether its saves are carried.
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into
       `games/brand/saves/hard-drive.png`, and the Saves panel shows it for

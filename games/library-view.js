@@ -447,9 +447,11 @@
   }
   function drawGame() {
     const g = L.game();
-    const { facts, words, played } = L.about(g);
+    const { facts, words, note, played } = L.about(g);
     $('games-view-facts').textContent = [facts?.genre, facts?.year, R.playersOf(facts)].filter(Boolean).join(' · ');
     $('games-view-words').textContent = words;
+    $('games-view-notes').textContent = note;
+    $('games-view-notes').hidden = !note;
     $('games-view-played').textContent = played;
     $('games-view-band-facts').textContent = $('games-view-facts').textContent;
     if (shown === g) return;
@@ -1143,7 +1145,7 @@
         // What was kept shows over the wall, and its row says what it offers
         // now; a playlist made has the arrows, where they are in the top row.
         const kept = typing.keep(text);
-        if (kept) Promise.resolve(kept).then(() => { if (!on) return; if (L.lists().length > had && zone === 'top') { topAt = L.lists().length - 1; drawPlaces(); } drawWall(); if (opts) readOptions(); });
+        if (kept) Promise.resolve(kept).then(() => { if (!on) return; if (L.lists().length > had && zone === 'top') { topAt = L.lists().length - 1; drawPlaces(); } drawWall(); drawGame(); if (opts) readOptions(); });
       } else if (did === 'b' && opts.make) closeOptions();
       else if (did === 'b') { L.sound('drop'); again({ edit: null }); }
       else again({});
@@ -1456,6 +1458,7 @@
       if (!L.helper()) { if (panel) closeSaves(); if (ctl) closeControllers(); }
       drawPlaces();
       drawWall();
+      drawGame();
       drawActs();
       drawHints();
     },
@@ -1470,7 +1473,7 @@
     coming: () => { drawComing(); drawActs(); },
     saying: () => { drawSaid(); drawHints(); },
     players: () => { drawActs(); if (ctl) readControllers(); },
-    saves: () => { drawActs(); drawSaves(); if (panel) drawHints(); },
+    saves: () => { drawGame(); drawActs(); drawSaves(); if (panel) drawHints(); },
     // What is known of the games may move them, where the wall stands by year.
     chosen: () => { drawWall(); drawGame(); drawActs(); },
     launch: () => { drawPlay(); drawActs(); },

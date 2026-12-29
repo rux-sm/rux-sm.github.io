@@ -107,6 +107,11 @@
   // Whether a game is on this Mac or on its way.
   const isHere = g => waiting.has(keyOf(g)) || ['held', 'arriving'].includes(stands(g).state);
   const playedAt = g => g.notes?.played_at ?? '';
+  // A day as a line says it, the year only where it is not this one.
+  const dayOf = iso => {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
+  };
   // How long a game has been played in all, in seconds, and as words, from
   // its first whole minute: 45 min, or 3 h 20 min.
   const secondsOf = g => g.notes?.seconds_played ?? 0;
@@ -572,7 +577,7 @@
   const playedOf = g => {
     if (!playedAt(g)) return 'Not played yet';
     const day = d => new Date(d).toDateString();
-    const when = day(playedAt(g)) === day(Date.now()) ? 'Played today' : `Played ${R.date(playedAt(g))}`;
+    const when = day(playedAt(g)) === day(Date.now()) ? 'Played today' : `Played ${dayOf(playedAt(g))}`;
     return [when, forOf(g)].filter(Boolean).join(' · ');
   };
   // Whether the theme is a dark one, whose words are lighter than its fill:
@@ -733,6 +738,13 @@
     g.status = R.statusOf(g);
     return true;
   }
+  // rux's note on a game, typed in its options: kept as it is typed, and
+  // taken off where nothing is.
+  const noteField = g => ({ label: 'Your note', was: g.notes?.note ?? '', max: 300, hint: '', keep: text => {
+    const typed = text.trim();
+    if (typed === (g.notes?.note ?? '')) return false;
+    return keepNotes(g, { note: typed || null }).then(kept => { if (kept) say(typed ? 'Note kept.' : 'Note taken off.'); });
+  } });
   async function mark(g, key) {
     if (!await keepNotes(g, { [key]: !g.notes?.[key] })) return;
     if (g === game) readChosen();
@@ -758,7 +770,8 @@
     return [
       ...(owner ? r?.patches ?? [] : []).map(p => ({ group: 'patches', id: `patch-${p.name}`, words: p.words, note: p.note, on: Boolean(r.chosen[p.name]), run: () => setPatch(g, r, p.name, !r.chosen[p.name]) })),
       ...(owner ? [{ group: 'marks', id: 'favourite', words: 'Favorite', on: Boolean(n.favourite), run: () => mark(g, 'favourite') },
-        { group: 'marks', id: 'finished', words: 'Finished', on: Boolean(n.finished), run: () => mark(g, 'finished') }] : []),
+        { group: 'marks', id: 'finished', words: 'Finished', on: Boolean(n.finished), run: () => mark(g, 'finished') },
+        { group: 'marks', id: 'note', words: n.note ? 'Change the note' : 'Add a note', type: () => noteField(g) }] : []),
       { group: 'marks', id: 'about', words: 'About this copy', opens: true, run: () => openGame(g, { about: true }) },
       { group: 'marks', id: 'manual', words: 'Manual', note: has ? null : 'No manual for this game', off: !has, opens: true, run: () => openManual(g) },
       ...own.map(p => ({ group: 'lists', id: `list-${p.id}`, words: `In ${p.name}`, on: p.games.some(row => row.system === g.system && row.title === g.title), run: () => inList(p, g) })),
@@ -828,11 +841,7 @@
   // the time each hold together, so a narrow row breaks the line only after
   // the date's comma.
   const whole = text => text.replace(/\s/g, '\u00a0');
-  const minute = iso => {
-    const d = new Date(iso);
-    const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
-    return `${whole(date)}, ${whole(d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}`;
-  };
+  const minute = iso => `${whole(dayOf(iso))}, ${whole(new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}`;
   const savedOf = c => [c.saved ? `Played\u00a0${minute(c.saved)}` : null, states(c.states)].filter(Boolean).join(' · ');
   // The same, short enough for one line of a save's row.
   const savedLine = c => [c.saved ? minute(c.saved) : null, c.states ? `${c.states} ${c.states === 1 ? 'state' : 'states'}` : null].filter(Boolean).join(' · ');
@@ -848,6 +857,15 @@
   };
   const mineOf = g => (cards.system === g.system ? cards.read?.games.get(g.title) : null) ?? { in: null, out: [], bin: [] };
   const allOf = mine => [mine.in, ...mine.out].filter(Boolean);
+  // Whether a game's saves are carried, as its line says it: of a game with
+  // a save only, once its console's saves are read. Carried is kept in
+  // Supabase; a console whose saves are not carried keeps them on this Mac.
+  const carriedOf = g => {
+    if (!helper || cards.system !== g.system || cards.error) return '';
+    const mine = mineOf(g);
+    const has = mine.in || mine.out.length || saves.some(s => s.system === g.system && s.game === g.title);
+    return !has ? '' : cards.read ? 'Saves carried' : 'Saves on this Mac';
+  };
   // Where a console's cards cannot move, its files may not say which game
   // each is, so one not found is never called new: it is what the scan knows
   // of the game's save, or kept in its emulator.
@@ -2427,7 +2445,8 @@
     front: f => { face = f; },
     stands: g => stands(g),
     next: g => nextOf(g),
-    about: g => ({ facts: info.get(keyOf(g))?.facts ?? null, words: info.get(keyOf(g))?.description ?? '', played: playedOf(g) }),
+    about: g => ({ facts: info.get(keyOf(g))?.facts ?? null, words: info.get(keyOf(g))?.description ?? '', note: g.notes?.note ?? '',
+      played: [playedOf(g), carriedOf(g), versionOf(g)?.text].filter(Boolean).join(' · ') }),
     said: () => saying,
     answer: i => { const run = saying.answers[i]?.[1]; say(); run?.(); },
     rest: atRest,

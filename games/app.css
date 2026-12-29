@@ -368,8 +368,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view :where(p, h1, h2) { margin: 0; }
 /* The page scrolls: the game, then the wall. Its band is raised only within it, so what opens over the page covers the band too. */
 .games-view__page { position: absolute; inset: 0; isolation: isolate; overflow: hidden auto; scrollbar-width: none; overscroll-behavior: contain; }
-/* The game over its fan art, as tall as leaves the wall's first row showing. */
-.games-view__hero { position: relative; block-size: min(var(--games-view-h) - 26 * var(--games-view-u), 50 * var(--games-view-u)); min-block-size: calc(41.5 * var(--games-view-u)); overflow: hidden; }
+/* The game over its fan art, as tall as leaves the wall's first row showing, and taller where the game needs it to stand clear of the top row. */
+.games-view__hero { position: relative; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; min-block-size: max(min(var(--games-view-h) - 26 * var(--games-view-u), 50 * var(--games-view-u)), 41.5 * var(--games-view-u)); padding-block: calc(8 * var(--games-view-u)) calc(3 * var(--games-view-u)); overflow: hidden; }
 .games-view__back, .games-view__shade { position: absolute; inset: 0; }
 .games-view__art { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-view__waiting { opacity: 0; }
@@ -392,13 +392,16 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-view__place[aria-pressed="true"] { box-shadow: 0 calc(0.6 * var(--games-view-u)) 0 calc(-0.35 * var(--games-view-u)) var(--rux-text-primary); }
 .games-view__place.is-at { outline: calc(0.25 * var(--games-view-u)) solid var(--rux-text-primary); outline-offset: calc(0.5 * var(--games-view-u)); border-radius: calc(0.25 * var(--games-view-u)); }
 .games-view__place-last { padding-inline-end: calc(1.5 * var(--games-view-u)); border-inline-end: calc(0.125 * var(--games-view-u)) solid var(--rux-border-subtle); }
-/* The game, at the left: its facts, its logo or its name, what it is, when it was played and its actions. */
-.games-view__game { position: absolute; inset-inline: var(--games-view-side) calc(48 * var(--games-view-u)); inset-block-end: calc(3 * var(--games-view-u)); }
+/* The game, at the left: its facts, its logo or its name, what it is, rux's note on it, a line for when it was played, its saves and its version, and its actions. */
+.games-view__game { position: relative; margin-inline: var(--games-view-side) calc(48 * var(--games-view-u)); }
 .games-view__facts, .games-view__played { color: var(--rux-text-secondary); min-block-size: 1.3em; }
 .games-view__name { display: flex; align-items: flex-end; block-size: calc(9 * var(--games-view-u)); margin-block: calc(1 * var(--games-view-u)) calc(1.5 * var(--games-view-u)); }
 .games-view__logo { max-inline-size: min(calc(40 * var(--games-view-u)), 100%); max-block-size: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 calc(0.25 * var(--games-view-u)) calc(0.5 * var(--games-view-u)) var(--rux-shadow)); }
 .games-view__title { font-size: calc(4.75 * var(--games-view-u)); line-height: 1.05; font-weight: 600; letter-spacing: -.01em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .games-view__words { max-inline-size: min(calc(46 * var(--games-view-u)), 100%); line-height: 1.4; min-block-size: 4.2em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+/* rux's note, three lines of it, a rule at its side telling it from the game's description. */
+.games-view__notes { max-inline-size: min(calc(46 * var(--games-view-u)), 100%); margin-block-start: calc(1.25 * var(--games-view-u)); padding-inline-start: calc(1.25 * var(--games-view-u)); border-inline-start: calc(.25 * var(--games-view-u)) solid var(--rux-border-strong-01); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.games-view__notes[hidden] { display: none; }
 .games-view__played { margin-block-start: calc(1 * var(--games-view-u)); }
 /* The game's screen, at the right: its screenshot and then its clip, each whole, at the screen's foot. */
 .games-view__screen { position: absolute; inset-inline-end: var(--games-view-side); inset-block-end: calc(3 * var(--games-view-u)); inline-size: calc(38 * var(--games-view-u)); block-size: calc(22 * var(--games-view-u)); display: grid; justify-items: end; align-items: end; pointer-events: none; }
@@ -583,7 +586,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 55.98rem) {
   .games-view { --games-view-side: calc(3 * var(--games-view-u)); }
   .games-view__screen { display: none; }
-  .games-view__game { inset-inline-end: var(--games-view-side); }
+  .games-view__game { margin-inline-end: var(--games-view-side); }
   .games-view__band .games-view__act:not(.games-view__act--main, :last-of-type) { display: none; }
   .games-view__head { flex-wrap: wrap; block-size: auto; row-gap: calc(.5 * var(--games-view-u)); padding-block-end: calc(1 * var(--games-view-u)); }
   .games-view__tools { flex-basis: 100%; margin-inline-start: 0; overflow: auto hidden; scrollbar-width: none; padding: calc(.5 * var(--games-view-u)); margin: calc(-.5 * var(--games-view-u)); }

@@ -10,7 +10,7 @@ A trip drafted from an email opens in the editor with everything the email
 and the office's rules settle already in place: each stop on the right saved
 place with its wait, the Spot, the bus, the bus rental at its price, the
 update, and Quote sent once rux has sent it. A session in Chrome then reads
-the blue bars and presses Save, and drives no field by hand. A session that
+the blue marks and presses Save, and drives no field by hand. A session that
 only has words to add to a trip, such as "Followed up by email" after a batch
 of sent follow-ups, adds them through the connector and opens no board.
 
@@ -135,5 +135,5 @@ this plan's.
 - [ ] Deploy the connector, then draft one invented quote on :8641 in rux's
       Chrome with a chain stop, a sleeper wait, a Spot, a bus and a rental,
       with the page's writes recorded by `scheduler/docs/proving-a-save.md`,
-      and read each blue bar against the draft. The session's report says
+      and read each blue mark against the draft. The session's report says
       what only a real save would prove.

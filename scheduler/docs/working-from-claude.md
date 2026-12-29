@@ -79,8 +79,9 @@ yourself, on the editor's Files tab.
 
 What comes back is a link. Open it and the trip editor opens filled in:
 
-- Every field the draft filled carries a blue bar down its side. That is the
-  mark to check, not a sign anything is wrong.
+- Every field the draft filled carries a blue bar down its side, and every
+  stop and Billing row a blue ring. That is the mark to check, not a sign
+  anything is wrong.
 - A notice above them says what Claude could not work out.
 - The same notice names anything it filled that the editor has no field for,
   with the value, so it can be typed in rather than lost.
@@ -94,8 +95,8 @@ way the draft is spent and the link does not open twice.
 A change to an existing trip works the same way: the link opens that trip,
 with the changes filled in over it, and Reset takes them back out. A change
 can set a saved stop's times, its days and what its wait counts as, such as
-a hotel night marked off duty; each changed stop carries the blue bar on the
-Route tab. A change can also lay a whole route again from a newer
+a hotel night marked off duty; each changed stop carries the blue ring on
+the Route tab. A change can also lay a whole route again from a newer
 itinerary: its stops replace the leg's, after the editor asks, each on its
 own day. And it can fill a purchase order's number, day and amount, or mark
 the contract signed with the day and who signed, each marked on the Billing

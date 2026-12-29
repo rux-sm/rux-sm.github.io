@@ -3911,16 +3911,29 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The Billing tile: a row per step, each a press that runs to the tile's
    edges, its name and amount over its state, the first and last 16px from
    the tile's edge as a tile's content is and 16px between, as the Quote
-   tile's lines. */
-.scheduler-billing-steps > :first-child { padding-block-start: var(--rux-spacing-05); }
-.scheduler-billing-steps > :last-child { padding-block-end: var(--rux-spacing-05); }
+   tile's lines. The first and last take the tile's corners, so a hover
+   fills a rounded tile to its corner and no further. Each row has a clear
+   1px edge inside its padding, where a drafted row's ring is drawn and
+   where theme.css lets a ringed tile's own line show past the hover. */
+.scheduler-billing-steps > :first-child {
+  padding-block-start: var(--rux-spacing-05);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.scheduler-billing-steps > :last-child {
+  padding-block-end: var(--rux-spacing-05);
+  border-end-start-radius: inherit;
+  border-end-end-radius: inherit;
+}
+.scheduler-billing-steps > .scheduler-billing-step:first-child { padding-block-start: calc(var(--rux-spacing-05) - 1px); }
+.scheduler-billing-steps > .scheduler-billing-step:last-child { padding-block-end: calc(var(--rux-spacing-05) - 1px); }
 .scheduler-billing-step {
   display: grid;
   gap: var(--rux-spacing-02);
   inline-size: 100%;
-  padding: var(--rux-spacing-03) var(--rux-spacing-05);
-  border: 0;
-  background: none;
+  padding: calc(var(--rux-spacing-03) - 1px) calc(var(--rux-spacing-05) - 1px);
+  border: 1px solid transparent;
+  background-color: transparent;
   color: inherit;
   font: inherit;
   letter-spacing: inherit;
@@ -3947,9 +3960,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   gap: var(--rux-spacing-02) var(--rux-spacing-05);
   padding: var(--rux-spacing-02) var(--rux-spacing-05) var(--rux-spacing-03) calc(var(--rux-spacing-05) + 1rem + var(--rux-spacing-03));
 }
-.scheduler-billing-step:hover { background: var(--rux-layer-hover); }
-/* A row a draft filled keeps its words in line with the others beside the mark. */
-.scheduler-billing-step.scheduler-drafted { padding-inline-start: calc(var(--rux-spacing-05) - 2px); }
+.scheduler-billing-step:hover { background-color: var(--rux-layer-hover); }
 .scheduler-billing-step:focus-visible {
   outline: 2px solid var(--rux-focus);
   outline-offset: -2px;
@@ -8391,15 +8402,18 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-week--arrive .scheduler-track { animation: scheduler-arrive 240ms cubic-bezier(0, 0, 0.38, 0.9); }
 @media (prefers-reduced-motion: reduce) { .scheduler-week--arrive .scheduler-track { animation: none; } }
 
-/* A field the Claude connector filled in, waiting to be checked. The mark is
-   a bar down the inline start, in the same blue Carbon uses for an
-   informational notice, so it reads as something to look at rather than
-   something wrong. It is cleared by saving or discarding, which closes the
-   panel and spends the draft. */
-.scheduler-drafted {
+/* What the Claude connector filled in, waiting to be checked. The mark is
+   the blue Carbon uses for an informational notice, so it reads as something
+   to look at rather than something wrong. A card, a Billing row or a stop, is
+   ringed at its own corners; a field, which has no box round its label and
+   input, has a bar down its inline start. It is cleared by saving or
+   discarding, which closes the panel and spends the draft. */
+.scheduler-drafted:not(.scheduler-billing-step, .scheduler-item) {
   border-inline-start: 2px solid var(--rux-support-info);
   padding-inline-start: var(--rux-spacing-03);
 }
+.scheduler-billing-step.scheduler-drafted { border-color: var(--rux-support-info); border-radius: inherit; }
+.scheduler-item.scheduler-drafted > .scheduler-item__open { box-shadow: inset 0 0 0 1px var(--rux-support-info); }
 
 /* The notice above them, which names what Claude could not work out. */
 .scheduler-drafted-notice { margin-block-end: var(--rux-spacing-05); }

@@ -50,7 +50,7 @@ something needs doing:
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's pill | Carbon's small tag, its row's 18px, square; its press takes the same 18px and 4px past either side |
 | A bar | 12px clear of the next bar on every side, 6px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 12px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in its trip's edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 12px from the day band and its panel's edges, its words 20px in, so the rail is 170px with its panel's two lines, 450px with its week out; an open card keeps the pointer's grey and that line, with no other ring |
+| A row | no line under it: the bars and tiles are the rows, 12px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in its trip's edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 12px from the day band and its panel's edges, its words 20px in, so the rail is 170px with its panel's two lines, 478px with its week out; an open card keeps the pointer's grey and that line, with no other ring |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose week is one panel, they meet with no gap at one line, the line beside the buses in its colour, 12px from the cards over and under it from 672px up. One with no row open takes no room |
 | The board | 16px of page round it, and between it and the drivers; in Rux 100 from 672px up the week, its toolbar with it, and the drivers are two rounded panels, each in its own 1px line, a lighter grey than the page and with the theme's resting shadow, while a record page's panel meets the window's edges with one line beside its list |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
@@ -284,22 +284,22 @@ as a bus's does: green, on the job, resting or on time off.
 
 ## The driver's week
 
-With its week out the rail is 424px: the tiles' column, 8px narrower with
-each tile on its far edge so a tile stands 8px from its first day's bar as
-two of the rail's bars do, seven of Carbon's 40px md days, and 4px more at each end of
-the week. A trip, time off or a
+With its week out the rail is 452px, 478px in Rux 100: the tiles' column,
+narrower by a card's side with each tile on its far edge so a tile stands
+12px from its first day's bar as two bars do, seven 44px days,
+`--scheduler-rail-day`, 6px more before the first and the rest of a card's
+side after the last. A trip, time off or a
 selected trip's open slot is a bar as a trip is on the board: as tall as
-the driver tile and level with it, 6px clear of the row's top and foot, and 4px in
+the driver tile and level with it, 6px clear of the row's top and foot, and 6px in
 from the ends of its days, so a one-day bar is always a 32px square, two
-bars on neighbouring days stand 8px apart, and a bar on
-the first or last day stands 8px from the week's edge, the last 16px from the
-panel's in Rux 100. A bar that runs on into the next day
+bars on neighbouring days stand 12px apart, as on the board, and a bar on
+the last day stands a card's side from the panel's edge, 8px or in Rux 100 12px. A bar that runs on into the next day
 runs to that edge. One that came in from the week before, or runs on past its
 last day, keeps that space at the week's edge and has a solid triangle there
 pointing the way it goes on, unless it carries its rest's hours.
 
 It opens where the board keeps the bus column and two 240px days beside it,
-`--scheduler-week-beside`: from a window 1105px wide, or 1155px in Rux 100,
+`--scheduler-week-beside`: from a window 1137px wide, or 1187px in Rux 100,
 whose cards and margins are wider. A window narrowed past that folds it, and
 its chevron is greyed until there is room again.
 

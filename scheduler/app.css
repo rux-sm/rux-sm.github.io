@@ -53,18 +53,18 @@
   --scheduler-list-w: 20rem;
   /* The driver rail: its tiles alone, 144px, a tile and its 8px either side,
      which leaves a name 92px beside its icon, room for a two-word short name
-     such as Juan Carlos, 79px; and with its week open seven of Carbon's 40px
-     md days beside them and 4px more at each end of the week, the tiles'
-     column 8px narrower there with the tile on its edge, 424px in all, so a
-     one-day mark 4px in from each end of its day
-     is a 32px square, two marks on neighbouring days stand 8px apart, and a
-     mark stands 8px from the week's edges and from its driver's tile too.
+     such as Juan Carlos, 79px; and with its week open seven days of
+     `--scheduler-rail-day`, 44px, beside them, 6px more before the first and
+     2px after the last, the tiles' column 8px narrower there with the tile on
+     its edge, 452px in all, so a one-day mark is a 32px square, two marks on
+     neighbouring days stand 12px apart, and a mark stands 12px from its
+     driver's tile and a card's side from the panel's edge.
      Both are wider by `--scheduler-scrollbar-w`, the room a scrollbar that
      is always shown takes from the pane, which app.js measures: 0 where the
      bars float over the page. */
   --scheduler-scrollbar-w: 0px;
   --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + var(--scheduler-scrollbar-w));
-  --scheduler-rail-week-w: calc(var(--scheduler-rail-w) - var(--scheduler-surface-inset) + 7 * var(--rux-layout-size-height-md) + var(--scheduler-week-start) + var(--scheduler-week-end));
+  --scheduler-rail-week-w: calc(var(--scheduler-rail-w) - var(--scheduler-surface-inset) + 7 * var(--scheduler-rail-day) + var(--scheduler-week-start) + var(--scheduler-week-end));
   /* A document panel, at the lists' width until data.js gives it its page's. */
   --scheduler-viewer-w: var(--scheduler-list-w);
   /* A stored file and a form open at 36rem, where a Letter page's 11pt text
@@ -103,23 +103,26 @@
      tile, its 8px either side, and the 1px line that parts the buses from
      the days, on the column's far edge. */
   --scheduler-tile-head: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 1px);
-  /* TWO BARS STAND 8PX APART, Carbon's spacing 03, on Maintenance's weeks,
-     and two marks side by side on the drivers' rail; the board's bars and
-     the rail's rows stand further, as `.scheduler-week--scroll` sets: a bar keeps 4px clear of each edge
-     of its cell, `--scheduler-gap-clear` of its days' and
-     `--scheduler-row-clear` of its lane's, so `--scheduler-lane-gap`, two
-     of those, parts two lanes and two rows alike, and a lane is one bus
-     row's height. A mark on the rail's week stands `--scheduler-side-clear`,
-     8px, from its driver's tile. No rule runs
-     between the days or the rows, so a bar's end gives up that clear space
-     alone at a day's edge. Set here, on the
-     root, because the panels' widths above are counted from them. */
-  --scheduler-gap-clear: var(--rux-spacing-02);
-  --scheduler-row-clear: var(--rux-spacing-02);
+  /* EVERY TWO CARDS STAND 12PX APART, Carbon's spacing 04, side by side,
+     stacked on one bus or on two rows, on the board and the drivers' rail
+     alike: a bar keeps 6px clear of each edge of its cell,
+     `--scheduler-gap-clear` of its days' and `--scheduler-row-clear` of its
+     lane's, so `--scheduler-lane-gap`, two of those, parts two lanes and two
+     rows alike, and a lane is one bus row's height. A mark on the rail's week
+     stands `--scheduler-side-clear`, 12px, from its driver's tile. No rule
+     runs between the days or the rows, so a bar's end gives up that clear
+     space alone at a day's edge. Set here, on the root, because the panels'
+     widths above are counted from them. */
+  --scheduler-gap-clear: calc(var(--rux-spacing-04) / 2);
+  --scheduler-row-clear: calc(var(--rux-spacing-04) / 2);
   --scheduler-lane-gap: calc(2 * var(--scheduler-row-clear));
-  --scheduler-side-clear: var(--rux-spacing-03);
+  --scheduler-side-clear: var(--rux-spacing-04);
+  /* A DAY ON THE RAIL'S WEEK, 44px: a mark as wide as its driver's tile is
+     tall, Carbon's sm, 32px, and its clear space either side, so a one-day
+     mark is a square. */
+  --scheduler-rail-day: calc(var(--rux-layout-size-height-sm) + 2 * var(--scheduler-gap-clear));
   /* What the rail's week adds before its first day and after its last, past
-     the clear space a mark keeps of its day: a mark stands 8px from its
+     the clear space a mark keeps of its day: a mark stands 12px from its
      driver's tile, and as far from the pane's edge as a card does. */
   --scheduler-week-start: calc(var(--scheduler-side-clear) - var(--scheduler-gap-clear));
   --scheduler-week-end: calc(var(--scheduler-surface-inset) - var(--scheduler-gap-clear));
@@ -241,23 +244,8 @@
 .scheduler-week--avail .scheduler-avail__name {
   scroll-margin-block-start: var(--scheduler-rows-clear);
 }
-/* EVERY TWO ROWS ON THE BOARD AND THE DRIVERS' RAIL STAND 12PX APART,
-   Carbon's spacing 04, two stacked bars, two buses and two drivers alike: a
-   row keeps 6px clear above its card and below. The two sums are the root's,
-   counted again here, since a sum keeps the values it was made from.
-   Maintenance's weeks keep the root's 8px. */
-.scheduler-week--scroll,
-.scheduler-band,
-.scheduler-week--avail {
-  --scheduler-row-clear: calc(var(--rux-spacing-04) / 2);
-  --scheduler-lane-gap: calc(2 * var(--scheduler-row-clear));
-  --scheduler-rows-clear: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear));
-}
 .scheduler-week--scroll,
 .scheduler-band {
-  /* So do two bars side by side on the board: 6px clear of each edge of
-     their days. The rail's days are 40px, so its marks keep the root's 8px. */
-  --scheduler-gap-clear: calc(var(--rux-spacing-04) / 2);
   /* THE DAYS IN VIEW STAND 12PX CLEAR OF THE LINE BESIDE THE BUSES AND OF THE
      PANE'S RIGHT EDGE, the gap between two bars, when the strip stands on a
      day's edge: `--scheduler-days-edge`, a bar's own 6px clear space again,
@@ -4077,7 +4065,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 /* Its week shut, the rail is the tiles' one column under its title and
    chevron. Open, the first and last of its seven days are wider, so a mark
-   stands 8px from its driver's tile, as two marks stand 8px apart, and a
+   stands 12px from its driver's tile, as two marks stand 12px apart, and a
    card's side from the pane's edge; the seven are `--scheduler-rail-week-w`'s. The band's last column runs on over
    the pane's scrollbar, so its surface and its rules reach the rail's edge. */
 .scheduler-avail__days { --scheduler-band-end: var(--scheduler-scrollbar-w); }
@@ -4101,12 +4089,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    scrolls sideways. The band above the pane counts the same columns. */
 .scheduler-aside :is(.scheduler-week--avail, .scheduler-avail__days) {
   --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-scrollbar-w) - var(--scheduler-pane-edges));
-  /* Each day column is Carbon's md, 40px, a 32px mark and the 4px either
-     side of it; `--scheduler-rail-week-w`'s. */
-  --scheduler-day-track: var(--rux-layout-size-height-md);
+  --scheduler-day-track: var(--scheduler-rail-day);
 }
 /* With its week open the tiles' column gives up the clear space on its far
-   side and each tile stands on its edge, so a tile is 8px from its first
+   side and each tile stands on its edge, so a tile is 12px from its first
    day's mark as two marks are from each other. */
 .scheduler-aside[data-week] :is(.scheduler-week--avail, .scheduler-avail__days) {
   --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-scrollbar-w) - var(--scheduler-surface-inset) - var(--scheduler-pane-edges));
@@ -4425,9 +4411,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The two marks. Free is the one being looked for, so it is empty; busy and
    off are Carbon's tag tints, the palette the trip bar uses. A mark is a bar
    as a trip's is on the board: a pseudo-element as tall as the driver tile
-   beside it and level with it, 6px clear of the row's top and foot, and 4px in
+   beside it and level with it, 6px clear of the row's top and foot, and 6px in
    from the ends of its days, `--scheduler-gap-clear`, so a one-day mark is always a 32px square and two marks on
-   neighbouring days stand 8px apart; a mark that runs on into the next day
+   neighbouring days stand 12px apart; a mark that runs on into the next day
    runs to that edge. It takes the theme's mark
    radius and an edge where the theme draws one. Its fill and
    edge are the two properties below, which a theme sets in theme.css. */
@@ -4439,7 +4425,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   --scheduler-mark-h: var(--scheduler-tile-card-h);
 }
 /* Where a one-day mark starts and ends in its day. The week's first day holds
-   its 8px from the driver's tile and its last a card's side from the pane's
+   its 12px from the driver's tile and its last a card's side from the pane's
    edge. */
 .scheduler-avail__cell {
   --scheduler-mark-start: var(--scheduler-gap-clear);
@@ -5873,8 +5859,16 @@ html[data-scheduler-takeover] {
 .scheduler-week--static .scheduler-bar:hover { --scheduler-fill: var(--scheduler-bg); }
 /* Its bars carry no drivers, so a day is as wide as two times at 14px, "10:45a
    – 12:45p", with the bar's padding and clear space, and more of the two
-   weeks shows at once. */
-.scheduler-week--static { --scheduler-day-min: 8.5rem; }
+   weeks shows at once. Its bars stand 8px apart for the same reason, and the
+   two sums are the root's counted again, since a sum keeps the values it was
+   made from. */
+.scheduler-week--static {
+  --scheduler-day-min: 8.5rem;
+  --scheduler-gap-clear: var(--rux-spacing-02);
+  --scheduler-row-clear: var(--rux-spacing-02);
+  --scheduler-lane-gap: calc(2 * var(--scheduler-row-clear));
+  --scheduler-rows-clear: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear));
+}
 /* THE VEHICLE IS A TILE HERE TOO, as the board's is: a card level with the
    row's first bar, 8px inside the column, with the number or the name alone.
    The head is sized by its words, since no row here opens or shuts, so a

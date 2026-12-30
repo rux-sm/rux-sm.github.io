@@ -3054,8 +3054,11 @@ a.rux--header__name,
   [data-theme="geist-dark"] :is(.rux--side-nav--expanded.rux--side-nav--hidden, .rux--header-panel--expanded) {
     border: 1px solid var(--rux-border-subtle-02);
   }
-  /* Rux 100's is one of its menus: their raised surface and line. */
+  /* Rux 100's is one of its menus: their raised surface and line. Its bar
+     keeps 8px under its buttons, so 8px under a button is the bar's foot. */
   [data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
+    max-block-size: calc(100dvh - var(--frame-header, 3rem) - var(--rux-spacing-03));
+    inset-block-start: var(--frame-header, 3rem);
     background-color: var(--r100-raised);
   }
   [data-theme="rux-100"] :is(.rux--side-nav--expanded.rux--side-nav--hidden, .rux--header-panel--expanded) {
@@ -3359,17 +3362,16 @@ a.rux--header__name,
   }
 }
 /* ITS TOP BAR IS A ROW OF THE PAGE from 672px up, a pointer's width: 32px
-   buttons on a control's corner, 8px apart, 16px from the window's top and
-   sides and 16px over what stands under the bar. So the bar is 64px
-   (`--frame-header`, css/rux-theme.css) and holds the 16px a page kept
-   under Carbon's 48px bar. Its 1px line is inside that 64px, so 1px over
-   its parts stands them 16px from its top and from its foot alike. The
+   buttons on a control's corner, 8px apart, 16px from the window's sides
+   and 8px from its top, in Carbon's 48px bar, with what stands under the bar
+   at its foot (`--frame-header-gap`, css/rux-theme.css). Its 1px line is
+   inside that 48px, so 1px over its parts stands them 8px from its top and
+   from its foot alike. The
    account's button is one of them, its face Carbon's small 24px avatar, so
    the button's fill shows round it and it weighs nearer its neighbours'
    icons, and the search is one of the buttons while it is shut. Icons keep
    Carbon's header size, 20px, where a 32px button's is 16px everywhere else,
-   and the app's name is 16px: this bar is taller than the 48px one Carbon
-   sizes a header's parts for, and smaller ones read faint in it. Carbon
+   and the app's name is 16px, because smaller ones read faint in it. Carbon
    draws the search's magnifier at 16px and white, so it is brought to the
    rest's size and grey.
    What a button opens stands 8px under it with its edge level with the
@@ -3423,8 +3425,8 @@ a.rux--header__name,
   }
   [data-theme="rux-100"] .rux--side-nav.rux--side-nav--hidden { inset-inline-start: var(--rux-spacing-05); }
   [data-theme="rux-100"] .rux--header-panel { inset-inline-end: var(--rux-spacing-05); }
-  /* A page that keeps Carbon's 2rem over its content gives up the 16px the
-     bar holds, so what is on it stands where it stood. */
+  /* A page that keeps Carbon's 2rem over its content gives up 16px of it,
+     the same 16px a pane gives up under this bar. */
   .rux--content:where([data-theme="rux-100"] :is(.rux--header, div:has(> .rux--header)) ~ *) {
     padding-block-start: calc(2rem - var(--rux-spacing-05));
   }

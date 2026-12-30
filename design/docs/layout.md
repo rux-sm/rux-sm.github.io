@@ -131,11 +131,11 @@ over it, and one section of a window from the next.
 
 ## The top bar
 
-The top bar is the first row of the page: 32px buttons, 8px apart, 16px
-from the window's top and sides and 16px over what stands under the bar, so
-the bar is 64px, `--frame-header`. That 16px is the bar's own, so a pane
-starts at the bar's foot with no gap of its own, `--frame-header-gap`, and
-a page that keeps Carbon's 32px over its content keeps 16px of it. The menu
+The top bar is the first row of the page, Carbon's 48px tall: 32px buttons,
+8px apart, 16px from the window's sides and 8px from the bar's top and foot.
+A pane starts at the bar's foot with no gap of its own,
+`--frame-header-gap`, and a page that keeps Carbon's 32px over its content
+keeps 16px of it. The menu
 button's left edge is level with the left pane's, and the account's button
 with the right pane's. That button's picture is 24px, so its fill shows
 round it as the others' does round an icon.

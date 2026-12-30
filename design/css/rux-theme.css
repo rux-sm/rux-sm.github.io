@@ -127,9 +127,9 @@
   sets the page's content, the side nav, the header's panels and a side
   panel under the bar by it, and an app reads both, with 3rem and 16px to
   fall back on, so nothing under the bar is placed by a copy. Geist dark's
-  bar is 65px, its 64 and its line. Rux 100's is 64px from 672px up, 16px
-  over and under its 32px buttons, with no gap under it: that 16px is the
-  bar's own, so a pane stands where it stood under Carbon's 48px and 16px.
+  bar is 65px, its 64 and its line. Rux 100's is Carbon's 48px, and from
+  672px up it has no gap under it: the 8px the bar keeps under its 32px
+  buttons is all the room between them and a pane.
 
   A THEME'S TYPE TOKENS ARE HERE TOO: geist-dark's and the one set the
   Apple pair share. The faces that go with them are rules on `body`
@@ -2299,10 +2299,9 @@
   --rux-notification-action-tertiary-inverse-text-on-color-disabled: var(--geist-gray-700);
   color-scheme: var(--rux-color-scheme, light);
 }
-/* Its top bar, a pointer's (see THE TOP BAR'S HEIGHT above). */
+/* Under its top bar, a pointer's (see THE TOP BAR'S HEIGHT above). */
 @media (min-width: 42rem) {
   [data-theme="rux-100"] {
-    --frame-header: 4rem;
     --frame-header-gap: 0px;
   }
 }

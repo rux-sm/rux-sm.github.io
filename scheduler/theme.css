@@ -536,11 +536,11 @@
    are said in their 1000s there, 6 to 1 at the least, where the 900s hold
    3.3. The trip's own words are white, so of these it has the warning alone. */
 [data-theme="rux-100"] :is(.scheduler-bar.scheduler-bar--green[data-progress]:is(:hover, [aria-current="true"], .scheduler-bar--same-trip),
-  .scheduler-avail__name[data-on-trip]:is(:hover, [data-picked], :has(.rux--popover--open)),
+  .scheduler-avail__name[data-on-trip]:is(:hover, :has(.rux--popover--open)),
   .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
   --scheduler-road-warning: var(--geist-amber-1000);
 }
-[data-theme="rux-100"] :is(.scheduler-avail__name[data-on-trip]:is(:hover, [data-picked], :has(.rux--popover--open)),
+[data-theme="rux-100"] :is(.scheduler-avail__name[data-on-trip]:is(:hover, :has(.rux--popover--open)),
   .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
   --scheduler-road-ink: var(--geist-green-1000);
   --scheduler-road-low: var(--geist-amber-1000);
@@ -1451,10 +1451,10 @@
    1.2 to 1 on the panel, with an edge one step over it, fill 2, inside the
    card over the low shadow, with no light along its top, since a trip's edge
    covers its own and the two stand side by side. One whose card
-   is open, or a driver picked out, takes the pointer's fill 2 and no other
+   is open takes the pointer's fill 2 and no other
    ring, since the card points at it. The bar
    of a driver's hours lies over the card, so it draws the line too. */
-:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled) {
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled, .scheduler-send__tile) {
   --scheduler-tile-fill: var(--r100-fill-1);
   --scheduler-tile-hover: var(--r100-fill-2);
   --scheduler-tile-selected: var(--r100-fill-2);
@@ -1528,6 +1528,14 @@
   --rux-layer-hover: var(--scheduler-raised-hover);
   background-color: var(--rux-layer);
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-01);
+}
+/* A trip on a driver's Trips tab is the board's own card instead, its fill,
+   edge and low shadow, as the driver and the bus it names are. Its grey tag
+   goes a step up with it, since the tag's own fill is the card's edge. */
+[data-theme="rux-100"] .scheduler-record .scheduler-send__tile {
+  --rux-tag-background-gray: var(--r100-fill-3);
+  background-color: var(--scheduler-tile-fill);
+  box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low);
 }
 /* A TILE THESE THEMES RING KEEPS ITS LINE while a row of it is hovered: the
    hover stops inside the row's clear edge, where the tile's ring is. */

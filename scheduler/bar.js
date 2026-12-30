@@ -853,8 +853,6 @@
     const seats = crew.map(c => ({ c, el: crewEl(c, stage, c.needed ? [] : facts.seatClashes.filter(k => String(k.driverId) === String(c.driverId))), day: dayOf(c) }));
     if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, stage));
     if (isSelfDrive(assign)) crewBox.appendChild(noteEl('#i-car', SELF_DRIVE_TEXT, 'Crew'));
-    // Who drives this bar, for the driver grid to pick out.
-    bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
     addRow(bar, 'scheduler-bar__drivers', crewBox);
     crewLines.set(bar, { head: crewBox, seats, day: null });
     standCrew(bar, 0);

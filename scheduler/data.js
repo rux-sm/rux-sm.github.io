@@ -13435,43 +13435,8 @@
   let availAll = null;
   let availSlice = '';
 
-  /* PICKING A DRIVER OUT: a press on a name dims every bar but that driver's,
-     in any seat, and sets their name in bold on their own bars, so their week
-     reads straight off the board. The same name again, Escape in the roster,
-     a click on empty board space or an empty day, or hiding the roster puts
-     the board back. Kept by id, because every
-     render replaces the bars and the names. */
-  let focusDriver = null;
   // The trips each busy day is made of, which a click on the day selects.
   let availRefs = new WeakMap();
-
-  function markDriverTrips() {
-    const id = focusDriver;
-    gridEl.classList.toggle('scheduler-grid--driver', id != null);
-    for (const bar of gridEl.querySelectorAll('.scheduler-bar[data-trip-id]')) {
-      bar.classList.toggle('scheduler-bar--driver', id != null && (bar.dataset.drivers || '').split(' ').includes(id));
-    }
-    for (const c of gridEl.querySelectorAll('.scheduler-crew[data-driver-id]')) {
-      c.classList.toggle('scheduler-crew--focus', c.dataset.driverId === id);
-    }
-    // Written only when it changes: this runs at every scroll's end, and each
-    // attribute written has the page's style worked out again.
-    for (const n of availGrid.querySelectorAll('.scheduler-avail__name[data-driver-id]')) pickedTo(n, n.dataset.driverId === id);
-  }
-  // A tile marked for app.css while its driver is picked out; written only when it changes.
-  function pickedTo(tile, picked) {
-    if (tile.hasAttribute('data-picked') !== picked) tile.toggleAttribute('data-picked', picked);
-  }
-
-  /* Picking a driver puts down the selected trip, and with it its card and
-     its days in the roster: the question is now this driver's week, and the
-     card would stand over it. A trip selected after the pick, from the board
-     or a busy day, is selected as ever. */
-  function pickDriver(id) {
-    focusDriver = id != null && id !== focusDriver ? id : null;
-    if (focusDriver != null) clearSelection();
-    markDriverTrips();
-  }
 
   /* A busy day selects its trip's bar and brings it into view; a day of two
      trips selects the next one each time. The board's own selection does the
@@ -13509,9 +13474,7 @@
     if (e.target.closest('.scheduler-avail__name')) return;
     const cell = e.target.closest('.scheduler-avail__cell');
     if (!cell) return;
-    // An empty day puts a picked driver down, as empty board space does.
-    if (!availRefs.get(cell)?.length && focusDriver != null) pickDriver(null);
-    else selectDayTrip(cell);
+    selectDayTrip(cell);
   });
   // A double-click on a tile opens the driver's record, as one on a bus's opens its Fleet record.
   availGrid?.addEventListener('dblclick', e => {
@@ -13520,18 +13483,11 @@
     window.getSelection?.()?.removeAllRanges();
     openDriver(name.dataset.driverId);
   });
-  // Enter and Space press the tile's button; Escape on a tile puts a picked driver down.
-  availGrid?.addEventListener('keydown', e => {
-    const name = e.target.closest?.('.scheduler-avail__name[data-driver-id]');
-    if (!name || e.target.closest('.rux--popover')) return;
-    if (e.key === 'Escape' && focusDriver != null) { e.stopPropagation(); pickDriver(null); }
-  });
 
   /* A NAME'S MENU, from a right-click, the menu key or a finger's hold: Open
      driver opens the driver's record, as a double-click on the name does;
-     Pick out trips dims every trip but the driver's; Call and Text reach the
-     driver as a trip's Contacts do, shown only with a number; Send trips opens
-     the record on its Trips tab; Add time off opens the time off dialog.
+     Call and Text reach the
+     driver as a trip's Contacts do, shown only with a number.
      Placed and opened as the bar's menu is. */
   const driverMenu = document.getElementById('scheduler-driver-menu');
   let driverMenuFor = null;
@@ -13547,8 +13503,8 @@
   /* A driver's record and a vehicle's open in their windows over the board,
      record-window.js's; a phone's board, which has no windows, goes to the
      Drivers or the Fleet page. */
-  const openDriver = (id, tab = null) => {
-    if (!window.SchedulerRecordWindow?.open('driver', id, tab)) follow(`drivers.html?id=${encodeURIComponent(id)}${tab ? `#${tab}` : ''}`);
+  const openDriver = id => {
+    if (!window.SchedulerRecordWindow?.open('driver', id)) follow(`drivers.html?id=${encodeURIComponent(id)}`);
   };
   const openBus = id => {
     if (!window.SchedulerRecordWindow?.open('bus', id)) follow(`fleet.html?id=${encodeURIComponent(id)}`);
@@ -13573,14 +13529,14 @@
     const id = name.dataset.driverId;
     const driver = availAll?.rows.find(r => String(r.driver.id) === id)?.driver;
     if (!driver || !driverMenu) return;
-    driverMenuFor = { id, driver };
+    driverMenuFor = driver;
     const call = document.getElementById('scheduler-driver-menu-call');
     const text = document.getElementById('scheduler-driver-menu-text');
     call.hidden = !driver.phone;
     text.hidden = !textLinkOf(driver);
+    // The line under Open driver parts it from reaching them, so it goes when neither shows.
+    document.getElementById('scheduler-driver-menu-reach').hidden = call.hidden && text.hidden;
     document.getElementById('scheduler-driver-menu-phone').textContent = driver.phone ? showPhone(driver.phone) : '';
-    document.querySelector('#scheduler-driver-menu-pick .rux--menu-item__label').textContent =
-      focusDriver === id ? 'Show every trip' : 'Pick out trips';
     popMenuAt(driverMenu, e);
   }
 
@@ -13618,17 +13574,15 @@
   driverMenu?.addEventListener('click', e => {
     const item = e.target.closest('.rux--menu-item');
     if (!item || !driverMenuFor) return;
-    const { id, driver } = driverMenuFor;
+    const driver = driverMenuFor;
     window.Rux?.menu?.close?.(driverMenu);
     driverMenu.hidden = true;
-    if (item.id === 'scheduler-driver-menu-send') openDriver(driver.id, 'send');
-    else if (item.id === 'scheduler-driver-menu-open') openDriver(driver.id);
+    if (item.id === 'scheduler-driver-menu-open') openDriver(driver.id);
     else if (item.id === 'scheduler-driver-menu-call') follow(`tel:${dial(driver.phone)}`);
     else if (item.id === 'scheduler-driver-menu-text') {
       const to = textLinkOf(driver);
       if (to) follow(to.href, to.away);
-    } else if (item.id === 'scheduler-driver-menu-pick') pickDriver(id);
-    else if (item.id === 'scheduler-driver-menu-away') addAway('driver', id, driver.short_name || driver.name || 'this driver');
+    }
   });
   driverMenu?.addEventListener('rux:menu-closed', e => { if (e.target === driverMenu) driverMenu.hidden = true; });
 
@@ -13733,7 +13687,7 @@
     const to = asked.get('to') || from;
     const { data: driver } = await client.from('drivers').select('id,name,short_name').eq('id', asked.get('away')).maybeSingle();
     if (!driver || !ISO.test(from ?? '') || !ISO.test(to ?? '')) {
-      toast('error', "That time-off link doesn't name a driver and days", 'Add the time off from the driver\'s menu.');
+      toast('error', "That time-off link doesn't name a driver and days", 'Add the time off on the driver\'s Availability tab.');
       return;
     }
     const reasons = window.SchedulerAway.REASONS.map(([v]) => v);
@@ -13773,7 +13727,6 @@
     }
     const on = currentTripDay();
     markAvailDays(on ? on.start : null, on ? on.span : 1);
-    markDriverTrips();
   }
 
   /* Each active driver with the days of `weekStart` to `weekEnd`, for the
@@ -13989,9 +13942,7 @@
          mark, and their status, their duty and driving time left. */
       const nameEl = el('div', 'scheduler-avail__name');
       DriverHead.draw(nameEl, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, road), offToday(row), roadWaiting());
-      // The name is a toggle that picks out the driver's trips on the board; see `markDriverTrips`.
       nameEl.dataset.driverId = row.driver.id;
-      pickedTo(nameEl, String(row.driver.id) === String(focusDriver));
       r.appendChild(nameEl);
       row.days.slice(first, first + count).forEach((day, j) => {
         const i = first + j;
@@ -14528,10 +14479,6 @@
     if (!bar || !cardAsked(bar)) cardOpenFor = null;
     placeBarOpen(bar);
     markTripBars();
-    /* Selecting one of the picked driver's own trips keeps them picked, to
-       read their week a trip at a time. Selecting a dimmed trip moves on from
-       that driver, so the board comes back up around it. */
-    if (bar && focusDriver != null && !bar.classList.contains('scheduler-bar--driver')) pickDriver(null);
     // The roster moves to the selected trip's week, and lights its days.
     drawRoster();
     followFocus();
@@ -15478,9 +15425,6 @@
      disabled where the week has no room to open, its tooltip saying why. */
   function dressRail() {
     const shown = railShown();
-    // A driver picked out from a rail that has gone would dim the board
-    // with nothing on screen to say why, or to undo it.
-    if (!shown && focusDriver != null) pickDriver(null);
     if (asideSlot) {
       asideSlot.hidden = !shown;
       asideSlot.toggleAttribute('data-week', railWeek);
@@ -21684,12 +21628,10 @@
       else window.Rux?.modal?.open(searchModal, searchOpen);
     }
   });
-  // A click on empty board space puts the selection down, and a picked
-  // driver with it. A click on a bar is app.js's toggle and opens nothing; a
+  // A click on empty board space puts the selection down. A click on a bar is app.js's toggle and opens nothing; a
   // click on a bar's button is the button's.
   gridEl.addEventListener('click', e => {
     if (e.target.closest('.scheduler-bar, #scheduler-bar-shortcuts') || !e.target.closest('.scheduler-track')) return;
-    if (focusDriver != null) pickDriver(null);
     clearSelection();
   });
 

@@ -3,8 +3,8 @@
    --------------------------------------------------------------------------
    One dialog for each, written once. The Drivers and Fleet pages open it from
    a record, where Done puts the range on the page for the page's Save; the
-   board opens it from a driver's or a bus's menu, where Done saves the range
-   at once through `add`, which writes it as the page's Save does.
+   board opens it from a bus's menu or a link to a driver's time off, where
+   Done saves the range at once through `add`, which writes it as the page's Save does.
 
    `open(kind, { row, title, trigger, done })` opens the dialog for `kind`,
    'driver' or 'bus': `row` is the range being edited, or none for a new one,

@@ -213,8 +213,11 @@
       const look = el('div', 'rux--toggle__appearance rux--toggle__appearance--sm');
       const knob = el('div', on ? 'rux--toggle__switch rux--toggle__switch--checked' : 'rux--toggle__switch');
       knob.innerHTML = CHECK;
-      // Show stands after the switch, where Carbon puts a switch's state words.
-      look.append(knob, el('span', 'rux--toggle__text', 'Show'));
+      // Show stands after the switch, where Carbon puts a switch's state words,
+      // and is given as both of them, since form-controls.js writes one at each flip.
+      const said = el('span', 'rux--toggle__text', 'Show');
+      Object.assign(said.dataset, { ruxOn: 'Show', ruxOff: 'Show' });
+      look.append(knob, said);
       label.append(el('span', 'rux--toggle__label-text rux--visually-hidden', `Show on ${nameOf(driver)}'s page: ${date} · ${where}`), look);
       toggle.append(button, label);
       // Design's form-controls.js flips the switch and says so; the save follows it.
@@ -223,7 +226,9 @@
       const line = el('div', 'scheduler-send__line');
       const when = el('span', 'scheduler-send__when');
       when.appendChild(el('span', 'scheduler-send__date', date));
-      const seat = [l.bus && window.SchedulerVehicles.name(l.bus), l.role !== 'driver' && roleLabel(l.role)].filter(Boolean).join(' · ');
+      // A vehicle and a role each keep to one line, so a long date drops Coach 218 whole.
+      const seat = [l.bus && window.SchedulerVehicles.name(l.bus), l.role !== 'driver' && roleLabel(l.role)].filter(Boolean)
+        .map(words => words.replace(/ /g, '\u00a0')).join(' · ');
       if (seat) when.appendChild(el('span', 'scheduler-send__seat', ` · ${seat}`));
       line.append(when, toggle);
       const trip = el('a', 'rux--link', where);

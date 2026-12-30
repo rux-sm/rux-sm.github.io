@@ -4586,9 +4586,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 
 /* A driver's tile takes the hover and selected surfaces of Carbon's
-   selectable rows: selected while its card is open, and while the menu's
-   Pick out trips has picked the driver out. A busy day selects its trip,
-   so it shows the hand. */
+   selectable rows: selected while its card is open. A busy day selects its
+   trip, so it shows the hand. */
 /* A finger holding a name opens its menu, so the browser's own callout and
    text selection are off there, as on the board's cells. */
 .scheduler-avail__name {
@@ -4599,15 +4598,15 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 /* The whole row opens the card, so the whole row answers the pointer, and
    the tile is marked, as a trip bar is on itself, and stays marked while its
-   card is open or its driver picked out, as a bus tile does: the selected
+   card is open, as a bus tile does: the selected
    fill and the selected bar's ring, `layer-selected-inverse`, since the
    selected fill alone is the step a driver on the job rests on. The bar
    lies over the card, so it draws this ring and the focus ring too, and
    both run whole along the card's foot. */
 .scheduler-avail__name:hover { --scheduler-tile-state: var(--scheduler-tile-hover); }
-.scheduler-avail__name:is([data-picked], :has(.rux--popover--open)) { --scheduler-tile-state: var(--scheduler-tile-selected); }
-.scheduler-avail__name:is([data-picked], :has(.rux--popover--open))::before,
-.scheduler-avail__name:is([data-picked], :has(.rux--popover--open)) > .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring, var(--rux-layer-selected-inverse)); }
+.scheduler-avail__name:has(.rux--popover--open) { --scheduler-tile-state: var(--scheduler-tile-selected); }
+.scheduler-avail__name:has(.rux--popover--open)::before,
+.scheduler-avail__name:has(.rux--popover--open) > .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring, var(--rux-layer-selected-inverse)); }
 /* Keyboard focus on the card's button rings the tile, the thing its press
    takes, in Carbon's two-tone ring inside its edge, as a bus tile's and a
    bar's: 2px of `focus` over 3px of `focus-inset`, which shows as its inner
@@ -4625,12 +4624,6 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   .scheduler-avail__cell--busy:not(.scheduler-avail__cell--relief):hover { --scheduler-avail-fill: var(--rux-tag-hover-blue); }
   .scheduler-avail__cell--relief:hover::after { background-image: linear-gradient(var(--rux-background-hover), var(--rux-background-hover)); }
 }
-
-/* On the board, every bar but the picked driver's steps back, so theirs stand
-   out by contrast rather than by a shadow Carbon keeps for floating things,
-   and their own name on each of their bars is set in semibold. */
-.scheduler-grid--driver .scheduler-bar:not(.scheduler-bar--driver) { opacity: .3; }
-.scheduler-crew--focus .scheduler-crew__name { font-weight: var(--rux-heading-compact-01-font-weight); }
 
 /* ══ A phone's board ═══════════════════════════════════════════════════════
    Where the schedule cannot show three readable days at the strip's width,
@@ -5958,21 +5951,23 @@ html[data-scheduler-takeover] {
 .scheduler-send__part { display: grid; gap: var(--rux-spacing-05); min-inline-size: 0; }
 .scheduler-send__work { gap: var(--rux-spacing-06); }
 .scheduler-send__work[hidden],
+.scheduler-send__part[hidden],
 .scheduler-send__list[hidden] { display: none; }
 .scheduler-send :is(h2, p),
 .scheduler-send__note { margin: 0; }
 /* A trip's tile: its day and bus with the Show switch at the end, over
    where, over its status tags, 4px apart as a vehicle's tile's lines are.
-   The list scrolls inside itself past a screen's height, so the message
-   stays in reach. */
-.scheduler-send__list { max-block-size: 28rem; overflow: auto; }
-.scheduler-send__tile { display: grid; gap: var(--rux-spacing-02); }
+   It is the card a bus and a driver are on the board, in the same fill, and
+   two stand 12px apart as theirs do. The list has no scroll of its own, so
+   the tab scrolls as one. */
+.scheduler-send__list { gap: var(--rux-spacing-04); }
+.scheduler-send__tile { display: grid; gap: var(--rux-spacing-02); background-color: var(--scheduler-tile-fill); }
 .scheduler-send__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; }
 .scheduler-send__when { flex: 1; min-inline-size: 0; }
 .scheduler-send__show { flex: none; }
 .scheduler-send__tags { margin-block-start: var(--rux-spacing-02); }
-/* Message opens under a rule across the panel, as the trip editor's sections
-   do, 16px over its heading. */
+/* Message and Driver's page each open under a rule across the panel, as the
+   trip editor's sections do, 16px over its heading. */
 .scheduler-send__part + .scheduler-send__part::before {
   content: "";
   margin-inline: calc(-1 * var(--scheduler-panel-side));
@@ -5989,7 +5984,10 @@ html[data-scheduler-takeover] {
 .scheduler-send__tags .rux--tag { margin: 0; }
 .scheduler-send__note { color: var(--rux-text-secondary); }
 .scheduler-send__note:empty { display: none; }
-.scheduler-send__buttons { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
+/* Copy over Mark as sent, each the width of the message, past the 20rem
+   Carbon caps a button at. */
+.scheduler-send__buttons { display: grid; gap: var(--rux-spacing-03); }
+.scheduler-send__buttons > .rux--btn { inline-size: 100%; max-inline-size: none; }
 .scheduler-send__error { margin: 0; color: var(--rux-text-error); }
 
 .scheduler-driver-screen :is(h1, h2, p, address) { margin: 0; overflow-wrap: anywhere; }

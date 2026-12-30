@@ -499,7 +499,7 @@
    every day of the trip and on the card of its bus and its driver, in its
    own edge. The card has the trip's two whites, its number and name in the
    first and its readings in the second, and what asks something of the
-   office is the amber 700, 4.8 to 1. */
+   office is the amber 700, 4.9 to 1 at the least. */
 [data-theme="rux-100"] {
   --scheduler-road-fill: var(--vivid-green-fill);
   --scheduler-road-edge: var(--vivid-green-edge);
@@ -539,9 +539,8 @@
   --rux-icon-badge: currentColor;
   --rux-icon-inner: var(--rux-status-red);
 }
-/* Green is the lightest of the four hues to the eye, so on its hover what asks
-   something of the office is said in the 1000s, 6 to 1 at the least, where
-   the amber 700 holds 4.2. */
+/* On the green's hover what asks something of the office is said in the 1000s,
+   7 to 1, since on a screen without P3 the amber 700 holds 4.3 there. */
 [data-theme="rux-100"] :is(.scheduler-bar.scheduler-bar--green[data-progress]:is(:hover, [aria-current="true"], .scheduler-bar--same-trip),
   .scheduler-avail__name[data-on-trip]:is(:hover, :has(.rux--popover--open)),
   .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
@@ -1404,9 +1403,9 @@
   }
 }
 
-/* RUX 100'S TRIPS ARE ONE RECIPE IN FOUR HUES, so none outshines another:
+/* RUX 100'S TRIPS ARE ONE RECIPE IN FOUR HUES, so none is lighter than another:
    every part takes the same step of its hue. The surface is the vivid fill,
-   1.8 to 2.1 to 1 on the panel, and its hover when hovered or selected; the
+   1.9 to 1 on the panel, and its hover when hovered or selected; the
    edge is the vivid edge, and Geist's 600 selected, so the colour says the
    trip and its outline only finishes it; the rest is Geist's scale, a mark the 900, a stop not yet reached the 600, and the
    tracks are cut in the 200. A confirmed trip is blue, one not yet confirmed

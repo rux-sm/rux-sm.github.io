@@ -3495,11 +3495,71 @@ a.rux--header__name,
    where Geist's stand apart as pills. */
 [data-theme="rux-100"] .rux--content-switcher-btn { border-radius: 0; }
 /* A calendar's month arrows keep Carbon's fill under the pointer, on a
-   control's corner. A notification's edge and its close button follow its
-   own. */
+   control's corner. */
 [data-theme="rux-100"] .rux--date-picker--next .rux--date-picker__month-nav { border-radius: var(--frame-radius-control); }
-[data-theme="rux-100"] :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before { border-radius: inherit; }
+/* A NOTIFICATION'S ICON SAYS ITS KIND, AND NO BAR REPEATS IT. Carbon's 3px
+   bar bends round this theme's corners into a hook, so it takes the
+   surface's own colour, and its width still holds the words where Carbon
+   has them. A low-contrast one's line then goes all the way round, from
+   outside that width. Its close button follows its corner. */
+[data-theme="rux-100"] :is(.rux--inline-notification, .rux--toast-notification, .rux--actionable-notification) { border-inline-start-color: transparent; }
+[data-theme="rux-100"] :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before {
+  border-inline-start-width: 1px;
+  border-radius: inherit;
+  inline-size: calc(100% + 3px);
+  inset-inline-start: -3px;
+}
 [data-theme="rux-100"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button) { border-radius: 0 var(--frame-radius-control) 0 0; }
+/* ITS NOTIFICATION IS A CARD OF THE PAGE, NOT A WHITE SLAB. White is this
+   theme's accent, so a white one outshone the primary button to say only
+   "Saved". Carbon draws the high-contrast one in its inverse tokens, so they
+   are set on the part to the page's own, the raised grey and white words,
+   and the colour is the icon's alone. Its line is an outline, so its size is
+   Carbon's, and the words after the title are the quiet grey. A low-contrast
+   one keeps its kind's tint, for a message about the place it stands in, and
+   its words stay white, as grey ones sink into a red. */
+[data-theme="rux-100"] :is(.rux--inline-notification:not(.rux--inline-notification--low-contrast), .rux--toast-notification:not(.rux--toast-notification--low-contrast), .rux--actionable-notification:not(.rux--actionable-notification--low-contrast)) {
+  --rux-background-inverse: var(--rux-layer-02);
+  --rux-text-inverse: var(--rux-text-primary);
+  --rux-link-inverse: var(--rux-link-primary);
+  --rux-focus-inverse: var(--rux-focus);
+  --rux-support-error-inverse: var(--rux-support-error);
+  --rux-support-warning-inverse: var(--rux-support-warning);
+  --rux-support-success-inverse: var(--rux-support-success);
+  --rux-support-info-inverse: var(--rux-support-info);
+  outline: 1px solid var(--rux-border-tile-02);
+  outline-offset: -1px;
+}
+[data-theme="rux-100"] :is(.rux--inline-notification:not(.rux--inline-notification--low-contrast), .rux--toast-notification:not(.rux--toast-notification--low-contrast), .rux--actionable-notification:not(.rux--actionable-notification--low-contrast)) :is(.rux--inline-notification__subtitle, .rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
+  color: var(--rux-text-secondary);
+}
+/* A dark card over a dark page needs the deeper shadow to stand off it. */
+[data-theme="rux-100"] :is(.rux--toast-notification, .rux--actionable-notification--toast) { box-shadow: var(--frame-shadow-menu); }
+/* Its close button is quiet until the pointer or focus reaches it. */
+[data-theme="rux-100"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button) :is(.rux--inline-notification__close-icon, .rux--toast-notification__close-icon, .rux--actionable-notification__close-icon) { fill: var(--rux-icon-secondary); }
+[data-theme="rux-100"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button):is(:hover, :focus-visible) :is(.rux--inline-notification__close-icon, .rux--toast-notification__close-icon, .rux--actionable-notification__close-icon) { fill: var(--rux-icon-primary); }
+/* Its action is white words on a wash, which reads as a button on the grey
+   and on every tint, where no hue marks Carbon's bare words as one. */
+[data-theme="rux-100"] :is(.rux--inline-notification, .rux--actionable-notification) :is(.rux--inline-notification__action-button, .rux--actionable-notification__action-button).rux--btn:not(:disabled):not(.rux--btn--disabled) {
+  background-color: var(--rux-background-hover);
+  color: var(--rux-text-primary);
+}
+[data-theme="rux-100"] :is(.rux--inline-notification, .rux--actionable-notification) :is(.rux--inline-notification__action-button, .rux--actionable-notification__action-button).rux--btn:not(:disabled):not(.rux--btn--disabled):not(:focus-visible) { border-color: transparent; }
+[data-theme="rux-100"] :is(.rux--inline-notification, .rux--actionable-notification) :is(.rux--inline-notification__action-button, .rux--actionable-notification__action-button).rux--btn:not(:disabled):not(.rux--btn--disabled):hover { background-color: var(--rux-background-selected-hover); }
+[data-theme="rux-100"] :is(.rux--inline-notification, .rux--actionable-notification) :is(.rux--inline-notification__action-button, .rux--actionable-notification__action-button).rux--btn:not(:disabled):not(.rux--btn--disabled):active { background-color: var(--rux-background-active); }
+/* With no close button beside it the wash would touch the card's edge, and
+   two would touch each other, so each stands 8px clear, as it does of the
+   card's top. Carbon's own `--hide-close-button` already leaves that 8px. */
+[data-theme="rux-100"] .rux--actionable-notification:not(.rux--actionable-notification--toast, .rux--actionable-notification--hide-close-button) .rux--actionable-notification__button-wrapper:not(:has(> .rux--actionable-notification__close-button)) {
+  gap: var(--rux-spacing-03);
+  padding-inline-end: var(--rux-spacing-03);
+}
+
+/* On a phone the action stands under the words, its edge level with theirs:
+   past the icon's 13px, its 20px and the 16px after it. */
+@media (max-width: 41.98rem) {
+  [data-theme="rux-100"] .rux--actionable-notification__action-button.rux--btn--ghost { margin-inline-start: 3.0625rem; }
+}
 
 /* AN ICON ANSWERS THE POINTER, once each time it arrives, on a button that is
    an icon alone, with the move its picture suggests: one that points slides

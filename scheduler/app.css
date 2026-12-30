@@ -9155,7 +9155,7 @@ a.scheduler-team-link__open:hover { text-decoration: underline; }
   display: inline;
 }
 .scheduler-toast[data-place] .rux--inline-notification__icon {
-  margin-block-start: calc((var(--scheduler-toast-row) - 1.25rem) / 2);
+  margin-block-start: calc((var(--scheduler-toast-row) - 1rem) / 2);
 }
 .scheduler-toast[data-place] .rux--actionable-notification__action-button.rux--btn--ghost {
   margin-block: calc((var(--scheduler-toast-row) - 2rem) / 2);

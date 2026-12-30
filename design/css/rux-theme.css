@@ -113,7 +113,8 @@
   follows its caret, so it is a filter, `--frame-shadow-menu-filter`: the
   menu's again, each blur halved, because a filter's blur spreads twice as
   far as a box's. Each value is declared on every theme zone, so it reads
-  that zone's shadow colour. Rux 100 alone has a fourth level,
+  that zone's shadow colour. Rux 100's toast takes the menu's, since it is a
+  dark card over a dark page. Rux 100 alone has a fourth level,
   `--frame-shadow-rest`, for a pane or a card at rest, read only by rules
   that name it.
 
@@ -1614,7 +1615,7 @@
    4.0 to 1.
 
    A LIGHT SURFACE ON THE PAGE IS GEIST'S LIGHT PALETTE, as Geist's own
-   invert theme draws one: a tooltip, a toggletip and a high-contrast note
+   invert theme draws one: a tooltip and a toggletip
    are its Background 1, white, gray 100 under the pointer, gray 400 for a
    line and gray 1000 and 900 for words, each declared as
    `--geist-invert-*`.

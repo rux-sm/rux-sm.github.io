@@ -1723,6 +1723,28 @@
    Rux 100's primary fill is white. */
 [data-theme="rux-100"] .scheduler-team.rux--header-panel { --scheduler-team-mine: var(--geist-blue-700); }
 
+/* A NOTICE'S ACTION HAS A FILL IN RUX 100 (Design's rux-overrides.css), so
+   where the app lays it under the words its edge stands level with them, past
+   the icon's 13px, its 16px and the 16px after it, and on a phone, where
+   Carbon leaves no space over it, 8px under them. In a toast it stands 4px
+   inside the row, whatever height the header gives it, and next to the close
+   button. At the bottom of the screen a toast is over the page, so it takes
+   the shadow Design's own toast has. */
+[data-theme="rux-100"] :is(.rux--actionable-notification.scheduler-note--choice, #scheduler-panel .rux--actionable-notification) .rux--actionable-notification__button-wrapper { margin-inline-start: 2.8125rem; }
+@media (max-width: 41.98rem) {
+  [data-theme="rux-100"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost { margin-inline-start: 2.8125rem; }
+  [data-theme="rux-100"] :is(.rux--actionable-notification.scheduler-note--choice, #scheduler-panel .rux--actionable-notification) .rux--actionable-notification__button-wrapper { margin-block-start: var(--rux-spacing-03); }
+}
+[data-theme="rux-100"] .scheduler-toast[data-place] .rux--actionable-notification__action-button.rux--btn--ghost {
+  margin: var(--rux-spacing-02) 0;
+  align-items: center;
+  block-size: calc(var(--scheduler-toast-row) - 2 * var(--rux-spacing-02));
+  min-block-size: 0;
+  padding-block: 0;
+}
+[data-theme="rux-100"] .scheduler-toast[data-place] .rux--actionable-notification .rux--actionable-notification__focus-wrapper > .rux--actionable-notification__button-wrapper { padding-inline-end: 0; }
+[data-theme="rux-100"] .scheduler-toast[data-place="bottom"] > :is(.rux--inline-notification, .rux--actionable-notification) { box-shadow: var(--frame-shadow-menu); }
+
 /* A LIST'S BAND. Geist-dark parts the band's controls 8px apart,
    so the row count keeps no margin of its own there, where the other
    themes' band has no gap and needs it. */

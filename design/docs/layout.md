@@ -107,7 +107,8 @@ White, Gray 10, 90 and 100, with Gray 110. Carbon draws one shadow, and there
 a menu joins its button, so a deeper one would fall across the button.
 
 **What opens over a part never casts a shallower shadow than it does,** so a
-menu reads as over the trip or the window it opened from. In Rux 100 a pane and a
+menu reads as over the trip or the window it opened from. Rux 100's toast, a
+dark card over a dark page, takes the menu's shadow too. In Rux 100 a pane and a
 card at rest wear `--frame-shadow-rest`, the low shadow under a line of light
 along the top edge; in the other themes a part level with the page casts none. A bar that stays while its content scrolls under it takes
 `frame-sticky`'s own shadow, which says only that something is under it.

@@ -8601,7 +8601,9 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 
 /* THE TEAM CHAT, team-chat.js, the staff's one room and the place for who
    else is here. Its header action carries a dot while something is unread, in the urgent
-   colour when an unread message is urgent for this person or names them.
+   colour when an unread message is urgent for this person or names them. The
+   dot is measured from the button's middle, where the icon is, so it sits on
+   the icon's upper corner in a 48px header button and a 32px one alike.
    Its panel is Carbon's header panel at the width a conversation needs, and
    the whole screen on a phone, from the header to the screen's foot as
    Carbon stands a header panel, whatever height a theme makes the header:
@@ -8615,8 +8617,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-team-action[data-pending] { visibility: hidden; }
 .scheduler-team-action__dot {
   position: absolute;
-  inset-block-start: 0.625rem;
-  inset-inline-end: 0.625rem;
+  inset: auto auto calc(50% + 0.375rem) calc(50% + 0.375rem);
   inline-size: 0.5rem;
   block-size: 0.5rem;
   border-radius: 50%;

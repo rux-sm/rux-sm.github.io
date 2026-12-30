@@ -10,7 +10,7 @@ const window = {};
 for (const file of ['../past-midnight.js', '../trip-shape.js', '../route-figures.js']) {
   runInNewContext(readFileSync(new URL(file, import.meta.url), 'utf8'), { window });
 }
-const { fromStops, legFigures, roomInto, dropRoom, midnights, countsTo, stretches, nightDwell } = window.SchedulerRouteFigures;
+const { fromStops, legFigures, roomInto, dropRoom, midnights, countsTo, stretches, nightDwell, draftedDwell } = window.SchedulerRouteFigures;
 
 let failed = 0;
 function expect(name, got, want) {
@@ -331,6 +331,25 @@ expect('a night of 8 hours or more starts off duty; a long day wait, a short nig
     nightDwell(on, { date: '2026-11-06', arrive: '23:00', leave: '05:00' }),
     nightDwell(on, { date: '2026-11-06', arrive: '20:00', leave: null })],
   ['off', 'off', 'on', 'on', 'on']);
+
+// What a drafted wait counts as: two days, the first of 5 hours' driving and the second of `second` minutes.
+const drafted = second => ({ from: '2026-11-06', to: '2026-11-07', pre: 0, post: 0,
+  times: { depart: '06:00', spot: '06:15', leave: '06:30', endtrip: '22:00', back: '22:30' },
+  out: [30, 20], home: [30, 20], drop: [second, 100], dropCounts: true, located: () => true, list: [
+    { date: '2026-11-06', arrive: '11:00', leave: '13:00', drive: 240, miles: 200 },
+    { date: '2026-11-06', arrive: '13:30', leave: '15:29', drive: 30, miles: 20 },
+    { date: '2026-11-06', arrive: '16:00', leave: '08:00', drive: 0, miles: 0 },
+    { date: '2026-11-07', arrive: '09:00', leave: '12:30', drive: 60, miles: 50 },
+    { date: '2026-11-07', arrive: '13:00', leave: null, drive: 0, miles: 0 },
+  ] });
+const waits = m => m.list.map(st => draftedDwell(m, st));
+expect('a drafted wait of 2 hours or more is off duty on a day of under 10 hours driving, and a shorter one or one with no end on duty',
+  waits(drafted(120)), ['off', 'on', 'off', 'off', 'on']);
+expect('on a day of 10 hours driving or more it stays on duty, and so does a day not yet measured, each day by itself',
+  [waits(drafted(510)), waits(drafted(509)), waits(drafted(null))],
+  [['off', 'on', 'off', 'on', 'on'], ['off', 'on', 'off', 'off', 'on'], ['off', 'on', 'off', 'on', 'on']]);
+expect('a wait past midnight on a one-day leg is one wait',
+  (m => draftedDwell(m, m.list[0]))({ ...drafted(60), to: '2026-11-06', list: [{ date: '2026-11-06', arrive: '19:00', leave: '00:30', drive: 60, miles: 50 }] }), 'off');
 
 console.log(failed ? `\n  ${failed} route figure case(s) failed` : '\n  route figures: every case passed');
 process.exit(failed ? 1 : 0);

@@ -23,6 +23,8 @@
    `.addressFits(asked, found)` whether a result is the street address asked.
    `.nearSaved(place, saved)` is the saved place within 75 metres of one
    about to be saved, which is most often the same place saved before.
+   `.isTown(place)` says a place is only a town, and `.pastPlace(asked, rows)`
+   is where earlier trips had a place of that name, when they agree.
    ========================================================================== */
 (() => {
   'use strict';
@@ -415,5 +417,35 @@
     return best;
   }
 
-  window.SchedulerPlaces = { init, use, search, drive, baseMap, map, field, credit, creditRow, unavailable, nameIsAddress, NAME_HELP, addressKey, addressFits, nearSaved };
+  /* Whether a place is only a town, as a trip is entered before anyone knows
+     where the group boards: "Pharr, TX", with no name or the town's own. A
+     venue's name over a town's address is a venue. */
+  const TOWN = /^[^\d,]+(,\s*[A-Z]{2}|\s+TX)(\s+\d{5})?$/;
+  const noCountry = address => String(address ?? '').trim().replace(/,?\s*(united states( of america)?|usa)$/i, '');
+  function isTown(place) {
+    const where = noCountry(place?.address || place?.name);
+    return TOWN.test(where) && (!place.name || addressKey(where).startsWith(addressKey(noCountry(place.name))));
+  }
+
+  /* WHERE EARLIER TRIPS HAD A PLACE of the name asked: `rows` are the saved
+     stops of that name, and the answer is one of them, or null. It has to be
+     in the town the name or the address asked gives, at the house number
+     where one is asked, and every such row has to stand on one spot, since a
+     chain has a branch in every town and may have two in one. */
+  const townOf = address => {
+    const parts = noCountry(address).split(',').map(v => v.trim());
+    const state = parts.findLastIndex(v => /^[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/.test(v));
+    return state > 0 ? parts[state - 1] : null;
+  };
+  function pastPlace(asked, rows) {
+    const said = ` ${addressKey(`${asked?.name ?? ''} ${asked?.address ?? ''}`)} `;
+    const fits = (rows ?? []).filter(row => {
+      const town = townOf(row.address);
+      return row.lat != null && row.lng != null && !isTown(row) && town && said.includes(` ${addressKey(town)} `)
+        && (!/^\d/.test(String(asked?.address ?? '').trim()) || addressFits(asked.address, row.address));
+    });
+    return fits.length && fits.every(row => metresApart(fits[0], row) <= NEAR_METRES) ? fits[0] : null;
+  }
+
+  window.SchedulerPlaces = { init, use, search, drive, baseMap, map, field, credit, creditRow, unavailable, nameIsAddress, NAME_HELP, addressKey, addressFits, nearSaved, isTown, pastPlace };
 })();

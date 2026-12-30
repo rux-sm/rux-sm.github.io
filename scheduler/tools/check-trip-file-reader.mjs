@@ -231,7 +231,7 @@ console.log('\n── trip-file-reader');
     },
     day: '2026-03-06',
     pickup: { name: 'Example High School', address: '100 School Road, Exampleton, TX' },
-    end: null,
+    end: null, loads: [], estimated: [],
     notes: 'The return time is marked TBD.',
   });
   expect('a file the caller cannot open is not there', (await ask(w, { action: 'read', document: '44444444-4444-4444-8444-444444444444' })).status, 404);
@@ -268,7 +268,18 @@ expect('an itinerary with nothing in it fills nothing',
   cleanItinerary({ ...TRIP, departure_time: 'TBD', return_time: null, passengers: 0, stops: [], contacts: [], notes: ' ' }).fields, {});
 expect('empty strings and a headcount of 0 are what the paper does not say', cleanItinerary({ ...TRIP, day: '', departure_time: '', return_time: '',
   passengers: 0, stops: [{ name: '', address: '', arrive: '', leave: '', date: '', leave_date: '' }], contacts: [{ name: '', phone: '' }],
-  pickup_name: '', pickup_address: '', end_name: '', end_address: '', notes: '' }), { fields: {}, day: null, pickup: null, end: null, notes: null });
+  pickup_name: '', pickup_address: '', end_name: '', end_address: '', notes: '' }), { fields: {}, day: null, pickup: null, end: null, loads: [], estimated: [], notes: null });
+{
+  const [travel, hotel] = TRIP.stops;
+  const got = cleanItinerary({ ...TRIP, departure_estimated: true, return_time: '', return_estimated: true, stops: [
+    { ...travel, arrive_estimated: true, leave_estimated: false, load: '09:45' }, { ...hotel, leave_estimated: true, load: '07:40' },
+    { ...travel, arrive: '', arrive_estimated: true, load: 'early' }] });
+  expect('a stop time the paper marks an estimate carries the mark, and a time it does not give carries none',
+    got.fields.stops.map(s => [s.arrive_estimated, s.leave_estimated]), [[true, undefined], [undefined, true], [undefined, undefined]]);
+  expect('the departure and the return are marked only where they have a time', got.estimated, ['departure_time']);
+  expect('when the group loads at a stop is said on the day it leaves, and one that is only the leaving time is not',
+    got.loads, [{ place: 'Example Hotel', day: '2026-03-07', time: '07:40' }]);
+}
 expect('a time to meet at the pickup is the spot, apart from the departure, and one that is no time is left out',
   [cleanItinerary({ ...TRIP, spot_time: '04:30' }).fields.spot_time, cleanItinerary({ ...TRIP, spot_time: 'early' }).fields.spot_time], ['04:30', undefined]);
 expect('a request\'s spot time is kept the same way', [cleanRequest({ ...ASKED, spot_time: '6:15' }).fields.spot_time, cleanRequest({ ...ASKED, spot_time: '' }).fields.spot_time], ['06:15', undefined]);

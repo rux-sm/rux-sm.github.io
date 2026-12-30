@@ -475,9 +475,13 @@ a PO, an itinerary, a contract, an invoice or a payment to the Claude API with t
 company's, in a fixed answer shape for each with the API's own fallback
 model. A PO answers its `purchase_order` `{ ref, date, amount }`, the
 `customer` it is made out to and `notes`; an itinerary answers `fields` in a
-draft's shape (`departure_time`, `return_time`, `passengers`,
-`trip_contacts`, `stops`), its first `day`, the `pickup` and the `end` where
-the group is let off elsewhere, each `{ name, address }`, and `notes`; a
+draft's shape (`departure_time`, `spot_time`, `return_time`, `passengers`,
+`trip_contacts`, `stops`, each stop with `arrive_estimated` or
+`leave_estimated` where the paper marks that time an estimate), its first
+`day`, the `pickup` and the `end` where the group is let off elsewhere, each
+`{ name, address }`, `loads`, when the group loads at a stop, each `{ place,
+day, time }`, `estimated`, which of `departure_time` and `return_time` the
+paper marks an estimate, and `notes`; a
 contract answers whether it is `signed`, its `contract` `{ signed_on,
 signed_by }` when it is, the trip's first `day` and `total` it agrees to, and
 `notes`; an invoice answers its `invoice` `{ number, date, amount }`, the

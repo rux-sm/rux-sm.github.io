@@ -23,11 +23,10 @@ is not ticked keeps its place, its wait status and its measured drive.
   the connector, `draft_trip_change` with `stops`, keeps that question,
   because there the stops were written on purpose.
 - **The comparison is worked out in the browser from the reader's stops,**
-  so the reader's prompt and answer stay as they are and one read costs one
-  call. A stop is the same stop when it is the same saved location, or the
-  same address, or the same name on the same day. The pickup and the
-  drop-off are matched by their role, not their name, so "Campus" is the
-  pickup.
+  so it asks nothing more of the reader and one read costs one call. A stop
+  is the same stop when it is the same saved location, or the same address,
+  or the same name on the same day. The pickup and the drop-off are matched
+  by their role, not their name, so "Campus" is the pickup.
 - **Each row says both values and starts in the state a person would pick:**
   a changed time ticked, a stop only the itinerary has unticked, a stop
   only the route has unticked (ticked removes it), a stop the itinerary

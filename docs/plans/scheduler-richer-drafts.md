@@ -78,9 +78,8 @@ this plan's.
   about drafts: a stop named like a saved location, a long route entered a
   stop a batch, a round trip's stops listing the return, a change's stops
   reaching only the first leg, stops carrying no wait, a change's
-  `bus_count`, `stop_changes` and the trip's ends, a `pickup_location` that
-  keeps the old address, a `departure_time` that leaves the Spot, and the
-  new trip's update box. `scheduler-editor-traps.md`
+  `bus_count`, `stop_changes` and the trip's ends, a `departure_time` that
+  leaves the Spot, and the new trip's update box. `scheduler-editor-traps.md`
   has the rest.
 
 ## Questions

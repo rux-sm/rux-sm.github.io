@@ -1,7 +1,7 @@
 // Runs the two rules that say two records are the same one, the phone
-// digits in phone.js and the address key in places.js, against sample
-// spellings, and fails when one way of typing a number or an address stops
-// matching another.
+// digits in phone.js and the address key in places.js, and the two that say
+// what a drafted place is, only a town or one an earlier trip had, against
+// sample spellings, and fails when one stops reading them right.
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
@@ -35,6 +35,23 @@ expect('the state\'s name, the country and a ZIP\'s last four make no second pla
   same('1200 W Sample Dr, Edinburg, Texas 78539-2909, United States', '1200 W Sample Dr, Edinburg, TX 78539'), true);
 expect('punctuation and capitals do not count', same('100 MAIN ST., SUITE #4', '100 Main St Ste 4'), true);
 expect('another street number is another place', same('150 N Ohio Ave', '160 N Ohio Ave'), false);
+
+const { isTown, pastPlace } = window.SchedulerPlaces;
+expect('a place is only a town by its address, with no name or the town\'s own',
+  [{ name: 'Pharr, TX', address: 'Pharr, TX' }, { name: 'Pharr', address: 'Pharr, TX, United States of America' }, { address: 'Three Rivers, TX 78071' },
+    { name: 'Edinburg TX' }].map(isTown), [true, true, true, true]);
+expect('a venue, a street and a place with no words are no town',
+  [{ name: 'Example Fieldhouse', address: 'Edinburg, TX' }, { name: 'Example Trail', address: 'Example Trail, Edinburg, TX 78541' },
+    { name: 'Example Fieldhouse' }, { address: '100 Example Ave, Donna, TX' }, null].map(isTown), [false, false, false, false, false]);
+const hall = { name: 'Example Hall', address: 'Example Trail, Edinburg, TX 78541', lat: 26.3067, lng: -98.1698 };
+const past = (address, rows, name = 'Example Hall') => pastPlace({ name, address }, rows)?.address ?? null;
+expect('a place an earlier trip had is taken in the town asked, by its address or its name',
+  [past('N. Example Ave., Edinburg TX 78539', [hall, { ...hall, lat: 26.3068 }]), past('', [hall], 'Example Hall Edinburg')], [hall.address, hall.address]);
+expect('it is not taken in another town, with no town asked, at two spots, at another house number, or where it was only a town',
+  [past('Laredo, TX', [hall]), past('', [hall]), past('Edinburg, TX', [hall, { ...hall, lat: 26.32 }]),
+    past('200 Example Trail, Edinburg, TX 78541', [{ ...hall, address: '100 Example Trail, Edinburg, TX 78541' }]),
+    past('Edinburg, TX', [{ ...hall, name: 'Edinburg', address: 'Edinburg, TX' }], 'Edinburg'), past('Edinburg, TX', [])],
+  [null, null, null, null, null, null]);
 
 console.log(failed ? `\n  ${failed} same-record case(s) failed` : '\n  same record: every case passed');
 process.exit(failed ? 1 : 0);

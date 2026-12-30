@@ -32,7 +32,9 @@
 // date, amount and the customer it is made out to; an itinerary answers where
 // the group is picked up and when it leaves, the places the bus takes it in
 // order with each one's day and times, where and when it is let off at the
-// end, the headcount and the day-of contacts, in the fields a draft carries;
+// end, the headcount and the day-of contacts, in the fields a draft carries,
+// with the times the paper marks as estimates and when the group loads at a
+// stop, which no field holds;
 // a contract answers whether it is signed, on what day and by whom, and the
 // trip's day and total it agrees to; and a payment's check, receipt or
 // remittance answers its amount, day, method, reference and who paid.
@@ -122,12 +124,17 @@ export type Checked = 'ok' | 'refused' | 'no-model' | 'unavailable'
 // What a PO says, as the Claude API answers it.
 export type PoRead = { ref: string | null; date: string | null; amount: number | null; customer: string | null; notes: string | null }
 // A place on an itinerary, as the Claude API answers it.
-export type StopRead = { name: string | null; address: string | null; arrive: string | null; leave: string | null; date: string | null; leave_date: string | null }
+export type StopRead = {
+  name: string | null; address: string | null; arrive: string | null; leave: string | null; date: string | null; leave_date: string | null
+  // When the group loads there, and whether the paper marks the arrival or the leave an estimate.
+  load?: string | null; arrive_estimated?: boolean; leave_estimated?: boolean
+}
 // What an itinerary says, as the Claude API answers it, with an empty string or 0 for what it does not say.
 export type ItineraryRead = {
   day: string | null; pickup_name: string | null; pickup_address: string | null; departure_time: string | null
   spot_time: string | null
   stops: StopRead[]; end_name: string | null; end_address: string | null; return_time: string | null
+  departure_estimated?: boolean; return_estimated?: boolean
   passengers: number | null; contacts: { name: string | null; phone: string | null }[]; notes: string | null
 }
 // What a contract says, as the Claude API answers it, with an empty string for what it does not say.
@@ -323,16 +330,25 @@ export function cleanInvoice(read: InvoiceRead) {
    checks them: times HH:MM, days YYYY-MM-DD, up to 30 stops each with a name
    or an address, up to 5 contacts each with a name, and a headcount of 1 to
    1000. The pickup and the place the group is let off come apart from the
-   fields, since the editor fills them only where the leg has none. */
+   fields, since the editor fills them only where the leg has none or a bare
+   town. So do `loads`, when the group loads at a stop, each { place, day,
+   time }, since the route has no field for one, and `estimated`, which of the
+   departure and the return the paper marks as an estimate. A stop carries its
+   own marks, only where it has the time marked. */
 export function cleanItinerary(read: ItineraryRead) {
   const place = (name: unknown, address: unknown) => {
     const n = words(name, 200), a = words(address, 200)
     return n || a ? { name: n, address: a } : null
   }
-  const stops = (Array.isArray(read.stops) ? read.stops : []).map(s => ({
-    name: words(s?.name, 200), address: words(s?.address, 200),
-    arrive: clock(s?.arrive), leave: clock(s?.leave), date: day(s?.date), leave_date: day(s?.leave_date),
-  })).filter(s => s.name || s.address).slice(0, 30)
+  const listed = (Array.isArray(read.stops) ? read.stops : []).filter(s => words(s?.name, 200) || words(s?.address, 200)).slice(0, 30)
+  const stops = listed.map(s => ({
+    name: words(s.name, 200), address: words(s.address, 200),
+    arrive: clock(s.arrive), leave: clock(s.leave), date: day(s.date), leave_date: day(s.leave_date),
+    ...(s.arrive_estimated === true && clock(s.arrive) ? { arrive_estimated: true } : {}),
+    ...(s.leave_estimated === true && clock(s.leave) ? { leave_estimated: true } : {}),
+  }))
+  const loads = listed.map(s => ({ place: words(s.name, 200) ?? words(s.address, 200), day: day(s.leave_date) ?? day(s.date), time: clock(s.load) }))
+    .filter((l, i) => l.time && l.time !== stops[i].leave)
   const contacts = (Array.isArray(read.contacts) ? read.contacts : []).map(c => ({
     name: words(c?.name, 200), phone: typeof c?.phone === 'string' && PHONE.test(c.phone.trim()) ? c.phone.trim() : null,
   })).filter(c => c.name).slice(0, 5)
@@ -350,6 +366,9 @@ export function cleanItinerary(read: ItineraryRead) {
     day: day(read.day),
     pickup: place(read.pickup_name, read.pickup_address),
     end: place(read.end_name, read.end_address),
+    loads,
+    estimated: [['departure_time', read.departure_estimated], ['return_time', read.return_estimated]]
+      .filter(([key, marked]) => marked === true && fields[key as string]).map(([key]) => key as string),
     notes: words(read.notes, 800),
   }
 }

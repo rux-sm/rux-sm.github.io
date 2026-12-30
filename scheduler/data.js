@@ -8751,6 +8751,8 @@
   let routeTakesPlaces = null;
   // The open Details tab's taking of a draft's trip contacts; it returns those held off screen and those with no slot.
   let detailsTakeContacts = null;
+  // Whether the leg on the open Details tab has a trip contact.
+  let detailsHaveContact = () => false;
   // How many stops the open Route tab's leg has between its ends, which a draft's stops would replace.
   let routeStopsHeld = () => 0;
   // Its taking of a draft's changes to saved stops; it returns those it could not find.
@@ -8942,6 +8944,16 @@
     return null;
   }
 
+  /* A round trip's drop-off row is its pickup's place again, so one whose
+     place is not the pickup's as it now stands, after the pickup or the
+     trip's Way changed, takes the pickup's: left with its own, it would read
+     as one more stop once saved. Null where the row has nothing to follow. */
+  function dropFollows() {
+    const r = editing?.route;
+    if (!r?.dropRow || !r.pickupPlace || !routeRound() || samePlace(placeOf(r.dropRow), r.pickupPlace)) return null;
+    return placeOf(r.pickupPlace);
+  }
+
   function routePlan() {
     const r = editing?.route;
     const wanted = routeWanted();
@@ -8971,7 +8983,9 @@
       // on a leg with no stops it is the first row, and holds both.
       const reached = r.dropRow
         ? { arrive: dropArrival(r.dropRow, wanted.ret.depart_prev), arrive_date: wanted.ret.depart_prev_date,
-            arrive_estimated: wanted.ret.depart_prev_estimated, relief_swaps: r.endMarks.drop } : {};
+            arrive_estimated: wanted.ret.depart_prev_estimated, relief_swaps: r.endMarks.drop,
+            // The saved drive ended at its old place, and a new one makes this a list's save.
+            ...(dropFollows() ? { ...dropFollows(), drive: null, miles: null } : {}) } : {};
       plan(r.first, { ...wanted.first, ...(r.dropRow === r.first ? reached : {}) },
         want => ({ at: 'after-pickup', row: { type: 'stop', name: destination(), ...want } }));
       if (r.dropRow && r.dropRow !== r.first) plan(r.dropRow, reached);
@@ -9029,12 +9043,13 @@
     });
     const dropWant = () => ({
       ...(!r.dropRow ? placeCols(round ? r.pickupPlace : r.dropPlace)
-        : !round && r.dropPlace !== r.dropOpen ? placeCols(r.dropPlace) : {}),
+        : !round && r.dropPlace !== r.dropOpen ? placeCols(r.dropPlace) : dropFollows() ?? {}),
       arrive: dropArrival(r.dropRow, end), arrive_date: end ? to : null,
       arrive_estimated: estimated('scheduler-f-endtrip'),
       depart_prev: departs[list.length], depart_prev_date: departDays[list.length],
       depart_prev_estimated: departsEst[list.length],
-      ...(r.dropDrive != null && !same(driveText(r.dropDrive), r.dropRow?.drive ?? null)
+      // A row that takes a new place takes its drive too, blank until measured.
+      ...(dropFollows() || (r.dropDrive != null && !same(driveText(r.dropDrive), r.dropRow?.drive ?? null))
         ? drives(r.dropDrive, r.dropMiles) : {}),
       relief_swaps: r.endMarks.drop,
     });
@@ -10883,6 +10898,7 @@
         syncCopy();
         return { elsewhere, full };
       };
+      detailsHaveContact = () => editing.days.some(d => !d.removed && onView(d) && (d.open || d.pending || savedIn(d.n)) && held(d)?.name);
 
       // The section is a group named by its title, as Booking contact is.
       const days = el('div', 'scheduler-panel-section');
@@ -10997,6 +11013,8 @@
       const named = (place, name) => (place || name ? { ...(place ?? placeOf({})), name: name ?? place?.name ?? null } : null);
 
       const driveOutFrom = async place => {
+        // A place with no point has no drive, and the last place's is not its own.
+        if (place?.lat == null) { r.driveOut = r.driveMiles = null; recalcYard(); return; }
         try {
           const drive = await driveBetween(yardPlace, place);
           if (!drive || r.pickupPlace !== place) return;
@@ -11008,6 +11026,7 @@
         } catch (e) { r.driveOut = null; recalcYard(); lookupFailed(e, 'from the yard'); }
       };
       const driveBackFrom = async place => {
+        if (place?.lat == null) { r.backDrive = r.backMiles = null; recalcReturn(); return; }
         try {
           const drive = await driveBetween(place, yardPlace);
           if (!drive || r.dropPlace !== place) return;
@@ -11308,12 +11327,16 @@
           const stop = { id: null, open: null, placeChanged: true,
             place: kept ? { ...kept } : loc ? savedAsPlace(loc) : { ...placeOf({}), name: name || address, address: address || null },
             arrive: time(s.arrive), leave: time(s.leave), date: isoOrNull(s.date ?? '') ?? from,
+            arriveEst: !!s.arrive_estimated, leaveEst: !!s.leave_estimated,
             leaveDate: isoOrNull(s.leave_date ?? '') ?? null,
             dwell: 'on', drive: null, miles: null, driveChanged: false, drafted: true,
             // A copied stop's relief marks, read as a saved stop's are.
             reliefs: reliefMarksOf({ relief_swaps: s.reliefs }).map(m => ({ ...m })) };
-          // A night at the stop starts off duty, as route-figures.js reads one; a copied stop keeps its own wait.
+          /* A night at the stop starts off duty, as route-figures.js reads
+             one, and a long wait once the day's drives are measured, by
+             `settleWaits`; a copied stop keeps its own wait. */
           stop.dwell = ['on', 'off', 'sleeper'].includes(s.dwell) ? s.dwell : RF.nightDwell({ from }, stop);
+          stop.waitOpen = s.dwell === undefined;
           r.list.push(stop);
         }
         touch();
@@ -11689,6 +11712,15 @@
       /* Every leg of the list is measured, from the stop before it or the
          pickup, and the leg on to where the group is let off, by the same
          lookup the yard's two legs use. */
+      /* What each drafted wait counts as while nobody has said, by the drives
+         as they now are: a day's driving decides its long waits. */
+      function settleWaits() {
+        const open = r.list.filter(st => st.waitOpen);
+        if (!open.length) return;
+        const model = routeModel();
+        const fig = RF.legFigures(model);
+        for (const st of open) st.dwell = RF.draftedDwell(model, st, fig);
+      }
       /* Measures every drive of the list again. Where the map does not answer,
          a drive already between these two places stays as it is; one that was
          measured between two other places, before a stop moved, is blanked
@@ -11727,6 +11759,7 @@
             blanked.push(to.name || 'the drop-off');
           }
         }
+        settleWaits();
         drawStops();
         refreshDirty();
         if (blanked.length) {
@@ -11946,14 +11979,15 @@
         }
         /* A new stop's wait, or a drafted one's, follows its times, after the
            leave day above has followed them, until it is picked: a night of 8
-           hours or more is off duty, as route-figures.js reads one, and any
-           other wait on duty. A saved stop keeps its own. */
+           hours or more is off duty, as route-figures.js reads one, a drafted
+           stop's long wait too on a day it says, and any other wait on duty.
+           A saved stop keeps its own. */
         const dwellSelect = document.getElementById('scheduler-f-stopdwell');
         let dwellPicked = index !== null && !st.drafted;
         dwellSelect.addEventListener('change', () => { dwellPicked = true; });
         const dwellFollows = () => {
           if (dwellPicked) return;
-          dwellSelect.value = RF.nightDwell({ from }, {
+          dwellSelect.value = (st.waitOpen ? RF.draftedDwell : RF.nightDwell)(routeModel(), {
             arrive: val('scheduler-f-stoparrive') || null, leave: val('scheduler-f-stopleave') || null,
             date: document.getElementById('scheduler-f-stopday')?.value || st.date || from,
             leaveDate: document.getElementById('scheduler-f-stopleaveday')?.value || null,
@@ -11991,7 +12025,7 @@
             leaveDate: document.getElementById('scheduler-f-stopleaveday')?.value || null,
             dwell: document.getElementById('scheduler-f-stopdwell')?.value || null,
             reliefs: relief.read(),
-            drafted: false, draftChanged: false,
+            drafted: false, draftChanged: false, waitOpen: false,
           };
           if (index !== null) r.list[index] = next;
           else if (slot) r.list.splice(slot.pos, 0, next);
@@ -12060,14 +12094,14 @@
         return clears ? nights.map(st => ({ stop: st, wait: RF.waitOf(model, st) ?? 0 })) : [];
       }
       function takeNightRests(nights) {
-        for (const n of nights) n.stop.dwell = 'off';
+        for (const n of nights) Object.assign(n.stop, { dwell: 'off', waitOpen: false });
         touch();
       }
       /* Taking the rest is the stop's window and each vehicle's window in one
          press: the wait counts as sleeper berth, and every vehicle on the leg
          needs a sleeper. */
       function takeSleeperRest(stop) {
-        stop.dwell = 'sleeper';
+        Object.assign(stop, { dwell: 'sleeper', waitOpen: false });
         // The route's vehicles rest in it, so each must have a sleeper.
         for (const b of routeBuses(r.leg, r.routeId)) {
           b.needs = needsObject(new Set([...needIds(b.needs), 'sleeper']));
@@ -19547,19 +19581,31 @@
   }
 
   /* An itinerary's reading onto the Route tab, with the notice above it.
-     The pickup and the place the group is let off fill the route only where
-     it has none; a different one on the paper is said, as are a first day
-     that is not the leg's and stops past its last day, and the office decides. */
+     The pickup and the place the group is let off fill the route where it has
+     none or only a town, the placeholder a trip is quoted on; a different one
+     on the paper is otherwise said, as are a first day that is not the leg's
+     and stops past its last day, and the office decides. What the route has no
+     field for, when the group loads at a stop, and what neither the paper nor
+     the trip gives, a trip contact or a headcount, are said too. */
   async function layItineraryReading(answer) {
     const r = editing.route;
     const fields = { ...answer.fields };
     const said = [];
-    const where = p => [p.name, p.address].filter(Boolean).join(', ');
+    // A place's name and address in one, the name left out where the address starts with it.
+    const where = p => (p.name && p.address && !folded(p.address).startsWith(folded(p.name)) ? `${p.name}, ${p.address}` : p.address || p.name);
+    const { isTown } = window.SchedulerPlaces;
+    /* Whether the paper's place fills an end that has `had`: always where it
+       has none, and where it has only a town, when the paper says more. */
+    const fills = (place, had) => (!had?.name && !had?.address) || (isTown(had) && !isTown(place));
+    const fillEnd = (key, place, had) => {
+      if (place.name) fields[`${key}_location`] = place.name;
+      fields[`${key}_address`] = place.address || place.name;
+      if (had?.name || had?.address) said.push(`The ${key === 'pickup' ? 'pickup' : 'drop-off'} was only ${where(had)}, and the itinerary has it at ${where(place)}.`);
+    };
     if (answer.pickup) {
       const had = r?.pickupPlace;
-      if (!had?.name && !had?.address) {
-        if (answer.pickup.name) fields.pickup_location = answer.pickup.name;
-        if (answer.pickup.address || answer.pickup.name) fields.pickup_address = answer.pickup.address || answer.pickup.name;
+      if (fills(answer.pickup, had)) {
+        fillEnd('pickup', answer.pickup, had);
       } else if (!namesAgree(where(answer.pickup), where(had))) {
         said.push(`The itinerary picks up at ${where(answer.pickup)}, and this route picks up at ${where(had)}. Check which is right.`);
       }
@@ -19568,9 +19614,8 @@
       const had = r?.dropPlace;
       if (wayNow() === 'round_trip') {
         said.push(`The itinerary lets the group off at ${where(answer.end)}, not back where it was picked up. Check the leg's Way.`);
-      } else if (!had?.name && !had?.address) {
-        if (answer.end.name) fields.dropoff_location = answer.end.name;
-        if (answer.end.address || answer.end.name) fields.dropoff_address = answer.end.address || answer.end.name;
+      } else if (fills(answer.end, had)) {
+        fillEnd('dropoff', answer.end, had);
       } else if (!namesAgree(where(answer.end), where(had))) {
         said.push(`The itinerary ends at ${where(answer.end)}, and this route ends at ${where(had)}. Check which is right.`);
       }
@@ -19591,8 +19636,22 @@
     if (last && to && last > to) {
       said.push(`The itinerary runs to ${legDay(last)}, and this leg ends ${legDay(to)}. Change the leg's days before saving.`);
     }
+    const opened = editing;
     const result = await applyDraft(fields, true);
+    if (editing !== opened) return;
+    // Ticked once the times are typed, since typing one clears its mark.
+    for (const key of answer.estimated ?? []) {
+      const box = document.getElementById(`${DRAFT_CONTROLS[key].id}-est`);
+      if (box && !box.checked) box.click();
+    }
     result.said.push(...said);
+    if (answer.loads?.length) {
+      result.said.push(`The route has no field for loading times, so tell the driver: ${answer.loads
+        .map(l => `${l.place}, ${[l.day && legDay(inLegYear(l.day)), window.SchedulerQuoteText.clock(l.time)].filter(Boolean).join(' ')}`).join('; ')}.`);
+    }
+    const lacks = [!fields.trip_contacts && !detailsHaveContact() && 'trip contact',
+      !fields.passengers && !document.getElementById('scheduler-f-passengers')?.value.trim() && 'headcount'].filter(Boolean);
+    if (lacks.length) result.said.push(`Neither the itinerary nor the trip gives a ${lacks.join(' or a ')}. Ask the customer.`);
     if (!Object.keys(answer.fields).length) result.said.push('No stops or times were found on it. Fill the route in by hand.');
     draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-route'));
   }
@@ -22754,17 +22813,25 @@
 
   /* The place a draft's name and address are, where it is sure: a saved
      location by its address or its whole name, else the map's answer to a
-     street address when it is that address. Anything else is null, and waits
-     for a person to choose it from the list. */
+     street address when it is that address, else where earlier trips had a
+     place of that name in that town, which is marked `past` for the notice to
+     say. Anything else is null, and waits for a person to choose it from the
+     list. */
   async function draftedPlace(name, address) {
     const loc = savedLocationOf({ address })
       ?? (name ? (panelIndex.locations || []).find(l => folded(l.name) === folded(name)) : null);
     if (loc) return savedAsPlace(loc);
-    if (!address) return null;
     let found = [];
-    try { found = await searchPlaces(address); } catch { return null; }
+    if (address) { try { found = await searchPlaces(address); } catch { /* the map did not answer; an earlier trip still may */ } }
     const hit = found.find(p => window.SchedulerPlaces.addressFits(address, p.address));
-    return hit ? { ...hit, name: name || hit.name } : null;
+    if (hit) return { ...hit, name: name || hit.name };
+    if (!name) return null;
+    try {
+      const { data } = await withTimeout(client.from('trip_stops').select('name,address,lat,lng,mapbox_id')
+        .ilike('name', likeExact(name)).not('lat', 'is', null).limit(100).then(r => r));
+      const past = window.SchedulerPlaces.pastPlace({ name, address }, data);
+      return past ? { ...placeOf(past), name, past: true } : null;
+    } catch { return null; }
   }
   /* The customer a draft's people book for: the one customer whose saved
      contacts hold its booking or trip contacts' email or phone, or null where
@@ -22787,6 +22854,8 @@
     const opened = editing;
     const missed = [];
     const unpicked = [];
+    // The stops laid in with no place found, which save as they are.
+    const unplaced = [];
     const held = [];
     const unmarked = [];
     // Lines the notice says as they are, such as a PO's amount against the quote.
@@ -22806,6 +22875,20 @@
     }
     // The pickup and the drop-off are each tried once as a whole place, by the first of their two fields.
     const endsTried = new Set();
+    // Each place is looked up once however often the draft goes back to it, and one taken from an earlier trip is said.
+    const lookedUp = new Map();
+    const placeFor = (name, address) => {
+      const asked = `${folded(name)}|${folded(address)}`;
+      if (!lookedUp.has(asked)) {
+        lookedUp.set(asked, draftedPlace(name, address).then(place => {
+          if (!place?.past) return place;
+          const { past, ...rest } = place;
+          said.push(`${rest.name} is placed at ${rest.address}, where an earlier trip had it. Check it on the map.`);
+          return rest;
+        }));
+      }
+      return lookedUp.get(asked);
+    };
     // The table's order first, then what the table does not list, the stops among them.
     const keys = [...Object.keys(DRAFT_CONTROLS).filter(k => k in given), ...Object.keys(given).filter(k => !(k in DRAFT_CONTROLS))];
     for (const key of keys) {
@@ -22828,14 +22911,14 @@
         }
         const stops = await Promise.all(value.map(async v => {
           if (v?.place?.lat != null) return v;
-          const place = await draftedPlace(String(v?.name ?? '').trim(), String(v?.address ?? '').trim());
+          const place = await placeFor(String(v?.name ?? '').trim(), String(v?.address ?? '').trim());
           return place ? { ...v, place } : v;
         }));
         // The map is asked above, and the trip may have closed or changed under it.
         if (editing !== opened || !routeTakesStops) { missed.push([key, names]); continue; }
         const took = routeTakesStops(stops, change);
         if (took.refused) unchanged.push(['the stops, since this leg has no pickup or yard row', `${value.length} stops: ${names}`]);
-        unpicked.push(...took.unpicked);
+        unplaced.push(...took.unpicked);
         continue;
       }
       /* A purchase order, onto the Billing tile: the row with its number, or
@@ -22962,7 +23045,7 @@
         if (!endsTried.has(which)) {
           endsTried.add(which);
           const name = String(given[`${end}_location`] ?? '').trim(), address = String(given[`${end}_address`] ?? '').trim();
-          let place = await draftedPlace(name, address);
+          let place = await placeFor(name, address);
           if (!place && which === 'pickup' && !/^\d/.test(address)) {
             const id = document.getElementById(DRAFT_CONTROLS.customer.id)?.dataset.customerId;
             const customer = (panelIndex.customers || []).find(c => String(c.id) === String(id));
@@ -22973,11 +23056,19 @@
             }
           }
           if (editing !== opened || !routeTakesPlaces) { missed.push([key, value]); continue; }
+          /* One found nowhere goes in with its own words and no point on the
+             map, in place of any place the leg had, whose address and drives
+             are not its own; its search is run, so its list is ready to
+             choose from, and Save waits until it is. */
+          const sure = !!place;
+          if (!sure && (name || address)) place = { ...placeOf({}), name: name || address, address: address || null };
           if (place) {
             endsTried.add(`${which} placed`);
             await routeTakesPlaces({ [which]: place });
             const box = document.getElementById(DRAFT_CONTROLS[`${end}_address`].id);
+            if (box && !sure) typeInto(box, 'place', address || name);
             if (box) markDrafted(box);
+            if (!sure) unpicked.push(PLACE_LABEL[`${end}_address`]);
           }
         }
         if (endsTried.has(`${which} placed`)) continue;
@@ -23012,15 +23103,15 @@
       if (control.kind === 'place') unpicked.push(PLACE_LABEL[key] ?? key);
     }
     refreshDirty();
-    return { missed, unpicked, held, unmarked, unchanged, said, newCustomer };
+    return { missed, unpicked, unplaced, held, unmarked, unchanged, said, newCustomer };
   }
 
   /* The notice above the fields: what Claude could not work out, or what a
      website request said beyond its fields, and anything filled that this
      panel has no field for, written out so it can be typed in by hand rather
      than lost. */
-  function draftNotice(notes, { missed, unpicked, held = [], unmarked = [], unchanged = [], said = [], newCustomer = null }, website = false, into = panelDetails, title = null) {
-    if (!notes && !missed.length && !unpicked.length && !held.length && !unmarked.length && !unchanged.length && !said.length && !newCustomer) return;
+  function draftNotice(notes, { missed, unpicked, unplaced = [], held = [], unmarked = [], unchanged = [], said = [], newCustomer = null }, website = false, into = panelDetails, title = null) {
+    if (!notes && !missed.length && !unpicked.length && !unplaced.length && !held.length && !unmarked.length && !unchanged.length && !said.length && !newCustomer) return;
     const wrap = el('div', 'scheduler-drafted-notice');
     const note = el('div', 'rux--inline-notification rux--inline-notification--info');
     const details = el('div', 'rux--inline-notification__details');
@@ -23038,8 +23129,11 @@
     if (notes) texts.appendChild(el('div', 'rux--inline-notification__subtitle', notes));
     if (unpicked.length) {
       texts.appendChild(el('div', 'rux--inline-notification__subtitle',
-        `On the Route tab, choose ${unpicked.join(' and ')} from the list to keep `
-        + `${unpicked.length > 1 ? 'them' : 'it'}: typing an address only searches.`));
+        `On the Route tab, choose ${unpicked.join(' and ')} from the list. Save waits for ${unpicked.length > 1 ? 'them' : 'it'}.`));
+    }
+    if (unplaced.length) {
+      texts.appendChild(el('div', 'rux--inline-notification__subtitle',
+        `Not found on the map: ${unplaced.join('; ')}. ${unplaced.length > 1 ? 'They save' : 'It saves'} with no location and no miles until chosen from the list on the Route tab.`));
     }
     if (missed.length) {
       texts.appendChild(el('div', 'rux--inline-notification__subtitle',

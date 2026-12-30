@@ -7,7 +7,7 @@ type: plan
 ## Goal
 
 The trips skill's "Traps in the editor" list is empty because the editor no
-longer has them. Each of its 55 lines is a workaround that every session
+longer has them. Each of its 53 lines is a workaround that every session
 reads and follows: a time set by script, a button pressed from the page's
 script, a Save repeated. `AGENTS.md` asks for the real fix in the code that
 owns the cause, so each trap is fixed there and its line deleted.
@@ -25,7 +25,7 @@ owns the cause, so each trap is fixed there and its line deleted.
   waiting on Chrome's leave-page question, and `scroll_to` shifting the page.
 - **One line goes with no change:** "Leaving the editor drops unsaved
   changes", which the editor already says.
-- **The draft traps are `scheduler-richer-drafts.md`'s.** That is 11 lines:
+- **The draft traps are `scheduler-richer-drafts.md`'s.** That is 10 lines:
   - a stop named like a saved location;
   - a long route entered a stop a batch;
   - a round trip's stops listing the return;
@@ -33,7 +33,6 @@ owns the cause, so each trap is fixed there and its line deleted.
   - stops carrying no wait;
   - a change's `bus_count`;
   - `stop_changes` and the trip's ends;
-  - a `pickup_location` that keeps the old address;
   - a `departure_time` that leaves the Spot;
   - Quote sent recording today;
   - the new trip's update box.
@@ -42,7 +41,7 @@ owns the cause, so each trap is fixed there and its line deleted.
   later leg's rental counting the first leg's buses is its task "Make the
   trip's Bus rental line one for every bus on every leg". Their lines move
   into the trips skill's steps where a step uses them, and leave the list.
-- **The other 35 are fixed here, grouped by the code that owns them,** one
+- **The other 34 are fixed here, grouped by the code that owns them,** one
   commit a group or smaller. Each fix deletes its line from
   `.claude/skills/trips/SKILL.md` and corrects
   `scheduler/docs/screen-inventory.md` in the same commit.
@@ -100,8 +99,6 @@ owns the cause, so each trap is fixed there and its line deleted.
       retiring both redraw lines.
 - [ ] Build a stop tile's menu as it opens, so a press lands on the item
       shown.
-- [ ] Drop the old pickup or drop-off when a round trip's end changes,
-      rather than leaving it as a stop.
 - [ ] Write Estimated miles on Save only when every drive is measured.
 - [ ] Keep a new round trip's Destination off the stops.
 - [ ] Give a round trip's drop-off its own day, and let a drop-off after

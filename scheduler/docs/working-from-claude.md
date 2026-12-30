@@ -95,9 +95,10 @@ What comes back is a link. Open it and the trip editor opens filled in:
 - A notice above them says what Claude could not work out.
 - The same notice names anything it filled that the editor has no field for,
   with the value, so it can be typed in rather than lost.
-- The pickup and drop-off addresses must be chosen from their lists on the
-  Route tab. Typing alone only searches, and an address left unpicked is not
-  saved. The notice says which ones are waiting.
+- A place not found for sure is named in the notice, to choose from its list
+  on the Route tab. Save waits for a pickup or a drop-off, and a stop left
+  unchosen saves without its miles. One taken from an earlier trip is named
+  too, to check.
 
 Press **Save** and the trip is written. Press **Close** and nothing is. Either
 way the draft is spent and the link does not open twice.

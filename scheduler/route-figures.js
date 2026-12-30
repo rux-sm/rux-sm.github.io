@@ -517,6 +517,23 @@
     return wait != null && wait >= REST && (leaveDayOf(st, m.from) ?? '') > (st.date ?? m.from ?? '') ? 'off' : 'on';
   };
 
+  /* What a drafted stop's wait counts as before anyone says: a night as
+     `nightDwell` reads it, and a long wait, 2 hours or more, off duty on a
+     day of under 10 hours driving, since the driver goes off duty for it. A
+     day of more driving keeps it on duty, for the second-driver notice to
+     offer as rest in the sleeper, and so does a day not yet measured or a
+     night too short to be a rest. `fig` is the leg's figures, where they are
+     already worked out. */
+  const LONG_WAIT = 120;
+  const draftedDwell = (m, st, fig = legFigures(m)) => {
+    if (nightDwell(m, st) === 'off') return 'off';
+    const wait = waitOf(m, st);
+    const day = dayOf(m, st);
+    if (wait == null || wait < LONG_WAIT || (manyDays(m) && leaveDayOf(st, m.from) !== day)) return 'on';
+    const drive = (fig.days ? fig.each[fig.dates.indexOf(day)] : fig.total)?.drive;
+    return drive != null && drive < 600 ? 'off' : 'on';
+  };
+
   /* THE LEG'S FIGURES. Miles and drive are every leg's: the yard's two and
      each stop's. On duty is the span from pre-trip to post-trip, and less
      rest is that less the waits the driver is off the clock for, the
@@ -679,6 +696,6 @@
   window.SchedulerRouteFigures = {
     toMin, hm, leaveDayOf, samePlace, driveMin,
     waitOf, minutesAt, timeBetween, legInto, roomInto, dropRoom, midnights, countsTo,
-    REST, SPLIT, stretches, nightDwell, legFigures, fromStops, timesMissing,
+    REST, SPLIT, stretches, nightDwell, draftedDwell, legFigures, fromStops, timesMissing,
   };
 })();

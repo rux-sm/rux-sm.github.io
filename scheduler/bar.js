@@ -686,9 +686,10 @@
     // A trip that is back stays where it is on the board, and a bus of it back before the rest; close-out.js says when.
     const returned = trip.cancelled_at ? null : window.SchedulerCloseOut.returnOf(assign);
     if (returned || window.SchedulerCloseOut.isBack(trip)) bar.classList.add('scheduler-bar--back');
-    /* A CANCELLED TRIP, on the Cancelled row, is drawn as a trip that is
-       back is, read and not worked: a red Cancelled tag before its Updates mark,
-       its reason where its drivers would be, and no card, menu or drag. */
+    /* A CANCELLED TRIP, on the Cancelled row, is drawn hollow, its
+       destination struck out, read and not worked: a red Cancelled tag
+       before its Updates mark, its reason where its drivers would be, and no
+       card, menu or drag. */
     const cancelled = !!trip.cancelled_at;
     if (cancelled) { bar.classList.add('scheduler-bar--cancelled'); bar.dataset.cancelled = ''; }
     // The leg by its key, week.js's, and its number; `leg` is the old word it mirrors, if any.

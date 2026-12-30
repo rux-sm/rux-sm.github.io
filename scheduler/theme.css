@@ -364,26 +364,39 @@
    apple-dark's Layer 03 is its board, so its head stays Layer 02 with the
    tail its trips' own, 90% of the fill on black. Rux 100's is the
    card its bus and driver are, below. */
-:is([data-theme="white"], [data-theme="g10"], [data-theme="g90"], [data-theme="g100"], [data-theme="apple-dark"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
+:is([data-theme="white"], [data-theme="g10"], [data-theme="g90"], [data-theme="g100"], [data-theme="apple-dark"]) .scheduler-bar.scheduler-bar--back {
   --scheduler-bg: var(--rux-layer-02);
   --scheduler-hover: var(--rux-layer-hover-02);
 }
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: var(--rux-layer-accent-01); }
-:is([data-theme="g90"], [data-theme="g100"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: var(--rux-layer-hover-01); }
-[data-theme="apple-dark"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: color-mix(in srgb, var(--scheduler-bg) 90%, #000); }
+:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar.scheduler-bar--back { --scheduler-tail: var(--rux-layer-accent-01); }
+:is([data-theme="g90"], [data-theme="g100"]) .scheduler-bar.scheduler-bar--back { --scheduler-tail: var(--rux-layer-hover-01); }
+[data-theme="apple-dark"] .scheduler-bar.scheduler-bar--back { --scheduler-tail: color-mix(in srgb, var(--scheduler-bg) 90%, #000); }
 /* g90's secondary text is 3.5 to 1 on its Layer 02 hover and apple-light's
    4.4 on its accent hover, so there a trip that is back writes its quiet
    lines in the primary text while it is hovered. */
-:is([data-theme="g90"], [data-theme="apple-light"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):hover { --scheduler-fg: var(--rux-text-primary); }
+:is([data-theme="g90"], [data-theme="apple-light"]) .scheduler-bar.scheduler-bar--back:hover { --scheduler-fg: var(--rux-text-primary); }
 /* apple-light's Layer 02 is the board's own white, so a trip that is back,
    with no edge in a theme whose bars wear none, takes the layer's accent
    grey for its head and its hover for the hover and the tail, as its
    coloured trips' tails are their hover. */
-[data-theme="apple-light"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
+[data-theme="apple-light"] .scheduler-bar.scheduler-bar--back {
   --scheduler-bg: var(--rux-layer-accent-01);
   --scheduler-hover: var(--rux-layer-accent-hover-01);
   --scheduler-tail: var(--rux-layer-accent-hover-01);
 }
+/* A CANCELLED TRIP IS HOLLOW, ITS DESTINATION STRUCK OUT, in every theme,
+   since it holds its days no longer: the board's own surface, with no tail,
+   inside the theme's strong border, which has to draw the bar alone. Its
+   fill is that surface rather than clear, because a seat's role is cut out
+   of it. The line is an outline at the lowest weight, so focus draws over it. */
+[data-theme] .scheduler-bar.scheduler-bar--cancelled {
+  --scheduler-bg: var(--rux-layer);
+  --scheduler-hover: var(--rux-layer-hover);
+  --scheduler-border: var(--rux-border-strong-01);
+  --scheduler-tail-now: transparent;
+}
+:where([data-theme] .scheduler-bar--cancelled) { outline: 1px solid var(--scheduler-border); outline-offset: -1px; }
+[data-theme] .scheduler-bar--cancelled > .scheduler-bar__dest > :first-child { text-decoration: line-through; }
 /* apple-dark's other bars are its tags, each hue at 40% on black, and no
    tag is yellow, so the placeholder is Apple's dark yellow drawn the same
    way: 40% on black, 44% on hover, under the increased-contrast dark
@@ -969,8 +982,9 @@
 /* A TRIP IS AN APPLE CALENDAR EVENT: the pale fill and darker words every
    light theme gives a bar, and a solid edge of the hue down its leading side. The edge is a painted strip, so the bar's border and shadow
    stay free for the week's run-on marks and the selection ring. A bar that
-   runs on from last week has no start here and takes none. */
-[data-theme^="apple-"] .scheduler-bar:not(.scheduler-bar--from-prev) {
+   runs on from last week has no start here and takes none, and a cancelled
+   one has its line all round in its place. */
+[data-theme^="apple-"] .scheduler-bar:not(.scheduler-bar--from-prev, .scheduler-bar--cancelled) {
   background-image: linear-gradient(var(--scheduler-border), var(--scheduler-border)), var(--scheduler-tail-paint);
   background-size: 3px 100%, 100% 100%;
   background-repeat: no-repeat;
@@ -983,9 +997,8 @@
 @media (min-width: 42rem) {
   [data-theme^="apple-"] .scheduler-page .scheduler-bar {
     --scheduler-pad-start: 12px;
-    --scheduler-edge-inset: 4px;
   }
-  [data-theme^="apple-"] .scheduler-page .scheduler-bar:not(.scheduler-bar--from-prev) {
+  [data-theme^="apple-"] .scheduler-page .scheduler-bar:not(.scheduler-bar--from-prev, .scheduler-bar--cancelled) {
     background-image:
       radial-gradient(circle, var(--scheduler-border) 1.2px, transparent 1.7px),
       radial-gradient(circle, var(--scheduler-border) 1.2px, transparent 1.7px),
@@ -1476,11 +1489,9 @@
   outline: 1px solid var(--scheduler-border);
   outline-offset: -1px;
 }
-/* A CANCELLED TRIP IS HOLLOW, ITS DESTINATION STRUCK OUT, since it holds its
-   days no longer: the panel's own grey in a line that has to draw the bar
-   alone, resting on nothing, so it has no shadow and none of the red edge
-   other themes give it. Its fill is the panel's rather than clear, because a
-   seat's role is cut out of it. */
+/* A cancelled trip's line is the hovered line's grey, since the theme's lines
+   are quieter than Carbon's strong border, and it rests on nothing, so it has
+   no shadow. */
 [data-theme="rux-100"] .scheduler-bar.scheduler-bar--cancelled {
   --scheduler-bg: var(--r100-panel);
   --scheduler-hover: var(--r100-raised);
@@ -1488,8 +1499,6 @@
   --scheduler-edge-up: var(--geist-gray-600);
   box-shadow: none;
 }
-[data-theme="rux-100"] .scheduler-bar.scheduler-bar--cancelled::before { content: none; }
-[data-theme="rux-100"] .scheduler-bar--cancelled > .scheduler-bar__dest > :first-child { text-decoration: line-through; }
 /* The kinds of row are parted by the room each keeps over its first card and
    under its last, 32px between two kinds' cards where two of a kind stand
    8px apart, with no page between them, which here is the sheet's own colour

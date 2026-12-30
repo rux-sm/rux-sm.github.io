@@ -1535,10 +1535,10 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    come carry the colour and one that is back is still read whole, at 4.5 to
    1, and still opens. Carbon's disabled and read-only
    states both say it can no longer be worked, and a trip that is back still
-   takes its close-out. A cancelled trip, on the Cancelled row, is drawn the
-   same, read and not worked. Its lines take their ink from the token rather than a
-   fade, so none is dimmed twice, and a hue's own track ink goes with the
-   hue. */
+   takes its close-out. A cancelled trip, on the Cancelled row, is read and
+   not worked, so its words take the same inks, and theme.css hollows its
+   bar. Both take their inks from the tokens rather than a fade, so no line
+   is dimmed twice, and a hue's own track ink goes with the hue. */
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-bg: var(--rux-layer-03);
   --scheduler-hover: var(--rux-layer-hover-03);
@@ -1557,25 +1557,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   color: var(--scheduler-fg);
   opacity: 1;
 }
-/* A CANCELLED TRIP HAS A RED EDGE at its start, over the theme's own edge
-   where a theme insets one, `--scheduler-edge-inset`, 3px in Carbon's error red,
-   as a Carbon notification marks its kind, so it reads as cancelled beside a
-   trip that is back and never as a red trip. The edge stands at the line
-   beside the buses, sticky as a trip's words are, while its first day is out of
-   view: a block the bar's height whose foot is taken back by its margin, so
-   the bar's rows lay out as before. */
-.scheduler-bar.scheduler-bar--cancelled::before {
-  content: "";
-  display: block;
-  position: sticky;
-  inset-inline-start: var(--scheduler-tile-head);
-  inline-size: 3px;
-  block-size: var(--scheduler-bar-h);
-  margin-block: calc(-1 * var(--scheduler-bar-pad-block)) calc(var(--scheduler-bar-pad-block) - var(--scheduler-bar-h));
-  margin-inline-start: calc(var(--scheduler-edge-inset, 0px) - var(--scheduler-pad-start));
-  background: var(--rux-support-error);
-}
-
 /* A trip colour chip, in the editor's colour field and its menu. It wears
    a `scheduler-bar--*` hue class for its custom properties, so it shows the
    fill and edge the bar paints. */
@@ -8241,7 +8222,6 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 /* Each bar as tall as its marks, so every line of them shows whole. */
 .scheduler-components__board--bare .scheduler-track { min-block-size: 0; padding-block: var(--scheduler-row-clear); }
 .scheduler-components__board--bare .scheduler-bar { position: relative; inset-block-start: 0; block-size: auto; min-block-size: var(--scheduler-bar-h); }
-.scheduler-components__board--bare .scheduler-bar--cancelled::before { position: absolute; inset-block: 0; inset-inline-start: 0; block-size: auto; margin: 0; }
 .scheduler-bar__row.scheduler-components__state { block-size: auto; }
 /* A mark that is only an icon, with its words under it in the bar's ink. */
 .scheduler-components__mark { display: inline-flex; flex-direction: column; align-items: center; gap: var(--rux-spacing-02); max-inline-size: 8rem; text-align: center; white-space: normal; }

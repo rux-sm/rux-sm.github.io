@@ -1406,8 +1406,8 @@
   }
 }
 
-/* The raised surface a panel's tiles and fields take, told from the page
-   by its line more than its fill, and fill 1 on hover. */
+/* The raised surface a panel's fields take, told from the page by its line
+   more than its fill, and fill 1 on hover. */
 [data-theme="rux-100"] {
   --scheduler-raised: var(--r100-raised);
   --scheduler-raised-hover: var(--r100-fill-1);
@@ -1492,7 +1492,7 @@
    of a driver's hours lies over that line and covers it, and on a green card
    it is the readings' green on Geist's green 200, two steps under the card's,
    so what is left stands out from what is gone. */
-:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled, .scheduler-send__tile) {
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled, :where(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile) {
   --scheduler-tile-fill: var(--r100-fill-1);
   --scheduler-tile-hover: var(--r100-fill-2);
   --scheduler-tile-selected: var(--r100-fill-2);
@@ -1562,24 +1562,16 @@
   background: var(--scheduler-head-line);
   pointer-events: none;
 }
-/* A PANEL'S TILES ARE THE SAME CARD: a tile in the trip editor, the
-   document panel or a record is the raised surface inside the board's line with the
-   same hover, and a field in a task's form is dark as Geist's
-   are, the same surface inside its own ring, which holds 3 to 1 where the
-   fill alone would not. Menus keep their own grey and edge, so one that
-   opens over a tile still stands off it. */
+/* A PANEL'S TILES ARE THE BOARD'S CARDS: a tile in the trip editor, the
+   document panel or a record has a bus's fill, edge, low shadow and hover, so
+   a trip, its vehicle and its driver read as one kind of thing wherever they
+   stand. Its mark and its grey tag go to fill 3, since their own fills are
+   the card's and its edge's. */
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile {
-  --rux-layer: var(--scheduler-raised);
-  --rux-layer-hover: var(--scheduler-raised-hover);
-  background-color: var(--rux-layer);
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-01);
-}
-/* A trip on a driver's Trips tab is the board's own card instead, its fill,
-   edge and low shadow, as the driver and the bus it names are. Its grey tag
-   goes a step up with it, since the tag's own fill is the card's edge. */
-[data-theme="rux-100"] .scheduler-record .scheduler-send__tile {
+  --rux-layer: var(--scheduler-tile-fill);
+  --rux-layer-hover: var(--scheduler-tile-hover);
+  --rux-layer-accent: var(--r100-fill-3);
   --rux-tag-background-gray: var(--r100-fill-3);
-  background-color: var(--scheduler-tile-fill);
   box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low);
 }
 /* A TILE THESE THEMES RING KEEPS ITS LINE while a row of it is hovered: the
@@ -1607,6 +1599,8 @@
 [data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-item > .scheduler-item__menu { margin-block-start: 0; }
 [data-theme="rux-100"] .scheduler-billing-steps > .scheduler-item:only-child > .scheduler-billing-step { padding-inline-end: calc(var(--rux-spacing-09) + var(--rux-spacing-03)); }
 [data-theme="rux-100"] .scheduler-billing-steps > .scheduler-item:only-child > .scheduler-item__menu { inset-inline-end: var(--rux-spacing-05); }
+/* A field in a task's form is dark as Geist's are, the raised surface inside
+   its own ring, which holds 3 to 1 where the fill alone would not. */
 [data-theme="rux-100"] .scheduler-to-do--pane .rux--layer-three {
   --rux-field: var(--scheduler-raised);
   --rux-field-hover: var(--scheduler-raised-hover);

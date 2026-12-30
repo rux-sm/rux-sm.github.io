@@ -5981,11 +5981,10 @@ html[data-scheduler-takeover] {
 .scheduler-send__note { margin: 0; }
 /* A trip's tile: its day and bus with the Show switch at the end, over
    where, over its status tags, 4px apart as a vehicle's tile's lines are.
-   It is the card a bus and a driver are on the board, in the same fill, and
-   two stand 12px apart as theirs do. The list has no scroll of its own, so
-   the tab scrolls as one. */
+   It is the tile every panel has, and two stand 12px apart as the board's
+   cards do. The list has no scroll of its own, so the tab scrolls as one. */
 .scheduler-send__list { gap: var(--rux-spacing-04); }
-.scheduler-send__tile { display: grid; gap: var(--rux-spacing-02); background-color: var(--scheduler-tile-fill); }
+.scheduler-send__tile { display: grid; gap: var(--rux-spacing-02); }
 .scheduler-send__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; }
 .scheduler-send__when { flex: 1; min-inline-size: 0; }
 .scheduler-send__show { flex: none; }

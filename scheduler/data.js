@@ -3160,7 +3160,8 @@
       menu.hidden = false;
       menu.style.position = 'fixed';
       const { width, height } = menu.getBoundingClientRect();
-      const fit = (at, size, max) => (at + size <= max ? at : Math.max(0, at - size));
+      const edge = window.Rux?.windowGap ?? 0;
+      const fit = (at, size, max) => (at + size <= max - edge ? at : Math.max(0, at - size));
       menu.style.insetInlineStart = `${Math.round(fit(point.clientX, width, window.innerWidth))}px`;
       menu.style.insetBlockStart = `${Math.round(fit(point.clientY, height, window.innerHeight))}px`;
     } else {
@@ -16333,7 +16334,7 @@
      flipped overflow menu does, so it opens back over what the bar holds. The
      button is the menu's anchor, so a press on it is not a press outside, and
      its own handler closes the menu on a second press. */
-  const MENU_SPACING = 8;
+  const MENU_EDGE = window.Rux?.windowGap ?? 0;
   function popMenuAt(menu, e, from, opts) {
     placeMenu(menu, e, from, opts);
     window.Rux?.menu?.open?.(menu, from ?? null);
@@ -16385,9 +16386,9 @@
     const width = Math.ceil(menu.getBoundingClientRect().width);
     menu.style.inlineSize = `${width}px`;
     const { height } = menu.getBoundingClientRect();
-    const fit = (at, size, max) => (at + size <= max - MENU_SPACING ? at
+    const fit = (at, size, max) => (at + size <= max - MENU_EDGE ? at
       : at - size >= 0 ? at - size
-      : Math.max(0, max - MENU_SPACING - size));
+      : Math.max(0, max - MENU_EDGE - size));
     const vw = document.documentElement.clientWidth;
     const vh = document.documentElement.clientHeight;
     let x = fit(px, width, vw);
@@ -16395,10 +16396,10 @@
     if (from) {
       const r = from.getBoundingClientRect();
       const gap = window.Rux?.floatGap?.(menu) ?? 0;
-      const fitsStart = r.left + width <= vw - MENU_SPACING;
+      const fitsStart = r.left + width <= vw - MENU_EDGE;
       x = end && r.right - width >= 0 ? r.right - width
         : fitsStart ? r.left : Math.max(0, r.right - width);
-      const below = vh - MENU_SPACING - r.bottom - gap;
+      const below = vh - MENU_EDGE - r.bottom - gap;
       const above = r.top - gap;
       const tall = grows ? Math.max(height, parseFloat(getComputedStyle(menu).maxBlockSize) || 0) : height;
       const down = tall <= below || (tall > above && below >= above);

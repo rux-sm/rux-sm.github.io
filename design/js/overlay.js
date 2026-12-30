@@ -415,6 +415,10 @@
      menu's placement adds it, rather than a clear border on the menu, so the
      menu's box is its fill and a shadow cast from it fits every side. */
   const floatGap = surface => parseFloat(getComputedStyle(surface).getPropertyValue('--float-gap')) || 0;
+  /* THE SPACE A MENU KEEPS FROM THE WINDOW'S FOOT AND SIDE, in every theme:
+     16px, the page's own from the window in docs/layout.md, so a menu that
+     reaches the foot ends level with the panes behind it. */
+  const WINDOW_GAP = 16;
   const unanchor = surface => {
     surface.style.insetBlockStart = '';
     surface.style.insetInlineStart = '';
@@ -427,5 +431,6 @@
   window.Rux.overlay = { register, closesOnScroll, autoId, focusables, trapFocus };
   window.Rux.anchorTo = anchorTo;
   window.Rux.floatGap = floatGap;
+  window.Rux.windowGap = WINDOW_GAP;
   window.Rux.unanchor = unanchor;
 })();

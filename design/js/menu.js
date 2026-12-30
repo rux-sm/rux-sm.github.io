@@ -93,7 +93,8 @@
     // A SUBMENU OPENS BESIDE ITS MENU, Carbon's `right-start`: the theme's
     // gap off the parent menu's edge, not its item's, which a theme's padding
     // holds inside it; its first item level with the parent item, flipped to
-    // the left where there is no room. The first item stands below the
+    // the left where there is no room, and moved up to keep the window's gap
+    // under it. The first item stands below the
     // surface's top border and padding both.
     if (trigger.matches(ITEMS)) {
       const t = trigger.getBoundingClientRect();
@@ -102,9 +103,10 @@
       const cs = getComputedStyle(surface);
       const pad = (parseFloat(cs.borderBlockStartWidth) || 0) + (parseFloat(cs.paddingBlockStart) || 0);
       const gap = window.Rux?.floatGap?.(surface) ?? 0;
-      const left = side.right + gap + box.width <= window.innerWidth
+      const edge = window.Rux?.windowGap ?? 0;
+      const left = side.right + gap + box.width <= window.innerWidth - edge
         ? side.right + gap : Math.max(0, side.left - gap - box.width);
-      const top = Math.max(0, Math.min(t.top - pad, window.innerHeight - box.height));
+      const top = Math.max(0, Math.min(t.top - pad, window.innerHeight - edge - box.height));
       surface.style.insetBlockStart = `${Math.round(top)}px`;
       surface.style.insetInlineStart = `${Math.round(left)}px`;
       return;

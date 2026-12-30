@@ -62,7 +62,8 @@ A menu, an overflow menu, a dropdown's or combo box's list and a date
 picker's calendar open 8px from their button or field, as the header's menus
 stand 8px off the bar: below it, or above it where there is no room below.
 A submenu stands 8px off the side of its menu, right or left, with its first
-item level with the item that opened it.
+item level with the item that opened it. A right-click menu and a submenu stop
+16px from the window's foot and side, where the page's panes do.
 Inside the list, items stand 4px in from its edge, and a menu's labels start
 36px in, after one 16px column that holds a row's check or its icon. A menu
 whose choices carry icons, such as a colour with its swatch, keeps a column

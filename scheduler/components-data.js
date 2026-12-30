@@ -418,9 +418,9 @@
     const one = (name, note, b, more = {}) => ({ name, note, days: 3, rows: [row('101', b)], ...more });
     const road = {
       id: 'road', title: 'Out on the road',
-      intro: 'While its vehicle is out, a bar is drawn as any bar is, and each driver\'s seat ends in a square of what Samsara has them doing.',
+      intro: 'While its vehicle is out, a bar is drawn as any bar is, and each driver\'s name follows a square of what Samsara has them doing.',
       samples: [
-        one('At the wheel', 'The driver at the wheel, a green D.', live('Lakeview High School')),
+        one('At the wheel', 'The driver at the wheel, a D.', live('Lakeview High School')),
         one('Two drivers', 'Each by their duty: D at the wheel and SB in the sleeper berth.', live('Riverbend Seniors', {
           span: 1, crew: [['d2', 'driver', 'confirmed'], ['d3', 'co-driver', 'confirmed']],
           bus: { drivers: [driver('d2', { left_ms: 48 * MIN }), driver('d3', { duty: 'sleeper', wheel: false, left_ms: 9 * HOUR, rest_since: new Date(now - 3 * HOUR - 15 * MIN).toISOString() })] } })),
@@ -575,7 +575,7 @@
     const stateBars = (more, dest, count) => row('101',
       ...stateTrips(count).map(([, b], start) => ({ ...b, trip: { ...b.trip, destination: dest }, start, span: 1, ...more })));
     const alertMarks = { name: 'Every alert mark', days: 1, bare: true, wide: true, rows: stateRows('alerts'),
-      note: 'Updates with no update and with its age, its dot red for a mistake and yellow for a problem or another need, a trip back with nothing paid, and a cancelled trip\'s tag.' };
+      note: 'Updates with no update and with its age, solid red for a mistake and solid yellow for a problem or another need, a trip back with nothing paid, and a cancelled trip\'s tag.' };
     const tagMarks = { name: 'Every tag', days: 1, bare: true, wide: true, rows: stateRows('tags'),
       note: 'The way a leg goes, which leg it is, and a trip back\'s billing.' };
     const seatMarks = { name: 'Every seat mark', days: 1, bare: true, wide: true, rows: stateRows('seats', 4),

@@ -364,7 +364,7 @@
    apple-dark's Layer 03 is its board, so its head stays Layer 02 with the
    tail its trips' own, 90% of the fill on black. Rux 100's is the
    card its bus and driver are, below. */
-:is([data-theme="white"], [data-theme="g10"], [data-theme="g90"], [data-theme="g100"], [data-theme="apple-dark"]) .scheduler-bar.scheduler-bar--back {
+:is([data-theme="white"], [data-theme="g10"], [data-theme="g90"], [data-theme="g100"], [data-theme="apple-dark"]) :is(.scheduler-bar, .scheduler-legend__swatch).scheduler-bar--back {
   --scheduler-bg: var(--rux-layer-02);
   --scheduler-hover: var(--rux-layer-hover-02);
 }
@@ -379,7 +379,7 @@
    with no edge in a theme whose bars wear none, takes the layer's accent
    grey for its head and its hover for the hover and the tail, as its
    coloured trips' tails are their hover. */
-[data-theme="apple-light"] .scheduler-bar.scheduler-bar--back {
+[data-theme="apple-light"] :is(.scheduler-bar, .scheduler-legend__swatch).scheduler-bar--back {
   --scheduler-bg: var(--rux-layer-accent-01);
   --scheduler-hover: var(--rux-layer-accent-hover-01);
   --scheduler-tail: var(--rux-layer-accent-hover-01);
@@ -389,7 +389,7 @@
    inside the theme's strong border, which has to draw the bar alone. Its
    fill is that surface rather than clear, because a seat's role is cut out
    of it. The line is an outline at the lowest weight, so focus draws over it. */
-[data-theme] .scheduler-bar.scheduler-bar--cancelled {
+[data-theme] :is(.scheduler-bar, .scheduler-legend__swatch).scheduler-bar--cancelled {
   --scheduler-bg: var(--rux-layer);
   --scheduler-hover: var(--rux-layer-hover);
   --scheduler-border: var(--rux-border-strong-01);
@@ -524,14 +524,35 @@
   --scheduler-road-sign-inner: none;
 }
 /* Its orange and its yellow are one amber, which is kept for what asks
-   something of the office, so a duty that works, the ordinary one on the
-   road, is white, 11 to 1 on the green, and one that does not is the
-   neutral grey, 4.3. */
-[data-theme="rux-100"] {
-  --scheduler-duty-working: var(--rux-text-on-color);
-  --scheduler-duty-idle: var(--rux-status-gray);
+   something of the office, so its duty squares are told by their fill, in
+   white, 7 to 1 on the green at its brightest: solid for a duty that works,
+   and a line round its letters for one that does not, the sleeper berth and a
+   rest among them. Red alone keeps its colour, for a driver Samsara does not
+   have or has over hours, in the same line, since it is 2.3 on the green
+   hovered or selected. */
+[data-theme="rux-100"] { --scheduler-duty-working: var(--rux-text-on-color); }
+[data-theme="rux-100"] .scheduler-crew__state[data-duty] > svg:is([data-badge="idle"], [data-badge="blue"]) {
+  --rux-icon-badge: transparent;
+  --rux-icon-inner: var(--rux-text-on-color);
 }
-/* Hovered or selected it is the green 500, a longer step up than the other
+[data-theme="rux-100"] .scheduler-crew__state[data-duty] > svg:is([data-badge="idle"], [data-badge="blue"], [data-badge="red"]) {
+  outline: 1px solid var(--rux-text-on-color);
+  outline-offset: -1px;
+}
+/* A rest wears the square of the duty it is, so the legend leaves its row out
+   there: the driver tile's own row says when it ends. */
+[data-theme="rux-100"] .scheduler-legend__row:has(> [data-duty="off"] > svg[data-badge="blue"]) { display: none; }
+/* Geist dark's text on a colour is black, as its letters in a square are, so
+   a duty that does not work takes its own light text. */
+[data-theme="geist-dark"] { --scheduler-duty-idle: var(--rux-text-primary); }
+/* A mistake's red is as dark or as light as the green of a trip under way in
+   every theme but Rux 100, 1 to 1.4, so its bubble there keeps the bar's ink
+   and the slash takes the red. */
+[data-theme]:not([data-theme="rux-100"]) .scheduler-bar.scheduler-bar--green[data-progress] .scheduler-bar__chat > svg[data-badge="red"] {
+  --rux-icon-badge: currentColor;
+  --rux-icon-inner: var(--rux-status-red);
+}
+/* Rux 100's green, hovered or selected, is the 500, a longer step up than the other
    hues' 500 is, so a card's readings and what asks something of the office
    are said in their 1000s there, 6 to 1 at the least, where the 900s hold
    3.3. The trip's own words are white, so of these it has the warning alone. */
@@ -540,15 +561,19 @@
   .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
   --scheduler-road-warning: var(--geist-amber-1000);
 }
+/* A mistake's red bubble there is the road's own light red, as 2.3 to 1 would
+   lose it. */
+[data-theme="rux-100"] .scheduler-bar.scheduler-bar--green[data-progress]:is(:hover, [aria-current="true"], .scheduler-bar--same-trip) .scheduler-bar__chat > svg[data-badge="red"] {
+  --rux-icon-badge: var(--scheduler-road-error);
+}
 [data-theme="rux-100"] :is(.scheduler-avail__name[data-on-trip]:is(:hover, :has(.rux--popover--open)),
   .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
   --scheduler-road-ink: var(--geist-green-1000);
   --scheduler-road-low: var(--geist-amber-1000);
   --scheduler-road-error: var(--geist-red-1000);
 }
-/* A swatch has the edge its trip has, and a phone's 4px band is the words'
-   green on every day, since the fill is too near the page to be seen there. */
-[data-theme="rux-100"] .scheduler-legend__swatch[data-swatch="out"] { box-shadow: inset 0 0 0 1px var(--scheduler-road-edge); }
+/* A phone's 4px band is the words' green on every day, since the fill is too
+   near the page to be seen there. */
 [data-theme="rux-100"] .scheduler-wk__trip[data-out] > .scheduler-wk__pip { background: var(--scheduler-road-ink); }
 /* A phone's list has only a 4px band to say a trip's colour in, and where a
    theme fills its bars with a tint that is too near the page to be seen
@@ -1479,7 +1504,7 @@
    goes one, since a selection has to be found from across the board. The line
    is an outline at the lowest weight, as a coloured trip's edge is, so focus
    draws over it. */
-[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
+[data-theme="rux-100"] :is(.scheduler-bar, .scheduler-legend__swatch):is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-tail: initial;
   --scheduler-bg: var(--scheduler-tile-fill);
   --scheduler-hover: var(--r100-fill-3);
@@ -1493,7 +1518,7 @@
 /* A cancelled trip's line is the hovered line's grey, since the theme's lines
    are quieter than Carbon's strong border, and it rests on nothing, so it has
    no shadow. */
-[data-theme="rux-100"] .scheduler-bar.scheduler-bar--cancelled {
+[data-theme="rux-100"] :is(.scheduler-bar, .scheduler-legend__swatch).scheduler-bar--cancelled {
   --scheduler-bg: var(--r100-panel);
   --scheduler-hover: var(--r100-raised);
   --scheduler-border: var(--r100-line-hover);

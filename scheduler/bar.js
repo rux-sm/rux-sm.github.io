@@ -32,7 +32,7 @@
    before the trip ran, and `cancelledTag()` a cancelled trip's mark.
    `tagsEl({ kind, number, legs, split })` is the leg's tag after the
    destination's name, and `chatTag(latest, alert)` the bar's one mark,
-   Updates' bubble with the newest update's age and a dot for an alert.
+   Updates' bubble with the newest update's age, solid for an alert.
    `crewEl(c, stage, clash)` is one crew member as the drivers row draws
    them, `clash` the clashes.js entries in their way, `partnerEl(assign, partner, stage)` the partner covering a bus in
    their place, `crewGlyph(c, stage)` the glyph before their name and
@@ -199,13 +199,15 @@
      problem is read with the trip's name, where the bus and driver tiles put
      theirs: Updates' bubble, plain, with no lines, and the newest update's
      age beside it, `latest` the newest update or null. A trip with
-     something wrong has the bubble drawn cut round a dot, `alert` its `{ tone, name, words, count }`: red
-     for a mistake, yellow for a problem, for any other need the tip lists,
+     something wrong has the bubble solid in the alert's colour with its mark,
+     `alert` its `{ tone, name, words, count }`: red and the error's slash
+     for a mistake, yellow and the warning's "!" for a problem, for any other need the tip lists,
      however far off the trip is, or for a trip back with nothing paid and
      no PO. The mark keeps its tone on
      `data-tone`. A press opens the trip's tip, what is wrong first and then
      its updates, on a cancelled trip too. It has no hover label: its
      accessible name says both. */
+  const CHAT_ALERT = { error: { href: '#r-chat--error', badge: 'red' }, warning: { href: '#r-chat--warning', badge: 'yellow' } };
   function chatTag(latest, alert = null) {
     const chat = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag');
     chat.type = 'button';
@@ -216,7 +218,7 @@
       alert ? `${alert.name ?? 'Alerts'}: ${alert.words}` : null,
       `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`,
     ].filter(Boolean).join('. '));
-    chat.append(svgUse(alert ? '#r-chat--dot' : '#r-chat--plain', '16', '0 0 32 32'));
+    chat.append(alert ? glyphEl({ ...CHAT_ALERT[alert.tone], box: '0 0 32 32' }) : svgUse('#r-chat--plain', '16', '0 0 32 32'));
     if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
     return chat;
   }
@@ -944,6 +946,6 @@
   }
 
   window.SchedulerBar = {
-    draw, standCrew, placeName, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, officeDayOf,
+    draw, standCrew, placeName, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, CHAT_ALERT, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, officeDayOf,
   };
 })();

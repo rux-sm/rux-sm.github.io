@@ -55,8 +55,8 @@ What each mark measures today, for the legend:
     trip.
 - An outline person is a driver who is part-time, contract or seasonal. A
   solid one is full-time.
-- `1d` beside the comment icon is the age of the newest update. Its red dot
-  is the trip's worst alert.
+- `1d` beside the comment icon is the age of the newest update. The
+  icon turns solid red or yellow for the trip's worst alert.
 - `ON`, `OFF` and `D` are the driver's Samsara duty status. `OFF` in white
   means off duty and resting, not off the trip.
 - `No relief` is an empty relief seat on a trip under way.

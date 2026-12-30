@@ -175,7 +175,7 @@ const STATE_CODES = { '#i-radio-button': 'ASGN', '#i-pending--filled': 'SENT', '
   '#r-duty--driving': 'D', '#r-duty--on': 'ON', '#r-duty--yard': 'YM', '#r-duty--sleeper': 'SB', '#r-duty--off': 'OFF', '#r-duty--personal': 'PC', '#r-duty--none': '?' };
 const codeOf = p => p ? STATE_CODES[[...p.walk()].find(n => n.tagName === 'USE')?.getAttribute('href')] ?? null : null;
 const badgeOf = p => p?.querySelector('svg')?.dataset.badge ?? null;
-// The dot a bar's Updates mark wears for a problem, its colour and its words; paperwork further off is none.
+// The alert a bar's Updates mark wears for a problem, its colour and its words; paperwork further off is none.
 const mark = bar => {
   const m = bar.querySelector('.scheduler-bar__chat');
   const said = m?.getAttribute('aria-label') ?? '';
@@ -231,14 +231,14 @@ expect('either side of the week', drawn('trip-bar', 'Either side of the week').m
 const [back] = drawn('trip-bar', 'Back at the yard');
 expect('a trip back stays put and raises no alert, though its record lacks miles and pay', [back.classList.contains('scheduler-bar--back'), mark(back)],
   [true, null]);
-expect('a trip back keeps only the alert it had before it ran, nothing paid and no PO, the yellow dot on its Updates mark, and wears Paid, Invoiced or nothing last at the same row\'s end',
+expect('a trip back keeps only the alert it had before it ran, nothing paid and no PO, its Updates mark solid yellow, and wears Paid, Invoiced or nothing last at the same row\'s end',
   drawn('trip-bar', 'Back at the yard').map(b => {
     const chat = b.querySelector('.scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__chat');
     const billed = b.querySelector('.scheduler-bar__end > .scheduler-bar__billed:last-child');
     return [chat.dataset.tone ?? null, chat.getAttribute('aria-label').split('. Updates: ')[0].replace(/^Updates: .*/, '') || null,
       [...chat.walk()].find(n => n.tagName === 'USE')?.getAttribute('href') ?? null, billed?.dataset.billed ?? null, billed ? text(billed, '.rux--tag__label') : null];
   }),
-  [['warning', 'Close-out: PO or payment missing', '#r-chat--dot', null, null],
+  [['warning', 'Close-out: PO or payment missing', '#r-chat--warning', null, null],
     [null, null, '#r-chat--plain', 'paid', 'Paid'],
     [null, null, '#r-chat--plain', 'invoiced', 'Invoiced'],
     [null, null, '#r-chat--plain', null, null]]);
@@ -391,10 +391,10 @@ expect('each empty seat inside fourteen days is an alert the badge counts',
 }
 expect('an empty seat further off is one of the trip\'s other needs',
   Bar.alertsOf({}, { openSeats: ['Driver missing'] }).filter(a => a.spot === 'seat-open').map(a => [a.row, a.words]), [['scheduler-card__asks', 'Driver missing']]);
-expect('the alert\'s dot is on the Updates mark at the destination row\'s end, the bubble cut round it', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => {
+expect('the alert is the Updates mark at the destination row\'s end, the bubble solid with its own mark in its own colour', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => {
     const chat = drawn('alerts', n)[0].querySelector('.scheduler-bar__dest > .scheduler-bar__end:last-child > .scheduler-bar__chat');
-    return [!!chat, [...chat.walk()].find(x => x.tagName === 'USE')?.getAttribute('href')];
-  }), alerts.filter(n => mark(drawn('alerts', n)[0])).map(() => [true, '#r-chat--dot']));
+    return [!!chat, [...chat.walk()].find(x => x.tagName === 'USE')?.getAttribute('href'), badgeOf(chat)];
+  }), alerts.map(n => mark(drawn('alerts', n)[0])).filter(Boolean).map(m => (m.startsWith('red') ? [true, '#r-chat--error', 'red'] : [true, '#r-chat--warning', 'yellow'])));
 expect('a partner wears a driver\'s answer after its name: yellow dots until it confirms, the green check once it has and while the trip runs, the outline check once it is back',
   [[false, null], [true, null], [true, 'out'], [true, 'back']].map(([ok, stage]) => {
     const seat = Bar.partnerEl({ partner_id: 'p1', partner_confirmed: ok }, { name: 'Valley Coach' }, stage);

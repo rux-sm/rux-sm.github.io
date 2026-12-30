@@ -21010,17 +21010,27 @@
       part.append(el('h3', 'scheduler-legend__title', title), list);
       return part;
     };
-    const swatch = kind => { const s = el('span', 'scheduler-legend__swatch'); s.dataset.swatch = kind; return s; };
+    // A trip's fill and edge, by its bar's class; a green one is on the road.
+    const swatch = look => {
+      const s = el('span', `scheduler-legend__swatch scheduler-bar--${look}`);
+      if (look === 'green') s.dataset.progress = '';
+      return s;
+    };
+    const confirmed = standardHueOf({ confirmed: true });
     const term = words => el('span', 'scheduler-legend__term', words);
-    const icon = (href, tone = null) => { const s = svgUse(href, '16', '0 0 32 32'); if (tone) s.dataset.tone = tone; return s; };
+    const icon = href => svgUse(href, '16', '0 0 32 32');
     // An alert's icon drawn in its colour, as a bus's tile off a trip has it.
     const line = (href, tone) => { const s = icon(href); s.dataset.line = tone; return s; };
     const seat = (key, tone = null) => RoadBar.stateEl(key, tone);
     const RL = Live.READY_MS / 60e3;
     box.replaceChildren(
       group('A trip', [
-        row(swatch('out'), 'Green: Samsara has seen the bus leave the yard, and it is not back. A bus still in the yard stays its own colour, whatever the clock says.'),
+        row(swatch('amber'), 'Amber: a placeholder, holding the days before anything is booked.'),
+        row(swatch('red'), 'Red: not confirmed yet.'),
+        row(swatch(confirmed), confirmed === 'gray' ? 'Gray: confirmed, as Confirmed trips in gray draws it.' : 'Blue: confirmed.'),
+        row(swatch('green'), 'Green: Samsara has seen the bus leave the yard, and it is not back. A bus still in the yard stays its own colour, whatever the clock says.'),
         row(swatch('back'), 'Grey: the bus is back at the yard.'),
+        row(swatch('cancelled'), 'Hollow, its name struck out: cancelled.'),
         row(icon('#i-location'), 'Before a grey bar\'s return: the time Samsara saw the bus back, on a trip with none planned.'),
         row(svgUse('#i-user', '16', '0 0 16 16'), 'Before a grey bar\'s return: the time the office marked the bus back.'),
         row(term('Sun 6:46a'), 'While it is out, the times are what happened: when it left the yard, its day first when that was not today.'),
@@ -21030,7 +21040,8 @@
         row(term('No times'), 'The trip has no times yet. It stands out once the trip leaves within a week.'),
         row(term('Not out 12m'), `Still in the yard past its yard-out by more than ${Road.LATE_MIN} minutes.`),
         row(term('12m late'), 'Late to the spot, as the drive from where it is says.'),
-        row(icon('#r-chat--dot', 'warning'), 'The dot on Updates is the trip\'s worst alert, red or yellow; 1d beside it is how old the newest update is.'),
+        row(window.SchedulerBar.glyphEl({ ...window.SchedulerBar.CHAT_ALERT.error, box: '0 0 32 32' }), 'A mistake to put right, such as a bus that does not fit or a missing driver.'),
+        row(window.SchedulerBar.glyphEl({ ...window.SchedulerBar.CHAT_ALERT.warning, box: '0 0 32 32' }), 'Something the trip still needs, such as a hotel or a payment. 1d beside it is how old the newest update is.'),
       ]),
       group('Each seat, from ' + RL + ' minutes before yard-out', [
         ...['driving', 'on', 'yard', 'sleeper', 'off', 'personal'].map(key => row(seat(key), RoadBar.DUTY[key].word)),
@@ -21051,7 +21062,7 @@
         row(line('#r-gas-station--tint', 'low'), `The fuel: the pump fills as far as the tank, and turns orange at ${BusHead.FUEL.low}% and red at ${BusHead.FUEL.critical}%.`),
         row(line('#r-engine--tint', 'warning'), 'Something is wrong with the bus itself, in its tip. Red is an engine stop lamp, an unsafe inspection, a critical DEF or out of service.'),
         row(line('#r-document--tint', 'warning'), 'A paper expires within 45 days, red once one has expired. On a green bus each of these is filled with its colour.'),
-        row(swatch('out'), 'Green while the bus is out on a trip, as its bar is.'),
+        row(swatch('green'), 'Green while the bus is out on a trip, as its bar is.'),
       ]),
       group('Each driver', [
         row(icon('#i-user'), 'An outline person: part-time, contract or seasonal.'),
@@ -21059,7 +21070,7 @@
         row(line('#r-time--tint', 'critical'), 'Over their hours, out of hours, or on the wrong hours rules in Samsara.'),
         row(line('#r-coach--side--tint', 'warning'), 'Logged out of their bus, red when logged into another bus.'),
         row(line('#r-send--tint', 'warning'), 'A trip not sent to them, or changed since they said yes.'),
-        row(swatch('out'), 'Green while their bus is out on their trip. There each sign is filled with its colour.'),
+        row(swatch('green'), 'Green while their bus is out on their trip. There each sign is filled with its colour.'),
         row(icon('#i-asleep'), 'Resting, on a trip or off one. Ready at 3:11p is when their eight hours of rest end, and the bar fills until then. Rested, the tile is their name alone, or says Rested on a trip.'),
         row(term('Logged out'), `On a trip, or within ${RL} minutes of its yard-out, and not logged into their bus. It goes once the bus is back.`),
         row(term('1h'), 'Driving time left, amber under two hours. The bar is how much of the ten hours is left.'),

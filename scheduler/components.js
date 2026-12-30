@@ -169,7 +169,7 @@
      makes it with, one line to each kind, a mark that is only an icon
      paired with its words:
      - alerts, the destination row's end: Updates' mark with no update and
-       with the newest one's age, then with its dot, red for a mistake and
+       with the newest one's age, then solid, red for a mistake and
        yellow for a problem or another need; a trip back
        with nothing paid; and a cancelled trip's tag;
      - tags, after the destination's name and at its row's end: the way a

@@ -1524,8 +1524,10 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    takes its close-out. A cancelled trip, on the Cancelled row, is read and
    not worked, so its words take the same inks, and theme.css hollows its
    bar. Both take their inks from the tokens rather than a fade, so no line
-   is dimmed twice, and a hue's own track ink goes with the hue. */
-.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
+   is dimmed twice, and a hue's own track ink goes with the hue. The
+   legend's swatch of either takes its colours here and in theme.css, as
+   one of a trip on the road does below. */
+:is(.scheduler-bar, .scheduler-legend__swatch):is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-bg: var(--rux-layer-03);
   --scheduler-hover: var(--rux-layer-hover-03);
   --scheduler-fg: var(--rux-text-secondary);
@@ -1724,7 +1726,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    where it has none. A theme whose road green is a tint gives the inks its
    bus's card takes, `--scheduler-road-ink`, `-strong` and `-warning`.
    road-bar.js sets `data-progress` while the bus is out. */
-.scheduler-bar.scheduler-bar--green[data-progress] {
+:is(.scheduler-bar, .scheduler-legend__swatch).scheduler-bar--green[data-progress] {
   --scheduler-live-ink: var(--scheduler-road-ink, var(--scheduler-ink-on-green, var(--rux-text-inverse)));
   --scheduler-bg: var(--scheduler-road-fill, var(--rux-status-green));
   --scheduler-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--scheduler-road-fill, var(--rux-status-green)), var(--scheduler-live-ink) 12%));
@@ -1909,11 +1911,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar > :is(.scheduler-bar__dest, .scheduler-bar__times, .scheduler-bar__drivers),
 .scheduler-bar__drivers > .scheduler-bar__crew { overflow: clip; overflow-clip-margin: var(--rux-spacing-03); }
 .scheduler-bar__cancelled > svg { color: var(--rux-status-red); }
-/* Updates' dot, chat--dot's inner shape, in the status colour of what is
-   wrong: red for a mistake, yellow for a problem. The bubble keeps the
-   mark's ink. */
-.scheduler-bar__chat[data-tone="error"] > svg { --rux-icon-inner: var(--rux-status-red); }
-.scheduler-bar__chat[data-tone="warning"] > svg { --rux-icon-inner: var(--rux-status-yellow); }
 /* A row's words, which the customer row holds in one box that
    runs the trip's length; see the rows' widths below. */
 .scheduler-bar__run { display: flex; gap: inherit; min-inline-size: 0; }
@@ -2762,7 +2759,7 @@ svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }
 svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
 /* A duty that works is orange, not green, as the bar is green while the bus
    is out, and one that does not is the light text's white, as nothing is
-   running. A theme whose orange is its yellow sets its own pair. */
+   running. A theme whose orange is its yellow sets its own. */
 svg[data-badge="working"] { --rux-icon-badge: var(--scheduler-duty-working, var(--rux-status-orange)); }
 svg[data-badge="idle"] { --rux-icon-badge: var(--scheduler-duty-idle, var(--rux-text-on-color)); }
 /* The symbol in a badge is the mark inside every filled
@@ -2784,8 +2781,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* THE LEGEND, the view menu's What the colours mean, which data.js fills
    from the marks' own tables: a group for each part of the board, its
    heading over rows of a mark, 16px or a few words in the mark's type, and
-   what it says. A swatch is a bar's colour; an alert's dot takes the
-   status yellow it wears on the board. */
+   what it says. A swatch wears the class of the trip it stands for, so it
+   is that trip's fill and edge in every theme. */
 .scheduler-legend { display: grid; gap: var(--rux-spacing-06); }
 .scheduler-legend__title {
   margin: 0 0 var(--rux-spacing-03);
@@ -2797,7 +2794,6 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-legend__list { display: grid; gap: var(--rux-spacing-03); margin: 0; padding: 0; list-style: none; }
 .scheduler-legend__row { display: grid; grid-template-columns: 6rem 1fr; align-items: start; gap: var(--rux-spacing-04); color: var(--rux-text-secondary); }
 .scheduler-legend__row > :first-child { justify-self: start; color: var(--rux-text-primary); }
-.scheduler-legend__row > svg[data-tone="warning"] { --rux-icon-inner: var(--rux-status-yellow); }
 .scheduler-legend__row > svg[data-line="warning"] { color: var(--scheduler-head-low); }
 .scheduler-legend__row > svg[data-line="critical"] { color: var(--scheduler-head-critical); }
 .scheduler-legend__row > svg[data-line="low"] { color: var(--rux-status-orange); }
@@ -2808,9 +2804,14 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   letter-spacing: var(--rux-label-01-letter-spacing);
   white-space: nowrap;
 }
-.scheduler-legend__swatch { display: block; inline-size: var(--rux-spacing-07); block-size: var(--rux-spacing-05); }
-.scheduler-legend__swatch[data-swatch="out"] { background: var(--scheduler-road-fill, var(--rux-status-green)); }
-.scheduler-legend__swatch[data-swatch="back"] { background: var(--rux-layer-accent-01); }
+.scheduler-legend__swatch {
+  display: block;
+  inline-size: var(--rux-spacing-07);
+  block-size: var(--rux-spacing-05);
+  background: var(--scheduler-bg);
+  outline: 1px solid var(--scheduler-border);
+  outline-offset: -1px;
+}
 
 /* ON A BAR LONGER THAN A DAY the rows keep to the width a one-day bar gives
    them: one day of this bar, worked out as the bar's own width is, less the

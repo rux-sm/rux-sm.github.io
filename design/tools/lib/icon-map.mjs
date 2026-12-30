@@ -97,8 +97,9 @@ export const ICONS = {
   'caret--up': { material: 'arrow_drop_up', rux: null },
   'caution': { material: 'warning', rux: null },
   'chat': { material: 'chat', rux: null },
-  'chat--plain': { material: 'chat_bubble', rux: 'chat--plain' },  // A trip's updates on its bar: Carbon's bubble with no lines, so its alert version differs by its dot alone.
-  'chat--dot': { material: 'mark_chat_unread', rux: 'chat--dot' },  // A trip's updates with something wrong: the bubble, its corner cut round a dot that takes the alert's colour.
+  'chat--plain': { material: 'chat_bubble', rux: 'chat--plain' },  // A trip's updates on its bar: Carbon's bubble with no lines, which an alert fills.
+  'chat--error': { material: null, rux: 'chat--error' },  // A trip's updates with a mistake: the bubble solid, with the slash of Carbon's error circle.
+  'chat--warning': { material: null, rux: 'chat--warning' },  // A trip's updates with something still needed: the bubble solid, with the "!" of Carbon's warning circle.
   'checkmark': { material: 'check', rux: null },
   'checkmark--filled': { material: 'check_circle-fill', rux: null },
   'checkmark--outline': { material: 'check_circle', rux: null },

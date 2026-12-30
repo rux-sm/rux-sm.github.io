@@ -20,16 +20,21 @@ A seat's mark is Carbon's own solid status glyph, with its symbol in the
 dark inner ink, as an alert's is, and is the same for every seat, whose label
 says its role; this folder draws only the marks Carbon lacks.
 
-A driver's duty while the bus is out, `duty--*`, is a solid square from 2 to
-30 drawn in any colour with Samsara's letters for it on top in another, so
+A driver's duty while the bus is out, `duty--*`, is a solid square that fills
+its box, so its letters have 4 clear of a line drawn round it, in any colour
+with Samsara's letters for it on top in another, so
 the square takes `--rux-icon-badge` and the letters the inner ink. It is told
 at a glance from an answer's circle: D driving, ON on duty, SB sleeper berth,
 OFF off duty, YM yard move and PC personal conveyance, with a question mark
 in the letters' weight for a duty nobody knows. Every square has square
-corners. All seven are drawn in Figma, letters built from strokes 2 wide on
-whole units and centred, every letter 16 high from 8 to 24.
+corners. The letters are built from strokes 2 wide on whole units and centred,
+every letter 16 high from 8 to 24 and no word wider than 20, so OFF's three
+are narrower than ON's two.
 
-`chat--plain` is Carbon's `chat` bubble with no lines inside.
+`chat--plain` is Carbon's `chat` bubble with no lines inside. `chat--error`
+and `chat--warning` are it solid, with the slash and the "!" of Carbon's error
+and warning circles in another colour, so the bubble takes `--rux-icon-badge`,
+the alert's colour, and the mark the inner ink.
 
 `meter--plain` is a dial for a small size: a ring, a solid hub and a needle
 tilted to the upper right, so it is not taken for Carbon's `power`.
@@ -42,7 +47,7 @@ end, every edge on an even unit.
 corner cut away by a circle 12 across centred at 26,6, and a dot 8 across in
 that corner, drawn in another colour so it takes the inner ink, which a page
 sets to the alert's colour: red for a problem, yellow for a warning.
-`chat--dot`, `coach--side--filled--dot` and every vehicle type's are cut from
+`coach--side--filled--dot` and every vehicle type's are cut from
 their icons. `shuttle--filled` is drawn in Figma, Carbon's shuttle solid below
 its windows to match the coach, at the coach's height, 6 to 28; `user--filled--dot` and `user--dot` are drawn in Figma, the person
 moved left so the dot clears the head with no cut.

@@ -98,19 +98,24 @@
   0px to fall back on. A part round by its shape, such as a radio, a toggle
   or Apple's pill buttons, keeps its own value where it is drawn.
 
-  THE SHADOWS. How far a part stands over the page is one of three values,
-  each deeper than the last, in the theme's own `--rux-shadow`:
-  `--frame-shadow-low` for a notice, a tip and a label on a map,
-  `--frame-shadow-lifted` for a window, a dialog and what is selected or
-  held, and `--frame-shadow-menu` for a menu, a list, a calendar and the
-  header's panels, which open over all of those. A list placed by CSS keeps
-  its space from its field as a clear band, so it takes
-  `--frame-shadow-menu-inset`, the menu's drawn 8px in. Carbon has one
-  shadow, the low one, and its own themes and Gray 110 keep it for a menu,
-  because there a menu joins its button and a deeper one would fall across
-  the button. Each value is declared on every theme zone, so it reads that
-  zone's shadow colour. Rux 100 alone has a fourth, `--frame-shadow-rest`,
-  for a pane or a card at rest, read only by rules that name it.
+  THE SHADOWS. A part that floats over the page takes one of three values by
+  its role, in the theme's own `--rux-shadow`: `--frame-shadow-low` for a
+  notice, a tip and a label on a map, `--frame-shadow-lifted` for a window,
+  a dialog, a side panel and what is selected or held, and
+  `--frame-shadow-menu` for a menu, a list, a calendar, a popover and the
+  header's panels, which open over all of those. There are two rules. In a
+  theme that rounds, each value is deeper than the last. In Carbon's own
+  themes and Gray 110 all three are Carbon's one shadow, the low one: there
+  a menu joins its button, so a deeper one would fall across the button, and
+  nothing under a menu may cast a deeper one than it does. A list placed by
+  CSS keeps its space from its field as a clear band, so it takes
+  `--frame-shadow-menu-inset`, the menu's drawn 8px in. A popover's shadow
+  follows its caret, so it is a filter, `--frame-shadow-menu-filter`: the
+  menu's again, each blur halved, because a filter's blur spreads twice as
+  far as a box's. Each value is declared on every theme zone, so it reads
+  that zone's shadow colour. Rux 100 alone has a fourth level,
+  `--frame-shadow-rest`, for a pane or a card at rest, read only by rules
+  that name it.
 
   THE PANE'S EDGE. A theme that edges an app's pane, the box
   `--frame-radius-surface` rounds, says the whole border here as
@@ -244,11 +249,14 @@
 /* shadows (see THE SHADOWS above) */
 :where(:root, [data-theme]) {
   --frame-shadow-low: 0 2px 6px var(--rux-shadow);
-  --frame-shadow-lifted: 0 10px 28px var(--rux-shadow);
+  --frame-shadow-lifted: var(--frame-shadow-low);
   --frame-shadow-menu: var(--frame-shadow-low);
+  --frame-shadow-menu-filter: drop-shadow(0 2px 3px var(--rux-shadow));
 }
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) {
+  --frame-shadow-lifted: 0 10px 28px var(--rux-shadow);
   --frame-shadow-menu: 0 4px 12px var(--rux-shadow), 0 16px 48px var(--rux-shadow);
+  --frame-shadow-menu-filter: drop-shadow(0 4px 6px var(--rux-shadow)) drop-shadow(0 16px 24px var(--rux-shadow));
   --frame-shadow-menu-inset: 0 4px 12px -8px var(--rux-shadow), 0 16px 48px -8px var(--rux-shadow);
 }
 

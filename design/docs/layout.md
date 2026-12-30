@@ -92,18 +92,22 @@ a surface's corner takes its own role's corner.
 
 ## Shadows
 
-How far a part stands over the page is one of the theme's three tokens, read
-by role, each deeper than the last. The kitchen sink's Shadows section shows
-them in every theme.
+A part that floats takes one of the theme's three tokens, by its role. The
+kitchen sink's Shadows section shows them in every theme.
 
-| Down, blur | Token | What takes it |
-| :--- | :--- | :--- |
-| 2px, 6px | `--frame-shadow-low` | a notice, a tip, a label on a map |
-| 10px, 28px | `--frame-shadow-lifted` | a window, a panel in front of the page, a selected or held trip |
-| 4px, 12px with 16px, 48px | `--frame-shadow-menu` | a menu, a field's list, a calendar, the top bar's two panels |
+| Token | What takes it | Rounded themes, down and blur | Carbon's five |
+| :--- | :--- | :--- | :--- |
+| `--frame-shadow-low` | a notice, a tip, a label on a map | 2px, 6px | 2px, 6px |
+| `--frame-shadow-lifted` | a window, a dialog, a side panel, a selected or held trip | 10px, 28px; 8px, 24px in the Apple pair | 2px, 6px |
+| `--frame-shadow-menu` | a menu, a field's list, a calendar, a popover, the top bar's two panels | 4px, 12px with 16px, 48px | 2px, 6px |
 
-**What opens over a part casts a deeper shadow than it does,** so a menu
-reads as over the trip or the window it opened from. In Rux 100 a pane and a
+**The rounded themes have three levels and Carbon's five have one.** The
+rounded are Rux 100, Geist dark, Ant dark and the Apple pair; Carbon's are
+White, Gray 10, 90 and 100, with Gray 110. Carbon draws one shadow, and there
+a menu joins its button, so a deeper one would fall across the button.
+
+**What opens over a part never casts a shallower shadow than it does,** so a
+menu reads as over the trip or the window it opened from. In Rux 100 a pane and a
 card at rest wear `--frame-shadow-rest`, the low shadow under a line of light
 along the top edge; in the other themes a part level with the page casts none. A bar that stays while its content scrolls under it takes
 `frame-sticky`'s own shadow, which says only that something is under it.

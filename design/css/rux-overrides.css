@@ -206,6 +206,41 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
 }
 .rux--dropdown--inline.rux--dropdown--open[data-attached] > .rux--list-box__menu { clip-path: inset(0 -6px -6px -6px); }
 
+/* EVERY PART THAT FLOATS TAKES ITS ROLE'S SHADOW, the one of the theme's three
+   that css/rux-theme.css, THE SHADOWS, gives that role. Carbon types a size or
+   a black of its own on each of these, and none on a dialog, so two parts at
+   one height would cast different shadows. Carbon's menus and lists already
+   cast the low one in the theme's colour, and a rounded theme deepens them
+   below. Carbon's own specificity throughout, so an app that stands a panel
+   level with its page still takes the shadow off. */
+.rux--modal-container,
+.rux--dialog-container,
+.rux--side-panel,
+.rux--side-panel:not(.rux--side-panel--has-overlay) {
+  box-shadow: var(--frame-shadow-lifted);
+}
+.rux--toast-notification,
+.rux--actionable-notification--toast {
+  box-shadow: var(--frame-shadow-low);
+}
+.rux--date-picker--next .rux--date-picker__calendar,
+.rux--notifications-panel__container,
+.rux--popover--tab-tip.rux--popover--open .rux--popover--tab-tip__button,
+.rux--header__menu-title[aria-expanded=true] + .rux--header__menu {
+  box-shadow: var(--frame-shadow-menu);
+}
+/* A tab tip's button joins its popover, so it stands over the popover's shadow
+   and its own stops at its foot, as the header's open button does below. */
+.rux--popover--tab-tip.rux--popover--open .rux--popover--tab-tip__button {
+  z-index: 6001;
+  clip-path: inset(-6px -6px 0 -6px);
+}
+/* A popover casts one where Carbon's `--drop-shadow` asks for it, which a
+   tooltip never does. */
+.rux--popover--drop-shadow .rux--popover {
+  filter: var(--frame-shadow-menu-filter);
+}
+
 /* A HIDDEN MODAL FOOTER MUST NOT RENDER, the same rule again: a window that
    has buttons in one use and none in another hides its footer, and Carbon's
    `.rux--modal-footer { display: flex }` is an author declaration the
@@ -2837,11 +2872,6 @@ a.rux--header__name,
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
-/* A POPOVER FLOATS AS A MENU DOES, so it keeps its ring and casts the menu's
-   shadow. A tooltip is the inverse surface and needs neither. */
-[data-theme^="apple-"] .rux--popover-content:not(.rux--tooltip-content) {
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), var(--frame-shadow-menu);
-}
 /* THE NAV'S ROWS ARE ROUNDED AND STAND OFF ITS EDGES, and the page you are
    on is the row's fill alone: a Mac's sidebar marks its selection with a
    rounded fill and no bar. The row is 8px in from each side and keeps its
@@ -2880,13 +2910,9 @@ a.rux--header__name,
 [data-theme="apple-dark"] a.rux--side-nav__link:is([aria-current=page], .rux--side-nav__link--current) {
   background-color: var(--rux-background-active);
 }
-/* A DIALOG FLOATS TOO, over the dimmed page, and casts a window's shadow. Its
-   close button stands 12px clear of the corner as a circle, the theme's
-   control size, as a Mac's dialog keeps its close: Carbon's fills the corner
-   as a 48px square. */
-[data-theme^="apple-"] .rux--modal-container {
-  box-shadow: var(--frame-shadow-lifted);
-}
+/* A DIALOG'S CLOSE BUTTON stands 12px clear of the corner as a circle, the
+   theme's control size, as a Mac's dialog keeps its close: Carbon's fills the
+   corner as a 48px square. */
 [data-theme^="apple-"] .rux--modal-close-button {
   inset-block-start: var(--rux-spacing-04);
   inset-inline-end: var(--rux-spacing-04);
@@ -3117,7 +3143,12 @@ a.rux--header__name,
 /* Each wears a 1px ring in that line inside its edge, as Geist edges every
    floating surface, so a menu still stands off what it opens over, a panel,
    a tile or a trip, and its edge is level with its button's. Carbon's sizes
-   stay, and the shadow is the theme's menu shadow. */
+   stay, and the shadow is the theme's menu shadow. A popover's shadow is on
+   its frame, so its surface wears the ring alone; a high-contrast one is the
+   inverse surface, which stands off everything without a line. */
+[data-theme="rux-100"] .rux--popover-container:not(.rux--popover--high-contrast) > .rux--popover > .rux--popover-content {
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle);
+}
 [data-theme="rux-100"] .rux--menu {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle), var(--frame-shadow-menu);
 }
@@ -3125,12 +3156,11 @@ a.rux--header__name,
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle), var(--frame-shadow-menu-inset);
 }
 /* A dialog and a side panel stand in front of a pane, so each is the window's
-   grey, a step over it, and casts the window's shadow. Carbon paints a side
-   panel's parts with layer-01 by name, so that is what moves. */
+   grey, a step over it. Carbon paints a side panel's parts with layer-01 by
+   name, so that is what moves. */
 [data-theme="rux-100"] :is(.rux--modal-container, .rux--dialog-container, .rux--side-panel) {
   --rux-layer-01: var(--r100-window);
   --rux-layer: var(--r100-window);
-  box-shadow: var(--frame-shadow-lifted);
 }
 /* A menu's chosen choice stands on that selected colour, as a dropdown's
    chosen option does, where Carbon's menu marks it with its check alone,
@@ -3470,12 +3500,6 @@ a.rux--header__name,
 [data-theme="rux-100"] .rux--date-picker--next .rux--date-picker__month-nav { border-radius: var(--frame-radius-control); }
 [data-theme="rux-100"] :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before { border-radius: inherit; }
 [data-theme="rux-100"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button) { border-radius: 0 var(--frame-radius-control) 0 0; }
-
-/* A Rux 100 toast's shadow is the theme's shadow token, Geist's backdrop
-   black, where Carbon names a black of its own. */
-[data-theme="rux-100"] .rux--toast-notification {
-  box-shadow: var(--frame-shadow-low);
-}
 
 /* AN ICON ANSWERS THE POINTER, once each time it arrives, on a button that is
    an icon alone, with the move its picture suggests: one that points slides

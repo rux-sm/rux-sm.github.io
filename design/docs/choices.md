@@ -138,10 +138,11 @@ a theme either.
 
 A shadow is one of three, by what the part stands over:
 `--frame-shadow-low` for a notice, a tip or a label on a map;
-`--frame-shadow-lifted` for a window, a dialog and what is selected or held;
-and `--frame-shadow-menu` for what opens over those. Every theme has all
-three, so they need no fallback, and an app types no shadow of its own.
-Rux 100 has a fourth for a part at rest, which `docs/layout.md` describes.
+`--frame-shadow-lifted` for a window, a dialog, a side panel and what is
+selected or held; and `--frame-shadow-menu` for what opens over those. Every
+theme has all three, though in Carbon's own they are one shadow, so they need
+no fallback, and an app types no shadow of its own. Rux 100 has a fourth for a
+part at rest, which `docs/layout.md` describes.
 
 ## Fields — regular or fluid
 

@@ -17789,7 +17789,7 @@
   const barSeats = document.getElementById('scheduler-bar-menu-seats');
   // The check's column shows only in a menu with choices to check, so a list of drivers or seats starts at its icons.
   const subMenu = (label, items, cls = '') => {
-    const menu = el('ul', `rux--menu rux--menu--sm rux--menu--with-icons ${cls}`.trim());
+    const menu = el('ul', `rux--menu rux--menu--sm rux--menu--with-icons scheduler-bar-menu ${cls}`.trim());
     menu.classList.toggle('rux--menu--with-selectable-items', items.some(i => i.matches('.rux--menu-item-radio-group')));
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', label);

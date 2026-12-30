@@ -3036,7 +3036,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The bar menu's Call or text carries the card's Needs bell, in its warning
    colour, while a driver on the bus is to be told of a change; its Open trip,
    Itinerary and Email, and its Forms, carry a note beside the word, such as the
-   trip's number, the invoice's number or Upload. */
+   trip's number, the invoice's number or Upload. Every menu it opens has its
+   least width, so a list of short names is no narrower. */
 .scheduler-bar-menu { min-inline-size: 14rem; }
 .scheduler-bar-menu__due { color: var(--scheduler-mark-warning); }
 .scheduler-bar-menu__due[hidden],

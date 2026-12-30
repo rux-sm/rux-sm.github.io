@@ -1366,6 +1366,9 @@
 }
 [data-theme="rux-100"] .rux--modal-content { padding: var(--scheduler-dialog-side); }
 [data-theme="rux-100"] .rux--modal-footer { border-block-start: 1px solid var(--rux-border-subtle-01); }
+/* A question with nothing under it, as Mark Maria as reminded?, hides its
+   content, so its head and foot meet and the head's line is the one between. */
+[data-theme="rux-100"] .rux--modal-content[hidden] + .rux--modal-footer { border-block-start: 0; }
 /* Its close button is the editor's: 32px, 12px in from the corner, in a head
    56px tall where the title is one line. */
 @media (min-width: 42rem) {

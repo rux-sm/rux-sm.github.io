@@ -7,10 +7,10 @@
 // brought to the same day: the bar's row, trip, leg, assignment, slot,
 // days, lane, classes and words, and the out-of-service marks and stripes.
 // Says too where a bar is drawn twice. Then says whether every bar is its
-// four 18px lines and 8px inside it top and foot, and every open bus row a
+// four 20px lines and 8px inside it top and foot, and every open bus row a
 // whole number of its bar and the 12px between two, whether every box a bus's head or a bar
 // in view paints stands on whole pixels, and whether every driver rail row
-// is 72px with its tile 60px, two of those lines, that 8px and the 4px bar
+// is 76px with its tile 64px, two of those lines, that 8px and the 4px bar
 // 4px under them, while the rail's week is shut, or 44px with its tile 32px while
 // it is open, 6px clear. Last, whether a swipe on the month turns one month,
 // however busy the page, and two swipes two.
@@ -221,9 +221,9 @@ const VIEWS = `(async () => {
   const out = [];
   {
     const lines = 4;
-    /* A bar is its 18px lines, the crew's the last, inside 8px either end;
+    /* A bar is its 20px lines, the crew's the last, inside 8px either end;
        its row is the bar and 4px above and below it. */
-    const bar = lines * 18 + 16;
+    const bar = lines * 20 + 16;
     const v = { lines, bars: [], rows: [], boxes: [], heads: 0, inView: 0, painted: 0, height: null };
     for (const b of sch.querySelectorAll('.scheduler-bar')) {
       const r = b.getBoundingClientRect();
@@ -240,7 +240,7 @@ const VIEWS = `(async () => {
       if (h % (bar + 12)) v.rows.push({ bus, h: +h.toFixed(2) });
       measure(head, bus, v);
     }
-    /* The rail beside four lines: every row 72px, its two-line tile 60px from
+    /* The rail beside four lines: every row 76px, its two-line tile 64px from
        6px, with the week shut; 44px and 32px with it open. */
     {
       let rail = 0;
@@ -249,7 +249,7 @@ const VIEWS = `(async () => {
         if (!b.height) continue;
         rail++;
         const tile = getComputedStyle(n, '::before');
-        const [row, card] = n.closest('.scheduler-aside:not([data-week])') ? [72, '60px'] : [44, '32px'];
+        const [row, card] = n.closest('.scheduler-aside:not([data-week])') ? [76, '64px'] : [44, '32px'];
         if (b.height !== row) v.rows.push({ bus: 'a driver', h: b.height });
         if (tile.top !== '6px' || tile.height !== card) v.rows.push({ bus: 'a driver tile', h: tile.height + ' from ' + tile.top });
       }

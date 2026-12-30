@@ -843,8 +843,8 @@
 [data-theme="rux-100"] .scheduler-bar:not(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__more { color: var(--scheduler-strong, inherit); }
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):not(.scheduler-bar--back, .scheduler-bar--cancelled) :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__join) { color: var(--geist-gray-alpha-1000); }
 /* THE UPDATES MARK IS 24px IN A ROUND THEME, Carbon's extra small button,
-   so its fill reaches past its 18px row and stands as far from the bar's top
-   as from its end, 5px, and clear of the customer's words under it. */
+   so its fill reaches past its 20px row and stands as far from the bar's top
+   as from its end, 6px, and clear of the customer's words under it. */
 :is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .scheduler-bar__end {
   --scheduler-mark-reach: calc((1.5rem - var(--scheduler-row-h)) / 2);
   --scheduler-mark-clear: calc(var(--scheduler-bar-pad-block) - var(--scheduler-mark-reach));

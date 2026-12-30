@@ -5,7 +5,7 @@ type: reference
 # The board's tiles: their sizes
 
 The bus tile, the trip bar and the driver tile on the Mac's board stand on
-one grid of 18px lines. Every measure here is taken in Chrome on the board
+one grid of 20px lines. Every measure here is taken in Chrome on the board
 and is what `scheduler/app.css` draws; what each part says is in
 `scheduler/docs/screen-inventory.md`.
 
@@ -23,9 +23,11 @@ something needs doing:
   wrong, then the paperwork, a missing itinerary or trip contact ahead of the
   rest within the days Settings sets, 14 unless changed.
 - **One per thing,** its worst, shown once; a bus tile on the Mac's board
-  has one for its papers and one for the bus itself.
+  has one for its papers and one for the bus itself, and a driver tile one
+  for their papers, rules and trips and one where what they are doing is wrong.
 - **Spelled out where there is a line for it:** a few words, on a driver
-  tile's second line in the alert's colour, its sign at the end of the first.
+  tile's second line in the alert's colour, after its sign, where the alert is
+  what they are doing now. A paper's is its sign and the days it has left.
 - **An icon in the alert's colour only where the words need opening,** and
   the words are the tooltip's, the tip's and the card's. A trip bar's
   Updates turns solid, red with the slash or yellow with the "!" of that
@@ -33,8 +35,8 @@ something needs doing:
   is the bar's ink with a red slash in every theme but Rux 100. A tile has a sign for each
   kind of alert, the icon's `--tint` twin in outline, red or yellow, as a
   fuel pump is, orange or red: on a bus tile a document for its papers and
-  an engine for the bus itself, and on a driver tile, its worst alone, a
-  document for a licence or medical card, a clock for their hours, a coach
+  an engine for the bus itself, and on a driver tile a
+  page with a cross for a medical card, an ID card for a licence, a clock for their hours, a coach
   for the bus they are not in and send for a trip to send or tell of. On a
   green card, where a line in the colour does not read, each has a black
   outline and is filled with its colour.
@@ -43,19 +45,19 @@ something needs doing:
 
 | Part | Size |
 | :--- | :--- |
-| A line | 18px, `--scheduler-row-h`, Carbon's 14px compact line, so a mark's 18px press stays on its own line |
+| A line | 20px, `--scheduler-row-h`, a 16px icon and 4px, so stacked icons stand as far apart as each does from its words and a mark's 20px press stays on its own line |
 | A name | 14px semibold, Carbon's heading-compact-01 with its 0.16px tracking, in the primary text, or on a coloured bar its strongest ink: a bus number, a destination, a driver's name |
-| Other words | 12px or 14px on the 18px line |
+| Other words | 12px or 14px on the 20px line |
 | An icon | 16px, 4px from its words on every row |
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
-| A mark's pill | Carbon's small tag, its row's 18px and square in a square theme; in a round one 24px with the theme's tag radius, 5px from the bar's top and its end, reaching past its row without making it taller; its press takes the same height and 4px past either side |
+| A mark's pill | Carbon's small tag, its row's 20px and square in a square theme; in a round one 24px with the theme's tag radius, 6px from the bar's top and its end, reaching past its row without making it taller; its press takes the same height and 4px past either side |
 | A bar | 12px clear of the next bar on every side, 6px from each edge of its day and its row |
 | A row | no line under it: the bars and tiles are the rows, 12px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in its trip's edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 12px from the day band and its panel's edges, its words 20px in, so the rail is 170px with its panel's two lines, 478px with its week out; an open card keeps the pointer's grey and that line, with no other ring |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose week is one panel, they meet with no gap at one line, the line beside the buses in its colour, 12px from the cards over and under it from 672px up. One with no row open takes no room |
 | The board | 16px of page round it, and between it and the drivers; in Rux 100 from 672px up the week, its toolbar with it, and the drivers are two rounded panels, each in its own 1px line, a lighter grey than the page and with the theme's resting shadow, while a record page's panel meets the window's edges with one line beside its list |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
-| A bus row | a lane for each stacked trip, the bar and 6px above and below it; 100px for one, 200px for two |
-| A driver row | the tile and 6px above and below it: 72px round the 60px tile with the rail's week shut, 44px round the 32px tile with it open |
+| A bus row | a lane for each stacked trip, the bar and 6px above and below it; 108px for one, 216px for two |
+| A driver row | the tile and 6px above and below it: 76px round the 64px tile with the rail's week shut, 44px round the 32px tile with it open |
 | Insets | 8px inside a card on the board: a bar, a bus tile or a driver tile |
 
 ## The day band
@@ -100,7 +102,7 @@ waits its second again. A phone's strip is out of sight and never glides.
 
 ## The trip bar, on four lines
 
-88px tall, 8px inside it on every side: four 18px lines, the crew the
+96px tall, 8px inside it on every side: four 20px lines, the crew the
 last, with no rule or label, each seat filling the band from its line to
 the bar's foot. A bar
 that spans days is a one-day bar's width in its colour under its words, its
@@ -160,7 +162,7 @@ the first day's end.
 | 3 | The times, out and back, `5:56a – 7:19p`, Carbon's label-01, 12px regular, the a or p dimmed; a time not set is said in its place, dimmed, `4:25a – No return time` or `No departure time – 6:00p`, and `No times` alone on a leg with neither; from a week before the leg leaves until it is over those words are semibold at full ink, in the late words' yellow in the themes whose bars are tints it reads on, White, Gray 10, Apple dark and Rux 100; a departure the evening before is marked −1 and a return after the last day +1, on the time's own line 4px after it, in the time's ink. The times are in the bar's own ink, and near white on Rux 100. They take the whole line |
 | 4 | The drivers, across the whole line: two seats, and past them the rest as a count, `+1`, on the names' line, every seat named in the crew tip. On a bar of more than one day a relief stands only on the day they drive, a relief at start on the first day and a relief at end on the last: the swap arrows then their seat, at most a day wide, a relief at end ending on the bar's end padding as they get on late, and a relief at start standing on their own day starting on its start padding as they get off early, with line 3 over it left empty. A relief with no swap stop marked yet, an open seat too, stands by their number, relief 1 on the first day and relief 2 on the last. A relief whose day is the one the head stands on, the first or today while the bus is out, stands in the head beside the driver; a relief at start stays on the first day when the head moves to today. Nothing moves with what part of the bar is in view; a one-day bar stands every relief in the head, counted in the `+1`. Each seat is where it stands, then any mark, then its name in the bar's 12px, with no label, in the order they drive, a relief at start first, filled or empty; a relief's name is in the bar's ink, dotted under, and the swap arrows in the bar's own ink, gray on Rux 100, join the first two seats where one is a relief, "&" where the second is a co-driver, with 8px on either side of them, a seat to fill's plus standing 4px nearer, since it draws 4px in from its box; the seat's role is in its name for a screen reader and in the crew tip; a trip with no bus, the customer driving or a cancelled trip's reason stand as their icon and words. Where the seat stands is one 16px icon at the start of the line, so they stand level, its full words its tooltip, in the status colours, its shape saying when: a circle before the trip, a square during it. Until 30 minutes before yard-out it is the driver's answer: a ring in the name's ink assigned and not sent, yellow dots waited on, a green check accepted, a red X declined. A driver with something in their way, by `clashes.js`'s standing rule, wears the red alert circle there instead and what it is after their name, `Marco · Time off`, or Double-booked, Inactive, Medical expired or Kept apart, in the alert's red in those same themes and the bar's ink in the rest, the words cut before the name is where the line is short; every reason and the answer are in its tooltip and the crew tip. From then until the bus is seen out it says whether the driver is ready: their duty once Samsara has them logged into this bus, else the ?, and the crew tip says `Pre-trip 5:12a` or `No pre-trip yet`. While the trip runs it is what Samsara has the driver doing, from the bus when they are logged into it and else their own duty, as at a rest stop, Samsara's letters on a square. Every square is 16px and solid, its letters in the dark ink an alert's symbol wears, but on Rux 100, where its fill says whether the duty works: solid white for one that does, and for one that does not, SB and a rest among them, a white line round white letters. A duty that works is orange: D driving, ON on duty and YM in a yard move, which counts as on duty. One that does not is the light text's white, `--rux-text-on-color`: OFF off duty, PC in personal conveyance, which counts as off, and a ? not logged in, Samsara giving no duty. SB is blue in the sleeper berth, and a red ?, inside a white line on Rux 100, is not in Samsara, the driver's name matching none of its drivers. A square takes a tone of its own where the driver's state says more than their duty: red while they are over hours with none left, and the sleeper's blue while they have rested less than eight hours, the crew tip saying when the eight hours end. Once the trip is back, or its bus at its yard, it is the check in outline in the name's ink, and a relief at start's is too once the bus reaches the stop they hand it over at; an empty relief seat leaves the bar then, with its join. A seat empty or still to assign is a bare plus before its name, which reads Assign driver, or Assign relief on a relief's seat, both in the bar's full ink, and an empty relief seat on a trip under way reads No relief with no plus; a trip with no bus has Assign vehicle there instead, the same plus with its words underlined as a button's, before any driver named; a driver logged into another bus is Carbon's yellow warning circle before the name, and one riding another of the trip's buses its circle with an arrow in gray; any other name starts where the mark would stand. A partner covering the bus is named on the partner's own row, with a driver's answer before its name: yellow dots until it confirms, the green check once it has, kept while the bus is out since there is no Samsara duty for it, and the outline check once the trip is back |
 
-A mark, what opens a tip, is an 18px pill in every theme, its glyph 4px in.
+A mark, what opens a tip, is a 20px pill in a square theme and a 24px one in a round theme, its glyph 4px in.
 With a count or an age it is at least as wide as the glyph and three
 figures, so the alert's and Updates' glyphs and words line up one over the
 other; a glyph alone is as wide as its glyph. It has no fill at rest; the
@@ -220,10 +222,10 @@ dimmed.
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
-| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, and on a vehicle of a later type than the first, a van among them, its type's drawing. The number is the Fleet page's, which may be a word. At the line's end a sign for each kind of the bus's own alerts, 16px and 4px apart: Carbon's document for its papers, the insurance, registration and inspection, then an engine for the bus itself, the engine's lamp, an unsafe inspection, a low DEF, maintenance Samsara counts overdue and out of service. Each is Design's `--tint` twin, its outline red while a mark of its kind is red and else yellow, its inside empty, and stands only while its kind has a mark; on a green card the outline is black and the inside filled with the colour. Their words are the tip's. A bar not out past its yard-out is the trip's to say and a speed or a long idle the driver's, so neither is a sign | 18px, the bar's line 1 |
-| Place | Carbon's location pin at 16px, then 4px on where the bus is, in label-01 as the bar's customer line, the pin in the dim ink: nothing, pin and all, within a quarter mile of the yard, else its town in the primary ink as a bar names its destination, the home state dropped and any other kept, `Dallas` or `Marksville, LA`, a county shortened to `Co.`, `Atascosa Co.`, cut short where it is still too long, whole in the tile's tip; parked or moving, on a trip or off it, or `Unknown` where Samsara gives no place or a running bus's position is old, so a lost bus never looks like one in the yard; on a vehicle with no tracker, on a trip or off it, the no-signal sign and `No GPS` in the place's stead, so its green reads as its plan's | 18px, the bar's line 2 |
-| State | On every bus Samsara answers for: its sign, a 16px drawing that starts the line on every tile, so the engines read down the column by shape, then 4px on its short words in label-01 as the bar's times. Carbon's dial before the speed, `62 mph`, its pause bars before how long the bus has idled, `Idle 12m`, its power mark before how long the engine has been off, `Off 5h`, or its crossed-out antenna before how long the bus has gone unheard, `No signal 25m`, the state alone where Samsara gives no time and the sign alone until it first answers. Both are the reading's ink, green while moving off a trip, and past its limit, a speed over 75 or an idle past 30 minutes, the head's yellow, or on a green card the card's ink | 18px, the bar's line 3 |
-| Fuel | Carbon's gas station at 16px, then 4px on the percent in label-01, grey with the pump in the dim ink, orange when low, 25% and under, and red when critical, 10% and under, the pump's outline with it. On a green card the percent takes the card's ink, and a low or critical tank's pump is black and filled with its colour. The pump is an outline at every level, since the percent says how much. Nothing stands under the line, so the tile is its four lines, each on the bar's. At the line's end what the bus has, 4px apart: its sleeper, which sets its seats, in the status purple and its wheelchair lift in the info blue, each in the card's ink on a green card, where every other icon off one but the bus's own drawing and an alert takes the head's dim ink, the quiet ink at the bar's quiet step, as the trip's tags draw them; the rest it holds and its seats are the tip's. None with neither, and until Show equipment is on | 18px, the bar's line 4 |
+| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, and on a vehicle of a later type than the first, a van among them, its type's drawing. The number is the Fleet page's, which may be a word. At the line's end a sign for each kind of the bus's own alerts, 16px and 4px apart: Carbon's document for its papers, the insurance, registration and inspection, then an engine for the bus itself, the engine's lamp, an unsafe inspection, a low DEF, maintenance Samsara counts overdue and out of service. Each is Design's `--tint` twin, its outline red while a mark of its kind is red and else yellow, its inside empty, and stands only while its kind has a mark; on a green card the outline is black and the inside filled with the colour. Their words are the tip's. A bar not out past its yard-out is the trip's to say and a speed or a long idle the driver's, so neither is a sign | 20px, the bar's line 1 |
+| Place | Carbon's location pin at 16px, then 4px on where the bus is, in label-01 as the bar's customer line, the pin in the dim ink: nothing, pin and all, within a quarter mile of the yard, else its town in the primary ink as a bar names its destination, the home state dropped and any other kept, `Dallas` or `Marksville, LA`, a county shortened to `Co.`, `Atascosa Co.`, cut short where it is still too long, whole in the tile's tip; parked or moving, on a trip or off it, or `Unknown` where Samsara gives no place or a running bus's position is old, so a lost bus never looks like one in the yard; on a vehicle with no tracker, on a trip or off it, the no-signal sign and `No GPS` in the place's stead, so its green reads as its plan's | 20px, the bar's line 2 |
+| State | On every bus Samsara answers for: its sign, a 16px drawing that starts the line on every tile, so the engines read down the column by shape, then 4px on its short words in label-01 as the bar's times. Carbon's dial before the speed, `62 mph`, its pause bars before how long the bus has idled, `Idle 12m`, its power mark before how long the engine has been off, `Off 5h`, or its crossed-out antenna before how long the bus has gone unheard, `No signal 25m`, the state alone where Samsara gives no time and the sign alone until it first answers. Both are the reading's ink, green while moving off a trip, and past its limit, a speed over 75 or an idle past 30 minutes, the head's yellow, or on a green card the card's ink | 20px, the bar's line 3 |
+| Fuel | Carbon's gas station at 16px, then 4px on the percent in label-01, grey with the pump in the dim ink, orange when low, 25% and under, and red when critical, 10% and under, the pump's outline with it. On a green card the percent takes the card's ink, and a low or critical tank's pump is black and filled with its colour. The pump is an outline at every level, since the percent says how much. Nothing stands under the line, so the tile is its four lines, each on the bar's. At the line's end what the bus has, 4px apart: its sleeper, which sets its seats, in the status purple and its wheelchair lift in the info blue, each in the card's ink on a green card, where every other icon off one but the bus's own drawing and an alert takes the head's dim ink, the quiet ink at the bar's quiet step, as the trip's tags draw them; the rest it holds and its seats are the tip's. None with neither, and until Show equipment is on | 20px, the bar's line 4 |
 
 The state stands on the card over the fuel's line, with no box. While the
 engine runs, idle or moving, its figure and sign are the primary ink, a
@@ -265,13 +267,13 @@ a bus is: a card of the second layer with the bar's corners, 128px wide,
 8px clear of the rail's sides, its band and its foot, as a bus's tile is of
 the board's. With the rail's week shut the tile is two
 lines and a bar, as a bus tile stacks its number over its state: its row is
-72px and the card 60px, from 6px to 66px of the row, holding the name's 18px
+76px and the card 64px, from 6px to 70px of the row, holding the name's 20px
 line over the status's and the 4px bar 4px under them, 8px inside it on every
 side, 112px wide, so a name is level with the bus number of a card that starts
 level with its own. A card with no bar keeps its room, so no tile moves as a
 driver starts or stops.
 With the week open it is one line level with its days: the row
-44px, the card Carbon's sm, 32px, from 6px to 38px, and its 18px line 7px
+44px, the card Carbon's sm, 32px, from 6px to 38px, and its 20px line 6px
 inside it. Two cards stand 12px apart; a scroll at rest leaves the top card under the band as the first stands. A
 theme that draws a line round each pane draws it inside the rail's 144px,
 so there the card and its line are 2px narrower, except in Rux 100, whose
@@ -288,11 +290,11 @@ as a bus's does: out on a trip in green, about to leave, resting or on time off.
 | Part | Holds |
 | :--- | :--- |
 | Card | Green while their bus is seen out on their trip, as the bus's tile and bar are, every word on it in the green's ink; else the plain card, whose words say what they are on |
-| Name | 14px semibold, the first line as far as the sign or the time: the whole line on a tile with neither. On one line it runs to the sign or the time, the first of them 8px after it |
-| Sign | Their worst mark's, 16px, in its colour, on a green card filled with it in a black outline. At the first line's end, where a bus's signs stand, 8px after the name and 4px before the time. A driver resting with no mark has a moon there, in the words' ink |
-| Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end, on the job or when low, yellow when low, or on a green card its ink; none while they rest |
-| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, under the name: the mark's words in its colour, "Medical 25d", on a green card in its ink, else the duty, "Driving", "Time off to Thu" or "Logged out", the last on a trip under way until the bus is back; from 30 minutes before a trip's yard-out until its bus is seen out, "Leaves 10:13a" in blue with no sign, as information, yellow with the bus sign in its last 10 minutes while they are logged into no bus, or "Not out 12m" in yellow once it is more than ten minutes late out, over all but a red mark; a driver resting, on a trip or off one, "Ready at 3:11p", when their eight hours end, and on a trip "Rested" once they have; off the job only while they rest or it warns, and else no line. Week open: none |
-| Bar | Week shut: under the status, 4px tall, from the person to the line's end, its ends round in a round theme. Week open: the card's bottom edge, 2px from side to side and cut by its corners. Over a 30% track of itself: filling over the eight hours while they rest, an alert's words standing or not, and else the time left's share of ten hours, wherever the time shows. In the secondary ink, yellow when the time is low, or on a green card its ink, softened into the green on the edge; in Rux 100 the ink whole on green 200 |
+| Name | 14px semibold, the first line as far as the sign or the time: the whole line on a tile with no sign there. On one line it runs to the sign or the time, the first of them 8px after it |
+| Alert | The worst of what is wrong with their papers, their hours rules and a trip to send or tell of: its sign, 16px, in its colour, on a green card filled with it in a black outline, at the first line's end, where a bus's signs stand, 8px after the name. A licence or medical card has the days it has left 4px after its sign, `34d`, or since it expired, `−3d`, the soonest of the two, in Carbon's 12px label type; every other is its sign alone, its words the card's. Week open: one sign and no days, the worse of this and the status's |
+| Time | The driving time left in Carbon's 12px label type, "3h", at the second line's end, or week open the one line's, on the job or when low, yellow when low, or on a green card its ink; none while they rest, beside a red alert, or week shut beside when a trip leaves, whose words need the line |
+| Status | Week shut: the second line, in Carbon's 12px label type, at its regular weight, under the name, what they are doing and nothing else, after its sign where it has one, under the person and 4px before the words: where that is what is wrong, its alert's sign and words in its colour, "In vehicle 133", on a green card in its ink, else the duty, "Driving", "Time off to Thu" or "Logged out", the last on a trip under way until the bus is back; from 30 minutes before a trip's yard-out until its bus is seen out, "Leaves 10:13a" in blue with no sign, as information, yellow with the bus sign in its last 10 minutes while they are logged into no bus, or "Not out 12m" in yellow once it is more than ten minutes late out, over all but a red one of these; a driver resting, on a trip or off one, a moon and "Ready at 3:11p", when their eight hours end, and on a trip "Rested" once they have; off the job only while they rest or it warns, and else no line. Week open: its sign alone, where no worse alert has the place |
+| Bar | Week shut: under the status, 4px tall, from the person to the line's end, its ends round in a round theme. Week open: the card's bottom edge, 2px from side to side and cut by its corners. Over a 30% track of itself: filling over the eight hours while they rest, and else the time left's share of ten hours, wherever the time shows and beside when a trip leaves. In the secondary ink, yellow when the time is low, or on a green card its ink, softened into the green on the edge; in Rux 100 the ink whole on green 200 |
 
 ## The driver's week
 
@@ -322,9 +324,9 @@ tile's parts from the foot up. The driver rows stay the same in every view.
 
 | Lines | Bar | Bus row | Bus tile |
 | :--- | :--- | :--- | :--- |
-| 4 | 88px | 100px | The bar's four lines: number, place, state and fuel |
-| 3 | 70px | 82px | Number and state |
-| 2 | 52px | 64px | Number, the state at 14px; an inspection's date alone |
+| 4 | 96px | 108px | The bar's four lines: number, place, state and fuel |
+| 3 | 76px | 88px | Number and state |
+| 2 | 56px | 68px | Number, the state at 14px; an inspection's date alone |
 
 Every bar has 8px inside it on every side.
 

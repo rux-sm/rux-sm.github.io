@@ -374,10 +374,10 @@ the rail's week shut and one with it open, its sizes in
 driver and keyboard focus mark the card alone, as a trip bar's are, and the
 row around it keeps the rail's surface; a bus tile is marked the same way.
 It holds the
-name at 14px semibold with the driving time left at the line's end, and
-under it their status, their worst mark's sign and few words in its colour,
-as the board's alert rule in `scheduler/docs/board-layout.md` spells an
-alert out, so every tile says the same kind of thing. A driver
+name at 14px semibold, at its line's end the sign of what is wrong with
+their papers, rules or trips, an ID card for a licence or a page with a cross
+for a medical card, each with the days it has left, "34d", and under it their status, what they are doing and nothing else,
+with the driving time left at its end. A driver
 whose bus is seen out on their trip has the green card its tile and bar
 have; every other tile has the plain card, so there are two colours to know.
 From thirty minutes before a trip's yard-out until its bus is seen out the
@@ -385,39 +385,38 @@ status is when it leaves, "Leaves 10:13a", in blue with no sign since it is
 information, yellow with the bus sign in its last ten minutes while they are
 logged into no bus, or "Not out 12m" in
 yellow once the bus is more than ten minutes late out. It stands over an
-amber mark, which comes back once the bus is out, and under a red one. Else
+amber alert of what they are doing and under a red one. Else
 the status is what Samsara says of them now, as a bus tile says its state:
 their duty, in Carbon's 12px label type at its regular weight, as
 "Driving" or "Off duty", a yard move counted on duty and personal
-conveyance off duty, and on the name's line the time left, the least of
+conveyance off duty, and at the line's end the time left, the least of
 the drive, shift and cycle clocks, as "2h" or "45m", amber under two
 hours. Every word is the one helper grey, a step under the names, so a coloured
 word means look here: the time when low, and a mark's sign and words. On the
 green card those take its ink, and the sign is filled with its colour.
-Where they have a mark, its few words stand for the duty:
-"Medical 25d", "Licence today", "Tell of change", "Not sent", "Logged out",
-and the red ones, which show no time since they cannot drive, "Medical
-expired", "In vehicle 133", "Over hours", "Out of hours", "Wrong rules". A
-driver on no trip and on time off today has "Time
+Where what they are doing is what is wrong, its sign and few words stand for
+the duty: "Logged out", and the red ones, "In vehicle 133", "Over hours" and
+"Out of hours". A red alert in either place shows no time, since they cannot
+drive. A driver on no trip and on time off today has "Time
 off to Thu" instead, or the date beyond the week, their name and status dimmed to the placeholder ink, and one Samsara has with
 no duty "Logged out", with the amber mark on a trip under way until its bus is back at
 the yard, as its bar is. A driver resting less than eight hours, off duty,
 in the sleeper or in personal conveyance, on a trip or off one, has a moon
-and "Ready at 2:53p", when the eight hours end, in place of the time left,
+and "Ready at 2:53p" on the status line, when the eight hours end, in place of the time left,
 unless the cycle's hours are spent, which eight hours do not give back. A
 bar along the tile's foot fills as they rest, and while the time left shows
 it is that time's share of ten hours. Off the job the status shows only
-while they rest or it warns: a mark, time off, or the time left amber, so a
-rested driver's tile is their name alone.
+while they rest or it warns: its alert, time off, or the time left amber, so a
+rested driver's tile is their name and any alert.
 Nothing shows before Samsara answers. With the rail's week open the tile
 is one line level with its days, and keeps the time alone at the line's
-end, and the worst mark's sign before it, yellow or red, since the
+end, and the worst alert's sign before it, yellow or red, since the
 line has no room for its words and the days show time off. The marks: Samsara keeping
 them to hours rules that are not a passenger carrier's, red, since every
 clock it gives is then wrong; a licence or medical card expiring within 45
 days, amber, or expired, red; a leg within 30 days that changed since they
-said yes; a leg leaving within two days they have not been sent; and what
-Samsara says now, the worse standing: on a trip, their app not connected,
+said yes; a leg leaving within two days they have not been sent; and as the
+status, what Samsara says now: on a trip, their app not connected,
 the amber warning; on a trip, logged into a bus that is none of the ones
 they ride on it, as a trip bar's Wrong vehicle says, red; over or out of hours,
 red. The clocks in full, their rest and every mark's words are the tile's
@@ -477,7 +476,7 @@ opens at the top of the editor, on Details when the editor was shut and on the t
 others, and the first action in the overflow menu; it puts down the
 selected trip and opens on Details. The trip's tips open only when asked, each from one of the bar's
 marks and never its words. A mark, its 16px icon and its count or age, takes a pill of the trip's
-strong ink behind it, the 18px of its row, at Design's translucent strength, 14%, under the pointer, and
+strong ink behind it, the 20px of its row, at Design's translucent strength, 14%, under the pointer, and
 its hover strength, 24%, on keyboard focus, while its tip is open or under a press: the Updates mark at the destination row's end opens the trip's tip, what is wrong and then Updates. The
 drivers line is read and not pressed. The wide line between the times takes no press of
 its own. The line grows from 2px to 4px and its part still to go brightens while the route is open. Each press selects the trip as well. A

@@ -134,6 +134,7 @@ export const ICONS = {
   'document--tasks': { material: 'assignment', rux: null },
   'document': { material: 'description', rux: null },
   'document--tint': { material: null, rux: 'document--tint' },  // A vehicle's papers with something wrong: Carbon's document, its page filled in the alert's colour.
+  'document--medical--tint': { material: null, rux: 'document--medical--tint' },  // A driver's medical card running out: Carbon's document with a cross on its page, the page filled in the alert's colour.
   'download': { material: 'download', rux: null },
   'driver-analysis': { material: 'search_hands_free', rux: null },  // Both draw a steering wheel: a driver at the wheel.
   'draggable': { material: 'drag_indicator', rux: null },
@@ -160,6 +161,7 @@ export const ICONS = {
   'grid': { material: 'grid_view', rux: null },
   'health-cross': { material: 'medical_services', rux: null },  // The cross on a medical bag, so it is not read as `add`.
   'hotel': { material: 'airline_seat_flat', rux: null },  // Carbon's hotel is a bed, which is what a sleeper coach is.
+  'identification--tint': { material: null, rux: 'identification--tint' },  // A driver's licence running out: a card with a photo and lines, filled in the alert's colour.
   'idea': { material: 'lightbulb', rux: null },
   'image': { material: 'image', rux: null },
   'in-progress': { material: 'progress_activity', rux: null },  // `pending` is taken by pending--filled.

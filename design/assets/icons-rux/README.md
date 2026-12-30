@@ -59,7 +59,10 @@ sets the inner ink to the alert's colour and leaves it empty with none set.
 The inside meets the outline edge to edge and never lies over it. `engine--tint`
 is the engine's block and `coach--side--tint` the coach's body and windows; the
 document's, gas station's, send's and time's are Carbon's own drawings with
-their lines left clear.
+their lines left clear. `document--medical--tint` is that document with a solid
+cross on its page in place of the lines, and `identification--tint` is
+Carbon's identification card with its person solid, at the left, and its lines
+beside them, since a ring for the head closes up at 16px.
 
 `npm run icons` picks up whatever is here. Nothing checks a drawing against a
 publisher, because there is none — these are ours.

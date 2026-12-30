@@ -1434,18 +1434,21 @@
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:not(.rux--btn--icon-only):first-child { padding-inline-start: calc(var(--scheduler-pane-side) - 1px); }
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:last-child:not(:first-child) { padding-inline-end: calc(var(--scheduler-pane-side) - 1px); }
 }
-/* Each has the line a panel's tiles have, inside its edge, under the
-   light along its top and over its own shadow, and keeps it
-   whatever its fill: one whose card is open, or a driver picked out, takes
-   the pointer's grey and no other ring, since the card points at it. The bar
+/* Each is drawn as a trip is, in the theme's greys: fill 1 for the surface,
+   1.2 to 1 on the panel, with an edge one step over it, fill 2, inside the
+   card, under the light along its top and over its own shadow. One whose card
+   is open, or a driver picked out, takes the pointer's fill 2 and no other
+   ring, since the card points at it. The bar
    of a driver's hours lies over the card, so it draws the line too. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled) {
-  --scheduler-tile-fill: var(--scheduler-raised);
-  --scheduler-tile-hover: var(--scheduler-raised-hover);
-  --scheduler-tile-selected: var(--scheduler-raised-hover);
-  --scheduler-tile-ring: var(--rux-border-subtle-01);
+  --scheduler-tile-fill: var(--r100-fill-1);
+  --scheduler-tile-hover: var(--r100-fill-2);
+  --scheduler-tile-selected: var(--r100-fill-2);
+  --scheduler-tile-ring: var(--r100-fill-2);
 }
-/* A green one has its trip's edge. */
+/* A green one has its trip's edge, and a driver on the job, whose card is the
+   lightest grey, has none. */
+:where([data-theme="rux-100"]) .scheduler-avail__name[data-on-job] { --scheduler-tile-ring: transparent; }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--scheduler-road-edge); }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: var(--frame-shadow-rest), inset 0 0 0 1px var(--scheduler-tile-ring); }
 :where([data-theme="rux-100"]) .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring); }
@@ -1466,7 +1469,7 @@
   --scheduler-bg: var(--scheduler-tile-fill);
   --scheduler-hover: var(--scheduler-tile-hover);
   --scheduler-border: var(--scheduler-tile-ring);
-  --scheduler-edge-up: var(--r100-line-hover);
+  --scheduler-edge-up: var(--r100-fill-3);
 }
 :where([data-theme="rux-100"] :is(.scheduler-bar--back, .scheduler-bar--cancelled)) {
   outline: 1px solid var(--scheduler-border);

@@ -262,9 +262,9 @@
   :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs {
     --rux-layout-size-height-sm: var(--rux-layout-size-height-lg);
   }
-  /* The menus on a heading, a day, a contact's tile and a row take the md
+  /* The menus on a heading, a contact's tile and a row take the md
      token, and their reach past the heading's line follows it. */
-  #scheduler-panel-body :is(.scheduler-group__head, .scheduler-panel-section__head, .scheduler-route-day) > .rux--btn--icon-only,
+  #scheduler-panel-body :is(.scheduler-group__head, .scheduler-panel-section__head) > .rux--btn--icon-only,
   #scheduler-panel-body .scheduler-item__menu {
     --rux-layout-size-height-sm: var(--rux-layout-size-height-md);
   }

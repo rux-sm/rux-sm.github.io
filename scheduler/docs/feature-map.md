@@ -131,7 +131,7 @@ cancelled trip.
 | Usual pickup, Bill address | Details, under Customer: This trip's pickup, Another place, None, they book for others | a new customer, or one missing either, on a new trip or a changed Customer; This trip's pickup needs the Route tab's pickup | `data.js` |
 | Trip contacts, Same as booking contact | Details; Drop-off and Pickup contacts on a split, each with its own Same as booking contact box over the contacts | — | `data.js` |
 | Pickup, Drop-off, stops | Route tiles; right-click a stop to move or remove it | — | `data.js`, `route-figures.js` |
-| Route menu | Route → the ⋮ beside the day heading: Preview and print worksheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |
+| Route menu | Route → the ⋮ beside the Stops heading: Preview and print worksheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |
 | Route complete | Route, the switch at the foot | the route lacks nothing | `data.js` |
 | Vehicles, drivers | Assign: a vehicle tile, Add vehicle | — | `data.js` |
 | Relief driver | Route: a stop's, the Pickup's or the Drop-off's window, Relief driver and Vehicle; Assign: Reliefs, a relief's tile | a vehicle saved, for the Vehicle select | `data.js`, `leg-facts.js` |

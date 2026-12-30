@@ -8734,7 +8734,7 @@
                    post: minutesOr(v?.post_trip_minutes, ROUTE_TIMES.post),
                    slow: minutesOr(v?.drive_slowdown_percent, ROUTE_TIMES.slow) };
   }
-  /* The open Route tab's notices and day headings redrawn, for a change to
+  /* The open Route tab's notices and days' warnings redrawn, for a change to
      the route times, the fuel card limits, the vehicles, or the fuel card. */
   let routeDrawn = null;
   // The Route tab's own change, which marks its list touched and redraws it; the Assign tab takes a relief's marks off through it.
@@ -11223,7 +11223,7 @@
       const stopsBody = el('div', 'rux--stack-vertical rux--stack-scale-5');
       const stopsList = rowList();
       stopsList.list.classList.add('scheduler-route-stops');
-      /* The route's one menu, at the end of the first day's heading: the trip
+      /* The route's one menu, at the end of the Stops heading: the trip
          sheet, which prints each day's figures, its drives measured again, the
          route times, which apply to every trip, the fuel card, and on a saved
          leg a route added or taken off. */
@@ -11269,9 +11269,18 @@
       /* Over the stops, only while there is something to do: the second
          driver and fuel card notices. */
       const routeNotes = el('div', 'rux--stack-vertical rux--stack-scale-4 scheduler-route-notes');
-      /* Each day heading by its place in the leg, from 0, so the figures can
-         say on it that the day still needs its times. */
-      let dayHeads = [];
+      /* A day's name, and after it a place for what is wrong with its times,
+         which `drawTotals` fills. The first day's follows the Stops heading;
+         each later one's is on the divider it starts at. `dayTimes` holds the
+         places by the day's place in the leg, from 0. */
+      const firstDay = el('span', 'scheduler-route-day');
+      let dayTimes = [];
+      const nameDay = (host, name) => {
+        const times = el('span', 'scheduler-route-day__times');
+        host.replaceChildren(el('span', 'scheduler-route-day__name', name), times);
+        dayTimes.push(times);
+        return host;
+      };
       /* Stops can be added to a leg with its rows, or to one with none yet,
          whose Save writes them all. An older leg with some rows but no
          pickup or yard row has nowhere to put one. */
@@ -11420,11 +11429,11 @@
       const touch = () => { r.listTouched = true; drawStops(); drawFleet(); refreshDirty(); measureStops(); };
       routeTouched = touch;
 
-      /* A leg of more than one day lists its stops under a heading per day
-         it counts, each with that day's own figures, and a stop dated after
-         them or outside the leg below the last. A bus back before the
-         late-return hour came back the night before, so that morning has no
-         heading and its times carry their weekday. */
+      /* A leg of more than one day parts its stops with a divider per day
+         it counts after the first, and a stop dated after them or outside the
+         leg stands below the last. A bus back before the late-return hour
+         came back the night before, so that morning has no divider and its
+         times carry their weekday. */
       const dayOf = st => st.date || routeDates(r.leg).from;
       /* A route marked complete is locked: its tiles open nothing, its drives
          add no stop and Add stop goes, until the switch is turned off. Any
@@ -11437,7 +11446,7 @@
         const late = pastMidnight();
         const { from, to } = routeDates(r.leg);
         const lastRow = RF.countsTo(routeModel());
-        // The days after the leg's first a day past its last heading falls.
+        // The days after the leg's first a day past its last divider falls.
         const pastRows = day => (from && day && lastRow && day > lastRow ? daysBetween(parseISO(from), parseISO(day)) : 0);
         /* The road between two places, between their rows: its drive and
            miles, which belong to neither place. The first comes from the
@@ -11649,50 +11658,32 @@
           return row;
         };
         let num = 0;  // the stops numbered so far
-        let daysDrawn = 0;  // so the pickup goes under the first day
         const days = [];
         if (from && to && to > from) for (let d = from; d <= lastRow && days.length < 31; d = dayAfter(d, 1)) days.push(d);
-        /* Each day is a section of its own, as a Details section is: its
-           heading over a list of its drives and stops. The heading is the day's name, then
-           the words for times it still needs, which drawTotals fills, and on
-           the first the route's menu. */
-        dayHeads = [];
-        let dayBody = null;
-        const dayList = name => {
-          const li = el('li', 'scheduler-route-dayset');
-          const head = el('div', 'scheduler-panel-section__head scheduler-route-day');
-          head.append(el('span', 'scheduler-panel-section__title scheduler-route-day__name', name),
-            el('span', 'scheduler-route-day__times'));
-          if (!dayHeads.length) head.appendChild(routeMenu);
-          dayHeads.push(head);
-          dayBody = el('ul', 'scheduler-list-body');
-          dayBody.setAttribute('role', 'list');
-          li.append(head, dayBody);
-          stopsList.body.appendChild(li);
-        };
+        /* One list from the pickup to the drop-off, its road unbroken: a day
+           after the first starts at a divider with its name on it. */
+        dayTimes = [];
+        const body = stopsList.body;
         const dayName = d => parseISO(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+        // A one-day leg gives its date alone, and a leg with no date yet no day.
+        nameDay(firstDay, days.length > 1 ? `Day 1 · ${dayName(days[0])}` : from ? dayName(from) : '');
+        body.appendChild(pickupTile());
         if (days.length > 1) {
           days.forEach((d, n) => {
-            dayList(`Day ${n + 1} · ${dayName(d)}`);
-            const firstDay = !daysDrawn++;
-            if (firstDay) dayBody.appendChild(pickupTile());
-            r.list.forEach((st, i) => { if (dayOf(st) === d) dayBody.append(...rowFor(st, i, ++num)); });
+            if (n) body.appendChild(nameDay(el('li', 'scheduler-route-day'), `Day ${n + 1} · ${dayName(d)}`));
+            const before = num;
+            r.list.forEach((st, i) => { if (dayOf(st) === d) body.append(...rowFor(st, i, ++num)); });
             // A day the bus stands still all through says so, where its stops would be.
-            if (!dayBody.hasChildNodes() && n < days.length - 1) dayBody.appendChild(el('li', 'rux--form__helper-text', 'No stops'));
+            if (n && num === before && n < days.length - 1) body.appendChild(el('li', 'rux--form__helper-text', 'No stops'));
           });
           // A stop dated outside the leg's days keeps its place in the order, at the end of the last.
-          r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) dayBody.append(...rowFor(st, i, ++num)); });
-        } else {
-          // A one-day leg is headed by its date alone, and a leg with no date yet by its menu alone.
-          dayList(from ? dayName(from) : '');
-          dayBody.appendChild(pickupTile());
-          r.list.forEach((st, i) => dayBody.append(...rowFor(st, i, ++num)));
-        }
+          r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) body.append(...rowFor(st, i, ++num)); });
+        } else r.list.forEach((st, i) => body.append(...rowFor(st, i, ++num)));
         // The leg on to the drop-off, from the last stop or, with none, the pickup, ends the last day.
-        if (dropCounts()) dayBody.appendChild(dropLine());
-        dayBody.appendChild(dropTile());
+        if (dropCounts()) body.appendChild(dropLine());
+        body.appendChild(dropTile());
         if (editable) {
-          stopsList.body.appendChild(listAddRow({
+          body.appendChild(listAddRow({
             label: 'Add stop', id: 'scheduler-f-stopadd', onClick: () => openStopDialog(null),
           }).li);
         }
@@ -12112,12 +12103,12 @@
         // The quote is priced from the miles a day, so its lines and price follow them.
         if (followLines()) refreshDirty();
 
-        /* A day whose times are out of order says so on its heading, a
+        /* A day whose times are out of order says so after its name, a
            one-day leg's being the leg's; a missing time is said on its tile. */
         const TIMES_WORDS = { 'Check times': 'Times out of order' };
-        dayHeads.forEach((head, d) => {
+        dayTimes.forEach((times, d) => {
           const words = TIMES_WORDS[(days ? each[d] : total)?.status];
-          head.querySelector('.scheduler-route-day__times').replaceChildren(...(words ? [warnLine(words)] : []));
+          times.replaceChildren(...(words ? [warnLine(words)] : []));
         });
 
         // The fuel card: past the office's miles or days, the offer to add one.
@@ -12176,8 +12167,8 @@
         routeNotes.replaceChildren(...notes);
       }
 
-      // The list has no title: its days head it, and a split trip's leg switch names the leg.
-      const routeSection = section(null, stopsBody);
+      // The heading names the first day after its title; a split trip's leg switch names the leg.
+      const routeSection = section('Stops', stopsBody, firstDay, routeMenu);
       // The kept times go last, so the stops are the tab's first section.
       /* THE LEG'S ROUTES, on a saved trip: Add route and, with more than one,
          Remove route on the route's menu, and over the stops the list of

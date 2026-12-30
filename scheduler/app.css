@@ -1579,9 +1579,8 @@ div.scheduler-row-head__num > .scheduler-row-head__num-icon { display: none; }
 .scheduler-thread-link[hidden],
 .scheduler-thread-add[hidden] { display: none; }
 /* A row's mark before its name, a vehicle's number or a Route stop's, which
-   the Route tab stands out on its road: a circle in the accent of the layer
-   it stands on, a step off the tile, so it marks the row without outshining
-   the name beside it, which a longer mark stretches to a pill. */
+   the Route tab stands out on its road: a circle solid in the inverse
+   colours, as a counter badge is, which a longer mark stretches to a pill. */
 .scheduler-item__mark {
   display: inline-flex;
   flex: none;
@@ -1591,8 +1590,8 @@ div.scheduler-row-head__num > .scheduler-row-head__num-icon { display: none; }
   block-size: 1.25rem;
   padding-inline: var(--rux-spacing-02);
   border-radius: 0.625rem;
-  background: var(--rux-layer-accent);
-  color: var(--rux-text-primary);
+  background: var(--rux-background-inverse);
+  color: var(--rux-text-inverse);
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-heading-compact-01-font-weight);
   line-height: 1;
@@ -7153,38 +7152,39 @@ html[data-scheduler-takeover] {
 /* What is left, 8px under the status in the foot. */
 .scheduler-summary__note { margin: var(--rux-spacing-03) 0 0; }
 .scheduler-summary__note[hidden] { display: none; }
-/* A day's heading over its stops, as a section heading is, its words after the
-   name rather than spread across the line. */
-.scheduler-route-day { justify-content: flex-start; gap: var(--rux-spacing-04); }
-/* The day's name is a section title, in its type; the row sets its spacing. */
-.scheduler-route-day__name { flex: none; margin-block-end: 0; }
-/* Times the day still needs, after its name in the quiet label type, the
-   warning mark in its colour, as a stop with no location says so. */
-.scheduler-route-day__times {
+/* A day of the route, its name and any warning about its times, in the label
+   type: the first day's after the Stops heading, and each later one's on the
+   divider it starts at. */
+.scheduler-route-day {
+  display: flex;
+  align-items: center;
+  gap: var(--rux-spacing-03);
   min-inline-size: 0;
   color: var(--rux-text-secondary);
   font-size: var(--rux-label-01-font-size);
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-/* The first day's line ends in the route's menu, a 32px button reaching 5px
-   above and below the 22px line, as a section heading's control does. */
-.scheduler-route-day > .rux--btn { margin-inline-start: auto; align-self: center; margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
-/* THE ROAD: a line for each day, from its first row to its last stop's round
-   mark, so it ends where the day does. It has a column of its own at the
-   list's start, the mark's 1.25rem and 12px, and the tiles and drives stand
-   past it. The day headings stand over it, on the panel's edge as every
-   section's title does. Each row draws its own piece and carries it over the
-   8px gap under it to the next row, so the line grows with the list. A mark
-   leaves 4px clear above and below it. */
+/* In the primary ink, so a day is not read as one more drive in grey. */
+.scheduler-route-day__name { flex: none; color: var(--rux-text-primary); }
+.scheduler-route-day__times:empty { display: none; }
+/* It stands 12px after the title and 8px before the menu, so the warning keeps
+   one line in the panel's own width. */
+.scheduler-panel-section__head > .scheduler-route-day { flex: 1; margin-inline: calc(-1 * var(--rux-spacing-02)) calc(-1 * var(--rux-spacing-03)); }
+/* THE ROAD: one line from the pickup's round mark to the drop-off's, through
+   every day of the route. It has a column of its own at the list's start, the
+   mark's 1.25rem and 12px, and the tiles, drives and days' names stand past
+   it. Each row draws its own piece and carries it over the 8px gap under it
+   to the next row, so the line grows with the list. A mark leaves 4px clear
+   above and below it. */
 .scheduler-route-stops {
   --scheduler-road: var(--rux-border-strong-01);
   --scheduler-road-column: calc(1.25rem + var(--rux-spacing-04));
 }
-.scheduler-route-stops :is(.scheduler-item, .scheduler-route-leg) { position: relative; }
+.scheduler-route-stops :is(.scheduler-item, .scheduler-route-leg, .scheduler-route-day, .rux--form__helper-text) { position: relative; }
 .scheduler-route-stops :is(.scheduler-item, .scheduler-list-additem) { padding-inline-start: var(--scheduler-road-column); }
-.scheduler-route-stops :is(.scheduler-route-leg, .rux--form__helper-text) { padding-inline-start: calc(var(--scheduler-road-column) + var(--rux-spacing-05)); }
-.scheduler-route-stops :is(.scheduler-item, .scheduler-route-leg)::before {
+.scheduler-route-stops :is(.scheduler-route-leg, .scheduler-route-day, .rux--form__helper-text) { padding-inline-start: calc(var(--scheduler-road-column) + var(--rux-spacing-05)); }
+.scheduler-route-stops :is(.scheduler-item, .scheduler-route-leg, .scheduler-route-day, .rux--form__helper-text)::before {
   content: '';
   position: absolute;
   inset-block: 0 calc(-1 * var(--rux-spacing-03));
@@ -7202,8 +7202,28 @@ html[data-scheduler-takeover] {
     transparent 0 calc(var(--scheduler-road-centre) + var(--scheduler-road-clear)),
     var(--scheduler-road-out, var(--scheduler-road)) 0);
 }
-.scheduler-route-stops .scheduler-item:first-child { --scheduler-road-in: transparent; }
-.scheduler-route-stops .scheduler-item:last-child { --scheduler-road-out: transparent; }
+.scheduler-route-stops .scheduler-route-start { --scheduler-road-in: transparent; }
+.scheduler-route-stops .scheduler-route-finish { --scheduler-road-out: transparent; }
+/* THE DIVIDER A DAY STARTS AT: the rule between a tab's sections, run to the
+   panel's edges as theirs is and crossed by the road, with the day's name on
+   it where the stops' names start. It is a row of the list, so the rule
+   stands 24px under the last tile, as a section's does. */
+.scheduler-route-stops .scheduler-route-day { min-block-size: var(--rux-spacing-07); }
+.scheduler-route-stops .scheduler-route-day::after,
+.scheduler-route-stops .scheduler-route-day__name::before {
+  content: '';
+  border-block-start: 1px solid var(--rux-border-subtle-01);
+}
+.scheduler-route-stops .scheduler-route-day::after {
+  flex: 1;
+  margin-inline-end: calc(var(--scheduler-scrollbar-w) - var(--scheduler-panel-side));
+}
+.scheduler-route-stops .scheduler-route-day__name::before {
+  position: absolute;
+  inset-block-start: calc(50% - 0.5px);
+  inset-inline-start: calc(-1 * var(--scheduler-panel-side));
+  inline-size: calc(var(--scheduler-panel-side) + var(--scheduler-road-column) + var(--rux-spacing-03));
+}
 /* The drive between two stops, on its own line between their rows: the time
    and miles in grey, starting where the stops' names do, so it reads as the
    road and not as a record. A warning on the drive stands at the line's end,
@@ -7277,14 +7297,10 @@ html[data-scheduler-takeover] {
   flex: none;
   color: var(--rux-support-warning);
 }
-/* A day of the route is a section of its own, its heading over
-   its drives and stops, 24px under the day before, as sections stand: 16px
-   here on the list's own 8px gap. */
-.scheduler-route-dayset + .scheduler-route-dayset { margin-block-start: var(--rux-spacing-05); }
 /* A stop's mark stands out on the road, centred on its tile and still part of
-   the press. A stop's number is outlined in the line's own colour, so the
-   place names lead, and the route's two ends are solid in the inverse
-   colours, as a counter badge is. */
+   the press. The route's two ends keep the mark's solid circle, and a stop's
+   number between them is outlined in the line's own colour, so the place
+   names lead. */
 .scheduler-route-stops .scheduler-item__mark {
   position: absolute;
   inset-block-start: calc(50% - 0.625rem);
@@ -7292,13 +7308,11 @@ html[data-scheduler-takeover] {
   /* One width for one digit or two, so every number is centred on the line. */
   inline-size: 1.25rem;
   padding-inline: 0;
+}
+.scheduler-route-stops .scheduler-item:not(.scheduler-route-start, .scheduler-route-finish) .scheduler-item__mark {
   border: 1px solid var(--scheduler-road);
   background: transparent;
-}
-.scheduler-route-stops :is(.scheduler-route-start, .scheduler-route-finish) .scheduler-item__mark {
-  border-color: transparent;
-  background: var(--rux-background-inverse) border-box;
-  color: var(--rux-text-inverse);
+  color: var(--rux-text-primary);
 }
 /* A stop's tile is two lines: its name on the whole top line, ending in an
    ellipsis where it does not fit, then the times under it, so a long name

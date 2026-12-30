@@ -31,7 +31,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 - A new itinerary on a signed trip keeps the signed price when its measured route miles are close to the quoted miles, a few percent over, because the contract's price is for that trip and a small difference is not worth a new quote; a bigger difference is put to rux before replying.
 - A transfer a customer adds after their trip is signed and paid is quoted as its own trip with its own price, never as a leg on the signed one, because the signed quote and its invoice stay as they were.
 - A contract quoted by the day before its days are known, such as a shuttle for weeks, is entered as its first day alone, a route for each group of buses at one rate, and a Vehicle rental line per route with its route picked and its daily rate typed, the line's words saying it is a daily rate and the span, because the quote is a price a day; the days go in as legs once the customer confirms them.
-- A booking whose buses run different itineraries on the same days is one trip, each group a route of its leg, added with Add route on the Route tab's menu, at the end of the first day's heading, and named for the group, with its buses chosen in each vehicle's window, because one booking has one contract, PO, quote and invoice.
+- A booking whose buses run different itineraries on the same days is one trip, each group a route of its leg, added with Add route on the Route tab's menu, at the end of the Stops heading, and named for the group, with its buses chosen in each vehicle's window, because one booking has one contract, PO, quote and invoice.
 
 ## Route
 

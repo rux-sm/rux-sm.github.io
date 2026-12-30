@@ -8243,6 +8243,8 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 /* A line of marks laid side by side on a bar, the row's own gap apart,
    wrapping to a line more where they outrun it, so every pill shows whole. */
 .scheduler-bar__row.scheduler-components__marks { justify-content: flex-start; align-items: flex-start; flex-wrap: wrap; block-size: auto; gap: var(--rux-spacing-03) var(--rux-spacing-05); }
+/* A line of marks stands as far below the last one's words as marks stand apart. */
+.scheduler-components__marks + .scheduler-components__marks { margin-block-start: var(--rux-spacing-05); }
 /* A board of bars that each name their trip state, with no row heads. */
 .scheduler-components__board--bare > .scheduler-grid { grid-template-columns: 0 repeat(var(--scheduler-days), var(--scheduler-day-track)); }
 .scheduler-components__board--bare .scheduler-row-head { visibility: hidden; overflow: hidden; padding: 0; }

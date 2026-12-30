@@ -1647,6 +1647,32 @@
   --rux-text-on-color-disabled: var(--geist-invert-gray-700);
 }
 [data-theme="rux-100"] .scheduler-tip { --tip-rule: var(--geist-invert-gray-400); }
+/* The card's foot is a full row, as Design ends this theme's panels: Add
+   update takes the whole width, under Show all where there is one, and a
+   box's buttons share the row evenly, 8px apart, under the question a delete
+   asks. A ghost button there takes the secondary's line, in the light
+   surface's grey, so its half reads as a button beside a filled one. */
+[data-theme="rux-100"] .scheduler-tip--card .scheduler-tip__foot:has(> .scheduler-tip__add) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rux-spacing-04);
+  justify-items: start;
+}
+[data-theme="rux-100"] .scheduler-tip--card .scheduler-tip__acts {
+  flex-wrap: wrap;
+  gap: var(--rux-spacing-03);
+}
+[data-theme="rux-100"] .scheduler-tip--card .scheduler-tip__acts > .rux--btn:is(.rux--btn--ghost, .rux--btn--danger--ghost):not(:focus-visible) { border-color: var(--geist-invert-gray-400); }
+[data-theme="rux-100"] .scheduler-tip--card .scheduler-tip__ask { flex: 0 0 100%; }
+[data-theme="rux-100"] .scheduler-tip--card :is(.scheduler-tip__add, .scheduler-tip__acts > .rux--btn) {
+  flex: 1 1 0;
+  justify-content: center;
+  inline-size: 100%;
+  min-inline-size: max-content;
+  max-inline-size: none;
+  margin: 0;
+  padding-inline: var(--rux-spacing-05);
+}
 
 /* A PHONE'S WEEK MARKS TODAY'S NUMBER WITH A PILL IN RUX 100, since its accent
    is white and white words alone would not part today from the other days: the

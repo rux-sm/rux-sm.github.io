@@ -1765,7 +1765,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-quiet: 1;
 }
 .scheduler-bar[data-progress] .scheduler-bar__late { color: var(--scheduler-road-warning, var(--scheduler-live-ink)); }
-/* "Back not set" in place of the yard-back a trip out lacks, road-bar.js's,
+/* "No return time" in place of the yard-back a trip out lacks, road-bar.js's,
    at the late words' weight, since the board cannot time the trip without it. */
 .scheduler-bar__unset { font-weight: var(--rux-heading-compact-01-font-weight); }
 /* "Is 897 back?" in the same place, a button in the line's own type,
@@ -2002,8 +2002,20 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    The client's words are dim; the leg's tags at its row's end keep the
    trip's strong ink, as every tag on the bar does. */
 .scheduler-bar__client > .scheduler-bar__run { opacity: var(--scheduler-quiet, .85); }
-/* "No times" is as quiet as the client, at the times' own 12px. */
+/* A time not set is as quiet as the client, at the times' own 12px, until
+   the trip is close enough to ask for it, bar.js's `data-due`, when it takes
+   the late words' weight, and their yellow where theme.css says it reads. */
 .scheduler-bar__none { opacity: var(--scheduler-quiet, .85); }
+.scheduler-bar[data-progress] { --scheduler-due-ink: var(--scheduler-road-warning, var(--scheduler-live-ink)); }
+.scheduler-bar__at[data-due] .scheduler-bar__none {
+  color: var(--scheduler-due-ink, inherit);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  opacity: 1;
+}
+/* "No times" stands for both parts of a leg with neither, until road-bar.js
+   has what happened to put in them. */
+.scheduler-bar__at[data-empty]:not([data-live]) > :not(.scheduler-bar__none),
+.scheduler-bar__at[data-live] > .scheduler-bar__none { display: none; }
 /* The pin before a real return, on the time's own line. */
 .scheduler-bar__real > svg { margin-inline-end: var(--rux-spacing-01); vertical-align: -2px; }
 /* A tag after the destination, the maintenance page's Return: plain weight,
@@ -2771,6 +2783,12 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 }
 .scheduler-crew > .scheduler-crew__mark { grid-column: 2; grid-row: 1; }
 .scheduler-crew__name { grid-column: 3; grid-row: 1; overflow: hidden; text-overflow: ellipsis; }
+/* What stands in a driver's way, after their name, cut before the name is
+   where the row is short. It waits with the sign it explains while a duty's
+   stands there. */
+.scheduler-crew__why { color: var(--scheduler-why-ink, inherit); }
+.scheduler-crew__why::before { content: "\00a0\00b7\00a0"; }
+.scheduler-crew:has(> .scheduler-crew__state[hidden]) > .scheduler-crew__name > .scheduler-crew__why { display: none; }
 /* With no mark, or no state, the name takes the place left. */
 .scheduler-crew:not(:has(> .scheduler-crew__mark)) > .scheduler-crew__name { grid-column: 2 / 4; }
 .scheduler-crew:not(:has(> .scheduler-crew__state:not([hidden]))) > .scheduler-crew__mark { grid-column: 1; }
@@ -2978,6 +2996,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 @supports (inline-size: calc-size(fit-content, round(up, size, 1px))) {
   .scheduler-crew__name,
   .scheduler-crew__role { inline-size: calc-size(fit-content, round(up, size, 1px)); }
+  /* Never past its column, which its words alone would be, so a cut shows its ellipsis. */
+  .scheduler-crew__name { max-inline-size: round(down, 100%, 1px); }
   /* Among several, a name gives way down to five letters' width and no
      further, so a short name stays whole while the long ones shorten, and a
      seat gives way no further than its icons and that name, so none spills

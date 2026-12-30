@@ -92,7 +92,7 @@ What each mark measures today, for the legend:
   line shows the actual departure in place of the planned one, with its
   day before it when that was not today (`Sun 6:46a`). The planned time
   moves to the route tip.
-  - A leg with no yard-back time shows `Back not set` in place of `--:--`.
+  - A leg with no yard-back time shows `No return time`.
     This is the trip's amber alert once the bus is out, since lateness and
     the board's window can't be measured without it.
 - **The bus tile is the bar's four lines, and the second is where the bus

@@ -155,7 +155,7 @@ function drawn(sectionId, name, later = false) {
     const leg = later ? { ...found, count: 2 } : found;
     const b = { trip: spec.trip, leg, slot: spec.slot, nth: later ? 2 : (spec.slot ?? 0) + 1, lane: 0, assign,
       place: { start: spec.start, span: spec.span, fromPrev: !!spec.fromPrev, toNext: !!spec.toNext } };
-    const { bar, facts } = Bar.draw(b, { ...data, saving: () => !!spec.state?.saving });
+    const { bar, facts } = Bar.draw(b, { ...data, saving: () => !!spec.state?.saving, nearby: spec.nearby });
     factsByBar.set(bar, facts);
     if (spec.live) {
       const { bus, look, before, drivers = [] } = spec.live;
@@ -246,8 +246,12 @@ expect('a trip back keeps Updates and its drivers wear no mark, their state the 
   drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__dest .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__complete'), [...b.querySelectorAll('.scheduler-crew__mark use')].map(u => u.getAttribute('href')).join(),
     [...b.querySelectorAll('.scheduler-crew__state')].every(p => codeOf(p) === 'COMP') && has(b, '.scheduler-crew__state')]),
   Array.from({ length: 4 }, () => [true, false, '', true]));
-expect('the times lead the third row, over the drivers, the rows in the order destination, customer, times, drivers', drawn('trip-bar', 'Times').map(b => { const first = b.children[2].children[0]; return [b.children.map(c => c.classes().find(x => /__(dest|times|client|drivers)$/.test(x))).filter(Boolean).join(), first?.classList.contains('scheduler-bar__at') ? first.textContent : null]; }),
-  ['7:30a \u2013 6:00p', '2:10p \u2013 12:30a+1', '7:30a \u2013 --:--', '--:-- \u2013 6:00p', '--:-- \u2013 --:--', '7:00a \u2013 11:30a'].map(t => ['scheduler-bar__dest,scheduler-bar__client,scheduler-bar__times,scheduler-bar__drivers', t.replace(/ /g, '\u00a0')]));
+// The times a bar shows: "No times" alone stands for both parts of a leg with neither.
+const saidTimes = at => (at.dataset.empty != null ? at.querySelector(':scope > .scheduler-bar__none') : at).textContent;
+expect('the times lead the third row, over the drivers, the rows in the order destination, customer, times, drivers', drawn('trip-bar', 'Times').map(b => { const first = b.children[2].children[0]; return [b.children.map(c => c.classes().find(x => /__(dest|times|client|drivers)$/.test(x))).filter(Boolean).join(), first?.classList.contains('scheduler-bar__at') ? saidTimes(first) : null]; }),
+  ['7:30a \u2013 6:00p', '2:10p \u2013 12:30a+1', '7:30a \u2013 No return time', 'No departure time \u2013 6:00p', 'No times', 'No times', '7:00a \u2013 11:30a'].map(t => ['scheduler-bar__dest,scheduler-bar__client,scheduler-bar__times,scheduler-bar__drivers', t.replace(' \u2013 ', '\u00a0\u2013\u00a0')]));
+expect('a time not set is marked to ask for once the leg leaves within a week, and not a month off, and a time set never',
+  drawn('trip-bar', 'Times').map(b => b.querySelector('.scheduler-bar__at').dataset.due != null), [false, false, true, true, true, false, false]);
 expect('two seats show and the rest of the head\'s are a count after them, so two names read whole',
   ['Co-driver and relief', 'Empty seats'].flatMap(n => drawn('crew', n)).map(b => [b.querySelectorAll('.scheduler-bar__crew > .scheduler-crew').length, text(b, '.scheduler-bar__crew > .scheduler-bar__more')]),
   [[4, '+1'], [3, null], [2, null]]);
@@ -295,6 +299,19 @@ expect('an answer\'s circle is in its status colour, a gray ring until the drive
   [['gray', 'Not sent', 'Not sent'], ['yellow', 'Pending response', 'Pending response'],
     ['green', 'Confirmed', 'Confirmed'], ['green', 'Confirmed', 'Confirmed'],
     ['red', 'Declined', 'Declined']]);
+expect('a driver with something in their way wears the red alert in their answer\'s place and what it is after the name, their answer in the tooltip and the crew tip, and nobody beside them does',
+  drawn('crew', 'Something in a driver\'s way').map(b => [...b.querySelectorAll('.scheduler-crew')].map(c => {
+    const state = c.querySelector('.scheduler-crew__state');
+    return [useOf(state), badgeOf(state), text(c, '.scheduler-crew__name'), text(c, '.scheduler-crew__why'), state.title, c.dataset.said];
+  })),
+  [[['#i-error--filled', 'red', 'MarcoTime off', 'Time off', 'Time off · Confirmed', 'Driver · Time off · Confirmed']],
+    [['#i-error--filled', 'red', 'MarcoDouble-booked', 'Double-booked', 'On trip Galveston, TX · Pending response', 'Driver · On trip Galveston, TX · Pending response']],
+    [['#i-error--filled', 'red', 'MarcoTime off', 'Time off', 'Time off · Confirmed', 'Driver · Time off · Confirmed'],
+      ['#i-checkmark--filled', 'green', 'Alejandra', null, 'Confirmed', 'Co-driver · Confirmed']]]);
+const inTheWay = [{ driverId: 'd1', what: 'Time off', short: 'Time off' }];
+expect('once the bus has left a seat no longer says what is in its driver\'s way',
+  ['out', 'back'].map(stage => (c => [text(c, '.scheduler-crew__why'), pillOf(c)])(Bar.crewEl({ role: 'driver', label: 'Driver', driverId: 'd1', who: { name: 'Alex' }, status: window.SchedulerLegFacts.DRIVER_STATUSES[3] }, stage, inTheWay))),
+  [[null, null], [null, 'COMP']]);
 const [relief] = drawn('crew', 'Co-driver and relief');
 const SEAT_PARTS = ['scheduler-crew__role', 'scheduler-crew__mark', 'scheduler-crew__name'];
 const roleOf = c => c.querySelector('.scheduler-crew__role')?.textContent ?? null;
@@ -671,7 +688,7 @@ expect('a bus watched on its leg but still at the yard keeps its colour and says
     RoadBar.draw(bar, { drivers: [] }, { stops: [], seen: false, departed: Date.now() - 3600e3 });
     return [said, has(bar, '.scheduler-bar__late')];
   })(), [[false, 'Not out 25m', '25'], false]);
-expect('a trip seen out shows the yard-out it left at and Back not set where it has no return, and its own times again once it is not',
+expect('a trip seen out shows the yard-out it left at and No return time where it has no return, and its own times again once it is not',
   (() => {
     const bar = lit('Two drivers');
     RoadBar.draw(bar, null);
@@ -680,7 +697,7 @@ expect('a trip seen out shows the yard-out it left at and Back not set where it 
     const live = [...bar.querySelectorAll('.scheduler-bar__at > [data-live]')].map(n => n.classList.contains('scheduler-bar__unset') ? n.textContent : 'when');
     RoadBar.draw(bar, null);
     return [live, bar.querySelectorAll('.scheduler-bar__at > [data-live]').length, bar.querySelectorAll('.scheduler-bar__at > [hidden]').length];
-  })(), [['when', 'Back not set'], 0, 0]);
+  })(), [['when', 'No return time'], 0, 0]);
 expect('a bus that may be back is asked about in place of the return not set, out or not, and not where one is planned',
   (() => {
     const bar = lit('Two drivers');

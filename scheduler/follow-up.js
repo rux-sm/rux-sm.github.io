@@ -31,6 +31,8 @@
   const DEFAULT = { waitDays: 3, chaseDays: 60 };
   const BALANCE_DAYS = 14;
   const DUE_DAYS = 7;
+  // A leg leaving within this many days with no times is asked for them, on the to-do list and in its bar's colour.
+  const TIMES_DAYS = 7;
   // How the card and the list name what a trip waits on.
   /* Each wait as the card, the bar's bell and the trip list name it: the
      thing first, then its state, in the words every alert uses. */
@@ -138,7 +140,7 @@
   };
 
   window.SchedulerFollowUp = {
-    KEY, WORDS, DUE_DAYS, today, set, read, save, waitsOf, updatesOf, quietSince, quietFirst, due, daysToGo, asks, agoShort,
+    KEY, WORDS, DUE_DAYS, TIMES_DAYS, today, set, read, save, waitsOf, updatesOf, quietSince, quietFirst, due, daysToGo, asks, agoShort,
     get setting() { return { ...setting }; },
   };
 })();

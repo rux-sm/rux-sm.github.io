@@ -172,6 +172,10 @@ expect('a saved leg says each thing in its way, by the bus\'s number and the dri
   ['Vehicle 897: On trip Lunch', 'Rigo: Time off', 'Rigo: Licence expired Oct 10, 2026', 'Ana Ruiz: Inactive']);
 expect('each thing names its assignment and driver', standing(saved, 'outbound', around, read).map(c => [c.assignmentId, c.driverId]),
   [['s1', null], ['s1', 'd1'], ['s1', 'd1'], ['s1', 'd2']]);
+expect('what is in a driver\'s way has a few words for their seat, and a bus\'s has none', standing(saved, 'outbound', around, read).map(c => c.short ?? null),
+  [null, 'Time off', 'Licence expired', 'Inactive']);
+expect('a driver on another trip is double-booked', standing(saved, 'outbound', { trips: [saved, trip({ from: '2026-10-14', dest: 'Twice', buses: [['x2', 'b9', 'd2']] })], off: [], oos: [] },
+  { ...read, driversById: new Map([['d2', { name: 'Ana Ruiz', status: 'active' }]]) }).map(c => [c.words, c.short]), [['Ana Ruiz: On trip Twice', 'Double-booked']]);
 expect('a placeholder raises nothing on itself', standing({ ...saved, trip_bar_color: 'amber' }, 'outbound', around, read), []);
 const blocking = { ...around, trips: [saved, { ...trip({ from: '2026-10-14', dest: 'Hold', buses: [['h1', 'b1']] }), trip_bar_color: 'amber' }], off: [] };
 expect('and still stands in another trip\'s way', standing(saved, 'outbound', blocking, read).map(c => c.words)[0], 'Vehicle 897: On trip Hold');

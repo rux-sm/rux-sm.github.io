@@ -33,8 +33,8 @@
    `tagsEl({ kind, number, legs, split })` is the leg's tag after the
    destination's name, and `chatTag(latest, alert)` the bar's one mark,
    Updates' bubble with the newest update's age and a dot for an alert.
-   `crewEl(c, stage)` is one crew member as the drivers row draws
-   them, `partnerEl(assign, partner, stage)` the partner covering a bus in
+   `crewEl(c, stage, clash)` is one crew member as the drivers row draws
+   them, `clash` the clashes.js entries in their way, `partnerEl(assign, partner, stage)` the partner covering a bus in
    their place, `crewGlyph(c, stage)` the glyph before their name and
    `roleWord(role)` the seat's role over it, which the phone's trip screen
    marks its seats with too, `partnerMark(assign,
@@ -56,7 +56,7 @@
     activeRolesOf, crewOf, isCovered, isSelfDrive, tripContact, dayOfContact, DRIVER_STATUSES,
   } = window.SchedulerLegFacts;
   const { hueFor } = window.SchedulerWeek;
-  const { waitsOf, updatesOf, asks: asksFollowUp, WORDS: WAIT_WORDS } = window.SchedulerFollowUp;
+  const { waitsOf, updatesOf, asks: asksFollowUp, WORDS: WAIT_WORDS, TIMES_DAYS } = window.SchedulerFollowUp;
   // The office's word for a vehicle, `n` of them, read when it is said.
   const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
     ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
@@ -388,10 +388,17 @@
     const mark = stage ? null : c.status?.mark;
     return mark ? stateMark(mark, c.status.label) : null;
   }
+  // The sign of a driver with something in their way, the alert's own, where their answer stands.
+  const CLASH = { href: '#i-error--filled', badge: 'red' };
   /* A SEAT, its answer's mark and who is in it, read and never pressed: a
      press on it is a press on the bar, and the bar's menu holds what can be
-     done with it. The mark says who and how they answered. */
-  function crewEl(c, stage) {
+     done with it. The mark says who and how they answered. Until the bus
+     leaves, a driver with something in their way wears the red alert in the
+     answer's place and what it is after their name, "Marco · Time off", the
+     first where there are several; the mark's tooltip and the crew tip say
+     every one, and the answer. */
+  function crewEl(c, stage, clash = []) {
+    const blocked = !c.needed && !stage && clash.length > 0;
     const staged = !c.needed && stage;
     const item = el('span', ['scheduler-crew', isRelief(c) && 'scheduler-crew--relief',
       c.status?.value === 'declined' && !stage && 'scheduler-crew--declined'].filter(Boolean).join(' '));
@@ -410,12 +417,14 @@
     }
     const name = el('span', c.needed ? 'scheduler-crew__name scheduler-placeholder' : 'scheduler-crew__name',
       seatName(c, stage));
+    if (blocked) name.appendChild(el('span', 'scheduler-crew__why', clash[0].short));
     item.appendChild(name);
-    const state = answerMark(c, stage);
+    const stands = blocked ? [...clash.map(k => k.what), c.status.label].join(' · ') : null;
+    const state = blocked ? stateMark(CLASH, stands) : answerMark(c, stage);
     if (state) item.appendChild(state);
     // What crew-tip.js says of the seat where the row cuts it.
     item.dataset.name = c.needed ? name.textContent : c.who ? (c.who.name || c.who.short_name) : 'Unknown driver';
-    item.dataset.said = c.needed ? `${c.label} · Seat to fill` : `${c.label} · ${staged ? STAGES[stage].words : c.status.label}`;
+    item.dataset.said = c.needed ? `${c.label} · Seat to fill` : `${c.label} · ${staged ? STAGES[stage].words : stands ?? c.status.label}`;
     if (c.driverId != null) item.dataset.driverId = c.driverId;
     // Where a relief at start hands the bus over, the stop road-bar.js marks their part done at.
     if (c.role === 'relief-start' && c.swapStop != null) item.dataset.handoff = String(c.swapStop);
@@ -602,6 +611,8 @@
     const standingHere = placeholder || !assign ? []
       : standing(trip, leg.key).filter(c => String(c.assignmentId) === String(assign.id));
     const clashes = standingHere.filter(c => !c.apart).map(c => c.words);
+    // Those in a driver's way, which their seat says for itself.
+    const seatClashes = standingHere.filter(c => c.driverId != null);
     /* A driver kept apart from one on the trip is a mistake the office may
        allow instead, so it carries the driver for the Alerts tip's Allow. */
     const apart = standingHere.filter(c => c.apart).map(c => ({ driverId: c.driverId, words: c.words }));
@@ -636,7 +647,7 @@
       return [`Tell ${name}: ${lines.join('; ')}`];
     });
     // `tells` names the drivers to be told, for the bell on the bar menu's Call or text.
-    const facts = { leg: leg.key, needs, misfits, apart, overSeated, emptySeats, openSeats, partnerUnconfirmed, outUnconfirmed, driverAlerts, hours: road?.hours ?? null, tells };
+    const facts = { leg: leg.key, needs, misfits, seatClashes, apart, overSeated, emptySeats, openSeats, partnerUnconfirmed, outUnconfirmed, driverAlerts, hours: road?.hours ?? null, tells };
 
     // One structured list feeds the bar's alert and the tip's Alerts group.
     facts.problems = placeholder || trip.cancelled_at ? [] : problemsOf(trip, facts);
@@ -727,26 +738,33 @@
 
     /* THE TIMES, on the line under the destination: out and back in the short
        form, "2:10p – 12:30a", on every bar, so bars read alike and line up
-       down a day. A time not set is a dimmed "--:--" in its place, both on a
-       leg with neither, so the line is never blank. A departure the evening before the leg's
+       down a day. A time not set says so in its place, "No return time", and a
+       leg with neither says "No times", so the line is never blank, quiet
+       until the leg leaves within the to-do list's week for asking, then the
+       alert's yellow until it is over. A departure the evening before the leg's
        first day is marked −1 and a return after its last +1. The tooltip
        names both with their days, which a leg running off the week needs. */
     const dep = hhmm(leg.depart, true), back = hhmm(leg.back, true);
-    const blank = () => el('span', 'scheduler-bar__none', '--:--');
+    const blank = words => el('span', 'scheduler-bar__none', words);
     const backDay = addDays(parseDay(leg.to), daysBack(leg));
     const departDay = addDays(parseDay(leg.from), -daysOut(leg));
     const said = (t, day) => (t ? `${weekday(day)} ${t}` : 'not set');
     const times = el('span', 'scheduler-bar__at');
-    if (!dep && !back) times.dataset.empty = '';
+    /* With neither, both parts wait unseen behind the one "No times", so
+       road-bar.js finds them where it puts what happened. */
+    if (!dep && !back) { times.dataset.empty = ''; times.append(blank('No times')); }
+    const today = new Date();
+    if (!(dep && back) && !cancelled && !placeholder && !bar.classList.contains('scheduler-bar--back')
+      && leg.to >= iso(today) && leg.from <= iso(addDays(today, TIMES_DAYS))) times.dataset.due = '';
     const outAt = el('span', 'scheduler-bar__when');
-    outAt.append(dep ? clockEl(dep) : blank());
+    outAt.append(dep ? clockEl(dep) : blank('No departure time'));
     if (daysOut(leg) && dep) {
       const mark = el('span', 'scheduler-bar__day-before', `−${daysOut(leg)}`);
       mark.title = 'Leaves the evening before';
       outAt.append(mark);
     }
     const backAt = el('span', 'scheduler-bar__when');
-    backAt.append(back ? clockEl(back) : blank());
+    backAt.append(back ? clockEl(back) : blank('No return time'));
     if (daysBack(leg) && back) {
       const mark = el('span', 'scheduler-bar__next-day', `+${daysBack(leg)}`);
       mark.title = daysBack(leg) > 1 ? `Returns ${daysBack(leg)} days later` : 'Returns the next day';
@@ -770,6 +788,7 @@
       if (returned.left != null) real(outAt, returned.left, leg.from, 'Left', said(dep, departDay));
       real(backAt, returned.at, leg.to, 'Back at', said(back, backDay), returned.by);
       delete times.dataset.empty;
+      times.replaceChildren();
       backAt.classList.add('scheduler-bar__real');
       backAt.prepend(returned.by ? svgUse('#i-user', '12', '0 0 16 16') : svgUse('#i-location', '12', '0 0 32 32'));
     }
@@ -831,7 +850,7 @@
       if (!spread || !isRelief(c)) return null;
       return (c.role === 'relief-end' ? dayNumber(leg.to) - dayNumber(leg.from) : 0) - (place.cut ?? 0);
     };
-    const seats = crew.map(c => ({ c, el: crewEl(c, stage), day: dayOf(c) }));
+    const seats = crew.map(c => ({ c, el: crewEl(c, stage, c.needed ? [] : facts.seatClashes.filter(k => String(k.driverId) === String(c.driverId))), day: dayOf(c) }));
     if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, stage));
     if (isSelfDrive(assign)) crewBox.appendChild(noteEl('#i-car', SELF_DRIVE_TEXT, 'Crew'));
     // Who drives this bar, for the driver grid to pick out.

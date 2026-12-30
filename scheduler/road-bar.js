@@ -6,7 +6,7 @@
    yard, and the bar green, so a trip out is told from one waiting at a
    glance; a screen reader hears In progress after its destination. Its
    times are what happened: the yard-out it was seen leaving at, with its
-   day before it when that was not today, and `Back not set` where the trip
+   day before it when that was not today, and `No return time` where the trip
    has no yard-back.
    "12m late" follows the times in yellow while the bus is late to the
    spot, and "Not out 12m" while it is still at the yard past its yard-out.
@@ -345,7 +345,7 @@
 
   /* THE TIMES WHILE THE BUS IS OUT ARE WHAT HAPPENED: the yard-out it was
      seen leaving at, `departed`, in place of the planned one, with its day
-     before it when that was not today, `Sun 6:46a`, and `Back not set` in
+     before it when that was not today, `Sun 6:46a`, and `No return time` in
      place of a yard-back the trip does not have. `asks`, `Is 897 back?`, stands
      there instead as a button, out or not, where road.js's asksBack says to
      ask, which data.js opens Mark as back from. bar.js's own times wait
@@ -403,7 +403,7 @@
       at.insertBefore(when, outAt);
     }
     if (!bar.dataset.back && backAt) {
-      const unset = el(asks ? 'button' : 'span', `scheduler-bar__when scheduler-bar__${asks ? 'ask' : 'unset'}`, asks ?? 'Back not set');
+      const unset = el(asks ? 'button' : 'span', `scheduler-bar__when scheduler-bar__${asks ? 'ask' : 'unset'}`, asks ?? 'No return time');
       if (asks) { unset.type = 'button'; unset.dataset.backAsk = ''; }
       unset.dataset.live = '';
       backAt.hidden = true;

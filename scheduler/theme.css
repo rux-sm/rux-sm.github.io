@@ -169,6 +169,17 @@
 [data-theme="white"],
 [data-theme="g10"],
 [data-theme="apple-light"] { --scheduler-late: var(--rux-yellow-60); }
+/* What stands in a driver's way and a time due to be asked for are said on
+   the bar in the alert's red and yellow where its fills are tints those read
+   on at 4.5 to 1. Elsewhere the words keep the bar's ink, the red sign and
+   the weight saying it. */
+[data-theme="white"],
+[data-theme="g10"],
+[data-theme="apple-dark"],
+[data-theme="rux-100"] {
+  --scheduler-why-ink: var(--rux-status-red);
+  --scheduler-due-ink: var(--scheduler-late);
+}
 /* On a light pane a low tank's orange takes Carbon's orange 60, which holds
    3 to 1 as a bar where the status colour does not. */
 [data-theme="white"] .scheduler-row-head,

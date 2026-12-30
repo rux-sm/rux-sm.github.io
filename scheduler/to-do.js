@@ -60,7 +60,7 @@
 
   const SOON_DAYS = 2;
   const SHORT_DAYS = 30;
-  const TIMES_DAYS = 7;
+  const { TIMES_DAYS } = FollowUp;
   // A trip contact or itinerary still missing asks this many days ahead, as
   // early as a clash, since the bars leave them to this list.
   const MISSING_DAYS = 30;

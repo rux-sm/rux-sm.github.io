@@ -265,7 +265,8 @@
       ['Back after midnight', { depart: '14:10', back: '00:30', start_date: day(0), end_date: day(0) }],
       ['A departure only', { depart: '07:30', back: null }],
       ['A return only', { depart: null, back: '18:00' }],
-      ['No times yet', { depart: null, back: null }],
+      ['No times yet', { depart: null, back: null, confirmed: false }],
+      ['No times, next month', { depart: null, back: null, start_date: day(30), end_date: day(31) }],
       ['One half of the day', { depart: '07:00', back: '11:30' }],
     ].map(([customer, o], i) => row(BUSES[i].number, bar(trip({ customer, buses: [crewed(BUSES[i].id)], ...o }), { span: o.end_date === day(0) ? 1 : 2 })));
     // Open and settled trips share neutral update ages.
@@ -306,7 +307,7 @@
               trip_payments: [{ amount: 610, date: day(-9) }], invoice_number: '4107', buses: [{ bus: 'b104', backAt: [day(-1), '17:40'], crew: [['d6', 'driver', 'confirmed']] }] }))),
             row('105', bar(trip({ customer: 'Coastal Youth Choir', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850,
               trip_payments: [{ amount: 500, date: day(-9) }], actual_miles: 388, buses: [{ bus: 'b105', spotAt: [day(-2), '06:52'], backAt: [day(-1), '16:52'], crew: [['d1', 'driver', 'confirmed']] }] })))] },
-        { name: 'Times', note: 'Out and back in short form, +1 after midnight and a dimmed dash for a time not set.', days: 3, rows: times },
+        { name: 'Times', note: 'Out and back in short form, +1 after midnight, and a time not set said in words, yellow once the trip leaves within a week.', days: 3, rows: times },
         { name: 'Update ages', note: "The newest update's age in neutral text, the row a button that opens Updates.", days: 3, rows: aged },
         { name: 'A vehicle a partner covers', note: 'A partner\'s coach in its partner\'s row, the partner where the drivers go.', days: 3,
           rows: [row('101', bar(covered)), partnerRowOf('p1', bar(covered, { slot: 1 })), partnerRowOf('p2', bar(covered, { slot: 2 }))] },
@@ -329,11 +330,21 @@
     ].map(([customer, status, more], i) => row(BUSES[i].number, bar(trip({
       customer, start_date: day(1), end_date: day(2), buses: [{ bus: BUSES[i].id, crew: [[['d1', 'd2', 'd3', 'd4', 'd6', 'd7'][i], 'driver', status, more]] }],
     }))));
+    // Marco off that day, on another trip, and off beside a co-driver, where the row is short.
+    const other = trip({ customer: 'Harbor Tours', destination: 'Galveston, TX', start_date: day(20), end_date: day(21), buses: [crewed('b104')] });
+    const dayOff = { trips: [], oos: [], off: [{ driver_id: 'd1', start_date: day(20), end_date: day(21) }] };
+    const blockedRows = [
+      ['Time off', dayOff, [['d1', 'driver', 'confirmed']]], ['On another trip', { trips: [other], off: [], oos: [] }, [['d1', 'driver', 'pending-response']], { confirmed: false }],
+      ['Beside a co-driver', dayOff, [['d1', 'driver', 'confirmed'], ['d7', 'co-driver', 'confirmed']]],
+    ].map(([customer, nearby, seats, more], i) => row(BUSES[i].number, bar(trip({
+      customer, start_date: day(20), end_date: day(20), buses: [{ bus: BUSES[i].id, crew: seats }], ...more,
+    }), { span: 1, nearby })));
     const crew = {
       id: 'crew', title: 'The crew',
       intro: "Each seat in role order, its name and the driver's answer, and once the vehicle leaves, no answer.",
       samples: [
         { name: 'Each status', note: 'A circle to each answer after the name, its shape saying it so colour is never the only sign: a gray ring not sent, dots waited on, a check yes, an X no.', days: 3, rows: statusRows },
+        { name: 'Something in a driver\'s way', note: 'The red alert in the answer\'s place and what it is after the name, cut before the name where the row is short.', days: 3, rows: blockedRows },
         { name: 'Co-driver and relief', note: 'Every seat is its answer and then its name, in the order they drive, a relief in amber joined by the swap arrows in the bar’s ink, a co-driver by &.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
@@ -597,7 +608,7 @@
         [part(first('Cancelled'), '.scheduler-crew')],
         [part(bar(everything), '.scheduler-bar__when:has(> .scheduler-bar__day-before)'),
           part(timed('Back after midnight'), '.scheduler-bar__when:has(> .scheduler-bar__next-day)'),
-          part(timed('No times yet'), '.scheduler-bar__when', 'Time not set')],
+          part(timed('No times yet'), '.scheduler-bar__none', 'Times not set')],
       ]) };
     const marks = {
       id: 'marks', title: 'Every mark',

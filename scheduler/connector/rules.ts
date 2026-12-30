@@ -1075,6 +1075,8 @@ const window = {};
   const DEFAULT = { waitDays: 3, chaseDays: 60 };
   const BALANCE_DAYS = 14;
   const DUE_DAYS = 7;
+  // A leg leaving within this many days with no times is asked for them, on the to-do list and in its bar's colour.
+  const TIMES_DAYS = 7;
   // How the card and the list name what a trip waits on.
   /* Each wait as the card, the bar's bell and the trip list name it: the
      thing first, then its state, in the words every alert uses. */
@@ -1182,7 +1184,7 @@ const window = {};
   };
 
   window.SchedulerFollowUp = {
-    KEY, WORDS, DUE_DAYS, today, set, read, save, waitsOf, updatesOf, quietSince, quietFirst, due, daysToGo, asks, agoShort,
+    KEY, WORDS, DUE_DAYS, TIMES_DAYS, today, set, read, save, waitsOf, updatesOf, quietSince, quietFirst, due, daysToGo, asks, agoShort,
     get setting() { return { ...setting }; },
   };
 })();
@@ -2791,6 +2793,8 @@ const window = {};
     return around.get(nearby);
   };
 
+  // What a driver's time off is called among what stands in their way.
+  const TIME_OFF = 'Time off';
   function fitFor(nearby, range, skip) {
     const { trips, off, oos } = nearby;
     const memo = memoOf(nearby);
@@ -2830,7 +2834,7 @@ const window = {};
         }
       }
     }
-    for (const r of off) if (datesOverlap(range, { from: r.start_date, to: r.end_date })) add(drivers, r.driver_id, 'Time off');
+    for (const r of off) if (datesOverlap(range, { from: r.start_date, to: r.end_date })) add(drivers, r.driver_id, TIME_OFF);
     for (const r of oos) if (datesOverlap(range, { from: r.start_date, to: r.end_date })) add(buses, r.bus_id, 'Out of service');
     return { buses, drivers, near, rested, worked, range };
   }
@@ -2885,13 +2889,11 @@ const window = {};
      or the medical card, in words, or '' when both last the trip. A date not
      on file says nothing. */
   const cardDay = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-  function cardLapse(d, range) {
-    return [['Licence', d.license_exp], ['Medical card', d.med_card_expiry]]
-      .map(([what, v]) => [what, String(v ?? '').slice(0, 10)])
-      .filter(([, day]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && day < (range.ends ?? range.to))
-      .map(([what, day]) => `${what} ${day < range.from ? 'expired' : 'expires'} ${cardDay.format(parseISO(day))}`)
-      .join(' · ');
-  }
+  const cardLapses = (d, range) => [['Licence', 'Licence', d.license_exp], ['Medical card', 'Medical', d.med_card_expiry]]
+    .map(([what, short, v]) => ({ what, short, day: String(v ?? '').slice(0, 10) }))
+    .filter(({ day }) => /^\d{4}-\d{2}-\d{2}$/.test(day) && day < (range.ends ?? range.to))
+    .map(c => ({ ...c, word: c.day < range.from ? 'expired' : 'expires' }));
+  const cardLapse = (d, range) => cardLapses(d, range).map(c => `${c.what} ${c.word} ${cardDay.format(parseISO(c.day))}`).join(' · ');
 
   /* What stands in each driver's way on a whole trip, by driver id, in
      words: another trip on any of its routes' days, time off, Inactive, or a
@@ -2938,7 +2940,9 @@ const window = {};
 
   /* What stands in a saved leg's way, one entry for each thing: the
      assignment and the driver it is on, `what` it is, and `words`, the
-     vehicle's name, the driver's or the partner's name before it. `read` holds the
+     vehicle's name, the driver's or the partner's name before it. A driver's
+     has `short` too, the few words their seat on the bar has room for: Time
+     off, Double-booked, Inactive, Medical expired or Kept apart. `read` holds the
      page's `driversById`, read with APART_COLUMNS, `busesById`, and
      `partnersById`, read with their papers by leg-facts.js's
      `readPartners`. */
@@ -2982,13 +2986,13 @@ const window = {};
           // A relief is in the way of nothing off their own part of the leg.
           const part = seatRange(held, d.role || 'driver', d.swap_at);
           const seatFit = part === held ? heldFit : fitFor(nearby, part, { tripId: trip.id });
-          for (const what of seatFit.drivers.get(d.driver_id) ?? []) put(a, d.driver_id, name, what);
-          if (who?.status && who.status !== 'active') put(a, d.driver_id, name, 'Inactive');
-          const lapse = who ? cardLapse(who, range) : '';
-          if (lapse) put(a, d.driver_id, name, lapse);
+          for (const what of seatFit.drivers.get(d.driver_id) ?? []) put(a, d.driver_id, name, what, { short: what === TIME_OFF ? what : 'Double-booked' });
+          if (who?.status && who.status !== 'active') put(a, d.driver_id, name, 'Inactive', { short: 'Inactive' });
+          const [lapse] = who ? cardLapses(who, range) : [];
+          if (lapse) put(a, d.driver_id, name, cardLapse(who, range), { short: `${lapse.short} ${lapse.word}` });
           const apart = who ? apartWords(who, crew, trip.id) : '';
           // `apart` marks it as one the office may allow on the trip.
-          if (apart) put(a, d.driver_id, name, apart, { apart: true });
+          if (apart) put(a, d.driver_id, name, apart, { apart: true, short: 'Kept apart' });
         }
       }
     }
@@ -3094,7 +3098,7 @@ const window = {};
 
   const SOON_DAYS = 2;
   const SHORT_DAYS = 30;
-  const TIMES_DAYS = 7;
+  const { TIMES_DAYS } = FollowUp;
   // A trip contact or itinerary still missing asks this many days ahead, as
   // early as a clash, since the bars leave them to this list.
   const MISSING_DAYS = 30;

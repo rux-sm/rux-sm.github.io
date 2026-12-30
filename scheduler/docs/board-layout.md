@@ -106,7 +106,7 @@ the bar's foot. A bar
 that spans days is a one-day bar's width in its colour under its words, its
 head, on its first day, or on today while its bus is out, and its palette's
 next darker step either side, its tail, so the head lines up with the
-one-day bars above and below it. A trip that is back has a head and
+one-day bars above and below it. Rux 100's bars have no tail. A trip that is back has a head and
 tail of Carbon's greys instead, or in Rux 100 the bus tile's one
 grey and line, as `screen-inventory.md` says. LATENESS is
 words after the times, in yellow semibold, after the destination on a
@@ -117,8 +117,8 @@ nothing else on the bar is ever yellow for being late. GREEN IS SEEN OUT:
 once Samsara has seen the bus leave the yard, more than a quarter mile
 from it inside the leg's span, road.js's `seenOut`, the bar is green,
 whatever its own colour, its head the road green its bus's card
-wears with its words, the theme's status green, or in Rux 100 a tint as
-its other trips are, Geist's green 300 over a tail of green 200 in one green 700 edge, its words in a tinted trip's inks, the card green by the same rule in any week the
+wears with its words, the theme's status green, or in Rux 100 the
+steps its other trips take, Geist's green 400 in a green 800 edge, one tone from end to end, its words in those trips' inks, the card green by the same rule in any week the
 board shows, today's bar drawn or not, an empty seat and its lateness in that card's dark
 ink, or in Rux 100 their own colours, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
 a bus still in the yard keeps the bar's own colour whatever the clock
@@ -195,7 +195,7 @@ and level with it, 8px clear of the next bus's tile, as a bar is of the next bar
 with the bar's corners. A bus seen out on a trip is a card in the status
 green, as its bar is green, its number and
 readings in the dark ink the Paid tag wears on that green. In Rux 100 it is
-the trip's green 300 and green 700 edge, its number in the green 1000 and its
+the trip's green 400 and green 800 edge, its number in the green 1000 and its
 readings in the green 900, and its signs, a low tank and a warning keep the
 colours they have on a grey card; a driver's green card is the same.
 Its parts stand at the start, 8px in from the card's sides, 112px wide, in

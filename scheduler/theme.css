@@ -1500,15 +1500,12 @@
   --scheduler-edge-up: var(--geist-gray-600);
   box-shadow: none;
 }
-/* The kinds of row are parted by the room each keeps over its first card and
-   under its last, 24px between two kinds' cards where two of a kind stand
-   12px apart, with no page between them, which here is the sheet's own colour
-   and would only break the line beside the buses. On a phone, whose cards
-   stand 8px from an edge, that room is 16px and a line parts them. */
+/* ONE LINE PARTS TWO KINDS OF ROW, the line beside the buses in its colour,
+   midway between their cards, so a card stands as far from it as from the
+   next bus. No page shows between them, which here is the sheet's own colour
+   and would only break the line beside the buses. */
 [data-theme="rux-100"] .scheduler-section + .scheduler-section { margin-block-start: 0; }
-@media (max-width: 41.98rem) {
-  [data-theme="rux-100"] .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) ~ .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) { border-block-start: 1px solid var(--rux-border-subtle-01); }
-}
+[data-theme="rux-100"] .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) ~ .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) { border-block-start: 1px solid var(--rux-border-subtle-01); }
 /* The line beside the buses runs through the day band too, so it is one line
    from the panel's top to its foot. */
 [data-theme="rux-100"] .scheduler-band > .scheduler-corner::after {

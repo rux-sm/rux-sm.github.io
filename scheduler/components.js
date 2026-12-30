@@ -128,7 +128,7 @@
     const seat = (role, more = {}) => ({ role, label: '', ...more });
     const answers = role => [
       [Bar.crewGlyph(seat(role, { needed: true }), null), 'Seat to fill'],
-      ...DRIVER_STATUSES.map(status => [Bar.crewGlyph(seat(role, { status }), null) ?? Bar.answerMark(seat(role, { status }), null), status.label]).filter(([g]) => g),
+      ...DRIVER_STATUSES.map(status => [Bar.answerMark(seat(role, { status }), null), status.label]),
     ];
     const mark = value => DRIVER_STATUSES.find(s => s.value === value).mark;
     const lines = {

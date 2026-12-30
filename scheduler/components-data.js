@@ -325,7 +325,7 @@
 
     // ── The crew ────────────────────────────────────────────────────────────
     const statusRows = [
-      ['Not sent', 'off'], ['Pending assignment', 'pending-assignment'], ['Pending response', 'pending-response'],
+      ['Not sent', 'off'], ['Pending response', 'pending-response'],
       ['Confirmed', 'confirmed'], ['Confirmed by dispatch', 'confirmed', { source: 'dispatch' }], ['Declined', 'declined'],
     ].map(([customer, status, more], i) => row(BUSES[i].number, bar(trip({
       customer, start_date: day(1), end_date: day(2), buses: [{ bus: BUSES[i].id, crew: [[['d1', 'd2', 'd3', 'd4', 'd6', 'd7'][i], 'driver', status, more]] }],

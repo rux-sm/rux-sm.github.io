@@ -4033,7 +4033,7 @@
   };
 
   /* A filled seat's status, a small ghost button at the end of its field that
-     opens the five statuses. It is in the combo box's root, not its field,
+     opens the four statuses. It is in the combo box's root, not its field,
      because `js/list-box.js` opens the list on any click in the field. A seat
      with nobody in it has no status and no button. */
   function seatStatusButton(leg, bus, role, n) {
@@ -17779,7 +17779,7 @@
 
   /* THE BAR MENU'S DRIVERS, a line for each seat on the bar's bus. A filled
      one says who is in it behind the mark of their answer, and opens what can
-     be done with them: their answer, the five dispatch sets on the Assign
+     be done with them: their answer, the four dispatch sets on the Assign
      tab, saved at once; Change driver, the seat's ranked drivers; Move to
      seat, the bus's other seats that are on; Take off this seat; Open
      driver, Call and Text as the roster's menu has them; and Remind, or Tell
@@ -17826,7 +17826,7 @@
   // What a filled seat's line opens.
   function seatActions(bar, found, c, writes, fills) {
     const driver = c.who ?? driverById(c.driverId);
-    // Their answer, a radio group of the five, theirs checked, each with the mark the bar shows for it; it saves, so it needs the log-in.
+    // Their answer, a radio group of the four, theirs checked, each with the mark the bar shows for it; it saves, so it needs the log-in.
     const answers = el('li', 'rux--menu-item-radio-group');
     answers.setAttribute('role', 'none');
     const group = el('ul');

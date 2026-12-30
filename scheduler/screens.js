@@ -323,7 +323,7 @@
 
   /* ── A driver ──────────────────────────────────────────────────────────── */
   const ANSWER = { confirmed: ['Accepted', 'rux--tag--green'], declined: ['Declined', 'rux--tag--red'],
-    'pending-response': ['Pending response', 'rux--tag--blue'], 'pending-assignment': ['Pending assignment', 'rux--tag--gray'], off: ['Not sent', 'rux--tag--gray'] };
+    'pending-response': ['Pending response', 'rux--tag--blue'], off: ['Not sent', 'rux--tag--gray'] };
   function drawDriver({ from, driver, off, legs, basics, statuses, live }) {
     const Facts = window.SchedulerLegFacts;
     const Head = window.SchedulerDriverHead;

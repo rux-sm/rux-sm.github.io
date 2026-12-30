@@ -289,12 +289,12 @@ console.log('\n  The crew');
 const useOf = m => m ? [...m.walk()].find(n => n.tagName === 'USE')?.getAttribute('href') ?? null : null;
 const icon = c => useOf(c.querySelector('.scheduler-crew__mark'));
 const pillOf = c => codeOf(c.querySelector(':scope > .scheduler-crew__state'));
-expect('each answer is its own circle after the name, a disc, dots, a check or an X, and a seat still to assign the plus before it',
+expect('each answer is its own circle after the name, a ring, dots, a check or an X, and no glyph before it',
   drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [icon(c), c.querySelector('.scheduler-crew__mark svg')?.dataset.badge ?? null, c.classList.contains('scheduler-crew--declined'), pillOf(c)]; }),
-  [[null, null, false, 'ASGN'], ['#i-add', 'outline', false, null], [null, null, false, 'SENT'],
+  [[null, null, false, 'ASGN'], [null, null, false, 'SENT'],
     [null, null, false, 'ACPT'], [null, null, false, 'ACPT'], [null, null, true, 'DECL']]);
 expect('an answer\'s circle is in its status colour, a gray ring until the driver is asked, its full word its tooltip and its name',
-  drawn('crew', 'Each status').map(b => b.querySelector('.scheduler-crew__state')).filter(Boolean)
+  drawn('crew', 'Each status').map(b => b.querySelector('.scheduler-crew__state'))
     .map(p => [badgeOf(p), p.title, p.getAttribute('aria-label')]),
   [['gray', 'Not sent', 'Not sent'], ['yellow', 'Pending response', 'Pending response'],
     ['green', 'Confirmed', 'Confirmed'], ['green', 'Confirmed', 'Confirmed'],
@@ -409,7 +409,7 @@ expect('the Components page draws a partner confirmed, waited on and back, a bus
   [['#i-checkmark--filled', '#i-pending--filled', '#i-checkmark--outline', '#i-car', '#i-error--outline'], '#i-misuse--outline'].flat());
 expect('a driver\'s and a partner\'s icon is their status, named for a screen reader, and opens no tip: a bar\'s tip opens from its Updates mark alone',
   [drawn('crew', 'Empty seats').flatMap(b => [...b.querySelectorAll('.scheduler-crew__mark')]).every(m => m.tagName === 'SPAN' && m.dataset.cardOpener == null),
-    (() => { const m = drawn('crew', 'Each status')[1].querySelector('.scheduler-crew > .scheduler-crew__mark'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),
+    (() => { const m = drawn('crew', 'Each status')[1].querySelector('.scheduler-crew > .scheduler-crew__state'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),
     drawn('trip-bar', 'Update ages').flatMap(b => [...b.querySelectorAll('[data-card-opener]')]).every(o => o.classList.contains('scheduler-bar__chat'))],
   [true, ['img', true], true]);
 expect('every bar\'s Updates mark is the button at the destination row\'s end, including a settled trip, its age with no clock',
@@ -755,7 +755,7 @@ expect('each duty is one of Design\'s duty squares',
   Object.entries(RoadBar.STATES).map(([duty, st]) => [duty, st.href.startsWith('#r-duty--')]),
   ['driving', 'on', 'yard', 'sleeper', 'off', 'personal', 'unknown', 'none'].map(d => [d, true]));
 expect('a driver not yet confirmed shows their duty while the vehicle is out, and their answer again once it is not', (() => {
-  const b = drawn('crew', 'Each status')[2];
+  const b = drawn('crew', 'Each status')[1];
   const id = b.querySelector('.scheduler-crew').dataset.driverId;
   const shown = () => [...b.querySelectorAll('.scheduler-crew__state')].filter(p => !p.hidden).map(codeOf);
   const before = shown();
@@ -814,9 +814,9 @@ expect('the board and components pages embed every duty drawing they render',
   }), [[], []]);
 
 console.log('\n  Seat marks');
-expect('every status icon has a labeled specimen', window.SchedulerLegFacts.DRIVER_STATUSES.filter(s => s.seat).map(({ seat: { href } }) =>
+expect('every status icon has a labeled specimen', window.SchedulerLegFacts.DRIVER_STATUSES.map(({ mark: { href } }) =>
   drawn('crew', 'Each status').some(b => has(b, `.scheduler-crew use[href="${href}"]`))),
-  window.SchedulerLegFacts.DRIVER_STATUSES.filter(s => s.seat).map(() => true));
+  window.SchedulerLegFacts.DRIVER_STATUSES.map(() => true));
 expect('the vehicle\'s state is its speed first, then its engine',
   [{ mph: 64, engine: 'on' }, { mph: 0, engine: 'idle' }, { mph: 0, engine: 'off' }, { mph: 0, engine: 'on' }, { mph: null, engine: null }].map(RoadBar.vehicleState),
   ['moving', 'idle', 'off', 'on', 'unknown']);

@@ -352,12 +352,12 @@
     if (window.SchedulerCloseOut.isBack(trip) || window.SchedulerCloseOut.returnOf(assign)) return 'back';
     return hasLeft(leg) ? 'out' : null;
   };
-  /* A seat's glyph before its name, or null where it has none: every
-     answer, which is an icon after the name, and any seat once the bus has
-     left. `crewEl` draws it, and the phone's trip screen its seats. */
+  /* A seat's glyph before its name, the plus of one still to fill, or null
+     where it has none: a filled seat, whose answer is an icon of its own, and
+     a relief's once the bus has left. `crewEl` draws it, and the phone's trip
+     screen its seats. */
   function crewGlyph(c, stage) {
-    if (c.needed) return stage && isRelief(c) ? null : EMPTY_SEAT;
-    return stage || !c.status.seat ? null : { ...c.status.seat, box: '0 0 32 32', indicator: null };
+    return !c.needed || (stage && isRelief(c)) ? null : EMPTY_SEAT;
   }
   const glyphEl = g => {
     const svg = svgUse(g.href, '16', g.box);

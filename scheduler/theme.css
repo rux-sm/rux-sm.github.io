@@ -519,14 +519,18 @@
   --scheduler-duty-idle: var(--rux-status-gray);
 }
 /* Hovered or selected it is the green 500, a longer step up than the other
-   hues' 500 is, so its readings and what asks something of the office are
-   said in their 1000s there, 6 to 1 at the least, where the 900s hold 3.3. */
+   hues' 500 is, so a card's readings and what asks something of the office
+   are said in their 1000s there, 6 to 1 at the least, where the 900s hold
+   3.3. The trip's own words are white, so of these it has the warning alone. */
 [data-theme="rux-100"] :is(.scheduler-bar.scheduler-bar--green[data-progress]:is(:hover, [aria-current="true"], .scheduler-bar--same-trip),
   .scheduler-avail__name[data-on-trip]:is(:hover, [data-picked], :has(.rux--popover--open)),
   .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
+  --scheduler-road-warning: var(--geist-amber-1000);
+}
+[data-theme="rux-100"] :is(.scheduler-avail__name[data-on-trip]:is(:hover, [data-picked], :has(.rux--popover--open)),
+  .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
   --scheduler-road-ink: var(--geist-green-1000);
   --scheduler-road-low: var(--geist-amber-1000);
-  --scheduler-road-warning: var(--geist-amber-1000);
   --scheduler-road-error: var(--geist-red-1000);
 }
 /* A swatch has the edge its trip has, and a phone's 4px band is the words'
@@ -1360,20 +1364,19 @@
   --scheduler-raised-hover: var(--r100-fill-1);
 }
 /* RUX 100'S TRIPS ARE ONE RECIPE IN FOUR HUES, so none outshines another:
-   the hue's Geist 400 for the surface, 1.5 to 1.6 to 1 on the panel, its 500
-   on hover and its 900 for a mark. The edge is
-   the step nearest one lightness, blue's 700 and the red, green and amber
-   800, the amber's brighter since its scale has none between a brown and a
-   full amber. A confirmed trip is blue, one not yet confirmed red, a
-   placeholder amber and one on the road green, and each cuts its tracks in
-   its 200. */
+   every part takes the same step of its hue's Geist scale. The surface is
+   the 400, 1.5 to 1.6 to 1 on the panel, and the 500 hovered or selected;
+   the edge the 800, and the 700 selected, the one other step brighter than
+   it in all four; a mark the 900, a stop not yet reached the 600, and the
+   tracks are cut in the 200. A confirmed trip is blue, one not yet confirmed
+   red, a placeholder amber and one on the road green. */
 [data-theme="rux-100"] .scheduler-bar--blue {
   --scheduler-dim: var(--geist-blue-600);
   --scheduler-bg: var(--geist-blue-400);
   --scheduler-fg: var(--geist-blue-900);
   --scheduler-hover: var(--geist-blue-500);
-  --scheduler-border: var(--geist-blue-700);
-  --scheduler-edge-up: var(--geist-blue-600);
+  --scheduler-border: var(--geist-blue-800);
+  --scheduler-edge-up: var(--geist-blue-700);
   --scheduler-cut: var(--geist-blue-200);
 }
 /* The first of a trip's two whites, whatever its hue. */
@@ -1449,9 +1452,8 @@
 /* A trip rests on the panel as a card does, until it is picked or held. */
 :where([data-theme="rux-100"]) .scheduler-bar { box-shadow: var(--frame-shadow-rest); }
 /* A SELECTED TRIP IS ITSELF, A STEP BRIGHTER, in place of the white ring:
-   its hover's fill, its edge in the next lighter step of its own scale, which
-   Geist's numbers do not count in order, and the lifted shadow. Focus keeps
-   its own ring. */
+   its hover's fill, its edge in its hue's 700 and the lifted shadow. Focus
+   keeps its own ring. */
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip) { --scheduler-fill: var(--scheduler-hover); }
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip)::after { border-color: var(--scheduler-edge-up, transparent); outline: 0; }
 /* A TRIP THAT IS BACK OR CANCELLED IS THE SAME CARD, in one tone, the tiles'
@@ -1549,7 +1551,7 @@
   --scheduler-fg: var(--geist-red-900);
   --scheduler-hover: var(--geist-red-500);
   --scheduler-border: var(--geist-red-800);
-  --scheduler-edge-up: var(--geist-red-600);
+  --scheduler-edge-up: var(--geist-red-700);
   --scheduler-cut: var(--geist-red-200);
 }
 /* Rux 100's open slot in the roster is Geist's green, quieter than a trip:

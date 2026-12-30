@@ -69,7 +69,7 @@ forwards.
 | To do list | ⋮ → To do list, saying how many are due, and its shortcut; window over the board, dragged by its head and sized from its corner | not on a phone, where it is More → To do | `to-do-list.js`, `to-do-rows.js` |
 | Trip prep | ⋮ → Trip prep, saying how many are not ready, and its shortcut, the clipboard; window over the board, as the to do list's; day menu, every leg leaving that day | not on a phone | `departures-panel.js`, `departures.js` |
 | Waiting | ⋮ → Waiting, saying how many are free, and its shortcut; window over the board, as the to do list's, shut by its × | not on a phone, where it is More → To do | `waiting-list.js`, `waiting.js` |
-| Cancelled trips | ⋮ → Show → Cancelled trips; a band under No bus, its × hiding it again | — | `data.js` |
+| Cancelled trips | ⋮ → Show → Cancelled trips; a row under No bus, the × on its tile hiding it again | — | `data.js` |
 | Forms | ⋮ → Forms, and its shortcut: Worksheet, Quote, Invoice, Card authorization, Trip sheet, Envelope, Hours of service and the customer's driver forms; window in the middle of the board, or beside the trip editor or a record where one is open, framing `print.html`, sized from its corner | opens on the selected trip, else the editor's, else the list; Invoice needs a QuickBooks invoice | `data.js`, `print.js` |
 | Quote calculator | ⋮ → Quote calculator, and its shortcut; window over the board, as Forms', framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
 | New trip | ⋮ → New trip, and its shortcut, the +; header on a phone | — | `data.js` |
@@ -148,7 +148,7 @@ What a session finds changed on screen may be rux's own choice, kept per
 browser:
 
 - `scheduler.view`: the bar's rows, Bar shortcuts, Time at the yard, gray confirmed
-  trips, Activity, the Cancelled band, Motion, Week starts and the rail's
+  trips, Activity, Cancelled trips, Motion, Week starts and the rail's
   sort. Read by the board, the Live map and `components.html`.
 - `scheduler.form-widths`: the width each form's window was last sized to, and a stored file's.
 - `scheduler.chat.sound` and `scheduler.chat.notify`: the team chat's.

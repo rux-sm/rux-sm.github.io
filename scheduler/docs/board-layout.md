@@ -186,8 +186,7 @@ rest up to the count, and a name too long for the row is cut.
 The column is 145px: the tile, 8px either side of it, and one still line, 1px
 in the day band's grey, or its rules' where a theme rules the band. The rows
 draw it, from the top to the foot of each surface they stand on, so none
-crosses the day band, the gaps between surfaces or the cancelled trips'
-heading. The first day's bars stand 12px past the line. What scrolls out of
+crosses the day band or the gaps between surfaces. The first day's bars stand 12px past the line. What scrolls out of
 the days is cut at the line on the left and at the panel's edge on the right, so a trip that runs on past the view reaches it.
 In the column each bus is a tile as a trip is a bar: a card of the second layer
 the bar's size and place, 128px wide, `--scheduler-tile-w`, as tall as the bar
@@ -234,9 +233,9 @@ every one in full in the tip.
 
 56px is the least that holds a number, 8px and its alert.
 
-## The partner and No bus tiles
+## The partner, No bus and Cancelled tiles
 
-A partner's row and No bus have the bus tile's card, their parts at the same start.
+A partner's row, No bus and Cancelled have the bus tile's card, their parts at the same start.
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
@@ -244,6 +243,10 @@ A partner's row and No bus have the bus tile's card, their parts at the same sta
 | Foot | A partner's: Carbon's collaborate mark at 16px, where a bus tile has its kit. No bus's: the bus with its alert at 16px and how many buses a trip still wants in the days of the board's label, in heading-compact-01, in amber, and nothing while none does | The tile's last row, on the card's inset |
 
 A view of one row shows the name alone.
+
+Cancelled's card runs its row's whole height. Its name is on the first line,
+with a 24px × at the line's end, its 16px glyph 8px from the card's side, and
+on the second how many are in the days of the board's label, in label-01.
 
 ## The driver tile
 

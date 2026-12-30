@@ -336,33 +336,6 @@
    Unassigned row would still take a slot in the grid without this. */
 .scheduler-row[hidden] { display: none; }
 
-/* THE CANCELLED TRIPS' BAND heads their section across the board: its
-   name, how many are in the days on screen, and the button that hides the
-   row, the toolbar's Cancelled pressed again. Its words stand at the
-   board's left edge as the bus heads do, sticky while the days scroll. */
-.scheduler-cancelled-band { grid-column: 1 / -1; }
-.scheduler-cancelled-band__lead {
-  position: sticky;
-  inset-inline-start: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rux-spacing-03);
-  padding-inline-start: var(--scheduler-pane-side);
-}
-.scheduler-cancelled-band__title {
-  font-size: var(--rux-heading-compact-01-font-size);
-  font-weight: var(--rux-heading-compact-01-font-weight);
-  line-height: var(--rux-heading-compact-01-line-height);
-  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
-  color: var(--rux-text-primary);
-}
-.scheduler-cancelled-band__count {
-  font-size: var(--rux-body-compact-01-font-size);
-  line-height: var(--rux-body-compact-01-line-height);
-  letter-spacing: var(--rux-body-compact-01-letter-spacing);
-  color: var(--rux-text-secondary);
-}
-
 /* While a week loads, the grid keeps the last one on screen, dimmed, rather
    than going blank. */
 .scheduler-grid--busy { opacity: .55; }
@@ -908,8 +881,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    are the tip's. */
 /* ONE LINE PARTS THE BUSES FROM THE DAYS, each row's head drawing its own
    length of it, so it stands still with the heads while the days scroll and
-   there is none where there is no bus: the day band, the gaps between
-   surfaces and the cancelled trips' heading. It stands in the 1px of
+   there is none where there is no bus: the day band and the gaps between
+   surfaces. It stands in the 1px of
    the head's own rule, left unpainted, and runs past the row at both ends by
    the space a surface keeps there, so it meets the surface's edges. What
    scrolls past the days is cut at it, so a trip that started on a day out of
@@ -946,8 +919,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    bus's tile, the panel's side and the line beside the days,
    and the bar's corners, so the bus and its trips read as one kind of
    thing across the row. A partner's row, No bus, Cancelled and a loading
-   row's skeleton have the same card, Cancelled's empty, since the band
-   over it names it. A shut row draws none. */
+   row's skeleton have the same card. A shut row draws none. */
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head:is([data-bus-id], [data-partner], [data-unassigned], [data-cancelled], [data-skeleton])::before {
   content: "";
   position: absolute;
@@ -1021,7 +993,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-week--scroll .scheduler-row[data-unfit] > .scheduler-row-head:not(:hover, :focus-within)::before { opacity: .6; }
 .scheduler-week--scroll .scheduler-row[data-unfit] > .scheduler-row-head:not(:hover, :focus-within)[data-on-trip]::before { opacity: .75; }
 .scheduler-week--scroll .scheduler-row[data-unfit] > .scheduler-row-head:not(:hover, :focus-within):not([data-on-trip]) :is(.scheduler-row-head__num, .scheduler-row-head__signs, .scheduler-row-head__equipment, .scheduler-row-head__place, .scheduler-row-head__gauges > *) { opacity: .6; }
-/* Cancelled's empty card runs the row's whole height, its last lane's foot
+/* Cancelled's card runs the row's whole height, its last lane's foot
    included, so its bars scroll under a card however many lanes they take. */
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-cancelled]::before {
   block-size: auto;
@@ -1070,6 +1042,19 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   font-weight: var(--rux-heading-compact-01-font-weight);
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+}
+/* CANCELLED'S TILE has its name, the button that hides the row at that
+   line's end, its glyph where a bus's last sign stands and its 24px press
+   past the line on every side, and on the second line how many are in the
+   days of the board's label, in the state's type. */
+.scheduler-week--scroll .scheduler-row-head__hide { flex: none; margin-block: calc((var(--scheduler-row-h) - var(--rux-layout-size-height-xs, 1.5rem)) / 2); margin-inline: auto calc(-1 * var(--rux-spacing-02)); }
+.scheduler-week--scroll .scheduler-row-head__count {
+  grid-row: 2;
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--scheduler-row-h);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  color: var(--scheduler-head-quiet-ink);
+  white-space: nowrap;
 }
 /* AN ALERT ON A BUS IS A DRAWING IN THE STATUS COLOUR, as a bar's Updates
    dot is: red where a mark is red, else yellow. A sign on the tile is

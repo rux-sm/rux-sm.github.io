@@ -1396,7 +1396,8 @@
       rows.push({ id: partnerRowId(p.id), bus: null, partner: p, empty: !tracks.has(partnerRowId(p.id)) });
     }
     rows.push({ id: UNASSIGNED, bus: null, empty: !tracks.has(UNASSIGNED) });
-    if (showCancelled) rows.push({ id: CANCELLED, bus: null, cancelled: true, empty: !tracks.has(CANCELLED) });
+    // The Cancelled row stands while it is asked for, whatever the days hold, since its tile says when they hold none and hides it.
+    if (showCancelled) rows.push({ id: CANCELLED, bus: null, cancelled: true });
     /* Which of its leg's buses a bar is, counted down the fleet's own order,
        so the board's Sort renames none, and bar.js tells them apart. */
     const nth = new Map();
@@ -1536,8 +1537,8 @@
       tip.append(trigger, pop);
       top.append(tip);
     } else {
-      // The Cancelled row's tile is empty: the band over the row names it.
-      if (!r.cancelled) top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name, r.partner.short_name) : el('div', 'scheduler-row-head__num', `No\n${vehicleNoun(1)}`));
+      top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name, r.partner.short_name)
+        : el('div', 'scheduler-row-head__num', r.cancelled ? 'Cancelled' : `No\n${vehicleNoun(1)}`));
     }
     // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
     if (r.partner) {
@@ -1553,7 +1554,11 @@
     }
     if (!r.bus) head.title = r.partner ? `${r.partner.name}, a partner covering ${vehicleNoun(2)} with its own ${vehicleNoun(1)} and driver`
       : r.cancelled ? 'Cancelled trips, which open to be read' : `Trips with no ${vehicleNoun(1)} yet`;
-    if (r.cancelled) head.dataset.cancelled = '';
+    if (r.cancelled) {
+      head.dataset.cancelled = '';
+      top.append(hideCancelledEl());
+      head.append(el('span', 'scheduler-row-head__count'));
+    }
     if (r.bus) {
       head.title = [
         vehicleName(r.bus),
@@ -1644,13 +1649,12 @@
       const items = rowItems(bars, r.bus ? yardGaps(bars) : [], { driversById, busesById, statuses });
       /* A row starts with the fewest lanes it takes, which `fitLanesInView`
          grows for the trips in view once the strip is placed. */
-      const least = track.dataset.retired != null || track.dataset.unassigned || track.dataset.partner || track.dataset.cancelled ? 0 : 1;
+      const least = track.dataset.retired != null || track.dataset.unassigned || track.dataset.partner ? 0 : 1;
       track.style.setProperty('--scheduler-lanes', least);
       stripRows.push({ track, head, bus: r.bus, partner: r.partner ?? null, unassigned: r.id === UNASSIGNED, cancelled: !!r.cancelled, items, least, windows });
 
       rowEl.append(head, track);
       const section = sectionOf(r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : r.cancelled ? 'cancelled' : `type:${r.type}`);
-      if (r.cancelled) section.appendChild(cancelledBand());
       section.appendChild(rowEl);
     }
 
@@ -2086,7 +2090,7 @@
       row.track.querySelectorAll(':scope > .scheduler-oos').forEach(node => node.remove());
       if (!stripBare) row.track.prepend(...row.windows.map(w => oosEl(w, clip(w.start_date, w.end_date, stripStart, stripEnd))));
       const rowEl = row.track.parentElement;
-      if ((r.id === UNASSIGNED || r.id === CANCELLED || r.partner) && rowEl.hidden !== !!r.empty) rowEl.hidden = !!r.empty;
+      if ((r.id === UNASSIGNED || r.partner) && rowEl.hidden !== !!r.empty) rowEl.hidden = !!r.empty;
     });
     // A bar the new layout moved or no longer has goes, and is drawn again as it comes near.
     for (const item of kept.values()) item.el.remove();
@@ -2123,19 +2127,15 @@
     for (const row of stripRows) {
       if (row.bus) markOutOfService(row.head, row.windows.filter(w => clip(w.start_date, w.end_date, cursor, to)));
       if (row.unassigned) markOpen(row.head, row.items.filter(item => item.b && item.start < past && item.end > first).length);
-      if (row.cancelled) markCancelled(row.items.filter(item => item.b && item.start < past && item.end > first));
+      if (row.cancelled) markCancelled(row.head, row.items.filter(item => item.b && item.start < past && item.end > first));
     }
   }
 
-  /* THE CANCELLED TRIPS' BAND over their row: its name, how many trips are
-     in the days on screen, which `markCancelled` writes, and the button that
-     hides the row, as the ⋮'s Cancelled does. */
-  function cancelledBand() {
-    const band = el('div', 'scheduler-cancelled-band');
-    band.setAttribute('role', 'group');
-    band.setAttribute('aria-label', 'Cancelled trips');
-    const lead = el('div', 'scheduler-cancelled-band__lead');
-    const hide = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--sm rux--layout--size-sm scheduler-cancelled-band__hide');
+  /* The Cancelled row's count, of trips rather than their legs' bars, in the
+     days on screen, and the button at its name's end that hides the row, as
+     the ⋮'s Cancelled does. */
+  function hideCancelledEl() {
+    const hide = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--xs rux--layout--size-xs scheduler-row-head__hide');
     hide.type = 'button';
     hide.setAttribute('aria-label', 'Hide cancelled trips');
     hide.title = 'Hide cancelled trips';
@@ -2143,16 +2143,11 @@
     glyph.classList.add('rux--btn__icon');
     hide.append(glyph);
     hide.addEventListener('click', () => setShowCancelled(false));
-    lead.append(el('span', 'scheduler-cancelled-band__title', 'Cancelled trips'), el('span', 'scheduler-cancelled-band__count'), hide);
-    band.append(lead);
-    return band;
+    return hide;
   }
-  // The count, of trips rather than their legs' bars, in the days on screen.
-  function markCancelled(items) {
-    const count = gridEl.querySelector('.scheduler-cancelled-band__count');
-    if (!count) return;
+  function markCancelled(head, items) {
     const n = new Set(items.map(item => String(item.b.trip.id))).size;
-    count.textContent = n ? `${n} in these days` : 'None in these days';
+    head.querySelector('.scheduler-row-head__count').textContent = n ? `${n} in these days` : 'None in these days';
   }
   /* The unassigned row's count: the bus with its alert and how many buses a
      trip still wants, one for each empty place on a leg however many days

@@ -22490,39 +22490,34 @@
      the glide is judged by its speed over a span of DIAL_SPAN_MS or more.
      Events held up make one span slow and the next fast, never two. A pause
      is DIAL_PAUSE_MS both by the events' stamps, since the browser can hold
-     events back from a free page, and by a timer, since events joined over a
-     freeze are stamped as if they paused. The timer goes by ticks of
+     events back from a free page, and by the event that ends it or a timer,
+     since events joined over a freeze are stamped as if they paused. A joined
+     event brings all the glide went in the gap, so one that brings too little
+     for the glide to have DIAL_STEP_PX left, at that speed and fading over
+     DIAL_FADE_MS, comes after a pause, however slow the page: were it the
+     glide's end after all, the rest of it could not step a month. A larger
+     one, such as a mouse's notch, is told by the timer. It goes by ticks of
      DIAL_TICK_MS, and one late by more than another says the page was frozen
-     and may hold events back. The browser hands those over by its next frame,
-     so a frame and one more tick with none is a pause, however late they are:
-     a page busy drawing the month just turned to may have no tick on time.
+     and waits for the next: events a freeze held back come at once after it.
      Fingers slow and speed up within one swipe, and leave the pad with a
      jolt, so no push counts for DIAL_HOLD_MS after a step. A wheel turned up
      and down without shift is the page's and passes by. */
   const DIAL_STEP_PX = 24, DIAL_HOLD_MS = 250;
-  const DIAL_PAUSE_MS = 150, DIAL_TICK_MS = 50;
+  const DIAL_PAUSE_MS = 150, DIAL_TICK_MS = 50, DIAL_FADE_MS = 325;
   const DIAL_SPAN_MS = 80, DIAL_PUSH_SPANS = 2, DIAL_PUSH = 2, DIAL_PUSH_MIN = 0.3; // the last in px per ms
   const newRun = { sum: 0, way: 0, back: 0, stepped: 0, px: 0, ms: 0, slowest: Infinity, fast: 0, fastPx: 0 };
   const run = { ...newRun, at: 0 };
-  let pauseTimer = 0, pauseFrame = 0, paused = false;
-  // Sets `paused` once the page has had no event for a pause, counted from now, the last one's.
-  function watchForPause() {
+  let pauseTimer = 0, paused = false;
+  // Sets `paused` once the page has had no event for a pause, counted from `since`, the last one's.
+  function watchForPause(since = performance.now()) {
     clearTimeout(pauseTimer);
-    cancelAnimationFrame(pauseFrame);
     paused = false;
-    const since = performance.now();
-    const pause = () => { paused = true; };
-    const tick = () => {
-      const due = performance.now() + DIAL_TICK_MS;
-      pauseTimer = setTimeout(() => {
-        const now = performance.now();
-        // A late tick and the one after its frame are a pause's length or more between them.
-        if (now - due > DIAL_TICK_MS) pauseFrame = requestAnimationFrame(() => { pauseTimer = setTimeout(pause, DIAL_TICK_MS); });
-        else if (now - since < DIAL_PAUSE_MS) tick();
-        else pause();
-      }, DIAL_TICK_MS);
-    };
-    tick();
+    const due = performance.now() + DIAL_TICK_MS;
+    pauseTimer = setTimeout(() => {
+      const now = performance.now();
+      if (now - since < DIAL_PAUSE_MS || now - due > DIAL_TICK_MS) watchForPause(since);
+      else paused = true;
+    }, DIAL_TICK_MS);
   }
   function dialWheel(e) {
     const across = Math.abs(e.deltaX) >= Math.abs(e.deltaY);
@@ -22533,7 +22528,8 @@
     const d = e.deltaMode === 1 ? raw * 16 : e.deltaMode === 2 ? raw * (dialWidth() || 100) : raw;
     const gap = e.timeStamp - run.at;
     run.at = e.timeStamp;
-    if (paused && gap > DIAL_PAUSE_MS) Object.assign(run, newRun);
+    const glideLeft = Math.abs(d) * (1 + DIAL_FADE_MS / gap);
+    if (gap > DIAL_PAUSE_MS && (paused || glideLeft < DIAL_STEP_PX)) Object.assign(run, newRun);
     watchForPause();
     if (run.way) {
       // The month is stepped: only a turn back or a fresh push starts another run, with what it has gone so far.

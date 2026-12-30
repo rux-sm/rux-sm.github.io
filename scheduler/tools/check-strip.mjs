@@ -282,6 +282,9 @@ const MONTH = `(async () => {
   const held = list => list.map((d, i) => [i === 40 ? 72 : i > 40 && i <= 48 ? 0 : 8, d]);
   // Fingers that never go fast, so only the pause before them says they are a new swipe.
   const gentle = Array.from({ length: 24 }, () => [16, 3]);
+  // Once the board has stood still for ten frames, since the name is the month it is passing until it is there, however slowly it draws.
+  const strip = document.getElementById('scheduler-week');
+  const there = async () => { for (let last = NaN, still = 0; still < 10; last = strip.scrollLeft) { await new Promise(requestAnimationFrame); still = strip.scrollLeft === last ? still + 1 : 0; } };
   // What goes between two parts of a lot says how far it moves the clock they are stamped by.
   const block = ms => { const t = performance.now(); while (performance.now() - t < ms); };
   // The page frozen that long, then free for its overdue timers before the events it held back.
@@ -306,6 +309,7 @@ const MONTH = `(async () => {
     clock += 5000;
     for (const [i, list] of lots.entries()) { if (i && between) clock += await between(); clock = send(list, way, clock) + 40; }
     await wait(1500);
+    await there();
     out.push({ what, want, got: (at() - from) * way });
     way = -way;
   }

@@ -827,10 +827,10 @@
 /* A TRIP IN A COLOUR HAS TWO WHITES: the theme's white for where it goes,
    who drives and its tags, and Geist's gray alpha 1000 for whom it is for
    and when, which takes a little of the trip's hue, so no line has a colour
-   or an opacity of its own. A mark keeps the hue's 900 and what is due the
-   amber 700, since each asks for something; the green, whose hover is too
-   light for that amber, says it in its road's. A time track or a meter is cut
-   into the trip in its 200, since the edge is brighter than the fill. */
+   or an opacity of its own. What is due takes the amber 700, since it asks
+   for something; the green, whose hover is too light for that amber, says it
+   in its road's. A time track or a meter is cut into the trip in its 200,
+   since the edge is brighter than the fill. */
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):not(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-why-ink: var(--r100-words);
   --scheduler-quiet: 1;
@@ -878,10 +878,10 @@
   --scheduler-meter-base: var(--scheduler-border, var(--r100-line));
   --scheduler-stop-ahead: var(--scheduler-dim, var(--geist-gray-600));
 }
-/* Its drivers' names are the theme's white, as every other
-   theme writes them near-white on its footer, so who drives reads first
-   down the bars. */
-[data-theme="rux-100"] .scheduler-bar :is(.scheduler-crew, .scheduler-bar__assign) > .scheduler-crew__name { color: var(--r100-words); }
+/* Its drivers are the theme's white, a seat's name and its marks in outline
+   alike, as every other theme writes them near-white on its footer, so who
+   drives reads first down the bars. */
+[data-theme="rux-100"] .scheduler-bar :is(.scheduler-crew, .scheduler-bar__assign) { color: var(--r100-words); }
 /* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names on their cards and
    the days on the pane's sheet, with no line between two rows. A mark is small
    and carries no words but a rest's hours, so it is Geist's solid badge,

@@ -178,16 +178,26 @@
         // the list above the trigger near a viewport edge and shifts it inline.
         // This sets the resting offset only — the same line this project draws
         // for the icon-tooltip it declines throughout.
-        if (trigger) surface.style.insetBlockStart = `${trigger.offsetHeight}px`;
+        //
+        // A LIST MARKED `data-floating-menu-direction="top"`, Carbon's own
+        // attribute for its `direction` prop, stands on the trigger's top edge
+        // instead, for a trigger at the foot of a pane that scrolls.
+        if (trigger) standOverflow(surface, trigger);
       },
       hide: (surface, trigger) => {
         surface.classList.remove('rux--overflow-menu-options--open');
         trigger?.classList.remove('rux--overflow-menu--open');
         trigger?.setAttribute('aria-expanded', 'false');
-        surface.style.insetBlockStart = '';
+        surface.style.insetBlock = '';
       },
     },
   };
+
+  // An overflow list flush with its trigger, under it or, marked `top`, over it.
+  function standOverflow(surface, trigger) {
+    const clear = `${trigger.offsetHeight}px`;
+    surface.style.insetBlock = surface.dataset.floatingMenuDirection === 'top' ? `auto ${clear}` : `${clear} auto`;
+  }
 
   // A MENU HUNG FLUSH UNDER ITS BUTTON IS ONE SURFACE WITH IT, as Carbon's
   // overflow menu is with its trigger: both marked `data-attached`, the
@@ -467,7 +477,7 @@
      8px, which is the state a reader would copy. */
   for (const surface of document.querySelectorAll('.rux--overflow-menu-options--open')) {
     const trigger = surface.parentElement?.querySelector(':scope > .rux--overflow-menu');
-    if (trigger) surface.style.insetBlockStart = `${trigger.offsetHeight}px`;
+    if (trigger) standOverflow(surface, trigger);
   }
 
   window.Rux.menu = {

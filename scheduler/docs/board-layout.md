@@ -295,6 +295,10 @@ runs to that edge. One that came in from the week before, or runs on past its
 last day, keeps that space at the week's edge and has a solid triangle there
 pointing the way it goes on, unless it carries its rest's hours.
 
+It opens where the board keeps the bus column and two 240px days beside it,
+`--scheduler-week-beside`: from a window 1105px wide, or 1155px in Rux 100,
+whose cards and margins are wider. A window narrowed past that folds it.
+
 ## Each view
 
 A view with fewer bar lines keeps the card the bar's size and drops the

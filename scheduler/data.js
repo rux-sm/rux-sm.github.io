@@ -15098,8 +15098,8 @@
      quote calculator and the stored file each float over it in a window of
      their own and take no room from it. Any number are open at once, and only
      the person closes one. The driver rail stands right of the week, and its own week opens
-     where the board keeps the week's minimum beside it; a window narrowed
-     past that folds it.
+     where the board keeps two of the strip's days beside it; a window
+     narrowed past that folds it.
 
      On a board too narrow for the week's minimum, a small tablet's or a
      phone's, there are no windows: one panel is open at a time, in front of
@@ -15118,7 +15118,8 @@
      cannot show those three days, `isNarrow`, has no rail either, and its
      days are fitted to its width by app.js. */
   const { remPx, toPx, panelWidth, floatingWindow, windowTall, windowMiddle, floatingWindows } = window.SchedulerWindows;
-  const weekMin = () => (schEl ? toPx(getComputedStyle(schEl).getPropertyValue('--scheduler-week-min')) : 0);
+  const weekWidth = name => (schEl ? toPx(getComputedStyle(schEl).getPropertyValue(name)) : 0);
+  const weekMin = () => weekWidth('--scheduler-week-min');
   const boardEl = document.querySelector('.scheduler-board');
   /* What a phone is to the board, whose week week-views.js draws: a window
      below Carbon's md, or a touch screen under 31rem tall, which is a phone
@@ -15182,10 +15183,10 @@
   ];
   // The rail's width, its week shut or open, with the gap beside it; none on a board that has no rail.
   const railWidth = week => (railShown() ? panelWidth(week ? '--scheduler-rail-week-w' : '--scheduler-rail-w') + (parseFloat(getComputedStyle(boardEl).columnGap) || 0) : 0);
-  // Whether the board keeps the week's minimum beside the drivers' week.
+  // Whether the board keeps two of the strip's days, `--scheduler-week-beside`, beside the drivers' week.
   const railWeekFits = () => {
     const board = boardEl?.getBoundingClientRect().width ?? 0;
-    return !board || railWidth(true) + weekMin() <= board;
+    return !board || railWidth(true) + weekWidth('--scheduler-week-beside') <= board;
   };
   // The open list a control stands in, by name, or none.
   const listOf = el => (el?.isConnected ? panels().find(p => p.list && p.open && p.el?.contains(el))?.name ?? null : null);

@@ -335,8 +335,9 @@ grey skeleton tiles until the drivers load, so nothing moves as the page
 comes up; a phone's board has none, and
 its trip screen and live card carry the drivers. Dispatch reads the schedule
 and the drivers together, so the rail is part of the workspace rather than a
-panel: it is never closed for room, and where a panel needs room its open
-week folds first.
+panel: no panel closes it or takes room from it, and its week opens where
+two days of the schedule stay beside it, as
+`scheduler/docs/board-layout.md` measures.
 
 | | |
 |---|---|

@@ -260,14 +260,17 @@
   --scheduler-head-w: calc(var(--scheduler-head-min) + var(--scheduler-days-edge));
   /* THE WEEK'S LEAST WIDTH, counted in days: the tile's bus column and three
      of the strip's days, with the clear space either side of them, so it grows
-     with either. data.js closes panels for room beside it, and a board
-     narrower than it fits its days to its window and has its panels in
-     front. Registered, so it reads back in pixels, as `--scheduler-day-min`
-     is, for app.js. */
+     with either. A board narrower than it fits its days to its window and
+     has its panels in front. Beside the drivers' open week the least is a
+     day less, `--scheduler-week-beside`, since the strip scrolls to the
+     rest. Both are registered, so they read back in pixels for data.js, as
+     `--scheduler-day-min` does for app.js. */
   --scheduler-week-min: calc(var(--scheduler-tile-head) + 2 * var(--scheduler-days-edge) + 3 * var(--scheduler-strip-day));
+  --scheduler-week-beside: calc(var(--scheduler-week-min) - var(--scheduler-strip-day));
 }
 @property --scheduler-day-min { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --scheduler-week-min { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --scheduler-week-beside { syntax: '<length>'; inherits: false; initial-value: 0px; }
 /* A revealed bar stands 8px below the band, as the first row's does. */
 .scheduler-week--scroll .scheduler-track > .scheduler-bar:not([data-folded]) {
   scroll-margin-block-start: calc(var(--scheduler-rows-clear) + var(--scheduler-row-clear));

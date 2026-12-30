@@ -11556,12 +11556,12 @@
           start.append(between ?? (ends.length === 1 && ends[0].time ? ends[0].label : ''));
           row.querySelector('.scheduler-item__much')?.replaceChildren(start, times);
         };
-        /* A wait's length, after a mark for what it counts as: the pause for
+        /* A wait's length, then a mark for what it counts as: the pause for
            off duty and the bed, as a bus's sleeper is marked, for the sleeper
            berth; on duty has none. The mark is named for hover and a screen reader. */
         const WAIT_MARKS = { off: '#i-pause--outline--filled', sleeper: '#r-seat--sleeper' };
         const waitPart = (dwell, length) => {
-          const part = el('span', 'scheduler-route-wait');
+          const part = el('span', 'scheduler-route-wait', length);
           const mark = WAIT_MARKS[dwell];
           if (mark) {
             const icon = svgUse(mark, '16', '0 0 32 32');
@@ -11573,7 +11573,6 @@
             tip.appendChild(icon);
             part.appendChild(tip);
           }
-          part.append(length);
           return part;
         };
         // A stop's number, counted down the list from 1 across every day.
@@ -11657,7 +11656,7 @@
         // The weekday of a time on the leg's last day, or the morning after where it falls past midnight.
         const lastDayWord = key => weekdayOn(from ? pastRows(dayAfter(from, late.get(key) ?? 0)) : 0);
         const minutesFrom = (a, b, days = 0) => (toMin(a) == null || toMin(b) == null ? null : toMin(b) - toMin(a) + 1440 * days);
-        // The road starts at the pickup's circle and ends at the drop-off's.
+        // The route's two ends, whose marks are solid where a stop's is outlined.
         const pickupTile = () => {
           const leave = val('scheduler-f-leave'), spot = val('scheduler-f-spot');
           const early = minutesFrom(spot, leave);

@@ -945,15 +945,13 @@
 .rux--tile.scheduler-billing-steps { padding: 0; }
 /* A list with no rows yet, as an invoice not made, is not drawn; Carbon's tile display would keep it. */
 .rux--tile.scheduler-billing-steps[hidden] { display: none; }
-/* A Route stop's tile is three columns, the mark, the times and the wait,
-   the name spanning the last two above them; app.css places each part. The
-   columns stand 8px apart, as the mark and name do in every other list. The
-   times' column may narrow below its words, so the tile keeps the list's
-   width and the name's ellipsis does the giving. */
+/* A Route stop's tile is two columns, the name and a warning beside it, with
+   the times line across both under them; app.css places each part, and stands
+   the mark out on the road. The name's column may narrow below its words, so
+   the tile keeps the list's width and the name's ellipsis does the giving. */
 .scheduler-route-stops .scheduler-item .scheduler-item__open {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--rux-spacing-03);
-  align-items: baseline;
 }
 
 /* Carbon sizes a menu to its own default, which cuts a bus and a driver's name

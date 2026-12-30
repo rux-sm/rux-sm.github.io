@@ -11436,10 +11436,9 @@
          `${i}:leave` on a one-day leg; only 'endtrip' and 'return' on a
          longer leg, whose stops carry their dates. */
       const pastMidnight = () => RF.midnights(routeModel());
-      // A time on a later day than the leg's, with that day's weekday before it.
-      const clockOn = (time, days) => (days > 0 && routeDates(r.leg).from
-        ? `${parseISO(dayAfter(routeDates(r.leg).from, days)).toLocaleDateString(undefined, { weekday: 'short' })} ${clock(time)}`
-        : clock(time));
+      // The weekday of a day past the leg's first, or null on that first day, whose times need none.
+      const weekdayOn = days => (days > 0 && routeDates(r.leg).from
+        ? parseISO(dayAfter(routeDates(r.leg).from, days)).toLocaleDateString(undefined, { weekday: 'short' }) : null);
       // The minutes the typed times leave for the drive into a stop, or null.
       const roomInto = st => RF.roomInto(routeModel(), st);
       const warnLine = text => {
@@ -11512,13 +11511,19 @@
           else if (min != null && room != null && room < min) li.appendChild(warnLine(`${hm(min - room)} short`));
           return li;
         };
-        /* A tile's times line in three parts, its start, middle and end, each
-           a string, a warning or nothing; the middle gives way first. */
-        /* A time marked as an estimate reads "~9:30 PM" in the quiet colour,
-           named Estimate for hover, apart from a time the customer gave. */
-        const estimatePart = text => {
-          const part = el('span', 'scheduler-route-estimate', text);
-          part.title = 'Estimate';
+        /* A time as a tile says it: its clock, the weekday before it where it
+           falls on a later day, and "~" first where the office estimated it. */
+        const timeSaid = (time, day, est) => (time
+          ? { day, est: !!est, clock: clock(time), words: `${est ? '~' : ''}${day ? `${day} ` : ''}${clock(time)}` } : null);
+        /* The same drawn, its weekday in the quiet colour so the clock leads.
+           An estimate is quiet whole and named Estimate for hover, apart from
+           a time the customer gave. */
+        const timePart = t => {
+          const part = el('span', t.est ? 'scheduler-route-estimate' : null);
+          if (t.est) part.title = 'Estimate';
+          part.append(t.est ? '~' : '');
+          if (t.day) part.append(el('span', 'scheduler-route-weekday', t.day), ' ');
+          part.append(t.clock);
           return part;
         };
         /* A relief who gets off or on at a place stands under its times, a
@@ -11534,12 +11539,23 @@
           tag.title = `Relief ${mark.relief} ${mark.swap === 'off' ? 'gets off here, the end of their drive from the yard' : 'gets on here, to drive back to the yard'}`;
           row.querySelector('.scheduler-item__meta')?.appendChild(tag);
         };
-        const timesAcross = (row, ...parts) => row.querySelector('.scheduler-item__much')?.replaceChildren(
-          ...['from', 'mid', 'to'].map((side, k) => {
-            const part = el('span', `scheduler-route-times__${side}`);
-            if (parts[k] != null) part.append(parts[k]);
-            return part;
-          }));
+        /* The line under a tile's name: what stands between its two times at
+           the start, giving way first, and the times at the end as a range.
+           Each end is its `time`, or a warning naming the one it `needed`; two
+           on one later day say its weekday once. A time alone has its `label`
+           in the first place, so it says which it is. */
+        const timesLine = (row, between, from, to) => {
+          const times = el('span', 'scheduler-route-times__range');
+          const ends = [from, to].filter(end => end.time || end.needed);
+          ends.forEach((end, k) => {
+            if (k) times.append(el('span', 'scheduler-route-times__dash', '–'));
+            const day = k && end.time?.day === from.time?.day ? null : end.time?.day;
+            times.append(end.time ? timePart({ ...end.time, day }) : warnLine(end.needed));
+          });
+          const start = el('span', 'scheduler-route-times__between');
+          start.append(between ?? (ends.length === 1 && ends[0].time ? ends[0].label : ''));
+          row.querySelector('.scheduler-item__much')?.replaceChildren(start, times);
+        };
         /* A wait's length, after a mark for what it counts as: the pause for
            off duty and the bed, as a bus's sleeper is marked, for the sleeper
            berth; on duty has none. The mark is named for hover and a screen reader. */
@@ -11568,25 +11584,20 @@
           // On a one-day leg a time past midnight carries the next day's.
           const got = late.get(`${i}:arrive`) ?? pastRows(st.date), left = late.get(`${i}:leave`) ?? got;
           const overnight = !!(st.leave && leaveDay && leaveDay !== (st.date ?? routeDates(r.leg).from));
-          const leaveWord = overnight
-            ? `${parseISO(leaveDay).toLocaleDateString(undefined, { weekday: 'short' })} ${clock(st.leave)}`
-            : left !== got || !st.arrive ? clockOn(st.leave, left) : clock(st.leave);
-          /* The times line runs as the stop does: the arrival at its start,
-             the wait's length in its middle and the leave at its end. A time
-             the day still needs, by route-figures.js's rule, is named on its
-             side as a warning: the arrival, or the leave of a wait off the
-             clock that is not the day's last. */
+          const leaveDayWord = overnight ? parseISO(leaveDay).toLocaleDateString(undefined, { weekday: 'short' })
+            : left !== got || !st.arrive ? weekdayOn(left) : null;
+          /* The times line gives the wait's length, then the arrival and the
+             leave. A time the day still needs, by route-figures.js's rule, is
+             named in its place as a warning: the arrival, or the leave of a
+             wait off the clock that is not the day's last. */
           const gaps = RF.timesMissing(r.list.filter(x => dayOf(x) === dayOf(st))).get(st) ?? [];
           const wait = waitOf(st);
-          const arriveWord = st.arrive ? `${st.arriveEst ? '~' : ''}${clockOn(st.arrive, got)}` : null;
-          const leaveShown = st.leave ? `${st.leaveEst ? '~' : ''}${leaveWord}` : null;
-          const fromPart = gaps.includes('arrive') ? warnLine('Arrival time')
-            : st.arriveEst && arriveWord ? estimatePart(arriveWord) : arriveWord;
-          const toPart = gaps.includes('leave') ? warnLine('Leave time')
-            : st.leaveEst && leaveShown ? estimatePart(leaveShown) : leaveShown;
-          const much = [arriveWord ?? (gaps.includes('arrive') ? 'Arrival time needed' : null),
-            wait ? hm(wait) : null,
-            leaveShown ?? (gaps.includes('leave') ? 'Leave time needed' : null)].filter(Boolean).join(' – ') || 'No times';
+          const arrives = { label: 'Arrives', time: timeSaid(st.arrive, weekdayOn(got), st.arriveEst),
+            needed: gaps.includes('arrive') ? 'Arrival time' : null };
+          const leaves = { label: 'Leaves', time: timeSaid(st.leave, leaveDayWord, st.leaveEst),
+            needed: gaps.includes('leave') ? 'Leave time' : null };
+          const saidOf = t => t.time?.words ?? (t.needed ? `${t.needed} needed` : null);
+          const much = [saidOf(arrives), wait ? hm(wait) : null, saidOf(leaves)].filter(Boolean).join(' – ') || 'No times';
           const drove = driveWords(st.drive, st.miles);
           const here = located(st);
           // What the wait counts as, overnight where the bus leaves on a later day, for the tooltip.
@@ -11605,7 +11616,7 @@
             ],
           });
           // A stop a draft laid out is marked to check until its window is Done.
-          timesAcross(row, fromPart, wait ? waitPart(st.dwell, hm(wait)) : null, toPart);
+          timesLine(row, wait ? waitPart(st.dwell, hm(wait)) : null, arrives, leaves);
           reliefTag(row, st.reliefs, st.arrive);
           if (st.drafted || st.draftChanged) row.classList.add('scheduler-drafted');
           // No location is about the place, so it ends the name's line.
@@ -11632,36 +11643,43 @@
           document.getElementById(field)?.focus();
         };
         /* Marked P and D, named in full for the tooltip and a screen reader.
-           Their times run as the bus's do, the earlier at the line's start
-           and the later at its end; the one the day needs, missing, is named
-           as a warning in its place. */
-        const endTile = (mark, word, place, empty, from, to, open, marks, at) => {
+           Their times run as the bus's do, the earlier first; the one the day
+           needs, missing, is named as a warning in its place. `gap` is the
+           minutes between the two and `gapWord` what they are for. */
+        const endTile = ({ mark, word, place, empty, from, to, gap, gapWord, open, marks, at }) => {
           const name = place?.name || place?.address || empty;
-          const said = [from, to].map(t => t.words ?? (t.needed ? `${t.needed} needed` : null)).filter(Boolean).join(' · ');
+          const said = [from, to].map(t => (t.time ? `${t.label} ${t.time.words}` : t.needed ? `${t.needed} needed` : null)).filter(Boolean).join(' · ');
           const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true, readOnly: locked });
-          const shown = t => (t.words ? (t.est ? estimatePart(t.words) : t.words) : t.needed ? warnLine(t.needed) : null);
-          timesAcross(row, shown(from), null, shown(to));
+          timesLine(row, gap > 0 ? `${hm(gap)} ${gapWord}` : null, from, to);
           reliefTag(row, marks, at);
           return row;
         };
-        // A time of the leg's last day, or the morning after where it falls past midnight.
-        const onLastDay = (time, key) => clockOn(time, from ? pastRows(dayAfter(from, late.get(key) ?? 0)) : 0);
+        // The weekday of a time on the leg's last day, or the morning after where it falls past midnight.
+        const lastDayWord = key => weekdayOn(from ? pastRows(dayAfter(from, late.get(key) ?? 0)) : 0);
+        const minutesFrom = (a, b, days = 0) => (toMin(a) == null || toMin(b) == null ? null : toMin(b) - toMin(a) + 1440 * days);
+        // The road starts at the pickup's circle and ends at the drop-off's.
         const pickupTile = () => {
           const leave = val('scheduler-f-leave'), spot = val('scheduler-f-spot');
-          const spotEst = estimated('scheduler-f-spot'), leaveEst = estimated('scheduler-f-leave');
-          return endTile('P', 'Pickup', r.pickupPlace, 'Add pickup',
-            { words: spot ? `Spot ${spotEst ? '~' : ''}${clock(spot)}` : null, est: spotEst },
-            { words: leave ? `Departs ${leaveEst ? '~' : ''}${clock(leave)}` : null, needed: 'Departure time', est: leaveEst },
-            () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup', 'pickup'), r.endMarks.pickup, spot);
+          const early = minutesFrom(spot, leave);
+          const row = endTile({ mark: 'P', word: 'Pickup', place: r.pickupPlace, empty: 'Add pickup',
+            from: { label: 'Spot', time: timeSaid(spot, null, estimated('scheduler-f-spot')) },
+            to: { label: 'Departs', time: timeSaid(leave, null, estimated('scheduler-f-leave')), needed: 'Departure time' },
+            gap: early < 0 ? early + 1440 : early, gapWord: 'spot',
+            open: () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup', 'pickup'), marks: r.endMarks.pickup, at: spot });
+          row.classList.add('scheduler-route-start');
+          return row;
         };
         const dropTile = () => {
           const end = val('scheduler-f-endtrip'), home = val('scheduler-f-return');
-          const word = letOffAtPickup() ? 'Returns' : 'Arrives';
-          return endTile('D', 'Drop-off', letOffAtPickup() ? r.pickupPlace : r.dropPlace, 'Add drop-off',
-            { words: end ? `${word} ${estimated('scheduler-f-endtrip') ? '~' : ''}${onLastDay(end, 'endtrip')}` : null,
-              needed: `${word === 'Returns' ? 'Return' : 'Arrival'} time`, est: estimated('scheduler-f-endtrip') },
-            { words: home ? `Yard ${onLastDay(home, 'return')}` : null },
-            () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip', 'drop'), r.endMarks.drop, end);
+          const label = letOffAtPickup() ? 'Returns' : 'Arrives';
+          const row = endTile({ mark: 'D', word: 'Drop-off', place: letOffAtPickup() ? r.pickupPlace : r.dropPlace, empty: 'Add drop-off',
+            from: { label, time: timeSaid(end, lastDayWord('endtrip'), estimated('scheduler-f-endtrip')),
+              needed: `${label === 'Returns' ? 'Return' : 'Arrival'} time` },
+            to: { label: 'Yard', time: timeSaid(home, lastDayWord('return')) },
+            gap: minutesFrom(end, home, (late.get('return') ?? 0) - (late.get('endtrip') ?? 0)), gapWord: 'to yard',
+            open: () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip', 'drop'), marks: r.endMarks.drop, at: end });
+          row.classList.add('scheduler-route-finish');
+          return row;
         };
         let num = 0;  // the stops numbered so far
         let daysDrawn = 0;  // so the pickup goes under the first day

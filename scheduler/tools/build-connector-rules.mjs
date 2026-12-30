@@ -3,7 +3,8 @@
 // Joins the Scheduler's rule files into scheduler/connector/rules.ts, so the
 // Claude app's connector answers with the pages' own rules: a draft's fields
 // as draft-fields.js checks them, a trip's gaps as Trip prep and the to-do
-// list read them, and a phone number as phone.js writes it. It joins phone.js
+// list read them, a phone number as phone.js writes it, and a trip's drive and
+// price as places.js and the Billing tab work them out. It joins phone.js
 // alone into scheduler/quote-request/rules.ts the same way, for the website's
 // quote form, and the quote's lines into scheduler/quickbooks/rules.ts, so an
 // invoice names the lines the customer's printed quote does, with the name
@@ -47,6 +48,7 @@ export const QUOTE_FILES = ['billing.js', 'past-midnight.js', 'quote-text.js', '
 export const FILES = [
   'phone.js', 'requirements.js', 'leg-facts.js', 'billing.js', 'follow-up.js', 'checklist.js', 'trip-shape.js', 'past-midnight.js', 'week.js',
   'share/driver-words.js', 'driver-job.js', 'clashes.js', 'to-do.js', 'vehicles.js', 'availability.js', 'waiting.js', 'departures.js', 'draft-fields.js',
+  'places.js', 'quote-formulas.js', 'quote-lines.js',
 ];
 
 export function build(files = FILES) {

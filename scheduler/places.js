@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    Every lookup of a place goes through Geoapify, whose free plan lets a place
    found be kept and shared: `search(text)` for the places matching what is
-   typed, `drive(a, b)` for the drive between two map points, `map(host,
+   typed, or a town alone with `{ town: true }`, `drive(a, b)` for the drive between two map points, `map(host,
    point, onSet)` for a map a point is tapped on, and `baseMap(host, style)`
    for a street map to draw on. Its key and the yard, which
    ranks nearby places first, are read from `settings` by `init(client)`, or
@@ -114,13 +114,16 @@
 
   /* Autocomplete first, as it is made for text still being typed. It finds
      nothing for a house number and road with no town, which the full search
-     does, so an empty answer asks that once. */
-  async function search(text) {
+     does, so an empty answer asks that once. `town` asks for a town alone,
+     wherever it is: Irving, TX asked near the yard is otherwise a street of
+     that name in McAllen. */
+  async function search(text, { town = false } = {}) {
     if (!key || text.trim().length < 3) return [];
     const params = { text: text.trim(), filter: 'countrycode:us,mx', limit: '6', lang: 'en' };
-    if (yard) params.bias = `proximity:${yard.lng},${yard.lat}`;
-    let data = await geoapify('geocode/autocomplete', params);
-    if (!data.features?.length) data = await geoapify('geocode/search', params);
+    if (town) params.type = 'city';
+    else if (yard) params.bias = `proximity:${yard.lng},${yard.lat}`;
+    let data = town ? null : await geoapify('geocode/autocomplete', params);
+    if (!data?.features?.length) data = await geoapify('geocode/search', params);
     return tidy((data.features || []).map(f => placeOf(f.properties || {}))
       .filter(p => p.name && p.lat != null));
   }

@@ -16,7 +16,8 @@ written here, because this repository is public.
   $5 it was rounded up to. The relief flat charge, other charges and
   discounts stay as entered.
 - The Billing tab prices its lines with the same formulas, so its Bus rental
-  and Second driver lines round the same way.
+  and Second driver lines round the same way, and so does the price Rux gives
+  in the team chat for a trip not entered yet, `scheduler/connector/price.ts`.
 
 ## Drivers and dead miles
 

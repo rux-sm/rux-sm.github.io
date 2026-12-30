@@ -43,6 +43,8 @@ Plain questions, no particular wording:
 - who is free to drive on the 3rd
 - show me the trips for a customer
 - what is on trip 100842
+- which trips go to Six Flags
+- how much would a day trip from a school to Six Flags cost
 - the current insurance certificate for a school
 - when does a driver's background check end
 
@@ -58,6 +60,14 @@ leaves the yard at or after the night hour, 11:00 PM unless the Settings page
 says otherwise, on the evening before its trip left for the trip's day, so the
 day it leaves on is free too; the answer names it with the time it leaves,
 since a return after then cannot be promised.
+
+A price is the one the Billing tab would show for the same stops: the drive
+from the yard and back, at the rates in Settings, for a coach. Claude finds
+the pickup itself, from the saved locations, the customer's usual pickup or
+its latest trip, so a customer's name is enough. With no date it gives the
+busy season's price and the regular one. A place that could be more than one
+is asked about rather than guessed. Nothing is saved, and a van, a discount
+or a contract by the day is still the office's to price.
 
 Claude can read a trip's own files too, the itineraries, POs and contracts
 on its Files tab, as text, and check the trip against them and its email

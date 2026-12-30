@@ -60,6 +60,16 @@
     return whole > 0 ? Array.from({ length: n }, (_, i) => Math.floor(whole / n) + (i ? 0 : whole % n)) : null;
   };
 
+  /* THE RATE A TRIP STARTS FROM is the one the Settings page's Calendar,
+     `months`, a month's number to a mileage rate's id, gives the month of its
+     first day, and the default rate where that month has none. Both answer the
+     mileage rate's row, or null. */
+  const monthRate = (day, mileage, months) => {
+    const id = day ? months?.[Number(day.slice(5, 7))] : null;
+    return id ? mileage?.find(m => m.id === id) ?? null : null;
+  };
+  const startingRate = (day, mileage, months) => monthRate(day, mileage, months) ?? mileage?.find(m => m.is_default) ?? null;
+
   const round2 = n => Math.round(n * 100) / 100;
   /* What the calculator makes a line cost for one bus or one extra driver,
      from `basis`, { perDay, days, dead, rate, selfDrive }, and the rates page's named
@@ -85,5 +95,5 @@
     return amount == null ? null : round2(amount);
   };
 
-  window.SchedulerQuoteLines = { PRICED, priced, follows, settled, reprices, offers, costShown, costKept, milesADay, calculated };
+  window.SchedulerQuoteLines = { PRICED, priced, follows, settled, reprices, offers, costShown, costKept, milesADay, monthRate, startingRate, calculated };
 })();

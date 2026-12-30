@@ -1,4 +1,4 @@
-// Runs quote.js, the quote calculator's formulas, on invented rates and
+// Runs quote-formulas.js, the quote calculator's formulas, on invented rates and
 // fails when a price stops following a rule written in
 // scheduler/docs/quote-calculator.md. The office's own rates are in the
 // database and never here; these are made up, chosen so that rounding each
@@ -7,13 +7,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const window = {};
-// quote.js draws two pages as well. Only its formulas are run here; the page it would draw is never asked for.
-const page = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => '' : page), apply: () => page, construct: () => page });
-try {
-  runInNewContext(readFileSync(new URL('../quote.js', import.meta.url), 'utf8'),
-    { window, document: page, location: { search: '', pathname: '' }, localStorage: page, sessionStorage: page, URLSearchParams, Intl, console });
-} catch { /* the page's own start, which has no page here */ }
-if (!window.Rux?.quote) { console.log('  FAIL  quote.js no longer gives Rux.quote'); process.exit(1); }
+runInNewContext(readFileSync(new URL('../quote-formulas.js', import.meta.url), 'utf8'), { window });
 const { tripQuote, driverPay, up5 } = window.Rux.quote;
 
 let failed = 0;

@@ -25,7 +25,7 @@
               this form's first `sheets` with another form's layout, or left out
 
    A FORM COMPUTES NOTHING. Every number arrives worked out: a quote's from
-   quote.js, which holds the office spreadsheet's formulas, and a leg's miles
+   quote-formulas.js, which holds the office spreadsheet's formulas, and a leg's miles
    and hours from the Route tab. A second implementation of the same
    arithmetic is a second answer waiting to disagree with the screen. The
    one sum on a form is the quote's, over lines typed on the sheet itself,
@@ -317,7 +317,7 @@
       late: window.SchedulerWeek?.lateReturn() };
   }
   /* THE QUOTE RATES THE DETAILED PRICE READS: the miles under which a
-     rental is priced at the local day rate, not by the mile, which quote.js's
+     rental is priced at the local day rate, not by the mile, which quote-formulas.js's
      `rule` answers as the calculator does, its default while none is saved;
      and the rates, mileage rates and Calendar a typed price's calculator
      figure is worked out from, as Billing works it out. Unread, no rental is
@@ -338,11 +338,9 @@
       calendar: calendar.data?.value?.months ?? {},
     };
   }
-  // The rate a rental saved with none starts from, as Billing's: the Calendar's for the trip's first month, or the default.
-  const startingRate = trip => {
-    const id = trip.start_date ? quoteRules.calendar[Number(trip.start_date.slice(5, 7))] : null;
-    return ((id ? quoteRules.mileage.find(m => m.id === id) : null) ?? quoteRules.mileage.find(m => m.is_default))?.rate ?? null;
-  };
+  // The rate a rental saved with none starts from, as Billing's.
+  const startingRate = trip =>
+    window.SchedulerQuoteLines?.startingRate(trip.start_date, quoteRules.mileage, quoteRules.calendar)?.rate ?? null;
   // The list itself, however it was read: the driver's page has it from the
   // link's own function, since a driver cannot read `settings`.
   function useRequirements(value) {

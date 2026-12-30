@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 
 const window = {};
 runInNewContext(readFileSync(new URL('../quote-lines.js', import.meta.url), 'utf8'), { window });
-const { follows, settled, reprices, offers, costShown, costKept, milesADay, calculated } = window.SchedulerQuoteLines;
+const { follows, settled, reprices, offers, costShown, costKept, milesADay, monthRate, startingRate, calculated } = window.SchedulerQuoteLines;
 
 let failed = 0;
 function expect(name, got, want) {
@@ -49,7 +49,12 @@ expect('a leg\'s miles a day are the Route tab\'s days, rounded, where any has m
 expect('or else the whole miles spread over the days, the odd miles on the first',
   [milesADay([0], 709, 1), milesADay(null, 100, 3), milesADay(null, 0, 2)], [[709], [34, 33, 33], null]);
 
-// A stand-in for quote.js's formulas, which check-quote.mjs proves; it hands back what it was asked.
+const mileage = [{ id: 'reg', rate: 3, is_default: true }, { id: 'busy', rate: 4, is_default: false }];
+expect('a trip starts from the rate the Calendar gives its month, or the default where that month has none',
+  [startingRate('2031-05-09', mileage, { 5: 'busy' }), startingRate('2031-06-01', mileage, { 5: 'busy' }), startingRate(null, mileage, { 5: 'busy' }), startingRate('2031-05-09', undefined, {})].map(r => r?.rate ?? null), [4, 3, 3, null]);
+expect('and the month\'s rate alone is none where the Calendar names none', [monthRate('2031-05-09', mileage, { 5: 'busy' })?.rate ?? null, monthRate('2031-06-01', mileage, { 5: 'busy' })], [4, null]);
+
+// A stand-in for quote-formulas.js's formulas, which check-quote.mjs proves; it hands back what it was asked.
 const asked = [];
 const q = {
   tripQuote: (a, r) => (asked.push(['trip', a]), { amount: 1000.004 + r.base }),

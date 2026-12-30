@@ -8072,19 +8072,14 @@
       console.warn('The quote rates did not load:', err);
     });
   }
-  /* THE RATE A TRIP STARTS FROM is the one the Settings page's Calendar gives
-     the month of its first day, and the default rate where that month has
-     none. It is only where a rental line and the calculator start: a rate
-     picked on the line stays the line's. */
+  /* The rate a trip starts from, quote-lines.js's `startingRate`, is only
+     where a rental line and the calculator start: a rate picked on the line
+     stays the line's. */
   let rateCalendar = {};        // `rate-calendar-v1`: a month's number to a mileage rate's id
   let deadMilesLimit = null;    // `dead-miles-v1`: the dead miles past which the discount is offered
   const tripFirstDay = () => (editing?.legs?.length ? legDaysNow(editing.legs[0].key)?.from : null) ?? editing?.trip?.start_date ?? null;
-  const calendarRate = () => {
-    const day = tripFirstDay();
-    const id = day ? rateCalendar[Number(day.slice(5, 7))] : null;
-    return id ? quoteRates?.mileage.find(m => m.id === id) ?? null : null;
-  };
-  const defaultRate = () => (calendarRate() ?? quoteRates?.mileage.find(m => m.is_default))?.rate ?? null;
+  const calendarRate = () => window.SchedulerQuoteLines.monthRate(tripFirstDay(), quoteRates?.mileage, rateCalendar);
+  const defaultRate = () => window.SchedulerQuoteLines.startingRate(tripFirstDay(), quoteRates?.mileage, rateCalendar)?.rate ?? null;
   /* A rental's rate in words, so a price says what made it: the rate, its
      note, and the month when it is the rate the Calendar gives the trip's. A
      line keeps the rate it was priced on, so the month is named by the rate

@@ -11,6 +11,7 @@ import { z } from 'npm:zod@4.6.5'
 // draft may fill, and what Departures and the to-do rules say a trip lacks.
 import rules from './rules.ts'
 import { pdfText } from './pdf-text.ts'
+import { priceTrip, type Customer, type Point, type Quoted } from './price.ts'
 const DraftFields = rules.SchedulerDraftFields
 const Billing = rules.SchedulerBilling
 const LegFacts = rules.SchedulerLegFacts
@@ -25,6 +26,8 @@ const Waiting = rules.SchedulerWaiting
 const Phone = rules.SchedulerPhone
 const Clashes = rules.SchedulerClashes
 const Vehicles = rules.SchedulerVehicles
+const Places = rules.SchedulerPlaces
+const QuoteLines = rules.SchedulerQuoteLines
 
 // Where a draft link points. The scheduler's trip editor reads `?draft=<id>`.
 const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://ruxio.net/scheduler/'
@@ -42,13 +45,13 @@ const TRIP_SUMMARY = [
   'id', 'trip_ref', 'destination', 'customer', 'start_date', 'end_date',
   'departure_time', 'spot_time', 'return_time', 'trip_type',
   'vehicle_type', 'confirmed', 'cancelled_at', 'trip_bar_color',
-  'booking_contact_name', 'pay_terms',
+  'booking_contact_name', 'pay_terms', 'est_miles', 'quoted_price', 'quote_sent_on',
 ].join(', ')
 
 // A trip on its own: what a dispatcher reads off the editor's tabs.
 const TRIP_DETAIL = [
-  TRIP_SUMMARY, 'pickup_address', 'est_miles', 'actual_miles',
-  'quoted_price', 'deposit_amount',
+  TRIP_SUMMARY, 'pickup_address', 'actual_miles',
+  'deposit_amount',
   'balance_paid', 'date_paid', 'contract_status', 'contract_note',
   'pay_terms', 'pay_terms_payer', 'pay_terms_note', 'pay_terms_on', 'pay_terms_by',
   'po_received', 'po_ref', 'po_amount', 'invoiced', 'invoice_status',
@@ -68,7 +71,7 @@ const TRIP_DETAIL = [
   'cancellation_reason', 'updated_at',
   // What a save writes to the Details and Billing tabs and the Route tab's
   // Done mark, so a session reads its own save back.
-  'passengers', 'quote_sent_price', 'quote_sent_on',
+  'passengers', 'quote_sent_price',
   'route_done_at', 'route_done_by',
 ].join(', ')
 
@@ -230,11 +233,11 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'Find trips',
       description:
-        'Find trips by date, destination, customer, booking contact or trip reference. Returns trips, a short line per trip, soonest first, and matching, how many trips match. When more match than limit lets through, cut says how many were left out: narrow the days or the search, or raise limit. Use get_trip for one in full.',
+        'Find trips by date, destination, a place it stops at, customer, booking contact or trip reference. Returns trips, a short line per trip, soonest first, with est_miles, the whole trip\'s miles, and quoted_price, the price of all its vehicles, and matching, how many trips match. When more match than limit lets through, cut says how many were left out: narrow the days or the search, or raise limit. Use get_trip for one in full.',
       inputSchema: z.object({
         from: ISO_DATE.optional().describe('Include trips running on or after this day.'),
         to: ISO_DATE.optional().describe('Include trips running on or before this day.'),
-        search: z.string().max(80).optional().describe('Text to match in destination, customer, trip reference, or the booking contact\'s name or email.'),
+        search: z.string().max(80).optional().describe('Text to match in destination, the name or address of a stop other than the pickup, customer, trip reference, or the booking contact\'s name or email. A venue such as Six Flags is a stop more often than a destination, which is mostly a town.'),
         include_cancelled: z.boolean().default(false),
         limit: z.number().int().min(1).max(50).default(20),
       }),
@@ -242,12 +245,18 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     },
     async ({ from, to, search, include_cancelled, limit }) => {
       // A trip with a leg that ends, or with no end starts, on or after `from`, by `ends`, an embed that returns nothing.
-      let q = supabase.from('trips').select(from ? `${TRIP_SUMMARY}, ends:trip_legs!inner()` : TRIP_SUMMARY, { count: 'exact' })
+      // One that goes to a place that matches is found by `at`, another embed that returns nothing. A pickup is not
+      // where a trip goes, and most are in one town, so a town's name would find every trip.
+      const text = search ? safeSearch(search) : ''
+      const columns = [TRIP_SUMMARY, ...(from ? ['ends:trip_legs!inner()'] : []), ...(text ? ['at:trip_stops()'] : [])].join(', ')
+      let q = supabase.from('trips').select(columns, { count: 'exact' })
         .order('start_date', { ascending: true }).limit(limit)
       if (to) q = q.lte('start_date', to)
       if (from) q = q.or(`end_date.gte.${from},start_date.gte.${from}`, { referencedTable: 'ends' })
-      const text = search ? safeSearch(search) : ''
-      if (text) q = q.or(`destination.ilike.*${text}*,customer.ilike.*${text}*,trip_ref.ilike.*${text}*,booking_contact_name.ilike.*${text}*,booking_contact_email.ilike.*${text}*`)
+      if (text) {
+        q = q.or(`name.ilike.*${text}*,address.ilike.*${text}*`, { referencedTable: 'at' }).eq('at.type', 'stop')
+          .or(`at.not.is.null,destination.ilike.*${text}*,customer.ilike.*${text}*,trip_ref.ilike.*${text}*,booking_contact_name.ilike.*${text}*,booking_contact_email.ilike.*${text}*`)
+      }
       if (!include_cancelled) q = q.is('cancelled_at', null)
       // A list cut at its limit says so, or a short answer reads as every trip there is.
       const { data, error, count } = await q
@@ -473,6 +482,94 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
       return answer({ ...count, waiting: Waiting.order(waiting).map(waitingWords) })
     },
   )
+
+  server.registerTool(
+    'price_trip',
+    {
+      title: 'Price a trip',
+      description:
+        'What a trip would be quoted, worked out as the Billing tab prices it: the drive from the yard through every stop and back, by the rates in Settings. Use it for any question about what a trip costs; it saves nothing. ' +
+        'Pickups are mostly on file, so give customer, or pickup as the customer\'s name, and never ask for an address before trying. A stop is a saved place\'s name, a street address, or a town as "Houston, TX"; leave out stops for food or rest on the way, which add no miles. ' +
+        'Read the address each place came back with, and ask again when it is not the one meant. priced false comes with unclear, each place that could be more than one with its choices, or was not found: ask again with the one meant. ' +
+        'prices has the price at each of the office\'s rates, per_vehicle and for them all, and this_trips on the one the Calendar gives first_day; with no first_day, give the price at each rate and its months. ' +
+        'second_driver says whether the driving alone needs one and what it adds, which prices leaves out. ' +
+        'quoted_before is what other trips of as many days to the farthest stop were quoted, the closest in miles first, to compare with. ' +
+        'The rates are a coach\'s. A van, a contract by the day and a price the office agreed go by the office\'s rules instead. ' +
+        'A drop-off with the pickup on a later day is two trips from the yard: ask for each and add them. A local job over several days, home each night, is one day\'s price times its days.',
+      inputSchema: z.object({
+        customer: z.string().max(120).optional().describe('The customer the trip is for, whose usual pickup is used when pickup is left out.'),
+        pickup: z.string().max(200).optional().describe('Where the group is picked up, when it is not the customer\'s usual place.'),
+        stops: z.array(z.object({
+          place: z.string().min(2).max(200),
+          day: z.number().int().min(1).max(20).optional().describe('Which day of the trip it is reached. Left out, the day of the stop before it.'),
+        })).max(15).default([]).describe('Where the trip goes, in order, not counting the pickup or the drop-off.'),
+        dropoff: z.string().max(200).optional().describe('Where the group is let off at the end, when it is not the pickup.'),
+        first_day: ISO_DATE.optional(),
+        days: z.number().int().min(1).max(20).default(1),
+        vehicles: z.number().int().min(1).max(30).default(1),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async (input) => answer(await priceTrip(input, await pricing())),
+  )
+
+  /** What `price_trip` works from: the office's places, customers, rates and quotes, read as the person asking. */
+  async function pricing() {
+    const [settings, named, mileage] = await Promise.all([
+      supabase.from('settings').select('key, value').in('key', ['geoapify-key-v1', 'yard-location-v1', 'rate-calendar-v1', 'route-times-v1']),
+      supabase.from('quote_rates').select('key, value'),
+      supabase.from('quote_mileage_rates').select('id, rate, note, is_default'),
+    ])
+    const setting = new Map(orThrow(settings).map((r: Row) => [r.key, r.value]))
+    const yard = setting.get('yard-location-v1')
+    Places.use(setting.get('geoapify-key-v1'), yard)
+    if (Places.unavailable()) throw new Error(Places.unavailable())
+    const POINT = 'name, address, lat, lng'
+    return {
+      yard: yard?.lat != null && yard?.lng != null ? { name: 'the yard', address: yard.address ?? null, lat: yard.lat, lng: yard.lng } : null,
+      async locations(words: string[]) {
+        let q = supabase.from('locations').select(POINT).not('lat', 'is', null)
+        for (const w of words) q = q.or(`name.ilike.*${w}*,address.ilike.*${w}*`)
+        return orThrow(await q.order('name')) as Point[]
+      },
+      async customers(words: string[]) {
+        let q = supabase.from('customers').select(`id, name, short_name, no_usual_pickup, usual:usual_location_id(${POINT})`)
+        for (const w of words) q = q.or(`name.ilike.*${w}*,short_name.ilike.*${w}*`)
+        return orThrow(await q.order('name')) as unknown as Customer[]
+      },
+      async latestPickup(c: Customer) {
+        const [row] = orThrow(await supabase.from('trip_stops').select(`${POINT}, trip:trip_id!inner(trip_ref, start_date)`)
+          .eq('type', 'pickup').not('lat', 'is', null).eq('trip.customer_id', c.id).is('trip.cancelled_at', null)
+          .order('trip(start_date)', { ascending: false }).limit(1)) as Row[]
+        if (!row) return null
+        const { trip, ...point } = row
+        return { ...point, trip_ref: trip.trip_ref } as Point & { trip_ref: string | null }
+      },
+      search: Places.search as (text: string, options: { town: boolean }) => Promise<Point[]>,
+      drive: (a: Point, b: Point) => Places.drive(a, b),
+      addressFits: Places.addressFits,
+      rates: {
+        named: Object.fromEntries(orThrow(named).map((r: Row) => [r.key, Number(r.value)])),
+        mileage: orThrow(mileage).map((m: Row) => ({ ...m, rate: Number(m.rate) })).sort((a: Row, b: Row) => a.rate - b.rate) as any[],
+        months: setting.get('rate-calendar-v1')?.months ?? {},
+        slow: Number(setting.get('route-times-v1')?.drive_slowdown_percent) || 0,
+      },
+      lines: QuoteLines, tripQuote: rules.Rux.quote.tripQuote,
+      async quotedTo(p: Point, days: number) {
+        // A stop within about half a mile of the place, on a trip of the last year or to come.
+        const near = 0.007
+        const rows = orThrow(await supabase.from('trips')
+          .select('id, trip_ref, customer, start_date, end_date, confirmed, quote_sent_on, at:trip_stops!inner(), lines:trip_quote_lines!inner(cost, miles, rate)')
+          .gte('at.lat', p.lat - near).lte('at.lat', p.lat + near).gte('at.lng', p.lng - near).lte('at.lng', p.lng + near)
+          .eq('lines.kind', 'rental').not('lines.cost', 'is', null).is('cancelled_at', null)
+          .gte('start_date', dayFrom(FollowUp.today(), -365)).order('start_date', { ascending: false }).limit(200)) as unknown as Row[]
+        return rows.filter(t => t.lines.length === 1 && dayFrom(t.start_date, days - 1) === (t.end_date ?? t.start_date)).map((t): Quoted => ({
+          trip_id: t.id, trip_ref: t.trip_ref, customer: t.customer, start_date: t.start_date, confirmed: !!t.confirmed, quote_sent_on: t.quote_sent_on,
+          price_per_vehicle: Number(t.lines[0].cost), miles: t.lines[0].miles == null ? null : Number(t.lines[0].miles), per_mile: t.lines[0].rate == null ? null : Number(t.lines[0].rate),
+        }))
+      },
+    }
+  }
 
   server.registerTool(
     'find_contacts',

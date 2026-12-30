@@ -1449,7 +1449,8 @@
 }
 /* Each is drawn as a trip is, in the theme's greys: fill 1 for the surface,
    1.2 to 1 on the panel, with an edge one step over it, fill 2, inside the
-   card, under the light along its top and over its own shadow. One whose card
+   card over the low shadow, with no light along its top, since a trip's edge
+   covers its own and the two stand side by side. One whose card
    is open, or a driver picked out, takes the pointer's fill 2 and no other
    ring, since the card points at it. The bar
    of a driver's hours lies over the card, so it draws the line too. */
@@ -1463,7 +1464,7 @@
    lightest grey, has none. */
 :where([data-theme="rux-100"]) .scheduler-avail__name[data-on-job] { --scheduler-tile-ring: transparent; }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--scheduler-road-edge); }
-:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: var(--frame-shadow-rest), inset 0 0 0 1px var(--scheduler-tile-ring); }
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low); }
 :where([data-theme="rux-100"]) .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring); }
 /* A trip rests on the panel as a card does, until it is picked or held. */
 :where([data-theme="rux-100"]) .scheduler-bar { box-shadow: var(--frame-shadow-rest); }

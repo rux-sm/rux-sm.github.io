@@ -557,7 +557,8 @@ does not cost an edit in progress, and it asks before unsaved changes are lost.
 A trip moves to another bus by its bar, dragged by a pointer or carried by the keyboard: a held
 Space lifts the selected trip as a held mouse button does, ↑ and ↓ carry it a row at a time, and
 letting go drops it with the drag's warnings, saving mark and Undo; Escape puts it back, and a
-let-go with no step writes nothing.
+let-go with no step writes nothing. A trip that cannot move, one that is back, cancelled, a
+partner's or open in the panel, shakes once in a red ring when it is tried.
 
 While a trip is in the panel its bars are locked on the board: they do not drag, and their bus,
 colour and hotel are the panel's to change, so each changes in one place. The bar the panel holds

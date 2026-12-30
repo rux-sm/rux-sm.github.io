@@ -1260,8 +1260,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   to { outline: 2px solid transparent; outline-offset: 4px; }
 }
 .scheduler-bar.scheduler-bar--saved { animation: scheduler-bar-saved 400ms cubic-bezier(0, 0, 0.38, 0.9); }
-/* A bar that turned away the driver dropped on it shakes its head, with one
-   ring in the error tone. */
+/* A bar that turned away the driver dropped on it, or that cannot be dragged,
+   shakes its head, with one ring in the error tone. */
 @keyframes scheduler-bar-refused {
   0% { outline: 2px solid var(--rux-support-error); outline-offset: 0; transform: translateX(0); }
   20% { transform: translateX(-4px); }

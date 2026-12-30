@@ -409,7 +409,7 @@
         { name: 'Saving', note: 'Moved, and the database has not answered yet.', days: 3, rows: [row('102', used('Riverbend Seniors', { saving: true }, 'b102'))] },
         { name: 'Saved', note: 'A ring that grows and fades once the move is kept.', days: 3, replay: true,
           rows: [row('103', used('Lakeview High School', { classes: ['scheduler-bar--saved'] }, 'b103'))] },
-        { name: 'Refused', note: 'The same ring in red when a move or a change of seats is turned away.', days: 3, replay: true,
+        { name: 'Refused', note: 'The same ring in red when a move or a change of seats is turned away, or a locked trip is dragged.', days: 3, replay: true,
           rows: [row('104', used('Northside Band', { classes: ['scheduler-bar--refused'] }, 'b104'))] },
       ],
     };
@@ -585,10 +585,10 @@
       rows: [row('104', bar(everything)), row('106', bar(unconfirmed)), partnerRowOf('p1', bar(coveredHome)), partnerRowOf('p2', bar(coveredCancelled))] };
 
     const handling = { name: 'Every handling state', days: 7, wide: true, replay: true,
-      note: 'A row to each, named where the destination goes, on the trip states it happens to, since a trip back or cancelled never moves.',
+      note: 'A row to each, named where the destination goes, on the trip states it happens to, since a trip back or cancelled never moves and only shakes when dragged.',
       rows: [['Selected', { pressed: true }, 5],
         ['Lifted', { classes: ['scheduler-bar--pressed'] }, 3], ['Left behind', { classes: ['scheduler-bar--dragging'] }, 3],
-        ['Saving', { saving: true }, 3], ['Saved', { classes: ['scheduler-bar--saved'] }, 3], ['Refused', { classes: ['scheduler-bar--refused'] }, 3],
+        ['Saving', { saving: true }, 3], ['Saved', { classes: ['scheduler-bar--saved'] }, 3], ['Refused', { classes: ['scheduler-bar--refused'] }, 5],
       ].map(([dest, state, count]) => stateBars({ state }, dest, count)) };
 
     // A sample further down, whose bars the note and time marks are taken from.

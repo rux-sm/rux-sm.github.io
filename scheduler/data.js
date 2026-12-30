@@ -2455,19 +2455,51 @@
     });
   }
 
+  /* A TRIP THAT CANNOT MOVE SHAKES ITS HEAD at the travel that would have
+     lifted it, once a try, so a drag is answered rather than ignored: a mouse
+     past the drag's threshold, or the first ↑ or ↓ under a held Space, since
+     Space alone only selects. A finger's hold opens the trip's menu instead. */
+  function refuseCarry(bar, down) {
+    let told = false;
+    const refuse = () => {
+      if (told) return;
+      told = true;
+      ringBar(barRef(bar), 'scheduler-bar--refused');
+    };
+    if (!down) return { step: refuse, finish() {} };
+    if (down.pointerType === 'touch') return null;
+    const letGo = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+    };
+    const end = ev => { if (ev.pointerId === down.pointerId) letGo(); };
+    const move = ev => {
+      if (ev.pointerId !== down.pointerId) return;
+      if (!(ev.buttons & 1)) { letGo(); return; }
+      if (Math.abs(ev.clientY - down.clientY) < DRAG_THRESHOLD) return;
+      letGo();
+      refuse();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    return null;
+  }
+
   /* CARRYING A TRIP to another bus, by a pointer's press, `down`, or by the
      keyboard, with `down` null: a held Space lifts the selected trip as a
      held mouse button does, ↑ and ↓ carry it a row at a time, and letting go
      drops it through the same drop, with its warnings, its saving mark and
      its Undo. Escape while it is held puts it back unsaved. A finger that
      holds a trip and lets it go where it was opens its menu, which a finger
-     has no right-click for. For the keyboard
-     it answers `{ step, finish }`, and for either null for a trip that cannot move. */
+     has no right-click for. It answers the keyboard `{ step, finish }`, and
+     a pointer null for a trip that cannot move, which `refuseCarry` shakes. */
   function carryTrip(bar, down) {
     /* The trip open in the editor is locked on the board, and so is a trip
        that is back. A bus a partner covers is taken back on the Assign tab,
        where its partner is let go first. */
-    if (isEditorTrip(bar) || bar.classList.contains('scheduler-bar--back') || bar.dataset.partnerId || bar.dataset.cancelled != null) return null;
+    if (isEditorTrip(bar) || bar.classList.contains('scheduler-bar--back') || bar.dataset.partnerId || bar.dataset.cancelled != null) return refuseCarry(bar, down);
     // One bar at a time. A bar that is saving takes no pointer, in app.css; this is for a finger already down on it.
     if (barsInHand || heldMoves.get(bar.dataset.assignmentId)?.saving) return null;
     const keys = !down;
@@ -17584,9 +17616,9 @@
     return seatDriver(found, driver);
   }
 
-  /* One ring on a bar a driver changed seats on: `scheduler-bar--saved`
-     for a driver seated, the ring a saved bus move takes, and
-     `scheduler-bar--refused` for one turned away. The bar is found afresh,
+  /* One ring on a bar: `scheduler-bar--saved` for a driver seated, the ring
+     a saved bus move takes, and `scheduler-bar--refused` for a driver turned
+     away or a trip that cannot move. The bar is found afresh,
      because the save's read draws every bar again. */
   function ringBar(ref, cls) {
     const bar = findBar(ref);

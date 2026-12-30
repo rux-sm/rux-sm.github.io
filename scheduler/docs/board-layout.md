@@ -49,12 +49,12 @@ something needs doing:
 | An icon | 16px, 4px from its words on every row |
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's pill | Carbon's small tag, its row's 18px, square; its press takes the same 18px and 4px past either side |
-| A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in its trip's edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 12px from the day band and its panel's edges, its words 20px in, so the rail is 170px with its panel's two lines, 450px with its week out; an open card keeps the pointer's grey and that line, with no other ring |
-| A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose week is one panel, they meet with no gap and no line, two kinds' cards 32px apart. One with no row open takes no room |
+| A bar | 12px clear of the next bar on every side, 6px from each edge of its day and its row |
+| A row | no line under it: the bars and tiles are the rows, 12px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in its trip's edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 12px from the day band and its panel's edges, its words 20px in, so the rail is 170px with its panel's two lines, 450px with its week out; an open card keeps the pointer's grey and that line, with no other ring |
+| A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose week is one panel, they meet with no gap and no line, two kinds' cards 24px apart. One with no row open takes no room |
 | The board | 16px of page round it, and between it and the drivers; in Rux 100 from 672px up the week, its toolbar with it, and the drivers are two rounded panels, each in its own 1px line, a lighter grey than the page and with the theme's resting shadow, while a record page's panel meets the window's edges with one line beside its list |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
-| A bus row | a lane for each stacked trip, the bar and 4px above and below it; 96px for one, 192px for two |
+| A bus row | a lane for each stacked trip, the bar and 6px above and below it; 100px for one, 200px for two |
 | A driver row | the tile and 4px above and below it: 60px round the 52px tile with the rail's week shut, 40px, Carbon's md, round the 32px tile with it open |
 | Insets | 8px inside a card on the board: a bar, a bus tile or a driver tile |
 
@@ -187,11 +187,11 @@ The column is 145px: the tile, 8px either side of it, and one still line, 1px
 in the day band's grey, or its rules' where a theme rules the band. The rows
 draw it, from the top to the foot of each surface they stand on, so none
 crosses the day band, the gaps between surfaces or the cancelled trips'
-heading. The first day's bars stand 8px past the line. What scrolls out of
+heading. The first day's bars stand 12px past the line. What scrolls out of
 the days is cut at the line on the left and at the panel's edge on the right, so a trip that runs on past the view reaches it.
 In the column each bus is a tile as a trip is a bar: a card of the second layer
 the bar's size and place, 128px wide, `--scheduler-tile-w`, as tall as the bar
-and level with it, 8px clear of the next bus's tile, as a bar is of the next bar,
+and level with it, 12px clear of the next bus's tile, as a bar is of the next bar,
 with the bar's corners. A bus seen out on a trip is a card in the status
 green, as its bar is green, its number and
 readings in the dark ink the Paid tag wears on that green. In Rux 100 it is
@@ -257,7 +257,7 @@ over the status's, the bar's 8px inside it on every side, 112px wide, so a
 name is level with the bus number of a card that starts level with its own.
 With the week open it is one line level with its days: the row Carbon's md,
 40px, the card Carbon's sm, 32px, from 4px to 36px, and its 18px line 7px
-inside it. Two cards stand 8px apart, as two bars do; a scroll at rest leaves the top card under the band as the first stands. A
+inside it. Two cards stand 8px apart; a scroll at rest leaves the top card under the band as the first stands. A
 theme that draws a line round each pane draws it inside the rail's 144px,
 so there the card and its line are 2px narrower, except in Rux 100, whose
 column is wider by its lines. Where the Mac always shows
@@ -283,12 +283,12 @@ as a bus's does: green, on the job, resting or on time off.
 
 With its week out the rail is 424px: the tiles' column, 8px narrower with
 each tile on its far edge so a tile stands 8px from its first day's bar as
-two bars do, seven of Carbon's 40px md days, and 4px more at each end of
+two of the rail's bars do, seven of Carbon's 40px md days, and 4px more at each end of
 the week. A trip, time off or a
 selected trip's open slot is a bar as a trip is on the board: as tall as
 the driver tile and level with it, 4px clear of the row's top and foot, and 4px in
 from the ends of its days, so a one-day bar is always a 32px square, two
-bars on neighbouring days stand 8px apart, as on the board, and a bar on
+bars on neighbouring days stand 8px apart, and a bar on
 the first or last day stands 8px from the week's edge, the last 16px from the
 panel's in Rux 100. A bar that runs on into the next day
 runs to that edge. One that came in from the week before, or runs on past its
@@ -307,9 +307,9 @@ tile's parts from the foot up. The driver rows stay the same in every view.
 
 | Lines | Bar | Bus row | Bus tile |
 | :--- | :--- | :--- | :--- |
-| 4 | 88px | 96px | The bar's four lines: number, place, state and fuel |
-| 3 | 70px | 78px | Number and state |
-| 2 | 52px | 60px | Number, the state at 14px; an inspection's date alone |
+| 4 | 88px | 100px | The bar's four lines: number, place, state and fuel |
+| 3 | 70px | 82px | Number and state |
+| 2 | 52px | 64px | Number, the state at 14px; an inspection's date alone |
 
 Every bar has 8px inside it on every side.
 

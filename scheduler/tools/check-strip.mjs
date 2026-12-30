@@ -8,7 +8,7 @@
 // days, lane, classes and words, and the out-of-service marks and stripes.
 // Says too where a bar is drawn twice. Then says whether every bar is its
 // four 18px lines and 8px inside it top and foot, and every open bus row a
-// whole number of its bar and 8px, whether every box a bus's head or a bar
+// whole number of its bar and the 12px between two, whether every box a bus's head or a bar
 // in view paints stands on whole pixels, and whether every driver rail row
 // is 60px with its tile 52px, two of those lines and that 8px, while the
 // rail's week is shut, or 40px, Carbon's md row, with its tile 32px while
@@ -237,7 +237,7 @@ const VIEWS = `(async () => {
       const h = box.height;
       v.heads++;
       v.height = v.height === null ? h : Math.min(v.height, h);
-      if (h % (bar + 8)) v.rows.push({ bus, h: +h.toFixed(2) });
+      if (h % (bar + 12)) v.rows.push({ bus, h: +h.toFixed(2) });
       measure(head, bus, v);
     }
     /* The rail beside four lines: every row 60px, its two-line tile 52px from

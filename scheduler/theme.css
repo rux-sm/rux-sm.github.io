@@ -1422,7 +1422,7 @@
 /* The destination in the theme's white; a grey trip keeps its own ink. */
 [data-theme="rux-100"] .scheduler-bar > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
 /* RUX 100'S BUSES AND DRIVERS ARE CARDS ON THE PANEL, the raised surface a
-   panel's tiles have, 8px apart as two trips are and with no line between
+   panel's tiles have, the buses 12px apart as two trips are, the drivers 8px, and with no line between
    two rows, so a quiet week is a quiet board. A card stands 12px in from its
    panel's edges, under the title row's buttons, and its words 20px, with a
    bus's number level with its trips' destinations. A phone's screen keeps the 8px.
@@ -1501,10 +1501,10 @@
   box-shadow: none;
 }
 /* The kinds of row are parted by the room each keeps over its first card and
-   under its last, 32px between two kinds' cards where two of a kind stand
-   8px apart, with no page between them, which here is the sheet's own colour
+   under its last, 24px between two kinds' cards where two of a kind stand
+   12px apart, with no page between them, which here is the sheet's own colour
    and would only break the line beside the buses. On a phone, whose cards
-   keep the 8px, that room is 16px and a line parts them. */
+   stand 8px from an edge, that room is 16px and a line parts them. */
 [data-theme="rux-100"] .scheduler-section + .scheduler-section { margin-block-start: 0; }
 @media (max-width: 41.98rem) {
   [data-theme="rux-100"] .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) ~ .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) { border-block-start: 1px solid var(--rux-border-subtle-01); }

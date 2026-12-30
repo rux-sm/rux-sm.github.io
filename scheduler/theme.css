@@ -1446,8 +1446,7 @@
 /* A SELECTED TRIP IS ITSELF, A STEP BRIGHTER, in place of the white ring:
    its hover's fill, its edge in the next lighter step of its own scale, which
    Geist's numbers do not count in order, and the lifted shadow. A trip on
-   the road brightens its later days too. The trip open in your editor keeps
-   its breathing white ring, and focus its own. */
+   the road brightens its later days too. Focus keeps its own ring. */
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip) { --scheduler-fill: var(--scheduler-hover); }
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip)::after { border-color: var(--scheduler-edge-up, transparent); outline: 0; }
 [data-theme="rux-100"] .scheduler-bar.scheduler-bar--green[data-progress]:is([aria-current="true"], .scheduler-bar--same-trip) { --scheduler-tail: var(--geist-green-300); }

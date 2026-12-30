@@ -1495,7 +1495,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    beneath it. A bar at rest has no edge, its fill alone; a selected bar wears
    the ring in the selection's own colour, and the selected trip's other bars,
    its other buses and leg, wear the same ring, so the whole trip reads as
-   selected. The bar makes its own stacking context so the ring stays in its
+   selected. So does every bar of the trip in your editor, which are locked:
+   they do not drag, and their bus, colour and hotel are the editor's to
+   change. The bar makes its own stacking context so the ring stays in its
    stack. */
 .scheduler-bar { isolation: isolate; }
 .scheduler-bar::after {
@@ -1510,8 +1512,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar[aria-current="true"]::after,
 .scheduler-bar.scheduler-bar--same-trip::after { border-color: var(--rux-layer-selected-inverse); outline: 1px solid var(--rux-focus-inset); outline-offset: -2px; }
 .scheduler-bar[aria-current="true"],
-.scheduler-bar.scheduler-bar--same-trip,
-.scheduler-bar.scheduler-bar--open { z-index: 2; }
+.scheduler-bar.scheduler-bar--same-trip { z-index: 2; }
 .scheduler-bar.scheduler-bar--same-trip { box-shadow: var(--frame-shadow-lifted); }
 
 .scheduler-bar--gray      { --scheduler-bg: var(--rux-tag-background-gray);      --scheduler-fg: var(--rux-tag-color-gray);      --scheduler-hover: var(--rux-tag-hover-gray);      --scheduler-border: var(--rux-tag-border-gray); }
@@ -2021,38 +2022,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 /* A tag after the destination, the maintenance page's Return: plain weight,
    dim as the client is, and never cut short. */
 .scheduler-bar__ref { flex: none; font-weight: var(--rux-body-compact-01-font-weight); opacity: var(--scheduler-quiet, .85); }
-/* EVERY BAR OF THE TRIP IN YOUR EDITOR wears the selection's 1px ring
-   breathing, fading slowly from a third of its strength to the whole of it
-   and back, never out, so the open trip is found at a glance and told apart
-   from a trip merely selected, whose ring stands still. Those bars are
-   locked: they do not drag, and their bus, colour and hotel are the editor's
-   to change. data.js draws the ring as one stroke of a rectangle, twice the
-   ring and centred on the bar's edge, so the bar clips it to 1px inside. It
-   stands over the still selection ring it replaces, and over the rule a trip
-   someone else has open wears, because this one is yours. With less motion,
-   by the view menu or the system, it stands still at full strength. */
-@keyframes scheduler-open-breathe { 0%, 100% { stroke-opacity: .35; } 50% { stroke-opacity: 1; } }
-.scheduler-bar.scheduler-bar--open { box-shadow: var(--frame-shadow-lifted); }
-.scheduler-bar__open-ring {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  pointer-events: none;
-  z-index: 1;
-  fill: none;
-  stroke: var(--rux-layer-selected-inverse);
-  stroke-width: 2px;
-}
-/* A light that loops while something waits or runs is a motion Carbon has
-   no answer for: it has no duration or curve for a move that never ends,
-   so this keeps its own slow, even beat; design/docs/motion.md lists it. */
-.scheduler-bar__open-ring rect { rx: var(--frame-radius-item, 0); animation: scheduler-open-breathe 3s ease-in-out infinite; }
-:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar__open-ring rect { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .scheduler-bar__open-ring rect { animation: none; }
-}
-
 /* The selected trip on a phone, its screen below; on a wider
    board it is the trip's tip, trip-tips.js's `CONTAINER`, and takes none of
    these rules. Its display rule beats the browser's own `[hidden]`. */

@@ -939,8 +939,10 @@
      those legs, as a trip bar's Wrong bus says, or null; `unlogged` true
      while a leg of theirs is due out and Samsara has them in no bus; `out`
      true while a bus of theirs is seen out on one, as its tile is green. A
-     leg whose bus is home is neither, as its bar is back. */
-  function tripNow(row, now = Date.now(), { out, home } = busesNow()) {
+     leg whose bus is home is neither, as its bar is back. The maps are the
+     caller's, read once for a whole roster, since `busesNow` goes over every
+     trip in hand. */
+  function tripNow(row, { out, home }, now = Date.now()) {
     const legs = (row?.legs ?? []).filter(l => !homeFrom(l, home));
     const due = legs.filter(l => readying(l, out, now));
     const under = legs.filter(l => underWay(l, now) || outOn(l, out, now));
@@ -957,7 +959,7 @@
   function drawDriverHeads(road = busesNow()) {
     for (const n of availGrid?.querySelectorAll('.scheduler-avail__name[data-driver-id]') ?? []) {
       const row = availAll?.rows.find(r => String(r.driver.id) === n.dataset.driverId);
-      if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, Date.now(), road), offToday(row), roadWaiting());
+      if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, road), offToday(row), roadWaiting());
     }
     const open = availGrid?.querySelector('.scheduler-avail__card.rux--popover--open')?.closest('.scheduler-avail__name');
     if (open) { fillDriverCard(open); placeDriverCard(); }
@@ -13953,12 +13955,13 @@
       head.appendChild(cell);
     }
 
+    const road = busesNow();
     railOrder(rows).forEach(row => {
       const r = el('div', 'scheduler-avail__row');
       /* The cell is the driver's head, driver-head.js's: the name, one
          mark, and their status, their duty and driving time left. */
       const nameEl = el('div', 'scheduler-avail__name');
-      DriverHead.draw(nameEl, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row), offToday(row), roadWaiting());
+      DriverHead.draw(nameEl, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, road), offToday(row), roadWaiting());
       // The name is a toggle that picks out the driver's trips on the board; see `markDriverTrips`.
       nameEl.dataset.driverId = row.driver.id;
       pickedTo(nameEl, String(row.driver.id) === String(focusDriver));
@@ -14481,33 +14484,14 @@
   }
 
   /* The other bars of the selected trip, its other buses and its other leg,
-     and every bar of the trip in the editor, ringed as app.css draws them, so a
-     trip's buses are found together on a busy day. The editor's are also
+     and every bar of the trip in the editor, marked as the selected bar is, so
+     a trip's buses are found together on a busy day. The editor's are also
      locked. */
-  /* The open trip's ring is one SVG stroke round the bar, over the rings
-     drawn under the bar's own content, which app.css breathes. */
-  const SVG_NS = 'http://www.w3.org/2000/svg';
-  function openRing() {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('class', 'scheduler-bar__open-ring');
-    svg.setAttribute('aria-hidden', 'true');
-    const rect = document.createElementNS(SVG_NS, 'rect');
-    rect.setAttribute('width', '100%');
-    rect.setAttribute('height', '100%');
-    svg.append(rect);
-    return svg;
-  }
-
   function markTripBars() {
     const picked = selectedBar();
     for (const bar of gridEl.querySelectorAll('.scheduler-bar[data-trip-id]')) {
-      const open = isEditorTrip(bar);
-      bar.classList.toggle('scheduler-bar--open', open);
-      const ring = bar.querySelector(':scope > .scheduler-bar__open-ring');
-      if (open && !ring) bar.append(openRing());
-      else if (!open) ring?.remove();
-      bar.classList.toggle('scheduler-bar--same-trip', !open && bar !== picked
-        && !!picked && bar.dataset.tripId === picked.dataset.tripId);
+      bar.classList.toggle('scheduler-bar--same-trip', isEditorTrip(bar)
+        || (!!picked && bar !== picked && bar.dataset.tripId === picked.dataset.tripId));
     }
   }
 

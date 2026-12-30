@@ -404,7 +404,6 @@
       samples: [
         { name: 'Selected', note: "Pressed, with the trip's other vehicles lifted beside it.", days: 3,
           rows: [row('101', bar(pair, { state: { pressed: true } })), row('102', bar(pair, { slot: 1, state: { classes: ['scheduler-bar--same-trip'] } }))] },
-        { name: 'Card open', note: 'The trip whose card is showing.', days: 3, rows: [row('101', used('Coastal Youth Choir', { pressed: true, classes: ['scheduler-bar--open'] }))] },
         { name: 'Lifted', note: 'Held, ready to move to another vehicle.', days: 3, rows: [row('101', used('Harbor Tours', { classes: ['scheduler-bar--pressed'] }))] },
         { name: 'Left behind', note: 'Where a bar being dragged came from.', days: 3, rows: [row('101', used('Mesa Robotics Club', { classes: ['scheduler-bar--dragging'] }))] },
         { name: 'Saving', note: 'Moved, and the database has not answered yet.', days: 3, rows: [row('102', used('Riverbend Seniors', { saving: true }, 'b102'))] },
@@ -587,7 +586,7 @@
 
     const handling = { name: 'Every handling state', days: 7, wide: true, replay: true,
       note: 'A row to each, named where the destination goes, on the trip states it happens to, since a trip back or cancelled never moves.',
-      rows: [['Selected', { pressed: true }, 5], ['Card open', { pressed: true, classes: ['scheduler-bar--open'] }, 5],
+      rows: [['Selected', { pressed: true }, 5],
         ['Lifted', { classes: ['scheduler-bar--pressed'] }, 3], ['Left behind', { classes: ['scheduler-bar--dragging'] }, 3],
         ['Saving', { saving: true }, 3], ['Saved', { classes: ['scheduler-bar--saved'] }, 3], ['Refused', { classes: ['scheduler-bar--refused'] }, 3],
       ].map(([dest, state, count]) => stateBars({ state }, dest, count)) };

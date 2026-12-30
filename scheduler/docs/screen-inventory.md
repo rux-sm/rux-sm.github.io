@@ -563,9 +563,7 @@ While a trip is in the panel its bars are locked on the board: they do not drag,
 colour and hotel are the panel's to change, so each changes in one place. The bar the panel holds
 keeps its card. The editor has no shortcut row: the itinerary is on the Files tab, Forms is in the
 board's ⋮ menu, and the quote calculator is Calculator on the Billing tab. Every bar of the
-open trip — the return leg, or the same leg on another bus, too — wears the selection's ring breathing,
-fading slowly from a third of its strength to full and back, which costs none of its writing; with
-less motion, by the view menu or the system, the ring stands still. The other bars of a trip merely selected wear the selection's still ring, as the selected bar
-does. Every ring is 1px: the selected trip's in the selection colour, white on a dark theme but in Rux 100 the next lighter step of the trip's own, over its hover's fill, the open
-trip's, and the rule a trip somebody else has open wears. Save checks the trip's `updated_at` against the value the panel opened with and asks before
+open trip — the return leg, or the same leg on another bus, too — looks as the selected bar does, as the
+other bars of a selected trip do. That is a 1px ring in the selection colour, white on a dark theme, but in Rux 100
+the hover's fill and an edge in the next lighter step of the trip's own scale. The rule a trip somebody else has open wears is 1px too. Save checks the trip's `updated_at` against the value the panel opened with and asks before
 replacing a change someone else saved in between.

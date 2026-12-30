@@ -118,7 +118,7 @@ so the ink drawn there is the ink that prints. After a sent quote: `docs/booking
 The pages in `share/` are for people without a log-in, who arrive by a link: `share/document.html`
 opens a trip document, `share/track.html` shows a customer their bus on Samsara's map while its leg is out, `share/maintenance.html` shows the maintenance crew two weeks of buses, their
 days out and the recent changes, a bar green while its bus is out and grey once it is back, opening its leg's times and whether its bus has left, is on
-the road and in which town, or is back, and `share/driver.html`, texted as the shorter `/d/?<token>` that `d/index.html` forwards, shows a driver, in English or Spanish, a home with To do,
+the road or is back, and `share/driver.html`, texted as the shorter `/d/?<token>` that `d/index.html` forwards, shows a driver, in English or Spanish, a home with To do,
 the legs to answer and the forms to sign, over Your trips, the rest of the legs dispatch sent them, and Signed forms. A leg opens its own screen:
 where and when, who to call and the itinerary file, with
 Accept and Decline at its foot; a declined or cancelled one says only that, and stays until its day passes, and the page reads the

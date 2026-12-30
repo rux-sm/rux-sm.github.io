@@ -324,8 +324,8 @@
   }
 
   /* One ask fills every bar and the details open. Staff also name the bus
-     whose details are open, and are answered with its page in Samsara and
-     its next stop, which the public link is never given. */
+     whose details are open, and are answered with its page in Samsara, the
+     town it is in and its next stop, which the public link is never given. */
   async function askStatus() {
     const shown = current;
     askedAt = Date.now();
@@ -389,9 +389,9 @@
   // When a bus came in, with its day where that is not today.
   const officeWeekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' });
   const dayClock = at => (officeDay.format(new Date(at)) === officeToday() ? '' : `${officeWeekday.format(new Date(at))} `) + officeClock(at);
-  const nowFact = s => (s.state === 'yard' ? fact('Now', 'Not left yet')
+  const nowFact = (s, town) => (s.state === 'yard' ? fact('Now', 'Not left yet')
     : s.state === 'back' ? fact('Now', 'Back at the yard', s.back ? dayClock(s.back) : '')
-      : fact('Now', 'On the road', s.place ? `In ${s.place}` : '', s.back ? `Back about ${dayClock(s.back)}` : ''));
+      : fact('Now', 'On the road', town ? `In ${town}` : '', s.back ? `Back about ${dayClock(s.back)}` : ''));
   // The stop a bus is at, or goes to next and when it gets there or, parked, when it leaves.
   const nextFact = n => {
     const place = n.name ? [n.name, n.town && !n.name.includes(n.town) ? n.town : null].filter(Boolean).join(', ') : 'The yard';
@@ -406,7 +406,7 @@
     const parts = [];
     if (onDays(shown)) {
       const s = statusOf(shown);
-      if (s) parts.push(nowFact(s));
+      if (s) parts.push(nowFact(s, shown.detail?.place));
       else if (shown.waiting) parts.push(fact('Now', 'Checking…'));
       else if (shown.failed) parts.push(fact('Now', "Can't be checked right now"));
       if (shown.detail?.next) parts.push(nextFact(shown.detail.next));

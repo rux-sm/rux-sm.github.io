@@ -103,7 +103,7 @@ const iso = time => new Date(T(time)).toISOString();
 H.forget();
 let d = deps('07:30', [busAt(0, '07:29', [P(0, '07:00'), P(0, '07:29')], { mph: 0, engine: 'idle', engine_at: new Date(T('07:20')).toISOString() })]);
 let r = await ask(d);
-expect('before yard-out, a bus standing at the yard has not left', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'yard', back: null, place: null }]);
+expect('before yard-out, a bus standing at the yard has not left', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'yard', back: null }]);
 expect('each bus\'s path is asked from two hours before yard-out, the board\'s stretch', d.calls.paths, { b1: iso('06:00'), b2: iso('06:00') });
 expect('Samsara is asked for the buses by number, with no driver', d.calls.fleet, [{ id: 'b1', number: '133' }, { id: 'b2', number: '506' }]);
 expect('a bus Samsara does not know is left out', r.body.buses.some(b => b.busId === 'b2'), false);
@@ -114,25 +114,25 @@ const shapedTrip = { ...trip, trip_legs: [{ id: 'l1', leg: 'outbound', start_dat
 r = await ask(deps('07:30', [busAt(0, '07:29', [P(0, '07:00'), P(0, '07:29')], { mph: 0, engine: 'idle', engine_at: new Date(T('07:20')).toISOString() })],
   { trips: async () => [shapedTrip] }));
 expect('a trip read with its legs answers with the leg\'s id beside its word', r.body.buses,
-  [{ tripId: 't1', leg: 'outbound', legId: 'l1', busId: 'b1', state: 'yard', back: null, place: null }]);
+  [{ tripId: 't1', leg: 'outbound', legId: 'l1', busId: 'b1', state: 'yard', back: null }]);
 
 H.forget();
 d = deps('11:00', [busAt(20, '10:59', OUT.slice(0, 6), { mph: 0 })]);
 r = await ask(d);
-expect('at its destination, the bus is on the road with no time back yet', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'road', back: null, place: 'Museum Town, TX' }]);
+expect('at its destination, the bus is on the road with no time back yet', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'road', back: null }]);
 expect('and no drive is asked while the yard is not next', d.calls.route, 0);
 
 H.forget();
 d = deps('13:00', [busAt(15, '12:55', OUT)]);
 r = await ask(d);
 expect('heading home, it is due in after the drive, slowed by the office\'s percent',
-  r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'road', back: new Date(T('13:00') + 35 * 60e3).toISOString(), place: 'Museum Town, TX' }]);
+  r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'road', back: new Date(T('13:00') + 35 * 60e3).toISOString() }]);
 expect('both routes are asked', d.calls.route, 2);
 
 H.forget();
 d = deps('15:10', [busAt(0.1, '15:02', HOME, { mph: 0 })]);
 r = await ask(d);
-expect('back at the yard, with the time it came in', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'back', back: iso('15:02'), place: null }]);
+expect('back at the yard, with the time it came in', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'back', back: iso('15:02') }]);
 
 H.forget();
 d = deps('19:00', [busAt(0.1, '18:00', HOME, { mph: 0, engine: 'off' })]);
@@ -198,8 +198,8 @@ H.forget();
 // Between the pickup and the museum.
 d = deps('09:10', [busAt(12, '09:10', OUT.slice(0, 5))]);
 r = await ask(d, opened, 'staff');
-expect('on its way to a stop, staff get that stop and when the bus arrives, and its page in Samsara', r.body.detail,
-  { url: PAGE, next: { name: 'Museum', town: null, at: false, arrives: new Date(T('09:10') + 35 * 60e3).toISOString(), leaves: null } });
+expect('on its way to a stop, staff get that stop and when the bus arrives, the town it is in and its page in Samsara', r.body.detail,
+  { url: PAGE, place: 'Museum Town, TX', next: { name: 'Museum', town: null, at: false, arrives: new Date(T('09:10') + 35 * 60e3).toISOString(), leaves: null } });
 expect('the link alone, naming the same bus, gets no such detail', 'detail' in (await ask(d, opened)).body, false);
 await ask(d, opened, 'staff');
 expect('and a second ask within five minutes asks neither the drive nor the vehicles again', [d.calls.route, d.calls.vehicles], [2, 1]);
@@ -215,7 +215,7 @@ expect('parked on the way home, the yard is next, with when it leaves in place o
 H.forget();
 d = deps('19:00', []);
 r = await ask(d, opened, 'staff');
-expect('off its leg, a bus still has its page in Samsara and no next stop', r.body.detail, { url: PAGE, next: null });
+expect('off its leg, a bus still has its page in Samsara and no next stop', r.body.detail, { url: PAGE, place: null, next: null });
 expect('a bus Samsara does not have has no page', (await ask(d, { ...opened, bus: 'b2' }, 'staff')).body.detail.url, null);
 H.forget();
 r = await ask(deps('19:00', [], { vehicles: async () => { throw new Error('samsara'); } }), opened, 'staff');
@@ -226,9 +226,9 @@ H.forget();
 r = await ask(deps('13:00', [busAt(15, '12:55', OUT)]));
 expect('a place is its town and state, never its street', ['4910 East Chase, Baytown, TX, 77521', 'I-37, Atascosa County, TX', 'Baytown, TX', 'I-37', '', null].map(p => H.townAndState(road, p)),
   ['Baytown, TX', 'Atascosa County, TX', 'Baytown, TX', null, null, null]);
-expect('no street, point, speed, fuel or driver leaves', /Main Street|78504|26\.2|98\.\d|Someone|"mph"|"fuel"/.test(JSON.stringify(r.body)), false);
-expect('only the seven fields leave',
-  [...new Set(r.body.buses.flatMap(Object.keys))].sort(), ['back', 'busId', 'leg', 'legId', 'place', 'state', 'tripId']);
+expect('no town, street, point, speed, fuel or driver leaves', /Museum Town|Main Street|78504|26\.2|98\.\d|Someone|"mph"|"fuel"/.test(JSON.stringify(r.body)), false);
+expect('only the six fields leave',
+  [...new Set(r.body.buses.flatMap(Object.keys))].sort(), ['back', 'busId', 'leg', 'legId', 'state', 'tripId']);
 expect('the answer is the buses and when', Object.keys(r.body).sort(), ['at', 'buses']);
 expect('a wrong token is not found', (await ask(deps('13:00', []), { token: 'ffffffffffffffffffff' })).status, 404);
 const nosy = deps('13:00', []);

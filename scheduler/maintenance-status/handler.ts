@@ -7,20 +7,20 @@
 //         stands within road.js's reach of the yard;
 //   road  it is out on its leg by road.js's `isOut`, with `back` the time it
 //         is expected in once its next stop is at the yard, the return or a
-//         drop-off there before it, and null before, and `place` the town it
-//         is in, "Schertz, TX", null while Samsara has no fresh
-//         reading of it;
+//         drop-off there before it, and null before;
 //   back  it is home from its leg by road.js's `homeOf`, a return a person
 //         marked too, with `back` the time it came into the yard, null where
 //         nobody knows it.
 // Nothing else leaves by the link, because it opens without a log-in: never a
-// street or a point on the map, how fast a bus goes or who drives it, nor
+// town, a street or a point on the map, how fast a bus goes or who drives it, nor
 // where one is that is not out on its leg.
 //
 // STAFF ARE TOLD MORE, OF ONE BUS. A caller logged in as staff who names a bus,
 // and the trip and leg whose details are open, is also given `detail`:
 //   url   the bus's own page in Samsara, its map, or null for a bus Samsara
 //         does not have; Samsara asks for its own log-in there;
+//   place on the road, the town it is in, "Schertz, TX", never its street,
+//         and null where Samsara names none;
 //   next  on the road, the stop the bus is at or goes to next, by name and
 //         town, with when it gets there or, parked, when it leaves, as the
 //         board's bar says it; null otherwise.
@@ -81,11 +81,11 @@ export type Deps = {
 }
 export type State = 'yard' | 'road' | 'back'
 // `legId` is the leg's id, beside the old word a page that reads no legs still matches by.
-export type Status = { tripId: string; leg: string; legId: string | null; busId: string; state: State; back: string | null; place: string | null }
+export type Status = { tripId: string; leg: string; legId: string | null; busId: string; state: State; back: string | null }
 export type Answer = { at: string; buses: Status[] }
 // `name` is null for the yard; `arrives` and `leaves` are null where not known.
 export type Next = { name: string | null; town: string | null; at: boolean; arrives: string | null; leaves: string | null }
-export type Detail = { url: string | null; next: Next | null }
+export type Detail = { url: string | null; place: string | null; next: Next | null }
 export type Asked = { bus: string; trip: string; leg: string }
 
 // A vehicle's own page in Samsara, which opens in whichever organization the person is logged in to.
@@ -191,7 +191,7 @@ export async function statusFor(deps: Deps): Promise<Answer> {
         nextFrom: Math.min(...starts.get(a.bus_id)!.filter(at => at > span[0])) })
       if (road.wantsWhole({ bus, span, yard: settings.yard, home: isHome })) whole.push(a.bus_id)
       if (isHome) {
-        buses.push({ ...base, state: 'back', back: isHome.at == null ? null : new Date(isHome.at).toISOString(), place: null })
+        buses.push({ ...base, state: 'back', back: isHome.at == null ? null : new Date(isHome.at).toISOString() })
         continue
       }
       if (!bus) continue
@@ -205,12 +205,12 @@ export async function statusFor(deps: Deps): Promise<Answer> {
       const atHome = (i: number) => home >= 0 && i >= 0 && stops.slice(i, home + 1)
         .every((s: { point: Point | null }) => !s.point || !stops[home].point || road.miles(s.point, stops[home].point) <= road.NEAR_MILES)
       if (where.reached < 0 && here && yard && road.miles(yard, here) <= road.NEAR_MILES) {
-        buses.push({ ...base, state: 'yard', back: null, place: null })
+        buses.push({ ...base, state: 'yard', back: null })
       } else if (road.isOut(bus, span, now)) {
         const homeNext = atHome(where.next) && !where.at && here && stops[where.next].point
         const back = homeNext ? await driveTo(deps, settings, base.busId, stops[where.next], here, now).catch(() => null) : null
         onRoad.set(keyOf(base.tripId, base.legId ?? base.leg, base.busId), { settings, bus, stops, where })
-        buses.push({ ...base, state: 'road', back: back == null ? null : new Date(back).toISOString(), place: townAndState(road, bus.place) })
+        buses.push({ ...base, state: 'road', back: back == null ? null : new Date(back).toISOString() })
       }
     }
   }
@@ -293,7 +293,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     if (!asked || !(await deps.staff(req).catch(() => false))) return reply(200, answer)
     // Either part that cannot be had is null, and the other stands.
     const [url, next] = await Promise.all([urlFor(deps, asked.bus).catch(() => null), nextFor(deps, asked).catch(() => null)])
-    return reply(200, { ...answer, detail: { url, next } })
+    const place = townAndState(deps.road, onRoad.get(keyOf(asked.trip, asked.leg, asked.bus))?.bus.place)
+    return reply(200, { ...answer, detail: { url, place, next } })
   } catch {
     return reply(502, { error: 'samsara' })
   }

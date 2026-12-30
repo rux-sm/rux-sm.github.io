@@ -97,28 +97,6 @@
   --scheduler-tile-hover: var(--rux-layer-accent-hover-01);
   --scheduler-tile-selected: var(--rux-layer-accent-active-01);
 }
-/* A DRIVER OR BUS ON THE JOB has the lighter card, one accent step above
-   its card, so who and what is out reads at a glance without a colour and
-   the board stays calm, its hover and selected that step's hover. Where
-   that step is too near the card to read, the card takes the nearest one
-   that does: Ant's and Pixel's third accent layer, and the Apple themes'
-   and Rux 100's active step, hovering to the third accent layer's hover. */
-[data-theme] {
-  --scheduler-tile-on: var(--rux-layer-accent-02);
-  --scheduler-tile-on-hover: var(--rux-layer-accent-hover-02);
-}
-[data-theme="ant-dark"] {
-  --scheduler-tile-on: var(--rux-layer-accent-03);
-  --scheduler-tile-on-hover: var(--rux-layer-accent-hover-03);
-}
-[data-theme^="apple-"] {
-  --scheduler-tile-on: var(--rux-layer-accent-active-03);
-  --scheduler-tile-on-hover: var(--rux-layer-accent-hover-03);
-}
-[data-theme="rux-100"] {
-  --scheduler-tile-on: var(--rux-layer-accent-active-03);
-  --scheduler-tile-on-hover: var(--rux-layer-accent-hover-03);
-}
 /* Rux 100's Layer 02 hover, its fill 2, is too near the card to see, so its
    cards take the next layer's hover, fill 3, and its selected, the line's
    grey, a step over the hover. A trip that is back, Layer 02 alone, hovers
@@ -149,6 +127,7 @@
   --scheduler-head-low: var(--scheduler-mark-warning);
   --scheduler-head-critical: var(--scheduler-mark-error);
   --scheduler-head-moving: var(--scheduler-mark-success);
+  --scheduler-head-info: var(--scheduler-mark-info);
 }
 /* On a light pane the status yellow reads 1.6 to 1, so the light themes take
    Carbon's yellow 60, red 60 and green 60, each about 5 to 1 on white, for
@@ -203,18 +182,11 @@
    yellow 60 reads 4.49 to 1, so the tile's yellow words there take Carbon's
    yellow 70. */
 [data-theme="apple-light"] .scheduler-week--scroll .scheduler-row-head { --scheduler-head-low: var(--rux-yellow-70); }
-/* A driver's tile has its alert's words in yellow and red on the same card
-   and on the lighter one of a driver on the job, so where either falls under
-   4.5 to 1 there it takes the Carbon step that holds it: a 70 on the light
-   themes' greys, a 20 to 40 on the dark ones'. Gray 90's lighter card is so
-   near the middle grey that only the 10s hold. */
-[data-theme="apple-light"] .scheduler-avail__name,
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-avail__name[data-on-job] { --scheduler-head-low: var(--rux-yellow-70); --scheduler-head-critical: var(--rux-red-70); }
-[data-theme="g90"] .scheduler-avail__name,
-:is([data-theme="g100"], [data-theme="rux-100"]) .scheduler-avail__name[data-on-job] { --scheduler-head-critical: var(--rux-red-30); }
-[data-theme="rux-100"] .scheduler-avail__name[data-on-job] { --scheduler-head-low: var(--rux-yellow-20); }
-[data-theme="apple-dark"] .scheduler-avail__name[data-on-job] { --scheduler-head-critical: var(--rux-red-20); }
-[data-theme="g90"] .scheduler-avail__name[data-on-job] { --scheduler-head-low: var(--rux-yellow-10); --scheduler-head-critical: var(--rux-red-10); }
+/* A driver's tile has its words in yellow, red and blue on the same card,
+   so where one falls under 4.5 to 1 there it takes the Carbon step that
+   holds it: a 70 on apple-light's grey, a 30 on Gray 90's. */
+[data-theme="apple-light"] .scheduler-avail__name { --scheduler-head-low: var(--rux-yellow-70); --scheduler-head-critical: var(--rux-red-70); --scheduler-head-info: var(--rux-blue-70); }
+[data-theme="g90"] .scheduler-avail__name { --scheduler-head-critical: var(--rux-red-30); --scheduler-head-info: var(--rux-blue-30); }
 /* A live seat's reading over its meter is dark, the inverse text, since the
    bar's own fill under the rest of it is no longer a dark footer. */
 [data-theme] {
@@ -1485,9 +1457,7 @@
   --scheduler-tile-selected: var(--r100-fill-2);
   --scheduler-tile-ring: var(--r100-fill-2);
 }
-/* A green one has its trip's edge, and a driver on the job, whose card is the
-   lightest grey, has none. */
-:where([data-theme="rux-100"]) .scheduler-avail__name[data-on-job] { --scheduler-tile-ring: transparent; }
+/* A green one has its trip's edge. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--scheduler-road-edge); }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low); }
 :where([data-theme="rux-100"]) .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring); }

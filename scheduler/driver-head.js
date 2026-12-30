@@ -7,10 +7,15 @@
    - A person before the name, at 16px in the name's ink: solid for a
      full-time driver, outline for part-time, contract and seasonal.
    - The name at 14px semibold. A driver whose bus is seen out on their trip
-     has the green card their bus's tile and bar have. One on the job but
-     not out has the lighter card: their trip due out or under way with its
-     bus not seen out, or driving or on duty in Samsara off a trip. So a
-     dispatcher sees at a glance whom not to call.
+     has the green card their bus's tile and bar have; every other one has
+     the plain card, and the words say what they are on.
+   - When their trip leaves, "Leaves 10:13a", from live-trip.js's READY_MS
+     before its yard-out until their bus is seen out, in the blue of
+     information with no sign; in yellow with the bus sign from its
+     BEFORE_MS before, while Samsara has them in no bus; and "Not out 12m"
+     in yellow once the bus is late out, as its bar says. It stands for their duty and for
+     an amber mark, which comes back once the bus is out; a red mark stands
+     over it, since then they cannot drive.
    - Their status, what Samsara says of them now, as a bus tile says its
      state: their duty, as "Driving" or "Off duty", and apart from it the
      driving time left, the least of the drive, shift and cycle clocks, as
@@ -59,9 +64,9 @@
    list from to-do.js's `driverAlerts`, `trip` data.js's `tripNow`,
    null with no trip of theirs under way or due out, their bus home from
    it included, or `{ away, unlogged,
-   out }`, and `off` their `driver_time_off` row that covers
+   out, leaves, late }`, and `off` their `driver_time_off` row that covers
    today, or null. `waiting` is true until Samsara first answers: whether
-   their bus is out is not known yet, so the card takes neither colour. It
+   their bus is out is not known yet, so the card is plain and says nothing of the trip. It
    draws again only when what it shows has changed. `stateOf(live, trip)`,
    `marksOf(driver, alerts, live, today)`, `offWords(off, today)` and
    `offShort(off, today)` are what it shows, for tools/check-bar.mjs.
@@ -90,13 +95,14 @@
 
   /* EACH KIND OF MARK'S SIGN, Design's --tint twin of Carbon's icon, whose
      inside app.css fills on a green card: a document for a paper, a clock
-     for the hours, a coach for the bus they are in or not in, and send for a
+     for the hours, a coach for the bus they are in, not in or late out in, and send for a
      trip to send or tell of. */
   const SIGNS = {
     papers: '#r-document--tint',
     rules: '#r-time--tint', over: '#r-time--tint', out: '#r-time--tint',
     unlogged: '#r-coach--side--tint', away: '#r-coach--side--tint',
     tell: '#r-send--tint', unsent: '#r-send--tint',
+    leaves: '#r-coach--side--tint',
   };
   // A resting driver's sign, where no mark takes its place.
   const REST_SIGN = '#i-asleep';
@@ -153,6 +159,20 @@
     if (!trip && left >= DRIVE) return { ...quiet, words, left, free: true };
     if (left < 60e3 && RoadBar.readyAt(live) == null) return { ...quiet, tone: 'error', bare: true, words: `Out of hours. ${words}`, mark: NOW_MARKS.out };
     return { ...quiet, tone: left < LOW ? 'warning' : 'normal', words, left };
+  }
+
+  /* THEIR TRIP ABOUT TO LEAVE, as a mark, or null: `Leaves 10:13a`, `info`,
+     which is no alert and has no sign, and amber once it leaves within
+     live-trip.js's BEFORE_MS, when its warnings start too, and they are in no
+     bus; or `Not out 12m`, amber, once their bus is late out. None once a bus
+     of theirs is out. */
+  function leavingOf(trip, state, now = Date.now()) {
+    if (!trip || trip.out) return null;
+    if (trip.late > 0) return { kind: 'leaves', tone: 'warning', short: RoadBar.notOutWords(trip.late) };
+    if (trip.leaves == null) return null;
+    const Live = window.SchedulerLiveTrip;
+    const absent = state.mark?.kind === 'unlogged' && trip.leaves - now <= Live.BEFORE_MS;
+    return { kind: 'leaves', tone: absent ? 'warning' : 'info', short: `Leaves ${Live.clock(trip.leaves)}` };
   }
 
   const dayOf = v => {
@@ -283,14 +303,17 @@
     /* The mark, the worse of the one what Samsara says now earns and their
        worst, the first on a tie: its sign, and its words on the status line. */
     const rank = m => (!m ? 0 : m.tone === 'error' ? 2 : 1);
-    const shown = rank(state.mark) >= rank(marks[0]) ? state.mark : marks[0];
+    const worst = rank(state.mark) >= rank(marks[0]) ? state.mark : marks[0];
+    // Their trip about to leave stands over all but a red one.
+    const leaving = waiting ? null : leavingOf(trip, state);
+    const shown = leaving && worst?.tone !== 'error' ? leaving : worst;
     /* The time left shows on the job, or off it when low, never on a red
        mark, nor while they rest, when the ready time says when they can go. */
     const time = (onJob || low) && ready == null && shown?.tone !== 'error' && !state.bare && state.left != null && !(away && !trip);
     // The bar's share: of the eight hours rested, or of the ten to drive.
     const share = ready != null ? rest / REST : time ? Math.min(1, state.left / DRIVE) : null;
     const filled = share == null ? null : `${Math.round(share * 100)}%`;
-    const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, !!trip?.out, waiting, away, duty, filled, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
+    const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, !!trip?.out, leaving?.short, leaving?.tone, waiting, away, duty, filled, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
     if (cell.dataset.head === key) return;
     cell.dataset.head = key;
     if (!cell.querySelector(':scope > .scheduler-avail__who')) build(cell);
@@ -301,7 +324,7 @@
     const full_time = !driver.employment_type || driver.employment_type === 'full-time';
     cell.querySelector('.scheduler-avail__kind').replaceChildren(full_time ? svgUse('#i-user--filled', '16', '0 0 32 32') : svgUse('#i-user', '16', '0 0 16 16'));
     const sign = cell.querySelector('.scheduler-avail__sign');
-    const drawing = shown ? SIGNS[shown.kind] : ready != null ? REST_SIGN : null;
+    const drawing = shown ? shown.tone !== 'info' && SIGNS[shown.kind] : ready != null ? REST_SIGN : null;
     sign.hidden = !drawing;
     sign.replaceChildren(...(drawing ? [svgUse(drawing, '16', '0 0 32 32')] : []));
     sign.dataset.tone = shown?.tone ?? 'quiet';
@@ -311,13 +334,12 @@
        answers, or for a driver it does not know. The time left is apart,
        app.css setting it at the name's line's end, and a red mark has none,
        since then they cannot drive. The card is green while their bus is
-       seen out on their trip, and else lighter while they are on the job: a
-       trip of theirs under way or due out, or Samsara has them driving or on
-       duty. Until Samsara first answers it is neither, since the lighter
-       card would say a bus that is out is not. Off the job the tile is the
+       seen out on their trip. On the job is a trip of theirs under way or
+       due out, or Samsara having them driving or on duty; until Samsara
+       first answers no one is, since a bus that is out would be said to be
+       about to leave. Off the job the tile is the
        name alone, unless they rest or the status warns: a mark, time off, or
        the time left running low. */
-    cell.toggleAttribute('data-on-job', onJob);
     cell.toggleAttribute('data-on-trip', !!trip?.out);
     // Time off on no trip dims the tile, since the driver cannot be sent.
     cell.toggleAttribute('data-away', !!away && !trip);
@@ -338,7 +360,7 @@
     if (filled) meter.style.setProperty('--scheduler-filled', filled);
     cell.toggleAttribute('data-cannot', !!expired);
     const line = cell.querySelector('.scheduler-avail__line');
-    line.setAttribute('aria-label', [`${full}'s card`, trip ? 'On a trip' : null, away, state.words, ready != null ? restWord : null, ...marks.map(m => m.words)].filter(Boolean).join('. '));
+    line.setAttribute('aria-label', [`${full}'s card`, leaving?.short ?? (trip ? 'On a trip' : null), away, state.words, ready != null ? restWord : null, ...marks.map(m => m.words)].filter(Boolean).join('. '));
     /* The tile's hover words are the driver's own, on one line as the bus
        tile's are the bus's: the full name, their priority, their employment,
        which the person's fill shows, and their language. What the clock and the marks say is the card's. */

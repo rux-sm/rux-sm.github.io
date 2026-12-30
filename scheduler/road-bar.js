@@ -337,11 +337,8 @@
   }
   // When the leg is due out of the yard, as an instant.
   const plannedOut = bar => Number(bar.dataset.roadFrom) + Road.MARGIN;
-  // Whole minutes a bus still at the yard is past its yard-out, once that is more than LATE_MIN, or 0.
-  const notOutBy = (bar, now) => {
-    const min = bar.dataset.roadFrom ? Math.floor((now - plannedOut(bar)) / 60e3) : 0;
-    return min > Road.LATE_MIN ? min : 0;
-  };
+  // A bus still at the yard this many minutes past its yard-out, as its bar and its driver's tile say it: "Not out 1h05m".
+  const notOutWords = min => `Not out ${min < 60 ? `${min}m` : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}m`}`;
 
   /* THE TIMES WHILE THE BUS IS OUT ARE WHAT HAPPENED: the yard-out it was
      seen leaving at, `departed`, in place of the planned one, with its day
@@ -468,11 +465,10 @@
     }
     const now = Date.now();
     // Not out is for a bus never seen leaving, not one back at the yard early.
-    const notOut = out && !seen && live.departed == null ? notOutBy(bar, now) : 0;
+    const notOut = out && !seen && live.departed == null && bar.dataset.roadFrom ? Road.notOutBy(plannedOut(bar), now) : 0;
     // `data-not-out`, the minutes, which data.js marks the bus's tile with.
     if (notOut) bar.dataset.notOut = String(notOut); else delete bar.dataset.notOut;
-    const span = min => (min < 60 ? `${min}m` : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}m`);
-    lateTo(bar, Number(progress) ? `${progress}m late` : notOut ? `Not out ${span(notOut)}` : '');
+    lateTo(bar, Number(progress) ? `${progress}m late` : notOut ? notOutWords(notOut) : '');
     timesTo(bar, seen, seen ? live.departed ?? null : null, live.asks ?? null, seen && known ? said.phase : null, now);
     // Every seat, the head's and each relief's standing on their own day.
     const crew = [...bar.querySelectorAll(':scope > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-crew')];
@@ -539,5 +535,5 @@
   // Whole minutes past the planned return, or 0.
   const overBy = (bar, now) => (bar.dataset.roadTo ? Math.max(0, Math.floor((now - plannedBack(bar)) / 60e3)) : 0);
 
-  window.SchedulerRoadBar = { draw, STATES, stateEl, AWAY, RIDING, HOUR, LOW, DUTY, REST, DRIVE, resting, restElapsed, readyAt, restMeter, VEHICLE_STATES, vehicleState, IDLE_MS, hours, mark, ago, short, words, restWords, restProgress };
+  window.SchedulerRoadBar = { draw, STATES, stateEl, AWAY, RIDING, HOUR, LOW, DUTY, REST, DRIVE, resting, restElapsed, readyAt, restMeter, VEHICLE_STATES, vehicleState, IDLE_MS, hours, mark, ago, short, words, restWords, restProgress, notOutWords };
 })();

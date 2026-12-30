@@ -1029,10 +1029,10 @@ const cell = document.createElement('div');
 // The tile's sign, its icon and tone, or null with none.
 const signOf = c => { const n = c.querySelector('.scheduler-avail__sign'); return n.hidden ? null : [n.querySelector('use').getAttribute('href'), n.dataset.tone]; };
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'driving', left_ms: 2 * H }, []);
-expect('the tile draws the short name, its most urgent mark\'s sign and words for the status in its tone with the person plain, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
+expect('the tile draws the short name, its most urgent mark\'s sign and words for the status in its tone with the person plain, and no check of its own for a trip it is free for',
   [text(cell, '.scheduler-avail__who'), signOf(cell), cell.querySelector('.scheduler-avail__kind use').getAttribute('href'),
-    text(cell, '.scheduler-avail__duty'), cell.querySelector('.scheduler-avail__duty').dataset.tone, cell.querySelector('.scheduler-avail__status').dataset.duty, text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-job'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
-  ['Rigo', ['#r-document--tint', 'warning'], '#i-user--filled', 'Licence 5d', 'warning', 'alert', '2h', true, 2, false]);
+    text(cell, '.scheduler-avail__duty'), cell.querySelector('.scheduler-avail__duty').dataset.tone, cell.querySelector('.scheduler-avail__status').dataset.duty, text(cell, '.scheduler-avail__left'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
+  ['Rigo', ['#r-document--tint', 'warning'], '#i-user--filled', 'Licence 5d', 'warning', 'alert', '2h', 2, false]);
 expect('each kind of mark has its sign in its tone, a document for a paper, a clock for the hours, a bus for the bus they are in or not in and send for a trip to send or tell of; and none with no mark',
   [[{ duty: 'off' }, [], null, { med_card_expiry: dayIn(-1) }], [{ duty: 'driving', left_ms: 0, over_ms: 60e3 }, [], true], [{ duty: 'on', left_ms: 0 }, [], true],
     [{ duty: 'off', rules: ['US Interstate Property'] }, []], [{ duty: null }, [], true], [{ duty: 'driving', left_ms: 4 * H }, [], { away: '133' }],
@@ -1065,16 +1065,16 @@ const tripTile = (live, onTrip, driver = { id: 'd2', name: 'Ana Ruiz' }, off = n
   const status = tripCell.querySelector('.scheduler-avail__status');
   const left = tripCell.querySelector('.scheduler-avail__left');
   return [signOf(tripCell)?.[1] ?? null, status.hidden ? null : text(tripCell, '.scheduler-avail__duty'),
-    left.hidden ? null : left.textContent, left.hidden ? null : left.dataset.tone, tripCell.hasAttribute('data-on-job')];
+    left.hidden ? null : left.textContent, left.hidden ? null : left.dataset.tone];
 };
-expect('the status is Samsara\'s duty and the time left, at the wheel driving, a yard move on duty and personal conveyance off, amber under two hours and minutes under one; the lighter card on a trip under way whatever the duty, and off one only on duty; off the job the name alone unless the time is low',
+expect('the status is Samsara\'s duty and the time left, at the wheel driving, a yard move on duty and personal conveyance off, amber under two hours and minutes under one; off the job the name alone unless the time is low',
   [tripTile({ duty: 'on', left_ms: 6.5 * H, wheel: true }, true), tripTile({ duty: 'sleeper', left_ms: 8 * H }, true),
     tripTile({ duty: 'yard', left_ms: 1.5 * H }, true), tripTile({ duty: 'personal', left_ms: 0.75 * H }, true),
     tripTile({ duty: 'off', left_ms: 10 * H }, false), tripTile({ duty: 'off', left_ms: 4 * H }, false), tripTile({ duty: 'on', left_ms: 5 * H }, false),
     tripTile({ duty: 'off', left_ms: 1.5 * H }, false)],
-  [[null, 'Driving', '6h', 'normal', true], [null, 'Sleeper', '8h', 'normal', true], [null, 'On duty', '1h', 'warning', true],
-    [null, 'Off duty', '45m', 'warning', true], [null, null, null, null, false], [null, null, null, null, false], [null, 'On duty', '5h', 'normal', true],
-    [null, 'Off duty', '1h', 'warning', false]]);
+  [[null, 'Driving', '6h', 'normal'], [null, 'Sleeper', '8h', 'normal'], [null, 'On duty', '1h', 'warning'],
+    [null, 'Off duty', '45m', 'warning'], [null, null, null, null], [null, null, null, null], [null, 'On duty', '5h', 'normal'],
+    [null, 'Off duty', '1h', 'warning']]);
 // The tile's bar, its share and tone, or null with none; and its words, a clock time as a dash.
 const barOf = c => { const n = c.querySelector('.scheduler-avail__meter'); return n.hidden ? null : [n.style.getPropertyValue('--scheduler-filled'), n.dataset.tone]; };
 const restTile = (...args) => { const [, words, left] = tripTile(...args); return [signOf(tripCell)?.[0] ?? null, words?.replace(/\d+:\d\d[ap]$/, '…') ?? null, left, barOf(tripCell)]; };
@@ -1101,26 +1101,48 @@ expect('a mark\'s few words stand for the duty, a red one\'s with no time: out o
     tripTile({ duty: 'driving', left_ms: 5 * H }, { away: '133' }, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(5) }),
     tripTile({ duty: 'driving', left_ms: 0, over_ms: 25 * 60e3 }, true), tripTile({ duty: 'off', left_ms: 8 * H, rules: ['US Interstate Property, USA 70 hour / 8 day'] }, false),
     tripCell.querySelector('.scheduler-avail__status').dataset.duty],
-  [['error', 'Out of hours', null, null, true], ['error', 'In vehicle 133', null, null, true],
-    ['error', 'Medical expired', null, null, false], true,
-    ['warning', 'Licence 5d', '5h', 'normal', true], ['error', 'In vehicle 133', null, null, true],
-    ['error', 'Over hours', null, null, true], ['error', 'Wrong rules', null, null, false], 'alert']);
+  [['error', 'Out of hours', null, null], ['error', 'In vehicle 133', null, null],
+    ['error', 'Medical expired', null, null], true,
+    ['warning', 'Licence 5d', '5h', 'normal'], ['error', 'In vehicle 133', null, null],
+    ['error', 'Over hours', null, null], ['error', 'Wrong rules', null, null], 'alert']);
 expect('off the job an amber mark is the tile\'s words, with no time unless the time is low; each mark has its few words',
   [tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(20) }),
     tripTile({ duty: 'off', left_ms: 1.5 * H }, false, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(0) }),
     DriverHead.marksOf({ license_exp: dayIn(-1) }, [{ kind: 'unsent', trip: { destination: 'McAllen' } }, { kind: 'tell', trip: { destination: 'Austin' } }], null, today).map(m => m.short)],
-  [['warning', 'Licence 20d', null, null, false], ['warning', 'Medical today', '1h', 'warning', false],
+  [['warning', 'Licence 20d', null, null], ['warning', 'Medical today', '1h', 'warning'],
     ['Licence expired', 'Tell of change', 'Not sent']]);
 expect('Logged out on a trip, with the amber mark, and nothing off one; nothing before Samsara answers',
   [tripTile({ duty: null, left_ms: 4 * H }, false), tripTile({ duty: null, left_ms: 4 * H }, true), tripTile(null, true)],
-  [[null, null, null, null, false], ['warning', 'Logged out', null, null, true], [null, null, null, null, true]]);
+  [[null, null, null, null], ['warning', 'Logged out', null, null], [null, null, null, null]]);
 // Time off under way is the status on no trip, and a trip under way keeps its own.
 const offNow = { start_date: dayIn(-1), end_date: dayIn(2), reason: 'personal' };
 expect('a driver on time off today says until when on the dimmed tile and in full on its label; on a trip under way the duty stands, undimmed',
   [tripTile({ duty: 'off', left_ms: 10 * H }, null, { id: 'd3', name: 'Ana Ruiz' }, offNow), /Time off through /.test(tripCell.querySelector('.scheduler-avail__line').getAttribute('aria-label')),
     tripCell.hasAttribute('data-away'),
     tripTile({ duty: 'driving', left_ms: 6 * H, wheel: true }, true, { id: 'd3', name: 'Ana Ruiz' }, offNow), tripCell.hasAttribute('data-away')],
-  [[null, `Time off to ${new Date(new Date(dayIn(2)).getTime() + 12 * H).toLocaleDateString(undefined, { weekday: 'short' })}`, null, null, false], true, true, [null, 'Driving', '6h', 'normal', true], false]);
+  [[null, `Time off to ${new Date(new Date(dayIn(2)).getTime() + 12 * H).toLocaleDateString(undefined, { weekday: 'short' })}`, null, null], true, true, [null, 'Driving', '6h', 'normal'], false]);
+// A trip about to leave, twenty minutes from now and five.
+const [leaves, nearly] = [20, 5].map(min => Date.now() + min * 60e3);
+const due = more => ({ away: null, unlogged: false, out: false, leaves, late: 0, ...more });
+const at = ms => `Leaves ${Live.clock(ms)}`;
+const soon = (live, trip, papers = {}) => {
+  const words = tripTile(live, trip, { id: 'd2', name: 'Ana Ruiz', ...papers })[1];
+  return [tripCell.querySelector('.scheduler-avail__duty').dataset.tone, words, signOf(tripCell)?.[0] ?? null];
+};
+const onDuty = { duty: 'on', left_ms: 10 * H };
+expect('a trip about to leave is the tile\'s words, information with no sign, logged in or not and with no driver of Samsara\'s, over an amber paper and under a red mark',
+  [soon({ duty: null }, due({ unlogged: true })), soon(onDuty, due()), soon(null, due({ unlogged: true })), soon(onDuty, due(), { med_card_expiry: dayIn(34) }),
+    soon(onDuty, due(), { med_card_expiry: dayIn(-1) }), soon(onDuty, due({ away: '133' }))],
+  [['info', at(leaves), null], ['info', at(leaves), null], ['info', at(leaves), null], ['info', at(leaves), null],
+    ['error', 'Medical expired', '#r-document--tint'], ['error', 'In vehicle 133', '#r-coach--side--tint']]);
+expect('in its last ten minutes it is amber with the bus for a driver not logged in, and information still for one who is; Not out once the bus is late, logged in or not',
+  [soon({ duty: null }, due({ unlogged: true, leaves: nearly })), soon({ duty: 'off', left_ms: 10 * H }, due({ unlogged: true, leaves: nearly })), soon(onDuty, due({ leaves: nearly })),
+    soon(onDuty, due({ leaves: null, late: 12 })), soon({ duty: null }, due({ unlogged: true, leaves: null, late: 65 }))],
+  [['warning', at(nearly), '#r-coach--side--tint'], ['warning', at(nearly), '#r-coach--side--tint'], ['info', at(nearly), null],
+    ['warning', 'Not out 12m', '#r-coach--side--tint'], ['warning', 'Not out 1h05m', '#r-coach--side--tint']]);
+expect('once the bus is out the tile says the duty again, and an amber paper is back',
+  [soon({ duty: 'driving', left_ms: 10 * H }, due({ out: true, leaves: null })), soon({ duty: 'driving', left_ms: 10 * H }, due({ out: true, leaves: null }), { med_card_expiry: dayIn(34) })],
+  [['quiet', 'Driving', null], ['warning', 'Medical 34d', '#r-document--tint']]);
 expect('time off in the tile\'s words: today on its last day, the weekday within the week, the date beyond',
   [DriverHead.offShort({ start_date: dayIn(-3), end_date: dayIn(0) }, today), /^Time off to \w{3}$/.test(DriverHead.offShort({ end_date: dayIn(3) }, today)),
     /^Time off to \w{3} \d{1,2}$/.test(DriverHead.offShort({ end_date: dayIn(20) }, today))],

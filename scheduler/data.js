@@ -934,23 +934,29 @@
      busesNow's: before its planned return too, and on a leg with none set. */
   const homeFrom = (leg, home) => !!leg.buses?.length && leg.buses.every(id => busOn(home, id, leg));
   /* Whether a trip the driver sits on is under way now, or due out. Null on
-     none; on one, `{ away, unlogged, out }`: `away` the number of the bus
+     none; on one, `{ away, unlogged, out, leaves, late }`: `away` the number of the bus
      Samsara has them logged into when it is none of the buses they ride on
      those legs, as a trip bar's Wrong bus says, or null; `unlogged` true
      while a leg of theirs is due out and Samsara has them in no bus; `out`
-     true while a bus of theirs is seen out on one, as its tile is green. A
-     leg whose bus is home is neither, as its bar is back. The maps are the
+     true while a bus of theirs is seen out on one, as its tile is green;
+     `leaves` the yard-out of the first leg due out, an instant, until it is
+     past by road.js's LATE_MIN, or null, as with no time set; and `late` the
+     minutes a bus of theirs still at the yard is past it, as its bar's Not
+     out says, or 0. A leg whose bus is home is neither, as its bar is back. The maps are the
      caller's, read once for a whole roster, since `busesNow` goes over every
      trip in hand. */
-  function tripNow(row, { out, home }, now = Date.now()) {
+  function tripNow(row, { out, home, late }, now = Date.now()) {
     const legs = (row?.legs ?? []).filter(l => !homeFrom(l, home));
     const due = legs.filter(l => readying(l, out, now));
     const under = legs.filter(l => underWay(l, now) || outOn(l, out, now));
     if (!under.length && !due.length) return null;
     const theirs = new Set([...under, ...due].flatMap(l => l.buses ?? []));
     const inBus = roadAnswer?.buses?.find(b => b.drivers?.some(d => String(d.driver_id) === String(row.driver.id)));
+    const first = due.filter(l => l.depart).map(l => window.SchedulerWeek.departAt(l)).sort((a, b) => a - b)[0] ?? null;
     return { away: inBus && !theirs.has(String(inBus.bus_id)) ? panelIndex.buses.get(inBus.bus_id)?.number ?? `another ${vehicleNoun(1)}` : null,
-      unlogged: !!due.length && !inBus, out: under.some(l => outOn(l, out, now)) };
+      unlogged: !!due.length && !inBus, out: under.some(l => outOn(l, out, now)),
+      leaves: first != null && !Road.notOutBy(first, now) ? first : null,
+      late: Math.max(0, ...due.flatMap(l => (l.buses ?? []).map(id => late.get(`${id} ${l.tripId} ${l.key}`) ?? 0))) };
   }
   // The time off a driver is on today, their `driver_time_off` row, or null, in whatever week the board shows.
   const offToday = (row, today = iso(new Date())) =>
@@ -1074,10 +1080,12 @@
      same in whatever week the board shows; and `homes` and `outs`, the same
      by assignment, as close-out.js's `saw` takes them; and `whole`, the buses
      whose path road.js's `wantsWhole` asks for whole; and `asks`, the
-     assignments whose bar asks if the bus is back, once Samsara has answered.
+     assignments whose bar asks if the bus is back, once Samsara has answered;
+     and `late`, by `<bus id> <trip id> <leg key>`, the minutes a bus never
+     seen leaving is past its yard-out, as its bar's Not out says.
      A vehicle with no tracker is out by its plan, road.js's `plannedOut`. */
   function busesNow() {
-    const out = new Map(), home = new Map(), homes = new Map(), outs = new Set(), whole = new Set(), asks = new Set();
+    const out = new Map(), home = new Map(), homes = new Map(), outs = new Set(), whole = new Set(), asks = new Set(), late = new Map();
     const add = (map, id, leg) => map.set(id, (map.get(id) ?? new Set()).add(leg));
     for (const { busId, leg, stops, span, assign, to, back: planned, nextFrom } of routesNow()) {
       const bus = roadAnswer?.buses?.find(b => String(b.bus_id) === busId) ?? null;
@@ -1086,10 +1094,14 @@
       if (roadAnswer && !back && Road.asksBack({ ...what, to, back: planned })) asks.add(String(assign.id));
       if (Road.wantsWhole({ bus, span, yard: yardPoint(), home: back })) whole.add(busId);
       if (back) { add(home, busId, leg); homes.set(String(assign.id), back); }
-      else if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) { add(out, busId, leg); outs.add(String(assign.id)); }
+      else if (bus) {
+        const departed = departedOn(span, bus, assign);
+        if (Road.seenOut(bus, span, { yard: yardPoint(), departed })) { add(out, busId, leg); outs.add(String(assign.id)); }
+        else if (departed == null) late.set(`${busId} ${leg}`, Road.notOutBy(span[0] + Road.MARGIN));
+      }
       else if (untracked(busId) && Road.plannedOut(span)) { add(out, busId, leg); outs.add(String(assign.id)); }
     }
-    return { out, home, homes, outs, whole, asks };
+    return { out, home, homes, outs, whole, asks, late };
   }
   /* WHAT THE BUSES SEEN OUT DRAW: each bus's tile, green while the bus is
      seen out on a trip, as its bar is, and the drivers' heads, green with
@@ -21068,11 +21080,13 @@
         row(icon('#i-user'), 'An outline person: part-time, contract or seasonal.'),
         row(line('#r-document--tint', 'warning'), 'A licence or medical card expires within 45 days, red once one has expired.'),
         row(line('#r-time--tint', 'critical'), 'Over their hours, out of hours, or on the wrong hours rules in Samsara.'),
-        row(line('#r-coach--side--tint', 'warning'), 'Logged out of their bus, red when logged into another bus.'),
+        row(line('#r-coach--side--tint', 'warning'), 'Not logged into their bus yet, or their bus has not left on time; red when logged into another bus.'),
         row(line('#r-send--tint', 'warning'), 'A trip not sent to them, or changed since they said yes.'),
         row(swatch('green'), 'Green while their bus is out on their trip. There each sign is filled with its colour.'),
         row(icon('#i-asleep'), 'Resting, on a trip or off one. Ready at 3:11p is when their eight hours of rest end, and the bar fills until then. Rested, the tile is their name alone, or says Rested on a trip.'),
-        row(term('Logged out'), `On a trip, or within ${RL} minutes of its yard-out, and not logged into their bus. It goes once the bus is back.`),
+        row(term('Leaves 10:13a'), `In blue, when their bus leaves the yard, from ${RL} minutes before. Yellow from ${Live.BEFORE_MS / 60e3} minutes before if they are not logged into it.`),
+        row(term('Not out 12m'), `Their bus is still in the yard past its yard-out by more than ${Road.LATE_MIN} minutes.`),
+        row(term('Logged out'), 'Their trip is under way and they are not logged in to Samsara. It goes once the bus is back.'),
         row(term('1h'), 'Driving time left, amber under two hours. The bar is how much of the ten hours is left.'),
       ]),
     );

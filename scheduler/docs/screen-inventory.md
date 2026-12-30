@@ -378,17 +378,19 @@ under it their status, their worst mark's sign and few words in its colour,
 as the board's alert rule in `scheduler/docs/board-layout.md` spells an
 alert out, so every tile says the same kind of thing. A driver
 whose bus is seen out on their trip has the green card its tile and bar
-have. One on the job but not out has the lighter card, one accent step up:
-their trip due out or under way, whatever their duty, or driving or on duty
-in Samsara, so whom not to call reads at a glance, their status there in the
-primary ink. Until Samsara first answers a card has neither colour. The
-status is what Samsara says of them now, as a bus tile says its state:
+have; every other tile has the plain card, so there are two colours to know.
+From thirty minutes before a trip's yard-out until its bus is seen out the
+status is when it leaves, "Leaves 10:13a", in blue with no sign since it is
+information, yellow with the bus sign in its last ten minutes while they are
+logged into no bus, or "Not out 12m" in
+yellow once the bus is more than ten minutes late out. It stands over an
+amber mark, which comes back once the bus is out, and under a red one. Else
+the status is what Samsara says of them now, as a bus tile says its state:
 their duty, in Carbon's 12px label type at its regular weight, as
 "Driving" or "Off duty", a yard move counted on duty and personal
 conveyance off duty, and on the name's line the time left, the least of
 the drive, shift and cycle clocks, as "2h" or "45m", amber under two
-hours. Every word is the one helper grey, a step under the names, the
-card saying the job and the words what the driver is doing, so a coloured
+hours. Every word is the one helper grey, a step under the names, so a coloured
 word means look here: the time when low, and a mark's sign and words. On the
 green card those take its ink, and the sign is filled with its colour.
 Where they have a mark, its few words stand for the duty:
@@ -397,7 +399,7 @@ and the red ones, which show no time since they cannot drive, "Medical
 expired", "In vehicle 133", "Over hours", "Out of hours", "Wrong rules". A
 driver on no trip and on time off today has "Time
 off to Thu" instead, or the date beyond the week, their name and status dimmed to the placeholder ink, and one Samsara has with
-no duty "Logged out", with the amber mark on a trip until its bus is back at
+no duty "Logged out", with the amber mark on a trip under way until its bus is back at
 the yard, as its bar is. A driver resting less than eight hours, off duty,
 in the sleeper or in personal conveyance, on a trip or off one, has a moon
 and "Ready at 2:53p", when the eight hours end, in place of the time left,

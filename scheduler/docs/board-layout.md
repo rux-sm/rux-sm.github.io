@@ -272,15 +272,15 @@ Layer 02 is their Layer 01, fill the bus and driver tiles with the layer's
 accent.
 
 The tile says what the driver is doing now, in whatever week the board shows,
-as a bus's does: green, on the job, resting or on time off.
+as a bus's does: out on a trip in green, about to leave, resting or on time off.
 
 | Part | Holds |
 | :--- | :--- |
-| Card | Green while their bus is seen out on their trip, as the bus's tile and bar are, every word on it in the green's ink; else a step lighter while they are on the job, their trip due out or under way, or on duty off one; neither until Samsara first answers, when whether the bus is out is not known |
+| Card | Green while their bus is seen out on their trip, as the bus's tile and bar are, every word on it in the green's ink; else the plain card, whose words say what they are on |
 | Name | 14px semibold, the first line as far as the time: the whole 112px on a tile with none. On one line it runs to the sign or the time, the first of them 8px after it |
 | Sign | Their worst mark's, 16px, in its colour, on a green card filled with it in a black outline. Week shut: under the person, before the words. A driver resting with no mark has a moon there, in the words' ink. Week open: at the line's end, 4px before the time |
 | Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end 8px after the name, on the job or when low, yellow when low, or on a green card its ink; none while they rest |
-| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, under the name: the mark's words in its colour, "Medical 25d", on a green card in its ink, else the duty, "Driving", "Time off to Thu" or "Logged out", the last on a trip or within 30 minutes of its yard-out while they are in none of its buses, until the bus is back; a driver resting, on a trip or off one, "Ready at 3:11p", when their eight hours end, and on a trip "Rested" once they have; off the job only while they rest or it warns, and else no line. Week open: none |
+| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, under the name: the mark's words in its colour, "Medical 25d", on a green card in its ink, else the duty, "Driving", "Time off to Thu" or "Logged out", the last on a trip under way until the bus is back; from 30 minutes before a trip's yard-out until its bus is seen out, "Leaves 10:13a" in blue with no sign, as information, yellow with the bus sign in its last 10 minutes while they are logged into no bus, or "Not out 12m" in yellow once it is more than ten minutes late out, over all but a red mark; a driver resting, on a trip or off one, "Ready at 3:11p", when their eight hours end, and on a trip "Rested" once they have; off the job only while they rest or it warns, and else no line. Week open: none |
 | Bar | The card's bottom edge, 2px from side to side and cut by its corners, with nothing under it, over a 30% track of itself: filling over the eight hours while they rest, an alert's words standing or not, and else the time left's share of ten hours, wherever the time shows. In the secondary ink, yellow when the time is low, or on a green card its ink softened into the green |
 
 ## The driver's week

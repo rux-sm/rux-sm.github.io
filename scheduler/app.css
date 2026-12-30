@@ -4251,17 +4251,6 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   z-index: 1;
   inset: 0;
 }
-/* A DRIVER ON THE JOB whose bus is not seen out, their trip due out or
-   under way, or on duty off one, has the lighter card, so whom not to call reads at a glance, hovered or selected in that
-   card's hover, and its status in the primary ink. One whose bus is out has
-   the green card above, their bus's. */
-.scheduler-avail__name[data-on-job] {
-  --scheduler-tile-fill: var(--scheduler-tile-on);
-  --scheduler-tile-hover: var(--scheduler-tile-on-hover);
-  --scheduler-tile-selected: var(--scheduler-tile-on-hover);
-}
-.scheduler-avail__name[data-on-job] > .scheduler-avail__sign[data-tone="quiet"],
-.scheduler-avail__name[data-on-job] > .scheduler-avail__status { color: var(--rux-text-primary); }
 /* A DRIVER ON TIME OFF, on no trip, has their name and status in the
    placeholder ink, so they read as away and the drivers free to send stand
    out; their mark keeps its colour. */
@@ -4351,14 +4340,15 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   text-overflow: ellipsis;
 }
 /* EVERY STATUS IS THE ONE HELPER GREY, Carbon's for the 12px line under a
-   label, a step under the names, the lighter card saying the job and the
-   words what the driver is doing, so colour means look here: the time
+   label, a step under the names, so colour means look here: when their trip
+   leaves in the blue of information, the time
    amber when low, and a mark's sign and words in its colour, as a low
    tank's pump and percent are, red for a red mark and yellow for an amber
    one. On the green card, where those colours do not read as words, they
    take its ink and the sign is filled, as a bus's are. */
 :is(.scheduler-avail__sign, .scheduler-avail__duty)[data-tone="error"] { color: var(--scheduler-head-critical); }
 :is(.scheduler-avail__sign, .scheduler-avail__duty)[data-tone="warning"] { color: var(--scheduler-head-low); }
+.scheduler-avail__duty[data-tone="info"] { color: var(--scheduler-head-info); }
 
 .scheduler-avail__days > .scheduler-avail__day--head {
   font-size: var(--rux-heading-compact-01-font-size);
@@ -4600,8 +4590,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The whole row opens the card, so the whole row answers the pointer, and
    the tile is marked, as a trip bar is on itself, and stays marked while its
    card is open, as a bus tile does: the selected
-   fill and the selected bar's ring, `layer-selected-inverse`, since the
-   selected fill alone is the step a driver on the job rests on. The bar
+   fill and the selected bar's ring, `layer-selected-inverse`. The bar
    lies over the card, so it draws this ring and the focus ring too, and
    both run whole along the card's foot. */
 .scheduler-avail__name:hover { --scheduler-tile-state: var(--scheduler-tile-hover); }

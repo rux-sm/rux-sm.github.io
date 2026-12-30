@@ -330,10 +330,10 @@
 
   /* THE CREW LINE, one meaning to a place, on one line as the bar's other
      lines are. Every seat is where it stands, one icon, then its name: until
-     the bus leaves the driver's answer in a circle, a gray ring not sent,
-     dots waited on, a check yes or an X no; while it is out road-bar.js's
-     duty from Samsara in a square; once it is back the check in outline. A
-     relief's name is in the bar's amber, and the swap arrows, in the bar's
+     the bus leaves the driver's answer in a circle, a ring in the name's ink
+     not sent, dots waited on, a check yes or an X no; while it is out
+     road-bar.js's duty from Samsara in a square; once it is back the check in
+     outline. A relief's name is in the bar's amber, and the swap arrows, in the bar's
      ink, stand between them and the driver they hand over with, in the order they
      drive; a co-driver is joined by "&". A seat to fill is a bare plus
      before its name, which reads Assign driver, or Assign relief on a

@@ -595,7 +595,7 @@ button.scheduler-row-head__num::after {
 /* A TIP IS THE INVERSE SURFACE, so a status mark in it takes Carbon's
    inverse support colours, as its route marks do, where the page's status
    colours, tuned for the page, fell under 3 to 1 on it in every theme. The
-   not-sent grey is the tip's own ink, faded. The docked sheet's card is
+   neutral grey is the tip's own ink, faded. The docked sheet's card is
    not inverse, and keeps the page's below. */
 .scheduler-tip {
   --rux-status-green: var(--rux-support-success-inverse);
@@ -2778,14 +2778,14 @@ svg[data-badge="idle"] { --rux-icon-badge: var(--scheduler-duty-idle, var(--rux-
    status icon, the one dark ink overrides.css gives Carbon's, so a seat's
    badge and the tip's alerts read as one set in every theme. */
 svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
-/* A seat's mark is one of Carbon's status circles, its ring until the
-   driver is asked and solid once asked or answered, or a duty's square drawn
+/* A seat's mark is one of Carbon's status circles, solid once the driver is
+   asked or has answered, or a duty's square drawn
    in assets/icons-rux/, in its status colour with the symbol inside in that
    dark ink, as an alert's is. */
 svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); }
-/* A seat to fill and a trip back are in outline in the name's ink, with no
-   status colour: Carbon's plus before a seat to fill, and its outlined
-   check once the trip is back, drawn whole with nothing cut out. */
+/* A seat to fill, a driver not asked and a trip back are in outline in the
+   name's ink, with no status colour: Carbon's plus before a seat to fill, its
+   ring until the driver is asked, and its outlined check once the trip is back, drawn whole with nothing cut out. */
 svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: currentColor; }
 /* A duty's square takes half a theme's small corner, 2px where it is 4, so it
    sits with the round shapes about it and is still told from an answer's

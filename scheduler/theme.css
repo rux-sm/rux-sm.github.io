@@ -1187,10 +1187,11 @@
   --rux-status-blue: var(--rux-blue-40);
   --rux-status-red: var(--rux-red-40);
 }
-/* Carbon's dark themes draw the neutral status, a seat not sent, in Gray 30,
-   the grey of the menus' and panels' other icons, so having no status yet
-   reads at an ordinary icon's weight and the coloured ones stand out from
-   it; Carbon's Gray 50 would hold it at 3.4 to 1, Gray 30 at 6.6 at the least. */
+/* Carbon's dark themes draw the neutral status, such as a driver riding
+   another of the trip's buses, in Gray 30, the grey of the menus' and panels'
+   other icons, so it reads at an ordinary icon's weight and the coloured
+   ones stand out from it; Carbon's Gray 50 would hold it at 3.4 to 1, Gray 30
+   at 6.6 at the least. */
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) { --rux-status-gray: var(--rux-gray-30); }
 [data-theme="ant-dark"] {
   --rux-status-gray: #d9d9d9;

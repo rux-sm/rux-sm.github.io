@@ -176,10 +176,10 @@
   /* A driver's answers. `mark` is each one's circle wherever a driver is
      named, on a trip bar until the bus leaves, in its menu and on the trip
      editor's Assign tab, `badge` its status colour: Carbon's ring in outline
-     until the driver is asked, a solid circle once asked or answered. How
-     urgent an empty seat is comes from the leg's departure, never from here. */
+     in the name's ink until the driver is asked, a solid circle once asked or
+     answered. How urgent an empty seat is comes from the leg's departure, never from here. */
   const DRIVER_STATUSES = [
-    { value: 'off', label: 'Not sent', mark: { href: '#i-radio-button', badge: 'gray' } },
+    { value: 'off', label: 'Not sent', mark: { href: '#i-radio-button', badge: 'outline' } },
     { value: 'pending-response', label: 'Pending response', mark: { href: '#i-pending--filled', badge: 'yellow' } },
     { value: 'confirmed', label: 'Confirmed', mark: { href: '#i-checkmark--filled', badge: 'green' } },
     { value: 'declined', label: 'Declined', mark: { href: '#i-misuse', badge: 'red' } },

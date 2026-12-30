@@ -343,7 +343,7 @@
       id: 'crew', title: 'The crew',
       intro: "Each seat in role order, its name and the driver's answer, and once the vehicle leaves, no answer.",
       samples: [
-        { name: 'Each status', note: 'A circle to each answer after the name, its shape saying it so colour is never the only sign: a gray ring not sent, dots waited on, a check yes, an X no.', days: 3, rows: statusRows },
+        { name: 'Each status', note: 'A circle to each answer after the name, its shape saying it so colour is never the only sign: a ring in the name\'s ink not sent, dots waited on, a check yes, an X no.', days: 3, rows: statusRows },
         { name: 'Something in a driver\'s way', note: 'The red alert in the answer\'s place and what it is after the name, cut before the name where the row is short.', days: 3, rows: blockedRows },
         { name: 'Co-driver and relief', note: 'Every seat is its answer and then its name, in the order they drive, a relief in amber joined by the swap arrows in the bar’s ink, a co-driver by &.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',

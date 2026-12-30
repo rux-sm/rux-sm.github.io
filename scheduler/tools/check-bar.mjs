@@ -293,10 +293,10 @@ expect('each answer is its own circle after the name, a ring, dots, a check or a
   drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [icon(c), c.querySelector('.scheduler-crew__mark svg')?.dataset.badge ?? null, c.classList.contains('scheduler-crew--declined'), pillOf(c)]; }),
   [[null, null, false, 'ASGN'], [null, null, false, 'SENT'],
     [null, null, false, 'ACPT'], [null, null, false, 'ACPT'], [null, null, true, 'DECL']]);
-expect('an answer\'s circle is in its status colour, a gray ring until the driver is asked, its full word its tooltip and its name',
+expect('an answer\'s circle is in its status colour, a ring in the name\'s ink until the driver is asked, its full word its tooltip and its name',
   drawn('crew', 'Each status').map(b => b.querySelector('.scheduler-crew__state'))
     .map(p => [badgeOf(p), p.title, p.getAttribute('aria-label')]),
-  [['gray', 'Not sent', 'Not sent'], ['yellow', 'Pending response', 'Pending response'],
+  [['outline', 'Not sent', 'Not sent'], ['yellow', 'Pending response', 'Pending response'],
     ['green', 'Confirmed', 'Confirmed'], ['green', 'Confirmed', 'Confirmed'],
     ['red', 'Declined', 'Declined']]);
 expect('a driver with something in their way wears the red alert in their answer\'s place and what it is after the name, their answer in the tooltip and the crew tip, and nobody beside them does',

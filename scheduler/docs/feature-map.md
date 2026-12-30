@@ -46,7 +46,8 @@ record opens at `?id=`, a blank one at `?new`.
 | — | `components.html` | bar and tip samples, by address only | `components.js` |
 
 Every record panel's head is the trip editor's: the name, the status, the
-History and Send to chat icons and Close, over the editor's tab strip. Its
+History and Send to chat icons and Close, over the editor's tab strip; a
+driver's has Close alone, and a partner's no Send to chat. Its
 Close, History, Send to chat, Save and the "Someone else changed this"
 question are `pair.js`. Its foot is the editor's too on a driver, a vehicle
 and a customer: Reset puts back what was saved and Save saves, both grey until
@@ -117,8 +118,8 @@ A driver tile's right-click: Open driver, Call, Text.
 A window over the board: drag its head to move it, its lower corner to size
 it, double-click its head to put it back; it opens centred each time; in front of the board on a small
 tablet and a phone. Opened from the board, Trips, a record's Trips tab or
-`index.html?trip=<id>` (with `&leg=`, `&tab=`). Its ⋮ holds History and
-Cancel trip…; the foot holds Reset and Save, or Close and Bring back on a
+`index.html?trip=<id>` (with `&leg=`, `&tab=`). Its
+head holds only its number and Close; the foot holds Reset and Save, or Close and Bring back on a
 cancelled trip.
 
 | Feature | Where | Needs | Files |
@@ -140,7 +141,8 @@ cancelled trip.
 | Invoice | Billing: Invoice in QuickBooks, Manually enter invoice; Refresh from QuickBooks in its window; an invoice's document icon for the customer invoice and saved PDFs, the PDFs on the heading while there are several invoices | QuickBooks connected for the QuickBooks ones | `data.js`, `invoice-copy.js` |
 | Payments, Miles, Driver pay | Billing; a payment's document icon for its PDF, on the heading while there are several payments | Miles from the trip's first day; Get from Samsara, which fills each driver's, co-driver's and relief's miles; a bus marked Check miles is not filled, as Samsara's figures for it do not match | `data.js`, `billing.js` |
 | Trip files | Files; a row's menu: Read…, Replace, Move to…, Delete; nothing is read unless Read or Upload and read is pressed | Read needs a Claude key | `data.js`, `claude-file.js`, `file-names.js` |
-| History | ⋮ → History, or `history.html?trip=` | — | `trip-history.js`, `history.js` |
+| Cancel trip… | the bar menu, or the ⋮ on a phone's trip screen | a saved trip that is not cancelled | `data.js` |
+| History | the bar menu → History, or `history.html?trip=` | — | `trip-history.js`, `history.js` |
 
 ## Settings kept in the browser
 

@@ -1237,7 +1237,7 @@
   --scheduler-region: var(--r100-window);
   --scheduler-region-hover: var(--r100-raised);
 }
-[data-theme="rux-100"] :is(#scheduler-view-menu, #scheduler-panel-menu) {
+[data-theme="rux-100"] #scheduler-view-menu {
   --scheduler-region: var(--r100-raised);
   --scheduler-region-hover: var(--r100-fill-1);
 }
@@ -1389,8 +1389,8 @@
     padding: calc((var(--rux-layout-size-height-sm) - 1rem) / 2 - 2px);
     border-radius: var(--frame-radius-control);
   }
-  /* The contact list's menu is the same button, 8px before the close one, as
-     the editor's ⋮ is, and its head is as deep below the title as above. */
+  /* The contact list's menu is the same button, 8px before the close
+     one, and its head is as deep below the title as above. */
   [data-theme="rux-100"] .scheduler-modal--contacts .rux--modal-header { padding-block-end: var(--rux-spacing-04); }
   [data-theme="rux-100"] .scheduler-contacts__menu {
     inset-block-start: var(--rux-spacing-04);

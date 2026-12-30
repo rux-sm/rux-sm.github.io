@@ -224,7 +224,7 @@
   min-inline-size: 0;
   border-block-end: 0;
 }
-/* The head buttons of the trip editor and a record's panel, as ⋮, History
+/* The head buttons of the trip editor and a record's panel, as History
    and close, sit in the head's row rather than over its end, where Carbon
    places them, so a long title ends in its ellipsis before them however many
    there are. Scoped to those, whose head is a row; the document panel stacks

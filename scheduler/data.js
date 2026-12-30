@@ -2806,8 +2806,6 @@
   // The checklist's drop-down in the panel head, its button and the list inside it.
   const panelSave = document.getElementById('scheduler-panel-save');
   const panelReset = document.getElementById('scheduler-panel-reset');
-  const panelMore = document.getElementById('scheduler-panel-more');
-  const panelMenu = document.getElementById('scheduler-panel-menu');
 
   const panelEl = document.getElementById('scheduler-panel');
   const tripEl = document.getElementById('scheduler-trip');
@@ -10903,10 +10901,6 @@
       panelDetails.appendChild(days);
     }
 
-    // Cancel is static markup in the action bar. A trip not yet saved has
-    // nothing to cancel, and Close already discards a draft.
-    panelMore.hidden = creating || !trip.id;
-
     /* ── Route ──
        The quick part first: where the group is picked up, one place search,
        and the two times the group moves, Departs and Returns. The stops
@@ -15898,33 +15892,6 @@
     openPanel(null, panelArgs.draft, panelArgs);
   });
 
-  /* The head's ⋮ opens its menu joined under it, at the panel's end, and a
-     second press closes it, as the toolbar's ⋮ does. History leaves for the
-     History page on this trip once unsaved work is settled; Cancel trip only
-     opens `scheduler-cancel-modal`, whose confirm makes the write. Both read
-     `editing.id`, so they act on the trip the panel shows now. */
-  panelMore?.addEventListener('click', () => {
-    if (window.Rux?.menu?.isOpen?.(panelMenu)) { window.Rux.menu.close(panelMenu); return; }
-    const r = panelMore.getBoundingClientRect();
-    popMenuAt(panelMenu, { clientX: r.left, clientY: r.bottom }, panelMore, { end: true });
-    panelMore.setAttribute('aria-expanded', 'true');
-  });
-  panelMenu?.addEventListener('click', e => {
-    const item = e.target.closest('[role="menuitem"]');
-    if (!item || !editing?.id) return;
-    window.Rux?.menu?.close?.(panelMenu);
-    if (item.id === 'scheduler-panel-menu-history') {
-      const href = `history.html?trip=${encodeURIComponent(editing.id)}`;
-      whenSafe(() => { window.location.href = href; });
-    } else if (item.id === 'scheduler-panel-menu-cancel') {
-      openCancelModal(editing.id);
-    }
-  });
-  panelMenu?.addEventListener('rux:menu-closed', () => {
-    panelMenu.hidden = true;
-    panelMore?.setAttribute('aria-expanded', 'false');
-  });
-
   // Save closes the editor once the week has been read back.
   panelSave?.addEventListener('click', async () => {
     const after = () => closePanel(false);
@@ -20808,7 +20775,7 @@
      drivers come off it, so they are free
      for other trips at once; the history entry says how many. The reason is
      required: Cancel trip stays disabled until the box holds some text. The
-     bar menu and the editor's ⋮ menu both open the dialog
+     bar menu, which is also the phone's trip screen's ⋮, opens the dialog
      through here. The drivers on the trip are named in the dialog, its toast
      and its history entry, since each has to be told; their link shows the
      trip as Cancelled until its day passes. */
@@ -20818,8 +20785,7 @@
     .map(id => panelIndex.driversById.get(id)).filter(Boolean).map(d => d.short_name || d.name);
   const listed = names => (names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] ?? '');
   function openCancelModal(tripId) {
-    // The editor's own trip may be on another week than the one on screen.
-    const trip = panelIndex.trips.get(tripId) ?? (panelArgs?.trip?.id === tripId ? panelArgs.trip : null);
+    const trip = panelIndex.trips.get(tripId);
     cancelling = tripId;
     rewording = null;
     document.getElementById('scheduler-cancel-what').textContent =
@@ -20964,7 +20930,7 @@
   });
 
   /* A CANCELLED TRIP OPENS IN THE EDITOR, to be read: every tab as it was
-     saved, the form inert, Cancel trip gone, and the Files tab's files
+     saved, the form inert, and the Files tab's files
      opening as on any trip. Over the action bar the foot says when it was
      cancelled and why, and the bar holds Close and Bring back where Reset and
      Save stand. A trip that is not cancelled takes all of that away again. */
@@ -20990,11 +20956,6 @@
     for (const id of ['scheduler-panel-shut', 'scheduler-panel-bring-back']) {
       const btn = document.getElementById(id);
       if (btn) btn.hidden = !off;
-    }
-    const cancelItem = document.getElementById('scheduler-panel-menu-cancel');
-    if (cancelItem) {
-      cancelItem.hidden = !!off;
-      if (cancelItem.previousElementSibling?.getAttribute('role') === 'separator') cancelItem.previousElementSibling.hidden = !!off;
     }
   }
 

@@ -727,13 +727,6 @@
              hidden on a trip not yet saved, which has no number. -->
         <span class="scheduler-panel-ref" id="scheduler-panel-ref" hidden></span>
         <div class="rux--side-panel__decorator-and-close">
-          <!-- The trip's ⋮, Carbon's overflow menu for what the editor does
-               rarely, History and Cancel trip, so a cancel is never a slip
-               beside Save; it opens #scheduler-panel-menu joined to it, as
-               the toolbar's ⋮ opens its menu, and is hidden on a trip not
-               yet saved. Its size is the head's height, 40px on a desktop and
-               48px on a phone. -->
-          <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-panel-more" id="scheduler-panel-more" aria-label="More for this trip" aria-haspopup="menu" aria-expanded="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
           <!-- Inside .rux--side-panel Carbon sizes the close button with its own
                rule, so rux--btn--md, not rux--layout--size-md, makes it 40px. -->
           <button type="button" class="rux--side-panel__close-button rux--btn rux--btn--primary rux--btn--icon-only rux--btn--md" id="scheduler-panel-close" aria-label="Close">
@@ -802,8 +795,8 @@
       <!-- The action bar, Reset and Save. The row-double and md classes give
            each button a flex basis of 50%, so the two share the bar in
            halves; geist-dark ends the bar instead and gives each its own
-           width. Reset drops unsaved edits. Cancel trip is in the head's ⋮,
-           away from Save. -->
+           width. Reset drops unsaved edits. Cancel trip is on
+           the bar's menu, away from Save. -->
       <!-- On a cancelled trip, opened to be read, the foot says when it was
            cancelled, with Edit at its end, which opens the cancel dialog to
            change the reason, then the reason given, over the action bar, where
@@ -1428,22 +1421,6 @@
       <div class="rux--menu-item__label">Take off this vehicle</div>
     </li>
     <li class="rux--menu-item rux--menu-item--danger" role="menuitem" tabindex="0" id="scheduler-bar-menu-cancel">
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-misuse--outline"/></svg></div>
-      <div class="rux--menu-item__label">Cancel trip…</div>
-    </li>
-  </ul>
-
-  <!-- The editor's ⋮ menu, what the editor does rarely, opened from
-       #scheduler-panel-more: the trip's History, then Cancel trip, which
-       opens #scheduler-cancel-modal for the trip the editor shows. Each item
-       carries the icon its bar menu item carries. -->
-  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons scheduler-panel-menu" id="scheduler-panel-menu" role="menu" tabindex="-1" aria-label="Trip" hidden>
-    <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-panel-menu-history">
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-recently-viewed"/></svg></div>
-      <div class="rux--menu-item__label">History</div>
-    </li>
-    <li class="rux--menu-item-divider" role="separator"></li>
-    <li class="rux--menu-item rux--menu-item--danger" role="menuitem" tabindex="-1" id="scheduler-panel-menu-cancel">
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-misuse--outline"/></svg></div>
       <div class="rux--menu-item__label">Cancel trip…</div>
     </li>

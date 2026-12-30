@@ -364,7 +364,7 @@
        History is: the team chat opens with this record as a link above its
        box. Shown for a saved record once the chat
        is on the page, which team-chat.js says when its person is read. */
-    const CHAT_KINDS = ['customer', 'contact', 'driver', 'bus', 'location'];
+    const CHAT_KINDS = ['customer', 'contact', 'bus', 'location'];
     let chatFor = null;
     const chatButton = (history, recordId) => {
       if (!CHAT_KINDS.includes(one)) return;

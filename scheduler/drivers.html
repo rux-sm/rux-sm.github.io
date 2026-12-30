@@ -743,7 +743,10 @@
               <div class="rux--form-item rux--text-input-wrapper">
                 <div class="rux--text-input__label-wrapper"><label class="rux--label" for="scheduler-d-zip">ZIP</label></div>
                 <div class="rux--text-input__field-outer-wrapper">
-                  <div class="rux--text-input__field-wrapper"><input id="scheduler-d-zip" class="rux--text-input" type="text" maxlength="10" inputmode="numeric" autocomplete="off"></div>
+                  <!-- Chrome ignores `off` on an address, and offers to save each
+                       driver's as the reader's own. It needs a ZIP to do so, and
+                       `one-time-code` is a value it obeys, so it finds none here. -->
+                  <div class="rux--text-input__field-wrapper"><input id="scheduler-d-zip" class="rux--text-input" type="text" maxlength="10" inputmode="numeric" autocomplete="one-time-code"></div>
                 </div>
               </div>
             </div>

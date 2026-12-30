@@ -3076,7 +3076,7 @@
   };
   const openItemsMenu = (trigger, items, label, point) => {
     if (!itemsMenuEl) {
-      itemsMenuEl = el('ul', 'rux--menu rux--menu--sm rux--menu--open rux--menu--shown');
+      itemsMenuEl = el('ul');
       itemsMenuEl.setAttribute('role', 'menu');
       itemsMenuEl.tabIndex = -1;
       itemsMenuEl.hidden = true;
@@ -3090,7 +3090,7 @@
     const menu = itemsMenuEl;
     const radio = items.some(i => i.checked !== undefined || i.items);
     // The check's column shows only where an item of the menu itself can be checked; a submenu has its own.
-    menu.className = 'rux--menu rux--menu--sm rux--menu--open rux--menu--shown'
+    menu.className = 'rux--menu rux--menu--sm rux--menu--open rux--menu--shown scheduler-items-menu'
       + (radio ? ' rux--menu--with-icons' : '')
       + (items.some(i => i.checked !== undefined) ? ' rux--menu--with-selectable-items' : '');
     menu.setAttribute('aria-label', label);
@@ -3123,7 +3123,7 @@
         li.setAttribute('aria-expanded', 'false');
         const caret = el('div', 'rux--menu-item__shortcut');
         caret.appendChild(svgUse('#i-caret--right', '16', '0 0 32 32'));
-        const sub = el('ul', 'rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items');
+        const sub = el('ul', 'rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items scheduler-items-menu');
         sub.setAttribute('role', 'menu');
         sub.setAttribute('aria-label', it.label);
         sub.tabIndex = -1;
@@ -4024,44 +4024,34 @@
       detail: r.detail, clash: [r.busy, r.lapse, r.apart, r.near].filter(Boolean).join(' · '),
     }));
 
-  // The editor and bar share Carbon's icon and semantic status class.
-  const statusIcon = value => {
-    const status = DRIVER_STATUSES.find(st => st.value === value);
-    const svg = svgUse(status.icon, '16', '0 0 32 32');
-    svg.setAttribute('class', `${status.indicator} scheduler-status-icon`);
-    return svg;
-  };
+  // A driver's status, and its mark, the same circle the bar shows.
+  const statusOf = value => DRIVER_STATUSES.find(st => st.value === value) ?? DRIVER_STATUSES[0];
+  const statusIcon = value => Bar.glyphEl({ ...statusOf(value).mark, box: '0 0 32 32' });
 
   /* A filled seat's status, a small ghost button at the end of its field that
-     opens the four statuses. It is in the combo box's root, not its field,
-     because `js/list-box.js` opens the list on any click in the field. A seat
-     with nobody in it has no status and no button. */
-  function seatStatusButton(leg, bus, role, n) {
-    const seat = bus.seats[role];
-    if (!seat.driverId) return null;
-    const status = DRIVER_STATUSES.find(s => s.value === seat.status) ?? DRIVER_STATUSES[0];
+     opens the four statuses; `set` takes the one picked. It is in the combo
+     box's root, not its field, because `js/list-box.js` opens the list on any
+     click in the field. A seat with nobody in it has no status and no
+     button. */
+  function addStatusButton(picker, { id, name, title, value, set }) {
+    const status = statusOf(value);
     const btn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-fleet-status');
     btn.type = 'button';
+    btn.id = id;
     btn.setAttribute('aria-haspopup', 'true');
     btn.setAttribute('aria-expanded', 'false');
-    const name = `Vehicle ${n} ${SEAT_LABEL[role].toLowerCase()} status`;
     btn.setAttribute('aria-label', `${name}: ${status.label}`);
-    btn.title = `${SEAT_LABEL[role]} status: ${status.label}`;
-    btn.appendChild(statusIcon(status.value));
+    btn.title = `${title}: ${status.label}`;
+    btn.appendChild(statusIcon(value));
     btn.addEventListener('click', () => openItemsMenu(btn, DRIVER_STATUSES.map(st => ({
       label: st.label,
-      checked: st.value === seat.status,
+      checked: st.value === value,
       icon: statusIcon(st.value),
-      run: () => {
-        if (seat.status === st.value) return;
-        seat.status = st.value;
-        seat.statusDirty = true;
-        drawFleet(`scheduler-fleet-${leg}-${bus.key}-${role}-status`);
-        refreshDirty();
-      },
+      run: () => { if (st.value !== value) set(st.value); },
     })), name));
-    btn.id = `scheduler-fleet-${leg}-${bus.key}-${role}-status`;
-    return btn;
+    const root = picker.querySelector('.rux--combo-box');
+    root.classList.add('scheduler-fleet-status-host');
+    root.appendChild(btn);
   }
 
   function seatBlock(leg, bus, role, n, dups) {
@@ -4079,11 +4069,19 @@
     picker.dataset.fleetLeg = leg;
     picker.dataset.fleetBus = bus.key;
     picker.dataset.fleetSeat = role;
-    const statusBtn = seatStatusButton(leg, bus, role, n);
-    if (statusBtn) {
-      const root = picker.querySelector('.rux--combo-box');
-      root.classList.add('scheduler-fleet-status-host');
-      root.appendChild(statusBtn);
+    if (seat.driverId) {
+      addStatusButton(picker, {
+        id: `${id}-status`,
+        name: `Vehicle ${n} ${SEAT_LABEL[role].toLowerCase()} status`,
+        title: `${SEAT_LABEL[role]} status`,
+        value: seat.status,
+        set: value => {
+          seat.status = value;
+          seat.statusDirty = true;
+          drawFleet(`${id}-status`);
+          refreshDirty();
+        },
+      });
     }
     const line = picker;
     if (role === 'co-driver') return alsoRides(leg, bus, line);
@@ -4167,7 +4165,7 @@
     const seat = bus.seats[role];
     const line = el('span', 'scheduler-fleet-seat');
     const driver = seat.driverId != null ? panelIndex.driversById.get(seat.driverId) : null;
-    const mark = seat.driverId != null ? statusIcon(DRIVER_STATUSES.some(st => st.value === seat.status) ? seat.status : 'off')
+    const mark = seat.driverId != null ? statusIcon(seat.status)
       : svgUse('#i-user--filled', '16', '0 0 32 32');
     if (seat.driverId == null) mark.classList.add('scheduler-fleet-seat__nobody');
     const who = el('span', 'scheduler-fleet-seat__who');
@@ -4232,7 +4230,7 @@
     const who = el('span', 'scheduler-fleet-seat__who');
     who.append(el('span', 'scheduler-fleet-seat__name', driver?.name || driver?.short_name || 'Unnamed driver'),
       el('span', 'scheduler-fleet-seat__role', `co-driver, from vehicle ${list.indexOf(rider) + 1}`));
-    line.append(statusIcon(DRIVER_STATUSES.some(st => st.value === seat.status) ? seat.status : 'off'), who);
+    line.append(statusIcon(seat.status), who);
     return line;
   }
   // A vehicle the customer drives says so on its tile, in a seat's place, with no mark.
@@ -4675,7 +4673,7 @@
     const tile = li.querySelector('.scheduler-item__open');
     const line = el('span', 'scheduler-fleet-seat');
     const driver = relief.driverId != null ? panelIndex.driversById.get(relief.driverId) : null;
-    const mark = relief.driverId != null ? statusIcon(DRIVER_STATUSES.some(x => x.value === relief.status) ? relief.status : 'off')
+    const mark = relief.driverId != null ? statusIcon(relief.status)
       : svgUse('#i-arrows--horizontal', '16', '0 0 32 32');
     if (relief.driverId == null) mark.classList.add('scheduler-fleet-seat__nobody');
     const who = el('span', 'scheduler-fleet-seat__who');
@@ -4730,22 +4728,13 @@
     });
     picker.dataset.reliefDriver = '';
     if (relief.driverId != null) {
-      const status = DRIVER_STATUSES.find(x => x.value === relief.status) ?? DRIVER_STATUSES[0];
-      const btn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-fleet-status');
-      btn.type = 'button';
-      btn.id = `${id}-status`;
-      btn.setAttribute('aria-haspopup', 'true');
-      btn.setAttribute('aria-expanded', 'false');
-      btn.setAttribute('aria-label', `Relief ${relief.number} status: ${status.label}`);
-      btn.title = `Status: ${status.label}`;
-      btn.appendChild(statusIcon(status.value));
-      btn.addEventListener('click', () => openItemsMenu(btn, DRIVER_STATUSES.map(x => ({
-        label: x.label, checked: x.value === relief.status, icon: statusIcon(x.value),
-        run: () => { if (relief.status === x.value) return; relief.status = x.value; relief.statusDirty = true; drawReliefFields(btn.id); },
-      })), `Relief ${relief.number} status`));
-      const root = picker.querySelector('.rux--combo-box');
-      root.classList.add('scheduler-fleet-status-host');
-      root.appendChild(btn);
+      addStatusButton(picker, {
+        id: `${id}-status`,
+        name: `Relief ${relief.number} status`,
+        title: 'Status',
+        value: relief.status,
+        set: value => { relief.status = value; relief.statusDirty = true; drawReliefFields(`${id}-status`); },
+      });
     }
     const where = el('p', 'rux--form__helper-text', parts.length
       ? `${partWords(leg, parts).replace(/^./, c => c.toUpperCase())}. The Route tab's stops say where.`
@@ -17341,12 +17330,8 @@
     return nearby;
   }
 
-  // The red alert a lapsed card wears in the menu, coloured as a declined status.
-  function lapseIcon() {
-    const svg = svgUse(ALERT_ICON.error, '16', '0 0 32 32');
-    svg.setAttribute('class', 'rux--icon-indicator--failed scheduler-status-icon');
-    return svg;
-  }
+  // The red alert a lapsed card wears in the menu.
+  const lapseIcon = () => Bar.glyphEl({ href: ALERT_ICON.error, box: '0 0 32 32', badge: 'red' });
 
   /* A row of a list dropped from the board, its `data` the dataset a pick
      reads. `radio` makes it one of a group, `sub` is the menu it opens, and

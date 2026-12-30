@@ -3057,8 +3057,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    colour, while a driver on the bus is to be told of a change; its Open trip,
    Itinerary and Email, and its Forms, carry a note beside the word, such as the
    trip's number, the invoice's number or Upload. Every menu it opens has its
-   least width, so a list of short names is no narrower. */
-.scheduler-bar-menu { min-inline-size: 14rem; }
+   least width, so a list of short names is no narrower, and so has a menu of
+   choices the trip editor opens, the same menu in another place. */
+.scheduler-bar-menu,
+.scheduler-items-menu.rux--menu--with-selectable-items { min-inline-size: 14rem; }
 .scheduler-bar-menu__due { color: var(--scheduler-mark-warning); }
 .scheduler-bar-menu__due[hidden],
 .scheduler-bar-menu__note[hidden] { display: none; }

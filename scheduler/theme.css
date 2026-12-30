@@ -1159,19 +1159,19 @@
   --scheduler-region-hover: var(--r100-fill-1);
 }
 [data-theme="rux-100"] :is(#scheduler-view-menu, #scheduler-panel-menu) { --scheduler-region: var(--r100-raised); }
-/* A driver's menu on a trip bar ticks their answer at the row's end, where
-   Carbon keeps a column before the icons for it, so its icons start where
-   those of the menus on both sides of it do. A row takes the tick's column
-   only while it is ticked. */
-[data-theme="rux-100"] .scheduler-bar-menu.rux--menu--with-selectable-items > .rux--menu-item,
-[data-theme="rux-100"] .scheduler-bar-menu.rux--menu--with-selectable-items > .rux--menu-item-radio-group > ul > .rux--menu-item {
+/* A menu of icons with a choice in it, a driver's on a trip bar or one the
+   trip editor opens, ticks the choice at the row's end, where Carbon keeps a
+   column before the icons for it, so its icons start where every other menu's
+   do. A row takes the tick's column only while it is ticked. */
+[data-theme="rux-100"] :is(.scheduler-bar-menu, .scheduler-items-menu).rux--menu--with-selectable-items > .rux--menu-item,
+[data-theme="rux-100"] :is(.scheduler-bar-menu, .scheduler-items-menu).rux--menu--with-selectable-items > .rux--menu-item-radio-group > ul > .rux--menu-item {
   grid-auto-columns: max-content;
   grid-auto-flow: column;
   grid-template-columns: 1rem 1fr;
 }
-[data-theme="rux-100"] .scheduler-bar-menu.rux--menu--with-selectable-items > .rux--menu-item > .rux--menu-item__selection-icon:empty,
-[data-theme="rux-100"] .scheduler-bar-menu.rux--menu--with-selectable-items > .rux--menu-item-radio-group > ul > .rux--menu-item > .rux--menu-item__selection-icon:empty { display: none; }
-[data-theme="rux-100"] .scheduler-bar-menu .rux--menu-item__selection-icon { order: 1; }
+[data-theme="rux-100"] :is(.scheduler-bar-menu, .scheduler-items-menu).rux--menu--with-selectable-items > .rux--menu-item > .rux--menu-item__selection-icon:empty,
+[data-theme="rux-100"] :is(.scheduler-bar-menu, .scheduler-items-menu).rux--menu--with-selectable-items > .rux--menu-item-radio-group > ul > .rux--menu-item > .rux--menu-item__selection-icon:empty { display: none; }
+[data-theme="rux-100"] :is(.scheduler-bar-menu, .scheduler-items-menu) .rux--menu-item__selection-icon { order: 1; }
 /* The header's menu and account panel open on the same sheet, as the ⋮'s
    menu does: its layer, its hover and its one grey line, round the panel,
    its open button and the rules inside it. */

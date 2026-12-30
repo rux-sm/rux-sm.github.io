@@ -384,24 +384,17 @@ const window = {};
      pair, both round: its warning circle for amber and its error circle,
      slashed, for red, as docs/board-layout.md's alert rule has them. */
   const ALERT_ICON = { warning: '#i-warning--filled', error: '#i-error--filled' };
-  /* Stored driver states use Carbon's status icons, each the glyph Carbon's
-     icon indicator draws for its kind, so Confirmed is succeeded's solid
-     check. Display urgency for an
-     empty seat is decided by the leg's departure, without changing its data.
-     Pending response is Carbon's In progress, blue, which Carbon gives a
-     process started and not yet finished whose icon turns to a tick or a
-     warning when it ends, as a request out to a driver turns Confirmed or
-     Declined; Carbon's grey Pending is a hold for want of resources. */
+  /* A driver's answers. `mark` is each one's circle wherever a driver is
+     named, on a trip bar until the bus leaves, in its menu and on the trip
+     editor's Assign tab, `badge` its status colour: Carbon's ring in outline
+     until the driver is asked, a solid circle once asked or answered. How
+     urgent an empty seat is comes from the leg's departure, never from here. */
   const DRIVER_STATUSES = [
-    { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started', mark: { href: '#i-radio-button', badge: 'gray' } },
-    { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress', mark: { href: '#i-pending--filled', badge: 'yellow' } },
-    { value: 'confirmed', label: 'Confirmed', tone: 'success', icon: '#i-checkmark--filled', indicator: 'rux--icon-indicator--succeeded', mark: { href: '#i-checkmark--filled', badge: 'green' } },
-    { value: 'declined', label: 'Declined', tone: 'error', icon: '#i-error--filled', indicator: 'rux--icon-indicator--failed', mark: { href: '#i-misuse', badge: 'red' } },
+    { value: 'off', label: 'Not sent', mark: { href: '#i-radio-button', badge: 'gray' } },
+    { value: 'pending-response', label: 'Pending response', mark: { href: '#i-pending--filled', badge: 'yellow' } },
+    { value: 'confirmed', label: 'Confirmed', mark: { href: '#i-checkmark--filled', badge: 'green' } },
+    { value: 'declined', label: 'Declined', mark: { href: '#i-misuse', badge: 'red' } },
   ];
-  /* Each state's `mark` is the circle after a driver's name on a trip bar
-     until the bus leaves, `badge` its status colour: Carbon's ring in outline
-     until the driver is asked, a solid circle once asked or answered, where
-     road-bar.js's duty square stands while it is out. */
   /* A status row's identity: trip, driver, leg and role, the leg by the key
      week.js gives it, its id on a trip read with its legs. */
   const statusKey = (tripId, driverId, leg, role) =>

@@ -341,7 +341,7 @@
      under way reads No relief. The alert's dot
      says how urgent an empty seat is; the seat's role is in its name and
      the crew tip. */
-  const EMPTY_SEAT = { href: '#i-add', box: '0 0 32 32', indicator: null, badge: 'outline' };
+  const EMPTY_SEAT = { href: '#i-add', box: '0 0 32 32', badge: 'outline' };
   // A seat's role in a word, one for either end of a relief, as the phone's trip screen labels it.
   const ROLE_WORDS = { driver: 'Driver', 'co-driver': 'Co-driver', 'relief-start': 'Relief', 'relief-end': 'Relief', partner: 'Partner' };
   const roleWord = role => ROLE_WORDS[role] ?? 'Driver';
@@ -361,7 +361,6 @@
   }
   const glyphEl = g => {
     const svg = svgUse(g.href, '16', g.box);
-    if (g.indicator) svg.setAttribute('class', g.indicator);
     if (g.badge) svg.dataset.badge = g.badge;
     return svg;
   };
@@ -462,7 +461,7 @@
   function noteEl(href, words, label) {
     const item = el('span', 'scheduler-crew');
     const mark = el('span', 'scheduler-crew__mark');
-    mark.appendChild(glyphEl({ href, box: '0 0 32 32', indicator: null }));
+    mark.appendChild(glyphEl({ href, box: '0 0 32 32' }));
     item.append(mark, el('span', 'scheduler-crew__name', words));
     return item;
   }

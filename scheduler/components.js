@@ -151,7 +151,7 @@
         if (laid.has(key)) { mark.parentElement.lastChild.textContent = words; continue; }
         laid.set(key, mark);
         mark.setAttribute('role', 'img');
-        mark.appendChild(Bar.glyphEl({ box: '0 0 32 32', indicator: null, ...g }));
+        mark.appendChild(Bar.glyphEl({ box: '0 0 32 32', ...g }));
         row.appendChild(worded(mark, words));
       }
       return row;

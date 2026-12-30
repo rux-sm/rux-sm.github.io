@@ -382,7 +382,7 @@ Geoapify's, chosen as `places.js` chooses and slowed by the office's percent. It
 answer serves every caller for a minute. A caller logged in as staff, checked with `is_staff()`, who
 posts `bus`, `trip` and `leg` beside the token also gets `detail`: `url`, the bus's page in Samsara,
 found by the number `buses` gives it, `place`, the town and state it is in on the road, and `next`, the stop it is at or goes to next, `{ name, town,
-at, arrives, leaves }`, by `live-trip.js`'s rule; the link alone is never given it. `road.ts` and `samsara.ts` are built from `trip-shape.js`,
+at, parked, arrives, leaves }`, by `live-trip.js`'s rule; the link alone is never given it. `road.ts` and `samsara.ts` are built from `trip-shape.js`,
 `past-midnight.js`, `week.js`, `road.js`, `live-trip.js` and samsara-now's `handler.ts` by
 `scheduler/tools/build-maintenance-road.mjs`, so a change to any of them is deployed again with
 it. It writes nothing, is deployed with Verify JWT off as §5 is, and answers the site and the log-in

@@ -23,7 +23,9 @@
 //         and null where Samsara names none;
 //   next  on the road, the stop the bus is at or goes to next, by name and
 //         town, with when it gets there or, parked, when it leaves, as the
-//         board's bar says it; null otherwise.
+//         board's bar says it, and whether it is parked, since a drive that
+//         cannot be had leaves a moving bus with no time either; null
+//         otherwise.
 // Anyone else who names one gets the answer everyone gets.
 //
 // THE LEG AND WHERE THE BUS IS ON IT ARE THE BOARD'S OWN. `week`, `road` and
@@ -83,8 +85,8 @@ export type State = 'yard' | 'road' | 'back'
 // `legId` is the leg's id, beside the old word a page that reads no legs still matches by.
 export type Status = { tripId: string; leg: string; legId: string | null; busId: string; state: State; back: string | null }
 export type Answer = { at: string; buses: Status[] }
-// `name` is null for the yard; `arrives` and `leaves` are null where not known.
-export type Next = { name: string | null; town: string | null; at: boolean; arrives: string | null; leaves: string | null }
+// `name` is null for the yard; `parked` is a bus standing away from a stop; `arrives` and `leaves` are null where not known.
+export type Next = { name: string | null; town: string | null; at: boolean; parked: boolean; arrives: string | null; leaves: string | null }
 export type Detail = { url: string | null; place: string | null; next: Next | null }
 export type Asked = { bus: string; trip: string; leg: string }
 
@@ -118,13 +120,16 @@ let paths: any = null
 // The buses whose path the next answer asks for whole, by road.js's `wantsWhole`.
 let whole: string[] = []
 const drives = new Map<string, { at: number; stop: string; back: number | null }>()
-// Each bus on the road in the held answer, by `keyOf`: the bus, its stops and where it is on them.
+// Each bus on the road in the held answer, by `keyOf`: the bus, its stops and
+// where it is on them. It is replaced whole with that answer, never emptied,
+// so a caller still waiting on its log-in reads one answer or the next.
 // deno-lint-ignore no-explicit-any
-const onRoad = new Map<string, { settings: Settings; bus: any; stops: any[]; where: any }>()
+type OnRoad = Map<string, { settings: Settings; bus: any; stops: any[]; where: any }>
+let onRoad: OnRoad = new Map()
 let fleet: { at: number; ids: Map<string, string> } | null = null
 const keyOf = (trip: string, leg: string, bus: string) => `${trip} ${leg} ${bus}`
 // For the check, which runs one answer after another on one clock.
-export function forget() { held = null; paths = null; whole = []; drives.clear(); onRoad.clear(); fleet = null }
+export function forget() { held = null; paths = null; whole = []; drives.clear(); onRoad = new Map(); fleet = null }
 
 // deno-lint-ignore no-explicit-any
 async function driveTo(deps: Deps, settings: Settings, busId: string, stop: any, here: Point, now: number): Promise<number | null> {
@@ -149,7 +154,7 @@ export async function statusFor(deps: Deps): Promise<Answer> {
   const { week, road } = deps
 
   // Every bus's leg whose stretch on the road holds now, and when each bus's legs begin.
-  onRoad.clear()
+  const out: OnRoad = new Map()
   const legs = []
   const starts = new Map<string, number[]>()
   for (const trip of await deps.trips(officeDay(now, -1), officeDay(now, 1))) {
@@ -209,13 +214,14 @@ export async function statusFor(deps: Deps): Promise<Answer> {
       } else if (road.isOut(bus, span, now)) {
         const homeNext = atHome(where.next) && !where.at && here && stops[where.next].point
         const back = homeNext ? await driveTo(deps, settings, base.busId, stops[where.next], here, now).catch(() => null) : null
-        onRoad.set(keyOf(base.tripId, base.legId ?? base.leg, base.busId), { settings, bus, stops, where })
+        out.set(keyOf(base.tripId, base.legId ?? base.leg, base.busId), { settings, bus, stops, where })
         buses.push({ ...base, state: 'road', back: back == null ? null : new Date(back).toISOString() })
       }
     }
   }
   const answer = { at: new Date(now).toISOString(), buses }
   held = { at: now, answer }
+  onRoad = out
   return answer
 }
 
@@ -229,12 +235,13 @@ async function nextFor(deps: Deps, asked: Asked): Promise<Next | null> {
   const now = deps.now()
   const heading = (arrival: number | null) => deps.trip.headingOf({ bus, now, next: { stops, where, stop, at: where.at, arrival } })
   let { arrival, leaves } = heading(now)
+  const parked = !where.at && arrival == null
   if (arrival != null) {
     const here: Point | null = bus.lat != null && bus.lng != null ? [bus.lat, bus.lng] : null
     arrival = here && stop?.point ? await driveTo(deps, settings, asked.bus, stop, here, now).catch(() => null) : null
   }
   const iso = (at: number | null) => (at == null ? null : new Date(at).toISOString())
-  return { name: yard ? null : stop.name || null, town: yard ? null : stop.town ?? null, at: !!where.at, arrives: iso(arrival), leaves: iso(leaves) }
+  return { name: yard ? null : stop.name || null, town: yard ? null : stop.town ?? null, at: !!where.at, parked, arrives: iso(arrival), leaves: iso(leaves) }
 }
 
 // The bus's page in Samsara: the vehicle named with its number, as samsara-now finds it.

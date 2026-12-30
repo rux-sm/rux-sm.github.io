@@ -199,7 +199,7 @@ H.forget();
 d = deps('09:10', [busAt(12, '09:10', OUT.slice(0, 5))]);
 r = await ask(d, opened, 'staff');
 expect('on its way to a stop, staff get that stop and when the bus arrives, the town it is in and its page in Samsara', r.body.detail,
-  { url: PAGE, place: 'Museum Town, TX', next: { name: 'Museum', town: null, at: false, arrives: new Date(T('09:10') + 35 * 60e3).toISOString(), leaves: null } });
+  { url: PAGE, place: 'Museum Town, TX', next: { name: 'Museum', town: null, at: false, parked: false, arrives: new Date(T('09:10') + 35 * 60e3).toISOString(), leaves: null } });
 expect('the link alone, naming the same bus, gets no such detail', 'detail' in (await ask(d, opened)).body, false);
 await ask(d, opened, 'staff');
 expect('and a second ask within five minutes asks neither the drive nor the vehicles again', [d.calls.route, d.calls.vehicles], [2, 1]);
@@ -207,11 +207,40 @@ H.forget();
 d = deps('11:00', [busAt(20, '10:59', OUT.slice(0, 6), { mph: 0, engine: 'off' })]);
 r = await ask(d, opened, 'staff');
 expect('at a stop, it is there, and no drive is asked', [r.body.detail.next, d.calls.route],
-  [{ name: 'Museum', town: null, at: true, arrives: null, leaves: null }, 0]);
+  [{ name: 'Museum', town: null, at: true, parked: false, arrives: null, leaves: null }, 0]);
 H.forget();
 d = deps('12:56', [busAt(15, '12:55', OUT, { mph: 0, engine: 'off' })]);
 r = await ask(d, opened, 'staff');
-expect('parked on the way home, the yard is next, with when it leaves in place of an arrival', r.body.detail.next, { name: null, town: null, at: false, arrives: null, leaves: iso('13:00') });
+expect('parked on the way home, the yard is next, with when it leaves in place of an arrival', r.body.detail.next, { name: null, town: null, at: false, parked: true, arrives: null, leaves: iso('13:00') });
+H.forget();
+r = await ask(deps('09:10', [busAt(12, '09:10', OUT.slice(0, 5))], { route: async () => { throw new Error('geoapify'); } }), opened, 'staff');
+expect('a moving bus whose drive cannot be had has no arrival and is not parked', r.body.detail.next, { name: 'Museum', town: null, at: false, parked: false, arrives: null, leaves: null });
+H.forget();
+r = await ask(deps('09:10', [busAt(12, '09:10', OUT.slice(0, 5), { mph: 0, engine: 'off' })]), opened, 'staff');
+expect('one parked far from its last stop\'s departure is parked with no time', r.body.detail.next, { name: 'Museum', town: null, at: false, parked: true, arrives: null, leaves: null });
+// A second caller starts a new answer while the first, handed the held one, waits on its log-in.
+H.forget();
+d = deps('09:10', [busAt(12, '09:10', OUT.slice(0, 5))]);
+await ask(d, opened, 'staff');
+{
+  let login, samsara;
+  const { staff, live } = d;
+  d.now = () => T('09:10') + 59e3;
+  const waiting = new Promise(asked => { d.staff = async req => { asked(); await new Promise(go => { login = go; }); return staff(req); }; });
+  const first = ask(d, opened, 'staff');
+  await waiting;
+  d.staff = staff;
+  d.now = () => T('09:11') + 1e3;
+  const rebuilding = new Promise(asked => { d.live = async (...a) => { asked(); await new Promise(go => { samsara = go; }); return live(...a); }; });
+  const second = ask(d, opened, 'staff');
+  await rebuilding;
+  login();
+  const { detail } = (await first).body;
+  expect('while a new answer is made, a caller still has the last one\'s town and stop', [detail.place, detail.next?.name], ['Museum Town, TX', 'Museum']);
+  samsara();
+  const after = (await second).body.detail;
+  expect('and the new answer has its own', [after.place, after.next?.name], ['Museum Town, TX', 'Museum']);
+}
 H.forget();
 d = deps('19:00', []);
 r = await ask(d, opened, 'staff');

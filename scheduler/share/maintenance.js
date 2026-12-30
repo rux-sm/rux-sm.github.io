@@ -392,11 +392,12 @@
   const nowFact = (s, town) => (s.state === 'yard' ? fact('Now', 'Not left yet')
     : s.state === 'back' ? fact('Now', 'Back at the yard', s.back ? dayClock(s.back) : '')
       : fact('Now', 'On the road', town ? `In ${town}` : '', s.back ? `Back about ${dayClock(s.back)}` : ''));
-  // The stop a bus is at, or goes to next and when it gets there or, parked, when it leaves.
+  /* The stop a bus is at, or goes to next and when it gets there or, parked,
+     when it leaves. A bus on its way whose drive is not known has the stop alone. */
   const nextFact = n => {
     const place = n.name ? [n.name, n.town && !n.name.includes(n.town) ? n.town : null].filter(Boolean).join(', ') : 'The yard';
     return n.at ? fact('At', place)
-      : fact('Next stop', place, n.arrives ? `About ${dayClock(n.arrives)}` : n.leaves ? `Leaves ${dayClock(n.leaves)}` : 'Stopped on the way');
+      : fact('Next stop', place, n.arrives ? `About ${dayClock(n.arrives)}` : n.leaves ? `Leaves ${dayClock(n.leaves)}` : n.parked ? 'Stopped on the way' : '');
   };
 
   /* The part of the details that changes: a leg the function has no word of,

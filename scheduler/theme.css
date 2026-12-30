@@ -1489,7 +1489,9 @@
    covers its own and the two stand side by side. One whose card
    is open takes the pointer's fill 2 and no other
    ring, since the card points at it. The bar
-   of a driver's hours lies over the card, so it draws the line too. */
+   of a driver's hours lies over that line and covers it, and on a green card
+   it is the readings' green on Geist's green 200, two steps under the card's,
+   so what is left stands out from what is gone. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled, .scheduler-send__tile) {
   --scheduler-tile-fill: var(--r100-fill-1);
   --scheduler-tile-hover: var(--r100-fill-2);
@@ -1499,7 +1501,10 @@
 /* A green one has its trip's edge. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--scheduler-road-edge); }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low); }
-:where([data-theme="rux-100"]) .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring); }
+[data-theme="rux-100"] .scheduler-aside .scheduler-avail__name[data-on-trip] > .scheduler-avail__meter {
+  --scheduler-meter-fill: currentColor;
+  --scheduler-meter-track: var(--geist-green-200);
+}
 /* A trip rests on the panel as a card does, until it is picked or held. */
 :where([data-theme="rux-100"]) .scheduler-bar { box-shadow: var(--frame-shadow-rest); }
 /* A SELECTED TRIP IS ITSELF, A STEP BRIGHTER, in place of the white ring:

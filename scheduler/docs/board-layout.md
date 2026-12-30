@@ -25,7 +25,7 @@ something needs doing:
 - **One per thing,** its worst, shown once; a bus tile on the Mac's board
   has one for its papers and one for the bus itself.
 - **Spelled out where there is a line for it:** a few words, on a driver
-  tile's second line in the alert's colour, after its sign.
+  tile's second line in the alert's colour, its sign at the end of the first.
 - **An icon in the alert's colour only where the words need opening,** and
   the words are the tooltip's, the tip's and the card's. A trip bar's
   Updates turns solid, red with the slash or yellow with the "!" of that
@@ -55,7 +55,7 @@ something needs doing:
 | The board | 16px of page round it, and between it and the drivers; in Rux 100 from 672px up the week, its toolbar with it, and the drivers are two rounded panels, each in its own 1px line, a lighter grey than the page and with the theme's resting shadow, while a record page's panel meets the window's edges with one line beside its list |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
 | A bus row | a lane for each stacked trip, the bar and 6px above and below it; 100px for one, 200px for two |
-| A driver row | the tile and 6px above and below it: 64px round the 52px tile with the rail's week shut, 44px round the 32px tile with it open |
+| A driver row | the tile and 6px above and below it: 72px round the 60px tile with the rail's week shut, 44px round the 32px tile with it open |
 | Insets | 8px inside a card on the board: a bar, a bus tile or a driver tile |
 
 ## The day band
@@ -264,10 +264,12 @@ The rail is 144px, and in it each driver is a tile as
 a bus is: a card of the second layer with the bar's corners, 128px wide,
 8px clear of the rail's sides, its band and its foot, as a bus's tile is of
 the board's. With the rail's week shut the tile is two
-lines, as a bus tile stacks its number over its state: its row is 64px and
-the card 52px, from 6px to 58px of the row, holding the name's 18px line
-over the status's, the bar's 8px inside it on every side, 112px wide, so a
-name is level with the bus number of a card that starts level with its own.
+lines and a bar, as a bus tile stacks its number over its state: its row is
+72px and the card 60px, from 6px to 66px of the row, holding the name's 18px
+line over the status's and the 4px bar 4px under them, 8px inside it on every
+side, 112px wide, so a name is level with the bus number of a card that starts
+level with its own. A card with no bar keeps its room, so no tile moves as a
+driver starts or stops.
 With the week open it is one line level with its days: the row
 44px, the card Carbon's sm, 32px, from 6px to 38px, and its 18px line 7px
 inside it. Two cards stand 12px apart; a scroll at rest leaves the top card under the band as the first stands. A
@@ -286,11 +288,11 @@ as a bus's does: out on a trip in green, about to leave, resting or on time off.
 | Part | Holds |
 | :--- | :--- |
 | Card | Green while their bus is seen out on their trip, as the bus's tile and bar are, every word on it in the green's ink; else the plain card, whose words say what they are on |
-| Name | 14px semibold, the first line as far as the time: the whole 112px on a tile with none. On one line it runs to the sign or the time, the first of them 8px after it |
-| Sign | Their worst mark's, 16px, in its colour, on a green card filled with it in a black outline. Week shut: under the person, before the words. A driver resting with no mark has a moon there, in the words' ink. Week open: at the line's end, 4px before the time |
-| Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end 8px after the name, on the job or when low, yellow when low, or on a green card its ink; none while they rest |
+| Name | 14px semibold, the first line as far as the sign or the time: the whole line on a tile with neither. On one line it runs to the sign or the time, the first of them 8px after it |
+| Sign | Their worst mark's, 16px, in its colour, on a green card filled with it in a black outline. At the first line's end, where a bus's signs stand, 8px after the name and 4px before the time. A driver resting with no mark has a moon there, in the words' ink |
+| Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end, on the job or when low, yellow when low, or on a green card its ink; none while they rest |
 | Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, under the name: the mark's words in its colour, "Medical 25d", on a green card in its ink, else the duty, "Driving", "Time off to Thu" or "Logged out", the last on a trip under way until the bus is back; from 30 minutes before a trip's yard-out until its bus is seen out, "Leaves 10:13a" in blue with no sign, as information, yellow with the bus sign in its last 10 minutes while they are logged into no bus, or "Not out 12m" in yellow once it is more than ten minutes late out, over all but a red mark; a driver resting, on a trip or off one, "Ready at 3:11p", when their eight hours end, and on a trip "Rested" once they have; off the job only while they rest or it warns, and else no line. Week open: none |
-| Bar | The card's bottom edge, 2px from side to side and cut by its corners, with nothing under it, over a 30% track of itself: filling over the eight hours while they rest, an alert's words standing or not, and else the time left's share of ten hours, wherever the time shows. In the secondary ink, yellow when the time is low, or on a green card its ink softened into the green |
+| Bar | Week shut: under the status, 4px tall, from the person to the line's end, its ends round in a round theme. Week open: the card's bottom edge, 2px from side to side and cut by its corners. Over a 30% track of itself: filling over the eight hours while they rest, an alert's words standing or not, and else the time left's share of ten hours, wherever the time shows. In the secondary ink, yellow when the time is low, or on a green card its ink, softened into the green on the edge; in Rux 100 the ink whole on green 200 |
 
 ## The driver's week
 

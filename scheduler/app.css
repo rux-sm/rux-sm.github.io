@@ -4212,8 +4212,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    bus tile is of its column's, so a driver, a bus and a trip read as
    the same kind of thing. Two cards stand 12px apart.
    Hover, selected and focus mark
-   the card, as they mark a bus tile. The bar of their rest or their hours
-   has the card's own box, so the card's corners cut it. */
+   the card, as they mark a bus tile. On one line the bar of their rest or
+   their hours has the card's own box, so the card's corners cut it. */
 .scheduler-avail__name::before,
 .scheduler-avail__meter {
   position: absolute;
@@ -4296,11 +4296,11 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 :is(.scheduler-avail__sign, .scheduler-avail__status, .scheduler-avail__left, .scheduler-avail__meter)[hidden] { display: none; }
 /* The moon of a driver resting, no alert, is in its words' ink. */
 .scheduler-avail__sign[data-tone="quiet"] { color: var(--rux-text-helper); }
-/* THE BAR OF THEIR REST OR THEIR HOURS is the card's bottom edge, 2px from
-   side to side: filling as they rest, emptying as they drive, yellow when
-   the time left is low. On a green card it is that card's ink let through to
-   the green, since the ink whole is near the rail's own surface and would
-   read as a bite from the card. */
+/* THE BAR OF THEIR REST OR THEIR HOURS fills as they rest and empties as
+   they drive, yellow when the time left is low. On one line it is the card's
+   bottom edge, 2px from side to side, and on a green card that card's ink let
+   through to the green, since there the ink whole is near the rail's own
+   surface and would read as a bite from the card. */
 .scheduler-avail__meter {
   --scheduler-meter-fill: currentColor;
   --scheduler-meter-track: color-mix(in srgb, currentColor 30%, transparent);
@@ -4314,31 +4314,37 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   --scheduler-meter-fill: color-mix(in srgb, currentColor 55%, transparent);
   --scheduler-meter-track: color-mix(in srgb, currentColor 25%, transparent);
 }
-.scheduler-avail__meter[data-tone="warning"] { color: var(--scheduler-head-low); }
-/* The first of them stands 8px after the name, as a bar's marks stand from its
-   words: its own 4px and 4px the name keeps while it is drawn. */
-.scheduler-avail__name:has(> :is(.scheduler-avail__sign, .scheduler-avail__status):not([hidden])) > .scheduler-avail__who { margin-inline-end: var(--rux-spacing-02); }
+.scheduler-avail__name > .scheduler-avail__meter[data-tone="warning"] { color: var(--scheduler-head-low); }
+/* On one line the first of them stands 8px after the name, as a bar's marks
+   stand from its words: its own 4px and 4px the name keeps while it is drawn. */
+.scheduler-aside[data-week] .scheduler-avail__name:has(> :is(.scheduler-avail__sign, .scheduler-avail__status):not([hidden])) > .scheduler-avail__who { margin-inline-end: var(--rux-spacing-02); }
 /* WITH THE RAIL'S WEEK SHUT THE TILE IS TWO LINES, as a bus tile stacks its
-   number over its state: the person, the name and the time left at its
-   line's end, 8px clear of it; then the mark's sign under the person and
+   number over its state: the person, the name, and at its line's end the
+   mark's sign, where a bus's signs stand, and the time left, the first of
+   them 8px clear of the name and the two 4px apart; then
    the status line under the name, the mark's words or the duty or the other words, in Carbon's 12px label type
    at its regular weight, as docs/board-layout.md's alert rule spells an
    alert out where there is a line for it. The status box gives its time
-   and its words to the grid. The card is two of the bar's lines with the
-   bar's own space above and below them, 52px, so a name stands level with
-   the bus number and the destination of cards that start level with it. */
-.scheduler-aside:not([data-week]) .scheduler-week--avail { --scheduler-tile-card-h: calc(2 * var(--scheduler-row-h) + 2 * var(--scheduler-bar-pad-block)); }
+   and its words to the grid. Under them is the bar of their rest or their
+   hours, 4px clear of the words and 4px tall. The card is those with the
+   bar's own space above and below them, 60px, so a name stands level with
+   the bus number and the destination of cards that start level with it, and
+   every card keeps the bar's room, so none moves as a driver starts or stops. */
+.scheduler-aside:not([data-week]) .scheduler-week--avail {
+  --scheduler-meter-top: calc(var(--scheduler-bar-pad-block) + 2 * var(--scheduler-row-h) + var(--rux-spacing-02));
+  --scheduler-tile-card-h: calc(var(--scheduler-meter-top) + var(--rux-spacing-02) + var(--scheduler-bar-pad-block));
+}
 .scheduler-aside:not([data-week]) .scheduler-avail__name {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   grid-template-rows: repeat(2, var(--scheduler-row-h));
   align-content: start;
   padding-block-start: calc(var(--scheduler-row-clear) + var(--scheduler-bar-pad-block));
 }
 .scheduler-aside:not([data-week]) .scheduler-avail__kind { grid-area: 1 / 1; }
-.scheduler-aside:not([data-week]) .scheduler-avail__who { grid-area: 1 / 2 / 2 / 3; margin-inline-end: 0; }
+.scheduler-aside:not([data-week]) .scheduler-avail__who { grid-area: 1 / 2; }
 .scheduler-aside:not([data-week]) .scheduler-avail__card { grid-area: 1 / 3; }
-.scheduler-aside:not([data-week]) .scheduler-avail__sign { grid-area: 2 / 1; margin-inline-start: 0; }
+.scheduler-aside:not([data-week]) .scheduler-avail__sign { grid-area: 1 / 4; margin-inline-start: var(--rux-spacing-03); }
 .scheduler-aside:not([data-week]) .scheduler-avail__status { display: contents; }
 .scheduler-aside:not([data-week]) .scheduler-avail__status[hidden] { display: none; }
 .scheduler-avail__left,
@@ -4347,7 +4353,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-aside:not([data-week]) .scheduler-avail__left { grid-area: 1 / 4; margin-inline-start: var(--rux-spacing-03); }
+.scheduler-aside:not([data-week]) .scheduler-avail__left { grid-area: 1 / 5; margin-inline-start: var(--rux-spacing-03); }
+.scheduler-aside:not([data-week]) .scheduler-avail__sign:not([hidden]) ~ .scheduler-avail__status > .scheduler-avail__left { margin-inline-start: var(--rux-spacing-02); }
 .scheduler-aside:not([data-week]) .scheduler-avail__duty {
   grid-area: 2 / 2 / 3 / -1;
   display: block;
@@ -4355,6 +4362,17 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* There the bar stands inside the card, from the person to the line's end,
+   its ends round where the theme's corners are, and on a green card in the
+   ink whole, since the green is all round it. */
+.scheduler-aside:not([data-week]) .scheduler-avail__meter {
+  inset-block-start: calc(var(--scheduler-row-clear) + var(--scheduler-meter-top));
+  block-size: var(--rux-spacing-02);
+  inset-inline: calc(var(--scheduler-surface-inset) + var(--scheduler-bar-pad-inline));
+  border-radius: var(--scheduler-meter-radius, 0);
+  background: linear-gradient(var(--scheduler-meter-fill), var(--scheduler-meter-fill)) 0 0 / var(--scheduler-filled) 100% no-repeat, var(--scheduler-meter-track);
+}
+.scheduler-aside:not([data-week]) .scheduler-avail__name[data-on-trip] > .scheduler-avail__meter { --scheduler-meter-fill: currentColor; }
 /* EVERY STATUS IS THE ONE HELPER GREY, Carbon's for the 12px line under a
    label, a step under the names, so colour means look here: when their trip
    leaves in the blue of information, the time
@@ -4606,20 +4624,20 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The whole row opens the card, so the whole row answers the pointer, and
    the tile is marked, as a trip bar is on itself, and stays marked while its
    card is open, as a bus tile does: the selected
-   fill and the selected bar's ring, `layer-selected-inverse`. The bar
-   lies over the card, so it draws this ring and the focus ring too, and
-   both run whole along the card's foot. */
+   fill and the selected bar's ring, `layer-selected-inverse`. On one line
+   the bar lies over the card's foot, so it draws this ring and the focus
+   ring too, and both run whole along it. */
 .scheduler-avail__name:hover { --scheduler-tile-state: var(--scheduler-tile-hover); }
 .scheduler-avail__name:has(.rux--popover--open) { --scheduler-tile-state: var(--scheduler-tile-selected); }
 .scheduler-avail__name:has(.rux--popover--open)::before,
-.scheduler-avail__name:has(.rux--popover--open) > .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring, var(--rux-layer-selected-inverse)); }
+.scheduler-aside[data-week] .scheduler-avail__name:has(.rux--popover--open) > .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring, var(--rux-layer-selected-inverse)); }
 /* Keyboard focus on the card's button rings the tile, the thing its press
    takes, in Carbon's two-tone ring inside its edge, as a bus tile's and a
    bar's: 2px of `focus` over 3px of `focus-inset`, which shows as its inner
    1px. */
 .scheduler-avail__line:focus { outline: none; }
 .scheduler-avail__name:has(.scheduler-avail__line:focus-visible)::before,
-.scheduler-avail__name:has(.scheduler-avail__line:focus-visible) > .scheduler-avail__meter { outline: 2px solid var(--rux-focus); outline-offset: -2px; box-shadow: inset 0 0 0 3px var(--rux-focus-inset); }
+.scheduler-aside[data-week] .scheduler-avail__name:has(.scheduler-avail__line:focus-visible) > .scheduler-avail__meter { outline: 2px solid var(--rux-focus); outline-offset: -2px; box-shadow: inset 0 0 0 3px var(--rux-focus-inset); }
 /* A booked day selects its trip, so it shows the hand and answers the
    pointer as a tag does: Carbon's tag hover blue, fading as the board's
    cards fade theirs. A relief day's faint fill takes Carbon's hover wash

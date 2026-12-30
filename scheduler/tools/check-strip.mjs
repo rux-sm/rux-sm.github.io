@@ -10,8 +10,8 @@
 // four 18px lines and 8px inside it top and foot, and every open bus row a
 // whole number of its bar and the 12px between two, whether every box a bus's head or a bar
 // in view paints stands on whole pixels, and whether every driver rail row
-// is 64px with its tile 52px, two of those lines and that 8px, while the
-// rail's week is shut, or 44px with its tile 32px while
+// is 72px with its tile 60px, two of those lines, that 8px and the 4px bar
+// 4px under them, while the rail's week is shut, or 44px with its tile 32px while
 // it is open, 6px clear. Last, whether a swipe on the month turns one month,
 // however busy the page, and two swipes two.
 // Needs Chrome on this Mac, or `CHROME` naming one; says so and passes
@@ -240,7 +240,7 @@ const VIEWS = `(async () => {
       if (h % (bar + 12)) v.rows.push({ bus, h: +h.toFixed(2) });
       measure(head, bus, v);
     }
-    /* The rail beside four lines: every row 64px, its two-line tile 52px from
+    /* The rail beside four lines: every row 72px, its two-line tile 60px from
        6px, with the week shut; 44px and 32px with it open. */
     {
       let rail = 0;
@@ -249,7 +249,7 @@ const VIEWS = `(async () => {
         if (!b.height) continue;
         rail++;
         const tile = getComputedStyle(n, '::before');
-        const [row, card] = n.closest('.scheduler-aside:not([data-week])') ? [64, '52px'] : [44, '32px'];
+        const [row, card] = n.closest('.scheduler-aside:not([data-week])') ? [72, '60px'] : [44, '32px'];
         if (b.height !== row) v.rows.push({ bus: 'a driver', h: b.height });
         if (tile.top !== '6px' || tile.height !== card) v.rows.push({ bus: 'a driver tile', h: tile.height + ' from ' + tile.top });
       }

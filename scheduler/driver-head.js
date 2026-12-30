@@ -33,14 +33,15 @@
      line under the name and the time at the name's line's end in the rail
      with its week shut, and with the week open, where the tile is one line
      level with its days, keeps the time alone, since the days show time off.
-   - A bar along the card's foot, one for the rest and the drive: filling
+   - A bar under the words, along the card's foot with the week open, one for
+     the rest and the drive: filling
      over the eight hours while they rest, under an alert's words too, and
      else, where the time left shows, how much of ten driving hours it is.
    - The driver's most urgent mark, its kind's sign, SIGNS, in yellow for an
-     amber mark and red for a red one, as a bus tile's signs are: before its
-     few words on the status line, under the person, with the rail's week
-     shut, and with it open, where the tile is one line with no room for
-     words, alone at the name's line's end, before the time:
+     amber mark and red for a red one, as a bus tile's signs are: at the
+     name's line's end, before the time, with its few words on the status
+     line with the rail's week shut, and with it open, where the tile is one
+     line with no room for words, alone:
        rules   Samsara keeping them to hours rules that are not a
                passenger carrier's, red
        papers  the licence or medical card running out within WARN_DAYS,

@@ -109,7 +109,8 @@
   shadow, the low one, and its own themes and Gray 110 keep it for a menu,
   because there a menu joins its button and a deeper one would fall across
   the button. Each value is declared on every theme zone, so it reads that
-  zone's shadow colour.
+  zone's shadow colour. Rux 100 alone has a fourth, `--frame-shadow-rest`,
+  for a pane or a card at rest, read only by rules that name it.
 
   THE PANE'S EDGE. A theme that edges an app's pane, the box
   `--frame-radius-surface` rounds, says the whole border here as
@@ -1571,11 +1572,11 @@
 }
 
 /* ==========================================================================
-   RUX 100, rux's own theme: CARBON'S PARTS ARRANGED AS GEIST'S ARE, ON ONE
-   FLAT DARK GREY, with white words. Its type, its control heights and its
-   steps of space are Carbon's; its corners, its top bar, its menus and its
-   nav's rows are Geist's, and docs/layout.md says which goes where. Its
-   surfaces, lines and main words are its own neutral greys, and
+   RUX 100, rux's own theme: CARBON'S PARTS ARRANGED AS GEIST'S ARE, ON DARK
+   GREYS THAT RISE FROM THE PAGE, with white words. Its type, its control
+   heights and its steps of space are Carbon's; its corners, its top bar, its
+   menus and its nav's rows are Geist's, and docs/layout.md says which goes
+   where. Its surfaces, lines and main words are its own neutral greys, and
    every colour, the quiet greys and the light surfaces are Geist's.
 
    THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in two sets. `--r100-*` are the
@@ -1585,14 +1586,15 @@
    of the two, and a rule elsewhere that paints Rux 100 reads a token, never
    a literal; tools/check.mjs holds this.
 
-   THE PAGE IS 18 18 18 AND A PANEL IS THE SAME SHEET, parted by a line and
-   not a fill. What stands on the sheet steps up from it: `raised` for a
-   tile, a field, a menu and a dialog, then fills 1, 2 and 3 for a
+   EACH SURFACE IS LIGHTER THAN THE ONE IT STANDS ON, so depth shows in the
+   dark: `page` is the darkest, `panel` is a pane, a table or a tile on it,
+   `window` is a dialog or an editor in front of a pane, and `raised` is a
+   card, a field or a menu on either, then fills 1, 2 and 3 for a
    component's fill, hover and press, each layer one step up. Every line is
-   `line`, and `line-hover` under the pointer. The steps keep the contrast
-   with the page that Geist's have with black. Main words and icons are
-   `words`, white, and quiet ones Geist's gray 900. A strong border is
-   Geist's gray 600. A wash over any surface is Geist's gray-alpha step,
+   `line`, and `line-hover` under the pointer. A pane and a card at rest wear
+   `--frame-shadow-rest`, a line of light along the top edge over the low
+   shadow. Main words and icons are `words`, white, and quiet ones Geist's
+   gray 900. A strong border is Geist's gray 600. A wash over any surface is Geist's gray-alpha step,
    since it must show what is under it.
 
    ITS ACCENT IS WHITE, so colour on a Rux 100 page is only ever a status.
@@ -1624,11 +1626,16 @@
   --frame-radius-surface: 12px;
   --frame-radius-small: 4px;
 
-  --r100-page: #121212;
-  --r100-raised: hsl(0 0% 10%);
-  --r100-fill-1: hsl(0 0% 14%);
-  --r100-fill-2: hsl(0 0% 16%);
-  --r100-fill-3: hsl(0 0% 19%);
+  /* a pane or a card at rest */
+  --frame-shadow-rest: inset 0 1px 0 var(--geist-gray-alpha-200), var(--frame-shadow-low);
+
+  --r100-page: hsl(0 0% 4%);
+  --r100-panel: hsl(0 0% 9%);
+  --r100-window: hsl(0 0% 11%);
+  --r100-raised: hsl(0 0% 13%);
+  --r100-fill-1: hsl(0 0% 16%);
+  --r100-fill-2: hsl(0 0% 18%);
+  --r100-fill-3: hsl(0 0% 20%);
   --r100-line: hsl(0 0% 21%);
   --r100-line-hover: hsl(0 0% 30%);
   --r100-words: #ffffff;
@@ -1816,34 +1823,34 @@
   --rux-icon-primary: var(--r100-words);
   --rux-icon-secondary: var(--geist-gray-900);
   --rux-interactive: var(--r100-words);
-  --rux-layer-01: var(--r100-raised);
-  --rux-layer-02: var(--r100-fill-1);
-  --rux-layer-03: var(--r100-fill-2);
-  --rux-layer-accent-01: var(--r100-fill-1);
-  --rux-layer-accent-02: var(--r100-fill-2);
-  --rux-layer-accent-03: var(--r100-fill-3);
-  --rux-layer-accent-active-01: var(--r100-fill-3);
-  --rux-layer-accent-active-02: var(--r100-line);
+  --rux-layer-01: var(--r100-panel);
+  --rux-layer-02: var(--r100-raised);
+  --rux-layer-03: var(--r100-fill-1);
+  --rux-layer-accent-01: var(--r100-raised);
+  --rux-layer-accent-02: var(--r100-fill-1);
+  --rux-layer-accent-03: var(--r100-fill-2);
+  --rux-layer-accent-active-01: var(--r100-fill-2);
+  --rux-layer-accent-active-02: var(--r100-fill-3);
   --rux-layer-accent-active-03: var(--r100-line-hover);
-  --rux-layer-accent-hover-01: var(--r100-fill-2);
-  --rux-layer-accent-hover-02: var(--r100-fill-3);
+  --rux-layer-accent-hover-01: var(--r100-fill-1);
+  --rux-layer-accent-hover-02: var(--r100-fill-2);
   --rux-layer-accent-hover-03: var(--r100-line);
-  --rux-layer-active-01: var(--r100-fill-3);
-  --rux-layer-active-02: var(--r100-line);
-  --rux-layer-active-03: var(--r100-line-hover);
+  --rux-layer-active-01: var(--r100-fill-2);
+  --rux-layer-active-02: var(--r100-fill-3);
+  --rux-layer-active-03: var(--r100-line);
   --rux-layer-background-01: var(--r100-page);
-  --rux-layer-background-02: var(--r100-raised);
-  --rux-layer-background-03: var(--r100-fill-1);
-  --rux-layer-hover-01: var(--r100-fill-1);
-  --rux-layer-hover-02: var(--r100-fill-2);
-  --rux-layer-hover-03: var(--r100-fill-3);
-  --rux-layer-selected-01: var(--r100-fill-2);
-  --rux-layer-selected-02: var(--r100-fill-3);
-  --rux-layer-selected-03: var(--r100-line);
+  --rux-layer-background-02: var(--r100-panel);
+  --rux-layer-background-03: var(--r100-raised);
+  --rux-layer-hover-01: var(--r100-raised);
+  --rux-layer-hover-02: var(--r100-fill-1);
+  --rux-layer-hover-03: var(--r100-fill-2);
+  --rux-layer-selected-01: var(--r100-fill-1);
+  --rux-layer-selected-02: var(--r100-fill-2);
+  --rux-layer-selected-03: var(--r100-fill-3);
   --rux-layer-selected-disabled: var(--geist-gray-700);
-  --rux-layer-selected-hover-01: var(--r100-fill-3);
-  --rux-layer-selected-hover-02: var(--r100-line);
-  --rux-layer-selected-hover-03: var(--r100-line-hover);
+  --rux-layer-selected-hover-01: var(--r100-fill-2);
+  --rux-layer-selected-hover-02: var(--r100-fill-3);
+  --rux-layer-selected-hover-03: var(--r100-line);
   --rux-layer-selected-inverse: var(--r100-words);
   --rux-link-inverse: var(--geist-invert-gray-1000);
   --rux-link-inverse-active: var(--geist-invert-gray-1000);

@@ -103,8 +103,9 @@ them in every theme.
 | 4px, 12px with 16px, 48px | `--frame-shadow-menu` | a menu, a field's list, a calendar, the top bar's two panels |
 
 **What opens over a part casts a deeper shadow than it does,** so a menu
-reads as over the trip or the window it opened from. A part level with the
-page casts none. A bar that stays while its content scrolls under it takes
+reads as over the trip or the window it opened from. In Rux 100 a pane and a
+card at rest wear `--frame-shadow-rest`, the low shadow under a line of light
+along the top edge; in the other themes a part level with the page casts none. A bar that stays while its content scrolls under it takes
 `frame-sticky`'s own shadow, which says only that something is under it.
 
 ## What a button or a field opens
@@ -124,10 +125,21 @@ and the button or field keeps its own four corners while it is open.
 `js/overlay.js` places them, and `css/rux-overrides.css` holds the gap for
 every floating theme.
 
+## Surfaces
+
+Each surface is a lighter grey than the one it stands on, so what is in front
+reads as nearer. The values are in `design/css/rux-theme.css`.
+
+| Token | What it is |
+| :--- | :--- |
+| `--r100-page` | the page and the top bar, the darkest |
+| `--r100-panel` | a pane, a table or a tile on the page |
+| `--r100-window` | a dialog, an editor or a file in front of a pane |
+| `--r100-raised` | a card, a field or a menu on either |
+
 ## Lines
 
-A pane is the page's own sheet, parted from it by a 1px line and not by a
-fill. The same line parts a head from what is under it, a foot from what is
+A pane has a 1px line round it as well as its own grey. The same line parts a head from what is under it, a foot from what is
 over it, and one section of a window from the next.
 
 ## The top bar

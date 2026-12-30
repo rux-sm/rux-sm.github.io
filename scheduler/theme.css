@@ -496,15 +496,15 @@
    next step it skips, Green 60, for its tail. */
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--rux-green-60); }
 /* RUX 100'S ROAD GREEN IS A TINT, as every trip's colour there is: Geist's
-   green 200 on today's day and on the card of its bus and its driver, and
-   the green 100 on the trip's other days. It stands out of the planned trips
-   by its edge, the green 600 where theirs is a 400, round the whole trip, so
+   green 300 on today's day and on the card of its bus and its driver, and
+   the green 200 on the trip's other days. Its edge, the green 700 as a
+   confirmed trip's is the blue 700, runs round the whole trip, so
    its days read as one. Its words are a tinted trip's, the green 1000 for
-   the destination, the number and the name and the green 900, 6.6 to 1, for
+   the destination, the number and the name and the green 900, 5.9 to 1, for
    the readings, and what asks something of the office keeps its colour. */
 [data-theme="rux-100"] {
-  --scheduler-road-fill: var(--geist-green-200);
-  --scheduler-road-edge: var(--geist-green-600);
+  --scheduler-road-fill: var(--geist-green-300);
+  --scheduler-road-edge: var(--geist-green-700);
   --scheduler-road-ink: var(--geist-green-900);
   --scheduler-road-strong: var(--geist-green-1000);
   --scheduler-road-low: var(--rux-status-orange);
@@ -514,13 +514,13 @@
 }
 /* Its orange and its yellow are one amber, which is kept for what asks
    something of the office, so a duty that works, the ordinary one on the
-   road, is white, 14.4 to 1 on the tint, and one that does not is the
-   neutral grey, 5.6. */
+   road, is white, 13 to 1 on the tint, and one that does not is the
+   neutral grey, 5.1. */
 [data-theme="rux-100"] {
   --scheduler-duty-working: var(--rux-text-on-color);
   --scheduler-duty-idle: var(--rux-status-gray);
 }
-[data-theme="rux-100"] .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--geist-green-100); }
+[data-theme="rux-100"] .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--geist-green-200); }
 /* A swatch has the edge its trip has, and a phone's 4px band is the words'
    green on every day, since the tint is too near the page to be seen there. */
 [data-theme="rux-100"] .scheduler-legend__swatch[data-swatch="out"] { box-shadow: inset 0 0 0 1px var(--scheduler-road-edge); }
@@ -532,12 +532,12 @@
 /* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
    its palette pairs with it, which keeps the words on it over 4.5 to 1:
    Carbon's Green 60 hover in the light themes and Green 40 hover in the
-   dark, Geist's green 300 for Rux 100's 200, and apple-light's, which has
+   dark, Geist's green 400 for Rux 100's 300, and apple-light's, which has
    none, its green an eighth of the way to its page, away from its black
    words. A theme not named takes app.css's eighth of the words' ink. */
 :is([data-theme="white"], [data-theme="g10"]) { --scheduler-road-hover: var(--rux-green-60-hover); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) { --scheduler-road-hover: var(--rux-green-40-hover); }
-[data-theme="rux-100"] { --scheduler-road-hover: var(--geist-green-300); }
+[data-theme="rux-100"] { --scheduler-road-hover: var(--geist-green-400); }
 [data-theme="apple-light"] { --scheduler-road-hover: color-mix(in srgb, var(--rux-status-green), var(--rux-background) 12%); }
 /* Ant's trips hover a step deeper and apple-light's to the full tag tint,
    so in ant-dark and apple-light the hover is the next step
@@ -794,16 +794,34 @@
 }
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):not(.scheduler-bar--back, .scheduler-bar--cancelled) > .scheduler-bar__times { color: var(--geist-gray-alpha-1000); }
 [data-theme="rux-100"] .scheduler-bar__join { color: var(--geist-gray-900); }
+/* On a bright trip, a confirmed or an unconfirmed one, the quiet words are
+   Geist's gray alpha 900, which takes the trip's hue and holds 5 to 1, and
+   the 1000 under the pointer, where the fill is lighter; so are a trip's on
+   the road. What stands in a driver's way is said in the red 1000, the red
+   sign beside it, and what is due in the amber 700, a step brighter. A time
+   track or a meter is cut into the trip in its 200, since the edge is
+   brighter than the fill. */
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red):not(.scheduler-bar--back, .scheduler-bar--cancelled) {
+  --scheduler-why-ink: var(--geist-red-1000);
+  --scheduler-due-ink: var(--geist-amber-700);
+  --scheduler-age-week: var(--geist-amber-700);
+  --scheduler-age-old: var(--geist-red-1000);
+}
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, [data-progress]):not(.scheduler-bar--back, .scheduler-bar--cancelled) :is(.scheduler-bar__client, .scheduler-bar__join) { color: var(--geist-gray-alpha-900); }
+@media (hover: hover) {
+  [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, [data-progress]):not(.scheduler-bar--back, .scheduler-bar--cancelled):hover :is(.scheduler-bar__client, .scheduler-bar__join) { color: var(--geist-gray-alpha-1000); }
+}
+[data-theme="rux-100"] .scheduler-bar.scheduler-bar--blue:not(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-track-base: var(--geist-blue-200); --scheduler-meter-base: var(--geist-blue-200); }
+[data-theme="rux-100"] .scheduler-bar.scheduler-bar--red:not(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-track-base: var(--geist-red-200); --scheduler-meter-base: var(--geist-red-200); }
 /* Its rest meter is Geist's purple 400, the step its edges take, so a
    driver's rest reads without the board's loudest block of colour, and its
-   reading is the footer's own ink across the whole meter, 4.6 to 1 on a
-   blue trip. */
+   reading is the footer's own ink across the whole meter. */
 [data-theme="rux-100"] {
   --scheduler-rest-fill: var(--geist-purple-400);
 }
 /* WHAT A TRIP'S LINES STAND ON ARE ITS GEIST STEPS, not a wash of its ink:
-   the time track and a driver's meters lie on the trip's 400, its edge, and
-   a stop not yet reached is its 600, between the edge and the ink. A grey
+   the time track and a driver's meters lie on its edge's step, or a bright
+   trip's 200, above, and a stop not yet reached is its 600. A grey
    trip, and a meter outside a trip, take the grey's. */
 [data-theme="rux-100"],
 [data-theme="rux-100"] .scheduler-bar {
@@ -1140,10 +1158,12 @@
   [data-theme] .scheduler-week--static .scheduler-bar:hover { --scheduler-footer: var(--scheduler-footer-base); }
 }
 
-/* RUX 100'S BOARD IS THE PAGE'S OWN SHEET: every region on the page, the
-   header, the toolbar, the day band and its corner, the bus column, the
-   tracks and each panel beside them, is the page's 18 18 18, and anything on
-   it under the pointer takes fill 1. The regions are told apart by their
+/* RUX 100'S BOARD IS ONE PANEL ON A DARKER PAGE: every region of it, the
+   toolbar, the day band and its corner, the bus column and the tracks, and
+   each panel beside it, is the theme's panel, and anything on it under the
+   pointer takes the raised grey. The header is the page. A form, an editor
+   or a file that opens in front of the board is the window, a step over the
+   panel. The regions are told apart by their
    lines alone: the week and the drivers each stand in a 1px line in the theme's
    line, set as border-subtle-01 on the board, every panel and the two ⋮
    menus, which open outside the board on the raised surface, so every line
@@ -1152,13 +1172,21 @@
    so is the header over them.
    Unassigned, a darker tint of the board elsewhere, is the same sheet, its
    italic No bus saying what the row is. */
-[data-theme="rux-100"] :is(.rux--header, .scheduler-frame, .scheduler-components__board, .scheduler-aside, .scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, .scheduler-record .rux--side-panel, #scheduler-view-menu, #scheduler-panel-menu),
-[data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print {
-  --rux-border-subtle-01: var(--r100-line);
-  --scheduler-region: var(--r100-page);
+[data-theme="rux-100"] :is(.rux--header, .scheduler-frame, .scheduler-components__board, .scheduler-aside, .scheduler-to-do--pane) {
+  --scheduler-region: var(--r100-panel);
+  --scheduler-region-hover: var(--r100-raised);
+}
+[data-theme="rux-100"] .rux--header { --scheduler-region: var(--r100-page); }
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel,
+[data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print,
+[data-theme="rux-100"].scheduler-quote-framed body {
+  --scheduler-region: var(--r100-window);
+  --scheduler-region-hover: var(--r100-raised);
+}
+[data-theme="rux-100"] :is(#scheduler-view-menu, #scheduler-panel-menu) {
+  --scheduler-region: var(--r100-raised);
   --scheduler-region-hover: var(--r100-fill-1);
 }
-[data-theme="rux-100"] :is(#scheduler-view-menu, #scheduler-panel-menu) { --scheduler-region: var(--r100-raised); }
 /* A menu of icons with a choice in it, a driver's on a trip bar or one the
    trip editor opens, ticks the choice at the row's end, where Carbon keeps a
    column before the icons for it, so its icons start where every other menu's
@@ -1182,6 +1210,7 @@
   --rux-layer-hover: var(--scheduler-region-hover);
 }
 [data-theme="rux-100"] :is(.scheduler-frame, .scheduler-aside, .scheduler-to-do--pane, .scheduler-components__board) {
+  --rux-background: var(--scheduler-region);
   --rux-layer: var(--scheduler-region);
   --rux-layer-hover: var(--scheduler-region-hover);
   --scheduler-band-surface: var(--scheduler-region);
@@ -1189,8 +1218,13 @@
   --frame-edge-surface-width: 1px;
   --frame-edge-surface: var(--frame-edge-surface-width) solid var(--rux-border-subtle-01);
 }
+/* From 672px up, where the page shows round them, the panels cast the
+   theme's resting shadow on it. */
+@media (min-width: 42rem) {
+  [data-theme="rux-100"] :is(.scheduler-frame, .scheduler-aside, .scheduler-to-do--pane) { box-shadow: var(--frame-shadow-rest); }
+}
 /* Its panels are the board's sheet too, the to-do list, the trip editor,
-   the document panel and a record, parted by the same line, and what is raised in
+   the document panel and a record, edged by the same line, and what is raised in
    them stands as a trip does on the board. A row's hover and selection in
    them are the page's own washes, which show on any dark surface. */
 [data-theme="rux-100"] :is(.scheduler-to-do--pane, .scheduler-trip .rux--side-panel, .scheduler-viewer .rux--side-panel, .scheduler-record .rux--side-panel) {
@@ -1242,8 +1276,8 @@
 [data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print,
 [data-theme="rux-100"].scheduler-quote-framed body { background: var(--scheduler-region); }
 /* The calculator's total bar is the panel's foot, solid since the sections
-   scroll under it, in the panel's own colour, the page's in both themes. */
-[data-theme="rux-100"].scheduler-quote-framed .scheduler-quote-bar { background: var(--rux-background); }
+   scroll under it, in the panel's own colour. */
+[data-theme="rux-100"].scheduler-quote-framed .scheduler-quote-bar { background: var(--scheduler-region); }
 /* Its fields are dark as the trip editor's are, Geist's: the raised
    surface inside their own ring, where Carbon's layer-two field grey all
    but hid the ring. The calculator is its own page, out of reach of the
@@ -1258,13 +1292,12 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
   background-color: var(--rux-layer);
 }
-/* A DIALOG IS FRAMED AS THE TRIP EDITOR IS: the page's sheet in the one grey
+/* A DIALOG IS FRAMED AS THE TRIP EDITOR IS: the window's grey in the one grey
    line, a head and a foot each ruled off from what is between them, the
    title in the editor's 16px semibold, and what it holds standing clear of
    both lines by its side inset, a phone's 16px or 24px from md up. */
 [data-theme="rux-100"] .rux--modal-container {
   --scheduler-dialog-side: var(--rux-spacing-05);
-  --rux-layer: var(--r100-page);
   --rux-layer-hover: var(--rux-background-hover);
 }
 [data-theme="rux-100"] .rux--modal-header {
@@ -1325,16 +1358,16 @@
   --scheduler-raised: var(--r100-raised);
   --scheduler-raised-hover: var(--r100-fill-1);
 }
-/* RUX 100'S CONFIRMED TRIP IS BLUE, in Geist's blue: blue 100 for the
-   surface and blue 400 for its edge, which stand from the page and from each
-   other as a bus tile's grey and line do, blue 900 for a mark, 6.9 to 1,
-   blue 1000 for the destination and blue 200 on hover. */
+/* RUX 100'S CONFIRMED TRIP IS BLUE, in Geist's blue: blue 400 for the
+   surface, 1.5 to 1 on the panel, and blue 700 for its edge, 4 to 1, so the
+   trips are the brightest things on the board; blue 900 for a mark, blue 1000
+   for the destination and blue 500 on hover. */
 [data-theme="rux-100"] .scheduler-bar--blue {
   --scheduler-dim: var(--geist-blue-600);
-  --scheduler-bg: var(--geist-blue-100);
+  --scheduler-bg: var(--geist-blue-400);
   --scheduler-fg: var(--geist-blue-900);
-  --scheduler-hover: var(--geist-blue-200);
-  --scheduler-border: var(--geist-blue-400);
+  --scheduler-hover: var(--geist-blue-500);
+  --scheduler-border: var(--geist-blue-700);
   --scheduler-strong: var(--geist-blue-1000);
 }
 /* A TRIP IN A GEIST PAIR HAS ITS 400 FOR AN EDGE, as Geist's banners and
@@ -1354,7 +1387,10 @@
    pin's outline takes its place. */
 :where([data-theme="rux-100"]) .scheduler-bar:where(.scheduler-bar--green[data-progress]:not(.scheduler-bar--back, .scheduler-bar--cancelled)) { outline-color: var(--scheduler-road-edge); }
 [data-theme="rux-100"] :is(.scheduler-wk__bar, .scheduler-screen__day[data-is="trip"], .scheduler-live__num) { box-shadow: inset 0 0 0 1px var(--scheduler-border); }
-[data-theme="rux-100"] .scheduler-wk__bar[data-out] { box-shadow: inset 0 0 0 1px var(--scheduler-road-edge); }
+[data-theme="rux-100"] .scheduler-wk__bar[data-out] { --scheduler-bg: var(--geist-green-200); box-shadow: inset 0 0 0 1px var(--scheduler-road-edge); }
+/* Their words are the trip's 1000, as its destination is on the Mac's bar,
+   since its 900 is under 4.5 to 1 on the red. */
+[data-theme="rux-100"] :is(.scheduler-wk__bar, .scheduler-screen__day[data-is="trip"] > span, .scheduler-live__num, .scheduler-live-pin:not(.scheduler-live-pin--parked)) { color: var(--scheduler-strong, var(--scheduler-fg)); }
 :where([data-theme="rux-100"] .scheduler-live-pin:not(.scheduler-live-pin--parked)) { outline: 1px solid var(--scheduler-border); outline-offset: -1px; }
 [data-theme="rux-100"] :is(.scheduler-sheet__band, .scheduler-screen__pip) { background: var(--scheduler-fg); }
 [data-theme="rux-100"] .scheduler-bar--amber { --scheduler-dim: var(--geist-amber-600); --scheduler-border: var(--geist-amber-400); --scheduler-strong: var(--geist-amber-1000); }
@@ -1386,7 +1422,8 @@
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:not(.rux--btn--icon-only):first-child { padding-inline-start: calc(var(--scheduler-pane-side) - 1px); }
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:last-child:not(:first-child) { padding-inline-end: calc(var(--scheduler-pane-side) - 1px); }
 }
-/* Each has the line a panel's tiles have, inside its edge, and keeps it
+/* Each has the line a panel's tiles have, inside its edge, under the
+   light along its top and over its own shadow, and keeps it
    whatever its fill: one whose card is open, or a driver picked out, takes
    the pointer's grey and no other ring, since the card points at it. The bar
    of a driver's hours lies over the card, so it draws the line too. */
@@ -1398,8 +1435,10 @@
 }
 /* A green one has its trip's edge. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--scheduler-road-edge); }
-:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before,
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: var(--frame-shadow-rest), inset 0 0 0 1px var(--scheduler-tile-ring); }
 :where([data-theme="rux-100"]) .scheduler-avail__meter { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring); }
+/* A trip rests on the panel as a card does, until it is picked or held. */
+:where([data-theme="rux-100"]) .scheduler-bar { box-shadow: var(--frame-shadow-rest); }
 /* A TRIP THAT IS BACK OR CANCELLED IS THE SAME CARD, in one tone, the tiles'
    own fill, hover and line, so a week gone by is as quiet as its buses. A
    cancelled one keeps its red edge, drawn over the line. The line is an
@@ -1490,15 +1529,15 @@
   background: var(--geist-amber-200);
   color: var(--scheduler-amber-fg);
 }
-/* A trip not yet confirmed is in Geist's red: its red 100 for the
-   surface and its red 900 for a mark, 5.7 to 1, hovering to its red 200,
-   and its red 400 for the edge. */
+/* A trip not yet confirmed is in Geist's red at the blue trip's steps: its
+   red 400 for the surface and its red 900 for a mark, hovering to its red
+   500, and its red 800 for the edge. */
 [data-theme="rux-100"] .scheduler-bar--red {
   --scheduler-dim: var(--geist-red-600);
-  --scheduler-bg: var(--geist-red-100);
+  --scheduler-bg: var(--geist-red-400);
   --scheduler-fg: var(--geist-red-900);
-  --scheduler-hover: var(--geist-red-200);
-  --scheduler-border: var(--geist-red-400);
+  --scheduler-hover: var(--geist-red-500);
+  --scheduler-border: var(--geist-red-800);
   --scheduler-strong: var(--geist-red-1000);
 }
 /* Rux 100's open slot in the roster is Geist's green, as its green trip is:

@@ -3099,13 +3099,13 @@ a.rux--header__name,
 
 /* RUX 100'S FLOATING MENUS ARE ITS RAISED SURFACE, its paint on Carbon's
    arrangement, set here for Rux 100 alone so its tokens and every other theme stay
-   as they are: an overflow menu, a context menu, a dropdown's list and a date
-   picker's calendar are the one raised grey wherever they open, with their
-   groups parted in the theme's line, and so are the nav behind the hamburger
+   as they are: an overflow menu, a context menu, a dropdown's list, a date
+   picker's calendar and a popover are the one raised grey wherever they open,
+   with their groups parted in the theme's line, and so are the nav behind the hamburger
    and the account panel's lists. A row under the pointer takes fill 1, a
    pressed or selected one fill 2, and a selected one under the pointer fill
    3. */
-[data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar, .rux--side-nav--hidden, .rux--header-panel > .rux--switcher) {
+[data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar, .rux--popover-content:not(.rux--tooltip-content), .rux--side-nav--hidden, .rux--header-panel > .rux--switcher) {
   --rux-layer: var(--r100-raised);
   --rux-layer-hover: var(--r100-fill-1);
   --rux-layer-active: var(--r100-fill-2);
@@ -3123,6 +3123,14 @@ a.rux--header__name,
 }
 [data-theme="rux-100"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle), var(--frame-shadow-menu-inset);
+}
+/* A dialog and a side panel stand in front of a pane, so each is the window's
+   grey, a step over it, and casts the window's shadow. Carbon paints a side
+   panel's parts with layer-01 by name, so that is what moves. */
+[data-theme="rux-100"] :is(.rux--modal-container, .rux--dialog-container, .rux--side-panel) {
+  --rux-layer-01: var(--r100-window);
+  --rux-layer: var(--r100-window);
+  box-shadow: var(--frame-shadow-lifted);
 }
 /* A menu's chosen choice stands on that selected colour, as a dropdown's
    chosen option does, where Carbon's menu marks it with its check alone,

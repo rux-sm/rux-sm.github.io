@@ -566,6 +566,6 @@ board's ⋮ menu, and the quote calculator is Calculator on the Billing tab. Eve
 open trip — the return leg, or the same leg on another bus, too — wears the selection's ring breathing,
 fading slowly from a third of its strength to full and back, which costs none of its writing; with
 less motion, by the view menu or the system, the ring stands still. The other bars of a trip merely selected wear the selection's still ring, as the selected bar
-does. Every ring is 1px: the selected trip's in the selection colour, white on a dark theme, the open
+does. Every ring is 1px: the selected trip's in the selection colour, white on a dark theme but in Rux 100 the next lighter step of the trip's own, over its hover's fill, the open
 trip's, and the rule a trip somebody else has open wears. Save checks the trip's `updated_at` against the value the panel opened with and asks before
 replacing a change someone else saved in between.

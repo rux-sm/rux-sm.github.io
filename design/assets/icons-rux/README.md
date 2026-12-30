@@ -26,10 +26,11 @@ with Samsara's letters for it on top in another, so
 the square takes `--rux-icon-badge` and the letters the inner ink. It is told
 at a glance from an answer's circle: D driving, ON on duty, SB sleeper berth,
 OFF off duty, YM yard move and PC personal conveyance, with a question mark
-in the letters' weight for a duty nobody knows. Every square has square
-corners. The letters are built from strokes 2 wide on whole units and centred,
-every letter 16 high from 8 to 24 and no word wider than 20, so OFF's three
-are narrower than ON's two.
+in the letters' weight for a duty nobody knows. Every square is drawn with
+square corners, and the Scheduler's `app.css` rounds them to the theme. The
+letters are built from strokes 2 wide on whole units and centred, every letter
+16 high from 8 to 24 and no word wider than 20, so OFF's three are narrower
+than ON's two.
 
 `chat--plain` is Carbon's `chat` bubble with no lines inside. `chat--error`
 and `chat--warning` are it solid, with the slash and the "!" of Carbon's error

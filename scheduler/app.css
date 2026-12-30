@@ -2787,6 +2787,10 @@ svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); }
    status colour: Carbon's plus before a seat to fill, and its outlined
    check once the trip is back, drawn whole with nothing cut out. */
 svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: currentColor; }
+/* A duty's square takes half a theme's small corner, 2px where it is 4, so it
+   sits with the round shapes about it and is still told from an answer's
+   circle; a line drawn round it follows, and a square theme keeps it square. */
+.scheduler-crew__state[data-duty] > svg { border-radius: calc(var(--frame-radius-small, 0px) / 2); }
 .scheduler-crew__dot { inline-size: 13px; block-size: 13px; border-radius: 50%; background: currentColor; }
 .scheduler-crew__mark--empty > .scheduler-crew__dot { box-sizing: border-box; background: none; border: 1.5px dashed currentColor; }
 

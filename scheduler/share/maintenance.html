@@ -84,8 +84,6 @@
           <div class="scheduler-grid" id="scheduler-grid"></div>
         </div>
 
-        <!-- A div, not a section, because Carbon's reset gives section
-             display: block, which beats the browser's [hidden]. -->
         <div class="rux--stack-vertical rux--stack-scale-4" id="scheduler-share-changes" role="region" aria-labelledby="scheduler-share-changes-title" hidden>
           <h2 class="rux--type-productive-heading-03" id="scheduler-share-changes-title">Recent changes</h2>
           <div class="scheduler-share-scroll" id="scheduler-share-changes-list">
@@ -103,6 +101,7 @@
               <div class="rux--structured-list-tbody" role="rowgroup" id="scheduler-share-changes-rows"></div>
             </div>
           </div>
+          <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-share-more" id="scheduler-share-changes-more" hidden></button>
           <p class="rux--type-body-01" id="scheduler-share-changes-empty" hidden></p>
         </div>
 
@@ -114,7 +113,7 @@
 <!-- A bar's details, or a day out's: read-only, so no buttons but Close.
      maintenance.js fills it and, while a leg runs, asks maintenance-status
      whether its bus has left, is on the road or is back. -->
-<div class="rux--layer-one rux--modal" id="scheduler-share-details" role="presentation">
+<div class="rux--layer-one rux--modal scheduler-share-details" id="scheduler-share-details" role="presentation">
   <div role="dialog" aria-modal="true" aria-labelledby="scheduler-share-details-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
     <div class="rux--modal-header">
       <p class="rux--modal-header__label" id="scheduler-share-details-label"></p>
@@ -126,7 +125,7 @@
       </div>
     </div>
     <div class="rux--modal-content">
-      <div class="rux--stack-vertical rux--stack-scale-5" id="scheduler-share-details-body"></div>
+      <div id="scheduler-share-details-body"></div>
     </div>
   </div>
 </div>

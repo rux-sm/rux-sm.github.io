@@ -15,7 +15,8 @@
 
    The grid and bars are the schedule's own (app.css), placed by data.js's
    rules: a leg clipped to the range with a dotted edge where it runs past,
-   lanes packed greedily, and the colour `hueFor` picks. A local preview
+   lanes packed greedily, and the colour `hueFor` picks, or green while its
+   bus is out and grey once it is back. A local preview
    other than the cloud preview has no client, and says so.
    ========================================================================== */
 (() => {
@@ -32,6 +33,7 @@
   const changesList = $('scheduler-share-changes-list');
   const changeRows = $('scheduler-share-changes-rows');
   const changesNote = $('scheduler-share-changes-empty');
+  const changesMore = $('scheduler-share-changes-more');
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -147,16 +149,15 @@
     const dest = trip.destination || 'No destination';
     const destRow = el('div', 'scheduler-bar__row scheduler-bar__dest');
     destRow.append(el('span', null, dest));
-    if (info.inbound) destRow.append(el('span', 'scheduler-bar__ref', 'Return'));
 
     // Only the times these two weeks hold: a leg that began before them has no
     // departure on screen, and one that runs past them no return. A trip with
     // no yard time recorded at all says so, rather than leaving a blank row.
     const dep = place.fromPrev ? '' : hhmm(info.depart);
     const back = place.toNext ? '' : hhmm(info.back);
-    const unset = !info.depart && !info.back;
+    const unset = !info.depart && !info.back ? 'No times yet' : !info.back && !place.toNext ? 'No return time' : '';
     const timeRow = el('div', 'scheduler-bar__row scheduler-bar__time');
-    timeRow.append(el('span', null, dep && back ? `${dep} – ${back}` : dep ? `Dep ${dep}` : back ? `Ret ${back}` : unset ? 'No times yet' : ''));
+    timeRow.append(el('span', null, dep && back ? `${dep} – ${back}` : dep ? `Dep ${dep}` : back ? `Ret ${back}` : unset));
     bar.append(destRow, timeRow);
 
     const label = [
@@ -168,12 +169,16 @@
     ].filter(Boolean).join(', ');
     bar.setAttribute('aria-label', label);
     bar.title = label;
+    barsOn.push({ bar, label, hue: hueClass(trip), leg: { tripId: String(trip.id), leg: info.key, word: info.word, busId: String(busId), from: info.from, to: info.to } });
     opens(bar, () => showLeg({ trip, info, busId, busNumber }, bar));
     return bar;
   };
 
+  // Every bar on the page, with the leg its status is found by.
+  let barsOn = [];
   let drawn = false;
   const render = data => {
+    barsOn = [];
     const start = parseISO(data.rangeStart);
     const end = addDays(start, DAYS - 1);
     rangeEl.textContent = formatRange(start, end);
@@ -266,32 +271,98 @@
     }
 
     weekEl.hidden = false;
+    // A bar's words stop at the vehicle column as its days scroll under it, which app.css places by this.
+    weekEl.style.setProperty('--scheduler-head-px', `${corner.offsetWidth}px`);
+    paintStatus();
     if (drawn) {
       weekEl.scrollLeft = scroll.left;
       weekEl.scrollTop = scroll.top;
     } else if (todayCell) {
-      // The first draw brings today's column into view, clear of the sticky
-      // bus column, as the board does.
-      const sticky = corner.offsetWidth;
-      const right = todayCell.offsetLeft + todayCell.offsetWidth;
-      if (right > weekEl.clientWidth) weekEl.scrollLeft = right - weekEl.clientWidth;
-      else if (todayCell.offsetLeft < sticky) weekEl.scrollLeft = 0;
+      // Where today does not fit beside the vehicles, as on a phone, the first draw starts at it.
+      const from = todayCell.getBoundingClientRect().left - band.getBoundingClientRect().left;
+      if (corner.offsetWidth + from + todayCell.offsetWidth > weekEl.clientWidth) weekEl.scrollLeft = from;
     }
     drawn = true;
   };
 
-  // -- a bar's details ---------------------------------------------------------
-  /* A tap on a bar or a day out opens its details in a passive dialog, which
-     Design's modal.js opens and closes and hands focus back from. While the
-     leg's days hold today, maintenance-status is asked once a minute whether
-     its bus has left, is on the road or is back, and when it is due in; never
-     where it is. The staff page also links to the trip on the board. */
-  const detailsEl = $('scheduler-share-details');
-  const detailsBody = $('scheduler-share-details-body');
+  // -- whether each bus is out -------------------------------------------------
+  /* maintenance-status is asked once a minute, while a leg on the page is on
+     its days, whether each bus has left, is on the road or is back. A bar is
+     green while its bus is out and grey once it is back, as the board's is,
+     and so is one whose days are over with its bus not still out. */
   const STATUS_MS = 60000;
+  const KEEP_MS = 5 * STATUS_MS;
+  let askedAt = 0, answeredAt = 0;
   const officeTime = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
   const officeClock = at => (Number.isNaN(Date.parse(at)) ? '' : hhmm(officeTime.format(new Date(at))));
-  const officeToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+  const officeDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
+  const officeToday = () => officeDay.format(new Date());
+
+  // On its days, or the day after them, since a bus can come in past midnight.
+  const onDays = ({ from, to }) => {
+    const today = officeToday();
+    return isDate(from) && from <= today && iso(addDays(parseISO(to || from), 1)) >= today;
+  };
+  let statuses = [];
+  // A bus by its trip and its leg's id, or by the old word from a function that names no leg id.
+  const statusOf = leg => statuses.find(b => String(b.tripId) === leg.tripId && String(b.busId) === leg.busId
+    && (b.legId ? b.legId === leg.leg : b.leg === leg.word)) ?? null;
+
+  function paintStatus() {
+    for (const { bar, label, hue, leg } of barsOn) {
+      const state = statusOf(leg)?.state;
+      const out = state === 'road';
+      const back = state === 'back' || (!out && isDate(leg.from) && (leg.to || leg.from) < officeToday());
+      bar.classList.toggle(hue, !out);
+      bar.classList.toggle('scheduler-bar--green', out);
+      bar.toggleAttribute('data-progress', out);
+      bar.classList.toggle('scheduler-bar--back', back);
+      const words = [label, out ? 'on the road' : back ? 'back' : null].filter(Boolean).join(', ');
+      bar.setAttribute('aria-label', words);
+      bar.title = words;
+    }
+  }
+
+  /* One ask fills every bar and the details open. Staff also name the bus
+     whose details are open, and are answered with its page in Samsara and
+     its next stop, which the public link is never given. */
+  async function askStatus() {
+    const shown = current;
+    askedAt = Date.now();
+    const body = { token, ...(staffPage && shown?.busId ? { bus: shown.busId, trip: shown.tripId, leg: shown.leg } : {}) };
+    let failed = false;
+    try {
+      const { data, error } = await client.functions.invoke('maintenance-status', { body });
+      if (error) throw error;
+      statuses = data?.buses || [];
+      answeredAt = Date.now();
+      if (shown && data?.detail) shown.detail = data.detail;
+    } catch (error) {
+      // One answer missed keeps the last; several leave a bar its own colour.
+      if (Date.now() - answeredAt > KEEP_MS) statuses = [];
+      failed = ![404, 503].includes(error?.context?.status);
+    }
+    paintStatus();
+    if (!shown) return;
+    Object.assign(shown, { waiting: false, failed });
+    if (current === shown) drawNow(shown);
+  }
+  // Each refresh of the schedule asks again once a minute has gone by.
+  const askIfDue = () => {
+    if (!document.hidden && Date.now() - askedAt >= STATUS_MS - 1000 && barsOn.some(b => onDays(b.leg))) askStatus();
+  };
+
+  // -- a bar's details ---------------------------------------------------------
+  /* A tap on a bar or a day out opens its details in a passive dialog, which
+     Design's modal.js opens and closes and hands focus back from: the yard
+     times, what the bus is doing now while its leg is on its days, and for
+     staff its next stop with when it gets there. The staff page's footer
+     opens the trip on the board and the bus on Samsara's map. */
+  const detailsEl = $('scheduler-share-details');
+  const detailsBody = $('scheduler-share-details-body');
+  const detailsFoot = $('scheduler-share-details-foot');
+  const tripLink = $('scheduler-share-details-trip');
+  const mapLink = $('scheduler-share-details-map');
 
   // A bar and a day out open as a button does, by a click or Enter or Space.
   function opens(node, onOpen) {
@@ -303,83 +374,86 @@
     });
   }
 
-  const pair = (label, value) => {
-    const box = el('div', 'rux--stack-vertical rux--stack-scale-1');
-    const shown = el('span', 'rux--type-body-01', value);
-    box.append(el('span', 'rux--type-label-01', label), shown);
-    return { box, shown };
+  // A label over its value, with the lines under it that are given.
+  const fact = (label, value, ...more) => {
+    const box = el('div', 'scheduler-share-fact');
+    box.append(el('span', 'rux--type-label-01', label), el('span', 'rux--type-body-01', value));
+    box.append(...more.filter(Boolean).map(line => el('span', 'rux--type-body-01', line)));
+    return box;
   };
 
-  // What the dialog shows now, and its status's minute.
+  // What the dialog shows now.
   let current = null;
-  let statusTimer = 0;
-  const stopStatus = () => { clearInterval(statusTimer); statusTimer = 0; current = null; };
-  detailsEl?.addEventListener('rux:modal-closed', stopStatus);
+  detailsEl?.addEventListener('rux:modal-closed', () => { current = null; });
 
   // When a bus came in, with its day where that is not today.
-  const officeDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
   const officeWeekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' });
-  const cameIn = at => (officeDay.format(new Date(at)) === officeToday() ? '' : `${officeWeekday.format(new Date(at))} `) + officeClock(at);
-  const statusWords = s => (s.state === 'yard' ? 'Not left yet'
-    : s.state === 'back' ? (s.back ? `Back at the yard, ${cameIn(s.back)}` : 'Back at the yard')
-      : s.back ? `On the road, back about ${officeClock(s.back)}` : 'On the road');
+  const dayClock = at => (officeDay.format(new Date(at)) === officeToday() ? '' : `${officeWeekday.format(new Date(at))} `) + officeClock(at);
+  const nowFact = s => (s.state === 'yard' ? fact('Now', 'Not left yet')
+    : s.state === 'back' ? fact('Now', 'Back at the yard', s.back ? dayClock(s.back) : '')
+      : fact('Now', 'On the road', s.place ? `In ${s.place}` : '', s.back ? `Back about ${dayClock(s.back)}` : ''));
+  // The stop a bus is at, or goes to next and when it gets there or, parked, when it leaves.
+  const nextFact = n => {
+    const place = n.name ? [n.name, n.town && !n.name.includes(n.town) ? n.town : null].filter(Boolean).join(', ') : 'The yard';
+    return n.at ? fact('At', place)
+      : fact('Next stop', place, n.arrives ? `About ${dayClock(n.arrives)}` : n.leaves ? `Leaves ${dayClock(n.leaves)}` : 'Stopped on the way');
+  };
 
-  /* The bus's status, or none: a leg the function has no word of, outside
-     its stretch on the road or with a bus Samsara does not know, shows no
-     status line, and one that cannot be asked says so. */
-  async function askStatus(shown) {
-    let words = null;
-    try {
-      const { data, error } = await client.functions.invoke('maintenance-status', { body: { token } });
-      if (error) throw error;
-      // A bus by its trip and its leg's id, or by the old word from a function that names no leg id.
-      const s = (data?.buses || []).find(b => String(b.tripId) === shown.tripId && String(b.busId) === shown.busId
-        && (b.legId ? b.legId === shown.leg : b.leg === shown.word));
-      words = s ? statusWords(s) : null;
-    } catch (error) {
-      words = [404, 503].includes(error?.context?.status) ? null : "Can't be checked right now";
+  /* The part of the details that changes: a leg the function has no word of,
+     outside its stretch on the road or with a bus Samsara does not know, says
+     nothing of now, and one that cannot be asked says so. */
+  function drawNow(shown) {
+    const parts = [];
+    if (onDays(shown)) {
+      const s = statusOf(shown);
+      if (s) parts.push(nowFact(s));
+      else if (shown.waiting) parts.push(fact('Now', 'Checking…'));
+      else if (shown.failed) parts.push(fact('Now', "Can't be checked right now"));
+      if (shown.detail?.next) parts.push(nextFact(shown.detail.next));
     }
-    if (current !== shown) return;
-    shown.status.shown.textContent = words ?? '';
-    shown.status.box.hidden = !words;
+    shown.facts.replaceChildren(...shown.fixed, ...parts);
+    if (!mapLink) return;
+    const url = shown.detail?.url;
+    mapLink.hidden = !url && !shown.waiting;
+    mapLink.classList.toggle('rux--btn--disabled', !url);
+    if (url) mapLink.href = url;
+    else mapLink.removeAttribute('href');
   }
 
-  function show(label, heading, parts, trigger, shown = {}) {
-    stopStatus();
+  function show(label, heading, trigger, shown) {
     $('scheduler-share-details-label').textContent = label;
     $('scheduler-share-details-h').textContent = heading;
-    detailsBody.replaceChildren(...parts);
+    shown.facts = el('div', 'scheduler-share-facts');
+    detailsBody.replaceChildren(shown.facts);
     current = shown;
+    drawNow(shown);
     window.Rux?.modal?.open(detailsEl, trigger);
   }
 
   function showLeg({ trip, info, busId, busNumber }, trigger) {
-    const parts = [
-      pair('Days', days(info.from, info.to)).box,
-      pair('Leaves the yard', hhmm(info.depart) || 'No time yet').box,
-      pair('Due back', hhmm(info.back) || 'No time yet').box,
-    ];
-    const today = officeToday();
-    const running = isDate(info.from) && info.from <= today && iso(addDays(parseISO(info.to || info.from), 1)) >= today;
-    const shown = { tripId: String(trip.id), leg: info.key, word: info.word, busId: String(busId) };
-    if (running && busId != null) {
-      shown.status = pair('Now', 'Checking…');
-      parts.push(shown.status.box);
-    }
+    // A one-day leg back earlier on the clock than it left comes in the next day.
+    const nextDay = (info.to || info.from) === info.from && info.back && info.depart && info.back < info.depart;
+    const shown = {
+      tripId: String(trip.id), leg: info.key, word: info.word, busId: busId == null ? null : String(busId), from: info.from, to: info.to,
+      fixed: [
+        fact('Leaves the yard', hhmm(info.depart) || 'No time yet'),
+        fact('Due back', hhmm(info.back) || 'No time yet', nextDay ? 'The next day' : ''),
+      ],
+    };
+    const asks = shown.busId != null && (staffPage || onDays(shown));
+    shown.waiting = asks;
     if (staffPage) {
-      const link = el('a', 'rux--link', 'Open the trip');
-      link.href = `./?trip=${encodeURIComponent(trip.id)}&date=${encodeURIComponent(info.from || '')}`;
-      parts.push(link);
+      detailsFoot.hidden = false;
+      tripLink.href = `./?trip=${encodeURIComponent(trip.id)}&date=${encodeURIComponent(info.from || '')}`;
     }
-    show(`${busName(busNumber)} · ${info.inbound ? 'Return' : 'Outbound'}`, trip.destination || 'No destination', parts, trigger, shown);
-    if (shown.status) {
-      askStatus(shown);
-      statusTimer = setInterval(() => { if (!document.hidden) askStatus(shown); }, STATUS_MS);
-    }
+    show([busName(busNumber), days(info.from, info.to), info.inbound ? 'Return' : null].filter(Boolean).join(' · '),
+      trip.destination || 'No destination', trigger, shown);
+    if (asks) askStatus();
   }
 
   function showOut({ busNumber, from, to }, trigger) {
-    show(busName(busNumber), 'Out of service', [pair('Days', days(from, to)).box], trigger);
+    if (detailsFoot) detailsFoot.hidden = true;
+    show(busName(busNumber), 'Out of service', trigger, { fixed: [fact('Days', days(from, to))] });
   }
 
   // -- recent changes ------------------------------------------------------------
@@ -402,15 +476,16 @@
       : `${shortDates.format(a)} – ${shortDates.format(b)}`;
   };
   // A vehicle's name never breaks inside itself, so a narrow column wraps
-  // only between vehicles: "Vehicle 133 →" over "Vehicle 506".
+  // only between vehicles.
   const keep = s => String(s).replace(/ /g, '\u00a0');
   // "Vehicle 506", since the link has its number and not its type; a vehicle
   // named rather than numbered, such as the van, keeps its name alone.
   const busName = n => keep(/^\d/.test(String(n)) ? `Vehicle ${n}` : String(n));
+  // The list's Vehicle column says the word once, so its cells have the number alone.
   const busesNow = (row, tripsById) => {
     const buses = [...new Set((tripsById.get(String(row.tripId))?.assignments || [])
       .filter(a => a.busNumber != null)
-      .map(a => busName(a.busNumber)))];
+      .map(a => keep(a.busNumber)))];
     return buses.length ? `${buses.join(', ')} now` : 'No vehicle yet';
   };
   const describe = (row, tripsById) => {
@@ -428,7 +503,7 @@
       case 'dates_changed':
         return { ...now, change: `Dates moved, was ${days(row.wasStartDate, row.wasEndDate)}` };
       case 'days_out': {
-        const bus = row.busNumber != null ? busName(row.busNumber) : 'A vehicle';
+        const bus = row.busNumber != null ? keep(row.busNumber) : 'A vehicle';
         const was = days(row.wasStartDate, row.wasEndDate);
         const out = days(row.outStartDate, row.outEndDate);
         const trip = 'Out of service';
@@ -438,13 +513,21 @@
       }
     }
     const bus = (row.changes || []).find(c => c.field === 'bus');
-    if (bus?.before && bus?.after) return { ...now, change: 'Vehicle changed', bus: `${busName(bus.before)} → ${busName(bus.after)}` };
-    if (bus?.after) return { ...now, change: 'Vehicle assigned', bus: busName(bus.after) };
-    if (bus?.before) return { ...now, change: 'Vehicle unassigned', bus: `${busName(bus.before)} → none` };
+    if (bus?.before && bus?.after) return { ...now, change: 'Vehicle changed', bus: `${keep(bus.before)} → ${keep(bus.after)}` };
+    if (bus?.after) return { ...now, change: 'Vehicle assigned', bus: keep(bus.after) };
+    if (bus?.before) return { ...now, change: 'Vehicle unassigned', bus: `${keep(bus.before)} → none` };
     return { ...now, change: 'Trip changed' };
   };
 
-  const renderChanges = (result, data) => {
+  // The newest few, with the rest behind Show all, which stays pressed as the list redraws.
+  const FIRST = 10;
+  let showAll = false;
+  let lastChanges = null;
+  changesMore.addEventListener('click', () => { showAll = true; renderChanges(...lastChanges); });
+
+  function renderChanges(result, data) {
+    lastChanges = [result, data];
+    changesMore.hidden = true;
     changesEl.hidden = false;
     changeRows.replaceChildren();
     if (result.error) {
@@ -453,7 +536,10 @@
       changesNote.hidden = false;
       return;
     }
-    const rows = result.data?.changes || [];
+    /* A trip's change is written once for each leg it touches, so rows that
+       would read the same, made in the same minute, are one. */
+    const seen = new Set();
+    const rows = [];
     const tripsById = new Map((data.trips || []).map(t => [String(t.id), t]));
     // Short cells stay on one line; the bus and the trip's name may wrap, so
     // on a phone the first columns fit before the list scrolls sideways.
@@ -463,28 +549,34 @@
       td.setAttribute('role', 'cell');
       return td;
     };
-    for (const row of rows) {
+    for (const row of result.data?.changes || []) {
+      const when = new Date(row.createdAt);
+      const words = { ...describe(row, tripsById), when: Number.isNaN(when.getTime()) ? '' : stamp.format(when), who: String(row.actorName || '').trim() || 'Dispatcher' };
+      const key = JSON.stringify([words.when, words.bus, words.change, words.dates, words.trip, words.who, row.tripId]);
+      if (!seen.has(key)) { seen.add(key); rows.push(words); }
+    }
+    for (const { when, bus, change, dates, trip, who } of showAll ? rows : rows.slice(0, FIRST)) {
       const tr = el('div', 'rux--structured-list-row');
       tr.setAttribute('role', 'row');
-      const when = new Date(row.createdAt);
-      const { change, bus, dates, trip } = describe(row, tripsById);
       // In the order the maintenance crew reads a change: when, which bus,
       // what happened, the days that bus is out, then the trip and who did it.
       // A change that says what the days were may wrap.
       tr.append(
-        cell(Number.isNaN(when.getTime()) ? '' : stamp.format(when)),
+        cell(when),
         cell(bus, 'rux--structured-list-td'),
         cell(change, change.includes(', was ') ? 'rux--structured-list-td' : NOWRAP),
         cell(dates),
         cell(trip, 'rux--structured-list-td'),
-        cell(String(row.actorName || '').trim() || 'Dispatcher'),
+        cell(who),
       );
       changeRows.append(tr);
     }
     changesList.hidden = !rows.length;
     changesNote.textContent = 'No changes to these two weeks.';
     changesNote.hidden = rows.length > 0;
-  };
+    changesMore.hidden = showAll || rows.length <= FIRST;
+    changesMore.textContent = `Show all ${rows.length} changes`;
+  }
 
   // -- loading -------------------------------------------------------------------
   /* Two pages load this. The public page, share/maintenance.html, takes the
@@ -581,6 +673,7 @@
     }
     render(schedule.data);
     renderChanges(changes, schedule.data);
+    askIfDue();
     loadedAt = new Date();
     say(null);
   };

@@ -518,8 +518,8 @@
 .scheduler-day--today .scheduler-day__date { padding-inline: var(--rux-spacing-04); }
 
 /* ── Bus column ─────────────────────────────────────────────────────────────
-   Each bus's head, sticky on the left: on Maintenance's weeks the narrow
-   column these rules draw, its number alone, and on the board the bus's
+   Each bus's head, sticky on the left: on Maintenance's weeks
+   its number alone on a tile, and on the board the bus's
    tile, which "The bus tile" below lays out over them. */
 .scheduler-row-head {
   position: sticky;
@@ -1551,7 +1551,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 /* Its tags and marks stand in the destination's ink. */
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) :is(.scheduler-bar__client,
-  .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__dash, .scheduler-bar__none) {
+  .scheduler-bar__ampm, .scheduler-bar__dash, .scheduler-bar__none) {
   color: var(--scheduler-fg);
   opacity: 1;
 }
@@ -1998,9 +1998,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar__at[data-live] > .scheduler-bar__none { display: none; }
 /* The pin before a real return, on the time's own line. */
 .scheduler-bar__real > svg { margin-inline-end: var(--rux-spacing-01); vertical-align: -2px; }
-/* A tag after the destination, the maintenance page's Return: plain weight,
-   dim as the client is, and never cut short. */
-.scheduler-bar__ref { flex: none; font-weight: var(--rux-body-compact-01-font-weight); opacity: var(--scheduler-quiet, .85); }
 /* The selected trip on a phone, its screen below; on a wider
    board it is the trip's tip, trip-tips.js's `CONTAINER`, and takes none of
    these rules. Its display rule beats the browser's own `[hidden]`. */
@@ -5874,6 +5871,37 @@ html[data-scheduler-takeover] {
    it on its own sides; its day band and its last row draw the top and bottom. */
 .scheduler-week--static { border-inline: var(--frame-edge-surface, 0 solid transparent); }
 .scheduler-week--static .scheduler-bar:hover { --scheduler-fill: var(--scheduler-bg); }
+/* Its bars carry no drivers, so a day is as wide as two times at 14px, "10:45a
+   – 12:45p", with the bar's padding and clear space, and more of the two
+   weeks shows at once. */
+.scheduler-week--static { --scheduler-day-min: 8.5rem; }
+/* THE VEHICLE IS A TILE HERE TOO, as the board's is: a card level with the
+   row's first bar, 8px inside the column, with the number or the name alone.
+   The head is sized by its words, since no row here opens or shuts, so a
+   vehicle with a name widens the column rather than running into the days. */
+.scheduler-week--static .scheduler-row-head {
+  contain: none;
+  white-space: nowrap;
+  padding-inline: calc(var(--scheduler-surface-inset) + var(--scheduler-bar-pad-inline));
+}
+.scheduler-week--static .scheduler-row-head::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block-start: var(--scheduler-row-clear);
+  inset-inline: var(--scheduler-surface-inset);
+  block-size: var(--scheduler-bar-h);
+  border-radius: var(--frame-radius-item, 0);
+  background: var(--scheduler-tile-fill);
+}
+/* A long trip's words stay in view beside the column while its days scroll
+   under it. maintenance.js gives the column's width. */
+.scheduler-week--static .scheduler-bar__row {
+  position: sticky;
+  inset-inline-start: calc(var(--scheduler-head-px, 0px) + var(--rux-spacing-03));
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
 /* A list wider than a phone scrolls sideways inside its own box. */
 /* The page's list of changes is a region of the page as the week above it
    is, on the same surface, edge and corner. */
@@ -5883,7 +5911,15 @@ html[data-scheduler-takeover] {
   border: var(--frame-edge-surface, 0 solid transparent);
   border-radius: var(--frame-radius-surface, 0);
 }
-.scheduler-share-scroll[hidden] { display: none; }
+/* What maintenance.js hides on its page and in its details stays hidden where
+   the part's own class sets a display. */
+.scheduler-share-page [hidden],
+.scheduler-share-details [hidden] { display: none; }
+.scheduler-share-more { align-self: flex-start; }
+/* A bar's details: its facts two to a row, each a label over its value. */
+.scheduler-share-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rux-spacing-05); }
+.scheduler-share-fact { display: flex; flex-direction: column; gap: var(--rux-spacing-01); }
+.scheduler-share-fact > .rux--type-label-01 { color: var(--rux-text-secondary); }
 
 /* The staff maintenance page's title row: the heading and its dates, then the
    public link to copy and its Replace button, which wrap under the heading
@@ -5915,9 +5951,6 @@ html[data-scheduler-takeover] {
 .scheduler-maintenance-menu { position: relative; flex: none; }
 .scheduler-maintenance-menu .rux--overflow-menu-options { inset-inline-start: auto; inset-inline-end: 0; }
 .scheduler-maintenance-link > p { color: var(--rux-text-secondary); }
-/* Each has a display rule that beats the browser's own [hidden]. */
-.scheduler-maintenance-link[hidden],
-.scheduler-maintenance-title .rux--btn[hidden] { display: none; }
 
 /* ── A driver's schedule link (share/driver.html) and sending it ────────────
    (drivers.html's Trips tab). A few screens, each a stack: rows that open something

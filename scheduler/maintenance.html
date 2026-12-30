@@ -324,6 +324,7 @@
               <div class="rux--structured-list-tbody" role="rowgroup" id="scheduler-share-changes-rows"></div>
             </div>
           </div>
+          <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-share-more" id="scheduler-share-changes-more" hidden></button>
           <p class="rux--type-body-01" id="scheduler-share-changes-empty" hidden></p>
         </div>
 
@@ -366,10 +367,11 @@
   </div>
 </div>
 
-<!-- A bar's details, or a day out's: read-only, so no buttons but Close.
-     maintenance.js fills it and, while a leg runs, asks maintenance-status
-     whether its bus has left, is on the road or is back. -->
-<div class="rux--layer-one rux--modal" id="scheduler-share-details" role="presentation">
+<!-- A bar's details, or a day out's: read-only, with the ways on to the trip
+     and to the bus on Samsara's map. maintenance.js fills it and, while a leg
+     runs, asks maintenance-status whether its bus has left, is on the road or
+     is back, and its next stop. -->
+<div class="rux--layer-one rux--modal scheduler-share-details" id="scheduler-share-details" role="presentation">
   <div role="dialog" aria-modal="true" aria-labelledby="scheduler-share-details-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
     <div class="rux--modal-header">
       <p class="rux--modal-header__label" id="scheduler-share-details-label"></p>
@@ -381,7 +383,13 @@
       </div>
     </div>
     <div class="rux--modal-content">
-      <div class="rux--stack-vertical rux--stack-scale-5" id="scheduler-share-details-body"></div>
+      <div id="scheduler-share-details-body"></div>
+    </div>
+    <!-- Hidden for a day out, which has no trip. The Samsara button waits
+         for maintenance-status, which knows the bus's page there. -->
+    <div class="rux--modal-footer rux--btn-set" id="scheduler-share-details-foot" hidden>
+      <a class="rux--btn rux--btn--secondary" id="scheduler-share-details-trip">Open trip</a>
+      <a class="rux--btn rux--btn--primary" id="scheduler-share-details-map" target="_blank" rel="noopener">See on Samsara</a>
     </div>
   </div>
 </div>

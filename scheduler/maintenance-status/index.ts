@@ -1,6 +1,7 @@
 // The Edge Function `maintenance-status`: the maintenance link's token in,
 // each bus on a leg now out, as at the yard, on the road or back, with the
-// time it is due in; what it answers is `handler.ts`. Samsara's and
+// time it is due in, and to staff, of the bus they opened, its page in
+// Samsara and its next stop; what it answers is `handler.ts`. Samsara's and
 // Geoapify's keys must never reach a page, so the link asks here.
 //
 // It reads with the service role, because the link opens without a log-in
@@ -28,6 +29,12 @@ const admin = createClient(
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   { auth: { persistSession: false, autoRefreshToken: false } },
 )
+
+// Every vehicle in Samsara, by name, which is the bus's number.
+async function vehicles() {
+  const rows = await samsara<Vehicle>('/fleet/vehicles', { limit: '512' })
+  return rows.map(v => ({ id: String(v.id), name: String(v.name ?? '') }))
+}
 
 // Every page of a Samsara list, as samsara-now asks.
 async function samsara<T>(path: string, params: Record<string, string>): Promise<T[]> {
@@ -64,6 +71,27 @@ Deno.serve(req => handle(req, {
   now: () => Date.now(),
   week: board.SchedulerWeek,
   road: board.SchedulerRoad,
+  trip: board.SchedulerLiveTrip,
+  vehicles,
+  // The caller's own log-in, checked as quickbooks checks it; the link alone carries none.
+  async staff(req) {
+    const authorization = req.headers.get('Authorization') ?? ''
+    const jwt = authorization.replace(/^Bearer\s+/i, '')
+    if (jwt.split('.').length !== 3) return false
+    const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+      global: { headers: { Authorization: authorization } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+    const { data: who, error } = await db.auth.getUser(jwt)
+    if (error || !who?.user) return false
+    const { data } = await db.rpc('is_staff')
+    return data === true
+  },
+  async number(busId) {
+    const { data, error } = await admin.from('buses').select('number').eq('id', busId).maybeSingle()
+    if (error) throw error
+    return data?.number ?? null
+  },
   async shareOk(token) {
     const { data, error } = await admin.from('maintenance_schedule_shares')
       .select('scope').eq('scope', 'main').eq('token', token).is('revoked_at', null).maybeSingle()
@@ -102,10 +130,7 @@ Deno.serve(req => handle(req, {
       now: () => Date.now(),
       buses: async () => buses,
       drivers: async () => drivers ?? [],
-      async vehicles() {
-        const rows = await samsara<Vehicle>('/fleet/vehicles', { limit: '512' })
-        return rows.map(v => ({ id: String(v.id), name: String(v.name ?? '') }))
-      },
+      vehicles,
       stats: vehicleIds => samsara<Stat>('/fleet/vehicles/stats', { types: 'engineStates,gps', vehicleIds: vehicleIds.join(',') }),
       // Who is logged in, their duty and the day's inspections say whether a bus is home; none of them leaves.
       clocks: () => samsara<Clock>('/fleet/hos/clocks', { limit: '512' }),

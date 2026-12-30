@@ -3,8 +3,8 @@
 // invented GPS paths, with the board's own week.js and road.js: which state
 // each moment gets, when the bus is expected back and when it came in, how
 // the drive home is chosen and how often it is asked, that one answer serves
-// for a minute, that only the five fields leave, and what a caller with no
-// link is told. It also holds the borrowed files to the board's as they are,
+// for a minute, that only the town it is in leaves of where a bus is, and what a caller with no
+// link is told, and what more staff are told of the bus they opened. It also holds the borrowed files to the board's as they are,
 // and the drive's choice to places.js's. Places are made-up points along one
 // line of latitude, about a mile apart.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -48,7 +48,7 @@ expect('no route is no drive', H.driveMinutes(null, null), null);
 
 // ── the board's road ────────────────────────────────────────────────────────
 const window = {};
-for (const f of ['../trip-shape.js', '../past-midnight.js', '../week.js', '../road.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
+for (const f of ['../trip-shape.js', '../past-midnight.js', '../week.js', '../road.js', '../live-trip.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
 const week = window.SchedulerWeek, road = window.SchedulerRoad;
 
 const LAT = 26.2, YARD_LNG = -98.2, MILE = 1 / (69.17 * Math.cos(LAT * Math.PI / 180));
@@ -75,12 +75,15 @@ const trip = {
 const OUT = [P(0, '07:55'), P(1, '08:05'), P(5, '08:20'), P(6, '08:35'), P(12, '09:10'), P(20, '09:50'), P(19, '12:30'), P(15, '12:55')];
 const HOME = [...OUT, P(5, '14:40'), P(0.1, '15:02')];
 const busAt = (m, time, path, more = {}) => ({ bus_id: 'b1', engine: 'on', engine_at: new Date(T('07:00')).toISOString(), mph: 55,
-  lat: at(m)[0], lng: at(m)[1], seen: new Date(T(time)).toISOString(), path, drivers: [{ name: 'Someone', duty: 'driving' }], fuel: 80, ...more });
+  lat: at(m)[0], lng: at(m)[1], seen: new Date(T(time)).toISOString(), path, place: '12 Main Street, Museum Town, TX, 78504', drivers: [{ name: 'Someone', duty: 'driving' }], fuel: 80, ...more });
 
 function deps(nowTime, buses, extra = {}) {
   const calls = { trips: 0, live: 0, route: 0, paths: null, fleet: null };
   const d = {
-    calls, keyed: true, now: () => T(nowTime), week, road,
+    calls, keyed: true, now: () => T(nowTime), week, road, trip: window.SchedulerLiveTrip,
+    staff: async req => req.headers.get('authorization') === 'Bearer staff',
+    number: async id => ({ b1: '133', b2: '506' })[id] ?? null,
+    vehicles: async () => { calls.vehicles = (calls.vehicles ?? 0) + 1; return [{ id: '9001', name: '133' }]; },
     shareOk: async token => token === 'abc123abc123abc123ab',
     trips: async () => { calls.trips++; return [trip]; },
     settings: async () => ({ yard: at(0), slowPercent: 10, lateReturn: null }),
@@ -90,8 +93,8 @@ function deps(nowTime, buses, extra = {}) {
   };
   return d;
 }
-const ask = async (d, body = { token: 'abc123abc123abc123ab' }) => {
-  const r = await H.handle(new Request('https://x/', { method: 'POST', headers: { origin: 'https://ruxio.net' }, body: JSON.stringify(body) }), d);
+const ask = async (d, body = { token: 'abc123abc123abc123ab' }, who = null) => {
+  const r = await H.handle(new Request('https://x/', { method: 'POST', headers: { origin: 'https://ruxio.net', ...(who ? { authorization: `Bearer ${who}` } : {}) }, body: JSON.stringify(body) }), d);
   return { status: r.status, body: await r.json() };
 };
 const iso = time => new Date(T(time)).toISOString();
@@ -100,7 +103,7 @@ const iso = time => new Date(T(time)).toISOString();
 H.forget();
 let d = deps('07:30', [busAt(0, '07:29', [P(0, '07:00'), P(0, '07:29')], { mph: 0, engine: 'idle', engine_at: new Date(T('07:20')).toISOString() })]);
 let r = await ask(d);
-expect('before yard-out, a bus standing at the yard has not left', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'yard', back: null }]);
+expect('before yard-out, a bus standing at the yard has not left', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'yard', back: null, place: null }]);
 expect('each bus\'s path is asked from two hours before yard-out, the board\'s stretch', d.calls.paths, { b1: iso('06:00'), b2: iso('06:00') });
 expect('Samsara is asked for the buses by number, with no driver', d.calls.fleet, [{ id: 'b1', number: '133' }, { id: 'b2', number: '506' }]);
 expect('a bus Samsara does not know is left out', r.body.buses.some(b => b.busId === 'b2'), false);
@@ -111,25 +114,25 @@ const shapedTrip = { ...trip, trip_legs: [{ id: 'l1', leg: 'outbound', start_dat
 r = await ask(deps('07:30', [busAt(0, '07:29', [P(0, '07:00'), P(0, '07:29')], { mph: 0, engine: 'idle', engine_at: new Date(T('07:20')).toISOString() })],
   { trips: async () => [shapedTrip] }));
 expect('a trip read with its legs answers with the leg\'s id beside its word', r.body.buses,
-  [{ tripId: 't1', leg: 'outbound', legId: 'l1', busId: 'b1', state: 'yard', back: null }]);
+  [{ tripId: 't1', leg: 'outbound', legId: 'l1', busId: 'b1', state: 'yard', back: null, place: null }]);
 
 H.forget();
 d = deps('11:00', [busAt(20, '10:59', OUT.slice(0, 6), { mph: 0 })]);
 r = await ask(d);
-expect('at its destination, the bus is on the road with no time back yet', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'road', back: null }]);
+expect('at its destination, the bus is on the road with no time back yet', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'road', back: null, place: 'Museum Town, TX' }]);
 expect('and no drive is asked while the yard is not next', d.calls.route, 0);
 
 H.forget();
 d = deps('13:00', [busAt(15, '12:55', OUT)]);
 r = await ask(d);
 expect('heading home, it is due in after the drive, slowed by the office\'s percent',
-  r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'road', back: new Date(T('13:00') + 35 * 60e3).toISOString() }]);
+  r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'road', back: new Date(T('13:00') + 35 * 60e3).toISOString(), place: 'Museum Town, TX' }]);
 expect('both routes are asked', d.calls.route, 2);
 
 H.forget();
 d = deps('15:10', [busAt(0.1, '15:02', HOME, { mph: 0 })]);
 r = await ask(d);
-expect('back at the yard, with the time it came in', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'back', back: iso('15:02') }]);
+expect('back at the yard, with the time it came in', r.body.buses, [{ tripId: 't1', leg: 'outbound', legId: null, busId: 'b1', state: 'back', back: iso('15:02'), place: null }]);
 
 H.forget();
 d = deps('19:00', [busAt(0.1, '18:00', HOME, { mph: 0, engine: 'off' })]);
@@ -188,11 +191,44 @@ d.now = () => T('13:06');
 await ask(d);
 expect('after five minutes, it is', d.calls.route, 4);
 
+// ── what staff are told of the bus they opened ─────────────────────────────
+const opened = { token: 'abc123abc123abc123ab', bus: 'b1', trip: 't1', leg: 'outbound' };
+const PAGE = 'https://cloud.samsara.com/devices/9001/vehicle';
+H.forget();
+// Between the pickup and the museum.
+d = deps('09:10', [busAt(12, '09:10', OUT.slice(0, 5))]);
+r = await ask(d, opened, 'staff');
+expect('on its way to a stop, staff get that stop and when the bus arrives, and its page in Samsara', r.body.detail,
+  { url: PAGE, next: { name: 'Museum', town: null, at: false, arrives: new Date(T('09:10') + 35 * 60e3).toISOString(), leaves: null } });
+expect('the link alone, naming the same bus, gets no such detail', 'detail' in (await ask(d, opened)).body, false);
+await ask(d, opened, 'staff');
+expect('and a second ask within five minutes asks neither the drive nor the vehicles again', [d.calls.route, d.calls.vehicles], [2, 1]);
+H.forget();
+d = deps('11:00', [busAt(20, '10:59', OUT.slice(0, 6), { mph: 0, engine: 'off' })]);
+r = await ask(d, opened, 'staff');
+expect('at a stop, it is there, and no drive is asked', [r.body.detail.next, d.calls.route],
+  [{ name: 'Museum', town: null, at: true, arrives: null, leaves: null }, 0]);
+H.forget();
+d = deps('12:56', [busAt(15, '12:55', OUT, { mph: 0, engine: 'off' })]);
+r = await ask(d, opened, 'staff');
+expect('parked on the way home, the yard is next, with when it leaves in place of an arrival', r.body.detail.next, { name: null, town: null, at: false, arrives: null, leaves: iso('13:00') });
+H.forget();
+d = deps('19:00', []);
+r = await ask(d, opened, 'staff');
+expect('off its leg, a bus still has its page in Samsara and no next stop', r.body.detail, { url: PAGE, next: null });
+expect('a bus Samsara does not have has no page', (await ask(d, { ...opened, bus: 'b2' }, 'staff')).body.detail.url, null);
+H.forget();
+r = await ask(deps('19:00', [], { vehicles: async () => { throw new Error('samsara'); } }), opened, 'staff');
+expect('a vehicles list that fails leaves the rest', [r.status, r.body.detail.url], [200, null]);
+
 // ── what leaves, and to whom ────────────────────────────────────────────────
 H.forget();
 r = await ask(deps('13:00', [busAt(15, '12:55', OUT)]));
-expect('only the six fields leave, never a place, speed, fuel or driver',
-  [...new Set(r.body.buses.flatMap(Object.keys))].sort(), ['back', 'busId', 'leg', 'legId', 'state', 'tripId']);
+expect('a place is its town and state, never its street', ['4910 East Chase, Baytown, TX, 77521', 'I-37, Atascosa County, TX', 'Baytown, TX', 'I-37', '', null].map(p => H.townAndState(road, p)),
+  ['Baytown, TX', 'Atascosa County, TX', 'Baytown, TX', null, null, null]);
+expect('no street, point, speed, fuel or driver leaves', /Main Street|78504|26\.2|98\.\d|Someone|"mph"|"fuel"/.test(JSON.stringify(r.body)), false);
+expect('only the seven fields leave',
+  [...new Set(r.body.buses.flatMap(Object.keys))].sort(), ['back', 'busId', 'leg', 'legId', 'place', 'state', 'tripId']);
 expect('the answer is the buses and when', Object.keys(r.body).sort(), ['at', 'buses']);
 expect('a wrong token is not found', (await ask(deps('13:00', []), { token: 'ffffffffffffffffffff' })).status, 404);
 const nosy = deps('13:00', []);

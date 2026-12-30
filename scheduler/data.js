@@ -15157,7 +15157,7 @@
      a list it put away comes back as it was left, and whether something typed
      in it would be lost. The board never closes the trip editor, nor the
      rail, which is no panel but the board's own. */
-  const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', driver: 'the driver', get bus() { return `the ${vehicleNoun(1)}`; }, customer: 'the customer', editor: 'the trip editor' };
+  const PANEL_NAMES = { 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', driver: 'the driver', get bus() { return `the ${vehicleNoun(1)}`; }, customer: 'the customer', editor: 'the trip editor' };
   /* A list's form holds something typed once a field of it has changed, which
      the form is marked with, and it goes with the form. */
   const typedIn = pane => !!pane?.querySelector('.scheduler-to-do__form[data-typed]');
@@ -15195,15 +15195,9 @@
      lines opens it. Over a board with windows there always is, and nothing
      closes. On a narrow board it closes the one open, asking first where
      something typed in it would be lost; a no keeps it, and the new one does
-     not open. The editor itself always opens. The drivers' week opens only where it fits, and
-     closes nothing. It answers whether the panel may open. */
+     not open. The editor itself always opens. It answers whether the panel may open. */
   async function makeRoom(name, from = null) {
     placeRoom();
-    if (name === 'roster') {
-      if (railWeekFits()) return true;
-      toast('info', `No room for ${PANEL_NAMES[name]}`, 'Make the window wider.');
-      return false;
-    }
     displaced = null;
     if (!isNarrow()) return true;
     const inWay = panels().filter(p => p.open && p.name !== name && p.kind !== 'editor');
@@ -15479,7 +15473,8 @@
   });
 
   /* Shows the rail where the board has one and hides it on a phone's, with
-     its week open or shut, without laying the board out again. */
+     its week open or shut, without laying the board out again. The chevron is
+     disabled where the week has no room to open, its tooltip saying why. */
   function dressRail() {
     const shown = railShown();
     // A driver picked out from a rail that has gone would dim the board
@@ -15493,8 +15488,10 @@
     if (availWeekBtn) {
       availWeekBtn.setAttribute('aria-expanded', String(railWeek));
       const words = railWeek ? 'Hide the week' : 'Show the week';
+      const fits = railWeek || railWeekFits();
+      availWeekBtn.disabled = !fits;
       availWeekBtn.setAttribute('aria-label', words);
-      availWeekBtn.title = words;
+      availWeekBtn.title = fits ? words : 'Make the window wider to show the week';
       availWeekBtn.querySelector('use')?.setAttribute('href', railWeek ? '#i-chevron--right' : '#i-chevron--left');
     }
   }
@@ -15517,11 +15514,7 @@
     drawDriverHeads();
   }
 
-  // The chevron opens the week where there is room for it.
-  availWeekBtn?.addEventListener('click', async () => {
-    if (railWeek) { setRailWeek(false); return; }
-    if (await makeRoom('roster')) setRailWeek(true);
-  });
+  availWeekBtn?.addEventListener('click', () => setRailWeek(!railWeek));
 
   /* ── View options ─────────────────────────────────────────────────────────
      Start on Sunday, two weeks at a time and time at the yard between trips.

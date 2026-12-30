@@ -202,8 +202,9 @@
 
 /* The rail's chevron takes the primary text colour, as Carbon gives a side
    panel's own controls; a ghost button's link colour would read as an
-   action on a trip rather than the rail's own way open and shut. */
-#scheduler-avail-week {
+   action on a trip rather than the rail's own way open and shut. Disabled,
+   it keeps Carbon's disabled colour. */
+#scheduler-avail-week:not(:disabled) {
   color: var(--rux-text-primary);
 }
 

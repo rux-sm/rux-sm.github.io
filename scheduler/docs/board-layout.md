@@ -297,7 +297,8 @@ pointing the way it goes on, unless it carries its rest's hours.
 
 It opens where the board keeps the bus column and two 240px days beside it,
 `--scheduler-week-beside`: from a window 1105px wide, or 1155px in Rux 100,
-whose cards and margins are wider. A window narrowed past that folds it.
+whose cards and margins are wider. A window narrowed past that folds it, and
+its chevron is greyed until there is room again.
 
 ## Each view
 

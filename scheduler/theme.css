@@ -1459,22 +1459,37 @@
    keeps its own ring. */
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip) { --scheduler-fill: var(--scheduler-hover); }
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip)::after { border-color: var(--scheduler-edge-up, transparent); outline: 0; }
-/* A TRIP THAT IS BACK OR CANCELLED IS THE SAME CARD, in one tone, the tiles'
-   own fill, hover and line, so a week gone by is as quiet as its buses. A
-   cancelled one keeps its red edge, drawn over the line. The line is an
-   outline at the lowest weight, as a coloured trip's edge is, so focus draws
-   over it. */
+/* A TRIP THAT IS BACK IS THE SAME CARD, in one tone, the tiles' own fill and
+   line, so a week gone by is as quiet as its buses. Hovered or selected it is
+   fill 3, in the hovered line's grey when selected, two greys up where a tile
+   goes one, since a selection has to be found from across the board. The line
+   is an outline at the lowest weight, as a coloured trip's edge is, so focus
+   draws over it. */
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-tail: initial;
   --scheduler-bg: var(--scheduler-tile-fill);
-  --scheduler-hover: var(--scheduler-tile-hover);
+  --scheduler-hover: var(--r100-fill-3);
   --scheduler-border: var(--scheduler-tile-ring);
-  --scheduler-edge-up: var(--r100-fill-3);
+  --scheduler-edge-up: var(--r100-line-hover);
 }
 :where([data-theme="rux-100"] :is(.scheduler-bar--back, .scheduler-bar--cancelled)) {
   outline: 1px solid var(--scheduler-border);
   outline-offset: -1px;
 }
+/* A CANCELLED TRIP IS HOLLOW, ITS DESTINATION STRUCK OUT, since it holds its
+   days no longer: the panel's own grey in a line that has to draw the bar
+   alone, resting on nothing, so it has no shadow and none of the red edge
+   other themes give it. Its fill is the panel's rather than clear, because a
+   seat's role is cut out of it. */
+[data-theme="rux-100"] .scheduler-bar.scheduler-bar--cancelled {
+  --scheduler-bg: var(--r100-panel);
+  --scheduler-hover: var(--r100-raised);
+  --scheduler-border: var(--r100-line-hover);
+  --scheduler-edge-up: var(--geist-gray-600);
+  box-shadow: none;
+}
+[data-theme="rux-100"] .scheduler-bar.scheduler-bar--cancelled::before { content: none; }
+[data-theme="rux-100"] .scheduler-bar--cancelled > .scheduler-bar__dest > :first-child { text-decoration: line-through; }
 /* The kinds of row are parted by the room each keeps over its first card and
    under its last, 32px between two kinds' cards where two of a kind stand
    8px apart, with no page between them, which here is the sheet's own colour

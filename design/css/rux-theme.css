@@ -1597,11 +1597,13 @@
    a literal; tools/check.mjs holds this.
 
    A VIVID FILL IS ONE RECIPE IN FOUR HUES, Geist's own: each step is the same
-   lightness in every hue, 40% for the fill, 43% hovered and 47% for its edge,
+   lightness in every hue, 39% for the fill, 43% hovered and 47% for its edge,
    at 95% of the colour P3 has there, so no hue outshines another. White words
-   are 7.5 to 1 or better on the fill and its hover. Geist's own 400s are
-   darker and hold less of the colour, green the least, so they looked dull
-   over so large an area. A screen without P3 shows the nearest it has.
+   are 7.5 to 1 or better on the fill and its hover, and the amber 700 is 4.7
+   to 1 on the green fill where a screen has no P3 and dulls them both.
+   Geist's own 400s are darker and hold less of the colour, green the least,
+   so they look dull over so large an area. A screen without P3 shows the
+   nearest it has.
 
    EACH SURFACE IS LIGHTER THAN THE ONE IT STANDS ON, so depth shows in the
    dark: `page` is the darkest, `panel` is a pane, a table or a tile on it,
@@ -1748,16 +1750,16 @@
   --geist-pink-800: oklch(59.51% .2429 4.21);
   --geist-pink-900: oklch(69.36% .2223 3.91);
   --geist-pink-1000: oklch(95.74% .0326 350.08);
-  --vivid-blue-fill: oklch(40% .162 255);
+  --vivid-blue-fill: oklch(39% .158 255);
   --vivid-blue-hover: oklch(43% .174 255);
   --vivid-blue-edge: oklch(47% .189 255);
-  --vivid-red-fill: oklch(40% .174 22);
+  --vivid-red-fill: oklch(39% .17 22);
   --vivid-red-hover: oklch(43% .187 22);
   --vivid-red-edge: oklch(47% .204 22);
-  --vivid-amber-fill: oklch(40% .097 68);
+  --vivid-amber-fill: oklch(39% .095 68);
   --vivid-amber-hover: oklch(43% .104 68);
   --vivid-amber-edge: oklch(47% .113 68);
-  --vivid-green-fill: oklch(40% .155 148);
+  --vivid-green-fill: oklch(39% .151 148);
   --vivid-green-hover: oklch(43% .167 148);
   --vivid-green-edge: oklch(47% .182 148);
   --geist-white: #ffffff;

@@ -28,7 +28,8 @@ number between them.
 
 A menu is the one exception, Geist's own: its rows stand 6px in from its
 edge, a row's first part 8px in from the row's, and the line between two
-groups runs the menu's full width, 6px clear of the rows. A side nav, beside a
+groups runs the menu's full width, 6px clear of the rows. In Rux 100 the rows
+are 2px apart, as a side nav's are. A side nav, beside a
 page or behind the hamburger, and the account's panel are lists of places to
 go: their rows stand 8px in from the edge and 2px apart, and the panel's line
 is as far from its rows as its edge is. A card of several rows to press

@@ -3137,7 +3137,9 @@ a.rux--header__name,
 /* ITS MENUS ARE ARRANGED AS GEIST'S ARE, measured on its Menu page: a row's
    parts start 14px from the menu's edge, 6px of the menu's and 8px of the
    row's, and the line between two groups runs the menu's full width, 6px
-   clear of the rows. A row is 32px, the height of the theme's buttons, where
+   clear of the rows. The rows stand 2px apart, as the side nav's do, so a
+   chosen row and the one under the pointer beside it are two fills and not
+   one. A row is 32px, the height of the theme's buttons, where
    Geist's is 36px. A menu at Carbon's large size keeps it, since its rows
    hold more than a line. On a touch screen every row is 44px: a menu's grows
    by the rule every theme has, above, and a list's and an overflow menu's
@@ -3152,11 +3154,18 @@ a.rux--header__name,
   }
 }
 [data-theme="rux-100"] :is(.rux--menu .rux--menu-item, .rux--overflow-menu-options__btn) { padding-inline: 8px; }
+[data-theme="rux-100"] :is(.rux--menu:not([hidden]), .rux--menu-item-group > ul, .rux--menu-item-radio-group > ul) {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-theme="rux-100"] :is(.rux--menu, .rux--menu-item-group > ul, .rux--menu-item-radio-group > ul, .rux--overflow-menu-options) { row-gap: 2px; }
+/* The line's own 4px and the rows' 2px. */
 [data-theme="rux-100"] .rux--menu-item-divider {
   inline-size: auto;
-  margin: 6px -6px;
+  margin: 4px -6px;
 }
-[data-theme="rux-100"] .rux--overflow-menu--divider { margin-block-start: 13px; }
+[data-theme="rux-100"] .rux--overflow-menu--divider { margin-block-start: 11px; }
 [data-theme="rux-100"] .rux--overflow-menu--divider::before {
   inset-block-start: -7px;
   inset-inline: -6px;

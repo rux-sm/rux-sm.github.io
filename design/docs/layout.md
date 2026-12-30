@@ -23,7 +23,7 @@ number between them.
 | 8px | `--rux-spacing-03` | a menu, a calendar or a list from what opened it; buttons side by side; tiles in a list; a label and its field; a tile's or a trip bar's words from its edge; an icon and its word in a button or a menu's row |
 | 12px | `--rux-spacing-04` | a bar's buttons from the bar's edge; a dense pane's tiles from the pane's edge |
 | 16px | `--rux-spacing-05` | the page from the window; panes from each other; cards from each other; a card's, a field's and a table cell's words from its edge; fields in a window |
-| 24px | `--rux-spacing-06` | a window's title and fields from its sides; fields on a page; a section from the line over it |
+| 24px | `--rux-spacing-06` | a window's title, fields and foot's buttons from its sides; fields on a page; a section from the line over it |
 | 32px | `--rux-spacing-07` | the sections of a page |
 
 A menu is the one exception, Geist's own: its rows stand 6px in from its
@@ -56,8 +56,8 @@ surfaces side by side may differ; one surface never mixes two.
 - **Nearer means closer.** Things that belong together take the smaller
   step, and each level out takes the next: 4, 8, 12, 16.
 - **One left edge to a surface.** A dense pane's first button, its column
-  label and its tiles all start 12px in. A window's title and its fields all
-  start 24px in.
+  label and its tiles all start 12px in. A window's title, its fields and its
+  foot's buttons all start 24px in.
 
 ## Heights
 
@@ -132,15 +132,19 @@ every floating theme.
 
 ## Surfaces
 
-Each surface is a lighter grey than the one it stands on, so what is in front
-reads as nearer. The values are in `design/css/rux-theme.css`.
+Each surface but a field is a lighter grey than the one it stands on, so what
+is in front reads as nearer. The values are in `design/css/rux-theme.css`.
 
 | Token | What it is |
 | :--- | :--- |
 | `--r100-page` | the page and the top bar, the darkest |
 | `--r100-panel` | a pane, a table or a tile on the page |
 | `--r100-window` | a dialog, an editor or a file in front of a pane |
-| `--r100-raised` | a card, a field or a menu on either |
+| `--r100-raised` | a card or a menu on either |
+| `--r100-well` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--r100-well-line` |
+
+What is raised is pressed, and what is sunk is typed in. A button or a field
+that cannot be used is flat: the surface it stands on, inside a faint line.
 
 ## Lines
 

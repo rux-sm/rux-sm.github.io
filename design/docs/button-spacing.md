@@ -48,7 +48,9 @@ take its own height; it still takes the gaps below.
 | centred | a notification's buttons sit centred on its line: the close 8px in on every side of Carbon's 48px square, and 4px in a toast's 40px row |
 
 Ant Dark's foot stands 16px in, as its Modal page measures. Geist Dark
-holds a dialog's words 20px in, as Geist's own site does.
+holds a dialog's words 20px in, as Geist's own site does. In Rux 100 the
+Scheduler's windows and dialogs keep the foot on the margin of the fields over
+it, so its buttons end where they do.
 
 ## Inside a button
 

@@ -96,7 +96,7 @@
 
   /* What stands in a bus's or a driver's way on a leg, who to ask first, and
      a driver's rest between two legs: clashes.js, with its sample cases. */
-  const { REST_HOURS, RECENT_DAYS, datesOverlap, restBetween, seatRange, besideOf, fitFor, rankDrivers, autoPicks, cardLapse, apartPairs, pairWords, tripCrew } = window.SchedulerClashes;
+  const { REST_HOURS, RECENT_DAYS, datesOverlap, restBetween, seatRange, besideOf, fitFor, rankDrivers, cardLapse, apartPairs, pairWords, tripCrew } = window.SchedulerClashes;
 
   const PROJECT = 'https://udnmqhayzhrbltxzzhjw.supabase.co';
   const PUBLISHABLE = 'sb_publishable_w3h8Mtwam0ULemVKGKyBfw_DTbTaJIS';
@@ -4167,9 +4167,10 @@
   }
 
   /* ── A tile per vehicle ──
-     Each vehicle reads as a Route stop does: its number, the vehicle on its
-     first line with what it asks for at the end, then a line per seat with the
-     driver's status and any warning in words. Pressing it opens the vehicle's
+     Its type's drawing and the vehicle on the first line, with what it asks
+     for and its type and seats at the end, then a line per seat, the driver
+     with their status in words at the end, and any warning under it. A leg of
+     more than one vehicle numbers them. Pressing it opens the vehicle's
      window; right-click or hold moves or removes it. */
   const fleetWarn = text => {
     const w = el('span', 'scheduler-route-warn scheduler-fleet-warn');
@@ -4204,15 +4205,17 @@
     }
     return box;
   }
-  // What a vehicle asks for, as the card's marks: its type, then each need.
-  function vehicleMarks(vehicle, busRow) {
-    const box = needMarks(needIds(vehicle.needs), busRow);
-    if (vehicle.vehicleType) box.prepend(el('span', 'scheduler-need-marks__type', vehicle.vehicleType));
-    return box;
-  }
+  // A quiet fact at the end of a tile's line, such as a vehicle's seats or a driver's status.
+  const fleetFact = words => el('span', 'scheduler-fleet-tile__fact', words);
+  /* What a vehicle is: its type, unless its name says it, and its seats, or
+     the type asked for while there is no bus of ours. A bus of another type
+     than the one asked for is a warning in words, `busLacks`'s. */
+  const vehicleFacts = (vehicle, busRow) => (busRow
+    ? [busRow.type !== vehicleName(busRow) && busRow.type, busRow.capacity && `${busRow.capacity} seats`]
+    : [vehicle.vehicleType]).filter(Boolean).join(' · ');
 
-  // One seat on the tile: the status, the driver, the seat when it is not the
-  // driver's, and what clashes.
+  // One seat on the tile: the status's mark, the driver, the seat when it is
+  // not the driver's, the status in words, and what clashes.
   function seatLine(leg, bus, role, dups) {
     const seat = bus.seats[role];
     const line = el('span', 'scheduler-fleet-seat');
@@ -4231,6 +4234,7 @@
       who.appendChild(el('span', 'scheduler-fleet-seat__role', `${SEAT_LABEL[role].toLowerCase()}${rides}`));
     }
     line.append(mark, who);
+    if (seat.driverId != null) line.appendChild(fleetFact(statusOf(seat.status).label));
     const dup = seat.driverId != null && dups.has(`${leg}:${seat.driverId}`);
     const warn = dup ? 'In another seat on this leg'
       : [clashText(leg, 'drivers', seat.driverId, role), seatLapse(leg, seat.driverId), seatApart(leg, seat), clashText(leg, 'near', seat.driverId, role)].filter(Boolean).join(' · ');
@@ -4238,16 +4242,27 @@
     return line;
   }
 
+  // The drawing before a tile's vehicle, as the board's heads have it: its type's, a partner's mark, or a coach in outline while there is none.
+  function fleetTypeMark(busRow, partner) {
+    const mark = busRow ? typeMark(busRow) : svgUse(partner ? '#i-collaborate' : '#r-coach--side', '16', '0 0 32 32');
+    mark.classList.add('scheduler-fleet-tile__type');
+    if (!busRow && !partner) mark.classList.add('scheduler-fleet-tile__type--none');
+    mark.setAttribute('aria-hidden', 'true');
+    return mark;
+  }
+
   function fleetTile(leg, bus, i, count, dups) {
     const n = i + 1;
     const list = editing.fleet[leg];
     const busRow = bus.busId != null ? panelIndex.buses.get(bus.busId) : null;
     const name = busRow ? vehicleName(busRow) : bus.partner ? partnerName(bus.partner.id) : 'No vehicle yet';
+    // The drawing says the type to the eye; the tile's title and spoken name say it in words.
+    const fullName = busRow ? vehicleFullName(busRow) : name;
     const open = () => openVehicleDialog(leg, bus);
     const move = by => { list.splice(i + by, 0, list.splice(i, 1)[0]); drawFleet(); refreshDirty(); };
     const li = listRow({
-      name, lead: String(n), context: true, edit: open,
-      title: [`Vehicle ${n}`, name].join(' · '), openLabel: `Edit vehicle ${n}, ${name}`,
+      name, lead: count > 1 ? String(n) : null, context: true, edit: open,
+      title: [`Vehicle ${n}`, fullName].join(' · '), openLabel: `Edit vehicle ${n}, ${fullName}`,
       items: [
         { label: 'Edit', run: open },
         { label: 'Move up', disabled: i === 0, run: () => move(-1) },
@@ -4256,9 +4271,13 @@
       ],
     });
     li.classList.add('scheduler-fleet-tile');
+    if (count > 1) li.classList.add('scheduler-fleet-tile--numbered');
     const tile = li.querySelector('.scheduler-item__open');
-    if (!busRow && !bus.partner) tile.querySelector('.scheduler-item__name').classList.add('scheduler-fleet-tile__none');
-    tile.querySelector('.scheduler-item__line').appendChild(vehicleMarks(bus, busRow));
+    const nameEl = tile.querySelector('.scheduler-item__name');
+    nameEl.before(fleetTypeMark(busRow, bus.partner));
+    if (!busRow && !bus.partner) nameEl.classList.add('scheduler-fleet-tile__none');
+    const facts = vehicleFacts(bus, busRow);
+    tile.querySelector('.scheduler-item__line').append(needMarks(needIds(bus.needs), busRow), ...(facts ? [fleetFact(facts)] : []));
     // What is wrong with the vehicle itself: the same bus twice, a clash, or
     // a bus short of what this vehicle asks for.
     const twin = bus.busId == null ? -1 : list.findIndex(b => b !== bus && same(b.busId, bus.busId));
@@ -4282,7 +4301,7 @@
     const who = el('span', 'scheduler-fleet-seat__who');
     who.append(el('span', 'scheduler-fleet-seat__name', driver?.name || driver?.short_name || 'Unnamed driver'),
       el('span', 'scheduler-fleet-seat__role', `co-driver, from vehicle ${list.indexOf(rider) + 1}`));
-    line.append(statusIcon(seat.status), who);
+    line.append(statusIcon(seat.status), who, fleetFact(statusOf(seat.status).label));
     return line;
   }
   // A vehicle the customer drives says so on its tile, in a seat's place, with no mark.
@@ -4294,14 +4313,16 @@
     return line;
   }
   /* A covered vehicle's line on its tile, in a seat's place: the partner's
-     answer as a driver's is marked, its price, and the driver it gave. */
+     answer as a driver's is marked, the driver it gave, and at the end its
+     price and its answer in words. */
   function partnerLine(p) {
     const line = el('span', 'scheduler-fleet-seat');
     const who = el('span', 'scheduler-fleet-seat__who');
     const price = partnerPrice(p);
-    who.appendChild(el('span', 'scheduler-fleet-seat__name', [p.confirmed ? 'Confirmed' : 'Not confirmed',
-      price != null ? usd(price) : null, partnerDriverName(p)].filter(Boolean).join(' · ')));
-    line.append(statusIcon(p.confirmed ? 'confirmed' : 'pending-response'), who);
+    const driver = partnerDriverName(p);
+    who.appendChild(el('span', `scheduler-fleet-seat__name${driver ? '' : ' scheduler-fleet-seat__name--none'}`, driver ?? 'No driver named yet'));
+    line.append(statusIcon(p.confirmed ? 'confirmed' : 'pending-response'), who,
+      fleetFact([price != null ? usd(price) : null, p.confirmed ? 'Confirmed' : 'Not confirmed'].filter(Boolean).join(' · ')));
     // A price is what the tab still asks of a partner, so its absence is a warning, as a seat's is.
     if (price == null) line.appendChild(fleetWarn('No price yet'));
     return line;
@@ -4567,61 +4588,6 @@
     drawVehicleFields(tag.id);
   });
 
-  /* ASSIGN BEST fills a leg's empty seats in the automatic order: Driver
-     seats on every bus before co-drivers and relief, each the first of
-     `autoPicks` not already in a seat on the leg. A vehicle with no bus yet
-     is left alone, since a driver is chosen for a bus. It only fills the
-     form, so Save or Reset decides. It waits for the read of who is free,
-     since a ranking without it would offer a driver who is away. */
-  const emptySeats = (leg, withBus = true) => SEATS.flatMap(r => (editing?.fleet?.[leg] ?? [])
-    .filter(b => !b.partner && (b.busId != null) === withBus
-      && seatOn(b, r.role) && !b.seats[r.role].driverId)
-    .map(b => ({ seat: b.seats[r.role], role: r.role })));
-
-  function assignBestButton(leg) {
-    const btn = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm', 'Assign best');
-    btn.type = 'button';
-    btn.id = `scheduler-fleet-${leg}-best`;
-    btn.dataset.fleetBest = leg;
-    const why = emptySeats(leg).length ? (fleetClashes ? null : 'Checking who is free…')
-      : emptySeats(leg, false).length ? `Choose a ${vehicleNoun(1)} first: the empty seats have no ${vehicleNoun(1)} yet`
-      : 'Every seat has a driver';
-    if (why) btn.disabled = true;
-    btn.title = why ?? 'Fill the empty seats with the top free drivers';
-    return btn;
-  }
-
-  function assignBest(leg) {
-    const seats = emptySeats(leg);
-    if (!seats.length || !fleetClashes?.[leg]) return;
-    const taken = new Set((editing.fleet[leg] ?? []).flatMap(b => SEATS
-      .filter(r => seatOn(b, r.role))
-      .map(r => b.seats[r.role].driverId).filter(id => id != null).map(String)));
-    // The crew grows with each pick, so no two picks are a pair kept apart.
-    const crew = fleetCrew(leg);
-    const active = [...panelIndex.driversById.values()].filter(d => !d.status || d.status === 'active');
-    let filled = 0;
-    // Each seat is ranked on its own part of the leg, so a relief is free on the days they do not drive.
-    for (const { seat, role } of seats) {
-      const next = autoPicks(rankDrivers(active, seatFit(leg, role), crew, editing.id, editing.apartAllowed))
-        .find(r => !taken.has(String(r.d.id)) && !apartPairs(r.d, crew, editing.id, editing.apartAllowed).length);
-      if (!next) continue;
-      Object.assign(seat, { driverId: next.d.id, status: 'off', statusDirty: false });
-      taken.add(String(next.d.id));
-      crew.push(next.d);
-      filled++;
-    }
-    drawFleet(`scheduler-fleet-${leg}-best`);
-    refreshDirty();
-    if (!filled) toast('warning', 'No free, rested drivers for the empty seats');
-    else toast('success', `Filled ${filled} ${filled === 1 ? 'seat' : 'seats'}`,
-      filled < seats.length ? `${seats.length - filled} still empty; nobody else is free. Check, then Save.` : 'Check them, then Save.');
-  }
-  panelFleet?.addEventListener('click', e => {
-    const btn = e.target.closest?.('[data-fleet-best]');
-    if (btn && !btn.disabled) assignBest(btn.dataset.fleetBest);
-  });
-
   /* The fuel card, turned on and off at the Assign tab's foot or by the Route
      tab's offer: both tabs redraw, the Route tab's offer going with it. */
   function setFuelCard(on) {
@@ -4662,6 +4628,7 @@
       groups.forEach(({ route, n }) => {
         const { list, body } = rowList();
         list.classList.add('scheduler-fleet-list');
+        if (buses.length > 9) list.classList.add('scheduler-fleet-list--tens');
         buses.forEach((b, i) => { if (!route || busRoute(leg, b) === route.id) body.appendChild(fleetTile(leg, b, i, buses.length, dups)); });
         const addId = route ? `scheduler-fleet-${leg}-${route.id}-add` : `scheduler-fleet-${leg}-add`;
         const add = listAddRow({ label: 'Add vehicle', id: addId, onClick: () => openVehicleDialog(leg, null, route?.id ?? null) });
@@ -4669,7 +4636,7 @@
         body.appendChild(add.li);
         // Every list has a heading, as every tab's first section does: a trip of more legs names its leg, and a leg of more its routes.
         const title = route ? `${routeLabel(route, n)} vehicles` : many ? `${legTitle(leg)} vehicles` : 'Vehicles';
-        const sec = section(title, list, n === 0 ? assignBestButton(leg) : undefined);
+        const sec = section(title, list);
         const short = n === 0 ? seatsShort(buses) : null;
         if (short) { short.dataset.fleetSeats = leg; short.classList.add('scheduler-fleet-seats'); list.before(short); }
         sec.dataset.fleetSection = leg;
@@ -4732,6 +4699,7 @@
     who.appendChild(el('span', relief.driverId != null ? 'scheduler-fleet-seat__name' : 'scheduler-fleet-seat__name scheduler-fleet-seat__name--none',
       driver ? (driver.name || driver.short_name || 'Unnamed driver') : relief.driverId != null ? 'Unnamed driver' : 'No driver yet'));
     line.append(mark, who);
+    if (relief.driverId != null) line.appendChild(fleetFact(statusOf(relief.status).label));
     const dup = relief.driverId != null && dups.has(`${leg}:${relief.driverId}`);
     const warn = [!parts.length ? 'No stop on the Route tab' : null,
       parts.some(p => !p.bus) ? 'Choose its vehicle on the Route tab' : null,

@@ -929,6 +929,8 @@
   padding-inline-end: var(--rux-spacing-09);
   text-align: start;
 }
+/* A vehicle's lines stand 8px apart, each with a mark of its own. */
+.scheduler-fleet-tile.scheduler-item .scheduler-item__open { row-gap: var(--rux-spacing-03); }
 /* A row whose actions open by right-click or hold has no menu button, so
    its tile keeps Carbon's own end padding, matching its start. A hold selects
    no text and raises no iOS callout, so the menu is what it opens. */

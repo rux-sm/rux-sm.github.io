@@ -1588,19 +1588,30 @@
    where. Its surfaces, lines and main words are its own neutral greys, and
    every colour, the quiet greys and the light surfaces are Geist's.
 
-   THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in two sets. `--r100-*` are the
+   THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in three sets. `--r100-*` are the
    theme's own greys, named for what they do, and they are greys only.
    `--geist-*` are Geist's dark tokens under Geist's own names and at Geist's
-   own values, from vercel.com/geist/colors. Every `--rux-*` colour reads one
-   of the two, and a rule elsewhere that paints Rux 100 reads a token, never
+   own values, from vercel.com/geist/colors. `--vivid-*` are the solid fills a
+   status covers a whole card with, below. Every `--rux-*` colour reads one
+   of the three, and a rule elsewhere that paints Rux 100 reads a token, never
    a literal; tools/check.mjs holds this.
+
+   A VIVID FILL IS ONE RECIPE IN FOUR HUES, Geist's own: each step is the same
+   lightness in every hue, 40% for the fill, 43% hovered and 47% for its edge,
+   at 95% of the colour P3 has there, so no hue outshines another. White words
+   are 7.5 to 1 or better on the fill and its hover. Geist's own 400s are
+   darker and hold less of the colour, green the least, so they looked dull
+   over so large an area. A screen without P3 shows the nearest it has.
 
    EACH SURFACE IS LIGHTER THAN THE ONE IT STANDS ON, so depth shows in the
    dark: `page` is the darkest, `panel` is a pane, a table or a tile on it,
    `window` is a dialog or an editor in front of a pane, and `raised` is a
-   card, a field or a menu on either, then fills 1, 2 and 3 for a
+   card or a menu on either, then fills 1, 2 and 3 for a
    component's fill, hover and press, each layer one step up. Every line is
-   `line`, and `line-hover` under the pointer. A pane and a card at rest wear
+   `line`, and `line-hover` under the pointer. A FIELD IS A WELL, the one
+   part darker than the pane or window it is cut into, in a line of its own
+   that is brighter than the others, so what is raised is pressed and what is
+   sunk is typed in. A pane and a card at rest wear
    `--frame-shadow-rest`, a line of light along the top edge over the low
    shadow. Main words and icons are `words`, white, and quiet ones Geist's
    gray 900. A strong border is Geist's gray 600. A wash over any surface is Geist's gray-alpha step,
@@ -1610,9 +1621,8 @@
    The primary button, the interactive line and the links are `words`,
    links underlined in css/rux-overrides.css since no hue marks them. The
    primary hovers to gray 900. Focus is blue 700, which holds 3 to 1 on the
-   white button, on the page and on a tile. The danger button is red 800 and darkens to red 500 and 400 under the pointer
-   and the press, where Geist's lighter red 700 holds its white words at only
-   4.0 to 1.
+   white button, on the page and on a tile. The danger button is a tint, red 200 under red 900 words
+   (css/rux-overrides.css).
 
    A LIGHT SURFACE ON THE PAGE IS GEIST'S LIGHT PALETTE, as Geist's own
    invert theme draws one: a tooltip and a toggletip
@@ -1650,6 +1660,9 @@
   --r100-fill-3: hsl(0 0% 20%);
   --r100-line: hsl(0 0% 21%);
   --r100-line-hover: hsl(0 0% 30%);
+  --r100-well: hsl(0 0% 7%);
+  --r100-well-line: hsl(0 0% 27%);
+  --r100-well-line-hover: hsl(0 0% 40%);
   --r100-words: #ffffff;
   --geist-gray-600: hsl(0 0% 53%);
   --geist-gray-700: hsl(0 0% 56%);
@@ -1735,6 +1748,18 @@
   --geist-pink-800: oklch(59.51% .2429 4.21);
   --geist-pink-900: oklch(69.36% .2223 3.91);
   --geist-pink-1000: oklch(95.74% .0326 350.08);
+  --vivid-blue-fill: oklch(40% .162 255);
+  --vivid-blue-hover: oklch(43% .174 255);
+  --vivid-blue-edge: oklch(47% .189 255);
+  --vivid-red-fill: oklch(40% .174 22);
+  --vivid-red-hover: oklch(43% .187 22);
+  --vivid-red-edge: oklch(47% .204 22);
+  --vivid-amber-fill: oklch(40% .097 68);
+  --vivid-amber-hover: oklch(43% .104 68);
+  --vivid-amber-edge: oklch(47% .113 68);
+  --vivid-green-fill: oklch(40% .155 148);
+  --vivid-green-hover: oklch(43% .167 148);
+  --vivid-green-edge: oklch(47% .182 148);
   --geist-white: #ffffff;
   --geist-black: #000000;
   --geist-overlay: hsl(0 0% 0% / .8);
@@ -1816,12 +1841,12 @@
   --rux-chat-prompt-text: var(--r100-words);
   --rux-chat-shell-background: var(--r100-raised);
   --rux-color-scheme: dark;
-  --rux-field-01: var(--r100-raised);
-  --rux-field-02: var(--r100-raised);
-  --rux-field-03: var(--r100-fill-1);
-  --rux-field-hover-01: var(--r100-fill-1);
-  --rux-field-hover-02: var(--r100-fill-1);
-  --rux-field-hover-03: var(--r100-fill-2);
+  --rux-field-01: var(--r100-well);
+  --rux-field-02: var(--r100-well);
+  --rux-field-03: var(--r100-well);
+  --rux-field-hover-01: var(--r100-panel);
+  --rux-field-hover-02: var(--r100-panel);
+  --rux-field-hover-03: var(--r100-panel);
   --rux-focus: var(--geist-blue-700);
   --rux-focus-inset: var(--r100-raised);
   --rux-focus-inverse: var(--geist-invert-blue-700);
@@ -1830,7 +1855,7 @@
   --rux-icon-interactive: var(--r100-words);
   --rux-icon-inverse: var(--geist-invert-gray-1000);
   --rux-icon-on-color: var(--geist-white);
-  --rux-icon-on-color-disabled: var(--geist-gray-700);
+  --rux-icon-on-color-disabled: var(--geist-gray-800);
   --rux-icon-primary: var(--r100-words);
   --rux-icon-secondary: var(--geist-gray-900);
   --rux-interactive: var(--r100-words);
@@ -1979,7 +2004,7 @@
   --rux-text-helper: var(--geist-gray-900);
   --rux-text-inverse: var(--geist-invert-gray-1000);
   --rux-text-on-color: var(--geist-white);
-  --rux-text-on-color-disabled: var(--geist-gray-700);
+  --rux-text-on-color-disabled: var(--geist-gray-800);
   --rux-text-placeholder: var(--geist-gray-700);
   --rux-text-primary: var(--r100-words);
   --rux-text-secondary: var(--geist-gray-900);
@@ -2252,7 +2277,7 @@
   --rux-button-primary-hover: var(--geist-gray-900);
   --rux-button-secondary-hover: var(--r100-fill-1);
   --rux-button-tertiary-hover: var(--r100-words);
-  --rux-button-disabled: var(--r100-fill-1);
+  --rux-button-disabled: var(--r100-fill-2);
   --rux-tag-background-red: var(--geist-red-200);
   --rux-tag-color-red: var(--geist-red-900);
   --rux-tag-hover-red: var(--geist-red-300);

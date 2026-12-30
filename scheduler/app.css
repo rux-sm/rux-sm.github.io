@@ -3750,7 +3750,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   inline-size: 100%;
   max-inline-size: none;
   padding-inline: var(--rux-spacing-05);
-  border: 1px dashed var(--rux-border-strong-01);
+  border: 1px dashed var(--scheduler-add-line, var(--rux-border-strong-01));
   border-radius: var(--frame-radius-card, 0);
   color: var(--rux-text-secondary);
 }
@@ -3800,7 +3800,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    it 4px off the control's middle. */
 .scheduler-panel-section__head .scheduler-panel-section__title { margin-block-end: 0; }
 /* The control reaches past the title line into the gaps around it: a 32px
-   button, as Billing's quote menu or Assign best, 5px above and below, as a
+   button, as Billing's quote menu, 5px above and below, as a
    group's menu does, and a 24px switch 1px. */
 .scheduler-panel-section__head > .rux--btn { margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
 .scheduler-panel-section__head > .rux--toggle { margin-block: -0.0625rem; }
@@ -7360,18 +7360,37 @@ html[data-scheduler-takeover] {
 .scheduler-route-notes:empty { display: none; }
 
 /* ── The Assign tab's vehicles ──
-   A tile per vehicle, as a Route stop is: its number and the vehicle on the
-   first line with what it asks for at the end, then any warning about the
-   vehicle and a line per seat, each set in from the tile's edge to line up
-   with the vehicle's name. */
+   A tile per vehicle: its type's drawing and the vehicle on the first line,
+   then any warning about it and a line per seat, each line's mark under the
+   drawing and its words under the vehicle's name. What a line is about is at
+   its start and the fact about it at its end, quieter. Of several vehicles
+   each has its number before the drawing, and its lines stand in past it. */
 /* More passengers than seats, over the leg's vehicles and a tile's gap above them. */
 .scheduler-fleet-seats { margin-block-end: var(--rux-spacing-05); }
 .scheduler-fleet-tile .scheduler-item__meta:empty { display: none; }
 /* A relief's parts, one a line, where they get off and where they get on. */
 .scheduler-fleet-tile .scheduler-item__meta { white-space: pre-line; }
-.scheduler-fleet-tile .scheduler-item__open > :not(.scheduler-item__line) {
-  margin-inline-start: calc(1.25rem + var(--rux-spacing-03));
+.scheduler-fleet-tile--numbered { --scheduler-fleet-number-w: 0.5rem; }
+.scheduler-fleet-list--tens .scheduler-fleet-tile--numbered { --scheduler-fleet-number-w: 1rem; }
+.scheduler-fleet-tile--numbered .scheduler-item__open > :not(.scheduler-item__line) {
+  margin-inline-start: calc(var(--scheduler-fleet-number-w) + var(--rux-spacing-03));
 }
+/* A warning about the vehicle keeps its words under the vehicle's name. */
+.scheduler-fleet-tile .scheduler-item__open > .scheduler-fleet-warn { gap: var(--rux-spacing-03); }
+/* The number is a plain quiet figure, since the vehicle is what is read. */
+.scheduler-fleet-tile .scheduler-item__mark {
+  justify-content: flex-start;
+  min-inline-size: 0;
+  inline-size: var(--scheduler-fleet-number-w);
+  padding-inline: 0;
+  background: none;
+  color: var(--rux-text-secondary);
+  font-weight: var(--rux-label-01-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+/* The drawing takes the name's ink, and the quiet one while there is no vehicle. */
+.scheduler-fleet-tile__type { flex: none; color: var(--rux-text-primary); }
+.scheduler-fleet-tile__type--none { color: var(--rux-icon-secondary); }
 .scheduler-fleet-tile__none,
 .scheduler-fleet-seat__name--none {
   color: var(--rux-text-secondary);
@@ -7384,7 +7403,9 @@ html[data-scheduler-takeover] {
   gap: var(--rux-spacing-02);
   color: var(--rux-icon-secondary);
 }
-.scheduler-need-marks__type,
+.scheduler-need-marks:empty { display: none; }
+.scheduler-fleet-tile__fact { flex: none; font-variant-numeric: tabular-nums; }
+.scheduler-fleet-tile__fact,
 .scheduler-fleet-seat__role,
 .scheduler-fleet-warn {
   color: var(--rux-text-secondary);

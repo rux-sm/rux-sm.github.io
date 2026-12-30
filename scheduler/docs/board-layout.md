@@ -118,7 +118,7 @@ once Samsara has seen the bus leave the yard, more than a quarter mile
 from it inside the leg's span, road.js's `seenOut`, the bar is green,
 whatever its own colour, its head the road green its bus's card
 wears with its words, the theme's status green, or in Rux 100 the
-steps its other trips take, Geist's green 400 in a green 500 edge, one tone from end to end, its words in those trips' inks, the card green by the same rule in any week the
+steps its other trips take, the vivid green in its own edge, one tone from end to end, its words in those trips' inks, the card green by the same rule in any week the
 board shows, today's bar drawn or not, an empty seat and its lateness in that card's dark
 ink, or in Rux 100 their own colours, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
 a bus still in the yard keeps the bar's own colour whatever the clock
@@ -194,9 +194,9 @@ and level with it, 12px clear of the next bus's tile, as a bar is of the next ba
 with the bar's corners. A bus seen out on a trip is a card in the status
 green, as its bar is green, its number and
 readings in the dark ink the Paid tag wears on that green. In Rux 100 it is
-the trip's green 400 and green 500 edge, its number in white and its
-readings in the green 900, and its signs, a low tank and a warning keep the
-colours they have on a grey card; a driver's green card is the same.
+the trip's vivid green and its edge, its number in white and its
+readings in the times' white, its signs, a low tank and a warning in a
+lighter amber than a grey card's; a driver's green card is the same.
 Its parts stand at the start, 8px in from the card's sides, 112px wide, in
 rows, sized below, from the bar's first line to its last, measured from
 the top, so a row of stacked trips keeps it on the

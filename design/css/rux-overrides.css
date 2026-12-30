@@ -798,6 +798,14 @@ a.rux--header__name,
     color: var(--geist-red-1000);
   }
 }
+/* RUX 100'S BUTTON THAT CANNOT ACT IS A FAINT OUTLINE, no fill, so it is
+   quieter than every button that can. Its line is the disabled token, which
+   Carbon already borders it in; a ghost has neither, as it has none at rest. */
+[data-theme="rux-100"] .rux--btn:is(:disabled, .rux--btn--disabled):not(.rux--btn--ghost, .rux--btn--danger--ghost) {
+  border-color: var(--rux-button-disabled);
+  background-color: transparent;
+  color: var(--rux-text-on-color-disabled);
+}
 /* The ring that makes the outline. Carbon already draws a 1px border on the
    secondary button and leaves it transparent, so only its colour is named.
    Disabled is excluded from both, as it is for the ghost above: Carbon's
@@ -3290,8 +3298,8 @@ a.rux--header__name,
 
 /* RUX 100'S FIELDS ARE RINGED AS GEIST'S ARE. Carbon underlines every field
    with the strong border; here the line goes all the way round, a 1px ring
-   in the theme's line, which its menus, panels and tiles are drawn in,
-   stepping to its hover line under the pointer. Carbon's focus and
+   in the well's own line (css/rux-theme.css), brighter than the lines of
+   its menus, panels and tiles, and brighter again under the pointer. Carbon's focus and
    error are 2px outlines round the same box, so every state is the ring changing colour. The ring is an inset shadow and the underline keeps its width in
    transparent, so nothing moves. */
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--number input[type="number"], .rux--number__control-btn, .rux--list-box, .rux--time-picker__input-field) {
@@ -3304,10 +3312,10 @@ a.rux--header__name,
    left to the list box it stands in, and a fluid text area's to the wrapper
    that holds its label. */
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *, .rux--text-area--fluid *) {
-  box-shadow: inset 0 0 0 1px var(--r100-line);
+  box-shadow: inset 0 0 0 1px var(--r100-well-line);
 }
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *, .rux--text-area--fluid *):hover {
-  box-shadow: inset 0 0 0 1px var(--r100-line-hover);
+  box-shadow: inset 0 0 0 1px var(--r100-well-line-hover);
 }
 /* A field built of parts, a dropdown or combo box, a number with its
    steppers and a fluid text area with its label, wears one ring over the
@@ -3320,12 +3328,12 @@ a.rux--header__name,
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--r100-line);
+  box-shadow: inset 0 0 0 1px var(--r100-well-line);
   pointer-events: none;
 }
 [data-theme="rux-100"] :is(.rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper) { border-radius: var(--frame-radius-control); }
 [data-theme="rux-100"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):hover::after {
-  box-shadow: inset 0 0 0 1px var(--r100-line-hover);
+  box-shadow: inset 0 0 0 1px var(--r100-well-line-hover);
 }
 [data-theme="rux-100"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):is(:focus-within, [data-invalid], :has([data-invalid]))::after {
   box-shadow: none;
@@ -3340,23 +3348,45 @@ a.rux--header__name,
    at every seam, where two rings would make two. The ring's line is the
    divider, so Carbon's own divider goes. */
 [data-theme="rux-100"] .rux--time-picker--fluid__wrapper > * :is(.rux--text-input, .rux--select-input) {
-  box-shadow: inset 0 1px var(--r100-line), inset -1px 0 var(--r100-line), inset 0 -1px var(--r100-line);
+  box-shadow: inset 0 1px var(--r100-well-line), inset -1px 0 var(--r100-well-line), inset 0 -1px var(--r100-well-line);
 }
 [data-theme="rux-100"] .rux--time-picker--fluid__wrapper > :first-child :is(.rux--text-input, .rux--select-input) {
-  box-shadow: inset 0 0 0 1px var(--r100-line);
+  box-shadow: inset 0 0 0 1px var(--r100-well-line);
 }
 [data-theme="rux-100"] .rux--time-picker--fluid .rux--time-picker--fluid__wrapper > * .rux--select-input__wrapper::before { display: none; }
-/* A disabled field is its fill alone, as Carbon's loses its line. */
-[data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *):disabled,
+/* A disabled field is flat, the surface it stands on inside the line a
+   disabled button has, so what cannot be used looks one way and a field that
+   can is the only well. */
+[data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *):disabled {
+  background-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--rux-button-disabled);
+}
+[data-theme="rux-100"] :is(.rux--list-box, .rux--number__input-wrapper):is(.rux--list-box--disabled, .rux--dropdown--disabled, :has(> .rux--list-box__field:disabled, > .rux--list-box__field > input:disabled, > input:disabled)),
+[data-theme="rux-100"] .rux--number__input-wrapper:has(> input:disabled) > input {
+  background-color: transparent;
+}
 [data-theme="rux-100"] :is(.rux--list-box, .rux--number__input-wrapper):is(.rux--list-box--disabled, .rux--dropdown--disabled, :has(> .rux--list-box__field:disabled, > .rux--list-box__field > input:disabled, > input:disabled))::after {
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px var(--rux-button-disabled);
 }
 /* A read-only field keeps the resting ring, and the pointer changes
    nothing, so it shows where the value sits without offering it for typing. */
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--date-picker__input):not(.rux--list-box *):is([readonly], [readonly]:hover),
 [data-theme="rux-100"] .rux--select--readonly .rux--select-input:is(*, :hover),
 [data-theme="rux-100"] :is(.rux--dropdown--readonly, .rux--combo-box--readonly, .rux--multi-select--readonly, .rux--number--readonly .rux--number__input-wrapper):is(*, :hover)::after {
-  box-shadow: inset 0 0 0 1px var(--r100-line);
+  box-shadow: inset 0 0 0 1px var(--r100-well-line);
+}
+/* A DATE RANGE IS ONE BOX WITH ONE LINE DOWN IT. Each input has its own ring,
+   so the second overlaps the first by that 1px, and the one under the pointer
+   or in use comes forward to show its whole ring. */
+[data-theme="rux-100"] .rux--date-picker:not(.rux--date-picker--fluid *) .rux--date-picker-container--from { margin-inline-end: -1px; }
+[data-theme="rux-100"] .rux--date-picker--range .rux--date-picker-container:is(:hover, :focus-within) { z-index: 1; }
+/* A date or a time is set in the sans with its figures all one width, as the
+   numbers in the fields beside it are, where Carbon sets them in the code
+   face. */
+[data-theme="rux-100"] :is(.rux--date-picker__input, .rux--time-picker__input-field) {
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--rux-body-compact-01-letter-spacing);
 }
 
 /* THE REST OF GEIST'S CORNERS, in Geist dark and Rux 100. A part the rounded

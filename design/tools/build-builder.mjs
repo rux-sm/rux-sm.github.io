@@ -91,7 +91,7 @@
 // document and do not descend into an iframe; sweeping this page measures the
 // builder's chrome, not the page inside it. The page says so.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { shell, shellHead, shellScripts } from './lib/shell.mjs';
+import { shell, shellHead, shellScripts, THEME_NAMES } from './lib/shell.mjs';
 
 const sprite = readFileSync('assets/icons.svg', 'utf8').trim();
 const symbols = new Set([...sprite.matchAll(/<symbol\s+id="([^"]+)"/g)].map(m => m[1]));
@@ -100,7 +100,6 @@ const guide = JSON.parse(readFileSync('builder/guide.json', 'utf8'));
 // A glyph the page shows only after builder.js writes it. See the header.
 const RUNTIME_GLYPHS = ['i-checkmark--outline'];
 
-const THEMES = [['white', 'White'], ['g10', 'Gray 10'], ['g90', 'Gray 90'], ['g100', 'Gray 100'], ['g110', 'Gray 110'], ['geist-dark', 'Geist dark'], ['ant-dark', 'Ant dark'], ['apple-light', 'Apple light'], ['apple-dark', 'Apple dark'], ['rux-100', 'Rux 100']];
 const GRIDS = [['capped', 'Capped at 99rem'], ['full', 'Full width']];
 const STEPS = [['Purpose', 'What the page is for'], ['Sections and content', 'Each part, its words and its size'], ['Add sections', 'What else the page could carry'], ['Review', 'How it looks and whether it holds together'], ['Take it away', 'The file, or the command that makes a project']];
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -264,7 +263,7 @@ ${PURPOSES}
                   <div class="rux--form-item">
                     <fieldset class="rux--radio-button-group rux--radio-button-group--label-right rux--radio-button-group--vertical" id="bld-theme">
                       <legend class="rux--label">Default theme</legend>
-${THEMES.map(([v, l]) => `                      <div class="rux--radio-button-wrapper">
+${THEME_NAMES.map(([v, l]) => `                      <div class="rux--radio-button-wrapper">
                         <input id="bld-theme-${v}" class="rux--radio-button" type="radio" name="bld-theme" value="${v}"${v === 'g110' ? ' checked' : ''}>
                         <label for="bld-theme-${v}" class="rux--radio-button__label">
                           <span class="rux--radio-button__appearance"></span>

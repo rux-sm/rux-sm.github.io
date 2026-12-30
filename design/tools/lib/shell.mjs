@@ -90,14 +90,16 @@ export const PAGES = [
 // from /switcher.json and leaves it out where there is only the app the page
 // is, so its one entry here is what stays when that fetch fails.
 //
-// THE THEMES ARE GENERATED rather than pasted. Gray 110 is selected because
+// THE THEMES ARE GENERATED rather than pasted, in the order every list of them
+// keeps: rux's own, then Carbon's light to dark, then the borrowed ones from A
+// to Z. Gray 110 is selected because
 // a page ships `data-theme="g110"`, the theme a page opens in when nothing is
 // saved; js/profile.js selects whichever one
 // storage holds on load, and adds an option for each saved custom theme.
-const THEME_NAMES = [
+export const THEME_NAMES = [
+  ['rux-100', 'Rux 100'],
   ['white', 'White'], ['g10', 'Gray 10'], ['g90', 'Gray 90'], ['g100', 'Gray 100'], ['g110', 'Gray 110'],
-  ['geist-dark', 'Geist dark'], ['ant-dark', 'Ant dark'],
-  ['apple-light', 'Apple light'], ['apple-dark', 'Apple dark'], ['rux-100', 'Rux 100'],
+  ['ant-dark', 'Ant dark'], ['apple-light', 'Apple light'], ['apple-dark', 'Apple dark'], ['geist-dark', 'Geist dark'],
 ];
 
 const themeOptions = () => THEME_NAMES.map(([value, label]) =>

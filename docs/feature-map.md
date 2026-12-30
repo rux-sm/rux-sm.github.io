@@ -63,7 +63,7 @@ logged out at once.
 | :--- | :--- | :--- | :--- |
 | Upload photo, Remove photo | Profile | an account on this project; on the Scheduler's, staff | `account.js` |
 | Display name | Profile | — | `account/app.js` |
-| Theme | seven radios, fewer than the panel's select | — | `account/app.js` |
+| Theme | ten radios, the panel's themes in its order | — | `account/app.js` |
 | Log out | Account | a log-in | `account/app.js` |
 | Claude: Link key, Remove key, this month's spending | above Access on `/account/`, not on the Scheduler's | the owner | `account/claude.js`, `notes/ask/` |
 | Access | a table of people and apps, Discard and Save, and a question before a tick is taken away | the owner | `account/data.js` |

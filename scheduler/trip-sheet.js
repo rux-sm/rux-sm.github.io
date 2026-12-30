@@ -395,22 +395,17 @@
        the count its bar carries, in the bar's colour, so the disc on the bar
        and the list it counts read as one thing, and the list in a box of its
        own under it, apart from the updates. */
-    const facts = board.facts(bar);
-    const problems = facts?.problems ?? [];
-    const other = alertsOf(trip, facts).filter(a => !problems.some(p => p.words === a.words && p.go === a.go));
-    const alerts = [...problems, ...other];
+    const alerts = alertsOf(trip, board.facts(bar));
     const part = cls => row(cls);
-    /* One plain list under one heading: the bar's count heads Alerts, and the
-       broader needs follow in the same list, each its own icon: a mistake on
-       the board is the red slashed circle, and an alert or a need further
-       off the warning circle. A trip with needs only is headed Other needs. Each row
-       says where a press on it goes. */
+    /* One plain list under one heading, Alerts and its count, worst first,
+       each its own icon: a mistake on the board is the red slashed circle and
+       any other alert the warning circle. Each row says where a press on it
+       goes. */
     const needsLists = new Map();
     if (alerts.length && withNeeds) {
       const list = el('div', 'scheduler-card__needs-list');
       const needs = part('scheduler-card__needs');
-      const [name, count] = problems.length ? ['Alerts', problems.length] : ['Other needs', other.length];
-      needs.append(cardTitle(name, count), list);
+      needs.append(cardTitle('Alerts', alerts.length), list);
       card.appendChild(needs);
       for (const item of alerts) needsLists.set(item, list);
     }
@@ -418,8 +413,6 @@
     for (const a of withNeeds ? alerts : []) {
       const band = goes(row(a.row), a.go, a.words);
       if (a.spot) band.dataset.spot = a.spot;
-      const need = other.includes(a);
-      if (need) band.classList.add('scheduler-card__row--need');
       band.append(svgUse(a.row === 'scheduler-card__error' ? ALERT_ICON.error : ALERT_ICON.warning, '16', '0 0 32 32'),
         el('strong', null, a.words));
       if (a.row === 'scheduler-card__asks' && !reminded) {
@@ -544,7 +537,7 @@
     const post = postTripOf(trip);
     if (post) {
       updates.append(...postTripRows(post, 'scheduler-card', a => {
-        const band = goes(row('scheduler-card__close scheduler-card__row--need'), a.go, a.words);
+        const band = goes(row('scheduler-card__close'), a.go, a.words);
         band.dataset.spot = a.id;
         band.append(svgUse('#i-incomplete', '16', '0 0 32 32'), el('strong', null, a.words), el('span', 'scheduler-card__go', WARN_GO[a.go]));
         return band;

@@ -713,7 +713,7 @@
         { id: 'night-hour', key: 'night_hour', label: 'The next day, when out at or after (PM hour)' },
       ],
       'missing-alert': [
-        { id: 'missing-days', key: 'days', label: 'Show as an alert within (days of the trip)' },
+        { id: 'missing-days', key: 'days', label: 'List ahead of other paperwork within (days of the trip)' },
       ],
     };
     const drawTrips = () => {

@@ -24,11 +24,11 @@
                               handover stops it has passed, Short on hours'
                               words and whether it is seen out, or null.
    It hands back `{ bar, facts }`, `facts` being `{ needs, misfits,
-   overSeated, emptySeats, driverAlerts, hours, tells, problems }`, which the
+   overSeated, emptySeats, driverAlerts, hours, tells }`, which the
    trip's card reads.
 
-   `alertsOf(trip, facts)` is every alert the trip's card lists, which the
-   bar counts, `closeAlert(report)` what a trip that is back still asks
+   `alertsOf(trip, facts)` is every alert the trip's card lists, worst first,
+   which the bar counts, `closeAlert(report)` what a trip that is back still asks
    before the trip ran, and `cancelledTag()` a cancelled trip's mark.
    `tagsEl({ kind, number, legs, split })` is the leg's tag after the
    destination's name, and `chatTag(latest, alert)` the bar's one mark,
@@ -201,9 +201,8 @@
      age beside it, `latest` the newest update or null. A trip with
      something wrong has the bubble solid in the alert's colour with its mark,
      `alert` its `{ tone, name, words, count }`: red and the error's slash
-     for a mistake, yellow and the warning's "!" for a problem, for any other need the tip lists,
-     however far off the trip is, or for a trip back with nothing paid and
-     no PO. The mark keeps its tone on
+     for a mistake, yellow and the warning's "!" for any other alert, however
+     far off the trip is, or for a trip back with nothing paid and no PO. The mark keeps its tone on
      `data-tone`. A press opens the trip's tip, what is wrong first and then
      its updates, on a cancelled trip too. It has no hover label: its
      accessible name says both. */
@@ -222,19 +221,18 @@
     if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
     return chat;
   }
-  /* WHAT IS A PROBLEM ON THE BOARD: what can make the trip go wrong -- a bus
+  /* WHAT COMES FIRST AMONG A TRIP'S ALERTS, after its mistakes: what can make the trip go wrong -- a bus
      that does not fit, more passengers than seats, a seat with no driver
      inside fourteen days of departure, a driver who said no, must be told of
      a change or is short on hours, a partner not confirmed, and a bus out
      on a trip that is still unconfirmed, whose bar's green has taken the
-     place of the red that said so. The
-     paperwork the office works through on every trip -- the trip contact, a
-     confirmation, itinerary, PO, deposit, payment or balance waited on, a
-     hotel or an HOS form -- is the tip's Other needs, which the bar's mark
-     shows as a warning too. A partial PO is a problem: the trip reads as
-     confirmed and paid for while part of its price has nothing behind it.
-     So are a missing itinerary and a missing trip contact once the trip
-     leaves within the office's `missing-alert-v1` days. */
+     place of the red that said so. The paperwork the office works through on
+     every trip -- the trip contact, a confirmation, itinerary, PO, deposit,
+     payment or balance waited on, a hotel or an HOS form -- follows it, a
+     missing itinerary or trip contact ahead of the rest once the trip leaves
+     within the office's `missing-alert-v1` days. A partial PO comes first
+     too: the trip reads as confirmed and paid for while part of its price
+     has nothing behind it. */
   const PROBLEM_SPOTS = new Set(['seats', 'driver', 'uncovered', 'hours']);
   const MISSING = new Set(['itinerary', 'contact']);
   const MISSING_DAYS = 14;
@@ -243,7 +241,7 @@
     const days = Number(value?.days);
     missingDays = value?.days != null && Number.isInteger(days) && days >= 0 ? days : MISSING_DAYS;
   };
-  const isProblem = a => a.row === 'scheduler-card__error' || PROBLEM_SPOTS.has(a.spot) || !!a.due;
+  const rankOf = a => (a.row === 'scheduler-card__error' ? 0 : PROBLEM_SPOTS.has(a.spot) ? 1 : a.due ? 2 : 3);
   /* A confirmed trip with a price and nothing in hand: no PO, no deposit and
      no payment, as billing.js reads it, where a trip approved to run before
      it is paid has a rung of its own. A placeholder and a cancelled trip are
@@ -467,6 +465,18 @@
     item.append(mark, el('span', 'scheduler-crew__name', words));
     return item;
   }
+  /* ASSIGN VEHICLE, where the drivers go on a trip with no vehicle: a seat to
+     fill's plus and words, as a button, which data.js drops the free vehicles
+     from. */
+  function assignVehicleEl() {
+    const button = el('button', 'scheduler-bar__assign');
+    button.type = 'button';
+    button.dataset.assignVehicle = '';
+    const mark = el('span', 'scheduler-crew__mark scheduler-crew__mark--empty scheduler-placeholder');
+    mark.appendChild(glyphEl(EMPTY_SEAT));
+    button.append(mark, el('span', 'scheduler-crew__name scheduler-placeholder', `Assign ${vehicleWord(1)}`));
+    return button;
+  }
   /* What joins the line's first two seats: the swap arrows where one is a
      relief, who hands over with the other, "&" for a co-driver, who drives
      the whole way beside them. */
@@ -543,11 +553,7 @@
       if (n.done || n.short) continue;
       list.push({ row: 'scheduler-card__warn', go: n.id === 'hos' ? 'forms' : 'billing', spot: n.id, words: TODO_WORDS[n.id] ?? n.label });
     }
-    return list;
-  }
-
-  function problemsOf(trip, facts) {
-    return alertsOf(trip, facts).filter(isProblem);
+    return list.sort((a, b) => rankOf(a) - rankOf(b));
   }
 
   // A rolling fourteen-day departure window, independent of the week displayed.
@@ -555,9 +561,9 @@
   const NOBODY_NEAR = { trips: [], off: [], oos: [] };
 
   /* WHAT ONE BAR KNOWS OF ITS TRIP AND ITS BUS: `facts`, which the trip's
-     card reads, the problems the bar's alert counts, and the alert's tone,
-     an error where the bus does not fit or a due seat is empty, a warning
-     for any other problem or need, or none. */
+     card reads, the alerts the bar's mark says, and their tone, an error
+     where the bus does not fit or a due seat is empty, a warning for any
+     other, or none. */
   function factsOf(b, board) {
     const { trip, leg, assign } = b;
     const { driversById, busesById, statuses } = board;
@@ -633,7 +639,7 @@
     const stretchDone = c => c.role === 'relief-start' && c.swapStop != null && !!road?.passed.includes(String(c.swapStop));
     // Each seat still empty once the leg is due, named as the seat is: Driver missing, Relief end missing.
     const emptySeats = staffingDue(leg) ? crew.filter(c => c.needed && !stretchDone(c)).map(c => `${c.label} missing`) : [];
-    // The same seats on a leg further off than that, among the trip's other needs.
+    // The same seats on a leg further off than that, a warning.
     const openSeats = !staffingDue(leg) && leg.from > iso(new Date()) ? crew.filter(c => c.needed).map(c => `${c.label} missing`) : [];
     const partnerUnconfirmed = !placeholder && isCovered(assign) && !assign.partner_confirmed && staffingDue(leg)
       ? [`${partnerName(board.partnersById?.get(assign.partner_id))} not confirmed`] : [];
@@ -650,20 +656,13 @@
     // `tells` names the drivers to be told, for the bell on the bar menu's Call or text.
     const facts = { leg: leg.key, needs, misfits, seatClashes, apart, overSeated, emptySeats, openSeats, partnerUnconfirmed, outUnconfirmed, driverAlerts, hours: road?.hours ?? null, tells };
 
-    // One structured list feeds the bar's alert and the tip's Alerts group.
-    facts.problems = placeholder || trip.cancelled_at ? [] : problemsOf(trip, facts);
-    /* A later bus wears only its own problems, a bus that does not fit, a
+    // The list the trip's card heads Alerts, which a placeholder's and a cancelled trip's mark leaves out.
+    const all = placeholder || trip.cancelled_at ? [] : alertsOf(trip, facts);
+    /* A later bus wears only its own alerts, a bus that does not fit, a
        driver to tell or a partner to confirm; the trip's are on its first
        bus, and every bus's card lists them all. */
-    const own = later ? facts.problems.filter(a => a.row === 'scheduler-card__error' || a.spot === 'driver')
-      : facts.problems;
-    if (own.length) return { facts, problems: own, tone: own.some(a => a.row === 'scheduler-card__error') ? 'error' : 'warning' };
-    /* With no problem, the first bus wears the trip's other needs, the
-       paperwork its tip lists under Other needs, as a warning however far
-       off the trip is, so every trip's mark works the same. */
-    const other = placeholder || trip.cancelled_at || later ? []
-      : alertsOf(trip, facts).filter(a => !facts.problems.some(p => p.words === a.words && p.go === a.go));
-    return { facts, problems: other, tone: other.length ? 'warning' : null, name: other.length ? 'Other needs' : null };
+    const alerts = later ? all.filter(a => a.row === 'scheduler-card__error' || a.spot === 'driver') : all;
+    return { facts, alerts, tone: !alerts.length ? null : alerts.some(a => a.row === 'scheduler-card__error') ? 'error' : 'warning' };
   }
 
   function draw(b, board) {
@@ -729,10 +728,10 @@
     const kind = split ? (SHAPE.isPickup(trip, leg.key) ? 'pickup' : 'drop-off')
       : SHAPE.legOf(trip, leg.key)?.kind === 'one_way' ? 'one way' : null;
 
-    const { facts, problems, tone, name } = factsOf(b, board);
+    const { facts, alerts, tone } = factsOf(b, board);
     // A trip that is back raises no alert of its own, only what close-out still asks of its money.
     const report = cancelled ? null : window.SchedulerCloseOut.report(trip);
-    const alert = tone ? { tone, name, words: problems.map(a => a.words).join(' · '), count: problems.length } : closeAlert(report);
+    const alert = tone ? { tone, words: alerts.map(a => a.words).join(' · '), count: alerts.length } : closeAlert(report);
     const billed = cancelled ? null : billedTag(trip, report);
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     const legs = window.SchedulerWeek.legsOf(trip).length;
@@ -836,12 +835,14 @@
     if (trip.route_done_at) bar.dataset.routeDone = '';
 
     // The crew in role order, the partner covering the bus, or what the bar needs before it can have one.
-    const crew = assign ? crewOf(trip, assign, driversById, statuses, { riders: true }).filter(c => !(placeholder && c.needed)) : [];
+    const stage = stageOf(trip, leg, assign);
+    // A trip still to run with no vehicle asks for one ahead of its drivers, a placeholder for neither.
+    const wantsVehicle = !cancelled && !placeholder && stage !== 'back' && !isCovered(assign) && assign?.bus_id == null;
+    const crew = assign ? crewOf(trip, assign, driversById, statuses, { riders: true }).filter(c => !((placeholder || wantsVehicle) && c.needed)) : [];
     const partner = isCovered(assign) ? board.partnersById?.get(assign.partner_id) ?? null : null;
     const crewBox = el('span', 'scheduler-bar__crew');
     if (cancelled) crewBox.appendChild(noteEl('#i-error--outline', trip.cancellation_reason || 'No reason was written.', 'Reason'));
-    else if (!assign && !placeholder) crewBox.appendChild(noteEl('#i-bus', `Needs a ${vehicleWord(1)}`, 'Crew'));
-    const stage = stageOf(trip, leg, assign);
+    else if (wantsVehicle) crewBox.appendChild(assignVehicleEl());
     /* A RELIEF STANDS ON THE DAY THEY DRIVE, a relief at start on the
        leg's first day and a relief at end on its last, counted from the
        bar's first day; the driver and co-driver stand in the head. standCrew
@@ -946,6 +947,6 @@
   }
 
   window.SchedulerBar = {
-    draw, standCrew, placeName, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, CHAT_ALERT, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, officeDayOf,
+    draw, standCrew, placeName, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, CHAT_ALERT, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, officeDayOf,
   };
 })();

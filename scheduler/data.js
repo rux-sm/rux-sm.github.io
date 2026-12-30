@@ -1549,8 +1549,15 @@
       tip.append(trigger, pop);
       top.append(tip);
     } else {
-      top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name, r.partner.short_name)
-        : el('div', 'scheduler-row-head__num', r.cancelled ? 'Cancelled' : `No\n${vehicleNoun(1)}`));
+      const name = r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name, r.partner.short_name)
+        : el('div', 'scheduler-row-head__num', r.cancelled ? 'Cancelled' : `No\n${vehicleNoun(1)}`);
+      // Cancelled's glyph is the one its trips' tag and its shortcut wear.
+      if (!r.partner) {
+        const mark = svgUse(r.cancelled ? '#i-misuse--outline' : '#r-coach--side', '16', '0 0 32 32');
+        mark.classList.add('scheduler-row-head__num-icon');
+        name.prepend(mark);
+      }
+      top.append(name);
     }
     // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
     if (r.partner) {
@@ -1559,10 +1566,10 @@
       mark.appendChild(svgUse('#i-collaborate', '16', '0 0 32 32'));
       head.appendChild(mark);
     }
-    // The unassigned row's tile carries how many buses still want one, which `markHeads` writes.
+    // The unassigned row's tile counts the places with no bus, which `markHeads` writes.
     if (r.id === UNASSIGNED) {
       head.dataset.unassigned = '';
-      head.appendChild(openEl());
+      head.append(el('span', 'scheduler-row-head__count scheduler-row-head__count--open'), el('span', 'scheduler-row-head__count'));
     }
     if (!r.bus) head.title = r.partner ? `${r.partner.name}, a partner covering ${vehicleNoun(2)} with its own ${vehicleNoun(1)} and driver`
       : r.cancelled ? 'Cancelled trips, which open to be read' : `Trips with no ${vehicleNoun(1)} yet`;
@@ -2130,7 +2137,7 @@
   }
 
   /* The marks beside the bus numbers, for the out-of-service days in view,
-     and the unassigned row's count, for the buses with none in the same
+     and the counts on the unassigned and Cancelled rows' tiles in the same
      days: those of the board's label. */
   function markHeads() {
     if (!stripStart || stripBare) return;
@@ -2138,7 +2145,7 @@
     const first = daysBetween(stripStart, cursor), past = first + inView();
     for (const row of stripRows) {
       if (row.bus) markOutOfService(row.head, row.windows.filter(w => clip(w.start_date, w.end_date, cursor, to)));
-      if (row.unassigned) markOpen(row.head, row.items.filter(item => item.b && item.start < past && item.end > first).length);
+      if (row.unassigned) markOpen(row.head, row.items.filter(item => item.b && item.start < past && item.end > first));
       if (row.cancelled) markCancelled(row.head, row.items.filter(item => item.b && item.start < past && item.end > first));
     }
   }
@@ -2157,34 +2164,32 @@
     hide.addEventListener('click', () => setShowCancelled(false));
     return hide;
   }
+  // Whether the Cancelled row stands before its trips are read.
+  const cancelledUnread = () => showCancelled && !stripData?.cancelled;
   function markCancelled(head, items) {
     const n = new Set(items.map(item => String(item.b.trip.id))).size;
-    head.querySelector('.scheduler-row-head__count').textContent = n ? `${n} in these days` : 'None in these days';
+    head.querySelector('.scheduler-row-head__count').textContent = cancelledUnread() ? 'Loading…' : n ? `${n} in these days` : 'None in these days';
   }
-  /* The unassigned row's count: the bus with its alert and how many buses a
-     trip still wants, one for each empty place on a leg however many days
-     it runs. app.css draws it on the tile's last row in amber, and nothing
-     while none wants one in those days. */
-  function openEl() {
-    const box = el('span', 'scheduler-row-head__open');
-    box.setAttribute('role', 'img');
-    box.hidden = true;
-    box.append(svgUse('#r-bus--alert', '16', '0 0 32 32'), el('span', 'scheduler-row-head__open-count'));
-    return box;
-  }
-  function markOpen(head, count) {
-    const box = head.querySelector('.scheduler-row-head__open');
-    if (!box) return;
-    box.hidden = !count;
-    box.setAttribute('aria-label', `${count} ${count === 1 ? 'place' : 'places'} with no ${vehicleNoun(1)} yet`);
-    box.querySelector('.scheduler-row-head__open-count').textContent = String(count);
+  /* The unassigned row's counts, one for each empty place on a leg however
+     many days it runs: the buses trips still want, in amber, then the
+     placeholders, in the quiet ink since they only hold their days. A count
+     of none is hidden. */
+  function markOpen(head, items) {
+    const held = items.filter(item => window.SchedulerBilling.placeholder(item.b.trip)).length;
+    const open = items.length - held;
+    const [openEl, heldEl] = head.querySelectorAll('.scheduler-row-head__count');
+    openEl.hidden = !open;
+    openEl.textContent = `${open} to assign`;
+    heldEl.hidden = !held;
+    heldEl.textContent = `${held} ${held === 1 ? 'placeholder' : 'placeholders'}`;
   }
   /* THE DAYS NOT YET READ show the loading skeleton near the view: a
      placeholder across them in each row's first lane, as the page's first
-     skeleton draws one, until the read bringing their trips lands. Written
-     again only where the stretches change, which a scroll asks for once a
-     week of travel; null is a print no stretches have, so the next call
-     writes. */
+     skeleton draws one, until the read bringing their trips lands. The
+     Cancelled row shows a card on every day, as its trips are mostly a day's,
+     until they are read. Written again only where the stretches change, which
+     a scroll asks for once a week of travel; null is a print no stretches
+     have, so the next call writes. */
   let unreadPrint = null, unreadAt = null;
   function markUnread(days = viewDays()) {
     if (!stripStart || !days || stripBare) return;
@@ -2193,12 +2198,14 @@
     const near = [Math.max(0, Math.floor(days[0]) - 2 * NEAR_VIEW), Math.min(length, Math.ceil(days[1]) + 2 * NEAR_VIEW)];
     const [from, to] = stripData ? heldOf(stripData).map(d => daysBetween(stripStart, d)) : [length, -1];
     const stretches = [[near[0], Math.min(near[1], from)], [Math.max(near[0], to + 1), near[1]]].filter(([a, b]) => b > a);
-    const print = stretches.join(';');
+    const unread = cancelledUnread();
+    const print = `${unread}|${stretches.join(';')}`;
     if (print === unreadPrint) return;
     unreadPrint = print;
+    const eachDay = unread ? Array.from({ length: Math.max(0, near[1] - near[0]) }, (_, i) => [near[0] + i, near[0] + i + 1]) : [];
     for (const row of stripRows) {
       row.track.querySelectorAll(':scope > .scheduler-skeleton-bar').forEach(node => node.remove());
-      row.track.prepend(...stretches.map(([a, b]) => {
+      row.track.prepend(...(row.cancelled && unread ? eachDay : stretches).map(([a, b]) => {
         const node = el('div', 'scheduler-skeleton-bar rux--skeleton__placeholder');
         node.style.setProperty('--scheduler-start', a);
         node.style.setProperty('--scheduler-span', b - a);
@@ -2353,7 +2360,7 @@
      be on screen: its name from the vehicle the strip drew, "Coach 218".
      `null` is the unassigned row, which has none. */
   function busLabel(busId) {
-    if (!busId) return 'Unassigned';
+    if (!busId) return `the No ${vehicleNoun(1)} row`;
     const bus = stripRows.find(r => r.bus && String(r.bus.id) === String(busId))?.bus;
     return String(bus?.number ?? '').trim() ? vehicleFullName(bus) : `its previous ${vehicleNoun(1)}`;
   }
@@ -2364,8 +2371,8 @@
      notice, so the next one drops the offer and only the last move is
      undoable. The offer has no timer, so it cannot vanish while being read, and
      the undo ends on a plain notice, so the pair cannot ping-pong. */
-  function offerUndo(assignmentId, tripId, movedTo, backTo, label, real) {
-    toast('success', 'Trip moved', `Undo puts it back on ${label}.`, {
+  function offerUndo(assignmentId, tripId, movedTo, backTo, label, real, title) {
+    toast('success', title, `Undo puts it back on ${label}.`, {
       label: 'Undo',
       onClick: async () => {
         toast('working', 'Putting the trip back…', `Moving it to ${label}.`);
@@ -2402,6 +2409,8 @@
     const { tripId, leg, slot } = bar.dataset;
     const fromBus = bar.dataset.busId || null;
     const label = busLabel(fromBus);
+    // A trip given its first bus leaves the foot of the board, so the notice says which bus has it.
+    const title = !fromBus && toBus ? `Trip assigned to ${busLabel(toBus)}` : 'Trip moved';
     const real = realOf(roadAssign(bar));
     schEl.setAttribute('aria-busy', 'true');
     // An empty slot's row goes on its bar's route, or by its word on a trip read without its legs.
@@ -2439,8 +2448,8 @@
         /* An undo is offered only for a bar still on the board: the week may
            have changed while the move was written, and an undo there would
            move a trip nobody is looking at. */
-        if (landed) offerUndo(assignmentId, tripId, toBus, fromBus, label, real);
-        else toast('success', 'Trip moved');
+        if (landed) offerUndo(assignmentId, tripId, toBus, fromBus, label, real, title);
+        else toast('success', title);
       },
     };
   }
@@ -2453,10 +2462,12 @@
     if (bar) openPanel(bar);
   }
 
+  // The buttons on a bar, whose press is their own: it lifts no trip and opens none.
+  const BAR_BUTTONS = '[data-card-opener], [data-back-ask], [data-assign-vehicle]';
   function installDrag(bar) {
     if (!bar.dataset.tripId) return;
     bar.addEventListener('pointerdown', down => {
-      if (down.button !== 0 || down.target.closest('[data-card-opener], [data-back-ask]')) return;
+      if (down.button !== 0 || down.target.closest(BAR_BUTTONS)) return;
       // A trip that cannot be carried opens its menu once a finger has held it.
       if (carryTrip(bar, down) === null && down.pointerType === 'touch' && !barsInHand) holdBar(bar, down);
     });
@@ -15036,10 +15047,26 @@
     e.stopPropagation();
     openBackDialog(bar);
   });
+  /* Assign vehicle drops the free buses from its bar, a second press puts them
+     away, and what is selected stays as it is. The trip open in the editor is
+     given its bus there, on its Assign tab, as its bars are locked. */
+  gridEl.addEventListener('click', e => {
+    const opener = e.target.closest('[data-assign-vehicle]');
+    const bar = opener?.closest('.scheduler-bar[data-trip-id]');
+    if (!bar) return;
+    e.stopPropagation();
+    if (pickFor?.slot === opener) { window.Rux?.menu?.close?.(pickMenu); return; }
+    if (isEditorTrip(bar)) { openOnTab(bar, 'fleet'); return; }
+    if (!client) return;
+    // The selected trip's card waits until the list shuts, as it does for the bar's menu.
+    menuHidesCard = true;
+    placeBarOpen();
+    openPick('bus', bar, opener);
+  });
   // A double-click on a trip opens it, as Enter does; its first click selected it.
   gridEl.addEventListener('dblclick', e => {
     const bar = e.target.closest('.scheduler-bar[data-trip-id]');
-    if (!bar || bar !== selectedBar() || e.target.closest('[data-card-opener], [data-back-ask]')) return;
+    if (!bar || bar !== selectedBar() || e.target.closest(BAR_BUTTONS)) return;
     window.getSelection?.()?.removeAllRanges();
     openSelected();
   });
@@ -15480,7 +15507,7 @@
      `data-shortcut` each carries, in the menu's order. */
   const viewMenu = document.getElementById('scheduler-view-menu');
   const viewTrigger = document.getElementById('scheduler-view-trigger');
-  const shortcutRows = [...viewMenu?.querySelectorAll(':scope > [data-shortcut]') || []];
+  const shortcutRows = [...viewMenu?.querySelectorAll('[data-shortcut]') || []];
   const SHORTCUTS = shortcutRows.map(row => row.dataset.shortcut);
   /* `weekStart` is the week's first day, one of week.js's WEEK_STARTS.
      `sunday` is the key it replaced, still written beside it so a tab running
@@ -15521,18 +15548,38 @@
     item.querySelector('.rux--menu-item__selection-icon')?.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
   };
 
-  /* CANCELLED, the check in the ⋮'s Show for the row of cancelled trips under
-     No bus. Like every toggle in the bar it starts off on each load and is
-     not kept with the view. Turning it on reads the cancelled trips with the
-     week, so the board is drawn afresh. */
+  /* CANCELLED, the check in the ⋮'s Show, and its shortcut, for the row of
+     cancelled trips under No bus. Like every toggle in the bar it starts off
+     on each load and is not kept with the view. The row comes and goes at
+     once, drawn from the week held; turned on, it is brought into view and
+     `readCancelled` reads its trips, the row showing the loading skeleton
+     where none are held. */
   const cancelledRow = document.getElementById('scheduler-menu-cancelled');
   function setShowCancelled(on) {
     showCancelled = on;
     if (cancelledRow) tickItem(cancelledRow, on);
-    stripData = null;
-    show();
+    if (toolbarEl) pressToggle(shortcutButton('cancelled'), on);
+    cancelledOwed = cancelledSought = on;
+    // A week in motion, or one not held, is drawn by the read that brings it.
+    if (!drawHeld()) { stripData = null; show().then(revealCancelled); return; }
+    if (!on) return;
+    revealCancelled();
+    readInTurn();
   }
-  cancelledRow?.addEventListener('click', () => setShowCancelled(!showCancelled));
+  /* Scrolls the board down to the Cancelled row, its last, once the row has
+     opened to its lanes. It is asked as the row is turned on and again as its
+     trips land, which may stack it taller, unless the board was touched in
+     between: then it is the reader's. */
+  let cancelledSought = false;
+  async function revealCancelled() {
+    const track = stripBare ? null : stripRows.find(r => r.cancelled)?.track;
+    if (!track) return;
+    await Promise.allSettled(track.getAnimations().map(a => a.finished));
+    if (!cancelledSought || !track.isConnected) return;
+    const by = downBy(track.closest('.scheduler-section'));
+    if (by) schEl.scrollTo({ left: schEl.scrollLeft, top: schEl.scrollTop + by, behavior: boardStill() ? 'instant' : 'smooth' });
+  }
+  for (const touch of ['wheel', 'pointerdown', 'keydown']) schEl.addEventListener(touch, () => { cancelledSought = false; }, { passive: true });
 
   /* A ROW OF THE ⋮ AND ITS SHORTCUT ON THE BAR DO ONE THING, `run`, handed the
      button the focus goes back to: the shortcut itself, or a row's ⋮. */
@@ -15541,6 +15588,7 @@
     shortcutRows.find(row => row.dataset.shortcut === name)?.addEventListener('click', () => { closeViewMenu(); run(viewTrigger); });
     toolbarEl?.querySelector(`[data-shortcut="${name}"]`)?.addEventListener('click', e => run(e.currentTarget));
   }
+  onShortcut('cancelled', () => setShowCancelled(!showCancelled));
 
   /* BAR SHORTCUTS, a check for each row that can have a button on the bar, in
      the row's own words. The bar follows each press, and the choice is kept
@@ -16190,7 +16238,7 @@
       else if (updateLost) toast('warning', 'Saved, but the update was not added.', 'Add it from the card.');
       else if (unlinked.length) toast('warning', creating ? 'Trip created.' : 'Saved.',
         `${unlinked.join(', ')} was not added to Contacts.`);
-      else if (creating) toast('success', onBus ? `Trip created on its ${vehicleNoun(1)}.` : `Trip created. It is in the Unassigned row until it has a ${vehicleNoun(1)}.`);
+      else if (creating) toast('success', onBus ? `Trip created on its ${vehicleNoun(1)}.` : `Trip created. It is in the No ${vehicleNoun(1)} row until it has one.`);
       else toast('success', fields ? `Saved ${fields} change${fields === 1 ? '' : 's'}.` : 'Saved.');
       offerListUpdates(tripId, savedCustomerId, offers);
       return true;
@@ -16509,6 +16557,8 @@
     if (item.id !== 'scheduler-bar-menu-open' && !barMenuFromScreen) cardAwayFor = barKey(bar);
     window.Rux?.menu?.close?.(barMenu);
     barMenu.hidden = true;
+
+    if (item.dataset.moveBus) { giveBus(bar, item.dataset.moveBus); return; }
 
     const line = item.closest('[data-menu-seat]');
     if (line) { pressSeatItem(bar, line, item); return; }
@@ -17735,6 +17785,11 @@
      fill opens its ranked drivers. The trip open in the editor has none,
      since the editor holds its drivers, nor has a cancelled one. */
   const barSeats = document.getElementById('scheduler-bar-menu-seats');
+  /* Whether a trip with no bus can be given one from the board: logged in,
+     and not the trip open in the editor, one being saved, one that is back or
+     a cancelled one. */
+  const wantsBus = bar => !!client && !bar.dataset.busId && !bar.dataset.partnerId && bar.dataset.cancelled == null
+    && !isEditorTrip(bar) && !bar.classList.contains('scheduler-bar--saving') && !bar.classList.contains('scheduler-bar--back');
   // The check's column shows only in a menu with choices to check, so a list of drivers or seats starts at its icons.
   const subMenu = (label, items, cls = '') => {
     const menu = el('ul', `rux--menu rux--menu--sm rux--menu--with-icons scheduler-bar-menu ${cls}`.trim());
@@ -17767,6 +17822,13 @@
         sub: c.needed ? driversMenu(label) : seatActions(bar, found, c, writes, fills),
       });
     }).filter(Boolean);
+    // Over the drivers, the buses free for a trip with none, a placeholder too, whose bar does not ask for one.
+    if (wantsBus(bar)) {
+      const label = `Assign ${vehicleNoun(1)}`;
+      const buses = subMenu(label, [], 'scheduler-long-menu');
+      fillBusItems(bar, buses);
+      lines.unshift(menuItem(label, { bare: true, data: { menuVehicle: '' }, icon: '#i-add', sub: buses }));
+    }
     barSeats.replaceChildren(...lines);
     barSeats.parentElement.hidden = !lines.length;
   }
@@ -17872,7 +17934,7 @@
       recordBusChange(tripId, fromBus, null);
       await drawBusMove(tripId, assignmentId, null);
       refreshEditor(assignmentId);
-      toast('success', `Taken off its ${vehicleNoun(1)}. It is in the Unassigned row.`);
+      toast('success', `Taken off its ${vehicleNoun(1)}. It is in the No ${vehicleNoun(1)} row.`);
     } catch (err) {
       toast('error', `The trip was not moved. ${err.message}`);
     }
@@ -19699,12 +19761,15 @@
         : uploadAsked(bar.dataset.tripId, 'Itinerary', barLeg(bar), barRoute(bar))) },
   ];
   /* THE LISTS DROPPED FROM THE TRIP'S SCREEN: the Driver seat's drivers,
-     from its Driver row, and the vehicles, from its Bus row. */
+     from its Driver row, and the vehicles, from its Bus row, which Assign
+     vehicle on a board's bar drops too. */
   const pickMenu = document.getElementById('scheduler-pick-menu');
   let pickFor = null;
   function openPick(kind, bar, slot) {
     if (!pickMenu) return;
     const filled = kind === 'driver' ? fillAssignItems(seatToFill(bar), pickMenu) : fillBusItems(bar, pickMenu);
+    // Only the drivers' list checks one, whoever has the seat now.
+    pickMenu.classList.toggle('rux--menu--with-selectable-items', kind === 'driver');
     pickFor = { kind, bar, slot };
     slot.setAttribute('aria-expanded', 'true');
     popMenuAt(pickMenu, { target: slot }, slot, { grows: !!filled });
@@ -19736,15 +19801,27 @@
       else if (item.hasAttribute('data-assign-remove')) removeDriver(bar);
       return;
     }
-    const write = startBusMove(bar, item.dataset.moveBus);
+    await giveBus(bar, item.dataset.moveBus);
+  });
+  /* Moves a bar's trip to the bus picked from a list, saved as a drop is. A
+     read can draw the board again while the list is open, so the bar is found
+     afresh, and a trip somebody has moved since is left where they put it. */
+  async function giveBus(bar, busId) {
+    const now = bar.isConnected ? bar : findBar(barRef(bar));
+    if (!now || (now.dataset.busId || null) !== (bar.dataset.busId || null)) {
+      toast('info', 'That trip has changed, so it was not moved.');
+      return;
+    }
+    const write = startBusMove(now, busId);
     write.hold();
     await write.end();
-  });
+  }
   pickMenu?.addEventListener('rux:menu-closed', e => {
     if (e.target !== pickMenu) return;
     pickMenu.hidden = true;
     pickFor?.slot.setAttribute('aria-expanded', 'false');
     pickFor = null;
+    if (menuHidesCard) { menuHidesCard = false; placeBarOpen(); }
   });
   /* The vehicles a trip can move to, in the board's order, so grouped by
      type: the free ones, each with its type's drawing or initial and its
@@ -21066,7 +21143,7 @@
         row(icon(BusHead.ENGINE_SIGN.idle), `Idling, before how long: amber past ${BusHead.IDLE_MS / 60e3} minutes.`),
         row(icon(BusHead.ENGINE_SIGN.off), 'The engine is off, before how long.'),
         row(icon(BusHead.ENGINE_SIGN.none), 'No signal, before how long since the bus was heard from.'),
-        row(line('#r-gas-station--tint', 'low'), `The fuel: the pump fills as far as the tank, and turns orange at ${BusHead.FUEL.low}% and red at ${BusHead.FUEL.critical}%.`),
+        row(line('#r-gas-station--tint', 'low'), `The fuel, in percent: it and the pump turn orange at ${BusHead.FUEL.low}% and red at ${BusHead.FUEL.critical}%.`),
         row(line('#r-engine--tint', 'warning'), 'Something is wrong with the bus itself, in its tip. Red is an engine stop lamp, an unsafe inspection, a critical DEF or out of service.'),
         row(line('#r-document--tint', 'warning'), 'A paper expires within 45 days, red once one has expired. On a green bus each of these is filled with its colour.'),
         row(swatch('green'), 'Green while the bus is out on a trip, as its bar is.'),
@@ -21777,9 +21854,11 @@
   }
 
   /* The reads, one at a time: the week `show` asks for, and between those the
-     live changes waiting. A live change never sets `readAgain`, which is a
+     Cancelled row's trips as it is turned on and the live changes waiting. A live change never sets `readAgain`, which is a
      newer ask for the week and what lets a failed week read stay quiet. */
   let weekOwed = false;
+  // The Cancelled row was turned on, and no read since has brought its trips.
+  let cancelledOwed = false;
   function readInTurn() {
     if (reading) { if (weekOwed) readAgain = true; return reading; }
     reading = (async () => {
@@ -21787,8 +21866,9 @@
         do {
           readAgain = false;
           if (weekOwed) { weekOwed = false; await readWeek(); }
+          else if (cancelledOwed) await readCancelled();
           else await readLive();
-        } while (readAgain || weekOwed || livePending());
+        } while (readAgain || weekOwed || cancelledOwed || livePending());
       } finally {
         reading = null;
       }
@@ -21915,6 +21995,35 @@
     if (!holds(cursor)) return;
     if (barsInHand) { drawOwed = true; return; }
     drawBoard(data);
+  }
+
+  /* Reads the cancelled trips alone, for the days held, into the payload held.
+     Where none were held nothing else on the board changes, so the strip
+     takes them where it stands; a failed read turns the row off again. */
+  async function readCancelled() {
+    cancelledOwed = false;
+    if (!showCancelled || !cached) return;
+    const { weekStart, weekEnd, reach } = cached.data;
+    let cancelled;
+    try {
+      cancelled = await withTimeout(cancelledIn(windowOf(weekStart, weekEnd, reach ?? NEAR_DAYS)).order('start_date').then(rowsOf));
+    } catch (e) {
+      if (!showCancelled) return;
+      setShowCancelled(false);
+      say('error', 'Could not load the cancelled trips', String(e?.message ?? e));
+      return;
+    }
+    if (!showCancelled) return;
+    const first = !cached.data.cancelled;
+    const data = { ...cached.data, cancelled };
+    if (stripData && !first) takeRead(data, cached.centre);
+    else {
+      cached = { data, centre: cached.centre };
+      keepHome();
+      if (!stripData || !swapStrip(data, [0, daysBetween(stripStart, stripEnd)])) drawHeld();
+    }
+    await revealCancelled();
+    cancelledSought = false;
   }
 
   /* Nothing is redrawn under someone's hands. A week or a bar being dragged, an open
@@ -22199,7 +22308,7 @@
     try {
       // This read covers the live changes waiting.
       liveTrips.clear();
-      liveWindows = liveListsAsked = false;
+      liveWindows = liveListsAsked = cancelledOwed = false;
       const wide = ahead || held;
       const data = await read(asked, wide ? STRIP_REACH : NEAR_DAYS);
       // A narrow read is followed by a wide one, unless a newer ask is waiting, which will be.
@@ -22384,7 +22493,9 @@
      events back from a free page, and by a timer, since events joined over a
      freeze are stamped as if they paused. The timer goes by ticks of
      DIAL_TICK_MS, and one late by more than another says the page was frozen
-     and waits for the next: events a freeze held back come at once after it.
+     and may hold events back. The browser hands those over by its next frame,
+     so a frame and one more tick with none is a pause, however late they are:
+     a page busy drawing the month just turned to may have no tick on time.
      Fingers slow and speed up within one swipe, and leave the pad with a
      jolt, so no push counts for DIAL_HOLD_MS after a step. A wheel turned up
      and down without shift is the page's and passes by. */
@@ -22393,17 +22504,25 @@
   const DIAL_SPAN_MS = 80, DIAL_PUSH_SPANS = 2, DIAL_PUSH = 2, DIAL_PUSH_MIN = 0.3; // the last in px per ms
   const newRun = { sum: 0, way: 0, back: 0, stepped: 0, px: 0, ms: 0, slowest: Infinity, fast: 0, fastPx: 0 };
   const run = { ...newRun, at: 0 };
-  let pauseTimer = 0, paused = false;
-  // Sets `paused` once the page has had no event for a pause, counted from `since`, the last one's.
-  function watchForPause(since = performance.now()) {
+  let pauseTimer = 0, pauseFrame = 0, paused = false;
+  // Sets `paused` once the page has had no event for a pause, counted from now, the last one's.
+  function watchForPause() {
     clearTimeout(pauseTimer);
+    cancelAnimationFrame(pauseFrame);
     paused = false;
-    const due = performance.now() + DIAL_TICK_MS;
-    pauseTimer = setTimeout(() => {
-      const now = performance.now();
-      if (now - since < DIAL_PAUSE_MS || now - due > DIAL_TICK_MS) watchForPause(since);
-      else paused = true;
-    }, DIAL_TICK_MS);
+    const since = performance.now();
+    const pause = () => { paused = true; };
+    const tick = () => {
+      const due = performance.now() + DIAL_TICK_MS;
+      pauseTimer = setTimeout(() => {
+        const now = performance.now();
+        // A late tick and the one after its frame are a pause's length or more between them.
+        if (now - due > DIAL_TICK_MS) pauseFrame = requestAnimationFrame(() => { pauseTimer = setTimeout(pause, DIAL_TICK_MS); });
+        else if (now - since < DIAL_PAUSE_MS) tick();
+        else pause();
+      }, DIAL_TICK_MS);
+    };
+    tick();
   }
   function dialWheel(e) {
     const across = Math.abs(e.deltaX) >= Math.abs(e.deltaY);

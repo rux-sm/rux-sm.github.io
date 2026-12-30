@@ -175,7 +175,7 @@ const STATE_CODES = { '#i-radio-button': 'ASGN', '#i-pending--filled': 'SENT', '
   '#r-duty--driving': 'D', '#r-duty--on': 'ON', '#r-duty--yard': 'YM', '#r-duty--sleeper': 'SB', '#r-duty--off': 'OFF', '#r-duty--personal': 'PC', '#r-duty--none': '?' };
 const codeOf = p => p ? STATE_CODES[[...p.walk()].find(n => n.tagName === 'USE')?.getAttribute('href')] ?? null : null;
 const badgeOf = p => p?.querySelector('svg')?.dataset.badge ?? null;
-// The alert a bar's Updates mark wears for a problem, its colour and its words; paperwork further off is none.
+// The alert a bar's Updates mark wears, its colour and its words.
 const mark = bar => {
   const m = bar.querySelector('.scheduler-bar__chat');
   const said = m?.getAttribute('aria-label') ?? '';
@@ -212,9 +212,9 @@ expect('one way wears its arrow in a tag right after the destination\'s name, no
 expect('a split\'s drop-off points down and its pickup up, its arrows saying which leg without a number; a round trip of one leg wears none',
   [...drawn('trip-bar', 'Drop-off and pickup'), ...drawn('trip-bar', 'Colours').slice(0, 1)].map(b => [kindOf(b), text(b, '.scheduler-bar__tag-word')]),
   [[['#i-download', 'Drop-off'], null], [['#i-upload', 'Pickup'], null], [null, null]]);
-expect('three buses: no bar says which of them it is, and the third needs a vehicle',
+expect('three buses: no bar says which of them it is, and the third asks for a vehicle',
   drawn('trip-bar', 'More than one vehicle').map(b => [has(b, '.scheduler-bar__tags'), text(b, '.scheduler-bar__crew .scheduler-crew__name')]),
-  [[false, 'Marco'], [false, 'Lena'], [false, 'Needs a vehicle']]);
+  [[false, 'Marco'], [false, 'Lena'], [false, 'Assign vehicle']]);
 expect('three routes: each bar\'s route name leads the customer\'s, and who booked after them, the destination stands alone',
   drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].map(n => n.textContent)]),
   [['San Antonio', ['Riverbend HS', 'Riverbend School District', 'Dana Flores']], ['San Antonio', ['Oakmont HS', 'Riverbend School District', 'Dana Flores']], ['San Antonio', ['Westlake HS', 'Riverbend School District', 'Dana Flores']]]);
@@ -282,7 +282,7 @@ expect('a relief stands on the day they get off or on, after the swap arrows, an
 expect('with the head on a relief\'s day, today while the bus is out, they stand in it in the order they drive, and one whose day it is not stays on theirs',
   drawn('crew', 'Co-driver and relief').map(b => { Bar.standCrew(b, 1); return lineOf(b); }),
   [[['0', ['⇄ relief-start'], null], ['head', ['driver', 'co-driver', 'relief-end'], '+1']]]);
-expect('a leg with no vehicle says so', drawn('trip-bar', 'Needs a vehicle').map(b => text(b, '.scheduler-bar__crew .scheduler-crew__name')), ['Needs a vehicle']);
+expect('a leg with no vehicle asks for one with a button', drawn('trip-bar', 'Needs a vehicle').map(b => text(b, '.scheduler-bar__crew > [data-assign-vehicle] > .scheduler-crew__name')), ['Assign vehicle']);
 
 console.log('\n  The crew');
 // The href of the symbol a mark draws: its svg's one <use>.
@@ -361,12 +361,11 @@ expect('a filled seat\'s answer is named for a screen reader, and an empty one r
 console.log('\n  Alerts');
 const alerts = ['A hotel to book', 'No one to call on the day', 'More passengers than seats', 'A driver said no', 'A driver to tell',
   'Hours of service', 'The wrong type of vehicle', 'A vehicle short of a need', 'Both', 'Nothing paid'];
-// Paperwork, the money among it, is the card's and the to do list's; a missing trip contact is the badge's once the trip is close, as these samples are.
-expect('a problem puts the alert\'s dot on the Updates mark in its colour, and paperwork none', alerts.map(n => mark(drawn('alerts', n)[0])), [
-  null, 'amber Trip contact missing', 'amber More passengers than seats: 52 passengers and 49 seats',
-  'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed',
-  'red Sleeper needed · Trip contact missing', null]);
-expect('a later vehicle of a leg wears only its own problems: a misfit or a driver, not the trip\'s',
+expect('every alert, paperwork too, puts its mark on the Updates bubble in the worst one\'s colour', alerts.map(n => mark(drawn('alerts', n)[0])), [
+  'amber Hotel booking pending', 'amber Trip contact missing', 'amber More passengers than seats: 52 passengers and 49 seats',
+  'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', 'amber HOS form pending', 'red Coach needed', 'red Sleeper needed',
+  'red Sleeper needed · Trip contact missing', 'amber PO, deposit or payment pending']);
+expect('a later vehicle of a leg wears only its own alerts: a misfit or a driver, not the trip\'s',
   alerts.map(n => mark(drawn('alerts', n, true)[0])), [
   null, null, null, 'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed', 'red Sleeper needed', null]);
 expect('each empty seat inside fourteen days is an alert the badge counts',
@@ -384,12 +383,12 @@ expect('each empty seat inside fourteen days is an alert the badge counts',
   const leg = Week.legByKey(trip, Week.legsOf(trip)[0].key, assign.route_id ?? null);
   const draw = roadOf => Bar.draw({ trip, leg, slot: 0, nth: 1, lane: 0, assign, place: { start: 0, span: 1 } }, { ...data, roadOf }).facts;
   expect('an empty relief at start whose handover stop the bus has passed asks for nobody, and a crew short on hours is a warning the alert counts',
-    [draw(() => null).emptySeats, draw(() => ({ passed: [String(swap.id)], hours: 'Can leave 3:11p' })).problems.map(a => [a.row, a.spot, a.words])],
+    [draw(() => null).emptySeats, Bar.alertsOf(trip, draw(() => ({ passed: [String(swap.id)], hours: 'Can leave 3:11p' }))).filter(a => ['driver', 'hours'].includes(a.spot)).map(a => [a.row, a.spot, a.words])],
     [['Co-driver missing', 'Relief start missing', 'Relief end missing'],
       [['scheduler-card__error', 'driver', 'Co-driver missing'], ['scheduler-card__error', 'driver', 'Relief end missing'],
         ['scheduler-card__warn', 'hours', 'Short on hours: Can leave 3:11p']]]);
 }
-expect('an empty seat further off is one of the trip\'s other needs',
+expect('an empty seat further off is a warning',
   Bar.alertsOf({}, { openSeats: ['Driver missing'] }).filter(a => a.spot === 'seat-open').map(a => [a.row, a.words]), [['scheduler-card__asks', 'Driver missing']]);
 expect('the alert is the Updates mark at the destination row\'s end, the bubble solid with its own mark in its own colour', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => {
     const chat = drawn('alerts', n)[0].querySelector('.scheduler-bar__dest > .scheduler-bar__end:last-child > .scheduler-bar__chat');
@@ -430,7 +429,7 @@ expect('a mark with an alert says its alerts first and then its updates, and its
     const badge = drawn('alerts', n)[0].querySelector('.scheduler-bar__chat');
     const said = badge.getAttribute('aria-label');
     return [badge.tagName, said.startsWith('Alerts:') && said.includes('. Updates: '), badge.getAttribute('aria-expanded')];
-  }), Array.from({ length: 7 }, () => ['BUTTON', true, 'false']));
+  }), alerts.map(() => ['BUTTON', true, 'false']));
 // Four months off, with an update written today: the follow-up does not ask, and the money still does.
 const far = new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10);
 const unpaidTrip = (more = {}) => ({ id: 'np', confirmed: true, quoted_price: 4885, contract_status: 'Signed', start_date: far, end_date: far,
@@ -441,8 +440,8 @@ expect('a confirmed trip with nothing paid is a need on its card however far off
   [money(unpaidTrip()), money(unpaidTrip({ deposit_amount: 500, trip_payments: [{ amount: 500, date: far }] })),
     money(unpaidTrip({ po_received: true, po_amount: 4885 })), money(unpaidTrip({ confirmed: false })), money(unpaidTrip({ quoted_price: 0 }))],
   [['PO, deposit or payment pending'], [], [], [], []]);
-const counted = t => Bar.problemsOf(t, {}).map(a => a.words);
-expect('a partial PO is a problem the bar counts however far off it leaves, until a PO or payment covers the rest',
+const counted = t => Bar.alertsOf(t, {}).map(a => a.words);
+expect('a partial PO is an alert however far off it leaves, until a PO or payment covers the rest',
   [counted(unpaidTrip({ po_received: true, trip_pos: [{ amount: 3910 }] })),
     counted(unpaidTrip({ po_received: true, trip_pos: [{ amount: 3910 }], trip_payments: [{ amount: 975, date: far }] })),
     counted(unpaidTrip({ po_received: true, po_amount: 4885 }))],
@@ -451,30 +450,29 @@ expect('a partial PO is a problem the bar counts however far off it leaves, unti
 const bare = (more = {}) => unpaidTrip({ trip_contacts: [], itinerary_not_needed: false, po_received: true, po_amount: 4885, ...more });
 const missing = t => Bar.alertsOf(t, {}).map(a => a.words).filter(w => /contact|tinerary/.test(w));
 const soonDay = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
-expect('a missing contact and itinerary become problems once the trip leaves within the office\'s days',
-  [Bar.problemsOf(bare({ start_date: soonDay }), {}).map(a => a.spot).sort(), (Bar.setMissingDays({ days: 3 }), Bar.problemsOf(bare({ start_date: soonDay }), {}).length)],
-  [['contact', 'itinerary'], 0]);
+const order = t => Bar.alertsOf(t, { misfits: ['Coach needed'], hours: 'Can leave 3:11p' }).map(a => a.spot ?? 'misfit');
+const soonBare = () => bare({ start_date: soonDay, po_received: false, po_amount: null });
+expect('a trip\'s alerts run a mistake, what can make it go wrong, then paperwork, a missing contact and itinerary ahead of the rest of it within the office\'s days',
+  [order(soonBare()), (Bar.setMissingDays({ days: 3 }), order(soonBare()))],
+  [['misfit', 'hours', 'itinerary', 'contact', 'po'], ['misfit', 'hours', 'po', 'itinerary', 'contact']]);
 Bar.setMissingDays(null);
-expect('a trip\'s missing contact and itinerary are needs on its card however far off it leaves, confirmed or not, until marked not needed, and no problems that far off',
-  [missing(bare()).length, missing(bare({ confirmed: false })).length, missing(bare({ contact_not_needed: true, itinerary_not_needed: true })),
-    Bar.problemsOf(bare(), {}).length],
-  [2, 2, [], 0]);
+expect('a trip\'s missing contact and itinerary are alerts however far off it leaves, confirmed or not, until marked not needed',
+  [missing(bare()).length, missing(bare({ confirmed: false })).length, missing(bare({ contact_not_needed: true, itinerary_not_needed: true }))],
+  [2, 2, []]);
 expect('same section toggles closed, another switches, and closed cards open',
   [Bar.opensSection(true, 'updates', 'updates'), Bar.opensSection(true, 'route:', 'updates'), Bar.opensSection(false, 'updates', 'updates')],
   [false, true, true]);
 expect('trip groups do not swallow their child button semantics',
   [holder.getAttribute('role'), holder.getAttribute('aria-current')], ['group', 'false']);
 const sampleTrip = n => data.sections.find(s => s.id === 'alerts').samples.find(s => s.name === n).rows[0].bars[0].trip;
-expect('the alert is the dot on the one mark, its tone the worst problem\'s, named for the exact problem list, with no hover label; a trip with no problem has the yellow dot of its other needs, however far off, and one with neither no dot',
+expect('the alert is on the one mark, its tone the worst alert\'s, named for the exact list the card heads Alerts, with no hover label',
   alerts.map(n => {
     const badge = drawn('alerts', n)[0].querySelector('.scheduler-bar__chat');
     return [badge.querySelectorAll('svg').length, badge.dataset.tone ?? '', badge.getAttribute('aria-label').split('. Updates: ')[0].replace(/^Updates: .*/, ''), badge.title];
   }), alerts.map(n => {
     const facts = factsByBar.get(drawn('alerts', n)[0]);
-    const { problems } = facts;
-    if (problems.length) return [1, problems.some(a => a.row === 'scheduler-card__error') ? 'error' : 'warning', `Alerts: ${problems.map(a => a.words).join(' · ')}`, ''];
-    const other = Bar.alertsOf(sampleTrip(n), facts);
-    return other.length ? [1, 'warning', `Other needs: ${other.map(a => a.words).join(' · ')}`, ''] : [1, '', '', ''];
+    const list = Bar.alertsOf(sampleTrip(n), facts);
+    return [1, list.some(a => a.row === 'scheduler-card__error') ? 'error' : 'warning', `Alerts: ${list.map(a => a.words).join(' · ')}`, ''];
   }));
 
 expect('a bar being saved says so', drawn('handled', 'Saving').map(b => b.classList.contains('scheduler-bar--saving')), [true]);
@@ -522,31 +520,26 @@ function tipDrawn(name, more) {
   return Tips[kind](spec.trip, b, board);
 }
 const tipHead = tip => [tip.querySelector('.scheduler-tip__name')?.childNodes[0]?.textContent, tip.querySelector('.scheduler-tip__count')?.textContent ?? null];
-const tipRows = tip => [...tip.querySelectorAll('.scheduler-tip__row')].map(r => [r.classes().find(c => /^scheduler-tip__(lamp--\w+|answer|call|clocks|map|next|links|need|update|add|box|more|none|post|close)$/.test(c))?.slice(15) ?? 'row', r.textContent]);
+const tipRows = tip => [...tip.querySelectorAll('.scheduler-tip__row')].map(r => [r.classes().find(c => /^scheduler-tip__(lamp--\w+|answer|call|clocks|map|next|links|update|add|box|more|none|post|close)$/.test(c))?.slice(15) ?? 'row', r.textContent]);
 
 const [alertsBar] = drawn('tips', 'Alerts');
 const alertsTip = tipDrawn('Alerts');
-const alertKind = r => r.classes().find(c => /^scheduler-tip__(lamp--\w+|need)$/.test(c))?.slice(15);
-expect('Alerts heads with the bar\'s count, each alert a lamp and each need a dashed circle, its words a Carbon link that goes where it is put right',
+const alertKind = r => r.classes().find(c => /^scheduler-tip__lamp--\w+$/.test(c))?.slice(15);
+const alertsTipList = Bar.alertsOf(tipSample('Alerts').rows[0].bars[0].trip, factsByBar.get(alertsBar));
+expect('Alerts heads every alert with their count, each a lamp in its tone, its words a Carbon link that goes where it is put right',
   [tipHead(alertsTip), alertsTip.classList.contains('scheduler-tip--card'), alertsTip.querySelectorAll('.scheduler-tip__alert').map(alertKind),
     alertsTip.querySelectorAll('.scheduler-tip__alert').every(r => r.querySelector('a.rux--link[data-go]')?.textContent === r.textContent)
       && !alertsTip.querySelector('[role="button"]')],
-  [['Alerts', String(factsByBar.get(alertsBar).problems.length)], true,
-    [...factsByBar.get(alertsBar).problems.map(a => (a.row === 'scheduler-card__error' ? 'lamp--error' : 'lamp--warning')),
-      ...Bar.alertsOf(alertsBar && tipSample('Alerts').rows[0].bars[0].trip, factsByBar.get(alertsBar))
-        .filter(a => !factsByBar.get(alertsBar).problems.some(p => p.words === a.words && p.go === a.go)).map(() => 'need')], true]);
+  [['Alerts', String(alertsTipList.length)], true, alertsTipList.map(a => (a.row === 'scheduler-card__error' ? 'lamp--error' : 'lamp--warning')), true]);
 const headsOf = t => [...t.querySelectorAll('.scheduler-tip__head .scheduler-tip__name')].map(n => [n.childNodes[0].textContent, n.querySelector('.scheduler-tip__count')?.textContent ?? null]);
 expect('a trip with nothing to put right opens straight on its updates, with no Alerts group',
   [headsOf(tipDrawn('No updates')), tipDrawn('No updates').querySelectorAll('.scheduler-tip__alert').length], [[['Updates', null]], 0]);
 const paperTrip = data.sections.find(s => s.id === 'alerts').samples.find(s => s.name === 'A hotel to book').rows[0].bars[0].trip;
 const [paperBar] = drawn('alerts', 'A hotel to book');
 const paperTip = Tips.card(paperTrip, paperBar, tipBoard({ tip: {} }));
-expect('paperwork does not turn into a counted alert in the tip, and the tip goes on to Updates',
-  [headsOf(paperTip).map(([n]) => n), tipHead(paperTip), paperTip.querySelectorAll('.scheduler-tip__need').length], [['Other needs', 'Updates'], ['Other needs', '1'], 1]);
-expect('the tip heads the problems, the paperwork and the updates apart, each group with its own count',
-  headsOf(Tips.card(alertsBar && tipSample('Alerts').rows[0].bars[0].trip, alertsBar, tipBoard({ tip: {} }))).slice(0, -1),
-  (other => [['Alerts', String(factsByBar.get(alertsBar).problems.length)], ...(other ? [['Other needs', String(other)]] : [])])(
-    Bar.alertsOf(tipSample('Alerts').rows[0].bars[0].trip, factsByBar.get(alertsBar)).filter(a => !factsByBar.get(alertsBar).problems.some(p => p.words === a.words && p.go === a.go)).length));
+expect('paperwork alone heads Alerts too, and the tip goes on to Updates',
+  [headsOf(paperTip).map(([n]) => n), tipHead(paperTip)], [['Alerts', 'Updates'], ['Alerts', '1']]);
+expect('a mistake and paperwork stand under the one Alerts heading, ahead of Updates', headsOf(alertsTip).map(([n]) => n), ['Alerts', 'Updates']);
 const updatesTip = tipDrawn('Updates');
 const footOf = tip => { const f = tip.children.at(-1); return [f.classList.contains('rux--toggletip-actions'), f.children.map(c => [c.tagName, c.textContent, c.dataset.cardAction ?? c.dataset.editAct])]; };
 expect('Updates heads with its count, each update its words over who wrote it and how long ago with a pencil at its end, and Carbon\'s footer with Add update',
@@ -977,9 +970,6 @@ expect('the fuel: its percent, low at 25% and critical at 10%',
   [{ engine: 'on', mph: 52, fuel: 68 }, { engine: 'on', mph: 52, fuel: 20 }, { engine: 'idle', engine_at: ago(5), mph: 0, fuel: 8 }].map(l => fuel(busHead(l))),
   [['68%', 'normal'], ['20%', 'low'], ['8%', 'critical']]);
 expect('a vehicle that reports no fuel draws no fuel', fuel(busHead({ engine: 'on', mph: 30, fuel: null })), null);
-expect('the pump fills in tenths, the nearest to the percent, and a tank that is read keeps one',
-  [100, 96, 62, 25, 8, 3, 0].map(f => busHead({ engine: 'off', mph: 0, fuel: f }).querySelector('.scheduler-row-head__fuel').style.getPropertyValue('--scheduler-fuel-tenths')),
-  ['10', '10', '6', '3', '1', '1', '1']);
 expect('the tip words what the head shows',
   BusHead.tipOf({}, { engine: 'on', mph: 64, place: 'San Marcos, TX', fuel: 72, def: 60, odometer: 292044, seen: new Date().toISOString(), fault: 'check', faults: ['Coolant level: Low'] }),
   ['Engine warning lamp on · Coolant level: Low', 'Now: Moving, 64 mph · seen 0m ago', 'Where: San Marcos, TX', 'Fuel: 72% · DEF 60%', 'Miles: 292,044']);

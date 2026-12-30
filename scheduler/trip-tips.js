@@ -612,12 +612,12 @@
      toggletip, what is wrong with the trip first and then its updates, each
      group under a heading naming it with its count beside it, each thing
      16px from the next, a later group's heading 24px below the row above it,
-     as app.css spaces it. A trip still to come leads with Alerts, what the
-     mark's dot counts, then Other needs, its paperwork; a trip that is back
+     as app.css spaces it. A trip still to come leads with Alerts, worst first,
+     its paperwork last; a trip that is back
      leads with Close-out, the post-trip entry and each thing close-out still
      asks. An alert or an ask is its icon and its words, the words a Carbon
      link to where it is put right; a reminder of a trip leaving soon says
-     when at its end. Alerts or Other needs with nothing in them is left out. Updates follows,
+     when at its end. Alerts with nothing in it is left out. Updates follows,
      each its words over who wrote it and how long ago, with a pencil at its
      end that opens it in its place to change or delete. The footer acts:
      Show all and Add update, which opens a box in its place, where Save or
@@ -648,16 +648,12 @@
         return row;
       }));
     } else {
-      const facts = bar ? board.facts(bar) : null;
-      const problems = facts?.problems ?? [];
-      const other = alertsOf(trip, facts).filter(a => !problems.some(p => p.words === a.words && p.go === a.go));
-      if (problems.length) tip.appendChild(head('Alerts', problems.length));
+      const alerts = alertsOf(trip, bar ? board.facts(bar) : null);
+      if (alerts.length) tip.appendChild(head('Alerts', alerts.length));
       let reminded = false;
-      for (const a of [...problems, ...other]) {
-        const need = other.includes(a);
-        if (a === other[0]) tip.appendChild(head('Other needs', other.length));
+      for (const a of alerts) {
         const tone = a.row === 'scheduler-card__error' ? 'error' : 'warning';
-        const row = el('div', `scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--${tone}${need ? ' scheduler-tip__need' : ''}`);
+        const row = el('div', `scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--${tone}`);
         row.append(svgUse(ALERT_ICON[tone], '16', '0 0 32 32'),
           goLink(a.words, a.go, a.spot));
         /* A driver kept apart from one on the trip ends in Allow, which asks

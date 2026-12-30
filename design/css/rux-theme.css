@@ -1618,7 +1618,10 @@
    invert theme draws one: a tooltip and a toggletip
    are its Background 1, white, gray 100 under the pointer, gray 400 for a
    line and gray 1000 and 900 for words, each declared as
-   `--geist-invert-*`.
+   `--geist-invert-*`. Its warning alone keeps the page's amber 900, so a
+   warning is one orange everywhere: the light 900 is a brown its dark "!"
+   sinks into. It is 2.2 to 1 on white, so it is a mark there and never words,
+   its "!" 8 to 1 on it.
 
    EVERY STATUS IS A GEIST PAIR: the hue's 900 for words and marks, its 100
    for a notification's fill, and a tag Geist's subtle badge, its 200 fill,
@@ -1745,7 +1748,6 @@
   --geist-invert-blue-700: oklch(57.61% .2508 258.23);
   --geist-invert-blue-900: oklch(53.18% .2399 256.99);
   --geist-invert-red-900: oklch(54.99% .232 25.29);
-  --geist-invert-amber-900: oklch(52.79% .1496 54.65);
   --geist-invert-green-900: oklch(51.75% .1453 147.65);
   --rux-ai-aura-end: transparent;
   --rux-ai-aura-hover-background: var(--r100-line);
@@ -1883,7 +1885,7 @@
   --rux-support-success: var(--geist-green-900);
   --rux-support-success-inverse: var(--geist-invert-green-900);
   --rux-support-warning: var(--geist-amber-900);
-  --rux-support-warning-inverse: var(--geist-invert-amber-900);
+  --rux-support-warning-inverse: var(--geist-amber-900);
   --rux-syntax-angle-bracket: var(--geist-gray-700);
   --rux-syntax-annotation: var(--geist-teal-900);
   --rux-syntax-arithmetic-operator: var(--r100-words);

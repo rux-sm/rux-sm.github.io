@@ -369,6 +369,21 @@
 }
 :where([data-theme] .scheduler-bar--cancelled) { outline: 1px solid var(--scheduler-border); outline-offset: -1px; }
 [data-theme] .scheduler-bar--cancelled > .scheduler-bar__dest > :first-child { text-decoration: line-through; }
+/* Its row's tile is hollow in the same line, as a bus's tile is a card as its
+   trips are. */
+[data-theme] .scheduler-row-head[data-cancelled] {
+  --scheduler-tile-fill: var(--rux-layer);
+  --scheduler-tile-ring: var(--rux-border-strong-01);
+}
+[data-theme] .scheduler-row-head[data-cancelled]::before { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring); }
+/* No bus's tile is an empty place for one, so it is hollow in the dashes of
+   the editor's Add vehicle, where a solid card is a bus and a solid line is
+   Cancelled's. Its trips still run, so they keep their fills. */
+[data-theme] .scheduler-row-head[data-unassigned] {
+  --scheduler-tile-fill: transparent;
+  --scheduler-tile-ring: var(--rux-border-strong-01);
+}
+[data-theme] .scheduler-row-head[data-unassigned]::before { box-sizing: border-box; border: 1px dashed var(--scheduler-tile-ring); box-shadow: none; }
 /* apple-dark's other bars are its tags, each hue at 40% on black, and no
    tag is yellow, so the placeholder is Apple's dark yellow drawn the same
    way: 40% on black, 44% on hover, under the increased-contrast dark
@@ -828,6 +843,25 @@
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber):not(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-due-ink: var(--geist-amber-700); }
 [data-theme="rux-100"] .scheduler-bar:not(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__more { color: var(--scheduler-strong, inherit); }
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):not(.scheduler-bar--back, .scheduler-bar--cancelled) :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__join) { color: var(--geist-gray-alpha-1000); }
+/* THE UPDATES MARK IS 24px IN A ROUND THEME, Carbon's extra small button,
+   so its fill reaches past its 18px row and stands as far from the bar's top
+   as from its end, 5px, and clear of the customer's words under it. */
+:is([data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .scheduler-bar__end {
+  --scheduler-mark-reach: calc((1.5rem - var(--scheduler-row-h)) / 2);
+  --scheduler-mark-clear: calc(var(--scheduler-bar-pad-block) - var(--scheduler-mark-reach));
+}
+/* THE UPDATES MARK'S BUBBLE SWELLS ONCE as the pointer or focus arrives, the
+   move Design gives an icon on a button that is an icon alone, in its
+   keyframes, time and curve, since the mark is a button too and the bar's
+   only one. Its age and its fill stay still. */
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-theme="rux-100"] .scheduler-bar [data-card-opener]:is(:hover, :focus-visible) svg { overflow: visible; }
+  [data-theme="rux-100"] .scheduler-bar [data-card-opener]:is(:hover, :focus-visible) use {
+    animation: rux-100-icon-swell calc(400ms * var(--frame-icon-pace, 1)) cubic-bezier(0, 0, 0.3, 1);
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+  }
+}
 /* Its rest meter is Geist's purple 400, the step its edges take, so a
    driver's rest reads without the board's loudest block of colour, and its
    reading is the footer's own ink across the whole meter. */
@@ -847,7 +881,7 @@
 /* Its drivers' names are the theme's white, as every other
    theme writes them near-white on its footer, so who drives reads first
    down the bars. */
-[data-theme="rux-100"] .scheduler-bar .scheduler-crew > .scheduler-crew__name { color: var(--r100-words); }
+[data-theme="rux-100"] .scheduler-bar :is(.scheduler-crew, .scheduler-bar__assign) > .scheduler-crew__name { color: var(--r100-words); }
 /* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names on their cards and
    the days on the pane's sheet, with no line between two rows. A mark is small
    and carries no words but a rest's hours, so it is Geist's solid badge,
@@ -916,9 +950,11 @@
 @media (min-width: 42rem) {
   /* ITS BUTTONS ARE GEIST'S OUTLINED ONES, 32px and 8px apart, each in the
      panels' own grey, on the 1px border a ghost button already carries. A
-     focused button has Carbon's ring in its place. */
+     focused button has Carbon's ring in its place. The ⋮ has no
+     outline, as the drivers' chevron has none, so the two title rows end
+     alike. */
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: var(--frame-edge-surface); }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(:focus-visible) { border-color: var(--rux-border-subtle-01); }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more, :focus-visible) { border-color: var(--rux-border-subtle-01); }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__fleet { display: none; }
   /* A column is headed by its name alone, on its cards' edge, in the days'
      grey. */
@@ -1495,6 +1531,12 @@
   --scheduler-edge-up: var(--geist-gray-600);
   box-shadow: none;
 }
+[data-theme="rux-100"] .scheduler-row-head[data-cancelled] {
+  --scheduler-tile-fill: var(--r100-panel);
+  --scheduler-tile-ring: var(--r100-line-hover);
+}
+/* A dash is half a line, so No bus's takes a lighter gray to be seen as well. */
+[data-theme="rux-100"] .scheduler-row-head[data-unassigned] { --scheduler-tile-ring: var(--geist-gray-700); }
 /* ONE LINE PARTS TWO KINDS OF ROW, the line beside the buses in its colour,
    midway between their cards, so a card stands as far from it as from the
    next bus. No page shows between them, which here is the sheet's own colour

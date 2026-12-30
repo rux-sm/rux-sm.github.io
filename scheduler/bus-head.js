@@ -6,7 +6,7 @@
    readings under it at the start, each in its own row. What it draws:
    - For a bus Samsara answers for, in whatever week is shown, its
      readings, which stand up from the tile's foot under the number. On
-     its last line the pump, its body filled as far as the tank in tenths,
+     its last line the pump, an outline at every level,
      and the fuel's percent, grey until low, orange, or critical, red, and
      at that line's end the bus's sleeper and wheelchair lift, which the
      column's ⋮ shows. Over the fuel its state, on every bus, its sign
@@ -178,14 +178,12 @@
     return box;
   }
 
-  /* The fuel: its pump and percent, grey until low or critical. The pump's
-     body fills as far as the tank, app.css's, in tenths, the nearest to the
-     percent, and a tank Samsara has read keeps one, so its colour shows. */
+  /* The fuel: its pump and percent, grey until low or critical. The pump is
+     the same outline at every level, and the percent says how much. */
   function fuelReadout(pct) {
     const box = el('span', 'scheduler-row-head__fuel');
     const lv = levelOf(pct, FUEL);
     if (lv) box.dataset.level = lv;
-    box.style.setProperty('--scheduler-fuel-tenths', String(pct == null ? 0 : Math.max(1, Math.round(pct / 10))));
     const pump = svgUse('#r-gas-station--tint', '16', '0 0 32 32');
     pump.classList.add('scheduler-row-head__fuel-icon');
     const percent = el('span', 'scheduler-row-head__fuel-pct', pct == null ? '–' : String(pct));

@@ -827,9 +827,10 @@ button.scheduler-row-head__num:focus { outline: none; }
    surface, headed with the partner's initials in the number's type, the
    full name their title, so it fits the narrowest column. */
 abbr.scheduler-row-head__num { text-decoration: none; }
-/* Its mark, and No bus's count, are the board's tile's alone. */
+/* Its mark, and the glyph and counts of No bus and Cancelled, are the board's tile's alone. */
 .scheduler-row-head__partner,
-.scheduler-row-head__open { display: none; }
+.scheduler-row-head__count,
+div.scheduler-row-head__num > .scheduler-row-head__num-icon { display: none; }
 
 .scheduler-track {
   position: relative;
@@ -913,7 +914,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    bus's tile, the panel's side and the line beside the days,
    and the bar's corners, so the bus and its trips read as one kind of
    thing across the row. A partner's row, No bus, Cancelled and a loading
-   row's skeleton have the same card. A shut row draws none. */
+   row's skeleton have the same card, No bus's and Cancelled's hollow in theme.css. A shut row draws none. */
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head:is([data-bus-id], [data-partner], [data-unassigned], [data-cancelled], [data-skeleton])::before {
   content: "";
   position: absolute;
@@ -970,15 +971,14 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    place and quiets what asks nothing of the office. The percent of a tank
    that is not low and the engine's figure take the head's dim ink,
    the quietest step that still reads at 4.5 to 1, and the drawings beside
-   them, the pump with the fuel in it and the engine's sign, stand at 70%
+   them, the pump and the engine's sign, stand at 70%
    of theirs. A low tank and a place away from the yard keep their ink
    there, as every reading does on a bus that runs, is not heard from or is
    out on a trip, so those are what the column shows. The fuel is what the
    office tops off before a trip, so it shows once Samsara has read it, and
    its place stays empty until then. */
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) :is(.scheduler-row-head__dial, .scheduler-row-head__level[data-level="normal"] > .scheduler-row-head__fuel) { color: var(--scheduler-head-dim-ink); }
-.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) :is(.scheduler-row-head__engine, .scheduler-row-head__level[data-level="normal"] .scheduler-row-head__fuel-icon),
-.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) .scheduler-row-head__level[data-level="normal"] > .scheduler-row-head__fuel::before { opacity: .7; }
+.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-engine="off"]:not([data-on-trip]) :is(.scheduler-row-head__engine, .scheduler-row-head__level[data-level="normal"] .scheduler-row-head__fuel-icon) { opacity: .7; }
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:not([data-on-trip]) .scheduler-row-head__level:not([data-level]) { visibility: hidden; }
 /* A BUS THE COLUMN'S SORT PASSED OVER is quieted, its card and what is on it
    and never its tip, and reads in full under the pointer or the focus. A
@@ -1004,22 +1004,22 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-week--scroll .scheduler-row-head__top { grid-row: 1; justify-self: stretch; justify-content: flex-start; block-size: var(--scheduler-row-h); }
 .scheduler-week--scroll .scheduler-row-head__top > .rux--popover-container { flex: 1 1 auto; min-inline-size: 0; }
 .scheduler-week--scroll button.scheduler-row-head__num { display: block; max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* A vehicle's drawing before its number. It is filled with the number's colour, as an
+/* A vehicle's drawing before its number, and No bus's and Cancelled's glyphs before their names. It is filled with the number's colour, as an
    icon beside text is, where Carbon's toggletip button greys its icon. */
-.scheduler-week--scroll button.scheduler-row-head__num > svg.scheduler-row-head__num-icon { display: inline-block; vertical-align: -3px; margin: 0 var(--rux-spacing-02) 0 0; fill: currentColor; }
+.scheduler-week--scroll :is(button, div).scheduler-row-head__num > svg.scheduler-row-head__num-icon { display: inline-block; vertical-align: -3px; margin: 0 var(--rux-spacing-02) 0 0; fill: currentColor; }
 /* A PARTNER'S TILE holds its initials at the start, in the bus
    number's heading-compact-01 on one line, and on its last
-   row the partner's mark, where a bus tile has its kit. NO BUS stands the
-   same, "No bus" on one line in the same type, upright, and on its last
-   row how many buses a trip still wants in the days of the board's label,
-   the bus with its alert and the figure in the state's type, in
-   amber. A view of one row shows the name alone. */
-.scheduler-week--scroll .scheduler-row--unassigned .scheduler-row-head__num { white-space: normal; font-style: normal; }
-.scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__top { grid-row: 1 / -2; align-items: flex-start; block-size: auto; min-block-size: 0; overflow: hidden; }
-.scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__num {
+   row the partner's mark, where a bus tile has its kit. NO BUS has its name
+   in the same type, upright, after a coach in outline. A view of one row
+   shows the name alone. */
+.scheduler-week--scroll .scheduler-row--partner .scheduler-row-head__top { grid-row: 1 / -2; align-items: flex-start; block-size: auto; min-block-size: 0; overflow: hidden; }
+.scheduler-week--scroll .scheduler-row--partner .scheduler-row-head__num {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
+}
+.scheduler-week--scroll .scheduler-row--unassigned .scheduler-row-head__num { white-space: nowrap; text-overflow: ellipsis; font-style: normal; }
+.scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__num {
   overflow: hidden;
   text-align: start;
   font-size: var(--rux-heading-compact-01-font-size);
@@ -1029,20 +1029,17 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 }
 .scheduler-week--scroll .scheduler-row-head__partner { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
 .scheduler-week--scroll .scheduler-row-head__partner svg { display: block; }
-.scheduler-week--scroll .scheduler-row-head__open:not([hidden]) { grid-row: -2; align-self: end; display: flex; align-items: center; gap: var(--rux-spacing-01); color: var(--scheduler-head-low); }
-.scheduler-week--scroll .scheduler-row-head__open svg { display: block; flex: none; }
-.scheduler-week--scroll .scheduler-row-head__open-count {
-  font-size: var(--rux-heading-compact-01-font-size);
-  font-weight: var(--rux-heading-compact-01-font-weight);
-  line-height: var(--scheduler-row-h);
-  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
-}
-/* CANCELLED'S TILE has its name, the button that hides the row at that
+/* CANCELLED'S TILE, hollow as its trips are in theme.css, has its name, the button that hides the row at that
    line's end, its glyph where a bus's last sign stands and its 24px press
-   past the line on every side, and on the second line how many are in the
-   days of the board's label, in the state's type. */
+   past the line on every side, the name running up to that press, and on the
+   second line how many are in the
+   days of the board's label, in the state's type. NO BUS counts there, in the
+   same type, the buses its trips still want, in amber, and the placeholders,
+   quiet, on the next line where both stand. */
+.scheduler-week--scroll .scheduler-row-head[data-cancelled] .scheduler-row-head__num { min-inline-size: 0; margin-inline-end: calc(-1 * var(--rux-spacing-02)); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .scheduler-week--scroll .scheduler-row-head__hide { flex: none; margin-block: calc((var(--scheduler-row-h) - var(--rux-layout-size-height-xs, 1.5rem)) / 2); margin-inline: auto calc(-1 * var(--rux-spacing-02)); }
-.scheduler-week--scroll .scheduler-row-head__count {
+.scheduler-week--scroll .scheduler-row-head__count:not([hidden]) {
+  display: block;
   grid-row: 2;
   font-size: var(--rux-label-01-font-size);
   line-height: var(--scheduler-row-h);
@@ -1050,6 +1047,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   color: var(--scheduler-head-quiet-ink);
   white-space: nowrap;
 }
+.scheduler-week--scroll .scheduler-row-head__count--open:not([hidden]) { color: var(--scheduler-head-low); }
+.scheduler-week--scroll .scheduler-row-head__count--open:not([hidden]) + .scheduler-row-head__count:not([hidden]) { grid-row: 3; }
 /* AN ALERT ON A BUS IS A DRAWING IN THE STATUS COLOUR, as a bar's Updates
    dot is: red where a mark is red, else yellow. A sign on the tile is
    Design's --tint twin, its outline in the colour and its inside empty, and
@@ -1131,7 +1130,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place > svg { display: block; flex: none; color: var(--scheduler-head-dim-ink); }
 .scheduler-row-head__place-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 /* THE FUEL: Carbon's gas station at 16px, then its percent, at the start of
-   the card's foot, level with the bar's last line. Grey, the pump in the
+   the card's foot, level with the bar's last line. The pump is an outline
+   at every level, since the percent beside it says how much. Grey, the pump in the
    dim ink, and both orange when low and red when critical, the percent in
    semibold; on a
    green card the percent takes the card's ink and the pump is black and
@@ -1144,25 +1144,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 }
 .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__fuel-icon { display: block; flex: none; }
 .scheduler-week--scroll .scheduler-row-head__fuel:not([data-level="low"], [data-level="critical"]) > .scheduler-row-head__fuel-icon { color: var(--scheduler-head-dim-ink); }
-/* THE PUMP FILLS AS FAR AS THE TANK. Its body, inside its walls, is 5.5px
-   wide and 10px tall at 16px, 3px in from the drawing's start and 3px up
-   from its foot, and the fuel stands in it from the foot up, 1px for each
-   tenth bus-head.js counts, in the percent's ink: grey, orange when low, red
-   when critical, the card's ink on a green card. It lies over the pump's
-   inside, so on a green card a low tank is the pump filled with its colour
-   as a sign is, the little fuel left in the card's ink at its foot. The tile keeps
-   its four lines, the bar's, and nothing under them. Only the board's tile
-   draws it. */
-.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id] .scheduler-row-head__fuel { position: relative; }
-.scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id] .scheduler-row-head__fuel::before {
-  content: '';
-  position: absolute;
-  inset-block-end: 3px;
-  inset-inline-start: 3px;
-  inline-size: 5.5px;
-  block-size: calc(var(--scheduler-fuel-tenths, 0) * 1px);
-  background: currentColor;
-}
 /* WHAT THE BUS HAS at the fuel's line end, the tile's last: its sleeper,
    which sets its seats, and its wheelchair lift, each its 16px drawing,
    4px apart, as a bar's tags stand. A bus with neither draws none, and
@@ -1204,6 +1185,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   inset-inline-start: calc(var(--scheduler-start) * var(--scheduler-day-w) + var(--scheduler-gap-clear));
   inline-size: calc(var(--scheduler-span) * var(--scheduler-day-w) - 2 * var(--scheduler-gap-clear));
   block-size: var(--scheduler-bar-h);
+  border-radius: var(--frame-radius-item, 0);
+  overflow: clip;
 }
 /* A driver tile's skeleton stands in the tile's own class, which places
    it: Carbon's 16px skeleton line centred on the name's 18px line. */
@@ -1752,8 +1735,27 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   text-decoration: underline;
   cursor: pointer;
 }
-.scheduler-bar__ask::before { content: ''; position: absolute; inset: calc(-1 * var(--rux-spacing-02)); }
+/* Assign vehicle on the drivers' line, a seat to fill as a button, its words
+   underlined the same since the rest of the line only selects the trip. */
+.scheduler-bar__assign {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--rux-spacing-02);
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.scheduler-bar__assign > .scheduler-crew__name { text-decoration: underline; }
+:is(.scheduler-bar__ask, .scheduler-bar__assign)::before { content: ''; position: absolute; inset: calc(-1 * var(--rux-spacing-02)); }
 .scheduler-bar__ask:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 1px; }
+/* Inside its box, as the bar's last line is cut at the bar's foot. */
+.scheduler-bar__assign:focus-visible { outline: 2px solid var(--scheduler-fg); outline-offset: -2px; }
 /* A bar whose bus is still out is not back, so it shows no close-out yet. */
 .scheduler-bar--road .scheduler-bar__end > .scheduler-bar__billed { display: none; }
 .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > * {
@@ -1855,9 +1857,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    glyph, then the newest update's age 4px after it in a Carbon tag's
    regular label-01, with nothing behind them at rest, and a pill in the
    bar's own hover or the trip's strong ink at Design's translucent hover
-   strength, as the rule further down says when, square as
-   its seats are. It is the small Carbon tag, its row's 18px, and with an age at least
-   as wide as a glyph and three figures, so the glyphs line up down a day;
+   strength, as the rule further down says when, its corners a tag's in the
+   theme's own radius, so square in a square one. It is the small Carbon tag, its height
+   as the rule below for a row's end says, and with an age at least as wide as a glyph and three figures, so the glyphs line up down a day;
    a glyph alone is as wide as its glyph. */
 .scheduler-bar [data-card-opener] {
   display: inline-flex;
@@ -1868,7 +1870,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   box-sizing: border-box;
   min-inline-size: 0;
   block-size: var(--scheduler-row-h);
-  border-radius: 0;
+  border-radius: var(--frame-radius-small, 0);
   overflow: visible;
   padding-inline: var(--scheduler-pill-glyph-pad);
   background-color: transparent;
@@ -1880,28 +1882,38 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
   position: relative;
 }
-/* Its row's 18px in every theme, as the seats are, where a theme's small
-   tag is taller. */
-.scheduler-bar .scheduler-bar__end > [data-card-opener] { min-block-size: 0; }
-/* The last mark at a row's end runs to the edge of the day
-   it stands in, as the seats do, and the bar's 8px is inside it, so its
-   fill reaches the edge and its words end on the bar's padding, the line
-   the other rows' words end on. Its press stops at the edge too. Its
-   words have 3.5ch, room for an age of two figures and its letter, "59m"
+/* The Updates mark is its row's 18px where the theme is square, and in a
+   round one reaches `--scheduler-mark-reach`, theme.css's, past its row above
+   and below. The margins take that back, so its row, the bar and the marks
+   beside it stand as they do without it. */
+.scheduler-bar .scheduler-bar__end > [data-card-opener] {
+  min-block-size: 0;
+  block-size: calc(var(--scheduler-row-h) + 2 * var(--scheduler-mark-reach, 0px));
+  margin-block: calc(-1 * var(--scheduler-mark-reach, 0px));
+}
+/* The last mark at a row's end runs to the edge of the day it stands in
+   where the theme is square, and in a round one stops as far short of it
+   as the mark's top is from the bar's, so the corner is even. The rest of the
+   bar's 8px is inside it, so its words end on the bar's padding, the line
+   the other rows' words end on, in every theme. Its press runs to the edge
+   in both. Its words have 3.5ch, room for an age of two figures and its letter, "59m"
    or "20h", and a glyph alone keeps the same room, so the glyphs stay one
    over the other down a day. */
 .scheduler-bar__row > .scheduler-bar__end { margin-inline-end: calc(-1 * var(--scheduler-bar-pad-inline)); }
-.scheduler-bar__end > [data-card-opener]:last-child { padding-inline-end: var(--scheduler-bar-pad-inline); }
-.scheduler-bar__end > [data-card-opener]:last-child::after { inset-inline-end: 0; }
+.scheduler-bar__end > [data-card-opener]:last-child::after { inset-inline-end: calc(-1 * var(--scheduler-mark-inset)); }
 .scheduler-bar__end > [data-card-opener]:last-child {
-  min-inline-size: round(up, calc(var(--scheduler-pill-glyph-pad) + var(--scheduler-bar-pad-inline) + var(--scheduler-mark-glyph) + var(--rux-spacing-02) + 3.5ch), 1px);
+  --scheduler-mark-inset: var(--scheduler-mark-clear, 0px);
+  --scheduler-mark-pad-end: calc(var(--scheduler-bar-pad-inline) - var(--scheduler-mark-inset));
+  margin-inline-end: var(--scheduler-mark-inset);
+  padding-inline-end: var(--scheduler-mark-pad-end);
+  min-inline-size: round(up, calc(var(--scheduler-pill-glyph-pad) + var(--scheduler-mark-pad-end) + var(--scheduler-mark-glyph) + var(--rux-spacing-02) + 3.5ch), 1px);
 }
 .scheduler-bar [data-card-opener]:not(.scheduler-bar__end > :last-child):has(> .scheduler-bar__tag-word:not(:empty)) {
   /* Rounded up to a whole pixel, so the mark's glyph stands on one. */
   min-inline-size: round(up, calc(2 * var(--scheduler-pill-glyph-pad) + var(--scheduler-mark-glyph) + var(--rux-spacing-02) + 3ch), 1px);
 }
-/* A mark takes a press on its row's whole 18px and 4px past either side,
-   where no other mark stands, and never into the rows above and below. */
+/* A mark takes a press on its own whole height and 4px past either side,
+   where no other mark stands. */
 .scheduler-bar [data-card-opener]::after {
   content: "";
   position: absolute;
@@ -2013,7 +2025,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    trip's, trip-tips.js's `CONTAINER` laid over the icon pressed, which
    overrides.css places, keeps Carbon's body: its 14px type, its 16px inset,
    and each part 16px from the next with no rule between, the content's own
-   gap, but a heading that starts a later group, as Alerts' Other needs,
+   gap, but a heading that starts a later group, as Updates after Alerts,
    24px from what is above it, so its group reads apart from the last. Past
    the board's room a trip tip's body scrolls, the updates or the
    route's table, under the heading and over the footer. */
@@ -8325,9 +8337,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-card__edit-ask { white-space: nowrap; }
 .scheduler-card__edit-actions > .rux--btn { flex: none; inline-size: auto; min-inline-size: 0; max-inline-size: none;  padding-inline: var(--rux-spacing-05); }
 
-/* Each needs row says where a press on it goes at its end, in secondary text, after the day a due reminder names; a need further off
-   wears the warning circle, as the bar's mark for it does. */
-.scheduler-card__needs-list > .scheduler-card__row--need > svg { color: var(--scheduler-footer-warning); }
+/* Each needs row says where a press on it goes at its end, in secondary text, after the day a due reminder names. */
 .scheduler-card__go { flex: none; margin-inline-start: auto; padding-inline-start: var(--rux-spacing-04); color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-body-compact-01-line-height); }
 .scheduler-card__asks-when + .scheduler-card__go { margin-inline-start: 0; }
 

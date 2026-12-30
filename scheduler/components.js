@@ -181,8 +181,7 @@
       return [
         [[Bar.chatTag(null), 'No updates'], [Bar.chatTag(latest), 'Newest update\'s age']],
         [[Bar.chatTag(latest, { tone: 'error', words: 'A vehicle that does not fit · Driver missing', count: 2 }), 'Mistake'],
-          [Bar.chatTag(latest, { tone: 'warning', words: 'A driver said no', count: 1 }), 'Problem'],
-          [Bar.chatTag(latest, { tone: 'warning', name: 'Other needs', words: 'Itinerary missing · PO, deposit or payment pending', count: 2 }), 'Other needs']],
+          [Bar.chatTag(latest, { tone: 'warning', words: 'A driver said no · Itinerary missing', count: 2 }), 'Any other alert']],
         [[Bar.chatTag(latest, Bar.closeAlert({ asks: ['covered'] })), 'Back, nothing paid'], [Bar.cancelledTag(), 'Cancelled']],
       ];
     },
@@ -304,18 +303,21 @@
       const head = el('div', 'scheduler-row-head');
       if (r.bus) tileOf(head, data.busesById.get(r.bus), r.live, r);
       else {
-        // A partner's and the unassigned row's tiles, as data.js draws them: the name, and the partner's mark or the vehicles still wanting one.
+        // A partner's and the unassigned row's tiles, as data.js draws them: the name, and the partner's mark or how many vehicles are to assign.
         const top = el('div', 'scheduler-row-head__top');
-        top.appendChild(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.head) : el('div', 'scheduler-row-head__num', none ? `No\n${Vehicles.word(1)}` : r.head));
+        const name = r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.head) : el('div', 'scheduler-row-head__num', none ? `No\n${Vehicles.word(1)}` : r.head);
+        if (none) {
+          const mark = icon('#r-coach--side');
+          mark.classList.add('scheduler-row-head__num-icon');
+          name.prepend(mark);
+        }
+        top.appendChild(name);
         head.appendChild(top);
       }
       if (none) {
         head.title = `Trips with no ${Vehicles.word(1)} yet`;
         head.dataset.unassigned = '';
-        const open = el('span', 'scheduler-row-head__open');
-        open.setAttribute('role', 'img');
-        open.setAttribute('aria-label', `${r.bars.length} ${r.bars.length === 1 ? 'place' : 'places'} with no ${Vehicles.word(1)} yet`);
-        open.append(icon('#r-bus--alert'), el('span', 'scheduler-row-head__open-count', String(r.bars.length)));
+        const open = el('span', 'scheduler-row-head__count scheduler-row-head__count--open', `${r.bars.length} to assign`);
         open.hidden = !r.bars.length;
         head.appendChild(open);
       }

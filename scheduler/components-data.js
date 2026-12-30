@@ -311,7 +311,7 @@
         { name: 'Update ages', note: "The newest update's age in neutral text, the row a button that opens Updates.", days: 3, rows: aged },
         { name: 'A vehicle a partner covers', note: 'A partner\'s coach in its partner\'s row, the partner where the drivers go.', days: 3,
           rows: [row('101', bar(covered)), partnerRowOf('p1', bar(covered, { slot: 1 })), partnerRowOf('p2', bar(covered, { slot: 2 }))] },
-        { name: 'Needs a vehicle', note: 'A leg with no vehicle yet, in the No vehicle row.', days: 3,
+        { name: 'Needs a vehicle', note: 'A leg with no vehicle yet, in the No vehicle row, with Assign vehicle where the drivers go.', days: 3,
           rows: [row('No vehicle', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },
         { name: "A partner's answer and its trip back", note: 'Yellow dots after the partner\'s name until it confirms, the green check once it has, and the outline check once back.', days: 3,
           rows: [partnerRowOf('p1', bar(ahead)), partnerRowOf('p2', bar(ahead, { slot: 1 })), partnerRowOf('p1', bar(coveredBack))] },
@@ -348,7 +348,7 @@
         { name: 'Co-driver and relief', note: 'Every seat is its answer and then its name, in the order they drive, a relief in amber joined by the swap arrows in the bar’s ink, a co-driver by &.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
-        { name: 'Empty seats', note: 'A plus in the name\'s ink, counted in the red alert inside fourteen days and among the yellow other needs before.', days: 3,
+        { name: 'Empty seats', note: 'A plus in the name\'s ink, counted in the red alert inside fourteen days and the yellow one before.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Due now', start_date: day(1), end_date: day(2), buses: [{ bus: 'b102', crew: [['d4', 'driver', 'confirmed']], roles: ['driver', 'co-driver', 'relief-end'] }] }))),
             row('103', bar(trip({ customer: 'Next month', start_date: day(30), end_date: day(31), buses: [{ bus: 'b103', roles: ['driver', 'co-driver'] }] })))] },
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
@@ -370,7 +370,7 @@
       { busesById, driversById, nameOf: window.SchedulerLegFacts.requirementLabel }) ?? null;
     const alerts = {
       id: 'alerts', title: 'Alerts',
-      intro: "The alert ends the destination row with its count: red for a mistake or a due seat, amber for a problem, and nothing for paperwork, which the card lists.",
+      intro: "The alert ends the destination row on the Updates mark: red for a mistake or a due seat, amber for anything else, paperwork too. The card lists each one.",
       samples: [
         { name: 'A hotel to book', note: 'A need that is a job, not equipment.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', trip_reqs: { hotel: true }, buses: [crewed('b101')] })))] },
@@ -600,9 +600,9 @@
     const first = name => sample(tripBar, name).rows[0].bars[0];
     const timed = customer => sample(tripBar, 'Times').rows.find(r => r.bars[0].trip.customer === customer).bars[0];
     const noteMarks = { name: 'Every note and time mark', days: 1, bare: true, wide: true,
-      note: 'No vehicle, the customer driving, a cancelled trip\'s reason, and the planned times\' marks.',
+      note: 'Assign vehicle, the customer driving, a cancelled trip\'s reason, and the planned times\' marks.',
       rows: stateRows([
-        [part(first('Needs a vehicle'), '.scheduler-crew')],
+        [part(first('Needs a vehicle'), '.scheduler-bar__assign')],
         [part(first('Customer drives'), '.scheduler-crew')],
         [part(first('Cancelled'), '.scheduler-crew')],
         [part(bar(everything), '.scheduler-bar__when:has(> .scheduler-bar__day-before)'),
@@ -625,13 +625,13 @@
       id: 'bus-tile', title: 'The vehicle tile',
       intro: 'A vehicle\'s tile level with its bar: its drawing and number, with a sign at the line\'s end for its papers and one for the vehicle itself while either has an alert; then, up from the foot, its fuel with its sleeper and lift at the line\'s end, its state over that, and over the state its pin and where it is while it is out of the yard. An alert\'s words are the tip\'s.',
       samples: [
-        { name: 'At rest in the yard', note: 'The number, an empty second line since it is in the yard, the power mark before how long the engine has been off, and the pump filled as far as the tank before its percent, both quieted, since a bus at rest asks nothing, with the sleeper and lift at the fuel\'s line end.', days: 3, tiles: true,
+        { name: 'At rest in the yard', note: 'The number, an empty second line since it is in the yard, the power mark before how long the engine has been off, and the pump before the fuel\'s percent, both quieted, since a bus at rest asks nothing, with the sleeper and lift at the fuel\'s line end.', days: 3, tiles: true,
           rows: [tile('b101', tileLive({ fuel: 78 }),
             bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [crewed('b101')] })))] },
         { name: 'Moving', note: 'Its town after the pin under the number, the dial before its speed, in green, and the fuel alone on its line for a vehicle with no sleeper or lift.', days: 3, tiles: true,
           rows: [tile('b102', tileLive({ engine: 'on', engine_at: new Date(now - 2 * HOUR).toISOString(), mph: 57, fuel: 64, ...tileAway('Falfurrias, TX, 78355') }),
             bar(trip({ customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b102')] })))] },
-        { name: 'A yellow alert', note: 'A low DEF is the engine in yellow at the number\'s line end. Idling past 30 minutes is the driver\'s, so it draws no sign at the number, and the pause bars and how long turn yellow; a low tank\'s pump, the fuel in it and its percent are orange.', days: 3, tiles: true,
+        { name: 'A yellow alert', note: 'A low DEF is the engine in yellow at the number\'s line end. Idling past 30 minutes is the driver\'s, so it draws no sign at the number, and the pause bars and how long turn yellow; a low tank\'s pump and its percent are orange.', days: 3, tiles: true,
           rows: [tile('b106', tileLive({ engine: 'idle', engine_at: new Date(now - 34 * MIN).toISOString(), fuel: 22, def: 9 }),
             bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b106')] })))] },
         { name: 'A red alert', note: 'The engine\'s stop lamp, the engine in red.', days: 3, tiles: true,

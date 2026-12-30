@@ -17794,8 +17794,10 @@
      fill opens its ranked drivers. The trip open in the editor has none,
      since the editor holds its drivers, nor has a cancelled one. */
   const barSeats = document.getElementById('scheduler-bar-menu-seats');
+  // The check's column shows only in a menu with choices to check, so a list of drivers or seats starts at its icons.
   const subMenu = (label, items, cls = '') => {
-    const menu = el('ul', `rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items ${cls}`.trim());
+    const menu = el('ul', `rux--menu rux--menu--sm rux--menu--with-icons ${cls}`.trim());
+    menu.classList.toggle('rux--menu--with-selectable-items', items.some(i => i.matches('.rux--menu-item-radio-group')));
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', label);
     menu.tabIndex = -1;

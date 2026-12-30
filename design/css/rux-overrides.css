@@ -3055,9 +3055,10 @@ a.rux--header__name,
     border: 1px solid var(--rux-border-subtle-02);
   }
   /* Rux 100's is one of its menus: their raised surface and line. Its bar
-     keeps 8px under its buttons, so 8px under a button is the bar's foot. */
+     keeps 8px under its buttons, so 8px under a button is the bar's foot,
+     and a long one stops 16px over the window's foot, where a pane does. */
   [data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
-    max-block-size: calc(100dvh - var(--frame-header, 3rem) - var(--rux-spacing-03));
+    max-block-size: calc(100dvh - var(--frame-header, 3rem) - var(--rux-spacing-05));
     inset-block-start: var(--frame-header, 3rem);
     background-color: var(--r100-raised);
   }

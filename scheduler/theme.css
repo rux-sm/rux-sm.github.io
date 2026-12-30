@@ -779,18 +779,21 @@
 /* A RUX 100 TRIP READS IN LAYERS: the destination, the line that names
    the trip, in its Geist 1000 and bold, as a Geist banner's action is; the
    customer and the contact quiet in Geist's gray 900, whatever the
-   trip's colour; and what is happening, the times, the update and the
-   drivers, in the trip's own Geist 900 on its 100, the drivers' names
-   white, below. A trip with no colour, a grey, keeps the grey 900 for every
+   trip's colour; the times in Geist's gray alpha 1000, since the fill and the edge
+   already say the trip's colour; and the drivers' line in the trip's own
+   Geist 900 on its 100, the names white, below, and what joins two of them
+   the gray 900. A trip with no colour, a grey, keeps the grey 900 for every
    line. A mark with its own colour inside them, a driver away or short on
    hours, keeps it. A trip on the road is a tint too, so it reads the same. */
 [data-theme="rux-100"] .scheduler-bar :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__drivers) {
   opacity: 1;
   color: var(--geist-gray-900);
 }
-[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green) :is(.scheduler-bar__times, .scheduler-bar__drivers) {
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green) .scheduler-bar__drivers {
   color: var(--scheduler-fg);
 }
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):not(.scheduler-bar--back, .scheduler-bar--cancelled) > .scheduler-bar__times { color: var(--geist-gray-alpha-1000); }
+[data-theme="rux-100"] .scheduler-bar__join { color: var(--geist-gray-900); }
 /* Its rest meter is Geist's purple 400, the step its edges take, so a
    driver's rest reads without the board's loudest block of colour, and its
    reading is the footer's own ink across the whole meter, 4.6 to 1 on a
@@ -1324,7 +1327,7 @@
 }
 /* RUX 100'S CONFIRMED TRIP IS BLUE, in Geist's blue: blue 100 for the
    surface and blue 400 for its edge, which stand from the page and from each
-   other as a bus tile's grey and line do, blue 900 for the times, 6.9 to 1,
+   other as a bus tile's grey and line do, blue 900 for a mark, 6.9 to 1,
    blue 1000 for the destination and blue 200 on hover. */
 [data-theme="rux-100"] .scheduler-bar--blue {
   --scheduler-dim: var(--geist-blue-600);
@@ -1488,7 +1491,7 @@
   color: var(--scheduler-amber-fg);
 }
 /* A trip not yet confirmed is in Geist's red: its red 100 for the
-   surface and its red 900 for the words, 5.7 to 1, hovering to its red 200,
+   surface and its red 900 for a mark, 5.7 to 1, hovering to its red 200,
    and its red 400 for the edge. */
 [data-theme="rux-100"] .scheduler-bar--red {
   --scheduler-dim: var(--geist-red-600);

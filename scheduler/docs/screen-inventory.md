@@ -348,8 +348,8 @@ two days of the schedule stay beside it, as
 Shut, the rail is the tiles alone, 144px. Its head stands level with the
 board's toolbar and holds its title, Drivers, 16px in over the names, and a chevron; its band stands level with the day
 band and holds, but in Rux 100, where it holds the label Name and the order is the toolbar's ⋮ → Drivers, Sort, a ghost button naming the rail's order in the text colour with Carbon's sort arrows, which
-opens a menu of Priority, Name and Time left joined to it as the ⋮'s is, saved with the view; and its rows are 40px, Carbon's md,
-a tile each with no line between them, 8px apart; they stand apart from the bus rows beside them, since a
+opens a menu of Priority, Name and Time left joined to it as the ⋮'s is, saved with the view; and its rows are 44px,
+a tile each with no line between them, 12px apart; they stand apart from the bus rows beside them, since a
 driver's row says nothing about the bus beside it. Priority is the
 order the office calls drivers in, a name's title saying it; Time left puts
 the most driving time Samsara says a driver has first and a driver with no

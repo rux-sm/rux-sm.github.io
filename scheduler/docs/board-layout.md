@@ -55,7 +55,7 @@ something needs doing:
 | The board | 16px of page round it, and between it and the drivers; in Rux 100 from 672px up the week, its toolbar with it, and the drivers are two rounded panels, each in its own 1px line, a lighter grey than the page and with the theme's resting shadow, while a record page's panel meets the window's edges with one line beside its list |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
 | A bus row | a lane for each stacked trip, the bar and 6px above and below it; 100px for one, 200px for two |
-| A driver row | the tile and 4px above and below it: 60px round the 52px tile with the rail's week shut, 40px, Carbon's md, round the 32px tile with it open |
+| A driver row | the tile and 6px above and below it: 64px round the 52px tile with the rail's week shut, 44px round the 32px tile with it open |
 | Insets | 8px inside a card on the board: a bar, a bus tile or a driver tile |
 
 ## The day band
@@ -254,13 +254,13 @@ The rail is 144px, and in it each driver is a tile as
 a bus is: a card of the second layer with the bar's corners, 128px wide,
 8px clear of the rail's sides, its band and its foot, as a bus's tile is of
 the board's. With the rail's week shut the tile is two
-lines, as a bus tile stacks its number over its state: its row is 60px and
-the card 52px, from 4px to 56px of the row, holding the name's 18px line
+lines, as a bus tile stacks its number over its state: its row is 64px and
+the card 52px, from 6px to 58px of the row, holding the name's 18px line
 over the status's, the bar's 8px inside it on every side, 112px wide, so a
 name is level with the bus number of a card that starts level with its own.
-With the week open it is one line level with its days: the row Carbon's md,
-40px, the card Carbon's sm, 32px, from 4px to 36px, and its 18px line 7px
-inside it. Two cards stand 8px apart; a scroll at rest leaves the top card under the band as the first stands. A
+With the week open it is one line level with its days: the row
+44px, the card Carbon's sm, 32px, from 6px to 38px, and its 18px line 7px
+inside it. Two cards stand 12px apart; a scroll at rest leaves the top card under the band as the first stands. A
 theme that draws a line round each pane draws it inside the rail's 144px,
 so there the card and its line are 2px narrower, except in Rux 100, whose
 column is wider by its lines. Where the Mac always shows
@@ -289,7 +289,7 @@ each tile on its far edge so a tile stands 8px from its first day's bar as
 two of the rail's bars do, seven of Carbon's 40px md days, and 4px more at each end of
 the week. A trip, time off or a
 selected trip's open slot is a bar as a trip is on the board: as tall as
-the driver tile and level with it, 4px clear of the row's top and foot, and 4px in
+the driver tile and level with it, 6px clear of the row's top and foot, and 4px in
 from the ends of its days, so a one-day bar is always a 32px square, two
 bars on neighbouring days stand 8px apart, and a bar on
 the first or last day stands 8px from the week's edge, the last 16px from the

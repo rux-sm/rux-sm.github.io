@@ -92,8 +92,8 @@ export const PAGES = [
 //
 // THE THEMES ARE GENERATED rather than pasted, in the order every list of them
 // keeps: rux's own, then Carbon's light to dark, then the borrowed ones from A
-// to Z. Gray 110 is selected because
-// a page ships `data-theme="g110"`, the theme a page opens in when nothing is
+// to Z. Gray 100 is selected because
+// a page ships `data-theme="g100"`, the theme a page opens in when nothing is
 // saved; js/profile.js selects whichever one
 // storage holds on load, and adds an option for each saved custom theme.
 export const THEME_NAMES = [
@@ -103,7 +103,7 @@ export const THEME_NAMES = [
 ];
 
 const themeOptions = () => THEME_NAMES.map(([value, label]) =>
-`                  <option class="rux--select-option" value="${value}"${value === 'g110' ? ' selected' : ''}>${label}</option>`).join('\n');
+`                  <option class="rux--select-option" value="${value}"${value === 'g100' ? ' selected' : ''}>${label}</option>`).join('\n');
 
 export const accountAction = () =>
 `    <button type="button" class="rux--header__action rux--btn rux--layout--size-lg rux--btn--ghost rux--btn--icon-only" aria-label="Account" aria-expanded="false" aria-controls="rux-account-panel"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-user--avatar"/></svg></button>`;
@@ -148,7 +148,7 @@ const navItems = current => PAGES.map(p => {
 export function shell(current) {
   if (!PAGES.some(p => p.id === current))
     throw new Error(`shell(): unknown page "${current}" — expected one of ${PAGES.map(p => p.id).join(', ')}`);
-  return `<header class="rux--header" data-theme="g110" aria-label="Ruxio Design">
+  return `<header class="rux--header" data-theme="g100" aria-label="Ruxio Design">
   <a class="rux--skip-to-content" href="#main-content">Skip to main content</a>
   <button type="button" class="rux--header__action rux--header__menu-trigger rux--header__menu-toggle rux--header__menu-toggle__hidden" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-menu"/></svg></button>
   <a class="rux--header__name" href="./"><span class="rux--header__name--prefix">Ruxio</span>&nbsp;Design</a>

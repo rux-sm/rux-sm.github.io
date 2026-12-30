@@ -451,7 +451,7 @@ ${topics.length ? `      ${navItem(at('learn/index.html'), 'Learn', active === '
     </ul>`;
 
 const page = (title, active, body, head = '', learns = active === 'learn') => `<!doctype html>
-<html lang="en" data-theme="g110">
+<html lang="en" data-theme="g100">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

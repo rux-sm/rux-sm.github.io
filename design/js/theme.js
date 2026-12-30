@@ -39,7 +39,7 @@
      2. It is one of the known literal names — the attribute alone.
      3. It matches the name shape but resolves to nothing — a theme deleted
         elsewhere, or garbage. The stored preference is corrected to the default,
-        Gray 110 (so the account panel stops pointing at a ghost id), and
+        Gray 100 (so the account panel stops pointing at a ghost id), and
         that is applied.
 
    THE HEADER IS PARSED AFTER THIS FILE RUNS, so the first apply() cannot
@@ -71,7 +71,7 @@
   const CARBON = new Set(['white', 'g10', 'g90', 'g100']);
   // The theme a page ships in its markup, and the one a preference that
   // names nothing falls back to.
-  const DEFAULT = 'g110';
+  const DEFAULT = 'g100';
   const KNOWN = new Set([...CARBON, 'geist-dark', 'rux-100', 'g110', 'ant-dark', 'apple-light', 'apple-dark']);
   // The shell's zone, and the side nav sits inside it, so one element themes
   // both. The attribute is part of the selector on purpose — see the head.
@@ -193,7 +193,7 @@
     const t = read()?.theme;
     if (typeof t !== 'string' || !NAME.test(t)) {
       // No preference: both elements stay on the themes their markup names,
-      // Gray 110 on every page, and the bar is dressed for its theme as a
+      // Gray 100 on every page, and the bar is dressed for its theme as a
       // saved one would be.
       clearOverrides(html);
       for (const el of shells) dressShell(el, el.dataset.theme);

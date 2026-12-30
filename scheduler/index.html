@@ -1242,11 +1242,12 @@
   <!-- The bar's context menu, opened by right-clicking a bar. data.js places
        and opens it the same way as the board's menu. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons scheduler-bar-menu" id="scheduler-bar-menu" role="menu" tabindex="-1" hidden>
-    <!-- Groups parted by rules, the most used first: the trip, with its
-         number beside Open trip; its drivers; the papers the office makes,
-         in a Forms submenu; the papers that come back and
-         are uploaded (its itinerary, signed contract and PO), the only items
-         that wear a check; the people and the road (its email thread, the
+    <!-- Groups parted by rules: the trip, with its number beside Open trip;
+         the papers the office makes, in a Forms submenu; then what the trip
+         waits on, together so its marks read down one column: its drivers,
+         each behind the mark of their answer, and the papers that come back
+         and are uploaded (its itinerary, signed contract and PO), each with a
+         check once it is in; the people and the road (its email thread, the
          people to call or text, the tracking link, the map and the team
          chat); what the office keeps on it (its marks, its history
          and a copy); and taking it away. Every item carries the icon
@@ -1258,11 +1259,6 @@
       <div class="rux--menu-item__label">Open trip</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-open-note" hidden></div>
     </li>
-    <li class="rux--menu-item-divider" role="separator"></li>
-    <!-- A line for each seat on the bar's bus: its driver, whose submenu holds
-         their answer, Change driver and the rest, or Assign driver, whose
-         submenu is the seat's ranked drivers. data.js draws them. -->
-    <li class="rux--menu-item-group" role="none" hidden><ul role="group" aria-label="Drivers" id="scheduler-bar-menu-seats"></ul></li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <!-- Every form the office makes for the trip, in a submenu in the Forms
          list's order: the office's and the customer's, then the drivers', then
@@ -1330,6 +1326,11 @@
         <li class="rux--menu-item-group" role="none" hidden><ul role="group" aria-label="Driver forms" id="scheduler-bar-menu-kinds"></ul></li>
       </ul>
     </li>
+    <li class="rux--menu-item-divider" role="separator"></li>
+    <!-- A line for each seat on the bar's bus: its driver, whose submenu holds
+         their answer, Change driver and the rest, or Assign driver, whose
+         submenu is the seat's ranked drivers. data.js draws them. -->
+    <li class="rux--menu-item-group" role="none" hidden><ul role="group" aria-label="Drivers" id="scheduler-bar-menu-seats"></ul></li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <!-- The trip's three papers, each with the check a confirmed driver
          wears once its file is uploaded, which a press opens: the leg's

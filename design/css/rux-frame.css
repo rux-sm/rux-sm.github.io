@@ -172,8 +172,9 @@
    underneath it, or add `frame-translucent--over` for one that stands over
    content from the start, such as a row over a picture, which is the same
    glass at once, sticky or not; a sticky one still takes the shadow once it
-   is stuck. A 1rem blur with the colours under it saturated to 160% keeps
-   what passes behind it vivid but unreadable, so the surface's own text,
+   is stuck. A 1rem blur with the colours under it saturated to 160%, or a
+   theme's own --frame-translucent-saturation, keeps what passes behind it
+   vivid but unreadable, so the surface's own text,
    even its secondary text, holds AA over the busiest rows. A reader who asks
    for less transparency gets the layer solid. */
 .frame-sticky.frame-translucent[data-stuck],
@@ -183,8 +184,8 @@
     var(--frame-translucent-color, var(--rux-layer-01)) var(--frame-translucent-strength, var(--rux-surface-translucent-opacity-01)),
     transparent
   );
-  -webkit-backdrop-filter: blur(1rem) saturate(160%);
-  backdrop-filter: blur(1rem) saturate(160%);
+  -webkit-backdrop-filter: blur(1rem) saturate(var(--frame-translucent-saturation, 160%));
+  backdrop-filter: blur(1rem) saturate(var(--frame-translucent-saturation, 160%));
 }
 @media (prefers-reduced-transparency: reduce) {
   .frame-sticky.frame-translucent[data-stuck],

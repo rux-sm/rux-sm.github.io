@@ -65,7 +65,7 @@ The table is generated on every `npm run verify`. Do not edit it by hand.
 | Components | **82 / 87 compiled** in 85 `@use` lines — `data-table` is four of them — and `docs/inventory.md` decides all 87, which `check-inventory` fails if it stops |
 | Themes | 4 — white, g10, g90, g100 — plus `geist-dark`, `ant-dark`, `apple-light`, `apple-dark`, `rux-100` and `g110`, token override blocks in `css/rux-theme.css`, not a compile |
 | Tokens · classes | **882** `--rux-*` defined, 9 more read through a fallback · **1,944** `.rux--*` |
-| Kitchen sink | **74** sections · **1,127** classes with `templates/` and `js/` |
+| Kitchen sink | **74** sections · **1,128** classes with `templates/` and `js/` |
 | Class coverage | **1,066 / 1,520 (70%)** — ratcheted in `data/coverage.json` |
 | Spacing scale | 13 `--rux-spacing-*` tokens, demoed in the `spacing` section |
 | Markup provenance | **84 `rendered-dom` · 7 `source` · 0 `inferred`** across 91 files |
@@ -97,6 +97,7 @@ than measurements and live with their reasoning in `tools/build.mjs`.
 | `sink/` | one markup fragment per component, plus `ORDER`, `harness.css`, `harness.js` |
 | `kitchen-sink.html` · `builder.html` · `theme-creator.html` | generated — edit `sink/`, `builder/` or `theme-creator/` and rebuild; `data/component-docs.json` is where each sink section's IBM guidance link comes from |
 | `index.html` | the site's home page, hand-authored |
+| `rules.html` | hand-authored: what Rux 100 is for and its seven rules, each drawn right and wrong |
 | `colours.html` · `colours/` | hand-authored, with its script: every colour Rux 100 declares, read from `css/rux-theme.css` as the page opens |
 | `logo-preview.html` · `logo-preview/` | hand-authored, with its script: shows a logo drawing in a browser tab, the header and a phone icon, as the repository's `docs/brand-logo.md` describes |
 | `builder/` | the page builder's behaviour and data; `rewrites.mjs` is the one place a template becomes a page. |

@@ -141,12 +141,15 @@ is in front reads as nearer. The values are in `design/css/rux-theme.css`.
 | `--stone-200` | a pane, a table or a tile on the page |
 | `--stone-250` | a dialog, an editor or a file in front of a pane |
 | `--stone-300` | a pane's row of column labels; a tile in a pane or a window |
-| `--stone-350` | what is raised, over the resting shadow: a card, or a secondary or tertiary button on a pane or a window. A menu, over its own shadow. A grey tag on a card is `--stone-200`, since the tag's own grey is one step from the card's |
+| `--stone-350` | what is raised, over the resting shadow: a card, or a secondary or tertiary button in what a page or a window holds. A menu, over its own shadow. A grey tag on a card is `--stone-200`, since the tag's own grey is one step from the card's |
 | `--stone-400` | a raised button on a card or in a menu, and either under the pointer; the chosen choice in a track |
 | `--stone-150` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--stone-600`; a window's head and its closed tabs; a switch's track |
 
-What is raised is pressed, and what is sunk is typed in. A button or a field
-that cannot be used is flat: the surface it stands on, inside a faint line.
+`rules.html` draws what each surface means. A button in a bar is a ghost, and so
+is the one beside the main action in a window's foot. A button that cannot be
+used is its words alone, faint; a field that cannot is the surface it stands on,
+inside a faint line. A notice in its place has no line; a toast, which floats,
+has a menu's.
 
 ## Lines
 

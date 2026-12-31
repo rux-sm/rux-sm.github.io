@@ -11,7 +11,7 @@ is `../../docs/checking-in-a-browser.md`.
 
 **Every page needs a log-in with Design on :8641 and ruxio.net;** :8640
 has no lock. The side nav, Pages, holds Home, Kitchen sink, Page builder,
-Theme creator, Rux 100 colours, Icons and Logo preview; below 66rem it opens from ☰. Generated
+Theme creator, Rux 100 rules, Rux 100 colours, Icons and Logo preview; below 66rem it opens from ☰. Generated
 pages are written by the tool named in their row and never hand-edited.
 Files are in `design/`.
 
@@ -23,6 +23,7 @@ Files are in `design/`.
 | Kitchen sink | `kitchen-sink.html#<section>` | `tools/build-sink.mjs` from `sink/`, in `sink/ORDER` |
 | Page builder | `builder.html` | `tools/build-builder.mjs`, `builder/builder.js` |
 | Theme creator | `theme-creator.html` | `tools/build-theme-creator.mjs`, `theme-creator/theme-creator.js` |
+| Rux 100 rules: the theme's goal, and its seven rules, each drawn right and wrong with its tokens | `rules.html` | `rules.html` |
 | Rux 100 colours: Main colours, with the jobs, jumps and codes of Blood, Forest, Gold and Mana, Status icons on the four filled cards and on a panel, Tags, Tag colours, the same of Frost, Arcane and Fae, Greys, the same of Stone, and the washes, Light surfaces | `colours.html` | `colours/colours.js`, from `css/rux-theme.css` |
 | Icons: Search icons, the set picker (All icons, My icons, Carbon, Material), a square to show that icon on the template grid, sizes 16, 20, 24, 32, Download SVG on a square's hover | `icons.html` | `icons/icons.js`, from `assets/icons.svg` |
 | Logo preview | `logo-preview.html` | `logo-preview/logo-preview.js` |

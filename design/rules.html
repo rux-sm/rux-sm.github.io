@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en" data-theme="g100">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rux 100 rules — Design</title>
+<script src="/funnel.js"></script>
+<style>html:not([data-rux-unlocked]){visibility:hidden}</style>
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/IBMPlexSans-Regular-Latin1.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/IBMPlexSans-SemiBold-Latin1.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/IBMPlexMono-Regular-Latin1.woff2">
+<link rel="stylesheet" href="assets/fonts/plex.css">
+<link rel="stylesheet" href="css/rux.css">
+<link rel="stylesheet" href="css/rux-theme.css">
+<link rel="stylesheet" href="css/rux-overrides.css">
+<link rel="stylesheet" href="css/rux-frame.css">
+<script src="js/custom-themes.js"></script>
+<script src="js/theme.js"></script>
+<style>
+/* The page's own layout, rule- so check-classes ignores it as it ignores the
+   sink's ks-. The body is a Rux 100 zone whatever theme the page is in, so
+   every drawing is that theme's. */
+.rule-page { background: var(--rux-background); color: var(--rux-text-primary); }
+.rule-page p { margin: 0; max-inline-size: 40rem; }
+.rule-quiet { color: var(--rux-text-secondary); }
+.rule-tokens { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-02) var(--rux-spacing-05); }
+.rule-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--rux-spacing-05); }
+.rule-side { display: grid; grid-template-rows: 1fr auto; gap: var(--rux-spacing-03); margin: 0; min-inline-size: 0; }
+.rule-side figcaption { display: flex; align-items: center; gap: var(--rux-spacing-03); }
+.rule-icon { flex: none; --rux-icon-path-1: var(--rule-mark); --rux-icon-inner: var(--rux-text-inverse); }
+.rule-icon[data-right] { --rule-mark: var(--rux-status-green); }
+.rule-icon[data-wrong] { --rule-mark: var(--rux-status-red); }
+/* What a rule is drawn on: a pane of the page, or a window over one. */
+.rule-pane { display: grid; align-content: start; gap: var(--rux-spacing-03); min-inline-size: 0; padding: var(--rux-spacing-04); border-radius: var(--frame-radius-surface); background: var(--stone-200); box-shadow: var(--frame-shadow-rest); }
+.rule-pane--window { gap: var(--rux-spacing-05); padding: var(--rux-spacing-06); border: 1px solid var(--rux-border-subtle-01); background: var(--stone-250); }
+.rule-card { display: grid; gap: var(--rux-spacing-02); padding: var(--rux-spacing-03); border-radius: var(--frame-radius-item); background: var(--stone-350); box-shadow: var(--frame-shadow-rest); }
+.rule-card[data-colour="blue"] { background: var(--mana-400); }
+.rule-card[data-colour="red"] { background: var(--blood-400); }
+.rule-card[data-colour] .rule-quiet { color: inherit; }
+.rule-card--flat { background: none; box-shadow: inset 0 0 0 1px var(--stone-600); }
+.rule-card--empty { justify-items: center; border: 1px dashed var(--stone-600); background: none; box-shadow: none; color: var(--rux-text-secondary); }
+.rule-card--dashed { border: 1px dashed var(--stone-800); }
+.rule-bar { display: flex; align-items: center; gap: var(--rux-spacing-03); min-block-size: var(--rux-spacing-07); }
+.rule-bar > :first-child { margin-inline-end: auto; }
+.rule-bar .rux--btn { padding-inline: 0.9375rem; }
+.rule-bar--colour { padding-inline: var(--rux-spacing-03); border-radius: var(--frame-radius-item); background: var(--blood-400); }
+.rule-hovered.rux--btn { background-color: var(--rux-background-hover); }
+.rule-raised.rux--content-switcher { background: var(--stone-350); box-shadow: var(--frame-shadow-rest); }
+.rule-field { display: grid; align-items: center; min-block-size: 2.5rem; padding-inline: var(--rux-spacing-05); border-radius: var(--frame-radius-control); background: var(--stone-150); box-shadow: inset 0 0 0 1px var(--stone-600); }
+.rule-field--raised { background: var(--stone-350); box-shadow: var(--frame-shadow-rest); }
+.rule-foot { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--rux-spacing-03); }
+.rule-foot .rux--btn { inline-size: 100%; max-inline-size: none; justify-content: center; padding-inline: var(--rux-spacing-05); }
+.rule-parts { display: grid; gap: var(--rux-spacing-05); }
+.rule-parts > div { display: grid; gap: var(--rux-spacing-02); }
+.rule-parts--lined { gap: var(--rux-spacing-03); }
+.rule-parts--lined > div { padding: var(--rux-spacing-03); border: 1px solid var(--stone-600); border-radius: var(--frame-radius-item); }
+.rule-parts--lined > div > :first-child { padding-block-end: var(--rux-spacing-02); border-block-end: 1px solid var(--stone-600); }
+</style>
+</head>
+<body class="rule-page" data-theme="rux-100">
+<!--
+  RUX 100'S RULES, each said once and drawn right and wrong with the theme's
+  own tokens. The measures behind them, its spaces, heights, corners and
+  surfaces, are docs/layout.md's.
+
+  HAND-WRITTEN, as index.html is, so it carries the same two marker blocks:
+  the sprite, which `npm run icons` rewrites, and the shell, which
+  tools/inline-shell.mjs splices from tools/lib/shell.mjs.
+  Every drawing is inert, so nothing in one is a stop for the keyboard.
+-->
+
+
+<!-- SPRITE:BEGIN — generated, do not edit. `npm run icons` rewrites this
+     block in every template from assets/icons.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<!-- Generated by tools/build-icons.mjs. Do not edit by hand.
+     i- path data: Carbon Design System, Copyright IBM Corp. 2015, 2026.
+     m- path data: Material Symbols, Copyright Google LLC.
+     Both licensed under the Apache License, Version 2.0. r- is drawn here.
+     The sprite wrapper and the symbol naming are Design. See NOTICE. -->
+<symbol id="i-chevron--down" viewBox="0 0 16 16"><path d="M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-checkmark--filled" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8c0,3.9,3.1,7,7,7s7-3.1,7-7C15,4.1,11.9,1,8,1z M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" style="fill:var(--rux-icon-path-1)"/><path d="M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
+<symbol id="i-close" viewBox="0 0 32 32"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-warning--filled" viewBox="0 0 16 16"><path d="M8,1C4.2,1,1,4.2,1,8s3.2,7,7,7s7-3.1,7-7S11.9,1,8,1z M7.5,4h1v5h-1C7.5,9,7.5,4,7.5,4z M8,12.2	c-0.4,0-0.8-0.4-0.8-0.8s0.3-0.8,0.8-0.8c0.4,0,0.8,0.4,0.8,0.8S8.4,12.2,8,12.2z" style="fill:var(--rux-icon-path-1)"/><path d="M7.5,4h1v5h-1C7.5,9,7.5,4,7.5,4z M8,12.2c-0.4,0-0.8-0.4-0.8-0.8s0.3-0.8,0.8-0.8	c0.4,0,0.8,0.4,0.8,0.8S8.4,12.2,8,12.2z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
+<symbol id="i-error--filled" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M10.7,11.5L4.5,5.3l0.8-0.8l6.2,6.2L10.7,11.5z" style="fill:var(--rux-icon-path-1)"/><path fill="none" d="M10.7,11.5L4.5,5.3l0.8-0.8l6.2,6.2L10.7,11.5z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
+<symbol id="i-radio-button" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 12H14V13H2z" style="fill:var(--rux-icon-path-1)"/><path d="M2 9H14V10H2z" style="fill:var(--rux-icon-path-2)"/><path d="M2 6H14V7H2z"/><path d="M2 3H14V4H2z"/></symbol>
+<symbol id="i-user--avatar" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M5,13.2v-1.5c0-0.9,0.6-1.6,1.5-1.7h3c0.9,0.1,1.5,0.8,1.5,1.7v1.5	C9.1,14.3,6.9,14.3,5,13.2L5,13.2z M12,12l0-0.8c0-0.9-1.1-2.1-2.5-2.2h-3C5.1,9.1,4,10.3,4,11.7l0,0.5v0.3c-2.5-2.2-2.7-6-0.5-8.5	s6-2.7,8.5-0.5s2.7,6,0.5,8.5c-0.1,0.2-0.3,0.3-0.5,0.5V12z" style="fill:var(--rux-icon-path-1)"/><path d="M8,3C6.6,3,5.5,4.1,5.5,5.5S6.6,8,8,8s2.5-1.1,2.5-2.5S9.4,3,8,3z M8,7C7.2,7,6.5,6.3,6.5,5.5S7.2,4,8,4s1.5,0.7,1.5,1.5	S8.8,7,8,7z" style="fill:var(--rux-icon-path-2)"/></symbol>
+<symbol id="i-pending--filled" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM8,18a2,2,0,1,1,2-2A2,2,0,0,1,8,18Zm8,0a2,2,0,1,1,2-2A2,2,0,0,1,16,18Zm8,0a2,2,0,1,1,2-2A2,2,0,0,1,24,18Z" style="fill:var(--rux-icon-path-1)"/><path fill="none" d="M10,16a2,2,0,1,1-2-2A2,2,0,0,1,10,16Zm6-2a2,2,0,1,0,2,2A2,2,0,0,0,16,14Zm8,0a2,2,0,1,0,2,2A2,2,0,0,0,24,14Z" data-icon-path="inner-path" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
+<symbol id="i-misuse" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M10.7,11.5L8,8.8l-2.7,2.7l-0.8-0.8L7.2,8L4.5,5.3l0.8-0.8L8,7.2	l2.7-2.7l0.8,0.8L8.8,8l2.7,2.7L10.7,11.5z" style="fill:var(--rux-icon-path-1)"/><path d="M10.7,11.5L8,8.8l-2.7,2.7l-0.8-0.8L7.2,8L4.5,5.3l0.8-0.8L8,7.2l2.7-2.7l0.8,0.8L8.8,8	l2.7,2.7L10.7,11.5z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
+<symbol id="i-user" viewBox="0 0 16 16"><path d="M8,2c1.4,0,2.5,1.1,2.5,2.5S9.4,7,8,7S5.5,5.9,5.5,4.5S6.6,2,8,2 M8,1C6.1,1,4.5,2.6,4.5,4.5S6.1,8,8,8s3.5-1.6,3.5-3.5	S9.9,1,8,1z" style="fill:var(--rux-icon-path-1)"/><path d="M13,15h-1v-2.5c0-1.4-1.1-2.5-2.5-2.5h-3C5.1,10,4,11.1,4,12.5V15H3v-2.5C3,10.6,4.6,9,6.5,9h3c1.9,0,3.5,1.6,3.5,3.5V15z" style="fill:var(--rux-icon-path-2)"/></symbol>
+<symbol id="i-brightness-contrast" viewBox="0 0 32 32"><path d="M15 2H17V5H15z" style="fill:var(--rux-icon-path-1)"/><path d="M27 15H30V17H27z" style="fill:var(--rux-icon-path-2)"/><path d="M15 27H17V30H15z"/><path d="M2 15H5V17H2z"/><path d="M6.22 5.73H8.219999999999999V8.73H6.22z" transform="rotate(-45 7.227 7.236)"/><path d="M23.27 6.23H26.27V8.23H23.27z" transform="rotate(-45 24.766 7.232)"/><path d="M23.77 23.27H25.77V26.27H23.77z" transform="rotate(-45 24.77 24.77)"/><path d="M5.47 25.13 7.59 23 9 24.42 6.88 26.54 5.47 25.13z"/><path d="M16,8a8,8,0,1,0,8,8A8,8,0,0,0,16,8Zm0,14a6,6,0,0,1,0-12Z"/></symbol>
+<symbol id="i-logout" viewBox="0 0 32 32"><path d="M6,30H18a2.0023,2.0023,0,0,0,2-2V25H18v3H6V4H18V7h2V4a2.0023,2.0023,0,0,0-2-2H6A2.0023,2.0023,0,0,0,4,4V28A2.0023,2.0023,0,0,0,6,30Z" style="fill:var(--rux-icon-path-1)"/><path d="M20.586 20.586 24.172 17 10 17 10 15 24.172 15 20.586 11.414 22 10 28 16 22 22 20.586 20.586z" style="fill:var(--rux-icon-path-2)"/></symbol>
+<symbol id="m-close" viewBox="0 -960 960 960"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></symbol>
+<symbol id="m-menu" viewBox="0 -960 960 960"><path d="M120-240v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z"/></symbol>
+</svg>
+<!-- SPRITE:END -->
+
+<!-- SHELL:BEGIN rules — generated by tools/inline-shell.mjs, do not edit.
+     Edit tools/lib/shell.mjs, then npm run generate. -->
+<header class="rux--header" data-theme="g100" aria-label="Ruxio Design">
+  <a class="rux--skip-to-content" href="#main-content">Skip to main content</a>
+  <button type="button" class="rux--header__action rux--header__menu-trigger rux--header__menu-toggle rux--header__menu-toggle__hidden" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <a class="rux--header__name" href="./"><span class="rux--header__name--prefix">Ruxio</span>&nbsp;Design</a>
+  <div class="rux--header__global">
+    <button type="button" class="rux--header__action rux--btn rux--layout--size-lg rux--btn--ghost rux--btn--icon-only" aria-label="Account" aria-expanded="false" aria-controls="rux-account-panel"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-user--avatar"/></svg></button>
+  </div>
+  <div class="rux--header-panel" id="rux-account-panel">
+    <ul class="rux--switcher" aria-label="Account">
+      <li class="rux--switcher__item" id="rux-account-profile" hidden><a class="rux--switcher__item-link" href="/account/"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-user"/></svg>Profile</a></li>
+      <li>
+        <div class="rux--form-item">
+          <div class="rux--select rux--select--inline rux--layout--size-md">
+            <label class="rux--label" for="rux-profile-theme"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-brightness-contrast"/></svg>Theme</label>
+            <div class="rux--select-input--inline__wrapper">
+              <div class="rux--select-input__wrapper">
+                <select id="rux-profile-theme" class="rux--select-input">
+                  <option class="rux--select-option" value="rux-100">Rux 100</option>
+                  <option class="rux--select-option" value="white">White</option>
+                  <option class="rux--select-option" value="g10">Gray 10</option>
+                  <option class="rux--select-option" value="g90">Gray 90</option>
+                  <option class="rux--select-option" value="g100" selected>Gray 100</option>
+                  <option class="rux--select-option" value="g110">Gray 110</option>
+                  <option class="rux--select-option" value="ant-dark">Ant dark</option>
+                  <option class="rux--select-option" value="apple-light">Apple light</option>
+                  <option class="rux--select-option" value="apple-dark">Apple dark</option>
+                  <option class="rux--select-option" value="geist-dark">Geist dark</option>
+                </select>
+                <svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="rux--switcher__item" hidden><a class="rux--switcher__item-link" href="/login/" id="rux-profile-sign-in"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-logout"/></svg>Log out</a></li>
+    </ul>
+    <ul class="rux--switcher" aria-label="Applications">
+      <li class="rux--switcher__item"><a class="rux--switcher__item-link" href="/">Home</a></li>
+    </ul>
+  </div>
+
+  <div class="rux--side-nav__overlay"></div>
+  <nav class="rux--side-nav__navigation rux--side-nav rux--side-nav--ux" aria-label="Pages">
+    <ul class="rux--side-nav__items">
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="index.html"><span class="rux--side-nav__link-text">Home</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="kitchen-sink.html"><span class="rux--side-nav__link-text">Kitchen sink</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="builder.html"><span class="rux--side-nav__link-text">Page builder</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="theme-creator.html"><span class="rux--side-nav__link-text">Theme creator</span></a></li>
+      <li class="rux--side-nav__item rux--side-nav__item--active"><a class="rux--side-nav__link" href="rules.html" aria-current="page"><span class="rux--side-nav__link-text">Rux 100 rules</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="colours.html"><span class="rux--side-nav__link-text">Rux 100 colours</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="icons.html"><span class="rux--side-nav__link-text">Icons</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="logo-preview.html"><span class="rux--side-nav__link-text">Logo preview</span></a></li>
+    </ul>
+  </nav>
+</header>
+<!-- SHELL:END -->
+
+<main id="main-content" class="rux--content">
+  <div class="rux--css-grid">
+    <div class="rux--css-grid-column rux--col-span-100">
+      <!-- KEEP THIS WRAPPER: nothing spaces a column's children but a stack. -->
+      <div class="rux--stack-vertical rux--stack-scale-8">
+        <div class="rux--stack-vertical rux--stack-scale-5">
+          <h1>Rux 100 rules</h1>
+          <p class="rux--type-body-02">A calm, dark room where the work is what glows. What people work on is solid and vivid, and everything else stays quiet until it is needed.</p>
+        </div>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="raised">
+          <div class="rux--stack-vertical rux--stack-scale-3">
+            <h2 id="raised" class="rux--type-productive-heading-03">1. Raised means content</h2>
+            <p class="rux--type-body-compact-01 rule-quiet">What people came to work on, such as an order or a person, is a card that stands up. A button inside that content is raised too.</p>
+          </div>
+          <div class="rule-pair">
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-card"><span class="rux--type-heading-compact-01">Order 214</span><span class="rux--type-label-01 rule-quiet">North office</span></div><div class="rule-card"><span class="rux--type-heading-compact-01">Order 215</span><span class="rux--type-label-01 rule-quiet">South office</span></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-right width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Right"><use href="#i-checkmark--filled"/></svg>Cards stand up from the pane.</figcaption>
+            </figure>
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-card rule-card--flat"><span class="rux--type-heading-compact-01">Order 214</span><span class="rux--type-label-01 rule-quiet">North office</span></div><div class="rule-card rule-card--flat"><span class="rux--type-heading-compact-01">Order 215</span><span class="rux--type-label-01 rule-quiet">South office</span></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-wrong width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Wrong"><use href="#i-misuse"/></svg>An outline looks drawn on.</figcaption>
+            </figure>
+          </div>
+          <p class="rux--type-label-01 rule-quiet rule-tokens"><code class="rux--type-code-01">--stone-350</code> <code class="rux--type-code-01">--frame-shadow-rest</code></p>
+        </section>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="plain">
+          <div class="rux--stack-vertical rux--stack-scale-3">
+            <h2 id="plain" class="rux--type-productive-heading-03">2. Tools are plain</h2>
+            <p class="rux--type-body-compact-01 rule-quiet">A button in a bar has no box until the pointer is on it, as Print does here.</p>
+          </div>
+          <div class="rule-pair">
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-bar"><span class="rux--type-heading-compact-01">Orders</span><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm">Today</button><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm rule-hovered">Print</button></div><div class="rule-card"><span class="rux--type-heading-compact-01">Order 214</span><span class="rux--type-label-01 rule-quiet">North office</span></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-right width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Right"><use href="#i-checkmark--filled"/></svg>The cards come first.</figcaption>
+            </figure>
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-bar"><span class="rux--type-heading-compact-01">Orders</span><button type="button" class="rux--btn rux--btn--secondary rux--btn--sm rux--layout--size-sm">Today</button><button type="button" class="rux--btn rux--btn--secondary rux--btn--sm rux--layout--size-sm">Print</button></div><div class="rule-card"><span class="rux--type-heading-compact-01">Order 214</span><span class="rux--type-label-01 rule-quiet">North office</span></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-wrong width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Wrong"><use href="#i-misuse"/></svg>Raised tools compete with the cards.</figcaption>
+            </figure>
+          </div>
+          <p class="rux--type-label-01 rule-quiet rule-tokens"><code class="rux--type-code-01">--rux-background-hover</code></p>
+        </section>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="sunken">
+          <div class="rux--stack-vertical rux--stack-scale-3">
+            <h2 id="sunken" class="rux--type-productive-heading-03">3. Sunken means type or switch</h2>
+            <p class="rux--type-body-compact-01 rule-quiet">A field and a track are darker than what they stand on. The choice made in a track is raised inside it.</p>
+          </div>
+          <div class="rule-pair">
+            <figure class="rule-side">
+              <div class="rule-pane rule-pane--window" inert><div class="rux--content-switcher rux--content-switcher--sm rux--layout--size-sm rux--layout-constraint--size__default-md rux--layout-constraint--size__min-sm rux--layout-constraint--size__max-lg" role="tablist" aria-label="Part of the order"><button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0"><span class="rux--content-switcher__label">Outbound</span></button><button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1"><span class="rux--content-switcher__label">Return</span></button></div><div class="rule-parts"><div><span class="rux--type-label-01 rule-quiet">Name</span><span class="rule-field rux--type-body-compact-01">North office</span></div></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-right width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Right"><use href="#i-checkmark--filled"/></svg>It looks like a place to put something.</figcaption>
+            </figure>
+            <figure class="rule-side">
+              <div class="rule-pane rule-pane--window" inert><div class="rux--content-switcher rux--content-switcher--sm rux--layout--size-sm rux--layout-constraint--size__default-md rux--layout-constraint--size__min-sm rux--layout-constraint--size__max-lg rule-raised" role="tablist" aria-label="Part of the order"><button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0"><span class="rux--content-switcher__label">Outbound</span></button><button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1"><span class="rux--content-switcher__label">Return</span></button></div><div class="rule-parts"><div><span class="rux--type-label-01 rule-quiet">Name</span><span class="rule-field rule-field--raised rux--type-body-compact-01">North office</span></div></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-wrong width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Wrong"><use href="#i-misuse"/></svg>Raised, a field looks like a card.</figcaption>
+            </figure>
+          </div>
+          <p class="rux--type-label-01 rule-quiet rule-tokens"><code class="rux--type-code-01">--stone-150</code> <code class="rux--type-code-01">--stone-600</code> <code class="rux--type-code-01">--stone-400</code></p>
+        </section>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="white">
+          <div class="rux--stack-vertical rux--stack-scale-3">
+            <h2 id="white" class="rux--type-productive-heading-03">4. One white button to a window</h2>
+            <p class="rux--type-body-compact-01 rule-quiet">It is the main action. The button beside it is words alone.</p>
+          </div>
+          <div class="rule-pair">
+            <figure class="rule-side">
+              <div class="rule-pane rule-pane--window" inert><div class="rule-parts"><div><span class="rux--type-label-01 rule-quiet">Name</span><span class="rule-field rux--type-body-compact-01">North office</span></div></div><div class="rule-foot"><button type="button" class="rux--btn rux--btn--ghost rux--btn--md rux--layout--size-md">Reset</button><button type="button" class="rux--btn rux--btn--primary rux--btn--md rux--layout--size-md">Save</button></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-right width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Right"><use href="#i-checkmark--filled"/></svg>The next step is found at once.</figcaption>
+            </figure>
+            <figure class="rule-side">
+              <div class="rule-pane rule-pane--window" inert><div class="rule-parts"><div><span class="rux--type-label-01 rule-quiet">Name</span><span class="rule-field rux--type-body-compact-01">North office</span></div></div><div class="rule-foot"><button type="button" class="rux--btn rux--btn--primary rux--btn--md rux--layout--size-md">Reset</button><button type="button" class="rux--btn rux--btn--primary rux--btn--md rux--layout--size-md">Save</button></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-wrong width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Wrong"><use href="#i-misuse"/></svg>Two white buttons ask which one.</figcaption>
+            </figure>
+          </div>
+          <p class="rux--type-label-01 rule-quiet rule-tokens"><code class="rux--type-code-01">--rux-button-primary</code></p>
+        </section>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="space">
+          <div class="rux--stack-vertical rux--stack-scale-3">
+            <h2 id="space" class="rux--type-productive-heading-03">5. Space first, then grey, then a line</h2>
+            <p class="rux--type-body-compact-01 rule-quiet">Part two things with room. If that is not enough, change the grey. Draw a line only when neither works.</p>
+          </div>
+          <div class="rule-pair">
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-parts"><div><span class="rux--type-heading-compact-01">Monday</span><span class="rux--type-label-01 rule-quiet">Two orders</span></div><div><span class="rux--type-heading-compact-01">Tuesday</span><span class="rux--type-label-01 rule-quiet">No orders</span></div><div><span class="rux--type-heading-compact-01">Wednesday</span><span class="rux--type-label-01 rule-quiet">One order</span></div></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-right width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Right"><use href="#i-checkmark--filled"/></svg>Room alone shows three days.</figcaption>
+            </figure>
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-parts rule-parts--lined"><div><span class="rux--type-heading-compact-01">Monday</span><span class="rux--type-label-01 rule-quiet">Two orders</span></div><div><span class="rux--type-heading-compact-01">Tuesday</span><span class="rux--type-label-01 rule-quiet">No orders</span></div><div><span class="rux--type-heading-compact-01">Wednesday</span><span class="rux--type-label-01 rule-quiet">One order</span></div></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-wrong width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Wrong"><use href="#i-misuse"/></svg>Boxes and lines say it three times.</figcaption>
+            </figure>
+          </div>
+          <p class="rux--type-label-01 rule-quiet rule-tokens"><code class="rux--type-code-01">--rux-spacing-05</code> <code class="rux--type-code-01">--rux-border-subtle-01</code></p>
+        </section>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="colour">
+          <div class="rux--stack-vertical rux--stack-scale-3">
+            <h2 id="colour" class="rux--type-productive-heading-03">6. Strong colour means something</h2>
+            <p class="rux--type-body-compact-01 rule-quiet">It marks what a card is, or a status. A bar, a title or a background stays grey.</p>
+          </div>
+          <div class="rule-pair">
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-bar"><span class="rux--type-heading-compact-01">Orders</span><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm">Today</button><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm">Print</button></div><div class="rule-card" data-colour="blue"><span class="rux--type-heading-compact-01">Order 214</span><span class="rux--type-label-01 rule-quiet">Confirmed</span></div><div class="rule-card"><span class="rux--type-heading-compact-01">Order 215</span><span class="rux--type-label-01 rule-quiet">South office</span></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-right width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Right"><use href="#i-checkmark--filled"/></svg>Blue says this order is confirmed.</figcaption>
+            </figure>
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-bar rule-bar--colour"><span class="rux--type-heading-compact-01">Orders</span><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm">Today</button><button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm">Print</button></div><div class="rule-card" data-colour="blue"><span class="rux--type-heading-compact-01">Order 214</span><span class="rux--type-label-01 rule-quiet">Confirmed</span></div><div class="rule-card"><span class="rux--type-heading-compact-01">Order 215</span><span class="rux--type-label-01 rule-quiet">South office</span></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-wrong width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Wrong"><use href="#i-misuse"/></svg>A red bar looks like a warning.</figcaption>
+            </figure>
+          </div>
+          <p class="rux--type-label-01 rule-quiet rule-tokens"><code class="rux--type-code-01">--blood-400</code> <code class="rux--type-code-01">--forest-400</code> <code class="rux--type-code-01">--gold-400</code> <code class="rux--type-code-01">--mana-400</code></p>
+        </section>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="dashed">
+          <div class="rux--stack-vertical rux--stack-scale-3">
+            <h2 id="dashed" class="rux--type-productive-heading-03">7. Dashed means empty</h2>
+            <p class="rux--type-body-compact-01 rule-quiet">A dashed line is a place where a card could go, and nothing else has one.</p>
+          </div>
+          <div class="rule-pair">
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-card"><span class="rux--type-heading-compact-01">Order 214</span><span class="rux--type-label-01 rule-quiet">North office</span></div><div class="rule-card rule-card--empty rux--type-body-compact-01">Add an order</div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-right width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Right"><use href="#i-checkmark--filled"/></svg>There is room for one more.</figcaption>
+            </figure>
+            <figure class="rule-side">
+              <div class="rule-pane" inert><div class="rule-card rule-card--dashed"><span class="rux--type-heading-compact-01">Order 214</span><span class="rux--type-label-01 rule-quiet">North office</span></div><div class="rule-card rule-card--dashed"><span class="rux--type-heading-compact-01">Order 215</span><span class="rux--type-label-01 rule-quiet">South office</span></div></div>
+              <figcaption class="rux--type-body-compact-01"><svg class="rule-icon" data-wrong width="16" height="16" viewBox="0 0 32 32" fill="currentColor" role="img" aria-label="Wrong"><use href="#i-misuse"/></svg>A full card is not empty.</figcaption>
+            </figure>
+          </div>
+          <p class="rux--type-label-01 rule-quiet rule-tokens"><code class="rux--type-code-01">--stone-600</code></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- The behaviour layer. The kernel loads FIRST; the others delegate to it.
+     The full set, not only what this page uses, so the page stays copyable. -->
+<script src="js/overlay.js"></script>
+<script src="js/popover.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/list-box.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/accordion.js"></script>
+<script src="js/data-table.js"></script>
+<script src="js/form-controls.js"></script>
+<script src="js/ui-shell.js"></script>
+<script src="js/dismiss.js"></script>
+<script src="js/tile.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/profile.js"></script>
+
+<!-- ABSOLUTE, and belonging to the account root rather than to this repository.
+     Served at /design/ they resolve; served anywhere else they 404 and the page
+     keeps the switcher entries it shipped and a local-only profile. -->
+<script src="/switcher.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js" integrity="sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP" crossorigin="anonymous"></script>
+<script src="/account.js"></script>
+</body>
+</html>

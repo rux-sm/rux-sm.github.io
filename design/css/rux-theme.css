@@ -1726,6 +1726,8 @@
   /* a pane or a card at rest */
   --frame-light: var(--geist-gray-alpha-200);
   --frame-shadow-rest: inset 0 1px 0 var(--frame-light), var(--frame-shadow-low);
+  /* glass shows a colour as it is, since a strong one means something here */
+  --frame-translucent-saturation: 100%;
 
   --stone-100: hsl(0 0% 4%);
   --stone-150: hsl(0 0% 7%);

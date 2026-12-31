@@ -798,11 +798,10 @@ a.rux--header__name,
     color: var(--blood-1000);
   }
 }
-/* RUX 100'S BUTTON THAT CANNOT ACT IS A FAINT OUTLINE, no fill, so it is
-   quieter than every button that can. Its line is the disabled token, which
-   Carbon already borders it in; a ghost has neither, as it has none at rest. */
+/* RUX 100'S BUTTON THAT CANNOT ACT IS ITS WORDS ALONE, faint, with no fill and
+   no line, so it is quieter than every button that can. */
 [data-theme="rux-100"] .rux--btn:is(:disabled, .rux--btn--disabled):not(.rux--btn--ghost, .rux--btn--danger--ghost) {
-  border-color: var(--rux-button-disabled);
+  border-color: transparent;
   background-color: transparent;
   color: var(--rux-text-on-color-disabled);
 }
@@ -852,8 +851,8 @@ a.rux--header__name,
   border-color: var(--rux-border-strong-01);
 }
 /* RUX 100'S SECONDARY AND TERTIARY ARE ONE RAISED BUTTON, a card's grey over
-   the resting shadow with no line round it, since what is raised is pressed
-   and what is sunk is typed in. The line of light is the border Carbon
+   the resting shadow with no line round it, for an action that stands in what
+   a page or a window holds. A bar's own buttons are ghosts. The line of light is the border Carbon
    already draws, on its top edge alone, so it follows the corners. Under
    keyboard focus the border and the shadow are Carbon's ring. */
 [data-theme="rux-100"] .rux--btn:is(.rux--btn--secondary, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled) {
@@ -871,6 +870,16 @@ a.rux--header__name,
 }
 [data-theme="rux-100"] .rux--btn:is(.rux--btn--secondary, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled):active {
   background-color: var(--rux-button-secondary-active);
+}
+/* In the foot of a window or a dialog it is plain, words alone until the
+   pointer is on it, so the one main action is the only button there with a
+   shape. */
+[data-theme="rux-100"] :is(.rux--action-set, .rux--modal-footer, .rux--dialog-footer) {
+  --rux-button-secondary: transparent;
+  --rux-button-secondary-hover: var(--rux-background-hover);
+  --rux-button-secondary-active: var(--rux-background-active);
+  --frame-light: transparent;
+  --frame-shadow-low: none;
 }
 /* On the guide banner's colours it is a wash, which shows what is under it. */
 [data-theme="rux-100"] .rux--guidebanner {
@@ -3611,24 +3620,18 @@ a.rux--header__name,
 /* A NOTIFICATION'S ICON SAYS ITS KIND, AND NO BAR REPEATS IT. Carbon's 3px
    bar bends round this theme's corners into a hook, so it takes the
    surface's own colour, and its width still holds the words where Carbon
-   has them. A low-contrast one's line then goes all the way round, from
-   outside that width. Its close button follows its corner. */
+   has them. Its close button follows its corner. */
 [data-theme="rux-100"] :is(.rux--inline-notification, .rux--toast-notification, .rux--actionable-notification) { border-inline-start-color: transparent; }
-[data-theme="rux-100"] :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before {
-  border-inline-start-width: 1px;
-  border-radius: inherit;
-  inline-size: calc(100% + 3px);
-  inset-inline-start: -3px;
-}
+[data-theme="rux-100"] :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before { content: none; }
 [data-theme="rux-100"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button) { border-radius: 0 var(--frame-radius-control) 0 0; }
 /* ITS NOTIFICATION IS A CARD OF THE PAGE, NOT A WHITE SLAB. White is this
    theme's accent, so a white one outshone the primary button to say only
    "Saved". Carbon draws the high-contrast one in its inverse tokens, so they
    are set on the part to the page's own, the raised grey and white words,
-   and the colour is the icon's alone. Its line is an outline, so its size is
-   Carbon's, and the words after the title are the quiet grey. A low-contrast
-   one keeps its kind's tint, for a message about the place it stands in, and
-   its words stay white, as grey ones sink into a red. */
+   and the colour is the icon's alone. The words after the title are the quiet
+   grey. A low-contrast one keeps its kind's tint, for a message about the
+   place it stands in, and its words stay white, as grey ones sink into a
+   red. Neither has a line, since its fill already parts it from the page. */
 [data-theme="rux-100"] :is(.rux--inline-notification:not(.rux--inline-notification--low-contrast), .rux--toast-notification:not(.rux--toast-notification--low-contrast), .rux--actionable-notification:not(.rux--actionable-notification--low-contrast)) {
   --rux-background-inverse: var(--rux-layer-02);
   --rux-text-inverse: var(--rux-text-primary);
@@ -3638,14 +3641,17 @@ a.rux--header__name,
   --rux-support-warning-inverse: var(--rux-support-warning);
   --rux-support-success-inverse: var(--rux-support-success);
   --rux-support-info-inverse: var(--rux-support-info);
-  outline: 1px solid var(--rux-border-tile-02);
-  outline-offset: -1px;
 }
 [data-theme="rux-100"] :is(.rux--inline-notification:not(.rux--inline-notification--low-contrast), .rux--toast-notification:not(.rux--toast-notification--low-contrast), .rux--actionable-notification:not(.rux--actionable-notification--low-contrast)) :is(.rux--inline-notification__subtitle, .rux--toast-notification__subtitle, .rux--toast-notification__caption, .rux--actionable-notification__subtitle, .rux--actionable-notification__caption) {
   color: var(--rux-text-secondary);
 }
-/* A dark card over a dark page needs the deeper shadow to stand off it. */
-[data-theme="rux-100"] :is(.rux--toast-notification, .rux--actionable-notification--toast) { box-shadow: var(--frame-shadow-menu); }
+/* A toast floats, so it has a menu's line and shadow. The line is an outline,
+   so its size is Carbon's. */
+[data-theme="rux-100"] :is(.rux--toast-notification, .rux--actionable-notification--toast) {
+  outline: 1px solid var(--rux-border-tile-02);
+  outline-offset: -1px;
+  box-shadow: var(--frame-shadow-menu);
+}
 /* Its close button is quiet until the pointer or focus reaches it. */
 [data-theme="rux-100"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button) :is(.rux--inline-notification__close-icon, .rux--toast-notification__close-icon, .rux--actionable-notification__close-icon) { fill: var(--rux-icon-secondary); }
 [data-theme="rux-100"] :is(.rux--inline-notification__close-button, .rux--toast-notification__close-button, .rux--actionable-notification__close-button):is(:hover, :focus-visible) :is(.rux--inline-notification__close-icon, .rux--toast-notification__close-icon, .rux--actionable-notification__close-icon) { fill: var(--rux-icon-primary); }

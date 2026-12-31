@@ -1518,7 +1518,6 @@ div.scheduler-row-head__num > .scheduler-row-head__num-icon { display: none; }
   --scheduler-fg: var(--rux-text-secondary);
   --scheduler-strong: var(--rux-icon-secondary);
   --scheduler-quiet: 1;
-  --scheduler-dim: initial;
   --scheduler-border: var(--rux-border-tile);
   --scheduler-tail: var(--rux-layer-02);
 }

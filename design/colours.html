@@ -33,6 +33,12 @@
    can draw a gradient without the colour only a P3 screen has. */
 .clr-swatch { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: var(--rux-spacing-12); padding: var(--rux-spacing-03); border-radius: var(--frame-radius-card); background: var(--r100-panel); color: var(--clr-ink); overflow-wrap: anywhere; position: relative; isolation: isolate; }
 .clr-swatch::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--clr-colour); box-shadow: inset 0 0 0 1px var(--geist-gray-alpha-400); }
+/* A range is one row of ten, or two of five where ten are too narrow. */
+.clr-list--range { grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, 10%), 1fr)); }
+.clr-codes td { white-space: nowrap; }
+.clr-chip { display: block; inline-size: var(--rux-spacing-07); block-size: var(--rux-spacing-05); border-radius: var(--frame-radius-small); background: var(--clr-colour); }
+.clr-rule { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--rux-spacing-05); margin: 0; }
+.clr-rule dd { margin: 0; color: var(--rux-text-secondary); }
 .clr-ratio { margin-block-start: auto; padding-block-start: var(--rux-spacing-03); }
 </style>
 </head>
@@ -133,6 +139,12 @@
         <h1>Rux 100 colours</h1>
         <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-fills">
           <h2 id="clr-fills" class="rux--type-productive-heading-03">Main colours</h2>
+          <dl class="clr-rule rux--type-body-compact-01">
+            <div><dt class="rux--type-heading-compact-01">Under the pointer, +16%</dt><dd>200 to 300, and 400 to 500. Enough to notice, too little to look like another colour.</dd></div>
+            <div><dt class="rux--type-heading-compact-01">A new job, a bigger jump</dt><dd>+33% from a tag to a filled card and +21% from a card to its edge, so neither is taken for the other.</dd></div>
+            <div><dt class="rux--type-heading-compact-01">Selected, +89%</dt><dd>600 to 700. The one picked is found at a glance.</dd></div>
+          </dl>
+          <div class="clr-groups" data-section="ranges"></div>
           <div class="clr-groups" data-section="fills"></div>
         </section>
         <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-surfaces">

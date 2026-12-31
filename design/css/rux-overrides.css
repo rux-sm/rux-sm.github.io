@@ -779,23 +779,23 @@ a.rux--header__name,
   color: #ffffff;
 }
 /* RUX 100'S DANGER BUTTON IS A TINT, as its red tags and red trips are, so the
-   one solid button in a dialog is the primary: Geist's red 200 for the fill,
-   from rux-theme.css, inside a red 400 edge, since the fill alone is 1.2 to 1
-   on the page, with red 900 words, 5.2 to 1. The words are red 1000 on the
-   hover's red 300 and the press's red 400, where the 900 falls under 4.5. The
-   edge gives way to the focus ring, which is that same border. */
+   one solid button in a dialog is the primary: blood 200 for the fill, from
+   rux-theme.css, inside a blood 600 edge, since the fill alone is 1.4 to 1 on
+   the page, with blood 900 words, 5.6 to 1. The words are blood 1000 on the
+   hover's 300 and the press's 400, where the 900 falls to 4.5 and under on a
+   screen without P3. The edge gives way to the focus ring, which is that same border. */
 [data-theme="rux-100"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled) {
-  color: var(--geist-red-900);
+  color: var(--blood-900);
 }
 [data-theme="rux-100"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled):not(:focus-visible) {
-  border-color: var(--geist-red-400);
+  border-color: var(--blood-600);
 }
 [data-theme="rux-100"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled):active {
-  color: var(--geist-red-1000);
+  color: var(--blood-1000);
 }
 @media (any-hover: hover) {
   [data-theme="rux-100"] .rux--btn--danger:not(:disabled):not(.rux--btn--disabled):hover {
-    color: var(--geist-red-1000);
+    color: var(--blood-1000);
   }
 }
 /* RUX 100'S BUTTON THAT CANNOT ACT IS A FAINT OUTLINE, no fill, so it is
@@ -3237,19 +3237,23 @@ a.rux--header__name,
   font-variant-numeric: tabular-nums;
   line-height: var(--rux-label-01-line-height);
 }
+/* RUX 100'S COUNT IS DARK ON ITS RED, as the slash in an error's circle is:
+   the red is blood 900, light enough to be words, so white on it is 2.6 to 1
+   and this is 6.9. */
+[data-theme="rux-100"] .rux--badge-indicator { color: var(--rux-text-inverse); }
 /* A submenu's arrow is drawn 5px inside its 16px box, so the box moves out by
    that and the arrow ends where the notes do. */
 [data-theme="rux-100"] .rux--menu-item[aria-haspopup="true"] > .rux--menu-item__shortcut { margin-inline-end: -5px; }
-/* What takes something away is red at rest and on Geist's darkest red under
+/* What takes something away is red at rest and on blood 100 under
    the pointer or the focus, as Geist's Delete is, where Carbon fills the row
    with its danger button. */
 [data-theme="rux-100"] .rux--menu-item--danger:not(.rux--menu-item--disabled),
 [data-theme="rux-100"] .rux--overflow-menu-options__option--danger:not(.rux--overflow-menu-options__option--disabled) .rux--overflow-menu-options__btn {
-  color: var(--geist-red-900);
+  color: var(--blood-900);
 }
 [data-theme="rux-100"] .rux--menu-item--danger:not(.rux--menu-item--disabled):is(:hover, :focus-visible),
 [data-theme="rux-100"] .rux--overflow-menu-options__option--danger:not(.rux--overflow-menu-options__option--disabled) .rux--overflow-menu-options__btn:is(:hover, :focus-visible) {
-  background-color: var(--geist-red-100);
+  background-color: var(--blood-100);
   box-shadow: none;
 }
 [data-theme="rux-100"] .rux--overflow-menu-options__option--danger .rux--overflow-menu-options__btn svg { fill: currentColor; }

@@ -250,7 +250,7 @@
 [data-theme="rux-100"] {
   --scheduler-age-new: var(--geist-green-900);
   --scheduler-age-week: var(--rux-support-warning);
-  --scheduler-age-old: var(--geist-red-900);
+  --scheduler-age-old: var(--blood-900);
 }
 [data-theme="apple-light"] {
   --scheduler-age-new: color-mix(in srgb, #008932 80%, #000);
@@ -555,7 +555,7 @@
 [data-theme="rux-100"] :is(.scheduler-avail__name[data-on-trip]:is(:hover, :has(.rux--popover--open)),
   .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
   --scheduler-road-low: var(--geist-amber-1000);
-  --scheduler-road-error: var(--geist-red-1000);
+  --scheduler-road-error: var(--blood-1000);
 }
 /* A phone's 4px band is the green 900 on every day, since the fill is too
    near the page to be seen there. */
@@ -866,15 +866,13 @@
 [data-theme="rux-100"] {
   --scheduler-rest-fill: var(--geist-purple-400);
 }
-/* WHAT A TRIP'S LINES STAND ON ARE ITS GEIST STEPS, not a wash of its ink:
-   the time track and a driver's meters lie on its 200, above, and a stop
-   not yet reached is its 600. A grey
-   trip, and a meter outside a trip, take the grey's. */
+/* WHAT A TRIP'S LINES STAND ON IS ITS OWN HUE'S 200, above, not a wash of its
+   ink: the time track and a driver's meters. A grey trip, and a meter outside
+   a trip, take the grey's. */
 [data-theme="rux-100"],
 [data-theme="rux-100"] .scheduler-bar {
   --scheduler-track-base: var(--scheduler-border, var(--r100-line));
   --scheduler-meter-base: var(--scheduler-border, var(--r100-line));
-  --scheduler-stop-ahead: var(--scheduler-dim, var(--geist-gray-600));
 }
 /* Its drivers are the theme's white, a seat's name and its marks in outline
    alike, as every other theme writes them near-white on its footer, so who
@@ -900,7 +898,7 @@
   [data-theme="rux-100"] .scheduler-avail__cell--busy:not(.scheduler-avail__cell--relief):hover { --scheduler-avail-fill: var(--geist-blue-700); }
 }
 [data-theme="rux-100"] .scheduler-avail__cell--off {
-  --scheduler-avail-fill: var(--geist-red-800);
+  --scheduler-avail-fill: var(--blood-400);
   color: var(--geist-white);
 }
 
@@ -1407,12 +1405,12 @@
    every part takes the same step of its hue. The surface is the vivid fill,
    1.9 to 1 on the panel, which draws the bar with no edge, and its hover when
    hovered or selected. Only a selected trip has an edge, its hue's vivid
-   selected, so an edge always means the one picked. The rest is Geist's scale,
-   a mark the 900, a stop not yet reached the 600, and the tracks are cut in
-   the 200. A confirmed trip is blue, one not yet confirmed
+   selected, so an edge always means the one picked. A mark is the 900 and the
+   tracks are cut in the 200. Red says all of it from blood, whose 400 to 700
+   are its fill, hover, edge and selected, and the others from the vivid
+   colours and Geist's. A confirmed trip is blue, one not yet confirmed
    red, a placeholder amber and one on the road green. */
 [data-theme="rux-100"] .scheduler-bar--blue {
-  --scheduler-dim: var(--geist-blue-600);
   --scheduler-bg: var(--vivid-blue-fill);
   --scheduler-fg: var(--geist-blue-900);
   --scheduler-hover: var(--vivid-blue-hover);
@@ -1436,7 +1434,6 @@
 :where([data-theme="rux-100"] .scheduler-live-pin:not(.scheduler-live-pin--parked)) { outline: 1px solid var(--scheduler-border); outline-offset: -1px; }
 [data-theme="rux-100"] :is(.scheduler-sheet__band, .scheduler-screen__pip) { background: var(--scheduler-fg); }
 [data-theme="rux-100"] .scheduler-bar--amber {
-  --scheduler-dim: var(--geist-amber-600);
   --scheduler-edge-up: var(--vivid-amber-selected);
   --scheduler-cut: var(--geist-amber-200);
 }
@@ -1591,13 +1588,12 @@
   color: var(--scheduler-amber-fg);
 }
 [data-theme="rux-100"] .scheduler-bar--red {
-  --scheduler-dim: var(--geist-red-600);
-  --scheduler-bg: var(--vivid-red-fill);
-  --scheduler-fg: var(--geist-red-900);
-  --scheduler-hover: var(--vivid-red-hover);
-  --scheduler-border: var(--vivid-red-edge);
-  --scheduler-edge-up: var(--vivid-red-selected);
-  --scheduler-cut: var(--geist-red-200);
+  --scheduler-bg: var(--blood-400);
+  --scheduler-fg: var(--blood-900);
+  --scheduler-hover: var(--blood-500);
+  --scheduler-border: var(--blood-600);
+  --scheduler-edge-up: var(--blood-700);
+  --scheduler-cut: var(--blood-200);
 }
 /* Rux 100's open slot in the roster is Geist's green, quieter than a trip:
    green 100 for the fill, 400 for the edge and 900 for the check. */
@@ -1612,7 +1608,6 @@
   --scheduler-relief-ink: var(--geist-blue-900);
 }
 [data-theme="rux-100"] .scheduler-bar--green {
-  --scheduler-dim: var(--geist-green-600);
   --scheduler-bg: var(--scheduler-road-fill);
   --scheduler-fg: var(--geist-green-900);
   --scheduler-hover: var(--scheduler-road-hover);

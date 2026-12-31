@@ -17,3 +17,6 @@
 :is([data-theme="rux-100"], [data-theme="geist-dark"], [data-theme^="apple-"]) .games-set__row .rux--select--inline .rux--select__arrow { inset-inline-end: var(--rux-spacing-03); }
 /* A heading in a Pokémon box menu starts where its rows' parts do. */
 [data-theme="rux-100"] .games-pk-menu-h { padding-inline: 8px; }
+/* What a drop will not do says so dark on Rux 100's red, which is too light
+   for white. */
+[data-theme="rux-100"] .games-word--no { color: var(--rux-text-inverse); }

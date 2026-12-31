@@ -1586,25 +1586,38 @@
    heights and its steps of space are Carbon's; its corners, its top bar, its
    menus and its nav's rows are Geist's, and docs/layout.md says which goes
    where. Its surfaces, lines and main words are its own neutral greys, and
-   every colour, the quiet greys and the light surfaces are Geist's.
+   its red is its own, and every other colour, the quiet greys and the light
+   surfaces are Geist's.
 
-   THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in three sets. `--r100-*` are the
+   THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in four sets. `--r100-*` are the
    theme's own greys, named for what they do, and they are greys only.
-   `--geist-*` are Geist's dark tokens under Geist's own names and at Geist's
-   own values, from vercel.com/geist/colors. `--vivid-*` are the main
-   colours, the solid fills that cover a whole card, below. Every `--rux-*` colour reads one
-   of the three, and a rule elsewhere that paints Rux 100 reads a token, never
-   a literal; tools/check.mjs holds this.
+   `--blood-*` is its own red, a whole range, below. `--geist-*` are Geist's
+   dark tokens under Geist's own names and at Geist's own values, from
+   vercel.com/geist/colors. `--vivid-*` are the other main colours, the solid
+   fills that cover a whole card. Every `--rux-*` colour reads one of the
+   four, and a rule elsewhere that paints Rux 100 reads a token, never a
+   literal; tools/check.mjs holds this.
 
    THE FOUR MAIN COLOURS ARE THE THEME'S OWN, one recipe in four hues: red is
    blood, 27, green forest, 150, amber gold, 80, and blue mana, 263. Each step
    holds white words at the same contrast in every hue, 9.5 to 1 for the fill,
    8.2 hovered, 6.8 for its edge and 3.6 for the edge of one selected, at the
    most colour P3 has there, the blue's fills a little under it, so no hue is
-   lighter than another. The amber 700 is 4.7 to 1 or better on every fill,
+   lighter than another. Blood says those four as its 400 to 700. The amber 700 is 4.7 to 1 or better on every fill,
    on a screen without P3 too. Geist's own 400s are darker and hold less of
    the colour, green the least, so they looked dull over so large an area. A
    screen without P3 shows the nearest it has.
+
+   A RANGE RUNS FROM 100 TO 1000 AND EACH STEP HAS ONE JOB: 100 a quiet
+   background, 200 a tag, 300 that tag under the pointer, 400 a filled card,
+   500 that card under the pointer, 600 an edge, 700 the edge of what is
+   selected, 800 a bright mark, 900 words and icons, 1000 the palest words.
+   A jump between two is how much the contrast with white falls, and they are
+   uneven on purpose: 16% to a hover, enough to notice and too little to look
+   like another colour; 33% from a tag to a card and 21% from a card to an
+   edge, since a new job must look new; and 89% to the selected edge, so it is
+   found at a glance. The 900 is 4.8 to 1 or better on the 100, 200 and 300,
+   where words stand.
 
    EACH SURFACE IS LIGHTER THAN THE ONE IT STANDS ON, so depth shows in the
    dark: `page` is the darkest, `panel` is a pane, a table or a tile on it,
@@ -1624,7 +1637,7 @@
    The primary button, the interactive line and the links are `words`,
    links underlined in css/rux-overrides.css since no hue marks them. The
    primary hovers to gray 900. Focus is blue 700, which holds 3 to 1 on the
-   white button, on the page and on a tile. The danger button is a tint, red 200 under red 900 words
+   white button, on the page and on a tile. The danger button is a tint, blood 200 under blood 900 words
    (css/rux-overrides.css).
 
    A LIGHT SURFACE ON THE PAGE IS GEIST'S LIGHT PALETTE, as Geist's own
@@ -1636,9 +1649,9 @@
    sinks into. It is 2.2 to 1 on white, so it is a mark there and never words,
    its "!" 8 to 1 on it.
 
-   EVERY STATUS IS A GEIST PAIR: the hue's 900 for words and marks, its 100
-   for a notification's fill, and a tag Geist's subtle badge, its 200 fill,
-   300 hover and 900 ink. Geist has no yellow or cyan, so a warning is amber
+   EVERY STATUS IS A PAIR IN ONE HUE, as Geist's are, red from blood and the
+   rest from Geist: the 900 for words and marks, the 100 for a notification's
+   fill, and a tag Geist's subtle badge, its 200 fill, 300 hover and 900 ink. Geist has no yellow or cyan, so a warning is amber
    and cyan is blue. The syntax and AI colours, which nothing here draws, are
    the nearest Geist token to Carbon's.
    ========================================================================== */
@@ -1667,6 +1680,16 @@
   --r100-well-line: hsl(0 0% 27%);
   --r100-well-line-hover: hsl(0 0% 40%);
   --r100-words: #ffffff;
+  --blood-100: oklch(25.2% .089 25);
+  --blood-200: oklch(29.4% .112 26);
+  --blood-300: oklch(33.9% .138 27);
+  --blood-400: oklch(41.7% .192 27);
+  --blood-500: oklch(45.3% .208 27);
+  --blood-600: oklch(49.9% .229 27);
+  --blood-700: oklch(65.8% .288 27);
+  --blood-800: oklch(69.1% .244 25);
+  --blood-900: oklch(73.1% .201 23);
+  --blood-1000: oklch(96% .02 18);
   --geist-gray-600: hsl(0 0% 53%);
   --geist-gray-700: hsl(0 0% 56%);
   --geist-gray-800: hsl(0 0% 49%);
@@ -1691,16 +1714,6 @@
   --geist-blue-800: oklch(51.51% .2307 257.85);
   --geist-blue-900: oklch(71.7% .1648 250.794);
   --geist-blue-1000: oklch(96.75% .0179 242.423);
-  --geist-red-100: oklch(22.1% .0657 15.11);
-  --geist-red-200: oklch(25.93% .0834 19.02);
-  --geist-red-300: oklch(31.47% .1105 20.96);
-  --geist-red-400: oklch(35.27% .1273 21.23);
-  --geist-red-500: oklch(40.68% .1479 23.16);
-  --geist-red-600: oklch(62.56% .2277 23.03);
-  --geist-red-700: oklch(62.56% .2234 23.03);
-  --geist-red-800: oklch(58.01% .227 25.12);
-  --geist-red-900: oklch(69.96% .2136 22.03);
-  --geist-red-1000: oklch(95.6% .0293 6.61);
   --geist-amber-100: oklch(22.46% .0538 76.04);
   --geist-amber-200: oklch(24.95% .0642 64.78);
   --geist-amber-300: oklch(32.34% .0837 63.83);
@@ -1755,10 +1768,6 @@
   --vivid-blue-hover: oklch(44.7% .243 263);
   --vivid-blue-edge: oklch(49.2% .268 263);
   --vivid-blue-selected: oklch(63.2% .212 263);
-  --vivid-red-fill: oklch(41.7% .192 27);
-  --vivid-red-hover: oklch(45.3% .208 27);
-  --vivid-red-edge: oklch(49.9% .229 27);
-  --vivid-red-selected: oklch(65.8% .288 27);
   --vivid-amber-fill: oklch(39.6% .095 80);
   --vivid-amber-hover: oklch(43.1% .103 80);
   --vivid-amber-edge: oklch(47.5% .114 80);
@@ -1910,7 +1919,7 @@
   --rux-support-caution-major: var(--geist-amber-900);
   --rux-support-caution-minor: var(--geist-amber-900);
   --rux-support-caution-undefined: var(--geist-purple-900);
-  --rux-support-error: var(--geist-red-900);
+  --rux-support-error: var(--blood-900);
   --rux-support-error-inverse: var(--geist-invert-red-900);
   --rux-support-info: var(--geist-blue-900);
   --rux-support-info-inverse: var(--geist-invert-blue-900);
@@ -1943,7 +1952,7 @@
   --rux-syntax-definition: var(--geist-blue-900);
   --rux-syntax-definition-keyword: var(--geist-blue-900);
   --rux-syntax-definition-operator: var(--geist-blue-900);
-  --rux-syntax-deleted: var(--geist-red-500);
+  --rux-syntax-deleted: var(--blood-500);
   --rux-syntax-deref-operator: var(--r100-words);
   --rux-syntax-doc-comment: var(--geist-green-900);
   --rux-syntax-doc-string: var(--geist-blue-1000);
@@ -1961,7 +1970,7 @@
   --rux-syntax-heading-6: var(--geist-blue-900);
   --rux-syntax-inserted: var(--geist-green-800);
   --rux-syntax-integer: var(--geist-teal-900);
-  --rux-syntax-invalid: var(--geist-red-900);
+  --rux-syntax-invalid: var(--blood-900);
   --rux-syntax-keyword: var(--geist-blue-600);
   --rux-syntax-label-name: var(--geist-blue-900);
   --rux-syntax-line-comment: var(--geist-green-900);
@@ -2007,7 +2016,7 @@
   --rux-syntax-variable: var(--geist-blue-900);
   --rux-syntax-variable-name: var(--geist-blue-900);
   --rux-text-disabled: var(--geist-gray-alpha-500);
-  --rux-text-error: var(--geist-red-900);
+  --rux-text-error: var(--blood-900);
   --rux-text-helper: var(--geist-gray-900);
   --rux-text-inverse: var(--geist-invert-gray-1000);
   --rux-text-on-color: var(--geist-white);
@@ -2274,20 +2283,20 @@
   --rux-button-primary: var(--r100-words);
   --rux-button-secondary: var(--r100-raised);
   --rux-button-tertiary: var(--r100-words);
-  --rux-button-danger-primary: var(--geist-red-200);
-  --rux-button-danger-secondary: var(--geist-red-900);
-  --rux-button-danger-active: var(--geist-red-400);
+  --rux-button-danger-primary: var(--blood-200);
+  --rux-button-danger-secondary: var(--blood-900);
+  --rux-button-danger-active: var(--blood-400);
   --rux-button-primary-active: var(--geist-gray-700);
   --rux-button-secondary-active: var(--r100-fill-2);
   --rux-button-tertiary-active: var(--geist-gray-900);
-  --rux-button-danger-hover: var(--geist-red-300);
+  --rux-button-danger-hover: var(--blood-300);
   --rux-button-primary-hover: var(--geist-gray-900);
   --rux-button-secondary-hover: var(--r100-fill-1);
   --rux-button-tertiary-hover: var(--r100-words);
   --rux-button-disabled: var(--r100-fill-2);
-  --rux-tag-background-red: var(--geist-red-200);
-  --rux-tag-color-red: var(--geist-red-900);
-  --rux-tag-hover-red: var(--geist-red-300);
+  --rux-tag-background-red: var(--blood-200);
+  --rux-tag-color-red: var(--blood-900);
+  --rux-tag-hover-red: var(--blood-300);
   --rux-tag-background-magenta: var(--geist-pink-200);
   --rux-tag-color-magenta: var(--geist-pink-900);
   --rux-tag-hover-magenta: var(--geist-pink-300);
@@ -2309,7 +2318,7 @@
   --rux-tag-background-gray: var(--r100-fill-2);
   --rux-tag-color-gray: var(--r100-words);
   --rux-tag-hover-gray: var(--r100-fill-3);
-  --rux-tag-border-red: var(--geist-red-700);
+  --rux-tag-border-red: var(--blood-600);
   --rux-tag-border-blue: var(--geist-blue-700);
   --rux-tag-border-cyan: var(--geist-blue-700);
   --rux-tag-border-teal: var(--geist-teal-700);
@@ -2328,7 +2337,7 @@
   --rux-content-switcher-background: transparent;
   --rux-content-switcher-background-hover: var(--geist-gray-alpha-200);
   --rux-content-switcher-selected: var(--geist-gray-alpha-300);
-  --rux-status-red: var(--geist-red-900);
+  --rux-status-red: var(--blood-900);
   --rux-status-orange: var(--geist-amber-900);
   --rux-status-orange-outline: var(--geist-amber-900);
   --rux-status-yellow: var(--geist-amber-900);
@@ -2337,7 +2346,7 @@
   --rux-status-blue: var(--geist-blue-900);
   --rux-status-purple: var(--geist-purple-900);
   --rux-status-gray: var(--geist-gray-900);
-  --rux-notification-background-error: var(--geist-red-100);
+  --rux-notification-background-error: var(--blood-100);
   --rux-notification-background-success: var(--geist-green-100);
   --rux-notification-background-info: var(--geist-blue-100);
   --rux-notification-background-warning: var(--geist-amber-100);

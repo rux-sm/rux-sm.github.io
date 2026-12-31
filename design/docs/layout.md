@@ -148,8 +148,10 @@ that cannot be used is flat: the surface it stands on, inside a faint line.
 
 ## Lines
 
-A pane has a 1px line round it as well as its own grey. The same line parts a head from what is under it, a foot from what is
-over it, and one section of a window from the next.
+A pane on the page has no line round it: its own grey and its resting shadow
+part it from the page. What floats, a window or a menu, has a 1px line. The
+same line parts a head from what is under it, a foot from what is over it, and
+one section of a window from the next.
 
 ## The top bar
 
@@ -165,7 +167,7 @@ round it as the others' does round an icon.
 What the bar holds is a step larger than the same parts below it, so it is
 not the faintest row of the page: a 20px icon in a 32px button, where every
 other 32px button has 16px, the app's name at 16px, and a logo in its place
-at 20px.
+at 20px. Its icons are all white.
 
 It is the page's own sheet with no line under it at rest; the line shows
 once the page has scrolled under the bar, drawn in over the first 8px. A

@@ -753,8 +753,9 @@ button.scheduler-row-head__num::after {
 /* THE STATE'S INK, quiet as the rest of the head: the primary ink with the
    engine running, green moving, so the buses on the road stand out, amber
    speeding or idling too long, and the quiet ink with the engine off or no
-   signal. */
-.scheduler-row-head {
+   signal. A driver's tile has the same two inks. */
+.scheduler-row-head,
+.scheduler-avail__name {
   --scheduler-head-quiet-ink: var(--rux-text-secondary);
   /* The tile's icons, a step under its readings, so its number stands
      out: the quiet ink at the bar's quiet step, full on a green card. */
@@ -4267,10 +4268,10 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   z-index: 1;
   inset: 0;
 }
-/* A DRIVER ON TIME OFF, on no trip, has their name and status in the
-   placeholder ink, so they read as away and the drivers free to send stand
+/* A DRIVER ON TIME OFF, on no trip, has their name and status in the dim ink
+   of a parked bus's readings, so they read as away and the drivers free to send stand
    out; their mark keeps its colour. */
-.scheduler-avail__name[data-away] > :is(.scheduler-avail__kind, .scheduler-avail__who, .scheduler-avail__status) { color: var(--rux-text-placeholder); }
+.scheduler-avail__name[data-away] > :is(.scheduler-avail__kind, .scheduler-avail__who, .scheduler-avail__status) { color: var(--scheduler-head-dim-ink); }
 /* The worst mark's sign, then the status, each 4px after the one before, the
    last drawn ending the line as a bar's alert ends its row. One not drawn
    takes no room, so THE NAME RUNS TO THE FIRST PART DRAWN and a tile with

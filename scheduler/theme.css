@@ -913,6 +913,10 @@
   --rux-skeleton-background: transparent;
   --rux-skeleton-element: var(--rux-layer-accent-hover-01);
 }
+/* Rux 100's card is that grey itself, so its sweep is the 600, and a trip's
+   block casts a trip's resting shadow. */
+[data-theme="rux-100"] :is(.scheduler-band--skeleton, .scheduler-skeleton-who, .scheduler-row-head[data-skeleton]) { --rux-skeleton-element: var(--stone-600); }
+[data-theme="rux-100"] .scheduler-skeleton-bar { box-shadow: var(--frame-shadow-low); }
 [data-theme="geist-dark"] {
   --scheduler-band-surface: var(--rux-layer);
   --scheduler-band-rule-w: 1px;
@@ -936,7 +940,7 @@
      focused button has Carbon's ring in its place. The ⋮ has no
      outline, as the drivers' chevron has none, so the two title rows end
      alike. */
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: var(--frame-edge-surface); }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: 1px solid var(--rux-border-subtle-01); }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more, :focus-visible) { border-color: var(--rux-border-subtle-01); }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__fleet { display: none; }
   /* A column is headed by its name alone, on its cards' edge, in the days'
@@ -1201,11 +1205,11 @@
    each panel beside it, is the theme's panel, and anything on it under the
    pointer takes the raised grey. The header is the page. A form, an editor
    or a file that opens in front of the board is the window, a step over the
-   panel. The regions are told apart by their
-   lines alone: the week and the drivers each stand in a 1px line in the theme's
-   line, set as border-subtle-01 on the board, every panel and the two ⋮
-   menus, which open outside the board on the raised surface, so every line
-   on the board is that one grey.
+   panel. The week and the drivers have no line round them, as a trip and a
+   card have none: the panel's grey and its resting shadow part them from the
+   page. The lines inside them, a window's edge and the two ⋮
+   menus, which open outside the board on the raised surface, are all
+   border-subtle-01, so every line on the board is that one grey.
    The driver roster beside it is the same sheet with the same lines, and
    so is the header over them.
    Unassigned, a darker tint of the board elsewhere, is the same sheet, its
@@ -1253,8 +1257,6 @@
   --rux-layer-hover: var(--scheduler-region-hover);
   --scheduler-band-surface: var(--scheduler-region);
   --scheduler-band-rule-w: 1px;
-  --frame-edge-surface-width: 1px;
-  --frame-edge-surface: var(--frame-edge-surface-width) solid var(--rux-border-subtle-01);
 }
 /* From 672px up, where the page shows round them, the panels cast the
    theme's resting shadow on it. */
@@ -1434,10 +1436,10 @@
    job are the same card in another colour. */
 /* A card is 144px, which holds a driver's whole status line, such as time off
    with its date. The buses' column is that and a card's side either side of
-   it, and the drivers' is the same inside their panel's two lines. */
+   it, and the drivers' is the same. */
 :root[data-theme="rux-100"] {
   --scheduler-tile-w: calc(var(--rux-spacing-11) + var(--rux-spacing-10));
-  --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + 2px + var(--scheduler-scrollbar-w));
+  --scheduler-rail-w: calc(var(--scheduler-tile-w) + 2 * var(--scheduler-surface-inset) + var(--scheduler-scrollbar-w));
 }
 @media (min-width: 42rem) {
   :root[data-theme="rux-100"] {

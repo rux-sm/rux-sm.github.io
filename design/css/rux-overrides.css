@@ -3236,6 +3236,10 @@ a.rux--header__name,
   font-variant-numeric: tabular-nums;
   line-height: var(--rux-label-01-line-height);
 }
+/* RUX 100'S TOP BAR HAS ONE INK: Carbon draws the menu's icon in the primary
+   ink and an action's in the secondary, which here is grey beside white, so
+   the actions take the primary too. */
+[data-theme="rux-100"] .rux--header__action { --rux-icon-secondary: var(--rux-icon-primary); }
 /* RUX 100'S COUNT IS DARK ON ITS RED, as the slash in an error's circle is:
    the red is blood 900, light enough to be words, so white on it is 2.6 to 1
    and this is 6.9. */

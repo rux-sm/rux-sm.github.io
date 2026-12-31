@@ -1466,23 +1466,19 @@
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:last-child:not(:first-child) { padding-inline-end: calc(var(--scheduler-pane-side) - 1px); }
 }
 /* Each is drawn as a trip is, in the theme's greys: fill 1 for the surface,
-   1.2 to 1 on the panel, with an edge one step over it, fill 2, inside the
-   card over the low shadow, with no light along its top, since a trip's edge
-   covers its own and the two stand side by side. One whose card
-   is open takes the pointer's fill 2 and no other
-   ring, since the card points at it. The bar
-   of a driver's hours lies over that line and covers it, and on a green card
-   it is the readings' green on forest 200, two steps under the card's,
+   1.2 to 1 on the panel, over the resting shadow with no edge, as no trip at
+   rest has one. One whose card is open takes the pointer's fill 2 and no
+   ring, since the card points at it. The bar of a driver's hours on a green
+   card is the readings' green on forest 200, two steps under the card's,
    so what is left stands out from what is gone. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled, :where(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile) {
   --scheduler-tile-fill: var(--r100-fill-1);
   --scheduler-tile-hover: var(--r100-fill-2);
   --scheduler-tile-selected: var(--r100-fill-2);
-  --scheduler-tile-ring: var(--r100-fill-2);
+  --scheduler-tile-ring: transparent;
+  --scheduler-tile-shadow: var(--frame-shadow-rest);
 }
-/* A green one has the road's edge. */
-:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--scheduler-road-edge); }
-:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low); }
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: var(--scheduler-tile-shadow); }
 [data-theme="rux-100"] .scheduler-aside .scheduler-avail__name[data-on-trip] > .scheduler-avail__meter {
   --scheduler-meter-fill: currentColor;
   --scheduler-meter-track: var(--forest-200);
@@ -1502,7 +1498,7 @@
   --scheduler-tail: initial;
   --scheduler-bg: var(--scheduler-tile-fill);
   --scheduler-hover: var(--r100-fill-3);
-  --scheduler-border: var(--scheduler-tile-ring);
+  --scheduler-border: var(--r100-fill-2);
   --scheduler-edge-up: var(--r100-line-hover);
 }
 /* A cancelled trip's line is the hovered line's grey, since the theme's lines
@@ -1539,20 +1535,20 @@
   pointer-events: none;
 }
 /* A PANEL'S TILES ARE THE BOARD'S CARDS: a tile in the trip editor, the
-   document panel or a record has a bus's fill, edge, low shadow and hover, so
-   a trip, its vehicle and its driver read as one kind of thing wherever they
-   stand. Its mark and its grey tag go to fill 3, since their own fills are
-   the card's and its edge's. */
+   document panel or a record has a bus's fill, shadow and hover, so a trip, its
+   vehicle and its driver read as one kind of thing wherever they stand. Its
+   mark and its grey tag go to fill 3, since their own fills are the card's
+   and its hover's. */
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile {
   --rux-layer: var(--scheduler-tile-fill);
   --rux-layer-hover: var(--scheduler-tile-hover);
   --rux-layer-accent: var(--r100-fill-3);
   --rux-tag-background-gray: var(--r100-fill-3);
-  box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low);
+  box-shadow: var(--scheduler-tile-shadow);
 }
 /* A TILE THESE THEMES RING KEEPS ITS LINE while a row of it is hovered: the
    hover stops inside the row's clear edge, where the tile's ring is. */
-:is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .scheduler-billing-step { background-clip: padding-box; }
+:is([data-theme="geist-dark"], [data-theme^="apple-"]) .scheduler-billing-step { background-clip: padding-box; }
 /* RUX 100'S CARD OF SEVERAL ROWS SPACES THEM AS ITS SIDE NAV DOES: each row
    8px in from the card's edge and 2px from the next, with its own corners,
    so a hover or a drafted row's ring is that row's shape. The words stay 16px
@@ -1566,7 +1562,6 @@
 [data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-item > .scheduler-billing-step {
   padding: calc(var(--rux-spacing-03) - 1px);
   border-radius: var(--frame-radius-item);
-  background-clip: border-box;
 }
 [data-theme="rux-100"] .scheduler-billing-steps:has(> :nth-child(2)) > .scheduler-quote-total { padding: var(--rux-spacing-03); }
 /* A row's button stands 16px from the card's edge in either card, and the

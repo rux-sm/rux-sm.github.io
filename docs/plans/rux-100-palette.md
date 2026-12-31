@@ -39,6 +39,5 @@ None.
 
 ## Tasks
 
-- [ ] Decide the edges of the bus and driver cards, to match trips with none.
 - [ ] Decide what teal, purple, pink and the greys become.
 - [ ] Remove every Geist colour from Rux 100 that nothing reads.

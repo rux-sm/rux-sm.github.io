@@ -25,7 +25,7 @@
   // Stone's, the grey, which has more jobs and so steps between.
   const GREY_JOBS = {
     100: 'Page', 150: 'Field', 200: 'Panel', 250: 'Window', 300: 'Card, menu', 350: 'Card, under the pointer', 400: 'Selected, grey tag',
-    500: 'Line', 600: 'Field edge', 700: 'Selected edge', 800: 'Placeholder, strong line', 900: 'Quiet words', 950: 'Tooltip, under the pointer', 1000: 'Words, tooltip',
+    500: 'Line', 600: 'Field edge', 700: 'Selected edge, light tag', 800: 'Placeholder, strong line', 900: 'Quiet words', 950: 'Tooltip, under the pointer', 1000: 'Words, tooltip',
   };
 
   // What the theme's own tokens use a colour for, in a person's words.
@@ -175,13 +175,13 @@
     document.querySelector('[data-section="status"]').append(list, table);
   };
   // The tags, each named for the range the theme gives it. Cyan is the
-  // blue again and the warm and cool greys the grey, so they are left out;
+  // blue again and the cool grey the grey, so they are left out;
   // gold is Design's own, since Carbon has none.
   const drawTags = () => {
     const readBy = token => valueOf(token).match(/^var\((--[a-z0-9-]+)\)$/)[1];
-    const tags = ['red', 'green', 'gold', 'blue', 'teal', 'purple', 'magenta', 'gray'].map(kind => {
+    const tags = ['red', 'green', 'gold', 'blue', 'teal', 'purple', 'magenta', 'gray', 'warm-gray'].map(kind => {
       const [back, words, hover, edge] = ['background', 'color', 'hover', 'border'].map(role => readBy(kind === 'gold' ? `--frame-tag-gold-${role}` : `--rux-tag-${role}-${kind}`));
-      return { kind, word: sentence(back.match(/^--([a-z]+)/)[1]), back, words, hover, edge };
+      return { kind, word: kind === 'warm-gray' ? 'Light stone' : sentence(back.match(/^--([a-z]+)/)[1]), back, words, hover, edge };
     });
     tags.push(
       { kind: 'high-contrast', word: 'White', back: readBy('--rux-background-inverse'), words: readBy('--rux-text-inverse') },

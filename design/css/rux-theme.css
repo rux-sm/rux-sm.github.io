@@ -2370,9 +2370,12 @@
   --rux-tag-background-cool-gray: var(--stone-400);
   --rux-tag-color-cool-gray: var(--stone-1000);
   --rux-tag-hover-cool-gray: var(--stone-500);
-  --rux-tag-background-warm-gray: var(--stone-400);
+  /* Carbon's warm grey is this theme's light one, so two kinds of grey tag in
+     one list are told apart. It darkens under the pointer, since a lighter
+     grey would leave its white words under 4.5:1. */
+  --rux-tag-background-warm-gray: var(--stone-700);
   --rux-tag-color-warm-gray: var(--stone-1000);
-  --rux-tag-hover-warm-gray: var(--stone-500);
+  --rux-tag-hover-warm-gray: var(--stone-600);
   --rux-content-switcher-background: transparent;
   --rux-content-switcher-background-hover: var(--geist-gray-alpha-200);
   --rux-content-switcher-selected: var(--geist-gray-alpha-300);

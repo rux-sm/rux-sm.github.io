@@ -18,7 +18,7 @@
   // The one job each step of a range has, as css/rux-theme.css gives them.
   const JOBS = {
     100: 'Quiet background', 200: 'Tag', 300: 'Tag, under the pointer', 400: 'Filled card', 500: 'Card, under the pointer',
-    600: 'Edge', 700: 'Selected edge', 800: 'Bright mark', 900: 'Words and icons', 1000: 'Palest words',
+    600: 'Edge', 700: 'Selected edge', 800: 'Icon on a card', 900: 'Words, other icons', 1000: 'Palest words',
   };
 
   // What the theme's own tokens use a colour for, in a person's words.

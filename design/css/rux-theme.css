@@ -1610,16 +1610,21 @@
    A RANGE RUNS FROM 100 TO 1000 AND EACH STEP HAS ONE JOB: 100 a quiet
    background, 200 a tag, 300 that tag under the pointer, 400 a filled card,
    500 that card under the pointer, 600 an edge, 700 the edge of what is
-   selected, 800 a bright mark, 900 words and icons, 1000 the palest words.
+   selected, 800 an icon on a filled card, 900 words and every other icon,
+   1000 the palest words.
    A jump between two is how much the contrast with white falls, and they are
    uneven on purpose: 16% to a hover, enough to notice and too little to look
    like another colour; 33% from a tag to a card and 21% from a card to an
    edge, since a new job must look new; and 89% to the selected edge, so it is
    found at a glance. The 900 is 4.8 to 1 or better on the 100, 200 and 300,
    where words stand, and 4.5 on any 400, so a mark reads on a trip of any
-   colour. The 800 and 900 are 31% a jump, so they stand apart from the 700.
-   EVERY STEP IS AS LIGHT IN ALL FOUR, the 900s with the rest, so no word or
-   mark is louder for its colour; a red that light is paler than its fills.
+   colour. The 800 is 33% from the 700 and 29% from the 900, so it stands
+   apart from both, and is 3 to 1 on a 500, the least an icon may be.
+   EVERY STEP IS AS LIGHT IN ALL FOUR, so no word or mark is louder for its
+   colour; a red as light as the 900 is paler than its fills. The gold 800
+   alone is lighter, 50% from its 700, because the eye sees a strong red,
+   green or blue as brighter than a yellow of the same lightness, and there
+   the four stand side by side as icons.
 
    EACH SURFACE IS LIGHTER THAN THE ONE IT STANDS ON, so depth shows in the
    dark: `page` is the darkest, `panel` is a pane, a table or a tile on it,
@@ -1689,7 +1694,7 @@
   --blood-500: oklch(45.3% .208 27);
   --blood-600: oklch(49.9% .229 27);
   --blood-700: oklch(65.8% .288 27);
-  --blood-800: oklch(71.8% .217 27);
+  --blood-800: oklch(72.2% .213 27);
   --blood-900: oklch(78.4% .153 27);
   --blood-1000: oklch(96% .02 18);
   --forest-100: oklch(23.4% .071 150);
@@ -1699,7 +1704,7 @@
   --forest-500: oklch(41.1% .159 150);
   --forest-600: oklch(45.3% .175 150);
   --forest-700: oklch(59.9% .23 150);
-  --forest-800: oklch(66.6% .248 150);
+  --forest-800: oklch(67.1% .25 150);
   --forest-900: oklch(73.8% .269 150);
   --forest-1000: oklch(95.2% .05 152);
   --gold-100: oklch(24.3% .046 78);
@@ -1709,7 +1714,7 @@
   --gold-500: oklch(43.1% .103 80);
   --gold-600: oklch(47.5% .114 80);
   --gold-700: oklch(62.8% .15 80);
-  --gold-800: oklch(69.6% .16 84);
+  --gold-800: oklch(73.3% .17 84);
   --gold-900: oklch(77% .172 86);
   --gold-1000: oklch(95.7% .05 94);
   --mana-100: oklch(24.8% .115 263);
@@ -1719,7 +1724,7 @@
   --mana-500: oklch(44.7% .243 263);
   --mana-600: oklch(49.2% .268 263);
   --mana-700: oklch(63.2% .212 263);
-  --mana-800: oklch(69.6% .167 260);
+  --mana-800: oklch(70.1% .164 260);
   --mana-900: oklch(76.7% .124 257);
   --mana-1000: oklch(95.8% .017 255);
   --geist-gray-600: hsl(0 0% 53%);
@@ -2358,13 +2363,13 @@
     --blood-500: oklch(44.9% .184 27);
     --blood-600: oklch(49.5% .203 27);
     --blood-700: oklch(65.1% .235 27);
-    --blood-800: oklch(71.3% .18 27);
+    --blood-800: oklch(71.7% .176 27);
     --blood-900: oklch(78.1% .127 27);
     --forest-400: oklch(38% .106 150);
     --forest-500: oklch(41.4% .115 150);
     --forest-600: oklch(45.8% .127 150);
     --forest-700: oklch(60.5% .167 150);
-    --forest-800: oklch(67.2% .185 150);
+    --forest-800: oklch(67.7% .186 150);
     --forest-900: oklch(74.4% .205 150);
   }
 }

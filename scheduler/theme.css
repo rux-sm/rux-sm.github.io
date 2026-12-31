@@ -248,7 +248,7 @@
   --scheduler-age-old: var(--rux-red-30);
 }
 [data-theme="rux-100"] {
-  --scheduler-age-new: var(--geist-green-900);
+  --scheduler-age-new: var(--forest-900);
   --scheduler-age-week: var(--rux-support-warning);
   --scheduler-age-old: var(--blood-900);
 }
@@ -495,14 +495,14 @@
 /* There a trip in progress, its head the status green, Green 40, has the
    next step it skips, Green 60, for its tail. */
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--rux-green-60); }
-/* RUX 100'S ROAD GREEN IS ITS TRIPS' RECIPE IN GREEN: the vivid green on
+/* RUX 100'S ROAD GREEN IS ITS TRIPS' RECIPE IN GREEN: forest 400 on
    every day of the trip and on the card of its bus and its driver, in its
    own edge. The card has the trip's two whites, its number and name in the
    first and its readings in the second, and what asks something of the
    office is the amber 700, 4.9 to 1 at the least. */
 [data-theme="rux-100"] {
-  --scheduler-road-fill: var(--vivid-green-fill);
-  --scheduler-road-edge: var(--vivid-green-edge);
+  --scheduler-road-fill: var(--forest-400);
+  --scheduler-road-edge: var(--forest-600);
   --scheduler-road-ink: var(--geist-gray-alpha-1000);
   --scheduler-road-strong: var(--r100-words);
   --scheduler-road-low: var(--geist-amber-700);
@@ -559,7 +559,7 @@
 }
 /* A phone's 4px band is the green 900 on every day, since the fill is too
    near the page to be seen there. */
-[data-theme="rux-100"] .scheduler-wk__trip[data-out] > .scheduler-wk__pip { background: var(--geist-green-900); }
+[data-theme="rux-100"] .scheduler-wk__trip[data-out] > .scheduler-wk__pip { background: var(--forest-900); }
 /* A phone's list has only a 4px band to say a trip's colour in, and where a
    theme fills its bars with a tint that is too near the page to be seen
    there, so the band is the ink the bar's words are in. */
@@ -567,12 +567,12 @@
 /* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
    its palette pairs with it, which keeps the words on it over 4.5 to 1:
    Carbon's Green 60 hover in the light themes and Green 40 hover in the
-   dark, the vivid green's own for Rux 100, and apple-light's, which has
+   dark, forest 500 for Rux 100, and apple-light's, which has
    none, its green an eighth of the way to its page, away from its black
    words. A theme not named takes app.css's eighth of the words' ink. */
 :is([data-theme="white"], [data-theme="g10"]) { --scheduler-road-hover: var(--rux-green-60-hover); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) { --scheduler-road-hover: var(--rux-green-40-hover); }
-[data-theme="rux-100"] { --scheduler-road-hover: var(--vivid-green-hover); }
+[data-theme="rux-100"] { --scheduler-road-hover: var(--forest-500); }
 [data-theme="apple-light"] { --scheduler-road-hover: color-mix(in srgb, var(--rux-status-green), var(--rux-background) 12%); }
 /* Ant's trips hover a step deeper and apple-light's to the full tag tint,
    so in ant-dark and apple-light the hover is the next step
@@ -880,22 +880,20 @@
 [data-theme="rux-100"] .scheduler-bar :is(.scheduler-crew, .scheduler-bar__assign) { color: var(--r100-words); }
 /* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names on their cards and
    the days on the pane's sheet, with no line between two rows. A mark is small
-   and carries no words but a rest's hours, so it is Geist's solid badge,
-   its 700 and 800 fills, the steps Geist keeps for a high-contrast mark: a
-   booked day is blue 800 and a day off red 800, each with white words, as
-   Geist's badges pair them. A rest is a booked day: its hours are the words
+   and carries no words but a rest's hours, and it is filled as a trip on the
+   board is: a booked day is mana 400 and a day off blood 400, each with white
+   words. A rest is a booked day: its hours are the words
    that say it, so a run of booked days stays one blue bar.
    A day free for the picked trip carries the shared check or caution, in
-   Geist's green 900 and amber 900, the theme's success and warning. */
+   forest 900 and Geist's amber 900, the theme's success and warning. */
 [data-theme="rux-100"] .scheduler-avail__cell--busy {
-  --scheduler-avail-fill: var(--geist-blue-800);
+  --scheduler-avail-fill: var(--mana-400);
   color: var(--geist-white);
 }
 [data-theme="rux-100"] .scheduler-avail__cell--rest > span { font-weight: 400; }
-/* Its hover is the step Geist pairs with it, blue 700, as a Geist blue
-   button moves between the two; white still reads on it. */
+/* Its hover is a trip's, mana 500. */
 @media (hover: hover) {
-  [data-theme="rux-100"] .scheduler-avail__cell--busy:not(.scheduler-avail__cell--relief):hover { --scheduler-avail-fill: var(--geist-blue-700); }
+  [data-theme="rux-100"] .scheduler-avail__cell--busy:not(.scheduler-avail__cell--relief):hover { --scheduler-avail-fill: var(--mana-500); }
 }
 [data-theme="rux-100"] .scheduler-avail__cell--off {
   --scheduler-avail-fill: var(--blood-400);
@@ -1402,21 +1400,21 @@
 }
 
 /* RUX 100'S TRIPS ARE ONE RECIPE IN FOUR HUES, so none is lighter than another:
-   every part takes the same step of its hue. The surface is the vivid fill,
+   every part takes the same step of its hue. The surface is the 400,
    1.9 to 1 on the panel, which draws the bar with no edge, and its hover when
-   hovered or selected. Only a selected trip has an edge, its hue's vivid
-   selected, so an edge always means the one picked. A mark is the 900 and the
-   tracks are cut in the 200. Red says all of it from blood, whose 400 to 700
-   are its fill, hover, edge and selected, and the others from the vivid
-   colours and Geist's. A confirmed trip is blue, one not yet confirmed
+   hovered or selected. Only a selected trip has an edge, its hue's 700,
+   so an edge always means the one picked. A mark is the 900 and the
+   tracks are cut in the 200. Red is blood, green forest and blue mana; amber
+   says its 400 to 700 as the vivid amber's fill, hover, edge and selected,
+   and the rest from Geist's. A confirmed trip is blue, one not yet confirmed
    red, a placeholder amber and one on the road green. */
 [data-theme="rux-100"] .scheduler-bar--blue {
-  --scheduler-bg: var(--vivid-blue-fill);
-  --scheduler-fg: var(--geist-blue-900);
-  --scheduler-hover: var(--vivid-blue-hover);
-  --scheduler-border: var(--vivid-blue-edge);
-  --scheduler-edge-up: var(--vivid-blue-selected);
-  --scheduler-cut: var(--geist-blue-200);
+  --scheduler-bg: var(--mana-400);
+  --scheduler-fg: var(--mana-900);
+  --scheduler-hover: var(--mana-500);
+  --scheduler-border: var(--mana-600);
+  --scheduler-edge-up: var(--mana-700);
+  --scheduler-cut: var(--mana-200);
 }
 /* The first of a trip's two whites, whatever its hue. */
 [data-theme="rux-100"] :is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green) { --scheduler-strong: var(--r100-words); }
@@ -1424,7 +1422,7 @@
    the bar has, on a cancelled trip. */
 [data-theme="rux-100"] .scheduler-legend__swatch:not(.scheduler-bar--cancelled) { outline: 0; }
 /* What else is filled as a trip is and is smaller than a bar, a phone's day
-   and a bus's number on the live map, has the vivid edge, and a 4px band or
+   and a bus's number on the live map, has its hue's 600 edge, and a 4px band or
    an 8px dot is the ink the bar's words are in. A pin's is an outline at the lowest weight, so
    its shadow stays free for its light and its warning ring, and the chosen
    pin's outline takes its place. */
@@ -1472,7 +1470,7 @@
    is open takes the pointer's fill 2 and no other
    ring, since the card points at it. The bar
    of a driver's hours lies over that line and covers it, and on a green card
-   it is the readings' green on Geist's green 200, two steps under the card's,
+   it is the readings' green on forest 200, two steps under the card's,
    so what is left stands out from what is gone. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled, :where(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile) {
   --scheduler-tile-fill: var(--r100-fill-1);
@@ -1480,17 +1478,17 @@
   --scheduler-tile-selected: var(--r100-fill-2);
   --scheduler-tile-ring: var(--r100-fill-2);
 }
-/* A green one has the vivid green's edge. */
+/* A green one has the road's edge. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--scheduler-road-edge); }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low); }
 [data-theme="rux-100"] .scheduler-aside .scheduler-avail__name[data-on-trip] > .scheduler-avail__meter {
   --scheduler-meter-fill: currentColor;
-  --scheduler-meter-track: var(--geist-green-200);
+  --scheduler-meter-track: var(--forest-200);
 }
 /* A trip rests on the panel as a card does, until it is picked or held. */
 :where([data-theme="rux-100"]) .scheduler-bar { box-shadow: var(--frame-shadow-rest); }
 /* A SELECTED TRIP IS ITSELF, A STEP BRIGHTER, in place of the white ring:
-   its hover's fill, an edge in its hue's vivid selected and the lifted shadow. Focus
+   its hover's fill, an edge in its hue's 700 and the lifted shadow. Focus
    keeps its own ring. */
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip) { --scheduler-fill: var(--scheduler-hover); }
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip)::after { border-color: var(--scheduler-edge-up, transparent); outline: 0; }
@@ -1595,25 +1593,25 @@
   --scheduler-edge-up: var(--blood-700);
   --scheduler-cut: var(--blood-200);
 }
-/* Rux 100's open slot in the roster is Geist's green, quieter than a trip:
-   green 100 for the fill, 400 for the edge and 900 for the check. */
+/* Rux 100's open slot in the roster is green, quieter than a trip: forest
+   100 for the fill, 600 for the edge and 900 for the check. */
 [data-theme="rux-100"] {
-  --scheduler-free-fill: var(--geist-green-100);
-  --scheduler-free-edge: var(--geist-green-400);
-  --scheduler-free-ink: var(--geist-green-900);
-  /* A relief day is its booked day as an outline: the booked blue 800's
-     neighbour 700 for the edge round blue 100, and blue 900 for its words. */
-  --scheduler-relief-fill: var(--geist-blue-100);
-  --scheduler-relief-edge: var(--geist-blue-700);
-  --scheduler-relief-ink: var(--geist-blue-900);
+  --scheduler-free-fill: var(--forest-100);
+  --scheduler-free-edge: var(--forest-600);
+  --scheduler-free-ink: var(--forest-900);
+  /* A relief day is its booked day as an outline: mana 600 for the edge round
+     mana 100, and 900 for its words. */
+  --scheduler-relief-fill: var(--mana-100);
+  --scheduler-relief-edge: var(--mana-600);
+  --scheduler-relief-ink: var(--mana-900);
 }
 [data-theme="rux-100"] .scheduler-bar--green {
   --scheduler-bg: var(--scheduler-road-fill);
-  --scheduler-fg: var(--geist-green-900);
+  --scheduler-fg: var(--forest-900);
   --scheduler-hover: var(--scheduler-road-hover);
   --scheduler-border: var(--scheduler-road-edge);
-  --scheduler-edge-up: var(--vivid-green-selected);
-  --scheduler-cut: var(--geist-green-200);
+  --scheduler-edge-up: var(--forest-700);
+  --scheduler-cut: var(--forest-200);
 }
 
 /* Gray 90's sheet holds its card on the sheet's own layer, layer-01: Carbon's link blue is 3.3 to 1 on Gray 90's layer-02 and 4.9 here, as on
@@ -1731,9 +1729,9 @@
 @media (min-width: 42rem) {
   [data-theme="rux-100"] .scheduler-team.rux--header-panel { inset-inline-end: calc(var(--rux-spacing-05) + 2rem + var(--rux-spacing-03)); }
 }
-/* Its own messages are Geist's blue under the theme's white text, since
+/* Its own messages are mana 400 under the theme's white text, since
    Rux 100's primary fill is white. */
-[data-theme="rux-100"] .scheduler-team.rux--header-panel { --scheduler-team-mine: var(--geist-blue-700); }
+[data-theme="rux-100"] .scheduler-team.rux--header-panel { --scheduler-team-mine: var(--mana-400); }
 
 /* A NOTICE'S ACTION HAS A FILL IN RUX 100 (Design's rux-overrides.css), so
    where the app lays it under the words its edge stands level with them, past

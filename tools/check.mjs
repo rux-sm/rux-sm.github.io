@@ -214,15 +214,15 @@ if (fragments) failed.push('selectors');
 
 // THE RUX 100 RULE. The theme says each colour once, in its own block in
 // Design's rux-theme.css, in four sets: `--r100-*`, its own greys,
-// `--blood-*`, its own red, `--geist-*`, the Geist colours it takes, and
-// `--vivid-*`, its other main colours. Every other declaration in a rule that names the theme reads a token,
+// `--blood-*`, `--forest-*` and `--mana-*`, its own red, green and blue,
+// `--geist-*`, the Geist colours it takes, and `--vivid-*`, its amber fills. Every other declaration in a rule that names the theme reads a token,
 // never a literal colour or a mix, and every one of those names it reads is
 // declared. An `--r100-*` is a pure
 // grey, so colour comes only from the other three sets.
 console.log('\n── rux 100');
 const LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix)\(/i;
 const GREY = /^(?:hsl\(0 0% [\d.]+%\)|#([0-9a-f]{2})\1\1)$/i;
-const PALETTE = /^--(?:r100|blood|geist|vivid)-/;
+const PALETTE = /^--(?:r100|blood|forest|mana|geist|vivid)-/;
 const SHEET = 'design/css/rux-theme.css';
 const ruxRules = text.filter(f => f.endsWith('.css')).flatMap(p => {
   const s = readFileSync(join(ROOT, p), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -244,8 +244,8 @@ for (const r of ruxRules) {
       continue;
     }
     if (PALETTE.test(prop)) say(r, `declares ${prop}; the theme's colours are declared in its block in ${SHEET}`);
-    if (LITERAL.test(value)) say(r, `sets ${prop} to a literal colour; read a --r100-*, a --blood-*, a --geist-*, a --vivid-* or a --rux-* token`);
-    for (const [, name] of value.matchAll(/var\(\s*(--(?:r100|blood|geist|vivid)-[a-z0-9-]+)/g)) {
+    if (LITERAL.test(value)) say(r, `sets ${prop} to a literal colour; read a --r100-*, a --blood-*, a --forest-*, a --mana-*, a --geist-*, a --vivid-* or a --rux-* token`);
+    for (const [, name] of value.matchAll(/var\(\s*(--(?:r100|blood|forest|mana|geist|vivid)-[a-z0-9-]+)/g)) {
       if (!declared.has(name)) say(r, `reads ${name}, which the theme does not declare`);
     }
   }

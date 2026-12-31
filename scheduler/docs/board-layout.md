@@ -52,7 +52,7 @@ something needs doing:
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's pill | Carbon's small tag, its row's 20px and square in a square theme; in a round one 24px with the theme's tag radius, 6px from the bar's top and its end, reaching past its row without making it taller; its press takes the same height and 4px past either side |
 | A bar | 12px clear of the next bar on every side, 6px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 12px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in the vivid green's edge, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 12px from the day band and its panel's edges, its words 20px in, so the rail is 170px with its panel's two lines, 478px with its week out; an open card keeps the pointer's grey and that line, with no other ring |
+| A row | no line under it: the bars and tiles are the rows, 12px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset`. In Rux 100 the tile is the raised card a panel's tiles are, in the same 1px line, a green one in the road's edge, forest 600, 144px wide, whatever the sizes below say of a tile. From 672px up it stands 12px from the day band and its panel's edges, its words 20px in, so the rail is 170px with its panel's two lines, 478px with its week out; an open card keeps the pointer's grey and that line, with no other ring |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it; in Rux 100, whose week is one panel, they meet with no gap at one line, the line beside the buses in its colour, 12px from the cards over and under it from 672px up. One with no row open takes no room |
 | The board | 16px of page round it, and between it and the drivers; in Rux 100 from 672px up the week, its toolbar with it, and the drivers are two rounded panels, each in its own 1px line, a lighter grey than the page and with the theme's resting shadow, while a record page's panel meets the window's edges with one line beside its list |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
@@ -120,7 +120,7 @@ once Samsara has seen the bus leave the yard, more than a quarter mile
 from it inside the leg's span, road.js's `seenOut`, the bar is green,
 whatever its own colour, its head the road green its bus's card
 wears with its words, the theme's status green, or in Rux 100 the
-steps its other trips take, the vivid green, one tone from end to end, its words in those trips' inks, the card green by the same rule in any week the
+steps its other trips take, forest 400, one tone from end to end, its words in those trips' inks, the card green by the same rule in any week the
 board shows, today's bar drawn or not, an empty seat and its lateness in that card's dark
 ink, or in Rux 100 their own colours, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
 a bus still in the yard keeps the bar's own colour whatever the clock
@@ -196,7 +196,7 @@ and level with it, 12px clear of the next bus's tile, as a bar is of the next ba
 with the bar's corners. A bus seen out on a trip is a card in the status
 green, as its bar is green, its number and
 readings in the dark ink the Paid tag wears on that green. In Rux 100 it is
-the trip's vivid green in the green's own edge, its number in white and its
+the trip's green, forest 400, in its 600 edge, its number in white and its
 readings in the times' white, its signs, a low tank and a warning in a
 lighter amber than a grey card's; a driver's green card is the same.
 Its parts stand at the start, 8px in from the card's sides, 112px wide, in

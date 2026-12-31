@@ -18,11 +18,12 @@ colours it was built on. Geist dark keeps Geist's.
   its hover, 600 an edge, 700 the edge of what is selected, 800 a bright mark,
   900 words and icons, 1000 the palest words.
 - **Steps 400 to 700 are a colour's vivid fill, hover, edge and selected,** so
-  its `--vivid-*` and its Geist range go when its own comes in. Blood is in.
+  its `--vivid-*` and its Geist range go when its own comes in. Blood, Forest and Mana are in.
 - **A token is named for its colour,** `--blood-400`, since `--rux-red-30` is
   Carbon's and Rux 100 is the theme.
 - **A step is as light in every colour,** measured by the white words it holds,
-  but for Gold's 800 and 900, which are lighter because a dark yellow is brown.
+  but for the 800 and 900, which are lighter in Forest and Mana so they stand
+  apart, and in Gold because a dark yellow is brown.
 - **The jumps between steps are uneven on purpose,** measured as how much the
   contrast with white falls: 16% to a hover, 300 to 400 and 500 to 600 more,
   since a new job must look new, and 89% to the selected edge, so it is found
@@ -32,33 +33,26 @@ colours it was built on. Geist dark keeps Geist's.
   each.
 - **Teal, purple and pink come last,** because little uses them.
 
-The draft of the three to come, each an `oklch()` colour:
+The draft of Gold, each an `oklch()` colour:
 
-| Step | Forest | Gold | Mana |
-| :--- | :--- | :--- | :--- |
-| 100 | 23.4% 0.071 150 | 24.3% 0.046 78 | 24.8% 0.115 263 |
-| 200 | 27.1% 0.087 150 | 28.2% 0.057 79 | 28.9% 0.14 263 |
-| 300 | 31.1% 0.107 150 | 32.4% 0.069 80 | 33.4% 0.17 263 |
-| 400 | 37.7% 0.146 150 | 39.6% 0.095 80 | 41.1% 0.225 263 |
-| 500 | 41.1% 0.159 150 | 43.1% 0.103 80 | 44.7% 0.243 263 |
-| 600 | 45.3% 0.175 150 | 47.5% 0.114 80 | 49.2% 0.268 263 |
-| 700 | 59.9% 0.23 150 | 62.8% 0.15 80 | 63.2% 0.212 263 |
-| 800 | 63.6% 0.237 150 | 73.3% 0.168 84 | 66.6% 0.186 260 |
-| 900 | 68.1% 0.249 150 | 81.4% 0.182 88 | 70.9% 0.157 257 |
-| 1000 | 95.2% 0.05 152 | 95.7% 0.05 94 | 95.8% 0.017 255 |
+| 100 | 200 | 300 | 400 | 500 |
+| :--- | :--- | :--- | :--- | :--- |
+| 24.3% 0.046 78 | 28.2% 0.057 79 | 32.4% 0.069 80 | 39.6% 0.095 80 | 43.1% 0.103 80 |
+
+| 600 | 700 | 800 | 900 | 1000 |
+| :--- | :--- | :--- | :--- | :--- |
+| 47.5% 0.114 80 | 62.8% 0.15 80 | 73.3% 0.168 84 | 81.4% 0.182 88 | 95.7% 0.05 94 |
 
 ## Questions
 
-- Are Forest, Gold and Mana right as drawn beside Geist's, and do their 700,
-  800 and 900 stand far enough apart?
 - Does Gold's trip bar stay brown, or take a bright fill with dark words?
 
 ## Tasks
 
-- [ ] Swap Forest, then Gold, then Mana, as Blood was: the range declared in
-      Rux 100's block in `design/css/rux-theme.css`, its name in
-      `tools/check.mjs`, and every green, amber and blue moved by its job, a
-      solid fill under white words to the 400 and an edge to the 600.
+- [ ] Swap Gold in as the others were: the range declared in Rux 100's block in
+      `design/css/rux-theme.css`, its name in `tools/check.mjs`, and every
+      amber moved by its job, a solid fill under white words to the 400 and an
+      edge to the 600.
 - [ ] Choose the status icon colours, each 3 to 1 or better on all four trip
       bars, at rest and pointed at, and with no P3 screen.
 - [ ] Decide the edges of the bus and driver cards, to match trips with none.

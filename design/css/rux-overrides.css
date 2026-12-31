@@ -559,18 +559,18 @@ a.rux--header__name,
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-10-magenta { background-color: #ffafd2; }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-11-purple { background-color: #d4bbff; }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-12-teal { background-color: #3ddbd9; }
-/* Rux 100's avatars are Geist's hues: the 900 for the first six and the
+/* Rux 100's avatars are its own hues and Geist's: the 900 for the first six and the
    1000 for the second, as Carbon's second six are its lighter, under the
    dark text-inverse. */
-[data-theme="rux-100"] .rux--user-avatar--order-1-cyan { background-color: var(--geist-blue-900); }
+[data-theme="rux-100"] .rux--user-avatar--order-1-cyan { background-color: var(--mana-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-2-gray { background-color: var(--geist-gray-900); }
-[data-theme="rux-100"] .rux--user-avatar--order-3-green { background-color: var(--geist-green-900); }
+[data-theme="rux-100"] .rux--user-avatar--order-3-green { background-color: var(--forest-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-4-magenta { background-color: var(--geist-pink-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-5-purple { background-color: var(--geist-purple-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-6-teal { background-color: var(--geist-teal-900); }
-[data-theme="rux-100"] .rux--user-avatar--order-7-cyan { background-color: var(--geist-blue-1000); }
+[data-theme="rux-100"] .rux--user-avatar--order-7-cyan { background-color: var(--mana-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-8-gray { background-color: var(--r100-words); }
-[data-theme="rux-100"] .rux--user-avatar--order-9-green { background-color: var(--geist-green-1000); }
+[data-theme="rux-100"] .rux--user-avatar--order-9-green { background-color: var(--forest-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-10-magenta { background-color: var(--geist-pink-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-11-purple { background-color: var(--geist-purple-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-12-teal { background-color: var(--geist-teal-1000); }

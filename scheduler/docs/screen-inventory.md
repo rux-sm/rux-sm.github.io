@@ -361,7 +361,7 @@ bar across its days as a trip is on the board, its sizes in `scheduler/docs/boar
 behind the names, from the day band down, which goes with the week shut. With a trip selected,
 its days are shaded in the week's band, and each driver free on every one of
 them has an open slot across them, a bar the same height in the success tint with a success
-edge and one check at its middle, Geist's green 100, 400 and 900 in Rux 100;
+edge and one check at its middle, forest 100, 600 and 900 in Rux 100;
 their tile shows no check of its own; a driver free on only some has
 nothing drawn, and a driver with an expired paper has no slot, since they
 cannot drive.

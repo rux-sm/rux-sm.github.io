@@ -1586,16 +1586,17 @@
    heights and its steps of space are Carbon's; its corners, its top bar, its
    menus and its nav's rows are Geist's, and docs/layout.md says which goes
    where. Its surfaces, lines and main words are its own neutral greys, and
-   its red is its own, and every other colour, the quiet greys and the light
-   surfaces are Geist's.
+   its red, green and blue are its own, and every other colour, the quiet
+   greys and the light surfaces are Geist's.
 
    THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in four sets. `--r100-*` are the
    theme's own greys, named for what they do, and they are greys only.
-   `--blood-*` is its own red, a whole range, below. `--geist-*` are Geist's
-   dark tokens under Geist's own names and at Geist's own values, from
-   vercel.com/geist/colors. `--vivid-*` are the other main colours, the solid
-   fills that cover a whole card. Every `--rux-*` colour reads one of the
-   four, and a rule elsewhere that paints Rux 100 reads a token, never a
+   `--blood-*`, `--forest-*` and `--mana-*` are its own red, green and blue,
+   each a whole range, below. `--geist-*` are Geist's dark tokens under
+   Geist's own names and at Geist's own values, from
+   vercel.com/geist/colors. `--vivid-*` is the fourth main colour, the
+   amber's solid fill that covers a whole card. Every `--rux-*` colour reads
+   one of the four, and a rule elsewhere that paints Rux 100 reads a token, never a
    literal; tools/check.mjs holds this.
 
    THE FOUR MAIN COLOURS ARE THE THEME'S OWN, one recipe in four hues: red is
@@ -1603,7 +1604,7 @@
    holds white words at the same contrast in every hue, 9.5 to 1 for the fill,
    8.2 hovered, 6.8 for its edge and 3.6 for the edge of one selected, at the
    most colour P3 has there, the blue's fills a little under it, so no hue is
-   lighter than another. Blood says those four as its 400 to 700. The amber 700 is 4.7 to 1 or better on every fill,
+   lighter than another. A range says those four as its 400 to 700. The amber 700 is 4.7 to 1 or better on every fill,
    on a screen without P3 too. Geist's own 400s are darker and hold less of
    the colour, green the least, so they looked dull over so large an area. A
    screen without P3 shows the nearest it has.
@@ -1617,7 +1618,9 @@
    like another colour; 33% from a tag to a card and 21% from a card to an
    edge, since a new job must look new; and 89% to the selected edge, so it is
    found at a glance. The 900 is 4.8 to 1 or better on the 100, 200 and 300,
-   where words stand.
+   where words stand. The 800 and 900 are lighter in forest and mana, 31% a
+   jump, than in blood, 16% and 19%: at blood's lightness their 700, 800 and
+   900 look alike, and at theirs a red is a pink.
 
    EACH SURFACE IS LIGHTER THAN THE ONE IT STANDS ON, so depth shows in the
    dark: `page` is the darkest, `panel` is a pane, a table or a tile on it,
@@ -1636,7 +1639,7 @@
    ITS ACCENT IS WHITE, so colour on a Rux 100 page is only ever a status.
    The primary button, the interactive line and the links are `words`,
    links underlined in css/rux-overrides.css since no hue marks them. The
-   primary hovers to gray 900. Focus is blue 700, which holds 3 to 1 on the
+   primary hovers to gray 900. Focus is mana 700, which holds 3 to 1 on the
    white button, on the page and on a tile. The danger button is a tint, blood 200 under blood 900 words
    (css/rux-overrides.css).
 
@@ -1649,8 +1652,8 @@
    sinks into. It is 2.2 to 1 on white, so it is a mark there and never words,
    its "!" 8 to 1 on it.
 
-   EVERY STATUS IS A PAIR IN ONE HUE, as Geist's are, red from blood and the
-   rest from Geist: the 900 for words and marks, the 100 for a notification's
+   EVERY STATUS IS A PAIR IN ONE HUE, as Geist's are, red, green and blue from
+   the theme's own ranges and the rest from Geist: the 900 for words and marks, the 100 for a notification's
    fill, and a tag Geist's subtle badge, its 200 fill, 300 hover and 900 ink. Geist has no yellow or cyan, so a warning is amber
    and cyan is blue. The syntax and AI colours, which nothing here draws, are
    the nearest Geist token to Carbon's.
@@ -1690,6 +1693,26 @@
   --blood-800: oklch(69.1% .244 25);
   --blood-900: oklch(73.1% .201 23);
   --blood-1000: oklch(96% .02 18);
+  --forest-100: oklch(23.4% .071 150);
+  --forest-200: oklch(27.1% .087 150);
+  --forest-300: oklch(31.1% .107 150);
+  --forest-400: oklch(37.7% .146 150);
+  --forest-500: oklch(41.1% .159 150);
+  --forest-600: oklch(45.3% .175 150);
+  --forest-700: oklch(59.9% .23 150);
+  --forest-800: oklch(66.6% .248 150);
+  --forest-900: oklch(73.8% .269 150);
+  --forest-1000: oklch(95.2% .05 152);
+  --mana-100: oklch(24.8% .115 263);
+  --mana-200: oklch(28.9% .14 263);
+  --mana-300: oklch(33.4% .17 263);
+  --mana-400: oklch(41.1% .225 263);
+  --mana-500: oklch(44.7% .243 263);
+  --mana-600: oklch(49.2% .268 263);
+  --mana-700: oklch(63.2% .212 263);
+  --mana-800: oklch(69.6% .167 260);
+  --mana-900: oklch(76.7% .124 257);
+  --mana-1000: oklch(95.8% .017 255);
   --geist-gray-600: hsl(0 0% 53%);
   --geist-gray-700: hsl(0 0% 56%);
   --geist-gray-800: hsl(0 0% 49%);
@@ -1704,16 +1727,6 @@
   --geist-gray-alpha-800: #ffffff78;
   --geist-gray-alpha-900: #ffffff9c;
   --geist-gray-alpha-1000: #ffffffeb;
-  --geist-blue-100: oklch(22.17% .069 259.89);
-  --geist-blue-200: oklch(25.45% .0811 255.8);
-  --geist-blue-300: oklch(30.86% .1022 255.21);
-  --geist-blue-400: oklch(34.1% .121 254.74);
-  --geist-blue-500: oklch(38.5% .1403 254.4);
-  --geist-blue-600: oklch(64.94% .1982 251.813);
-  --geist-blue-700: oklch(57.61% .2321 258.23);
-  --geist-blue-800: oklch(51.51% .2307 257.85);
-  --geist-blue-900: oklch(71.7% .1648 250.794);
-  --geist-blue-1000: oklch(96.75% .0179 242.423);
   --geist-amber-100: oklch(22.46% .0538 76.04);
   --geist-amber-200: oklch(24.95% .0642 64.78);
   --geist-amber-300: oklch(32.34% .0837 63.83);
@@ -1724,16 +1737,6 @@
   --geist-amber-800: oklch(77.21% .1991 64.28);
   --geist-amber-900: oklch(77.21% .1991 64.28);
   --geist-amber-1000: oklch(96.7% .0418 84.59);
-  --geist-green-100: oklch(23.09% .0716 149.68);
-  --geist-green-200: oklch(27.12% .0895 150.09);
-  --geist-green-300: oklch(29.84% .096 149.25);
-  --geist-green-400: oklch(34.39% .1039 147.78);
-  --geist-green-500: oklch(44.19% .1484 147.2);
-  --geist-green-600: oklch(58.11% .1815 146.55);
-  --geist-green-700: oklch(64.58% .199 147.27);
-  --geist-green-800: oklch(57.81% .1776 147.5);
-  --geist-green-900: oklch(73.1% .2158 148.29);
-  --geist-green-1000: oklch(96.76% .056 154.18);
   --geist-teal-100: oklch(22.1% .0544 178.74);
   --geist-teal-200: oklch(25.06% .062 178.76);
   --geist-teal-300: oklch(31.5% .0767 180.99);
@@ -1764,18 +1767,10 @@
   --geist-pink-800: oklch(59.51% .2429 4.21);
   --geist-pink-900: oklch(69.36% .2223 3.91);
   --geist-pink-1000: oklch(95.74% .0326 350.08);
-  --vivid-blue-fill: oklch(41.1% .225 263);
-  --vivid-blue-hover: oklch(44.7% .243 263);
-  --vivid-blue-edge: oklch(49.2% .268 263);
-  --vivid-blue-selected: oklch(63.2% .212 263);
   --vivid-amber-fill: oklch(39.6% .095 80);
   --vivid-amber-hover: oklch(43.1% .103 80);
   --vivid-amber-edge: oklch(47.5% .114 80);
   --vivid-amber-selected: oklch(62.8% .15 80);
-  --vivid-green-fill: oklch(37.7% .146 150);
-  --vivid-green-hover: oklch(41.1% .159 150);
-  --vivid-green-edge: oklch(45.3% .175 150);
-  --vivid-green-selected: oklch(59.9% .23 150);
   --geist-white: #ffffff;
   --geist-black: #000000;
   --geist-overlay: hsl(0 0% 0% / .8);
@@ -1793,24 +1788,24 @@
   --rux-ai-aura-end: transparent;
   --rux-ai-aura-hover-background: var(--r100-line);
   --rux-ai-aura-hover-end: transparent;
-  --rux-ai-aura-hover-start: var(--geist-blue-400);
+  --rux-ai-aura-hover-start: var(--mana-400);
   --rux-ai-aura-start: var(--r100-raised);
-  --rux-ai-aura-start-sm: var(--geist-blue-100);
-  --rux-ai-border-end: var(--geist-blue-600);
+  --rux-ai-aura-start-sm: var(--mana-100);
+  --rux-ai-border-end: var(--mana-700);
   --rux-ai-border-start: var(--r100-line-hover);
-  --rux-ai-border-strong: var(--geist-blue-900);
+  --rux-ai-border-strong: var(--mana-900);
   --rux-ai-drop-shadow: var(--geist-black);
-  --rux-ai-inner-shadow: var(--geist-blue-100);
+  --rux-ai-inner-shadow: var(--mana-100);
   --rux-ai-overlay: var(--geist-black);
   --rux-ai-popover-background: var(--r100-fill-1);
-  --rux-ai-popover-caret-bottom: var(--geist-blue-600);
+  --rux-ai-popover-caret-bottom: var(--mana-700);
   --rux-ai-popover-caret-bottom-background: var(--r100-line);
   --rux-ai-popover-caret-bottom-background-actions: var(--r100-fill-3);
-  --rux-ai-popover-caret-center: var(--geist-blue-800);
+  --rux-ai-popover-caret-center: var(--mana-600);
   --rux-ai-popover-shadow-outer-01: var(--geist-black);
   --rux-ai-popover-shadow-outer-02: var(--geist-black);
-  --rux-ai-skeleton-background: var(--geist-blue-500);
-  --rux-ai-skeleton-element-background: var(--geist-blue-300);
+  --rux-ai-skeleton-background: var(--mana-500);
+  --rux-ai-skeleton-element-background: var(--mana-300);
   --rux-background: var(--r100-page);
   --rux-background-active: var(--geist-gray-alpha-500);
   --rux-background-brand: var(--r100-words);
@@ -1837,17 +1832,17 @@
   --rux-border-tile-03: var(--r100-line-hover);
   --rux-chat-avatar-agent: var(--r100-words);
   --rux-chat-avatar-bot: var(--geist-gray-900);
-  --rux-chat-avatar-user: var(--geist-blue-900);
+  --rux-chat-avatar-user: var(--mana-900);
   --rux-chat-bubble-agent: var(--r100-fill-1);
   --rux-chat-bubble-agent-text: var(--r100-words);
   --rux-chat-bubble-border: var(--r100-line);
   --rux-chat-bubble-user: var(--r100-fill-2);
   --rux-chat-bubble-user-text: var(--r100-words);
-  --rux-chat-button: var(--geist-blue-900);
+  --rux-chat-button: var(--mana-900);
   --rux-chat-button-active: var(--geist-gray-alpha-500);
   --rux-chat-button-hover: var(--geist-gray-alpha-200);
   --rux-chat-button-selected: var(--geist-gray-alpha-300);
-  --rux-chat-button-text-hover: var(--geist-blue-1000);
+  --rux-chat-button-text-hover: var(--mana-1000);
   --rux-chat-button-text-selected: var(--geist-gray-900);
   --rux-chat-header-background: var(--r100-raised);
   --rux-chat-header-text: var(--r100-words);
@@ -1863,7 +1858,7 @@
   --rux-field-hover-01: var(--r100-panel);
   --rux-field-hover-02: var(--r100-panel);
   --rux-field-hover-03: var(--r100-panel);
-  --rux-focus: var(--geist-blue-700);
+  --rux-focus: var(--mana-700);
   --rux-focus-inset: var(--r100-raised);
   --rux-focus-inverse: var(--geist-invert-blue-700);
   --rux-highlight: var(--r100-line-hover);
@@ -1921,90 +1916,90 @@
   --rux-support-caution-undefined: var(--geist-purple-900);
   --rux-support-error: var(--blood-900);
   --rux-support-error-inverse: var(--geist-invert-red-900);
-  --rux-support-info: var(--geist-blue-900);
+  --rux-support-info: var(--mana-900);
   --rux-support-info-inverse: var(--geist-invert-blue-900);
-  --rux-support-success: var(--geist-green-900);
+  --rux-support-success: var(--forest-900);
   --rux-support-success-inverse: var(--geist-invert-green-900);
   --rux-support-warning: var(--geist-amber-900);
   --rux-support-warning-inverse: var(--geist-amber-900);
   --rux-syntax-angle-bracket: var(--geist-gray-700);
   --rux-syntax-annotation: var(--geist-teal-900);
   --rux-syntax-arithmetic-operator: var(--r100-words);
-  --rux-syntax-atom: var(--geist-blue-1000);
-  --rux-syntax-attribute: var(--geist-blue-900);
-  --rux-syntax-attribute-name: var(--geist-blue-900);
-  --rux-syntax-attribute-value: var(--geist-blue-1000);
+  --rux-syntax-atom: var(--mana-1000);
+  --rux-syntax-attribute: var(--mana-900);
+  --rux-syntax-attribute-name: var(--mana-900);
+  --rux-syntax-attribute-value: var(--mana-1000);
   --rux-syntax-bitwise-operator: var(--r100-words);
-  --rux-syntax-block-comment: var(--geist-green-900);
-  --rux-syntax-bool: var(--geist-blue-1000);
+  --rux-syntax-block-comment: var(--forest-900);
+  --rux-syntax-bool: var(--mana-1000);
   --rux-syntax-brace: var(--r100-words);
   --rux-syntax-bracket: var(--r100-words);
-  --rux-syntax-character: var(--geist-blue-1000);
+  --rux-syntax-character: var(--mana-1000);
   --rux-syntax-class-name: var(--geist-teal-900);
-  --rux-syntax-color: var(--geist-blue-1000);
-  --rux-syntax-comment: var(--geist-green-900);
+  --rux-syntax-color: var(--mana-1000);
+  --rux-syntax-comment: var(--forest-900);
   --rux-syntax-compare-operator: var(--r100-words);
-  --rux-syntax-constant: var(--geist-blue-600);
-  --rux-syntax-content: var(--geist-blue-1000);
+  --rux-syntax-constant: var(--mana-800);
+  --rux-syntax-content: var(--mana-1000);
   --rux-syntax-content-separator: var(--r100-words);
   --rux-syntax-control-keyword: var(--geist-purple-900);
   --rux-syntax-control-operator: var(--geist-purple-900);
-  --rux-syntax-definition: var(--geist-blue-900);
-  --rux-syntax-definition-keyword: var(--geist-blue-900);
-  --rux-syntax-definition-operator: var(--geist-blue-900);
+  --rux-syntax-definition: var(--mana-900);
+  --rux-syntax-definition-keyword: var(--mana-900);
+  --rux-syntax-definition-operator: var(--mana-900);
   --rux-syntax-deleted: var(--blood-500);
   --rux-syntax-deref-operator: var(--r100-words);
-  --rux-syntax-doc-comment: var(--geist-green-900);
-  --rux-syntax-doc-string: var(--geist-blue-1000);
-  --rux-syntax-document-meta: var(--geist-green-900);
-  --rux-syntax-emphasis: var(--geist-blue-1000);
+  --rux-syntax-doc-comment: var(--forest-900);
+  --rux-syntax-doc-string: var(--mana-1000);
+  --rux-syntax-document-meta: var(--forest-900);
+  --rux-syntax-emphasis: var(--mana-1000);
   --rux-syntax-escape: var(--r100-words);
   --rux-syntax-float: var(--geist-teal-900);
   --rux-syntax-function: var(--geist-amber-700);
-  --rux-syntax-heading: var(--geist-blue-900);
-  --rux-syntax-heading-1: var(--geist-blue-900);
-  --rux-syntax-heading-2: var(--geist-blue-900);
-  --rux-syntax-heading-3: var(--geist-blue-900);
-  --rux-syntax-heading-4: var(--geist-blue-900);
-  --rux-syntax-heading-5: var(--geist-blue-900);
-  --rux-syntax-heading-6: var(--geist-blue-900);
-  --rux-syntax-inserted: var(--geist-green-800);
+  --rux-syntax-heading: var(--mana-900);
+  --rux-syntax-heading-1: var(--mana-900);
+  --rux-syntax-heading-2: var(--mana-900);
+  --rux-syntax-heading-3: var(--mana-900);
+  --rux-syntax-heading-4: var(--mana-900);
+  --rux-syntax-heading-5: var(--mana-900);
+  --rux-syntax-heading-6: var(--mana-900);
+  --rux-syntax-inserted: var(--forest-800);
   --rux-syntax-integer: var(--geist-teal-900);
   --rux-syntax-invalid: var(--blood-900);
-  --rux-syntax-keyword: var(--geist-blue-600);
-  --rux-syntax-label-name: var(--geist-blue-900);
-  --rux-syntax-line-comment: var(--geist-green-900);
-  --rux-syntax-link: var(--geist-blue-600);
-  --rux-syntax-list: var(--geist-blue-1000);
-  --rux-syntax-literal: var(--geist-blue-1000);
-  --rux-syntax-local: var(--geist-blue-900);
+  --rux-syntax-keyword: var(--mana-800);
+  --rux-syntax-label-name: var(--mana-900);
+  --rux-syntax-line-comment: var(--forest-900);
+  --rux-syntax-link: var(--mana-800);
+  --rux-syntax-list: var(--mana-1000);
+  --rux-syntax-literal: var(--mana-1000);
+  --rux-syntax-local: var(--mana-900);
   --rux-syntax-logic-operator: var(--r100-words);
-  --rux-syntax-macro-name: var(--geist-blue-1000);
-  --rux-syntax-meta: var(--geist-green-900);
-  --rux-syntax-modifier: var(--geist-blue-600);
+  --rux-syntax-macro-name: var(--mana-1000);
+  --rux-syntax-meta: var(--forest-900);
+  --rux-syntax-modifier: var(--mana-800);
   --rux-syntax-module-keyword: var(--geist-purple-900);
-  --rux-syntax-monospace: var(--geist-blue-1000);
-  --rux-syntax-name: var(--geist-blue-900);
+  --rux-syntax-monospace: var(--mana-1000);
+  --rux-syntax-name: var(--mana-900);
   --rux-syntax-namespace: var(--geist-teal-900);
-  --rux-syntax-null: var(--geist-blue-1000);
+  --rux-syntax-null: var(--mana-1000);
   --rux-syntax-number: var(--geist-teal-900);
   --rux-syntax-operator: var(--r100-words);
-  --rux-syntax-operator-keyword: var(--geist-blue-600);
+  --rux-syntax-operator-keyword: var(--mana-800);
   --rux-syntax-paren: var(--r100-words);
-  --rux-syntax-processing-instruction: var(--geist-blue-1000);
-  --rux-syntax-property-name: var(--geist-blue-900);
+  --rux-syntax-processing-instruction: var(--mana-1000);
+  --rux-syntax-property-name: var(--mana-900);
   --rux-syntax-punctuation: var(--r100-words);
-  --rux-syntax-quote: var(--geist-green-900);
+  --rux-syntax-quote: var(--forest-900);
   --rux-syntax-regexp: var(--geist-purple-900);
   --rux-syntax-self: var(--geist-teal-900);
   --rux-syntax-separator: var(--r100-words);
-  --rux-syntax-special: var(--geist-blue-600);
+  --rux-syntax-special: var(--mana-800);
   --rux-syntax-special-string: var(--geist-purple-900);
   --rux-syntax-square-bracket: var(--r100-words);
-  --rux-syntax-standard: var(--geist-blue-600);
-  --rux-syntax-strikethrough: var(--geist-blue-1000);
-  --rux-syntax-string: var(--geist-blue-1000);
-  --rux-syntax-strong: var(--geist-blue-1000);
+  --rux-syntax-standard: var(--mana-800);
+  --rux-syntax-strikethrough: var(--mana-1000);
+  --rux-syntax-string: var(--mana-1000);
+  --rux-syntax-strong: var(--mana-1000);
   --rux-syntax-tag: var(--geist-teal-900);
   --rux-syntax-tag-name: var(--geist-teal-900);
   --rux-syntax-type: var(--geist-teal-900);
@@ -2013,8 +2008,8 @@
   --rux-syntax-unit: var(--geist-teal-900);
   --rux-syntax-update-operator: var(--r100-words);
   --rux-syntax-url: var(--r100-words);
-  --rux-syntax-variable: var(--geist-blue-900);
-  --rux-syntax-variable-name: var(--geist-blue-900);
+  --rux-syntax-variable: var(--mana-900);
+  --rux-syntax-variable-name: var(--mana-900);
   --rux-text-disabled: var(--geist-gray-alpha-500);
   --rux-text-error: var(--blood-900);
   --rux-text-helper: var(--geist-gray-900);
@@ -2303,26 +2298,26 @@
   --rux-tag-background-purple: var(--geist-purple-200);
   --rux-tag-color-purple: var(--geist-purple-900);
   --rux-tag-hover-purple: var(--geist-purple-300);
-  --rux-tag-background-blue: var(--geist-blue-200);
-  --rux-tag-color-blue: var(--geist-blue-900);
-  --rux-tag-hover-blue: var(--geist-blue-300);
-  --rux-tag-background-cyan: var(--geist-blue-200);
-  --rux-tag-color-cyan: var(--geist-blue-900);
-  --rux-tag-hover-cyan: var(--geist-blue-300);
+  --rux-tag-background-blue: var(--mana-200);
+  --rux-tag-color-blue: var(--mana-900);
+  --rux-tag-hover-blue: var(--mana-300);
+  --rux-tag-background-cyan: var(--mana-200);
+  --rux-tag-color-cyan: var(--mana-900);
+  --rux-tag-hover-cyan: var(--mana-300);
   --rux-tag-background-teal: var(--geist-teal-200);
   --rux-tag-color-teal: var(--geist-teal-900);
   --rux-tag-hover-teal: var(--geist-teal-300);
-  --rux-tag-background-green: var(--geist-green-200);
-  --rux-tag-color-green: var(--geist-green-900);
-  --rux-tag-hover-green: var(--geist-green-300);
+  --rux-tag-background-green: var(--forest-200);
+  --rux-tag-color-green: var(--forest-900);
+  --rux-tag-hover-green: var(--forest-300);
   --rux-tag-background-gray: var(--r100-fill-2);
   --rux-tag-color-gray: var(--r100-words);
   --rux-tag-hover-gray: var(--r100-fill-3);
   --rux-tag-border-red: var(--blood-600);
-  --rux-tag-border-blue: var(--geist-blue-700);
-  --rux-tag-border-cyan: var(--geist-blue-700);
+  --rux-tag-border-blue: var(--mana-600);
+  --rux-tag-border-cyan: var(--mana-600);
   --rux-tag-border-teal: var(--geist-teal-700);
-  --rux-tag-border-green: var(--geist-green-700);
+  --rux-tag-border-green: var(--forest-600);
   --rux-tag-border-magenta: var(--geist-pink-700);
   --rux-tag-border-purple: var(--geist-purple-700);
   --rux-tag-border-gray: var(--geist-gray-600);
@@ -2342,18 +2337,18 @@
   --rux-status-orange-outline: var(--geist-amber-900);
   --rux-status-yellow: var(--geist-amber-900);
   --rux-status-yellow-outline: var(--geist-amber-900);
-  --rux-status-green: var(--geist-green-900);
-  --rux-status-blue: var(--geist-blue-900);
+  --rux-status-green: var(--forest-900);
+  --rux-status-blue: var(--mana-900);
   --rux-status-purple: var(--geist-purple-900);
   --rux-status-gray: var(--geist-gray-900);
   --rux-notification-background-error: var(--blood-100);
-  --rux-notification-background-success: var(--geist-green-100);
-  --rux-notification-background-info: var(--geist-blue-100);
+  --rux-notification-background-success: var(--forest-100);
+  --rux-notification-background-info: var(--mana-100);
   --rux-notification-background-warning: var(--geist-amber-100);
   --rux-notification-action-hover: var(--rux-layer-hover);
-  --rux-notification-action-tertiary-inverse: var(--geist-blue-700);
-  --rux-notification-action-tertiary-inverse-active: var(--geist-blue-500);
-  --rux-notification-action-tertiary-inverse-hover: var(--geist-blue-800);
+  --rux-notification-action-tertiary-inverse: var(--mana-400);
+  --rux-notification-action-tertiary-inverse-active: var(--mana-600);
+  --rux-notification-action-tertiary-inverse-hover: var(--mana-500);
   --rux-notification-action-tertiary-inverse-text: var(--geist-white);
   --rux-notification-action-tertiary-inverse-text-on-color-disabled: var(--geist-gray-700);
   color-scheme: var(--rux-color-scheme, light);

@@ -937,26 +937,13 @@
    toolbar's ⋮. Both title rows are a window head's 56px, so the panels' rows
    are level. A phone's week has its own bar and no columns to name. */
 @media (min-width: 42rem) {
-  /* ITS BUTTONS ARE THE THEME'S RAISED ONES, 32px and 8px apart, the cards'
-     grey over the resting shadow, the line of light on the border a ghost
-     button already carries. A focused button has Carbon's ring in its place,
-     and one that is on stays pressed. The ⋮ is bare, as the drivers' chevron
-     is, so the two title rows end alike. */
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: 1px solid transparent; }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar .scheduler-weekbtn, :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more)) {
-    background-color: var(--rux-button-secondary);
-  }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar .scheduler-weekbtn, :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more)):not(:focus-visible) {
-    border-color: var(--frame-light) transparent transparent;
-    box-shadow: var(--frame-shadow-low);
-  }
-  @media (any-hover: hover) {
-    [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar .scheduler-weekbtn, :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more)):hover {
-      background-color: var(--rux-button-secondary-hover);
-    }
-  }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar .scheduler-weekbtn, :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more)):is(:active, [aria-pressed="true"]) {
-    background-color: var(--rux-button-secondary-active);
+  /* ITS BUTTONS ARE PLAIN, 32px and 8px apart, so the trips and the cards are
+     all that is raised on the board. The month is the panel's title, as
+     Drivers is the other's: its glyph starts on the bus tiles' edge and the
+     fill under the pointer reaches 8px past it. */
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn {
+    --scheduler-weekbtn-inset: var(--rux-spacing-03);
+    margin-inline-start: calc(-1 * var(--scheduler-weekbtn-inset));
   }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__fleet { display: none; }
   /* A column is headed by its name alone, on its cards' edge, in the days'
@@ -1272,10 +1259,13 @@
   --rux-layer: var(--scheduler-region);
   --rux-layer-hover: var(--scheduler-region-hover);
 }
-/* The label row's glass is a little stronger than Design's, since its tint is
-   the lighter accent layer: its grey words then read at 4.5 to 1 or better
-   over a card or a trip of any of the four colours. */
-[data-theme="rux-100"] :is(.scheduler-band, .scheduler-avail__days) { --frame-translucent-strength: 66%; }
+/* The label row's glass is stronger than Design's, so a trip passing under a
+   day leaves a hint of its colour and the day never reads as marked in it. */
+[data-theme="rux-100"] :is(.scheduler-band, .scheduler-avail__days) { --frame-translucent-strength: 84%; }
+/* A route's days are parted by space alone, since each has its name and the
+   road runs through them all. */
+[data-theme="rux-100"] .scheduler-route-stops .scheduler-route-day::after,
+[data-theme="rux-100"] .scheduler-route-stops .scheduler-route-day__name::before { content: none; }
 /* From 672px up, where the page shows round them, the panels cast the
    theme's resting shadow on it. */
 @media (min-width: 42rem) {
@@ -1862,7 +1852,7 @@
    Carbon leaves no space over it, 8px under them. In a toast it stands 4px
    inside the row, whatever height the header gives it, and next to the close
    button. At the bottom of the screen a toast is over the page, so it takes
-   the shadow Design's own toast has. */
+   the line and the shadow Design's own toast has. */
 [data-theme="rux-100"] :is(.rux--actionable-notification.scheduler-note--choice, #scheduler-panel .rux--actionable-notification) .rux--actionable-notification__button-wrapper { margin-inline-start: 2.8125rem; }
 @media (max-width: 41.98rem) {
   [data-theme="rux-100"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost { margin-inline-start: 2.8125rem; }
@@ -1876,7 +1866,11 @@
   padding-block: 0;
 }
 [data-theme="rux-100"] .scheduler-toast[data-place] .rux--actionable-notification .rux--actionable-notification__focus-wrapper > .rux--actionable-notification__button-wrapper { padding-inline-end: 0; }
-[data-theme="rux-100"] .scheduler-toast[data-place="bottom"] > :is(.rux--inline-notification, .rux--actionable-notification) { box-shadow: var(--frame-shadow-menu); }
+[data-theme="rux-100"] .scheduler-toast[data-place="bottom"] > :is(.rux--inline-notification, .rux--actionable-notification) {
+  outline: 1px solid var(--rux-border-tile-02);
+  outline-offset: -1px;
+  box-shadow: var(--frame-shadow-menu);
+}
 
 /* A LIST'S BAND. Geist-dark parts the band's controls 8px apart,
    so the row count keeps no margin of its own there, where the other

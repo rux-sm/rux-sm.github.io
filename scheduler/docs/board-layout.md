@@ -85,7 +85,7 @@ labels,** the labels on a grey one step over the panel's and one under its cards
 glass once rows pass under it, with no line at its edges. Both
 title rows are 56px, as a window's head is, 32px buttons 12px in from every side, so the two panels'
 rows are level. The week's is the toolbar, its first button on the bus tiles'
-edge, its buttons 8px apart, each raised as a tile is; the drivers' is
+edge, its buttons 8px apart and plain, with a fill under the pointer alone; the drivers' is
 Drivers, 12px in on the tiles' edge, as Fleet and Name are under the title rows, and the chevron at its end. The label
 rows are the 40px bands: Fleet, with a filtered fleet's count, `2 match`, in
 label-01 beside it, then the days, each name over its trips' words; and Name,

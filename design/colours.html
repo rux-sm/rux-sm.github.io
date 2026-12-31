@@ -29,8 +29,11 @@
 .clr-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--rux-spacing-03); margin: 0; padding: 0; list-style: none; }
 .clr-groups[data-section="fills"] .clr-list { grid-template-columns: repeat(3, 1fr); }
 @media (min-width: 42rem) { .clr-groups:not([data-section="fills"]) .clr-list { grid-template-columns: repeat(5, 1fr); } }
-/* A swatch lies on the pane's grey, which shows through one that is a wash. */
-.clr-swatch { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: var(--rux-spacing-12); padding: var(--rux-spacing-03); border-radius: var(--frame-radius-card); background: linear-gradient(var(--clr-colour), var(--clr-colour)), var(--clr-under); color: var(--clr-ink); box-shadow: inset 0 0 0 1px var(--geist-gray-alpha-400); overflow-wrap: anywhere; }
+/* A swatch lies on the pane's grey, which shows through one that is a wash. The
+   colour is a layer of its own and a plain fill, never a gradient, since Chrome
+   can draw a gradient without the colour only a P3 screen has. */
+.clr-swatch { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: var(--rux-spacing-12); padding: var(--rux-spacing-03); border-radius: var(--frame-radius-card); background: var(--r100-panel); color: var(--clr-ink); overflow-wrap: anywhere; position: relative; isolation: isolate; }
+.clr-swatch::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--clr-colour); box-shadow: inset 0 0 0 1px var(--geist-gray-alpha-400); }
 .clr-ratio { margin-block-start: auto; padding-block-start: var(--rux-spacing-03); }
 </style>
 </head>

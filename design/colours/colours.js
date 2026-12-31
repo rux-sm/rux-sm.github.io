@@ -94,7 +94,6 @@
     const isSurface = held >= 4.5;
     const swatch = part('li', 'clr-swatch');
     swatch.style.setProperty('--clr-colour', `var(${name})`);
-    swatch.style.setProperty('--clr-under', `var(${under})`);
     swatch.style.setProperty('--clr-ink', isSurface ? `var(${words})` : ratio(shown, 1) >= ratio(shown, 0) ? 'var(--geist-white)' : 'var(--geist-black)');
     swatch.append(part('span', 'rux--type-heading-compact-01', sentence(own)), part('span', 'rux--type-label-01', valueOf(name)));
     if (uses.has(name)) swatch.append(part('span', 'rux--type-label-01', [...uses.get(name)].join(', ')));

@@ -1576,13 +1576,14 @@
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:not(.rux--btn--icon-only):first-child { padding-inline-start: calc(var(--scheduler-pane-side) - 1px); }
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:last-child:not(:first-child) { padding-inline-end: calc(var(--scheduler-pane-side) - 1px); }
 }
-/* Each is drawn as a trip is, in the theme's greys: stone 350 for the surface,
+/* Each, and a row of the to do list, Waiting and Trip prep, is drawn as a
+   trip is, in the theme's greys: stone 350 for the surface,
    1.2 to 1 on the panel, over the resting shadow with no edge, as no trip at
    rest has one. One whose card is open takes the pointer's 400 and no
    ring, since the card points at it. The bar of a driver's hours on a green
    card is the readings' green on forest 200, two steps under the card's,
    so what is left stands out from what is gone. */
-:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled, :where(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile) {
+:where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-to-do__row, .scheduler-bar--back, .scheduler-bar--cancelled, :where(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile) {
   --scheduler-tile-fill: var(--stone-350);
   --scheduler-tile-hover: var(--stone-400);
   --scheduler-tile-selected: var(--stone-400);
@@ -1590,6 +1591,12 @@
   --scheduler-tile-shadow: var(--frame-shadow-rest);
 }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: var(--scheduler-tile-shadow); }
+/* A grey tag's own 400 is a step from a card's 350, so on a card it is a
+   panel's grey, sunk in it as the coloured tags are. */
+:where([data-theme="rux-100"]) .scheduler-to-do__row {
+  box-shadow: var(--scheduler-tile-shadow);
+  --rux-tag-background-gray: var(--stone-200);
+}
 [data-theme="rux-100"] .scheduler-aside .scheduler-avail__name[data-on-trip] > .scheduler-avail__meter {
   --scheduler-meter-fill: currentColor;
   --scheduler-meter-track: var(--forest-200);

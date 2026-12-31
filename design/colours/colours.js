@@ -2,7 +2,8 @@
    block in css/rux-theme.css declares, in the order it declares them, with
    its value, what the theme uses it for and its contrast on this screen. A
    range of the theme's own, `--blood-100` to `--blood-1000`, also says each
-   step's job, its codes and how far it is from the step before. */
+   step's job, its codes and how far it is from the step before. The status
+   icons stand on the four filled cards and on a panel. */
 (() => {
   const rules = [...document.styleSheets]
     .flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } });
@@ -95,14 +96,14 @@
   };
   // A range's codes, a row a step.
   const HEADS = ['', 'Token', 'Job', 'Jump', 'Colour code', 'Colour meter, P3', 'Without P3', 'White words'];
-  const codes = label => {
+  const codes = (label, heads = HEADS) => {
     const box = part('div', 'rux--data-table-content clr-codes');
     box.tabIndex = 0;
     box.setAttribute('role', 'region');
     box.setAttribute('aria-label', `${label} codes`);
     const table = part('table', 'rux--data-table rux--data-table--sm');
     const row = table.createTHead().insertRow();
-    for (const head of HEADS) {
+    for (const head of heads) {
       const th = part('th', '');
       th.scope = 'col';
       th.append(part('div', 'rux--table-header-label', head));
@@ -124,6 +125,53 @@
     const s = (L / 100 - 0.0894841775 * a - 1.291485548 * b) ** 3;
     return ratio(1, -0.0405801784 * l + 1.1122568696 * m - 0.0716766787 * s);
   };
+  // The status icons, each with the token its colour is on a panel. On a
+  // filled card it is the same range's 800, and white stays white.
+  const STATUSES = [
+    ['Not started', '#i-radio-button', '--rux-text-primary'],
+    ['Waiting', '#i-pending--filled', '--rux-status-yellow'],
+    ['Done', '#i-checkmark--filled', '--rux-status-green'],
+    ['Needs attention', '#i-warning--filled', '--rux-status-yellow'],
+    ['Refused', '#i-misuse', '--rux-status-red'],
+    ['Error', '#i-error--filled', '--rux-status-red'],
+  ].map(([word, href, token]) => {
+    const panel = valueOf(token).match(/^var\((--[a-z0-9-]+)\)$/)[1];
+    return { word, href, panel, card: panel.replace(/-900$/, '-800') };
+  });
+  const iconOf = (href, colour) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    for (const [name, value] of Object.entries({ class: 'clr-icon', width: 16, height: 16, viewBox: '0 0 32 32', fill: 'currentColor', 'aria-hidden': 'true' })) svg.setAttribute(name, value);
+    svg.style.setProperty('--clr-colour', `var(${colour})`);
+    svg.append(document.createElementNS('http://www.w3.org/2000/svg', 'use'));
+    svg.firstChild.setAttribute('href', href);
+    return svg;
+  };
+  const drawStatuses = () => {
+    const list = part('ul', 'clr-list');
+    for (const [title, under, step] of [...MAIN.map(hue => [sentence(hue), `--${hue}-400`, 'card']), ['Panel', '--stone-200', 'panel']]) {
+      const card = part('li', 'clr-swatch');
+      card.style.setProperty('--clr-colour', `var(${under})`);
+      card.style.setProperty('--clr-ink', 'var(--stone-1000)');
+      card.append(part('span', 'rux--type-heading-compact-01', title));
+      for (const status of STATUSES) {
+        const mark = part('span', 'clr-mark rux--type-label-01');
+        mark.append(iconOf(status.href, status[step]), status.word);
+        card.append(mark);
+      }
+      list.append(card);
+    }
+    // How an icon stands out is the least of the four cards'.
+    const table = codes('Status icons', ['', 'Status', 'On a filled card', 'Everywhere else', 'Filled card', 'Selected card', 'Panel']);
+    const least = (colour, unders) => Math.min(...unders.map(under => holdsWhite(under) / holdsWhite(colour))).toFixed(1);
+    for (const { word, href, card, panel } of STATUSES) {
+      const row = table.querySelector('tbody').insertRow();
+      row.insertCell().append(iconOf(href, panel));
+      row.insertCell().append(word);
+      for (const token of [card, panel]) row.insertCell().append(part('code', 'rux--type-code-01', token));
+      for (const [colour, unders] of [[card, MAIN.map(hue => `--${hue}-400`)], [card, MAIN.map(hue => `--${hue}-500`)], [panel, ['--stone-200']]]) row.insertCell().append(least(colour, unders));
+    }
+    document.querySelector('[data-section="status"]').append(list, table);
+  };
   const jumpFrom = (before, name) => `+${Math.round((holdsWhite(before) / holdsWhite(name) - 1) * 100)}%`;
 
   const groups = new Map();
@@ -137,7 +185,7 @@
       const head = part('div', 'clr-head');
       if (group) head.append(part('h3', 'rux--type-heading-compact-01', sentence(group)));
       head.append(part('code', 'rux--type-code-01', group === 'washes' ? '--geist-…' : `${name.slice(0, -own.length)}…`));
-      const list = part('ul', isRange ? 'clr-list clr-list--range' : 'clr-list');
+      const list = part('ul', 'clr-list');
       box.append(head, list);
       if (isRange) box.append(codes(sentence(group)));
       document.querySelector(`[data-section="${section}"]`).append(box);
@@ -180,4 +228,5 @@
       : `On ${onLight ? 'white' : 'a pane'} ${ratio(shown, light(valueOf(under))).toFixed(1)}`));
     groups.get(key).append(swatch);
   }
+  drawStatuses();
 })();

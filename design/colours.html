@@ -22,21 +22,22 @@
    every swatch stands on the surface it is used on. */
 .clr-page { background: var(--rux-background); color: var(--rux-text-primary); }
 .clr-groups { display: grid; gap: var(--rux-spacing-06); }
-.clr-groups[data-section="fills"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
 .clr-group { display: grid; gap: var(--rux-spacing-03); min-inline-size: 0; align-content: start; }
 .clr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--rux-spacing-03); }
 .clr-head code { color: var(--rux-text-secondary); }
 .clr-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--rux-spacing-03); margin: 0; padding: 0; list-style: none; }
-@media (min-width: 42rem) { .clr-groups:not([data-section="fills"]) .clr-list { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 42rem) { .clr-list { grid-template-columns: repeat(5, 1fr); } }
 /* A swatch lies on the pane's grey, which shows through one that is a wash. The
    colour is a layer of its own and a plain fill, never a gradient, since Chrome
    can draw a gradient without the colour only a P3 screen has. */
 .clr-swatch { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: var(--rux-spacing-12); padding: var(--rux-spacing-03); border-radius: var(--frame-radius-card); background: var(--stone-200); color: var(--clr-ink); overflow-wrap: anywhere; position: relative; isolation: isolate; }
 .clr-swatch::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--clr-colour); box-shadow: inset 0 0 0 1px var(--geist-gray-alpha-400); }
-/* A range is one row of ten, or two of five where ten are too narrow. */
-.clr-list--range { grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, 10%), 1fr)); }
 .clr-codes td { white-space: nowrap; }
 .clr-chip { display: block; inline-size: var(--rux-spacing-07); block-size: var(--rux-spacing-05); border-radius: var(--frame-radius-small); background: var(--clr-colour); }
+.clr-mark { display: flex; align-items: center; gap: var(--rux-spacing-03); padding-block-start: var(--rux-spacing-03); }
+/* A status icon is its colour with the page's dark ink inside, or for one in
+   outline the words' own ink. */
+.clr-icon { flex: none; --rux-icon-path-1: var(--clr-colour); --rux-icon-inner: var(--rux-text-inverse); }
 .clr-rule { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--rux-spacing-05); margin: 0; }
 .clr-rule dd { margin: 0; color: var(--rux-text-secondary); }
 .clr-ratio { margin-block-start: auto; padding-block-start: var(--rux-spacing-03); }
@@ -62,9 +63,15 @@
      Both licensed under the Apache License, Version 2.0. r- is drawn here.
      The sprite wrapper and the symbol naming are Design. See NOTICE. -->
 <symbol id="i-chevron--down" viewBox="0 0 16 16"><path d="M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-checkmark--filled" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8c0,3.9,3.1,7,7,7s7-3.1,7-7C15,4.1,11.9,1,8,1z M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" style="fill:var(--rux-icon-path-1)"/><path d="M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
 <symbol id="i-close" viewBox="0 0 32 32"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-warning--filled" viewBox="0 0 16 16"><path d="M8,1C4.2,1,1,4.2,1,8s3.2,7,7,7s7-3.1,7-7S11.9,1,8,1z M7.5,4h1v5h-1C7.5,9,7.5,4,7.5,4z M8,12.2	c-0.4,0-0.8-0.4-0.8-0.8s0.3-0.8,0.8-0.8c0.4,0,0.8,0.4,0.8,0.8S8.4,12.2,8,12.2z" style="fill:var(--rux-icon-path-1)"/><path d="M7.5,4h1v5h-1C7.5,9,7.5,4,7.5,4z M8,12.2c-0.4,0-0.8-0.4-0.8-0.8s0.3-0.8,0.8-0.8	c0.4,0,0.8,0.4,0.8,0.8S8.4,12.2,8,12.2z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
+<symbol id="i-error--filled" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M10.7,11.5L4.5,5.3l0.8-0.8l6.2,6.2L10.7,11.5z" style="fill:var(--rux-icon-path-1)"/><path fill="none" d="M10.7,11.5L4.5,5.3l0.8-0.8l6.2,6.2L10.7,11.5z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
+<symbol id="i-radio-button" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 12H14V13H2z" style="fill:var(--rux-icon-path-1)"/><path d="M2 9H14V10H2z" style="fill:var(--rux-icon-path-2)"/><path d="M2 6H14V7H2z"/><path d="M2 3H14V4H2z"/></symbol>
 <symbol id="i-user--avatar" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M5,13.2v-1.5c0-0.9,0.6-1.6,1.5-1.7h3c0.9,0.1,1.5,0.8,1.5,1.7v1.5	C9.1,14.3,6.9,14.3,5,13.2L5,13.2z M12,12l0-0.8c0-0.9-1.1-2.1-2.5-2.2h-3C5.1,9.1,4,10.3,4,11.7l0,0.5v0.3c-2.5-2.2-2.7-6-0.5-8.5	s6-2.7,8.5-0.5s2.7,6,0.5,8.5c-0.1,0.2-0.3,0.3-0.5,0.5V12z" style="fill:var(--rux-icon-path-1)"/><path d="M8,3C6.6,3,5.5,4.1,5.5,5.5S6.6,8,8,8s2.5-1.1,2.5-2.5S9.4,3,8,3z M8,7C7.2,7,6.5,6.3,6.5,5.5S7.2,4,8,4s1.5,0.7,1.5,1.5	S8.8,7,8,7z" style="fill:var(--rux-icon-path-2)"/></symbol>
+<symbol id="i-pending--filled" viewBox="0 0 32 32"><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM8,18a2,2,0,1,1,2-2A2,2,0,0,1,8,18Zm8,0a2,2,0,1,1,2-2A2,2,0,0,1,16,18Zm8,0a2,2,0,1,1,2-2A2,2,0,0,1,24,18Z" style="fill:var(--rux-icon-path-1)"/><path fill="none" d="M10,16a2,2,0,1,1-2-2A2,2,0,0,1,10,16Zm6-2a2,2,0,1,0,2,2A2,2,0,0,0,16,14Zm8,0a2,2,0,1,0,2,2A2,2,0,0,0,24,14Z" data-icon-path="inner-path" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
+<symbol id="i-misuse" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M10.7,11.5L8,8.8l-2.7,2.7l-0.8-0.8L7.2,8L4.5,5.3l0.8-0.8L8,7.2	l2.7-2.7l0.8,0.8L8.8,8l2.7,2.7L10.7,11.5z" style="fill:var(--rux-icon-path-1)"/><path d="M10.7,11.5L8,8.8l-2.7,2.7l-0.8-0.8L7.2,8L4.5,5.3l0.8-0.8L8,7.2l2.7-2.7l0.8,0.8L8.8,8	l2.7,2.7L10.7,11.5z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
 <symbol id="i-user" viewBox="0 0 16 16"><path d="M8,2c1.4,0,2.5,1.1,2.5,2.5S9.4,7,8,7S5.5,5.9,5.5,4.5S6.6,2,8,2 M8,1C6.1,1,4.5,2.6,4.5,4.5S6.1,8,8,8s3.5-1.6,3.5-3.5	S9.9,1,8,1z" style="fill:var(--rux-icon-path-1)"/><path d="M13,15h-1v-2.5c0-1.4-1.1-2.5-2.5-2.5h-3C5.1,10,4,11.1,4,12.5V15H3v-2.5C3,10.6,4.6,9,6.5,9h3c1.9,0,3.5,1.6,3.5,3.5V15z" style="fill:var(--rux-icon-path-2)"/></symbol>
 <symbol id="i-brightness-contrast" viewBox="0 0 32 32"><path d="M15 2H17V5H15z" style="fill:var(--rux-icon-path-1)"/><path d="M27 15H30V17H27z" style="fill:var(--rux-icon-path-2)"/><path d="M15 27H17V30H15z"/><path d="M2 15H5V17H2z"/><path d="M6.22 5.73H8.219999999999999V8.73H6.22z" transform="rotate(-45 7.227 7.236)"/><path d="M23.27 6.23H26.27V8.23H23.27z" transform="rotate(-45 24.766 7.232)"/><path d="M23.77 23.27H25.77V26.27H23.77z" transform="rotate(-45 24.77 24.77)"/><path d="M5.47 25.13 7.59 23 9 24.42 6.88 26.54 5.47 25.13z"/><path d="M16,8a8,8,0,1,0,8,8A8,8,0,0,0,16,8Zm0,14a6,6,0,0,1,0-12Z"/></symbol>
 <symbol id="i-logout" viewBox="0 0 32 32"><path d="M6,30H18a2.0023,2.0023,0,0,0,2-2V25H18v3H6V4H18V7h2V4a2.0023,2.0023,0,0,0-2-2H6A2.0023,2.0023,0,0,0,4,4V28A2.0023,2.0023,0,0,0,6,30Z" style="fill:var(--rux-icon-path-1)"/><path d="M20.586 20.586 24.172 17 10 17 10 15 24.172 15 20.586 11.414 22 10 28 16 22 22 20.586 20.586z" style="fill:var(--rux-icon-path-2)"/></symbol>
@@ -145,6 +152,15 @@
             <div><dt class="rux--type-heading-compact-01">Selected, +89%</dt><dd>600 to 700. The one picked is found at a glance.</dd></div>
           </dl>
           <div class="clr-groups" data-section="main"></div>
+        </section>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-status">
+          <h2 id="clr-status" class="rux--type-productive-heading-03">Status icons</h2>
+          <dl class="clr-rule rux--type-body-compact-01">
+            <div><dt class="rux--type-heading-compact-01">On a filled card, 800</dt><dd>One set reads on all four colours, since their cards are equally light.</dd></div>
+            <div><dt class="rux--type-heading-compact-01">Everywhere else, 900</dt><dd>As light as the words beside it.</dd></div>
+            <div><dt class="rux--type-heading-compact-01">3 to 1 at least</dt><dd>The least an icon may stand out from what is under it, on a selected card too.</dd></div>
+          </dl>
+          <div class="clr-groups"><div class="clr-group" data-section="status"></div></div>
         </section>
         <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-more">
           <h2 id="clr-more" class="rux--type-productive-heading-03">Tag colours</h2>

@@ -563,13 +563,13 @@ a.rux--header__name,
    1000 for the second, as Carbon's second six are its lighter, under the
    dark text-inverse. */
 [data-theme="rux-100"] .rux--user-avatar--order-1-cyan { background-color: var(--mana-900); }
-[data-theme="rux-100"] .rux--user-avatar--order-2-gray { background-color: var(--geist-gray-900); }
+[data-theme="rux-100"] .rux--user-avatar--order-2-gray { background-color: var(--stone-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-3-green { background-color: var(--forest-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-4-magenta { background-color: var(--fae-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-5-purple { background-color: var(--arcane-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-6-teal { background-color: var(--frost-900); }
 [data-theme="rux-100"] .rux--user-avatar--order-7-cyan { background-color: var(--mana-1000); }
-[data-theme="rux-100"] .rux--user-avatar--order-8-gray { background-color: var(--r100-words); }
+[data-theme="rux-100"] .rux--user-avatar--order-8-gray { background-color: var(--stone-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-9-green { background-color: var(--forest-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-10-magenta { background-color: var(--fae-1000); }
 [data-theme="rux-100"] .rux--user-avatar--order-11-purple { background-color: var(--arcane-1000); }
@@ -3094,10 +3094,10 @@ a.rux--header__name,
   [data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     max-block-size: calc(100dvh - var(--frame-header, 3rem) - var(--rux-spacing-05));
     inset-block-start: var(--frame-header, 3rem);
-    background-color: var(--r100-raised);
+    background-color: var(--stone-300);
   }
   [data-theme="rux-100"] :is(.rux--side-nav--expanded.rux--side-nav--hidden, .rux--header-panel--expanded) {
-    border: 1px solid var(--r100-line);
+    border: 1px solid var(--stone-500);
   }
   :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: var(--rux-spacing-03); }
   :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--header-panel { inset-inline-end: var(--rux-spacing-03); }
@@ -3136,17 +3136,16 @@ a.rux--header__name,
    as they are: an overflow menu, a context menu, a dropdown's list, a date
    picker's calendar and a popover are the one raised grey wherever they open,
    with their groups parted in the theme's line, and so are the nav behind the hamburger
-   and the account panel's lists. A row under the pointer takes fill 1, a
-   pressed or selected one fill 2, and a selected one under the pointer fill
-   3. */
+   and the account panel's lists. A row under the pointer takes stone 350, a
+   pressed or selected one 400, and a selected one under the pointer 500. */
 [data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar, .rux--popover-content:not(.rux--tooltip-content), .rux--side-nav--hidden, .rux--header-panel > .rux--switcher) {
-  --rux-layer: var(--r100-raised);
-  --rux-layer-hover: var(--r100-fill-1);
-  --rux-layer-active: var(--r100-fill-2);
-  --rux-layer-selected: var(--r100-fill-2);
-  --rux-layer-selected-hover: var(--r100-fill-3);
-  --rux-layer-accent: var(--r100-fill-2);
-  --rux-border-subtle: var(--r100-line);
+  --rux-layer: var(--stone-300);
+  --rux-layer-hover: var(--stone-350);
+  --rux-layer-active: var(--stone-400);
+  --rux-layer-selected: var(--stone-400);
+  --rux-layer-selected-hover: var(--stone-500);
+  --rux-layer-accent: var(--stone-400);
+  --rux-border-subtle: var(--stone-500);
 }
 /* Each wears a 1px ring in that line inside its edge, as Geist edges every
    floating surface, so a menu still stands off what it opens over, a panel,
@@ -3167,8 +3166,8 @@ a.rux--header__name,
    grey, a step over it. Carbon paints a side panel's parts with layer-01 by
    name, so that is what moves. */
 [data-theme="rux-100"] :is(.rux--modal-container, .rux--dialog-container, .rux--side-panel) {
-  --rux-layer-01: var(--r100-window);
-  --rux-layer: var(--r100-window);
+  --rux-layer-01: var(--stone-250);
+  --rux-layer: var(--stone-250);
 }
 /* A menu's chosen choice stands on that selected colour, as a dropdown's
    chosen option does, where Carbon's menu marks it with its check alone,
@@ -3265,8 +3264,8 @@ a.rux--header__name,
    row has, and its line runs its full width, as far from the rows as the
    menu's edge is. */
 [data-theme="rux-100"] .rux--side-nav--hidden {
-  --rux-background-hover: var(--r100-fill-1);
-  --rux-background-selected: var(--r100-fill-2);
+  --rux-background-hover: var(--stone-350);
+  --rux-background-selected: var(--stone-400);
 }
 [data-theme="rux-100"] .rux--header-panel:has(> .rux--switcher) { padding-block: var(--rux-spacing-03); }
 [data-theme="rux-100"] :is(.rux--side-nav--hidden :is(.rux--side-nav__link-text, .rux--side-nav__submenu, a.rux--header__menu-item .rux--text-truncate-end), .rux--header-panel .rux--switcher__item-link) {
@@ -3316,10 +3315,10 @@ a.rux--header__name,
    left to the list box it stands in, and a fluid text area's to the wrapper
    that holds its label. */
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *, .rux--text-area--fluid *) {
-  box-shadow: inset 0 0 0 1px var(--r100-well-line);
+  box-shadow: inset 0 0 0 1px var(--stone-600);
 }
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *, .rux--text-area--fluid *):hover {
-  box-shadow: inset 0 0 0 1px var(--r100-well-line-hover);
+  box-shadow: inset 0 0 0 1px var(--stone-700);
 }
 /* A field built of parts, a dropdown or combo box, a number with its
    steppers and a fluid text area with its label, wears one ring over the
@@ -3332,12 +3331,12 @@ a.rux--header__name,
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--r100-well-line);
+  box-shadow: inset 0 0 0 1px var(--stone-600);
   pointer-events: none;
 }
 [data-theme="rux-100"] :is(.rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper) { border-radius: var(--frame-radius-control); }
 [data-theme="rux-100"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):hover::after {
-  box-shadow: inset 0 0 0 1px var(--r100-well-line-hover);
+  box-shadow: inset 0 0 0 1px var(--stone-700);
 }
 [data-theme="rux-100"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):is(:focus-within, [data-invalid], :has([data-invalid]))::after {
   box-shadow: none;
@@ -3352,10 +3351,10 @@ a.rux--header__name,
    at every seam, where two rings would make two. The ring's line is the
    divider, so Carbon's own divider goes. */
 [data-theme="rux-100"] .rux--time-picker--fluid__wrapper > * :is(.rux--text-input, .rux--select-input) {
-  box-shadow: inset 0 1px var(--r100-well-line), inset -1px 0 var(--r100-well-line), inset 0 -1px var(--r100-well-line);
+  box-shadow: inset 0 1px var(--stone-600), inset -1px 0 var(--stone-600), inset 0 -1px var(--stone-600);
 }
 [data-theme="rux-100"] .rux--time-picker--fluid__wrapper > :first-child :is(.rux--text-input, .rux--select-input) {
-  box-shadow: inset 0 0 0 1px var(--r100-well-line);
+  box-shadow: inset 0 0 0 1px var(--stone-600);
 }
 [data-theme="rux-100"] .rux--time-picker--fluid .rux--time-picker--fluid__wrapper > * .rux--select-input__wrapper::before { display: none; }
 /* A disabled field is flat, the surface it stands on inside the line a
@@ -3377,7 +3376,7 @@ a.rux--header__name,
 [data-theme="rux-100"] :is(.rux--text-input, .rux--text-area, .rux--date-picker__input):not(.rux--list-box *):is([readonly], [readonly]:hover),
 [data-theme="rux-100"] .rux--select--readonly .rux--select-input:is(*, :hover),
 [data-theme="rux-100"] :is(.rux--dropdown--readonly, .rux--combo-box--readonly, .rux--multi-select--readonly, .rux--number--readonly .rux--number__input-wrapper):is(*, :hover)::after {
-  box-shadow: inset 0 0 0 1px var(--r100-well-line);
+  box-shadow: inset 0 0 0 1px var(--stone-600);
 }
 /* A DATE RANGE IS ONE BOX WITH ONE LINE DOWN IT. Each input has its own ring,
    so the second overlaps the first by that 1px, and the one under the pointer
@@ -3664,15 +3663,14 @@ a.rux--header__name,
   --rux-icon-on-color: var(--rux-icon-inverse);
 }
 /* A toggletip is the theme's light surface, where the white accent would
-   vanish, so a primary button on it is the light palette's: gray 1000 under
-   the surface's white, stepping to gray 900 and 700 as the page's primary
-   steps to its own. */
+   vanish, so a primary button on it is dark, stone 200 under the surface's
+   white, stepping to 600 and 800 as the page's primary steps to its own. */
 [data-theme="rux-100"] .rux--toggletip-content .rux--btn--primary {
-  --rux-button-primary: var(--geist-invert-gray-1000);
-  --rux-button-primary-hover: var(--geist-invert-gray-900);
-  --rux-button-primary-active: var(--geist-invert-gray-700);
-  --rux-text-on-color: var(--geist-invert-background-100);
-  --rux-icon-on-color: var(--geist-invert-background-100);
+  --rux-button-primary: var(--stone-200);
+  --rux-button-primary-hover: var(--stone-600);
+  --rux-button-primary-active: var(--stone-800);
+  --rux-text-on-color: var(--stone-1000);
+  --rux-icon-on-color: var(--stone-1000);
 }
 /* No hue marks a link here, so a standalone link keeps the underline Carbon
    shows only under the pointer, in the strong border's grey, and takes its

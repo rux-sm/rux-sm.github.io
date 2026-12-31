@@ -137,11 +137,11 @@ is in front reads as nearer. The values are in `design/css/rux-theme.css`.
 
 | Token | What it is |
 | :--- | :--- |
-| `--r100-page` | the page and the top bar, the darkest |
-| `--r100-panel` | a pane, a table or a tile on the page |
-| `--r100-window` | a dialog, an editor or a file in front of a pane |
-| `--r100-raised` | a card or a menu on either |
-| `--r100-well` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--r100-well-line` |
+| `--stone-100` | the page and the top bar, the darkest |
+| `--stone-200` | a pane, a table or a tile on the page |
+| `--stone-250` | a dialog, an editor or a file in front of a pane |
+| `--stone-300` | a card or a menu on either |
+| `--stone-150` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--stone-600` |
 
 What is raised is pressed, and what is sunk is typed in. A button or a field
 that cannot be used is flat: the surface it stands on, inside a faint line.

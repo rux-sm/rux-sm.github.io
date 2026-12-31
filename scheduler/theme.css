@@ -97,10 +97,9 @@
   --scheduler-tile-hover: var(--rux-layer-accent-hover-01);
   --scheduler-tile-selected: var(--rux-layer-accent-active-01);
 }
-/* Rux 100's Layer 02 hover, its fill 2, is too near the card to see, so its
-   cards take the next layer's hover, fill 3, and its selected, the line's
-   grey, a step over the hover. A trip that is back, Layer 02 alone, hovers
-   to the same fill 3. */
+/* Rux 100's Layer 02 hover is too near the card to see, so its cards take
+   the next layer's, stone 400, and its selected, 500, a step over the
+   hover. */
 [data-theme="rux-100"] {
   --scheduler-tile-hover: var(--rux-layer-hover-03);
   --scheduler-tile-selected: var(--rux-layer-selected-03);
@@ -504,7 +503,7 @@
   --scheduler-road-fill: var(--forest-400);
   --scheduler-road-edge: var(--forest-600);
   --scheduler-road-ink: var(--geist-gray-alpha-1000);
-  --scheduler-road-strong: var(--r100-words);
+  --scheduler-road-strong: var(--stone-1000);
   --scheduler-road-low: var(--gold-900);
   --scheduler-road-warning: var(--gold-900);
   --scheduler-road-error: var(--blood-900);
@@ -803,18 +802,18 @@
 /* Rux 100 dims the one-line board's state dot when the engine is off or
    unheard from. The state and the fuel beside it stay in secondary text,
    the faintest a word reads at 4.5 to 1. */
-/* A RUX 100 TRIP'S LINES ARE THE GRAY 900 where the trip has no colour, or
+/* A RUX 100 TRIP'S LINES ARE STONE 900 where the trip has no colour, or
    is back or cancelled; one in a colour has the two whites below. A mark
    with its own colour inside them, a driver away or short on hours, keeps
    it. */
 [data-theme="rux-100"] .scheduler-bar :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__drivers) {
   opacity: 1;
-  color: var(--geist-gray-900);
+  color: var(--stone-900);
 }
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green) .scheduler-bar__drivers {
   color: var(--scheduler-fg);
 }
-[data-theme="rux-100"] .scheduler-bar__join { color: var(--geist-gray-900); }
+[data-theme="rux-100"] .scheduler-bar__join { color: var(--stone-900); }
 /* AN ICON ON A TRIP IS ITS HUE'S 800, deeper than the 900 its words and every
    other icon take, on a trip of any colour, a grey and a cancelled one with
    them. Every icon a bar draws in a colour reads one of these three, and a tag
@@ -832,10 +831,10 @@
    green says it in its road's. A time track or a meter is cut into the trip in its 200,
    since the edge is brighter than the fill. */
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):not(.scheduler-bar--back, .scheduler-bar--cancelled) {
-  --scheduler-why-ink: var(--r100-words);
+  --scheduler-why-ink: var(--stone-1000);
   --scheduler-quiet: 1;
   --scheduler-age-week: var(--gold-900);
-  --scheduler-age-old: var(--r100-words);
+  --scheduler-age-old: var(--stone-1000);
   --scheduler-track-base: var(--scheduler-cut);
   --scheduler-meter-base: var(--scheduler-cut);
   color: var(--scheduler-strong);
@@ -874,13 +873,13 @@
    a trip, take the grey's. */
 [data-theme="rux-100"],
 [data-theme="rux-100"] .scheduler-bar {
-  --scheduler-track-base: var(--scheduler-border, var(--r100-line));
-  --scheduler-meter-base: var(--scheduler-border, var(--r100-line));
+  --scheduler-track-base: var(--scheduler-border, var(--stone-500));
+  --scheduler-meter-base: var(--scheduler-border, var(--stone-500));
 }
 /* Its drivers are the theme's white, a seat's name and its marks in outline
    alike, as every other theme writes them near-white on its footer, so who
    drives reads first down the bars. */
-[data-theme="rux-100"] .scheduler-bar :is(.scheduler-crew, .scheduler-bar__assign) { color: var(--r100-words); }
+[data-theme="rux-100"] .scheduler-bar :is(.scheduler-crew, .scheduler-bar__assign) { color: var(--stone-1000); }
 /* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names on their cards and
    the days on the pane's sheet, with no line between two rows. A mark is small
    and carries no words but a rest's hours, and it is filled as a trip on the
@@ -891,7 +890,7 @@
    forest 900 and gold 900, the theme's success and warning. */
 [data-theme="rux-100"] .scheduler-avail__cell--busy {
   --scheduler-avail-fill: var(--mana-400);
-  color: var(--geist-white);
+  color: var(--stone-1000);
 }
 [data-theme="rux-100"] .scheduler-avail__cell--rest > span { font-weight: 400; }
 /* Its hover is a trip's, mana 500. */
@@ -900,7 +899,7 @@
 }
 [data-theme="rux-100"] .scheduler-avail__cell--off {
   --scheduler-avail-fill: var(--blood-400);
-  color: var(--geist-white);
+  color: var(--stone-1000);
 }
 
 /* The roster's column header and its priority headings are one band drawn
@@ -1007,7 +1006,7 @@
 }
 /* Rux 100's Add rows are outlined in its hover line, so an empty place is
    fainter than the tiles over it; its words say what it does. */
-[data-theme="rux-100"] { --scheduler-add-line: var(--r100-line-hover); }
+[data-theme="rux-100"] { --scheduler-add-line: var(--stone-600); }
 /* A list's dashed Add row stands for the next tile in that list, so it takes
    a tile's 12px corner: Design's capsule rule for this theme's buttons made
    it a capsule under a stack of cards. */
@@ -1141,7 +1140,7 @@
 [data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day--today { background: var(--scheduler-band-surface); }
 /* The week's calendar is one of Rux 100's menus, on their raised surface
    rather than the board's. */
-[data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar-container { --scheduler-region: var(--r100-raised); }
+[data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar-container { --scheduler-region: var(--stone-300); }
 
 /* The footer's grey and ink outside a bar; a bar sets its footer to its own
    fill below. The state fills lighten the footer in its own hue, as Carbon's
@@ -1225,19 +1224,19 @@
    Unassigned, a darker tint of the board elsewhere, is the same sheet, its
    italic No bus saying what the row is. */
 [data-theme="rux-100"] :is(.rux--header, .scheduler-frame, .scheduler-components__board, .scheduler-aside, .scheduler-to-do--pane) {
-  --scheduler-region: var(--r100-panel);
-  --scheduler-region-hover: var(--r100-raised);
+  --scheduler-region: var(--stone-200);
+  --scheduler-region-hover: var(--stone-300);
 }
-[data-theme="rux-100"] .rux--header { --scheduler-region: var(--r100-page); }
+[data-theme="rux-100"] .rux--header { --scheduler-region: var(--stone-100); }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel,
 [data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print,
 [data-theme="rux-100"].scheduler-quote-framed body {
-  --scheduler-region: var(--r100-window);
-  --scheduler-region-hover: var(--r100-raised);
+  --scheduler-region: var(--stone-250);
+  --scheduler-region-hover: var(--stone-300);
 }
 [data-theme="rux-100"] #scheduler-view-menu {
-  --scheduler-region: var(--r100-raised);
-  --scheduler-region-hover: var(--r100-fill-1);
+  --scheduler-region: var(--stone-300);
+  --scheduler-region-hover: var(--stone-350);
 }
 /* A menu of icons with a choice in it, a driver's on a trip bar or one the
    trip editor opens, ticks the choice at the row's end, where Carbon keeps a
@@ -1419,7 +1418,7 @@
   --scheduler-cut: var(--mana-200);
 }
 /* The first of a trip's two whites, whatever its hue. */
-[data-theme="rux-100"] :is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green) { --scheduler-strong: var(--r100-words); }
+[data-theme="rux-100"] :is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green) { --scheduler-strong: var(--stone-1000); }
 /* The legend's swatch is the bar it stands for, so it has a line only where
    the bar has, on a cancelled trip. */
 [data-theme="rux-100"] .scheduler-legend__swatch:not(.scheduler-bar--cancelled) { outline: 0; }
@@ -1465,16 +1464,16 @@
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:not(.rux--btn--icon-only):first-child { padding-inline-start: calc(var(--scheduler-pane-side) - 1px); }
   [data-theme="rux-100"] .scheduler-to-do--pane .scheduler-pane-tools > .rux--btn:last-child:not(:first-child) { padding-inline-end: calc(var(--scheduler-pane-side) - 1px); }
 }
-/* Each is drawn as a trip is, in the theme's greys: fill 1 for the surface,
+/* Each is drawn as a trip is, in the theme's greys: stone 350 for the surface,
    1.2 to 1 on the panel, over the resting shadow with no edge, as no trip at
-   rest has one. One whose card is open takes the pointer's fill 2 and no
+   rest has one. One whose card is open takes the pointer's 400 and no
    ring, since the card points at it. The bar of a driver's hours on a green
    card is the readings' green on forest 200, two steps under the card's,
    so what is left stands out from what is gone. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name, .scheduler-bar--back, .scheduler-bar--cancelled, :where(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile) {
-  --scheduler-tile-fill: var(--r100-fill-1);
-  --scheduler-tile-hover: var(--r100-fill-2);
-  --scheduler-tile-selected: var(--r100-fill-2);
+  --scheduler-tile-fill: var(--stone-350);
+  --scheduler-tile-hover: var(--stone-400);
+  --scheduler-tile-selected: var(--stone-400);
   --scheduler-tile-ring: transparent;
   --scheduler-tile-shadow: var(--frame-shadow-rest);
 }
@@ -1492,31 +1491,32 @@
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip)::after { border-color: var(--scheduler-edge-up, transparent); outline: 0; }
 /* A TRIP THAT IS BACK IS THE SAME CARD, in one tone, the tiles' own fill with
    no line, as no trip at rest has one, so a week gone by is as quiet as its buses. Hovered or selected it is
-   fill 3, in the hovered line's grey when selected, two greys up where a tile
-   goes one, since a selection has to be found from across the board. */
+   stone 500, two greys up where a tile goes one, and selected it has the 700
+   edge every hue's selected trip has, since a selection has to be found from
+   across the board. */
 [data-theme="rux-100"] :is(.scheduler-bar, .scheduler-legend__swatch):is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-tail: initial;
   --scheduler-bg: var(--scheduler-tile-fill);
-  --scheduler-hover: var(--r100-fill-3);
-  --scheduler-border: var(--r100-fill-2);
-  --scheduler-edge-up: var(--r100-line-hover);
+  --scheduler-hover: var(--stone-500);
+  --scheduler-border: var(--stone-400);
+  --scheduler-edge-up: var(--stone-700);
 }
 /* A cancelled trip's line is the hovered line's grey, since the theme's lines
    are quieter than Carbon's strong border, and it rests on nothing, so it has
    no shadow. */
 [data-theme="rux-100"] :is(.scheduler-bar, .scheduler-legend__swatch).scheduler-bar--cancelled {
-  --scheduler-bg: var(--r100-panel);
-  --scheduler-hover: var(--r100-raised);
-  --scheduler-border: var(--r100-line-hover);
-  --scheduler-edge-up: var(--geist-gray-600);
+  --scheduler-bg: var(--stone-200);
+  --scheduler-hover: var(--stone-300);
+  --scheduler-border: var(--stone-600);
+  --scheduler-edge-up: var(--stone-800);
   box-shadow: none;
 }
 [data-theme="rux-100"] .scheduler-row-head[data-cancelled] {
-  --scheduler-tile-fill: var(--r100-panel);
-  --scheduler-tile-ring: var(--r100-line-hover);
+  --scheduler-tile-fill: var(--stone-200);
+  --scheduler-tile-ring: var(--stone-600);
 }
 /* A dash is half a line, so No bus's takes a lighter gray to be seen as well. */
-[data-theme="rux-100"] .scheduler-row-head[data-unassigned] { --scheduler-tile-ring: var(--geist-gray-700); }
+[data-theme="rux-100"] .scheduler-row-head[data-unassigned] { --scheduler-tile-ring: var(--stone-800); }
 /* ONE LINE PARTS TWO KINDS OF ROW, the line beside the buses in its colour,
    midway between their cards, so a card stands as far from it as from the
    next bus. No page shows between them, which here is the sheet's own colour
@@ -1537,13 +1537,13 @@
 /* A PANEL'S TILES ARE THE BOARD'S CARDS: a tile in the trip editor, the
    document panel or a record has a bus's fill, shadow and hover, so a trip, its
    vehicle and its driver read as one kind of thing wherever they stand. Its
-   mark and its grey tag go to fill 3, since their own fills are the card's
+   mark and its grey tag go to stone 500, since their own fills are the card's
    and its hover's. */
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--tile {
   --rux-layer: var(--scheduler-tile-fill);
   --rux-layer-hover: var(--scheduler-tile-hover);
-  --rux-layer-accent: var(--r100-fill-3);
-  --rux-tag-background-gray: var(--r100-fill-3);
+  --rux-layer-accent: var(--stone-500);
+  --rux-tag-background-gray: var(--stone-500);
   box-shadow: var(--scheduler-tile-shadow);
 }
 /* A TILE THESE THEMES RING KEEPS ITS LINE while a row of it is hovered: the
@@ -1636,19 +1636,19 @@
   --rux-button-disabled: color-mix(in srgb, var(--rux-text-inverse) 18%, transparent);
   --rux-text-on-color-disabled: color-mix(in srgb, var(--rux-text-inverse) 45%, transparent);
 }
-/* Rux 100's light surface is Geist's light palette, so what the others mix
-   from the ink is its step: a field's edge and a placeholder its gray 700, a
-   hover and a press its gray 100 and 200, and the line of a button that
-   cannot act and the rule between rows its gray 400, the default border. */
+/* Rux 100's light surface is its own greys turned round, so what the others
+   mix from the ink is a step: a field's edge and a placeholder stone 800, and
+   a hover, a press, the line of a button that cannot act and the rule between
+   rows 950. */
 [data-theme="rux-100"] .scheduler-trip-tip .scheduler-tip--card {
-  --rux-text-placeholder: var(--geist-invert-gray-700);
-  --rux-border-strong: var(--geist-invert-gray-700);
-  --rux-background-hover: var(--geist-invert-gray-100);
-  --rux-background-active: var(--geist-invert-gray-200);
-  --rux-button-disabled: var(--geist-invert-gray-400);
-  --rux-text-on-color-disabled: var(--geist-invert-gray-700);
+  --rux-text-placeholder: var(--stone-800);
+  --rux-border-strong: var(--stone-800);
+  --rux-background-hover: var(--stone-950);
+  --rux-background-active: var(--stone-950);
+  --rux-button-disabled: var(--stone-950);
+  --rux-text-on-color-disabled: var(--stone-800);
 }
-[data-theme="rux-100"] .scheduler-tip { --tip-rule: var(--geist-invert-gray-400); }
+[data-theme="rux-100"] .scheduler-tip { --tip-rule: var(--stone-950); }
 /* The card's foot is a full row, as Design ends this theme's panels: Add
    update takes the whole width, under Show all where there is one, and a
    box's buttons share the row evenly, 8px apart, under the question a delete
@@ -1664,7 +1664,7 @@
   flex-wrap: wrap;
   gap: var(--rux-spacing-03);
 }
-[data-theme="rux-100"] .scheduler-tip--card .scheduler-tip__acts > .rux--btn:is(.rux--btn--ghost, .rux--btn--danger--ghost):not(:focus-visible) { border-color: var(--geist-invert-gray-400); }
+[data-theme="rux-100"] .scheduler-tip--card .scheduler-tip__acts > .rux--btn:is(.rux--btn--ghost, .rux--btn--danger--ghost):not(:focus-visible) { border-color: var(--stone-950); }
 [data-theme="rux-100"] .scheduler-tip--card .scheduler-tip__ask { flex: 0 0 100%; }
 [data-theme="rux-100"] .scheduler-tip--card :is(.scheduler-tip__add, .scheduler-tip__acts > .rux--btn) {
   flex: 1 1 0;

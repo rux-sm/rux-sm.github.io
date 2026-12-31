@@ -31,7 +31,7 @@
 /* A swatch lies on the pane's grey, which shows through one that is a wash. The
    colour is a layer of its own and a plain fill, never a gradient, since Chrome
    can draw a gradient without the colour only a P3 screen has. */
-.clr-swatch { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: var(--rux-spacing-12); padding: var(--rux-spacing-03); border-radius: var(--frame-radius-card); background: var(--r100-panel); color: var(--clr-ink); overflow-wrap: anywhere; position: relative; isolation: isolate; }
+.clr-swatch { display: flex; flex-direction: column; min-inline-size: 0; min-block-size: var(--rux-spacing-12); padding: var(--rux-spacing-03); border-radius: var(--frame-radius-card); background: var(--stone-200); color: var(--clr-ink); overflow-wrap: anywhere; position: relative; isolation: isolate; }
 .clr-swatch::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--clr-colour); box-shadow: inset 0 0 0 1px var(--geist-gray-alpha-400); }
 /* A range is one row of ten, or two of five where ten are too narrow. */
 .clr-list--range { grid-template-columns: repeat(auto-fit, minmax(max(5.5rem, 10%), 1fr)); }
@@ -150,12 +150,13 @@
           <h2 id="clr-more" class="rux--type-productive-heading-03">Tag colours</h2>
           <div class="clr-groups" data-section="more"></div>
         </section>
-        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-surfaces">
-          <h2 id="clr-surfaces" class="rux--type-productive-heading-03">Surfaces and lines</h2>
-          <div class="clr-groups" data-section="surfaces"></div>
-        </section>
         <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-greys">
           <h2 id="clr-greys" class="rux--type-productive-heading-03">Greys</h2>
+          <dl class="clr-rule rux--type-body-compact-01">
+            <div><dt class="rux--type-heading-compact-01">Surfaces, +5% to +12%</dt><dd>100 to 500. Depth is soft, and each surface is lighter than the one it stands on.</dd></div>
+            <div><dt class="rux--type-heading-compact-01">Edges and words, +30% or more</dt><dd>600 to 900. A line and a word stand out from any surface.</dd></div>
+            <div><dt class="rux--type-heading-compact-01">Turned round on a tooltip</dt><dd>1000 is the surface there, 950 its hover and 200 its words.</dd></div>
+          </dl>
           <div class="clr-groups" data-section="greys"></div>
         </section>
         <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-light">

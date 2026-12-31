@@ -6,19 +6,25 @@
 (() => {
   const rules = [...document.styleSheets]
     .flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } });
-  const rule = rules.find(r => r.selectorText === '[data-theme="rux-100"]' && r.style.getPropertyValue('--r100-page'));
+  const rule = rules.find(r => r.selectorText === '[data-theme="rux-100"]' && r.style.getPropertyValue('--stone-100'));
   const valueOf = name => rule.style.getPropertyValue(name).trim();
   // What a screen without P3 is given in a colour's place, where the theme
   // says so in its media block.
   const plain = rules.filter(r => r.media?.mediaText.includes('color-gamut'))
     .flatMap(r => [...r.cssRules]).find(r => r.selectorText === '[data-theme="rux-100"]');
   const plainOf = name => plain?.style.getPropertyValue(name).trim() || valueOf(name);
-  const names = [...rule.style].filter(n => !n.startsWith('--rux-') && CSS.supports('color', valueOf(n)));
+  const names = [...rule.style].filter(n => /^--(?!rux-|frame-)/.test(n) && CSS.supports('color', valueOf(n)));
 
   // The one job each step of a range has, as css/rux-theme.css gives them.
   const JOBS = {
     100: 'Quiet background', 200: 'Tag', 300: 'Tag, under the pointer', 400: 'Filled card', 500: 'Card, under the pointer',
     600: 'Edge', 700: 'Selected edge', 800: 'Icon on a card', 900: 'Words, other icons', 1000: 'Palest words',
+  };
+
+  // Stone's, the grey, which has more jobs and so steps between.
+  const GREY_JOBS = {
+    100: 'Page', 150: 'Field', 200: 'Panel', 250: 'Window', 300: 'Card, menu', 350: 'Card, under the pointer', 400: 'Selected, grey tag',
+    500: 'Line', 600: 'Field edge', 700: 'Selected edge', 800: 'Placeholder, strong line', 900: 'Quiet words', 950: 'Tooltip, under the pointer', 1000: 'Words, tooltip',
   };
 
   // What the theme's own tokens use a colour for, in a person's words.
@@ -62,11 +68,11 @@
   };
   const inP3 = drawnIn('display-p3');
   const inSrgb = drawnIn('srgb');
+  const linear = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const share = p3 ? [0.22897, 0.69174, 0.07929] : [0.2126, 0.7152, 0.0722];
   const light = (...layers) => {
     return (p3 ? inP3 : inSrgb)(...layers)
-      .map(v => v / 255)
-      .map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .map(v => linear(v / 255))
       .reduce((sum, v, i) => sum + v * share[i], 0);
   };
   const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
@@ -76,11 +82,9 @@
   // The section, the group in it and the swatch's own name.
   const place = name => {
     let m;
-    if ((m = name.match(/^--(?!r100|geist)([a-z]+)-(\d+)$/))) return [MAIN.includes(m[1]) ? 'main' : 'more', m[1], m[2]];
-    if ((m = name.match(/^--r100-(.+)$/))) return ['surfaces', '', m[1]];
+    if ((m = name.match(/^--(?!geist)([a-z]+)-(\d+)$/))) return [m[1] === 'stone' ? 'greys' : MAIN.includes(m[1]) ? 'main' : 'more', m[1], m[2]];
     if ((m = name.match(/^--geist-invert-(.+)$/))) return ['light', '', m[1]];
-    if ((m = name.match(/^--geist-(gray(?:-alpha)?)-(\d+)$/))) return ['greys', m[1], m[2]];
-    return ['greys', 'other', name.replace('--geist-', '')];
+    return ['greys', 'washes', name.replace('--geist-', '')];
   };
 
   const part = (tag, className, text) => {
@@ -112,6 +116,7 @@
   // a drawn pixel, whose rounding is a point of a jump out in the dark steps.
   const holdsWhite = name => {
     const [L, C, h] = valueOf(name).match(/[\d.]+/g).map(Number);
+    if (valueOf(name).startsWith('hsl')) return ratio(1, linear(h / 100));
     const a = C * Math.cos(h * Math.PI / 180);
     const b = C * Math.sin(h * Math.PI / 180);
     const l = (L / 100 + 0.3963377774 * a + 0.2158037573 * b) ** 3;
@@ -124,13 +129,14 @@
   const groups = new Map();
   for (const name of names) {
     const [section, group, own] = place(name);
-    const isRange = section === 'main' || section === 'more';
+    const isRange = !name.startsWith('--geist-');
+    const jobs = group === 'stone' ? GREY_JOBS : JOBS;
     const key = `${section} ${group}`;
     if (!groups.has(key)) {
       const box = part('div', 'clr-group');
       const head = part('div', 'clr-head');
       if (group) head.append(part('h3', 'rux--type-heading-compact-01', sentence(group)));
-      head.append(part('code', 'rux--type-code-01', group === 'other' ? '--geist-…' : `${name.slice(0, -own.length)}…`));
+      head.append(part('code', 'rux--type-code-01', group === 'washes' ? '--geist-…' : `${name.slice(0, -own.length)}…`));
       const list = part('ul', isRange ? 'clr-list clr-list--range' : 'clr-list');
       box.append(head, list);
       if (isRange) box.append(codes(sentence(group)));
@@ -141,28 +147,28 @@
     // A colour the surface's own words read on says how well they do; any
     // other is itself words or a mark, and says how well it reads on a pane.
     const onLight = section === 'light';
-    const under = onLight ? '--geist-invert-background-100' : '--r100-panel';
-    const words = onLight ? '--geist-invert-gray-1000' : '--r100-words';
+    const under = onLight ? '--stone-1000' : '--stone-200';
+    const words = onLight ? '--stone-200' : '--stone-1000';
     const shown = light(valueOf(under), valueOf(name));
     const held = ratio(shown, light(valueOf(words)));
     const isSurface = held >= 4.5;
     const swatch = part('li', 'clr-swatch');
     swatch.style.setProperty('--clr-colour', `var(${name})`);
-    swatch.style.setProperty('--clr-ink', isSurface ? `var(${words})` : ratio(shown, 1) >= ratio(shown, 0) ? 'var(--geist-white)' : 'var(--geist-black)');
+    swatch.style.setProperty('--clr-ink', isSurface ? `var(${words})` : ratio(shown, 1) >= ratio(shown, 0) ? 'var(--stone-1000)' : 'var(--geist-black)');
     swatch.append(part('span', 'rux--type-heading-compact-01', sentence(own)));
     if (isRange) {
       const list = groups.get(key);
       const before = list.lastElementChild?.dataset.name;
       const jump = before ? jumpFrom(before, name) : '';
       swatch.dataset.name = name;
-      swatch.append(part('span', 'rux--type-label-01', JOBS[own]), part('span', 'rux--type-label-01 clr-ratio', jump && `${jump} lighter`));
+      swatch.append(part('span', 'rux--type-label-01', jobs[own]), part('span', 'rux--type-label-01 clr-ratio', jump && `${jump} lighter`));
       list.append(swatch);
       const row = list.parentElement.querySelector('tbody').insertRow();
       const chip = part('span', 'clr-chip');
       chip.style.setProperty('--clr-colour', `var(${name})`);
       row.insertCell().append(chip);
       const hex = `#${inSrgb(plainOf(name)).map(v => v.toString(16).padStart(2, '0')).join('')}`;
-      for (const [text, isCode] of [[name, true], [JOBS[own]], [jump], [valueOf(name), true], [inP3(valueOf(name)).join(' ')], [hex, true], [holdsWhite(name).toFixed(1)]]) {
+      for (const [text, isCode] of [[name, true], [jobs[own]], [jump], [valueOf(name), true], [inP3(valueOf(name)).join(' ')], [hex, true], [holdsWhite(name).toFixed(1)]]) {
         row.insertCell().append(isCode ? part('code', 'rux--type-code-01', text) : text);
       }
       continue;

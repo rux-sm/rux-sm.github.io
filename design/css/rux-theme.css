@@ -49,7 +49,7 @@
   already wear it: the hue's 200 step (300 for pink and teal) at 27%
   lightness with its chroma raised by 30%, 29% on hover, under the hue's
   900 step, 4.57 to 1 at worst. In both, Carbon's cyan
-  is Geist's blue, its magenta Geist's pink, and its three greys Geist's one.
+  is the theme's blue, its magenta the theme's pink, and its three greys one.
 
   THE FOUR THAT ARE NOT COPIED are the only place a choice existed.
   `notification-background-error`, `-success`, `-info` and `-warning` are
@@ -1592,8 +1592,9 @@
    THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in three sets. `--r100-*` are the
    theme's own greys, named for what they do, and they are greys only.
    `--blood-*`, `--forest-*`, `--gold-*` and `--mana-*` are its own red, green,
-   amber and blue, each a whole range, below. `--geist-*` are Geist's dark tokens under
-   Geist's own names and at Geist's own values, from
+   amber and blue, and `--frost-*`, `--arcane-*` and `--fae-*` its own teal,
+   purple and pink, each a whole range, below. `--geist-*` are Geist's dark
+   greys and its light palette under Geist's own names and at Geist's own values, from
    vercel.com/geist/colors. Every `--rux-*` colour reads
    one of the three, and a rule elsewhere that paints Rux 100 reads a token, never a
    literal; tools/check.mjs holds this.
@@ -1606,6 +1607,14 @@
    lighter than another. A range says those four as its 400 to 700. Geist's own 400s are darker and hold less of
    the colour, green the least, so they looked dull over so large an area. A
    screen without P3 has values of its own for red and green, under the block.
+
+   THREE MORE HUES ARE FOR TAGS, AVATARS AND SMALL MARKS, never a trip's fill
+   or a warning, so the four stay what the eye finds first: teal is frost,
+   198, purple arcane, 304, and pink fae, 348. Each stands about midway
+   between its neighbours, so a tag in one is not taken for the next: frost
+   between the green and the blue, arcane and fae between the blue and the
+   red. They take the four's steps, at the lightness of each and as much of
+   the colour as the four hold there.
 
    A RANGE RUNS FROM 100 TO 1000 AND EACH STEP HAS ONE JOB: 100 a quiet
    background, 200 a tag, 300 that tag under the pointer, 400 a filled card,
@@ -1620,7 +1629,7 @@
    where words stand, and 4.5 on any 400, so a mark reads on a trip of any
    colour. The 800 is 33% from the 700 and 29% from the 900, so it stands
    apart from both, and is 3 to 1 on a 500, the least an icon may be.
-   EVERY STEP IS AS LIGHT IN ALL FOUR, so no word or mark is louder for its
+   EVERY STEP IS AS LIGHT IN ALL SEVEN, so no word or mark is louder for its
    colour; a red as light as the 900 is paler than its fills. The gold 800
    alone is lighter, 50% from its 700, because the eye sees a strong red,
    green or blue as brighter than a yellow of the same lightness, and there
@@ -1656,9 +1665,8 @@
    sinks into. It is 2.1 to 1 on white, so it is a mark there and never words,
    its "!" 8 to 1 on it.
 
-   EVERY STATUS IS A PAIR IN ONE HUE, as Geist's are, red, green, amber and blue from
-   the theme's own ranges and the rest from Geist: the 900 for words and marks, the 100 for a notification's
-   fill, and a tag Geist's subtle badge, its 200 fill, 300 hover and 900 ink. Geist has no yellow or cyan, so a warning is amber
+   EVERY STATUS IS A PAIR IN ONE HUE, as Geist's are, from the theme's own
+   ranges: the 900 for words and marks, the 100 for a notification's fill, and a tag Geist's subtle badge, its 200 fill, 300 hover and 900 ink. Geist has no yellow or cyan, so a warning is amber
    and cyan is blue. The syntax and AI colours, which nothing here draws, are
    the nearest Geist token to Carbon's.
    ========================================================================== */
@@ -1727,6 +1735,36 @@
   --mana-800: oklch(70.1% .164 260);
   --mana-900: oklch(76.7% .124 257);
   --mana-1000: oklch(95.8% .017 255);
+  --frost-100: oklch(23.6% .042 198);
+  --frost-200: oklch(27.4% .052 198);
+  --frost-300: oklch(31.5% .064 198);
+  --frost-400: oklch(38.3% .087 198);
+  --frost-500: oklch(41.7% .095 198);
+  --frost-600: oklch(45.9% .105 198);
+  --frost-700: oklch(60.7% .138 198);
+  --frost-800: oklch(68% .15 198);
+  --frost-900: oklch(74.8% .161 198);
+  --frost-1000: oklch(95.2% .049 198);
+  --arcane-100: oklch(25.4% .106 304);
+  --arcane-200: oklch(29.8% .134 304);
+  --arcane-300: oklch(34.4% .166 304);
+  --arcane-400: oklch(42.6% .233 304);
+  --arcane-500: oklch(46.3% .252 304);
+  --arcane-600: oklch(51% .279 304);
+  --arcane-700: oklch(65.2% .25 304);
+  --arcane-800: oklch(71.7% .192 304);
+  --arcane-900: oklch(78.1% .143 304);
+  --arcane-1000: oklch(95.9% .018 304);
+  --fae-100: oklch(25.3% .091 348);
+  --fae-200: oklch(29.6% .115 348);
+  --fae-300: oklch(34.1% .141 348);
+  --fae-400: oklch(42% .197 348);
+  --fae-500: oklch(45.6% .214 348);
+  --fae-600: oklch(50.2% .236 348);
+  --fae-700: oklch(66.5% .312 348);
+  --fae-800: oklch(73.1% .256 348);
+  --fae-900: oklch(79.1% .183 348);
+  --fae-1000: oklch(96% .022 348);
   --geist-gray-600: hsl(0 0% 53%);
   --geist-gray-700: hsl(0 0% 56%);
   --geist-gray-800: hsl(0 0% 49%);
@@ -1741,36 +1779,6 @@
   --geist-gray-alpha-800: #ffffff78;
   --geist-gray-alpha-900: #ffffff9c;
   --geist-gray-alpha-1000: #ffffffeb;
-  --geist-teal-100: oklch(22.1% .0544 178.74);
-  --geist-teal-200: oklch(25.06% .062 178.76);
-  --geist-teal-300: oklch(31.5% .0767 180.99);
-  --geist-teal-400: oklch(32.43% .0763 180.13);
-  --geist-teal-500: oklch(43.35% .1055 180.97);
-  --geist-teal-600: oklch(60.71% .1485 180.24);
-  --geist-teal-700: oklch(64.92% .1403 181.95);
-  --geist-teal-800: oklch(57.53% .1392 181.66);
-  --geist-teal-900: oklch(74.56% .1765 182.8);
-  --geist-teal-1000: oklch(96.46% .056 180.29);
-  --geist-purple-100: oklch(22.34% .0779 316.87);
-  --geist-purple-200: oklch(25.91% .0921 314.41);
-  --geist-purple-300: oklch(31.98% .1219 312.41);
-  --geist-purple-400: oklch(35.93% .1504 309.78);
-  --geist-purple-500: oklch(40.99% .1721 307.92);
-  --geist-purple-600: oklch(55.5% .2191 306.12);
-  --geist-purple-700: oklch(55.5% .2186 306.12);
-  --geist-purple-800: oklch(48.58% .2102 305.73);
-  --geist-purple-900: oklch(69.87% .2037 309.51);
-  --geist-purple-1000: oklch(96.1% .0304 316.46);
-  --geist-pink-100: oklch(22.67% .0628 354.73);
-  --geist-pink-200: oklch(26.2% .0859 356.68);
-  --geist-pink-300: oklch(31.15% .1067 355.93);
-  --geist-pink-400: oklch(32.13% .1174 356.71);
-  --geist-pink-500: oklch(37.01% .1453 358.39);
-  --geist-pink-600: oklch(50.33% .2089 4.33);
-  --geist-pink-700: oklch(63.52% .2346 1.01);
-  --geist-pink-800: oklch(59.51% .2429 4.21);
-  --geist-pink-900: oklch(69.36% .2223 3.91);
-  --geist-pink-1000: oklch(95.74% .0326 350.08);
   --geist-white: #ffffff;
   --geist-black: #000000;
   --geist-overlay: hsl(0 0% 0% / .8);
@@ -1913,7 +1921,7 @@
   --rux-skeleton-element: var(--r100-line);
   --rux-support-caution-major: var(--gold-900);
   --rux-support-caution-minor: var(--gold-900);
-  --rux-support-caution-undefined: var(--geist-purple-900);
+  --rux-support-caution-undefined: var(--arcane-900);
   --rux-support-error: var(--blood-900);
   --rux-support-error-inverse: var(--geist-invert-red-900);
   --rux-support-info: var(--mana-900);
@@ -1923,7 +1931,7 @@
   --rux-support-warning: var(--gold-900);
   --rux-support-warning-inverse: var(--gold-900);
   --rux-syntax-angle-bracket: var(--geist-gray-700);
-  --rux-syntax-annotation: var(--geist-teal-900);
+  --rux-syntax-annotation: var(--frost-900);
   --rux-syntax-arithmetic-operator: var(--r100-words);
   --rux-syntax-atom: var(--mana-1000);
   --rux-syntax-attribute: var(--mana-900);
@@ -1935,15 +1943,15 @@
   --rux-syntax-brace: var(--r100-words);
   --rux-syntax-bracket: var(--r100-words);
   --rux-syntax-character: var(--mana-1000);
-  --rux-syntax-class-name: var(--geist-teal-900);
+  --rux-syntax-class-name: var(--frost-900);
   --rux-syntax-color: var(--mana-1000);
   --rux-syntax-comment: var(--forest-900);
   --rux-syntax-compare-operator: var(--r100-words);
   --rux-syntax-constant: var(--mana-800);
   --rux-syntax-content: var(--mana-1000);
   --rux-syntax-content-separator: var(--r100-words);
-  --rux-syntax-control-keyword: var(--geist-purple-900);
-  --rux-syntax-control-operator: var(--geist-purple-900);
+  --rux-syntax-control-keyword: var(--arcane-900);
+  --rux-syntax-control-operator: var(--arcane-900);
   --rux-syntax-definition: var(--mana-900);
   --rux-syntax-definition-keyword: var(--mana-900);
   --rux-syntax-definition-operator: var(--mana-900);
@@ -1954,7 +1962,7 @@
   --rux-syntax-document-meta: var(--forest-900);
   --rux-syntax-emphasis: var(--mana-1000);
   --rux-syntax-escape: var(--r100-words);
-  --rux-syntax-float: var(--geist-teal-900);
+  --rux-syntax-float: var(--frost-900);
   --rux-syntax-function: var(--gold-800);
   --rux-syntax-heading: var(--mana-900);
   --rux-syntax-heading-1: var(--mana-900);
@@ -1964,7 +1972,7 @@
   --rux-syntax-heading-5: var(--mana-900);
   --rux-syntax-heading-6: var(--mana-900);
   --rux-syntax-inserted: var(--forest-800);
-  --rux-syntax-integer: var(--geist-teal-900);
+  --rux-syntax-integer: var(--frost-900);
   --rux-syntax-invalid: var(--blood-900);
   --rux-syntax-keyword: var(--mana-800);
   --rux-syntax-label-name: var(--mana-900);
@@ -1977,12 +1985,12 @@
   --rux-syntax-macro-name: var(--mana-1000);
   --rux-syntax-meta: var(--forest-900);
   --rux-syntax-modifier: var(--mana-800);
-  --rux-syntax-module-keyword: var(--geist-purple-900);
+  --rux-syntax-module-keyword: var(--arcane-900);
   --rux-syntax-monospace: var(--mana-1000);
   --rux-syntax-name: var(--mana-900);
-  --rux-syntax-namespace: var(--geist-teal-900);
+  --rux-syntax-namespace: var(--frost-900);
   --rux-syntax-null: var(--mana-1000);
-  --rux-syntax-number: var(--geist-teal-900);
+  --rux-syntax-number: var(--frost-900);
   --rux-syntax-operator: var(--r100-words);
   --rux-syntax-operator-keyword: var(--mana-800);
   --rux-syntax-paren: var(--r100-words);
@@ -1990,22 +1998,22 @@
   --rux-syntax-property-name: var(--mana-900);
   --rux-syntax-punctuation: var(--r100-words);
   --rux-syntax-quote: var(--forest-900);
-  --rux-syntax-regexp: var(--geist-purple-900);
-  --rux-syntax-self: var(--geist-teal-900);
+  --rux-syntax-regexp: var(--arcane-900);
+  --rux-syntax-self: var(--frost-900);
   --rux-syntax-separator: var(--r100-words);
   --rux-syntax-special: var(--mana-800);
-  --rux-syntax-special-string: var(--geist-purple-900);
+  --rux-syntax-special-string: var(--arcane-900);
   --rux-syntax-square-bracket: var(--r100-words);
   --rux-syntax-standard: var(--mana-800);
   --rux-syntax-strikethrough: var(--mana-1000);
   --rux-syntax-string: var(--mana-1000);
   --rux-syntax-strong: var(--mana-1000);
-  --rux-syntax-tag: var(--geist-teal-900);
-  --rux-syntax-tag-name: var(--geist-teal-900);
-  --rux-syntax-type: var(--geist-teal-900);
-  --rux-syntax-type-name: var(--geist-teal-900);
-  --rux-syntax-type-operator: var(--geist-teal-900);
-  --rux-syntax-unit: var(--geist-teal-900);
+  --rux-syntax-tag: var(--frost-900);
+  --rux-syntax-tag-name: var(--frost-900);
+  --rux-syntax-type: var(--frost-900);
+  --rux-syntax-type-name: var(--frost-900);
+  --rux-syntax-type-operator: var(--frost-900);
+  --rux-syntax-unit: var(--frost-900);
   --rux-syntax-update-operator: var(--r100-words);
   --rux-syntax-url: var(--r100-words);
   --rux-syntax-variable: var(--mana-900);
@@ -2292,21 +2300,21 @@
   --rux-tag-background-red: var(--blood-200);
   --rux-tag-color-red: var(--blood-900);
   --rux-tag-hover-red: var(--blood-300);
-  --rux-tag-background-magenta: var(--geist-pink-200);
-  --rux-tag-color-magenta: var(--geist-pink-900);
-  --rux-tag-hover-magenta: var(--geist-pink-300);
-  --rux-tag-background-purple: var(--geist-purple-200);
-  --rux-tag-color-purple: var(--geist-purple-900);
-  --rux-tag-hover-purple: var(--geist-purple-300);
+  --rux-tag-background-magenta: var(--fae-200);
+  --rux-tag-color-magenta: var(--fae-900);
+  --rux-tag-hover-magenta: var(--fae-300);
+  --rux-tag-background-purple: var(--arcane-200);
+  --rux-tag-color-purple: var(--arcane-900);
+  --rux-tag-hover-purple: var(--arcane-300);
   --rux-tag-background-blue: var(--mana-200);
   --rux-tag-color-blue: var(--mana-900);
   --rux-tag-hover-blue: var(--mana-300);
   --rux-tag-background-cyan: var(--mana-200);
   --rux-tag-color-cyan: var(--mana-900);
   --rux-tag-hover-cyan: var(--mana-300);
-  --rux-tag-background-teal: var(--geist-teal-200);
-  --rux-tag-color-teal: var(--geist-teal-900);
-  --rux-tag-hover-teal: var(--geist-teal-300);
+  --rux-tag-background-teal: var(--frost-200);
+  --rux-tag-color-teal: var(--frost-900);
+  --rux-tag-hover-teal: var(--frost-300);
   --rux-tag-background-green: var(--forest-200);
   --rux-tag-color-green: var(--forest-900);
   --rux-tag-hover-green: var(--forest-300);
@@ -2316,10 +2324,10 @@
   --rux-tag-border-red: var(--blood-600);
   --rux-tag-border-blue: var(--mana-600);
   --rux-tag-border-cyan: var(--mana-600);
-  --rux-tag-border-teal: var(--geist-teal-700);
+  --rux-tag-border-teal: var(--frost-600);
   --rux-tag-border-green: var(--forest-600);
-  --rux-tag-border-magenta: var(--geist-pink-700);
-  --rux-tag-border-purple: var(--geist-purple-700);
+  --rux-tag-border-magenta: var(--fae-600);
+  --rux-tag-border-purple: var(--arcane-600);
   --rux-tag-border-gray: var(--geist-gray-600);
   --rux-tag-border-cool-gray: var(--geist-gray-600);
   --rux-tag-border-warm-gray: var(--geist-gray-600);
@@ -2339,7 +2347,7 @@
   --rux-status-yellow-outline: var(--gold-900);
   --rux-status-green: var(--forest-900);
   --rux-status-blue: var(--mana-900);
-  --rux-status-purple: var(--geist-purple-900);
+  --rux-status-purple: var(--arcane-900);
   --rux-status-gray: var(--geist-gray-900);
   --rux-notification-background-error: var(--blood-100);
   --rux-notification-background-success: var(--forest-100);
@@ -2354,9 +2362,9 @@
   color-scheme: var(--rux-color-scheme, light);
 }
 /* On a screen without P3 a colour outside sRGB is cut to the nearest it has,
-   which lightens Blood's and Forest's fills and moves their marks, 4% to 11%.
-   There the two say the same lightness at the most colour sRGB holds, so a
-   step is as light in all four on every screen. */
+   which moves a step of these five by up to 11%. There they say the same
+   lightness at the most colour sRGB holds, so a step is as light in every
+   range on every screen. */
 @media not all and (color-gamut: p3) {
   [data-theme="rux-100"] {
     --blood-400: oklch(41.1% .168 27);
@@ -2371,6 +2379,24 @@
     --forest-700: oklch(60.5% .167 150);
     --forest-800: oklch(67.7% .186 150);
     --forest-900: oklch(74.4% .205 150);
+    --frost-400: oklch(38.5% .066 198);
+    --frost-500: oklch(41.9% .072 198);
+    --frost-600: oklch(46.2% .079 198);
+    --frost-700: oklch(61.1% .104 198);
+    --frost-800: oklch(68.4% .116 198);
+    --frost-900: oklch(75.2% .128 198);
+    --arcane-400: oklch(42.4% .223 304);
+    --arcane-500: oklch(46.1% .242 304);
+    --arcane-600: oklch(50.7% .266 304);
+    --arcane-700: oklch(64.9% .233 304);
+    --arcane-800: oklch(71.6% .183 304);
+    --arcane-900: oklch(78% .138 304);
+    --fae-400: oklch(41.7% .177 348);
+    --fae-500: oklch(45.3% .191 348);
+    --fae-600: oklch(49.8% .21 348);
+    --fae-700: oklch(66% .278 348);
+    --fae-800: oklch(72.5% .209 348);
+    --fae-900: oklch(78.7% .151 348);
   }
 }
 /* Under its top bar, a pointer's (see THE TOP BAR'S HEIGHT above). */

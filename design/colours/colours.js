@@ -72,14 +72,14 @@
   const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
   const sentence = s => (s[0].toUpperCase() + s.slice(1)).replaceAll('-', ' ');
+  const MAIN = ['blood', 'forest', 'gold', 'mana'];
   // The section, the group in it and the swatch's own name.
   const place = name => {
     let m;
-    if ((m = name.match(/^--(?!r100|geist)([a-z]+)-(\d+)$/))) return ['ranges', m[1], m[2]];
+    if ((m = name.match(/^--(?!r100|geist)([a-z]+)-(\d+)$/))) return [MAIN.includes(m[1]) ? 'main' : 'more', m[1], m[2]];
     if ((m = name.match(/^--r100-(.+)$/))) return ['surfaces', '', m[1]];
     if ((m = name.match(/^--geist-invert-(.+)$/))) return ['light', '', m[1]];
     if ((m = name.match(/^--geist-(gray(?:-alpha)?)-(\d+)$/))) return ['greys', m[1], m[2]];
-    if ((m = name.match(/^--geist-([a-z]+)-(\d+)$/))) return ['colours', m[1], m[2]];
     return ['greys', 'other', name.replace('--geist-', '')];
   };
 
@@ -124,15 +124,16 @@
   const groups = new Map();
   for (const name of names) {
     const [section, group, own] = place(name);
+    const isRange = section === 'main' || section === 'more';
     const key = `${section} ${group}`;
     if (!groups.has(key)) {
       const box = part('div', 'clr-group');
       const head = part('div', 'clr-head');
       if (group) head.append(part('h3', 'rux--type-heading-compact-01', sentence(group)));
       head.append(part('code', 'rux--type-code-01', group === 'other' ? '--geist-…' : `${name.slice(0, -own.length)}…`));
-      const list = part('ul', section === 'ranges' ? 'clr-list clr-list--range' : 'clr-list');
+      const list = part('ul', isRange ? 'clr-list clr-list--range' : 'clr-list');
       box.append(head, list);
-      if (section === 'ranges') box.append(codes(sentence(group)));
+      if (isRange) box.append(codes(sentence(group)));
       document.querySelector(`[data-section="${section}"]`).append(box);
       groups.set(key, list);
     }
@@ -149,7 +150,7 @@
     swatch.style.setProperty('--clr-colour', `var(${name})`);
     swatch.style.setProperty('--clr-ink', isSurface ? `var(${words})` : ratio(shown, 1) >= ratio(shown, 0) ? 'var(--geist-white)' : 'var(--geist-black)');
     swatch.append(part('span', 'rux--type-heading-compact-01', sentence(own)));
-    if (section === 'ranges') {
+    if (isRange) {
       const list = groups.get(key);
       const before = list.lastElementChild?.dataset.name;
       const jump = before ? jumpFrom(before, name) : '';

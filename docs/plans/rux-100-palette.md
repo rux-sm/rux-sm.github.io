@@ -31,7 +31,9 @@ colours it was built on. Geist dark keeps Geist's.
   at a glance.
 - **The theme changes one colour at a time,** and every app is looked at after
   each.
-- **Teal, purple and pink come last,** because little uses them.
+- **Three more, Frost, Arcane and Fae,** are the teal, purple and pink. They
+  take the same steps and are for tags, avatars and small marks, never a trip
+  bar, so the main four stay what the eye finds first.
 
 ## Questions
 
@@ -39,5 +41,5 @@ None.
 
 ## Tasks
 
-- [ ] Decide what teal, purple, pink and the greys become.
+- [ ] Decide what the greys become.
 - [ ] Remove every Geist colour from Rux 100 that nothing reads.

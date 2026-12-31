@@ -863,11 +863,11 @@
     transform-origin: 50% 50%;
   }
 }
-/* Its rest meter is Geist's purple 400, the step its edges take, so a
-   driver's rest reads without the board's loudest block of colour, and its
+/* Its rest meter is arcane 400, the step a filled card takes, so a driver's
+   rest reads without the board's loudest block of colour, and its
    reading is the footer's own ink across the whole meter. */
 [data-theme="rux-100"] {
-  --scheduler-rest-fill: var(--geist-purple-400);
+  --scheduler-rest-fill: var(--arcane-400);
 }
 /* WHAT A TRIP'S LINES STAND ON IS ITS OWN HUE'S 200, above, not a wash of its
    ink: the time track and a driver's meters. A grey trip, and a meter outside

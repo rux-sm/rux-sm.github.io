@@ -1605,7 +1605,7 @@
    most colour P3 has there, the blue's fills a little under it, so no hue is
    lighter than another. A range says those four as its 400 to 700. Geist's own 400s are darker and hold less of
    the colour, green the least, so they looked dull over so large an area. A
-   screen without P3 shows the nearest it has.
+   screen without P3 has values of its own for red and green, under the block.
 
    A RANGE RUNS FROM 100 TO 1000 AND EACH STEP HAS ONE JOB: 100 a quiet
    background, 200 a tag, 300 that tag under the pointer, 400 a filled card,
@@ -2347,6 +2347,26 @@
   --rux-notification-action-tertiary-inverse-text: var(--geist-white);
   --rux-notification-action-tertiary-inverse-text-on-color-disabled: var(--geist-gray-700);
   color-scheme: var(--rux-color-scheme, light);
+}
+/* On a screen without P3 a colour outside sRGB is cut to the nearest it has,
+   which lightens Blood's and Forest's fills and moves their marks, 4% to 11%.
+   There the two say the same lightness at the most colour sRGB holds, so a
+   step is as light in all four on every screen. */
+@media not all and (color-gamut: p3) {
+  [data-theme="rux-100"] {
+    --blood-400: oklch(41.1% .168 27);
+    --blood-500: oklch(44.9% .184 27);
+    --blood-600: oklch(49.5% .203 27);
+    --blood-700: oklch(65.1% .235 27);
+    --blood-800: oklch(71.3% .18 27);
+    --blood-900: oklch(78.1% .127 27);
+    --forest-400: oklch(38% .106 150);
+    --forest-500: oklch(41.4% .115 150);
+    --forest-600: oklch(45.8% .127 150);
+    --forest-700: oklch(60.5% .167 150);
+    --forest-800: oklch(67.2% .185 150);
+    --forest-900: oklch(74.4% .205 150);
+  }
 }
 /* Under its top bar, a pointer's (see THE TOP BAR'S HEIGHT above). */
 @media (min-width: 42rem) {

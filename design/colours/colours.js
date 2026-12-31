@@ -4,10 +4,15 @@
    range of the theme's own, `--blood-100` to `--blood-1000`, also says each
    step's job, its codes and how far it is from the step before. */
 (() => {
-  const rule = [...document.styleSheets]
-    .flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } })
-    .find(r => r.selectorText === '[data-theme="rux-100"]' && r.style.getPropertyValue('--r100-page'));
+  const rules = [...document.styleSheets]
+    .flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } });
+  const rule = rules.find(r => r.selectorText === '[data-theme="rux-100"]' && r.style.getPropertyValue('--r100-page'));
   const valueOf = name => rule.style.getPropertyValue(name).trim();
+  // What a screen without P3 is given in a colour's place, where the theme
+  // says so in its media block.
+  const plain = rules.filter(r => r.media?.mediaText.includes('color-gamut'))
+    .flatMap(r => [...r.cssRules]).find(r => r.selectorText === '[data-theme="rux-100"]');
+  const plainOf = name => plain?.style.getPropertyValue(name).trim() || valueOf(name);
   const names = [...rule.style].filter(n => !n.startsWith('--rux-') && CSS.supports('color', valueOf(n)));
 
   // The one job each step of a range has, as css/rux-theme.css gives them.
@@ -155,7 +160,7 @@
       const chip = part('span', 'clr-chip');
       chip.style.setProperty('--clr-colour', `var(${name})`);
       row.insertCell().append(chip);
-      const hex = `#${inSrgb(valueOf(name)).map(v => v.toString(16).padStart(2, '0')).join('')}`;
+      const hex = `#${inSrgb(plainOf(name)).map(v => v.toString(16).padStart(2, '0')).join('')}`;
       for (const [text, isCode] of [[name, true], [JOBS[own]], [jump], [valueOf(name), true], [inP3(valueOf(name)).join(' ')], [hex, true], [holdsWhite(name).toFixed(1)]]) {
         row.insertCell().append(isCode ? part('code', 'rux--type-code-01', text) : text);
       }

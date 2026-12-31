@@ -151,7 +151,8 @@ that cannot be used is flat: the surface it stands on, inside a faint line.
 A pane on the page has no line round it: its own grey and its resting shadow
 part it from the page. What floats, a window or a menu, has a 1px line. The
 same line parts a head from what is under it, a foot from what is over it, and
-one section of a window from the next.
+one section of a window from the next. A pane's row of column labels needs
+neither: its grey is `--stone-300`, a step over the pane.
 
 ## The top bar
 

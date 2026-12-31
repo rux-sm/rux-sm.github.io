@@ -81,7 +81,8 @@ its corner, is in the letters' type, and every word in it stands level with
 the board's day names.
 
 **In Rux 100 from 672px up each panel is a title row over a row of column
-labels,** as Geist's are, on one 1px line of the panels' grey between them. Both
+labels,** the labels on a grey one step over the panel's and one under its cards',
+glass once rows pass under it, with no line at its edges. Both
 title rows are 56px, as a window's head is, 32px buttons 12px in from every side, so the two panels'
 rows are level. The week's is the toolbar, its first button on the bus tiles'
 edge, its buttons 8px apart, each in a 1px border of that grey; the drivers' is
@@ -90,7 +91,7 @@ rows are the 40px bands: Fleet, with a filtered fleet's count, `2 match`, in
 label-01 beside it, then the days, each name over its trips' words; and Name,
 then the day letters with the week out, Fleet and Name in the days' grey. The orders and Show
 equipment are submenus of the toolbar's ⋮. The line beside the buses runs from
-the label row's top to the panel's foot.
+the label row's foot to the panel's.
 
 A scroll stops where the hand leaves it, between rows and days. Once the
 board has stood still for a second it glides to the nearest of each: the

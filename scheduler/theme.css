@@ -585,8 +585,8 @@
    a menu's rows are, so every head is 56px: the head redefines
    the md token its buttons and its own height read, as a phone's does in
    app.css. A window's foot keeps the fields' 40px for the buttons that save.
-   A window's tab strip is the board's label row, the band's height with its
-   two lines, so under a head level with the toolbar both lines meet the row's. */
+   A window's tab strip is the height of the board's label row, its two lines
+   inside that, so under a head level with the toolbar the two rows are level. */
 @media (min-width: 42rem) {
   [data-theme="rux-100"] :is(.rux--side-panel, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside, .scheduler-to-do--pane)) { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
   [data-theme="rux-100"] :is(.rux--side-panel .rux--side-panel__header--has-title, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside__head)) { --rux-layout-size-height-md: var(--rux-layout-size-height-sm); }
@@ -921,13 +921,14 @@
   --scheduler-band-surface: var(--rux-layer);
   --scheduler-band-rule-w: 1px;
 }
-/* A theme that rules its day band draws the line beside the buses, and the
-   toolbar's dividers, in the colour of the band's rules. */
+/* These themes draw the line beside the buses, and the toolbar's dividers, in
+   the colour of their other lines. */
 :is([data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.scheduler-frame, .scheduler-week--scroll) {
   --scheduler-head-line: var(--rux-border-subtle-01);
 }
 /* RUX 100'S BOARD IS TWO PANELS, EACH A TITLE ROW OVER A ROW OF COLUMN
-   LABELS, as Geist's are, with the band's top rule between the two rows. The
+   LABELS, the labels on the accent layer, a step over the panel and under its
+   cards, with no line at either edge or between Fleet and the days. The
    week's title row is the toolbar, its first button over the bus tiles' edge,
    and its labels are Fleet, with a count while a pick narrows it, and the
    days. The drivers' title row is Drivers and the chevron, and its labels are
@@ -1255,9 +1256,11 @@
   --rux-background: var(--scheduler-region);
   --rux-layer: var(--scheduler-region);
   --rux-layer-hover: var(--scheduler-region-hover);
-  --scheduler-band-surface: var(--scheduler-region);
-  --scheduler-band-rule-w: 1px;
 }
+/* The label row's glass is a little stronger than Design's, since its tint is
+   the lighter accent layer: its grey words then read at 4.5 to 1 or better
+   over a card or a trip of any of the four colours. */
+[data-theme="rux-100"] :is(.scheduler-band, .scheduler-avail__days) { --frame-translucent-strength: 66%; }
 /* From 672px up, where the page shows round them, the panels cast the
    theme's resting shadow on it. */
 @media (min-width: 42rem) {
@@ -1512,17 +1515,6 @@
    and would only break the line beside the buses. */
 [data-theme="rux-100"] .scheduler-section + .scheduler-section { margin-block-start: 0; }
 [data-theme="rux-100"] .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) ~ .scheduler-section:has(> .scheduler-row:not([data-shut], [hidden])) { border-block-start: 1px solid var(--rux-border-subtle-01); }
-/* The line beside the buses runs through the day band too, so it is one line
-   from the panel's top to its foot. */
-[data-theme="rux-100"] .scheduler-band > .scheduler-corner::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  inline-size: 1px;
-  background: var(--scheduler-head-line);
-  pointer-events: none;
-}
 /* A PANEL'S TILES ARE THE BOARD'S CARDS: a tile in the trip editor, the
    document panel or a record has a bus's fill, shadow and hover, so a trip, its
    vehicle and its driver read as one kind of thing wherever they stand. Its

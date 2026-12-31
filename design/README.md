@@ -97,6 +97,7 @@ than measurements and live with their reasoning in `tools/build.mjs`.
 | `sink/` | one markup fragment per component, plus `ORDER`, `harness.css`, `harness.js` |
 | `kitchen-sink.html` · `builder.html` · `theme-creator.html` | generated — edit `sink/`, `builder/` or `theme-creator/` and rebuild; `data/component-docs.json` is where each sink section's IBM guidance link comes from |
 | `index.html` | the site's home page, hand-authored |
+| `colours.html` · `colours/` | hand-authored, with its script: every colour Rux 100 declares, read from `css/rux-theme.css` as the page opens |
 | `logo-preview.html` · `logo-preview/` | hand-authored, with its script: shows a logo drawing in a browser tab, the header and a phone icon, as the repository's `docs/brand-logo.md` describes |
 | `builder/` | the page builder's behaviour and data; `rewrites.mjs` is the one place a template becomes a page. |
 | `theme-creator/` | the Theme Creator's behaviour and contrast maths. |

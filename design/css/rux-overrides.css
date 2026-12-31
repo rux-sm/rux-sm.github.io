@@ -3528,9 +3528,52 @@ a.rux--header__name,
   border-end-start-radius: var(--frame-radius-card);
   border-end-end-radius: var(--frame-radius-card);
 }
-/* An icon switcher's options meet edge to edge, so only its two ends round,
-   where Geist's stand apart as pills. */
-[data-theme="rux-100"] .rux--content-switcher-btn { border-radius: 0; }
+/* A SWITCHER IS A TRACK, in a field's sunk grey and line, with the chosen
+   option a card raised in it, where Carbon draws an inverse frame with an
+   inverse slab. It keeps Carbon's three heights. The options are of one width
+   with their words in the middle, and one under the pointer lights without
+   its words changing. The fill is the option's own, not its `::after`'s,
+   which the option clips and which would cut the shadow off. `::after` keeps
+   the focus ring, and `::before`, Carbon's divider and the white lines it
+   draws beside a hovered option, goes. */
+[data-theme="rux-100"] .rux--content-switcher {
+  padding: 3px;
+  border: 1px solid var(--rux-border-subtle-01);
+  border-radius: var(--frame-radius-card);
+  background-color: var(--stone-150);
+  outline: 0;
+}
+[data-theme="rux-100"] .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:nth-child(n),
+[data-theme="rux-100"] .rux--content-switcher--icon-only .rux--content-switcher-popover__wrapper:nth-child(n) .rux--content-switcher-btn:nth-child(n) {
+  justify-content: center;
+  min-block-size: 0;
+  block-size: 100%;
+  padding-block: 0;
+  border: 0;
+  border-radius: var(--frame-radius-small);
+  box-shadow: none;
+}
+[data-theme="rux-100"] .rux--content-switcher .rux--content-switcher-btn.rux--content-switcher-btn::before { display: none; }
+[data-theme="rux-100"] .rux--content-switcher:nth-child(n) .rux--content-switcher-btn:nth-child(n)::after {
+  border: 0;
+  border-radius: var(--frame-radius-small);
+  background-color: transparent;
+}
+[data-theme="rux-100"] .rux--content-switcher:nth-child(n) .rux--content-switcher-btn:nth-child(n):not(:focus-visible)::after { box-shadow: none; }
+@media (any-hover: hover) {
+  [data-theme="rux-100"] .rux--content-switcher .rux--content-switcher-btn:hover:not(.rux--content-switcher--selected, :disabled) {
+    background-color: var(--rux-background-hover);
+    color: var(--rux-text-secondary);
+  }
+}
+[data-theme="rux-100"] .rux--content-switcher:nth-child(n) .rux--content-switcher-btn.rux--content-switcher--selected:nth-child(n):not(:disabled) {
+  background-color: var(--stone-400);
+  color: var(--rux-text-primary);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  box-shadow: var(--frame-shadow-rest);
+}
+[data-theme="rux-100"] .rux--content-switcher--icon-only .rux--content-switcher-btn:not([disabled]) svg { fill: var(--rux-icon-secondary); }
+[data-theme="rux-100"] .rux--content-switcher--icon-only .rux--content-switcher-btn.rux--content-switcher--selected:not([disabled]) svg { fill: var(--rux-icon-primary); }
 /* A calendar's month arrows keep Carbon's fill under the pointer, on a
    control's corner. */
 [data-theme="rux-100"] .rux--date-picker--next .rux--date-picker__month-nav { border-radius: var(--frame-radius-control); }

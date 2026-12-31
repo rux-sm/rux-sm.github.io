@@ -141,6 +141,7 @@ is in front reads as nearer. The values are in `design/css/rux-theme.css`.
 | `--stone-200` | a pane, a table or a tile on the page |
 | `--stone-250` | a dialog, an editor or a file in front of a pane |
 | `--stone-300` | a card or a menu on either |
+| `--stone-350` | a raised card, over the resting shadow; a grey tag on it is `--stone-200`, since the tag's own grey is one step from the card's |
 | `--stone-150` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--stone-600`; a window's head and its closed tabs; a switch's track |
 
 What is raised is pressed, and what is sunk is typed in. A button or a field
@@ -166,9 +167,11 @@ to another part of it, and stands under the tabs, never over them.
   together at the start. Opening one moves no other. 12px of the window's own
   grey stay under the row, and once the page scrolls the open tab and that
   strip are one piece of glass.
-- **A track.** Two to five choices, one always chosen, each one or two words
-  and all of one width. The chosen one is raised, `--stone-400`. More than fit
-  scroll across.
+- **A track.** Carbon's content switcher, at its own three heights. Two to
+  five choices, one always chosen, each one or two words in the middle of its
+  part and all of one width. The chosen one is raised, `--stone-400`, in white
+  semibold; the pointer lights another without changing its words. A window's
+  parts of one record, which can be more than fit, scroll across.
 
 ## The top bar
 

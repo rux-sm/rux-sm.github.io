@@ -17,6 +17,12 @@
 /* As wide as it may be up to 22rem, so a phone narrower than that squeezes
    the switch instead of pushing the page past its edge. */
 .money-who { inline-size: 100%; max-inline-size: 22rem; }
+/* Which bills: four choices, wider than a phone, so they keep their words
+   whole and scroll across inside the switch, and the page stays the
+   window's width. */
+.money-view { contain: inline-size; overflow-x: auto; scrollbar-width: none; }
+.money-view > .rux--content-switcher-btn { flex: 1 0 auto; min-inline-size: 25%; }
+.money-view:not(.rux--content-switcher--icon-only) > .rux--content-switcher-btn { inline-size: auto; }
 
 /* A two-line row: the name over a detail line on the left, the amount and
    its tag on the right. */

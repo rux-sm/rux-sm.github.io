@@ -116,7 +116,8 @@
   that zone's shadow colour. Rux 100's toast takes the menu's, since it is a
   dark card over a dark page. Rux 100 alone has a fourth level,
   `--frame-shadow-rest`, for a pane or a card at rest, read only by rules
-  that name it.
+  that name it. The line of light along its top is `--frame-light`, which a
+  raised button draws in its own border.
 
   THE GOLD TAG. Carbon has no yellow tag, so its four colours are here as
   `--frame-tag-gold-*`, read by `frame-tag--gold` in css/rux-frame.css.
@@ -1680,9 +1681,9 @@
    more, so they stand out.
    EACH SURFACE IS LIGHTER THAN THE ONE IT STANDS ON, so depth shows in the
    dark: 100 is the page, the darkest, 200 a pane, a table or a tile on it,
-   250 a dialog or an editor in front of a pane, and 300 a
-   card or a menu on either, then 350, 400 and 500 for a
-   component's fill, hover and press, each layer one step up. Every line is
+   250 a dialog or an editor in front of a pane, 300 a pane's row of column
+   labels, and 350 what is raised on any of them, a card, a button or a menu,
+   then 400 and 500 for its hover and press, each layer one step up. Every line is
    the 500, and the 600 under the pointer. A FIELD IS A WELL, 150, the one
    part darker than the pane or window it is cut into, in a line of its own,
    the 600, brighter than the others, and 700 under the pointer, so what is
@@ -1723,7 +1724,8 @@
   --frame-radius-small: 4px;
 
   /* a pane or a card at rest */
-  --frame-shadow-rest: inset 0 1px 0 var(--geist-gray-alpha-200), var(--frame-shadow-low);
+  --frame-light: var(--geist-gray-alpha-200);
+  --frame-shadow-rest: inset 0 1px 0 var(--frame-light), var(--frame-shadow-low);
 
   --stone-100: hsl(0 0% 4%);
   --stone-150: hsl(0 0% 7%);
@@ -1901,7 +1903,7 @@
   --rux-focus: var(--mana-700);
   --rux-focus-inset: var(--stone-300);
   --rux-focus-inverse: var(--geist-invert-blue-700);
-  --rux-highlight: var(--stone-600);
+  --rux-highlight: var(--stone-500);
   --rux-icon-disabled: var(--geist-gray-alpha-500);
   --rux-icon-interactive: var(--stone-1000);
   --rux-icon-inverse: var(--stone-200);
@@ -2316,17 +2318,17 @@
   --rux-fluid-display-04-letter-spacing: 0;
   --rux-button-separator: var(--stone-100);
   --rux-button-primary: var(--stone-1000);
-  --rux-button-secondary: var(--stone-300);
+  --rux-button-secondary: var(--stone-350);
   --rux-button-tertiary: var(--stone-1000);
   --rux-button-danger-primary: var(--blood-200);
   --rux-button-danger-secondary: var(--blood-900);
   --rux-button-danger-active: var(--blood-400);
   --rux-button-primary-active: var(--stone-800);
-  --rux-button-secondary-active: var(--stone-400);
+  --rux-button-secondary-active: var(--stone-500);
   --rux-button-tertiary-active: var(--stone-900);
   --rux-button-danger-hover: var(--blood-300);
   --rux-button-primary-hover: var(--stone-900);
-  --rux-button-secondary-hover: var(--stone-350);
+  --rux-button-secondary-hover: var(--stone-400);
   --rux-button-tertiary-hover: var(--stone-1000);
   --rux-button-disabled: var(--stone-400);
   --frame-tag-gold-background: var(--gold-200);

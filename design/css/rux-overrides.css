@@ -810,15 +810,14 @@ a.rux--header__name,
    secondary button and leaves it transparent, so only its colour is named.
    Disabled is excluded from both, as it is for the ghost above: Carbon's
    disabled rule names one class and would lose to these, leaving a button that
-   cannot be pressed looking like one that can. Rux 100 draws its secondary
-   the same way, its raised surface inside its line. */
-:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled) {
+   cannot be pressed looking like one that can. */
+[data-theme="geist-dark"] .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-subtle-02);
 }
 /* Under keyboard focus the border is the focus colour again, as Carbon has it:
    the border is the outer half of its 2px ring, and the rule above outranks
    Carbon's own, which left this button a 1px ring beside every other's 2px. */
-:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled):focus-visible {
+[data-theme="geist-dark"] .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled):focus-visible {
   border-color: var(--rux-button-focus-color, var(--rux-focus));
 }
 /* THE TERTIARY BUTTON IS THAT SAME OUTLINE. Carbon rings it in the brand
@@ -828,29 +827,56 @@ a.rux--header__name,
    in the page's own text, measured on its Button page -- so the tertiary
    takes the secondary's ring, label and fills in every state. Focus keeps
    Carbon's inset ring and gives up its fill, which would put the label's own
-   colour behind it. Rux 100 takes the same one, in its line. Gray 110 rings
+   colour behind it. Gray 110 rings
    it in the strong border, the grey its fields' edges are drawn in, as a white
    ring on its black page read as an empty field. */
-:is([data-theme="geist-dark"], [data-theme="g110"], [data-theme="rux-100"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
+:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-subtle-02);
   color: var(--rux-text-primary);
 }
 [data-theme="g110"] .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-strong-01);
 }
-:is([data-theme="geist-dark"], [data-theme="g110"], [data-theme="rux-100"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):hover {
+:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):hover {
   background-color: var(--rux-button-secondary-hover);
 }
-:is([data-theme="geist-dark"], [data-theme="g110"], [data-theme="rux-100"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):focus-visible {
+:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):focus-visible {
   border-color: var(--rux-button-focus-color, var(--rux-focus));
   background-color: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="g110"], [data-theme="rux-100"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
+:is([data-theme="geist-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
   border-color: var(--rux-border-subtle-02);
   background-color: var(--rux-button-secondary-active);
 }
 [data-theme="g110"] .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
   border-color: var(--rux-border-strong-01);
+}
+/* RUX 100'S SECONDARY AND TERTIARY ARE ONE RAISED BUTTON, a card's grey over
+   the resting shadow with no line round it, since what is raised is pressed
+   and what is sunk is typed in. The line of light is the border Carbon
+   already draws, on its top edge alone, so it follows the corners. Under
+   keyboard focus the border and the shadow are Carbon's ring. */
+[data-theme="rux-100"] .rux--btn:is(.rux--btn--secondary, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled) {
+  background-color: var(--rux-button-secondary);
+  color: var(--rux-text-primary);
+}
+[data-theme="rux-100"] .rux--btn:is(.rux--btn--secondary, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled):not(:focus-visible) {
+  border-color: var(--frame-light) transparent transparent;
+  box-shadow: var(--frame-shadow-low);
+}
+@media (any-hover: hover) {
+  [data-theme="rux-100"] .rux--btn:is(.rux--btn--secondary, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled):hover {
+    background-color: var(--rux-button-secondary-hover);
+  }
+}
+[data-theme="rux-100"] .rux--btn:is(.rux--btn--secondary, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled):active {
+  background-color: var(--rux-button-secondary-active);
+}
+/* On the guide banner's colours it is a wash, which shows what is under it. */
+[data-theme="rux-100"] .rux--guidebanner {
+  --rux-button-secondary: var(--geist-gray-alpha-300);
+  --rux-button-secondary-hover: var(--geist-gray-alpha-400);
+  --rux-button-secondary-active: var(--geist-gray-alpha-500);
 }
 
 /* A TABLE THAT SCROLLS SIDEWAYS KEEPS ITS HIDDEN LABELS INSIDE ITS BOX.
@@ -3094,7 +3120,7 @@ a.rux--header__name,
   [data-theme="rux-100"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     max-block-size: calc(100dvh - var(--frame-header, 3rem) - var(--rux-spacing-05));
     inset-block-start: var(--frame-header, 3rem);
-    background-color: var(--stone-300);
+    background-color: var(--stone-350);
   }
   [data-theme="rux-100"] :is(.rux--side-nav--expanded.rux--side-nav--hidden, .rux--header-panel--expanded) {
     border: 1px solid var(--stone-500);
@@ -3136,16 +3162,21 @@ a.rux--header__name,
    as they are: an overflow menu, a context menu, a dropdown's list, a date
    picker's calendar and a popover are the one raised grey wherever they open,
    with their groups parted in the theme's line, and so are the nav behind the hamburger
-   and the account panel's lists. A row under the pointer takes stone 350, a
-   pressed or selected one 400, and a selected one under the pointer 500. */
+   and the account panel's lists. It is a card's grey, since a menu opens over
+   cards and is never darker than what it covers. A row under the pointer takes
+   stone 400, a pressed or selected one 500, and a selected one under the
+   pointer 600. A button on it is a step over it, as it is on a pane. */
 [data-theme="rux-100"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar, .rux--popover-content:not(.rux--tooltip-content), .rux--side-nav--hidden, .rux--header-panel > .rux--switcher) {
-  --rux-layer: var(--stone-300);
-  --rux-layer-hover: var(--stone-350);
-  --rux-layer-active: var(--stone-400);
-  --rux-layer-selected: var(--stone-400);
-  --rux-layer-selected-hover: var(--stone-500);
-  --rux-layer-accent: var(--stone-400);
+  --rux-layer: var(--stone-350);
+  --rux-layer-hover: var(--stone-400);
+  --rux-layer-active: var(--stone-500);
+  --rux-layer-selected: var(--stone-500);
+  --rux-layer-selected-hover: var(--stone-600);
+  --rux-layer-accent: var(--stone-500);
   --rux-border-subtle: var(--stone-500);
+  --rux-button-secondary: var(--stone-400);
+  --rux-button-secondary-hover: var(--stone-500);
+  --rux-button-secondary-active: var(--stone-600);
 }
 /* Each wears a 1px ring in that line inside its edge, as Geist edges every
    floating surface, so a menu still stands off what it opens over, a panel,
@@ -3268,8 +3299,8 @@ a.rux--header__name,
    row has, and its line runs its full width, as far from the rows as the
    menu's edge is. */
 [data-theme="rux-100"] .rux--side-nav--hidden {
-  --rux-background-hover: var(--stone-350);
-  --rux-background-selected: var(--stone-400);
+  --rux-background-hover: var(--stone-400);
+  --rux-background-selected: var(--stone-500);
 }
 [data-theme="rux-100"] .rux--header-panel:has(> .rux--switcher) { padding-block: var(--rux-spacing-03); }
 [data-theme="rux-100"] :is(.rux--side-nav--hidden :is(.rux--side-nav__link-text, .rux--side-nav__submenu, a.rux--header__menu-item .rux--text-truncate-end), .rux--header-panel .rux--switcher__item-link) {

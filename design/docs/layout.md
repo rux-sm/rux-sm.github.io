@@ -163,7 +163,9 @@ to another part of it, and stands under the tabs, never over them.
 
 - **Tabs.** The first tab runs to the window's edge and its word starts on the
   window's side. The words stand one gap apart, and fewer than five stay
-  together at the start. Opening one moves no other.
+  together at the start. Opening one moves no other. 12px of the window's own
+  grey stay under the row, and once the page scrolls the open tab and that
+  strip are one piece of glass.
 - **A track.** Two to five choices, one always chosen, each one or two words
   and all of one width. The chosen one is raised, `--stone-400`. More than fit
   scroll across.

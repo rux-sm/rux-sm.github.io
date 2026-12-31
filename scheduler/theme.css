@@ -1316,7 +1316,6 @@
     margin-inline-end: calc(-1 * var(--rux-spacing-05));
   }
   [data-theme="rux-100"] .scheduler-record:not(.scheduler-record-window) > .rux--side-panel { border: 0; border-inline-start: 1px solid var(--rux-border-subtle-01); border-radius: 0; }
-  [data-theme="rux-100"] .scheduler-record:not(.scheduler-record-window) > .rux--side-panel > .rux--side-panel__header { border-radius: 0; }
 }
 /* The Forms list is print.html framed in the document panel, its own page,
    so it takes the panel's sheet, and its rows stand on it as the panel's;
@@ -1337,14 +1336,21 @@
    open tab is the window's own grey, so it and what is under it are one page
    standing in front. The tab is lit along its top and casts a card's shadow,
    as a card does. A tab under the pointer lightens and its word keeps its
-   colour; one that cannot be used does not. A window whose tabs are hidden, as a new record's are, keeps the
-   window's grey for its head and the line under it. */
+   colour; one that cannot be used does not. A window whose tabs are hidden,
+   as a new record's are, keeps the window's grey for its head and the line
+   under it. */
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) .rux--side-panel:has(:is(#scheduler-panel-switch, .scheduler-record-switch):not([hidden])) :is(.rux--side-panel__header, .rux--side-panel__title, .scheduler-presence-note) {
   background-color: var(--stone-150);
   border-block-end-width: 0;
 }
+/* The head is darker than its window, so its corners are the window's own,
+   square on a phone and beside a list. */
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) .rux--side-panel > .rux--side-panel__header {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) { --scheduler-band-rule-w: 0px; }
-[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs { background-color: var(--stone-150); }
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tab--list { isolation: isolate; }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item {
   flex: none;
   align-self: flex-end;
@@ -1358,11 +1364,21 @@
   color: var(--rux-text-secondary);
 }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--disabled { background-color: transparent; }
+/* The open tab is clear and the dark sheet is its own shadow, spread behind
+   the others and cut to its shape, so the strip's surface shows through it:
+   the window's grey at rest, and once the form is scrolled the same glass as
+   what is under the tab. Under the tabs the strip keeps 12px of itself, the
+   legs' room or its own with none, so the tab opens into the glass rather than
+   ending on the form. The form's first 16px are counted from the tabs. */
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
-  background-color: var(--scheduler-region);
-  box-shadow: var(--frame-shadow-rest);
+  z-index: -1;
+  background-color: transparent;
+  box-shadow: var(--frame-shadow-rest), 0 0 0 100vmax var(--stone-150);
 }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label { color: var(--rux-text-primary); }
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch):not(:has(> .scheduler-panel-legs:not([hidden]))) { padding-block-end: var(--rux-spacing-04); }
+[data-theme="rux-100"] #scheduler-panel-switch:not(:has(> .scheduler-panel-legs:not([hidden]))) ~ #scheduler-panel-body .rux--tab-content,
+[data-theme="rux-100"] .scheduler-record .scheduler-record-switch:not([hidden]) ~ .rux--tab-content { padding-block-start: var(--rux-spacing-02); }
 /* The first tab runs to the window's edge, its outer corner square against
    it, and its word starts on the fields' edge. The words stand one gap
    apart. Five tabs share the width out in their gaps and the last ends as the

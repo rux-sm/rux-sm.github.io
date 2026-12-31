@@ -174,12 +174,13 @@
     }
     document.querySelector('[data-section="status"]').append(list, table);
   };
-  // Carbon's tags, each named for the range the theme gives it. Cyan is the
-  // blue again and the warm and cool greys the grey, so they are left out.
+  // The tags, each named for the range the theme gives it. Cyan is the
+  // blue again and the warm and cool greys the grey, so they are left out;
+  // gold is Design's own, since Carbon has none.
   const drawTags = () => {
     const readBy = token => valueOf(token).match(/^var\((--[a-z0-9-]+)\)$/)[1];
-    const tags = ['red', 'green', 'blue', 'teal', 'purple', 'magenta', 'gray'].map(kind => {
-      const [back, words, hover, edge] = ['background', 'color', 'hover', 'border'].map(role => readBy(`--rux-tag-${role}-${kind}`));
+    const tags = ['red', 'green', 'gold', 'blue', 'teal', 'purple', 'magenta', 'gray'].map(kind => {
+      const [back, words, hover, edge] = ['background', 'color', 'hover', 'border'].map(role => readBy(kind === 'gold' ? `--frame-tag-gold-${role}` : `--rux-tag-${role}-${kind}`));
       return { kind, word: sentence(back.match(/^--([a-z]+)/)[1]), back, words, hover, edge };
     });
     tags.push(
@@ -187,7 +188,7 @@
       { kind: 'outline', word: 'Outline', back: readBy('--rux-background'), words: readBy('--rux-text-primary'), edge: readBy('--rux-background-inverse') },
     );
     const tagOf = ({ kind, word }, more = '') => {
-      const tag = part('div', `rux--tag rux--tag--${kind} rux--layout--size-md${more}`);
+      const tag = part('div', `rux--tag ${kind === 'gold' ? 'frame-tag--gold' : `rux--tag--${kind}`} rux--layout--size-md${more}`);
       tag.append(part('span', 'rux--tag__label', word));
       return tag;
     };

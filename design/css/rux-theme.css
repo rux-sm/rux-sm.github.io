@@ -118,6 +118,15 @@
   `--frame-shadow-rest`, for a pane or a card at rest, read only by rules
   that name it.
 
+  THE GOLD TAG. Carbon has no yellow tag, so its four colours are here as
+  `--frame-tag-gold-*`, read by `frame-tag--gold` in css/rux-frame.css.
+  Carbon's own themes and Gray 110 take its yellow at the steps Carbon's tags
+  take, though the dark hover goes half a step, since a whole one leaves the
+  words under 4.5:1. Each other theme takes its own gold the way its other
+  tags are made: Geist's amber 200, 300 and 900, Ant's gold at the fourth
+  step for white words, Apple's yellow at 14% on white and 40% on black, and
+  Rux 100's Gold.
+
   THE PANE'S EDGE. A theme that edges an app's pane, the box
   `--frame-radius-surface` rounds, says the whole border here as
   `--frame-edge-surface`: Geist dark its subtle border, since it tells a
@@ -259,6 +268,20 @@
   --frame-shadow-menu: 0 4px 12px var(--rux-shadow), 0 16px 48px var(--rux-shadow);
   --frame-shadow-menu-filter: drop-shadow(0 4px 6px var(--rux-shadow)) drop-shadow(0 16px 24px var(--rux-shadow));
   --frame-shadow-menu-inset: 0 4px 12px -8px var(--rux-shadow), 0 16px 48px -8px var(--rux-shadow);
+}
+
+/* the gold tag (see THE GOLD TAG above) */
+:root, [data-theme] {
+  --frame-tag-gold-background: var(--rux-yellow-20);
+  --frame-tag-gold-color: var(--rux-yellow-70);
+  --frame-tag-gold-hover: var(--rux-yellow-30);
+  --frame-tag-gold-border: var(--rux-yellow-40);
+}
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"]) {
+  --frame-tag-gold-background: var(--rux-yellow-70);
+  --frame-tag-gold-color: var(--rux-yellow-20);
+  --frame-tag-gold-hover: color-mix(in srgb, var(--rux-yellow-70), var(--rux-yellow-60));
+  --frame-tag-gold-border: var(--rux-yellow-50);
 }
 
 [data-theme="geist-dark"] {
@@ -484,6 +507,10 @@
   --rux-button-disabled: #1a1a1a;
 
   /* tag (component tokens — Carbon's own dark set, see header) */
+  --frame-tag-gold-background: oklch(24.95% .0642 64.78);
+  --frame-tag-gold-color: oklch(77.21% .1991 64.28);
+  --frame-tag-gold-hover: oklch(32.34% .0837 63.83);
+  --frame-tag-gold-border: #b28600;
   --rux-tag-background-red: #4f000f;
   --rux-tag-color-red: #ff565f;
   --rux-tag-hover-red: #550614;
@@ -814,6 +841,10 @@
   --rux-button-disabled: rgba(255, 255, 255, 0.25);
 
   /* tag (component tokens — Ant's solid dark tag, see header) */
+  --frame-tag-gold-background: #7c5914;
+  --frame-tag-gold-color: #ffffff;
+  --frame-tag-gold-hover: #594214;
+  --frame-tag-gold-border: #7c5914;
   --rux-tag-background-red: #d32029;
   --rux-tag-color-red: #ffffff;
   --rux-tag-hover-red: #a61d24;
@@ -1134,6 +1165,10 @@
   --rux-button-disabled: #f3f3f3;
 
   /* tag */
+  --frame-tag-gold-background: #fff8db;
+  --frame-tag-gold-color: #8f5e00;
+  --frame-tag-gold-hover: #fff5cc;
+  --frame-tag-gold-border: #8f5e00;
   --rux-tag-background-red: #ffe3e4;
   --rux-tag-color-red: #cd1228;
   --rux-tag-hover-red: #ffd3d4;
@@ -1378,6 +1413,10 @@
   --rux-button-disabled: #323234;
 
   /* tag */
+  --frame-tag-gold-background: #665600;
+  --frame-tag-gold-color: #ffe14d;
+  --frame-tag-gold-hover: #705e00;
+  --frame-tag-gold-border: #ffe14d;
   --rux-tag-background-red: #661a1c;
   --rux-tag-color-red: #ff7d80;
   --rux-tag-hover-red: #701d1e;
@@ -2290,6 +2329,10 @@
   --rux-button-secondary-hover: var(--stone-350);
   --rux-button-tertiary-hover: var(--stone-1000);
   --rux-button-disabled: var(--stone-400);
+  --frame-tag-gold-background: var(--gold-200);
+  --frame-tag-gold-color: var(--gold-900);
+  --frame-tag-gold-hover: var(--gold-300);
+  --frame-tag-gold-border: var(--gold-600);
   --rux-tag-background-red: var(--blood-200);
   --rux-tag-color-red: var(--blood-900);
   --rux-tag-hover-red: var(--blood-300);

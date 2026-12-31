@@ -84,6 +84,11 @@ magnifier toward the header's middle and puts the keyboard in it; Escape in
 an empty field, or leaving an empty field, shuts it. The app listens to the
 field's `input` for what it searches. Home uses it.
 
+**The gold tag is `frame-tag--gold`,** from the same file, on a `rux--tag` in
+place of `rux--tag--blue` or another: the one tag colour Carbon lacks, for what
+waits or is due for a look. Each theme gives it its own gold. The Rux 100
+colours page draws it.
+
 **A printed page's head and foot are margin boxes styled by the same file.**
 An app writes only what each says, as `content` in its own `@page` rule, with
 `var(--frame-folio)` for Page N of M and `--frame-print-face` for its paper's

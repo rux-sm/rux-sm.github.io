@@ -70,8 +70,7 @@
   // The section, the group in it and the swatch's own name.
   const place = name => {
     let m;
-    if ((m = name.match(/^--(?!r100|geist|vivid)([a-z]+)-(\d+)$/))) return ['ranges', m[1], m[2]];
-    if ((m = name.match(/^--vivid-([a-z]+)-(.+)$/))) return ['fills', m[1], m[2]];
+    if ((m = name.match(/^--(?!r100|geist)([a-z]+)-(\d+)$/))) return ['ranges', m[1], m[2]];
     if ((m = name.match(/^--r100-(.+)$/))) return ['surfaces', '', m[1]];
     if ((m = name.match(/^--geist-invert-(.+)$/))) return ['light', '', m[1]];
     if ((m = name.match(/^--geist-(gray(?:-alpha)?)-(\d+)$/))) return ['greys', m[1], m[2]];

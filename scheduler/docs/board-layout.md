@@ -197,8 +197,8 @@ with the bar's corners. A bus seen out on a trip is a card in the status
 green, as its bar is green, its number and
 readings in the dark ink the Paid tag wears on that green. In Rux 100 it is
 the trip's green, forest 400, in its 600 edge, its number in white and its
-readings in the times' white, its signs, a low tank and a warning in a
-lighter amber than a grey card's; a driver's green card is the same.
+readings in the times' white, its signs, a low tank and a warning in the
+gold a grey card's are in; a driver's green card is the same.
 Its parts stand at the start, 8px in from the card's sides, 112px wide, in
 rows, sized below, from the bar's first line to its last, measured from
 the top, so a row of stacked trips keeps it on the

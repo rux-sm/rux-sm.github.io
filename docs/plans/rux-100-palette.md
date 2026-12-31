@@ -23,6 +23,10 @@ colours it was built on. Geist dark keeps Geist's.
   Carbon's and Rux 100 is the theme.
 - **A step is as light in every colour,** measured by the white words it holds,
   but for Gold's 800 and 900, which are lighter because a dark yellow is brown.
+- **The jumps between steps are uneven on purpose,** measured as how much the
+  contrast with white falls: 16% to a hover, 300 to 400 and 500 to 600 more,
+  since a new job must look new, and 89% to the selected edge, so it is found
+  at a glance.
 - **Status icons have names of their own,** which read a step of a range.
 - **The theme changes one colour at a time,** and every app is looked at after
   each.
@@ -52,7 +56,8 @@ The draft, each an `oklch()` colour:
 
 - [ ] Settle the four ranges from the comparison.
 - [ ] Declare them in Rux 100's block in `design/css/rux-theme.css`, and have
-      `tools/check.mjs` and the Rux 100 colours page know the new names.
+      `tools/check.mjs` and the Rux 100 colours page know the new names, the
+      page showing each one's token, codes and jump, and the rule.
 - [ ] Swap Blood in for Geist's red and the vivid red, in Design and the
       Scheduler, matching by job where the two numbers mean different things.
 - [ ] Swap Forest, then Gold, then Mana, the same way.

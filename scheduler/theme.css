@@ -537,18 +537,6 @@
   --rux-icon-badge: currentColor;
   --rux-icon-inner: var(--rux-status-red);
 }
-/* On the green's hover what asks something of the office is said in the 1000s,
-   7 to 1, since the 900s hold 3.9 there. */
-[data-theme="rux-100"] :is(.scheduler-bar.scheduler-bar--green[data-progress]:is(:hover, [aria-current="true"], .scheduler-bar--same-trip),
-  .scheduler-avail__name[data-on-trip]:is(:hover, :has(.rux--popover--open)),
-  .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
-  --scheduler-road-warning: var(--gold-1000);
-}
-[data-theme="rux-100"] :is(.scheduler-avail__name[data-on-trip]:is(:hover, :has(.rux--popover--open)),
-  .scheduler-row-head[data-on-trip]:is(:has(.rux--popover-container):hover, :has(.rux--popover--open))) {
-  --scheduler-road-low: var(--gold-1000);
-  --scheduler-road-error: var(--blood-1000);
-}
 /* A phone's 4px band is the green 900 on every day, since the fill is too
    near the page to be seen there. */
 [data-theme="rux-100"] .scheduler-wk__trip[data-out] > .scheduler-wk__pip { background: var(--forest-900); }
@@ -827,8 +815,8 @@
    who drives and its tags, and Geist's gray alpha 1000 for whom it is for
    and when, which takes a little of the trip's hue, so no line has a colour
    or an opacity of its own. What is due takes the gold 900, since it asks
-   for something, and the 1000 on a hover, which is too light for the 900; the
-   green says it in its road's. A time track or a meter is cut into the trip in its 200,
+   for something; the green says it in its road's. Under the pointer and when
+   selected only the fill and the edge change, never the words. A time track or a meter is cut into the trip in its 200,
    since the edge is brighter than the fill. */
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):not(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-why-ink: var(--stone-1000);
@@ -840,7 +828,6 @@
   color: var(--scheduler-strong);
 }
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber):not(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-due-ink: var(--gold-900); }
-[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber):not(.scheduler-bar--back, .scheduler-bar--cancelled):is(:hover, [aria-current="true"], .scheduler-bar--same-trip) { --scheduler-due-ink: var(--gold-1000); }
 [data-theme="rux-100"] .scheduler-bar:not(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__more { color: var(--scheduler-strong, inherit); }
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):not(.scheduler-bar--back, .scheduler-bar--cancelled) :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__join) { color: var(--geist-gray-alpha-1000); }
 /* THE UPDATES MARK IS 24px IN A ROUND THEME, Carbon's extra small button,

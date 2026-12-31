@@ -214,11 +214,11 @@ if (fragments) failed.push('selectors');
 
 // THE RUX 100 RULE. The theme says each colour once, in its own block in
 // Design's rux-theme.css, in three sets: `--r100-*`, its own greys,
-// `--geist-*`, the Geist colours it takes, and `--vivid-*`, its solid status
-// fills. Every other declaration in a rule that names the theme reads a token,
+// `--geist-*`, the Geist colours it takes, and `--vivid-*`, its four main
+// colours. Every other declaration in a rule that names the theme reads a token,
 // never a literal colour or a mix, and every one of those names it reads is
 // declared. An `--r100-*` is a pure
-// grey, so colour on a Rux 100 page is only ever a status.
+// grey, so colour comes only from the other two sets.
 console.log('\n── rux 100');
 const LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|hwb|color|color-mix)\(/i;
 const GREY = /^(?:hsl\(0 0% [\d.]+%\)|#([0-9a-f]{2})\1\1)$/i;

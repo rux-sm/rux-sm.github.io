@@ -1405,10 +1405,11 @@
 
 /* RUX 100'S TRIPS ARE ONE RECIPE IN FOUR HUES, so none is lighter than another:
    every part takes the same step of its hue. The surface is the vivid fill,
-   1.9 to 1 on the panel, and its hover when hovered or selected; the
-   edge is the vivid edge, and Geist's 600 selected, so the colour says the
-   trip and its outline only finishes it; the rest is Geist's scale, a mark the 900, a stop not yet reached the 600, and the
-   tracks are cut in the 200. A confirmed trip is blue, one not yet confirmed
+   1.9 to 1 on the panel, which draws the bar with no edge, and its hover when
+   hovered or selected. Only a selected trip has an edge, its hue's vivid
+   selected, so an edge always means the one picked. The rest is Geist's scale,
+   a mark the 900, a stop not yet reached the 600, and the tracks are cut in
+   the 200. A confirmed trip is blue, one not yet confirmed
    red, a placeholder amber and one on the road green. */
 [data-theme="rux-100"] .scheduler-bar--blue {
   --scheduler-dim: var(--geist-blue-600);
@@ -1416,34 +1417,27 @@
   --scheduler-fg: var(--geist-blue-900);
   --scheduler-hover: var(--vivid-blue-hover);
   --scheduler-border: var(--vivid-blue-edge);
-  --scheduler-edge-up: var(--geist-blue-600);
+  --scheduler-edge-up: var(--vivid-blue-selected);
   --scheduler-cut: var(--geist-blue-200);
 }
 /* The first of a trip's two whites, whatever its hue. */
 [data-theme="rux-100"] :is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green) { --scheduler-strong: var(--r100-words); }
-/* A TRIP IN A COLOUR HAS AN EDGE, as Geist's banners and notes draw one: a
-   1px line inside the bar, so it costs none of its
-   writing. At the lowest weight, so the selection, the same trip's ring
-   and focus draw over it. A grey trip, in Carbon's grey, keeps none. A
-   trip that is back or cancelled has its bus tile's, below. */
-:where([data-theme="rux-100"]) .scheduler-bar:where(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
-  outline: 1px solid var(--scheduler-border);
-  outline-offset: -1px;
-}
-/* What else is filled as a trip is, a
-   phone's bar and day and a bus's number on the live map, has the edge too,
-   since the fill alone is too near the page to be seen, and a 4px band or
+/* The legend's swatch is the bar it stands for, so it has a line only where
+   the bar has, on a cancelled trip. */
+[data-theme="rux-100"] .scheduler-legend__swatch:not(.scheduler-bar--cancelled) { outline: 0; }
+/* What else is filled as a trip is and is smaller than a bar, a phone's day
+   and a bus's number on the live map, has the vivid edge, and a 4px band or
    an 8px dot is the ink the bar's words are in. A pin's is an outline at the lowest weight, so
    its shadow stays free for its light and its warning ring, and the chosen
    pin's outline takes its place. */
-[data-theme="rux-100"] :is(.scheduler-wk__bar, .scheduler-screen__day[data-is="trip"], .scheduler-live__num) { box-shadow: inset 0 0 0 1px var(--scheduler-border); }
+[data-theme="rux-100"] :is(.scheduler-screen__day[data-is="trip"], .scheduler-live__num) { box-shadow: inset 0 0 0 1px var(--scheduler-border); }
 /* Their words are the theme's white, as its destination is on the Mac's bar. */
 [data-theme="rux-100"] :is(.scheduler-wk__bar, .scheduler-screen__day[data-is="trip"] > span, .scheduler-live__num, .scheduler-live-pin:not(.scheduler-live-pin--parked)) { color: var(--scheduler-strong, var(--scheduler-fg)); }
 :where([data-theme="rux-100"] .scheduler-live-pin:not(.scheduler-live-pin--parked)) { outline: 1px solid var(--scheduler-border); outline-offset: -1px; }
 [data-theme="rux-100"] :is(.scheduler-sheet__band, .scheduler-screen__pip) { background: var(--scheduler-fg); }
 [data-theme="rux-100"] .scheduler-bar--amber {
   --scheduler-dim: var(--geist-amber-600);
-  --scheduler-edge-up: var(--geist-amber-600);
+  --scheduler-edge-up: var(--vivid-amber-selected);
   --scheduler-cut: var(--geist-amber-200);
 }
 /* The destination in the theme's white; a grey trip keeps its own ink. */
@@ -1489,7 +1483,7 @@
   --scheduler-tile-selected: var(--r100-fill-2);
   --scheduler-tile-ring: var(--r100-fill-2);
 }
-/* A green one has its trip's edge. */
+/* A green one has the vivid green's edge. */
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)[data-on-trip] { --scheduler-tile-ring: var(--scheduler-road-edge); }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: inset 0 0 0 1px var(--scheduler-tile-ring), var(--frame-shadow-low); }
 [data-theme="rux-100"] .scheduler-aside .scheduler-avail__name[data-on-trip] > .scheduler-avail__meter {
@@ -1499,26 +1493,20 @@
 /* A trip rests on the panel as a card does, until it is picked or held. */
 :where([data-theme="rux-100"]) .scheduler-bar { box-shadow: var(--frame-shadow-rest); }
 /* A SELECTED TRIP IS ITSELF, A STEP BRIGHTER, in place of the white ring:
-   its hover's fill, its edge in its hue's 600 and the lifted shadow. Focus
+   its hover's fill, an edge in its hue's vivid selected and the lifted shadow. Focus
    keeps its own ring. */
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip) { --scheduler-fill: var(--scheduler-hover); }
 [data-theme="rux-100"] .scheduler-bar:is([aria-current="true"], .scheduler-bar--same-trip)::after { border-color: var(--scheduler-edge-up, transparent); outline: 0; }
-/* A TRIP THAT IS BACK IS THE SAME CARD, in one tone, the tiles' own fill and
-   line, so a week gone by is as quiet as its buses. Hovered or selected it is
+/* A TRIP THAT IS BACK IS THE SAME CARD, in one tone, the tiles' own fill with
+   no line, as no trip at rest has one, so a week gone by is as quiet as its buses. Hovered or selected it is
    fill 3, in the hovered line's grey when selected, two greys up where a tile
-   goes one, since a selection has to be found from across the board. The line
-   is an outline at the lowest weight, as a coloured trip's edge is, so focus
-   draws over it. */
+   goes one, since a selection has to be found from across the board. */
 [data-theme="rux-100"] :is(.scheduler-bar, .scheduler-legend__swatch):is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-tail: initial;
   --scheduler-bg: var(--scheduler-tile-fill);
   --scheduler-hover: var(--r100-fill-3);
   --scheduler-border: var(--scheduler-tile-ring);
   --scheduler-edge-up: var(--r100-line-hover);
-}
-:where([data-theme="rux-100"] :is(.scheduler-bar--back, .scheduler-bar--cancelled)) {
-  outline: 1px solid var(--scheduler-border);
-  outline-offset: -1px;
 }
 /* A cancelled trip's line is the hovered line's grey, since the theme's lines
    are quieter than Carbon's strong border, and it rests on nothing, so it has
@@ -1608,7 +1596,7 @@
   --scheduler-fg: var(--geist-red-900);
   --scheduler-hover: var(--vivid-red-hover);
   --scheduler-border: var(--vivid-red-edge);
-  --scheduler-edge-up: var(--geist-red-600);
+  --scheduler-edge-up: var(--vivid-red-selected);
   --scheduler-cut: var(--geist-red-200);
 }
 /* Rux 100's open slot in the roster is Geist's green, quieter than a trip:
@@ -1629,7 +1617,7 @@
   --scheduler-fg: var(--geist-green-900);
   --scheduler-hover: var(--scheduler-road-hover);
   --scheduler-border: var(--scheduler-road-edge);
-  --scheduler-edge-up: var(--geist-green-600);
+  --scheduler-edge-up: var(--vivid-green-selected);
   --scheduler-cut: var(--geist-green-200);
 }
 

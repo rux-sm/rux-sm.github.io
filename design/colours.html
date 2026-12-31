@@ -27,7 +27,6 @@
 .clr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--rux-spacing-03); }
 .clr-head code { color: var(--rux-text-secondary); }
 .clr-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--rux-spacing-03); margin: 0; padding: 0; list-style: none; }
-.clr-groups[data-section="fills"] .clr-list { grid-template-columns: repeat(3, 1fr); }
 @media (min-width: 42rem) { .clr-groups:not([data-section="fills"]) .clr-list { grid-template-columns: repeat(5, 1fr); } }
 /* A swatch lies on the pane's grey, which shows through one that is a wash. The
    colour is a layer of its own and a plain fill, never a gradient, since Chrome
@@ -133,7 +132,7 @@
       <div class="rux--stack-vertical rux--stack-scale-7">
         <h1>Rux 100 colours</h1>
         <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-fills">
-          <h2 id="clr-fills" class="rux--type-productive-heading-03">Status fills</h2>
+          <h2 id="clr-fills" class="rux--type-productive-heading-03">Main colours</h2>
           <div class="clr-groups" data-section="fills"></div>
         </section>
         <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-surfaces">

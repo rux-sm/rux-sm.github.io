@@ -1591,17 +1591,17 @@
    THE BLOCK BELOW SAYS EVERY COLOUR ONCE, in three sets. `--r100-*` are the
    theme's own greys, named for what they do, and they are greys only.
    `--geist-*` are Geist's dark tokens under Geist's own names and at Geist's
-   own values, from vercel.com/geist/colors. `--vivid-*` are the solid fills a
-   status covers a whole card with, below. Every `--rux-*` colour reads one
+   own values, from vercel.com/geist/colors. `--vivid-*` are the main
+   colours, the solid fills that cover a whole card, below. Every `--rux-*` colour reads one
    of the three, and a rule elsewhere that paints Rux 100 reads a token, never
    a literal; tools/check.mjs holds this.
 
-   A VIVID FILL IS ONE RECIPE IN FOUR HUES, blue 260, red 22, amber 75 and
-   green 160: each step holds white words at the same contrast in every hue,
-   9.5 to 1 for the fill, 8.2 hovered and 6.8 for its edge, at the most colour
-   P3 has there, so no hue is lighter than another. The green leans to blue,
-   since at Geist's 148 a screen without P3 turns it yellow beside a red and a
-   blue that are both cool. The amber 700 is 4.7 to 1 or better on every fill,
+   THE FOUR MAIN COLOURS ARE THE THEME'S OWN, one recipe in four hues: red is
+   blood, 27, green forest, 150, amber gold, 80, and blue mana, 263. Each step
+   holds white words at the same contrast in every hue, 9.5 to 1 for the fill,
+   8.2 hovered, 6.8 for its edge and 3.6 for the edge of one selected, at the
+   most colour P3 has there, the blue's fills a little under it, so no hue is
+   lighter than another. The amber 700 is 4.7 to 1 or better on every fill,
    on a screen without P3 too. Geist's own 400s are darker and hold less of
    the colour, green the least, so they looked dull over so large an area. A
    screen without P3 shows the nearest it has.
@@ -1751,18 +1751,22 @@
   --geist-pink-800: oklch(59.51% .2429 4.21);
   --geist-pink-900: oklch(69.36% .2223 3.91);
   --geist-pink-1000: oklch(95.74% .0326 350.08);
-  --vivid-blue-fill: oklch(40.6% .208 260);
-  --vivid-blue-hover: oklch(44.2% .226 260);
-  --vivid-blue-edge: oklch(48.7% .249 260);
-  --vivid-red-fill: oklch(41.6% .189 22);
-  --vivid-red-hover: oklch(45.3% .205 22);
-  --vivid-red-edge: oklch(49.9% .226 22);
-  --vivid-amber-fill: oklch(39.7% .096 75);
-  --vivid-amber-hover: oklch(43.2% .104 75);
-  --vivid-amber-edge: oklch(47.6% .115 75);
-  --vivid-green-fill: oklch(37.9% .118 160);
-  --vivid-green-hover: oklch(41.2% .128 160);
-  --vivid-green-edge: oklch(45.4% .141 160);
+  --vivid-blue-fill: oklch(41.1% .225 263);
+  --vivid-blue-hover: oklch(44.7% .243 263);
+  --vivid-blue-edge: oklch(49.2% .268 263);
+  --vivid-blue-selected: oklch(63.2% .212 263);
+  --vivid-red-fill: oklch(41.7% .192 27);
+  --vivid-red-hover: oklch(45.3% .208 27);
+  --vivid-red-edge: oklch(49.9% .229 27);
+  --vivid-red-selected: oklch(65.8% .288 27);
+  --vivid-amber-fill: oklch(39.6% .095 80);
+  --vivid-amber-hover: oklch(43.1% .103 80);
+  --vivid-amber-edge: oklch(47.5% .114 80);
+  --vivid-amber-selected: oklch(62.8% .15 80);
+  --vivid-green-fill: oklch(37.7% .146 150);
+  --vivid-green-hover: oklch(41.1% .159 150);
+  --vivid-green-edge: oklch(45.3% .175 150);
+  --vivid-green-selected: oklch(59.9% .23 150);
   --geist-white: #ffffff;
   --geist-black: #000000;
   --geist-overlay: hsl(0 0% 0% / .8);

@@ -23,7 +23,7 @@ Files are in `design/`.
 | Kitchen sink | `kitchen-sink.html#<section>` | `tools/build-sink.mjs` from `sink/`, in `sink/ORDER` |
 | Page builder | `builder.html` | `tools/build-builder.mjs`, `builder/builder.js` |
 | Theme creator | `theme-creator.html` | `tools/build-theme-creator.mjs`, `theme-creator/theme-creator.js` |
-| Rux 100 colours: Status fills, Surfaces and lines, Colours, Greys, Light surfaces | `colours.html` | `colours/colours.js`, from `css/rux-theme.css` |
+| Rux 100 colours: Main colours, Surfaces and lines, Colours, Greys, Light surfaces | `colours.html` | `colours/colours.js`, from `css/rux-theme.css` |
 | Icons: Search icons, the set picker (All icons, My icons, Carbon, Material), a square to show that icon on the template grid, sizes 16, 20, 24, 32, Download SVG on a square's hover | `icons.html` | `icons/icons.js`, from `assets/icons.svg` |
 | Logo preview | `logo-preview.html` | `logo-preview/logo-preview.js` |
 | A template | `templates/<name>.html`, seventeen, as Home's Templates lists them | `templates/` |

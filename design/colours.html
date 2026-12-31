@@ -38,6 +38,9 @@
 /* A status icon is its colour with the page's dark ink inside, or for one in
    outline the words' own ink. */
 .clr-icon { flex: none; --rux-icon-path-1: var(--clr-colour); --rux-icon-inner: var(--rux-text-inverse); }
+.clr-tags { display: grid; gap: var(--rux-spacing-03); padding: var(--rux-spacing-05); border-radius: var(--frame-radius-card); background: var(--stone-200); }
+.clr-tags > div { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
+.clr-tags .rux--tag { margin: 0; }
 .clr-rule { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--rux-spacing-05); margin: 0; }
 .clr-rule dd { margin: 0; color: var(--rux-text-secondary); }
 .clr-ratio { margin-block-start: auto; padding-block-start: var(--rux-spacing-03); }
@@ -161,6 +164,15 @@
             <div><dt class="rux--type-heading-compact-01">3 to 1 at least</dt><dd>The least an icon may stand out from what is under it, on a selected card too.</dd></div>
           </dl>
           <div class="clr-groups"><div class="clr-group" data-section="status"></div></div>
+        </section>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-tags">
+          <h2 id="clr-tags" class="rux--type-productive-heading-03">Tags</h2>
+          <dl class="clr-rule rux--type-body-compact-01">
+            <div><dt class="rux--type-heading-compact-01">900 words on 200</dt><dd>Dark and quiet, so a tag names a thing and never outshines a filled card.</dd></div>
+            <div><dt class="rux--type-heading-compact-01">One to press, 600 and 300</dt><dd>An edge says it can be pressed, and it lightens under the pointer.</dd></div>
+            <div><dt class="rux--type-heading-compact-01">4.5 to 1 at least</dt><dd>The least small words may stand out from what is under them.</dd></div>
+          </dl>
+          <div class="clr-groups"><div class="clr-group" data-section="tags"></div></div>
         </section>
         <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="clr-more">
           <h2 id="clr-more" class="rux--type-productive-heading-03">Tag colours</h2>

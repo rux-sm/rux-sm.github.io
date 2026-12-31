@@ -3,7 +3,7 @@
    its value, what the theme uses it for and its contrast on this screen. A
    range of the theme's own, `--blood-100` to `--blood-1000`, also says each
    step's job, its codes and how far it is from the step before. The status
-   icons stand on the four filled cards and on a panel. */
+   icons stand on the four filled cards and on a panel, and the tags on one. */
 (() => {
   const rules = [...document.styleSheets]
     .flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } });
@@ -125,6 +125,8 @@
     const s = (L / 100 - 0.0894841775 * a - 1.291485548 * b) ** 3;
     return ratio(1, -0.0405801784 * l + 1.1122568696 * m - 0.0716766787 * s);
   };
+  // How far one colour of a range stands out from another.
+  const standsOut = (a, b) => Math.max(holdsWhite(a), holdsWhite(b)) / Math.min(holdsWhite(a), holdsWhite(b));
   // The status icons, each with the token its colour is on a panel. On a
   // filled card it is the same range's 800, and white stays white.
   const STATUSES = [
@@ -162,7 +164,7 @@
     }
     // How an icon stands out is the least of the four cards'.
     const table = codes('Status icons', ['', 'Status', 'On a filled card', 'Everywhere else', 'Filled card', 'Selected card', 'Panel']);
-    const least = (colour, unders) => Math.min(...unders.map(under => holdsWhite(under) / holdsWhite(colour))).toFixed(1);
+    const least = (colour, unders) => Math.min(...unders.map(under => standsOut(colour, under))).toFixed(1);
     for (const { word, href, card, panel } of STATUSES) {
       const row = table.querySelector('tbody').insertRow();
       row.insertCell().append(iconOf(href, panel));
@@ -171,6 +173,39 @@
       for (const [colour, unders] of [[card, MAIN.map(hue => `--${hue}-400`)], [card, MAIN.map(hue => `--${hue}-500`)], [panel, ['--stone-200']]]) row.insertCell().append(least(colour, unders));
     }
     document.querySelector('[data-section="status"]').append(list, table);
+  };
+  // Carbon's tags, each named for the range the theme gives it. Cyan is the
+  // blue again and the warm and cool greys the grey, so they are left out.
+  const drawTags = () => {
+    const readBy = token => valueOf(token).match(/^var\((--[a-z0-9-]+)\)$/)[1];
+    const tags = ['red', 'green', 'blue', 'teal', 'purple', 'magenta', 'gray'].map(kind => {
+      const [back, words, hover, edge] = ['background', 'color', 'hover', 'border'].map(role => readBy(`--rux-tag-${role}-${kind}`));
+      return { kind, word: sentence(back.match(/^--([a-z]+)/)[1]), back, words, hover, edge };
+    });
+    tags.push(
+      { kind: 'high-contrast', word: 'White', back: readBy('--rux-background-inverse'), words: readBy('--rux-text-inverse') },
+      { kind: 'outline', word: 'Outline', back: readBy('--rux-background'), words: readBy('--rux-text-primary'), edge: readBy('--rux-background-inverse') },
+    );
+    const tagOf = ({ kind, word }, more = '') => {
+      const tag = part('div', `rux--tag rux--tag--${kind} rux--layout--size-md${more}`);
+      tag.append(part('span', 'rux--tag__label', word));
+      return tag;
+    };
+    const pane = part('div', 'clr-tags');
+    const rows = [tags.map(tag => tagOf(tag)), tags.filter(tag => tag.hover).map(tag => tagOf(tag, ' rux--tag--operational'))];
+    for (const row of rows) {
+      const line = part('div', '');
+      line.append(...row);
+      pane.append(line);
+    }
+    const table = codes('Tags', ['Tag', 'Background', 'Words', 'Edge', 'Under the pointer', 'Words stand out', 'And under the pointer']);
+    for (const { word, back, words, edge, hover } of tags) {
+      const row = table.querySelector('tbody').insertRow();
+      row.insertCell().append(word);
+      for (const token of [back, words, edge, hover]) row.insertCell().append(token ? part('code', 'rux--type-code-01', token) : '');
+      for (const under of [back, hover]) row.insertCell().append(under ? standsOut(words, under).toFixed(1) : '');
+    }
+    document.querySelector('[data-section="tags"]').append(pane, table);
   };
   const jumpFrom = (before, name) => `+${Math.round((holdsWhite(before) / holdsWhite(name) - 1) * 100)}%`;
 
@@ -229,4 +264,5 @@
     groups.get(key).append(swatch);
   }
   drawStatuses();
+  drawTags();
 })();

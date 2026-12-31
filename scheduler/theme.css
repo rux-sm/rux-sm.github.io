@@ -937,13 +937,27 @@
    toolbar's ⋮. Both title rows are a window head's 56px, so the panels' rows
    are level. A phone's week has its own bar and no columns to name. */
 @media (min-width: 42rem) {
-  /* ITS BUTTONS ARE GEIST'S OUTLINED ONES, 32px and 8px apart, each in the
-     panels' own grey, on the 1px border a ghost button already carries. A
-     focused button has Carbon's ring in its place. The ⋮ has no
-     outline, as the drivers' chevron has none, so the two title rows end
-     alike. */
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: 1px solid var(--rux-border-subtle-01); }
-  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more, :focus-visible) { border-color: var(--rux-border-subtle-01); }
+  /* ITS BUTTONS ARE THE THEME'S RAISED ONES, 32px and 8px apart, the cards'
+     grey over the resting shadow, the line of light on the border a ghost
+     button already carries. A focused button has Carbon's ring in its place,
+     and one that is on stays pressed. The ⋮ is bare, as the drivers' chevron
+     is, so the two title rows end alike. */
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn { border: 1px solid transparent; }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar .scheduler-weekbtn, :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more)) {
+    background-color: var(--rux-button-secondary);
+  }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar .scheduler-weekbtn, :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more)):not(:focus-visible) {
+    border-color: var(--frame-light) transparent transparent;
+    box-shadow: var(--frame-shadow-low);
+  }
+  @media (any-hover: hover) {
+    [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar .scheduler-weekbtn, :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more)):hover {
+      background-color: var(--rux-button-secondary-hover);
+    }
+  }
+  [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar .scheduler-weekbtn, :is(.scheduler-toolbar, .scheduler-toolbar__strip) > .rux--btn--ghost:not(.scheduler-toolbar__more)):is(:active, [aria-pressed="true"]) {
+    background-color: var(--rux-button-secondary-active);
+  }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__fleet { display: none; }
   /* A column is headed by its name alone, on its cards' edge, in the days'
      grey. */
@@ -1133,7 +1147,7 @@
 [data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day--today { background: var(--scheduler-band-surface); }
 /* The week's calendar is one of Rux 100's menus, on their raised surface
    rather than the board's. */
-[data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar-container { --scheduler-region: var(--stone-300); }
+[data-theme="rux-100"] #scheduler-week-picker .rux--date-picker__calendar-container { --scheduler-region: var(--stone-350); }
 
 /* The footer's grey and ink outside a bar; a bar sets its footer to its own
    fill below. The state fills lighten the footer in its own hue, as Carbon's
@@ -1228,8 +1242,8 @@
   --scheduler-region-hover: var(--stone-300);
 }
 [data-theme="rux-100"] #scheduler-view-menu {
-  --scheduler-region: var(--stone-300);
-  --scheduler-region-hover: var(--stone-350);
+  --scheduler-region: var(--stone-350);
+  --scheduler-region-hover: var(--stone-400);
 }
 /* A menu of icons with a choice in it, a driver's on a trip bar or one the
    trip editor opens, ticks the choice at the row's end, where Carbon keeps a
@@ -1589,6 +1603,10 @@
   --scheduler-tile-selected: var(--stone-400);
   --scheduler-tile-ring: transparent;
   --scheduler-tile-shadow: var(--frame-shadow-rest);
+  /* A button on a card is a step over it, as it is on a pane. */
+  --rux-button-secondary: var(--stone-400);
+  --rux-button-secondary-hover: var(--stone-500);
+  --rux-button-secondary-active: var(--stone-600);
 }
 :where([data-theme="rux-100"]) :is(.scheduler-row-head, .scheduler-avail__name)::before { box-shadow: var(--scheduler-tile-shadow); }
 /* A grey tag's own 400 is a step from a card's 350, so on a card it is a

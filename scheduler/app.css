@@ -332,6 +332,15 @@
    Unassigned row would still take a slot in the grid without this. */
 .scheduler-row[hidden] { display: none; }
 
+/* A TRIP THAT RUNS IN FROM THE LEFT: one that began before the first day on
+   screen, which data.js marks `data-lead`, keeps its words at the days' left
+   edge, as far as the trip's last day, so a long bar never shows its colour
+   alone. */
+.scheduler-bar[data-lead] > .scheduler-bar__row {
+  position: sticky;
+  inset-inline-start: calc(var(--scheduler-head-w) + var(--scheduler-gap-clear) + var(--scheduler-bar-pad-inline));
+}
+
 /* While a week loads, the grid keeps the last one on screen, dimmed, rather
    than going blank. */
 .scheduler-grid--busy { opacity: .55; }
@@ -2838,7 +2847,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    today's column, `--scheduler-today` days in, which road-bar.js sets while
    the bus is out, rounded to a whole pixel so a seat's fill stands on one.
    A trip whose first day is out of view keeps them at the days' left edge,
-   by the lead rule under the grid's. */
+   by the `data-lead` rule under the grid's. */
 .scheduler-bar {
   --scheduler-live-day: calc((100% + 2 * var(--scheduler-bar-pad-inline) + 2 * var(--scheduler-gap-clear)
     + var(--scheduler-cut-start, 0px) + var(--scheduler-cut-end, 0px)) / var(--scheduler-span));

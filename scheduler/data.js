@@ -1915,6 +1915,7 @@
   function drawItem(item, row) {
     const node = item.make();
     if (item.lane >= Number(row.track.style.getPropertyValue('--scheduler-lanes'))) node.toggleAttribute('data-folded', true);
+    if (leads(item, leadDay)) node.toggleAttribute('data-lead', true);
     row.track.appendChild(node);
     item.el = node;
     return node;
@@ -2026,6 +2027,20 @@
     cancelAnimationFrame(owedFrame);
     owedFrame = 0;
     owed.clear();
+  }
+  /* THE TRIPS THAT RUN IN FROM THE LEFT: a trip that began before the
+     first day on screen keeps its words at the days' left edge, app.css's
+     `data-lead`, so a long bar never shows its colour alone. Only the bars
+     across that edge are marked, since each row that stays put while the
+     strip moves is a layer of the browser's own, and every bar's would slow
+     the scroll. They are marked again as each day crosses the edge, and as
+     they are drawn. */
+  let leadDay = null;
+  const leadEdge = days => (days ? Math.floor(days[0]) : null);
+  const leads = (item, edge) => edge != null && item.start <= edge && item.end > edge;
+  function markLeads(days = viewDays()) {
+    leadDay = leadEdge(days);
+    for (const row of stripRows) for (const item of row.items) item.el?.toggleAttribute('data-lead', leads(item, leadDay));
   }
   /* Takes out the trips more than twice NEAR_VIEW days off, once the board
      has stopped. The one selected, the editor's and one in hand stay, since
@@ -2239,6 +2254,7 @@
     unreadPrint = null;
     const days = viewDays();
     drawNear(days);
+    markLeads(days);
     markHeads();
     markUnread(days);
     fitLanesInView({ days });
@@ -23512,6 +23528,7 @@
     if (!w || !stripStart) return;
     const days = viewDays();
     drawNear(days);
+    if (leadEdge(days) !== leadDay) markLeads(days);
     if (days && (unreadAt == null || Math.abs(Math.floor(days[0]) - unreadAt) >= WEEK)) markUnread(days);
     readAhead();
     const length = daysBetween(stripStart, stripEnd) + 1;

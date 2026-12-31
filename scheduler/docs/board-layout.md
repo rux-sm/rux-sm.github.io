@@ -85,7 +85,7 @@ labels,** the labels on a grey one step over the panel's and one under its cards
 glass once rows pass under it, with no line at its edges. Both
 title rows are 56px, as a window's head is, 32px buttons 12px in from every side, so the two panels'
 rows are level. The week's is the toolbar, its first button on the bus tiles'
-edge, its buttons 8px apart, each in a 1px border of that grey; the drivers' is
+edge, its buttons 8px apart, each raised as a tile is; the drivers' is
 Drivers, 12px in on the tiles' edge, as Fleet and Name are under the title rows, and the chevron at its end. The label
 rows are the 40px bands: Fleet, with a filtered fleet's count, `2 match`, in
 label-01 beside it, then the days, each name over its trips' words; and Name,
@@ -109,7 +109,8 @@ the bar's foot. A bar
 that spans days is a one-day bar's width in its colour under its words, its
 head, on its first day, or on today while its bus is out, and its palette's
 next darker step either side, its tail, so the head lines up with the
-one-day bars above and below it. Rux 100's bars have no tail. A trip that is back has a head and
+one-day bars above and below it. Once its first day has scrolled past the
+buses its words stay at the days' left edge until its last. Rux 100's bars have no tail. A trip that is back has a head and
 tail of Carbon's greys instead, or in Rux 100 the bus tile's one
 grey and line, as `screen-inventory.md` says. LATENESS is
 words after the times, in yellow semibold, after the destination on a

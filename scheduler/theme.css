@@ -585,8 +585,9 @@
    a menu's rows are, so every head is 56px: the head redefines
    the md token its buttons and its own height read, as a phone's does in
    app.css. A window's foot keeps the fields' 40px for the buttons that save.
-   A window's tab strip is the height of the board's label row, its two lines
-   inside that, so under a head level with the toolbar the two rows are level. */
+   A window's tab strip is the height of the board's label row, any lines
+   round it inside that, so under a head level with the toolbar the two rows
+   are level. */
 @media (min-width: 42rem) {
   [data-theme="rux-100"] :is(.rux--side-panel, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside, .scheduler-to-do--pane)) { --scheduler-head-inset: var(--rux-spacing-04); --scheduler-head-gap: var(--rux-spacing-03); }
   [data-theme="rux-100"] :is(.rux--side-panel .rux--side-panel__header--has-title, .scheduler-page:not([data-board="compact"]) :is(.scheduler-toolbar, .scheduler-aside__head)) { --rux-layout-size-height-md: var(--rux-layout-size-height-sm); }
@@ -1315,6 +1316,7 @@
     margin-inline-end: calc(-1 * var(--rux-spacing-05));
   }
   [data-theme="rux-100"] .scheduler-record:not(.scheduler-record-window) > .rux--side-panel { border: 0; border-inline-start: 1px solid var(--rux-border-subtle-01); border-radius: 0; }
+  [data-theme="rux-100"] .scheduler-record:not(.scheduler-record-window) > .rux--side-panel > .rux--side-panel__header { border-radius: 0; }
 }
 /* The Forms list is print.html framed in the document panel, its own page,
    so it takes the panel's sheet, and its rows stand on it as the panel's;
@@ -1329,6 +1331,108 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel,
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
   background-color: var(--rux-layer);
+}
+/* A WINDOW WITH TABS IS A FOLDER. Its head and the row of tabs under it are
+   one sheet, a step under the window's, with no line between them, and the
+   open tab is the window's own grey, so it and what is under it are one page
+   standing in front. The tab is lit along its top and casts a card's shadow,
+   as a card does. A tab under the pointer lightens and its word keeps its
+   colour; one that cannot be used does not. A window whose tabs are hidden, as a new record's are, keeps the
+   window's grey for its head and the line under it. */
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) .rux--side-panel:has(:is(#scheduler-panel-switch, .scheduler-record-switch):not([hidden])) :is(.rux--side-panel__header, .rux--side-panel__title, .scheduler-presence-note) {
+  background-color: var(--stone-150);
+  border-block-end-width: 0;
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) { --scheduler-band-rule-w: 0px; }
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs { background-color: var(--stone-150); }
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item {
+  flex: none;
+  align-self: flex-end;
+  block-size: calc(100% - var(--rux-spacing-02));
+  padding-inline: var(--rux-spacing-05);
+  border-start-start-radius: var(--frame-radius-card);
+  border-start-end-radius: var(--frame-radius-card);
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item:not(.rux--tabs__nav-item--selected, .rux--tabs__nav-item--disabled):hover {
+  background-color: var(--rux-background-hover);
+  color: var(--rux-text-secondary);
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--disabled { background-color: transparent; }
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
+  background-color: var(--scheduler-region);
+  box-shadow: var(--frame-shadow-rest);
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label { color: var(--rux-text-primary); }
+/* The first tab runs to the window's edge, its outer corner square against
+   it, and its word starts on the fields' edge. The words stand one gap
+   apart. Five tabs share the width out in their gaps and the last ends as the
+   first starts; fewer stand together at the start. */
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item:first-child {
+  padding-inline-start: var(--scheduler-panel-side);
+  border-start-start-radius: 0;
+  text-align: start;
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs__nav-item:first-child .rux--tabs__nav-item-label-wrapper { justify-content: flex-start; }
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tab--list:has(> :nth-child(5)) .rux--tabs__nav-item {
+  flex: 2 0 auto;
+  padding-inline: var(--rux-spacing-01);
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tab--list:has(> :nth-child(5)) .rux--tabs__nav-item:first-child {
+  flex-grow: 1;
+  padding-inline-start: var(--scheduler-panel-side);
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tab--list:has(> :nth-child(5)) .rux--tabs__nav-item:last-child {
+  flex-grow: 1;
+  padding-inline-end: var(--scheduler-panel-side);
+  border-start-end-radius: 0;
+  text-align: end;
+}
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tab--list:has(> :nth-child(5)) .rux--tabs__nav-item:last-child .rux--tabs__nav-item-label-wrapper { justify-content: flex-end; }
+/* Every word keeps the room its semibold takes, from an unseen copy of it,
+   so opening a tab moves no other. */
+[data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) .rux--tabs__nav-item-label[data-label]::after {
+  content: attr(data-label) / "";
+  display: block;
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--rux-heading-compact-01-font-weight);
+}
+/* THE LEGS ARE A TRACK, one switch rather than tags: the same form for
+   another leg, in a field's sunk grey and line, with the leg on screen a card
+   raised in it. The legs are of one width and fill it, and a trip of many
+   scrolls inside its line. It is a field's 40px, 12px clear above and below. */
+[data-theme="rux-100"] .scheduler-panel-legs {
+  gap: 0;
+  margin: var(--rux-spacing-04) var(--scheduler-panel-side);
+  padding: 3px;
+  border: 1px solid var(--rux-border-subtle-01);
+  border-radius: var(--frame-radius-card);
+  background-color: var(--stone-150);
+}
+[data-theme="rux-100"] .scheduler-panel-legs .rux--tag--selectable {
+  flex: 1 0 0;
+  min-inline-size: 4.5rem;
+  max-inline-size: none;
+  margin: 0;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--frame-radius-small);
+  font-size: var(--rux-body-compact-01-font-size);
+  line-height: var(--rux-body-compact-01-line-height);
+  letter-spacing: var(--rux-body-compact-01-letter-spacing);
+}
+[data-theme="rux-100"] .scheduler-panel-legs .rux--tag--selectable:not(.rux--tag--selectable-selected) {
+  background-color: transparent;
+  color: var(--rux-text-secondary);
+}
+[data-theme="rux-100"] .scheduler-panel-legs .rux--tag--selectable:not(.rux--tag--selectable-selected):hover { background-color: var(--rux-background-hover); }
+[data-theme="rux-100"] .scheduler-panel-legs .rux--tag--selectable-selected,
+[data-theme="rux-100"] .scheduler-panel-legs .rux--tag--selectable-selected:hover {
+  background-color: var(--stone-400);
+  color: var(--rux-text-primary);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  box-shadow: var(--frame-shadow-rest);
 }
 /* A DIALOG IS FRAMED AS THE TRIP EDITOR IS: the window's grey in the one grey
    line, a head and a foot each ruled off from what is between them, the

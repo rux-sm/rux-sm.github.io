@@ -64,7 +64,7 @@ surfaces side by side may differ; one surface never mixes two.
 | Height | What takes it |
 | :--- | :--- |
 | 48px | a table's row; a large menu's row, which holds more than a line |
-| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, its two lines included, so it is level with the label row beside it; a side nav's row, beside a page or behind the hamburger, and the account panel's |
+| 40px | a field; a button that stands with fields, as in a window's foot, a list's toolbar beside its search, or an action inside a form; the row of column labels; a page's tabs; a window's tab strip, so it is level with the label row beside it; a side nav's row, beside a page or behind the hamburger, and the account panel's |
 | 32px | a button in a head, a toolbar, a page's title row or the top bar; a menu's row; the theme's field in the account panel; a small action inside content, such as a section's menu |
 | 24px | a tag, and a small avatar; a small tag is 18px |
 
@@ -80,9 +80,9 @@ role's token and sets no corner of its own.
 | Corner | Token | What takes it |
 | :--- | :--- | :--- |
 | 12px | `--frame-radius-surface`, `--frame-radius-float` | a pane, a window, a side panel, a dialog; a menu, a popover, a calendar |
-| 8px | `--frame-radius-card` | a tile, a card, a table, a tooltip; a list's dashed Add row, which stands under tiles |
+| 8px | `--frame-radius-card` | a tile, a card, a table, a tooltip; a window's open tab, at its top; a switch's track; a list's dashed Add row, which stands under tiles |
 | 6px | `--frame-radius-control`, `--frame-radius-item` | a button, a field, a menu's row, a side nav's row, a bus's or driver's tile, a trip bar, a notification |
-| 4px | `--frame-radius-small` | a checkbox, a calendar's day, a profile picture |
+| 4px | `--frame-radius-small` | a checkbox, a calendar's day, a profile picture, a choice in a track |
 | round | the part's own | a tag, a count, today's date, a radio button, a toggle |
 
 **A corner inside a corner is the outer one less the space between them.** A
@@ -141,7 +141,7 @@ is in front reads as nearer. The values are in `design/css/rux-theme.css`.
 | `--stone-200` | a pane, a table or a tile on the page |
 | `--stone-250` | a dialog, an editor or a file in front of a pane |
 | `--stone-300` | a card or a menu on either |
-| `--stone-150` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--stone-600` |
+| `--stone-150` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--stone-600`; a window's head and its closed tabs; a switch's track |
 
 What is raised is pressed, and what is sunk is typed in. A button or a field
 that cannot be used is flat: the surface it stands on, inside a faint line.
@@ -151,8 +151,22 @@ that cannot be used is flat: the surface it stands on, inside a faint line.
 A pane on the page has no line round it: its own grey and its resting shadow
 part it from the page. What floats, a window or a menu, has a 1px line. The
 same line parts a head from what is under it, a foot from what is over it, and
-one section of a window from the next. A pane's row of column labels needs
-neither: its grey is `--stone-300`, a step over the pane.
+one section of a window from the next. A window with tabs has no line under
+its head: the head and the closed tabs are one darker sheet, and the open tab
+is the window's own grey, one page with what is under it. A pane's row of
+column labels needs no line either: its grey is `--stone-300`, a step over the pane.
+
+## Tabs and tracks
+
+Tabs hold different sections of one thing; a track switches the same content
+to another part of it, and stands under the tabs, never over them.
+
+- **Tabs.** The first tab runs to the window's edge and its word starts on the
+  window's side. The words stand one gap apart, and fewer than five stay
+  together at the start. Opening one moves no other.
+- **A track.** Two to five choices, one always chosen, each one or two words
+  and all of one width. The chosen one is raised, `--stone-400`. More than fit
+  scroll across.
 
 ## The top bar
 

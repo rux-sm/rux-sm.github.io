@@ -871,10 +871,10 @@ a.rux--header__name,
 [data-theme="rux-100"] .rux--btn:is(.rux--btn--secondary, .rux--btn--tertiary):not(:disabled):not(.rux--btn--disabled):active {
   background-color: var(--rux-button-secondary-active);
 }
-/* In the foot of a window or a dialog it is plain, words alone until the
+/* In the foot of a window, a dialog or a page it is plain, words alone until the
    pointer is on it, so the one main action is the only button there with a
    shape. */
-[data-theme="rux-100"] :is(.rux--action-set, .rux--modal-footer, .rux--dialog-footer) {
+[data-theme="rux-100"] :is(.rux--action-set, .rux--modal-footer, .rux--dialog-footer, .frame-bar) {
   --rux-button-secondary: transparent;
   --rux-button-secondary-hover: var(--rux-background-hover);
   --rux-button-secondary-active: var(--rux-background-active);

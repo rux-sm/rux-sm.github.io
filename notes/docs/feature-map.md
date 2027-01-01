@@ -56,7 +56,7 @@ a phone opens **Guided**, one step at a time.
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
 | Walk it, Print | the Document's top | — | `app.js` |
-| Steps table | the Document: Step, Action, You should see, with Example and Write down | — | `build-views.mjs` |
+| Steps table | the Document: Step, Action, You should see, with Example and Write down, a line to write on for each value, or in Rux 100 on a screen their names alone | — | `build-views.mjs` |
 | Screenshot | under its step | a log-in with Notes; a signed link for ten minutes | `data.js` |
 | If something goes wrong, Variations, Sessions used, Related | the Document, below the steps | Related is screen only | `build-views.mjs` |
 | Check the result, Sign-off, the brand block | paper only | Prepared by and Client are filled for the owner | `build-views.mjs`, `app.js` |

@@ -1,5 +1,88 @@
 /* theme.css -- what each theme changes in this app, linked after Design's
    rux-theme.css: its colours and any rule for that theme alone, each under
    a [data-theme] selector; a rule for every theme goes in overrides.css or
-   app.css. Empty is the normal state. AGENTS.md, "What must not be
-   invented". */
+   app.css. AGENTS.md, "What must not be invented". */
+
+/* ---- Rux 100 ------------------------------------------------------------------
+   Design's seven rules, which design/rules.html draws: what people open is
+   raised, tools are words alone, and space parts what a line parted. An edge
+   taken off a box is made clear rather than removed, so forced colours still
+   draw it. Printing puts another theme on the page, so paper keeps every rule. */
+
+/* A process, a topic and the place to carry on are cards. */
+[data-theme="rux-100"] :is(.notes-cards, .notes-resume, [data-group]) {
+  --rux-layer: var(--stone-350);
+  --rux-layer-hover: var(--stone-400);
+}
+[data-theme="rux-100"] :is(.notes-cards, .notes-resume, [data-group]) .rux--tile { border-inline-start: 0; box-shadow: var(--frame-shadow-rest); }
+
+/* Beside a page's white button the other is words alone, as in a window's foot. */
+[data-theme="rux-100"] .notes-go {
+  --rux-button-secondary: transparent;
+  --rux-button-secondary-hover: var(--rux-background-hover);
+  --rux-button-secondary-active: var(--rux-background-active);
+  --frame-light: transparent;
+  --frame-shadow-low: none;
+}
+
+/* A button named in a step is a small raised one, in the words' own line. */
+[data-theme="rux-100"] .notes-t-press {
+  border-color: transparent;
+  border-radius: var(--frame-radius-small);
+  background: var(--stone-400);
+  background-clip: border-box;
+  box-shadow: var(--frame-shadow-rest);
+  color: var(--rux-text-primary);
+}
+[data-theme="rux-100"] .notes-proc__n { border-color: transparent; background: var(--stone-350); }
+
+/* Space over a heading, round the facts and between rows of a list. */
+[data-theme="rux-100"] .notes-proc__facts { border-color: transparent; }
+[data-theme="rux-100"] .notes-proc__facts > div { padding-block: 0; }
+[data-theme="rux-100"] .notes-proc__h2 { border-color: transparent; padding-block-start: 1.25rem; }
+[data-theme="rux-100"] :is(.notes-card__facts, .notes-confirm) { border-color: transparent; padding-block-start: 0; }
+[data-theme="rux-100"] .notes-list { gap: 1.5rem; }
+[data-theme="rux-100"] .notes-list > li { border: 0; padding-block-end: 0; }
+[data-theme="rux-100"] :is(.notes-learn__rows, .notes-learn__rows > div, .notes-full__rows > div) { border-color: transparent; }
+
+/* A fold's words start in line with the page's, and the grey under the
+   pointer stands 16px out on either side of them. */
+[data-theme="rux-100"] .notes-pages .rux--accordion { margin-inline: -1rem; inline-size: auto; }
+[data-theme="rux-100"] .notes-pages .rux--accordion__item { border-color: transparent; }
+[data-theme="rux-100"] .notes-pages .rux--accordion__heading,
+[data-theme="rux-100"] .notes-pages .rux--accordion__heading::before { border-radius: var(--frame-radius-control); }
+
+/* What you should see, an idea's words and a picture each stand on a pane. */
+[data-theme="rux-100"] :is(.notes-step__see, .notes-type__text, .notes-picture, .notes-map__scroll) {
+  border-color: transparent;
+  border-radius: var(--frame-radius-card);
+  background: var(--stone-200);
+  background-clip: border-box;
+  box-shadow: var(--frame-shadow-rest);
+}
+/* Text to type in a step stands on the table's own 200, so it is a step over it. */
+[data-theme="rux-100"] .notes-proc__table .notes-type__text { background: var(--stone-300); }
+[data-theme="rux-100"] .notes-full__note { border-color: transparent; border-radius: var(--frame-radius-card); }
+[data-theme="rux-100"] .notes-full__code { border-radius: var(--frame-radius-card); }
+[data-theme="rux-100"] .notes-shot img { border-color: transparent; border-radius: var(--frame-radius-card); }
+
+/* A map's stops are raised on its pane. A decision has round ends, since a
+   dashed box here is an empty place. A picture's stages are parted by their
+   names, and only the boundary keeps its line. */
+[data-theme="rux-100"] .notes-map__tile {
+  border-color: transparent;
+  border-radius: var(--frame-radius-item);
+  background: var(--stone-350);
+  background-clip: border-box;
+  box-shadow: var(--frame-shadow-rest);
+}
+[data-theme="rux-100"] .notes-map__tile[data-kind="decision"] { border-style: solid; border-radius: 1.25rem; padding-inline: .875rem; }
+[data-theme="rux-100"] a.notes-map__tile:hover { background: var(--stone-400); }
+[data-theme="rux-100"] .notes-picture__stage:not([data-boundary]) { border-color: transparent; }
+
+/* Nothing can be written on a screen's lines, so what to write down is one
+   line of names, each note under its own. Guided has boxes to type in. */
+[data-theme="rux-100"] .notes-proc__writes { display: block; }
+[data-theme="rux-100"] .notes-proc__write { display: inline; }
+[data-theme="rux-100"] .notes-proc__write + .notes-proc__write::before { content: " · "; }
+[data-theme="rux-100"] .notes-proc__write-line { display: none; }

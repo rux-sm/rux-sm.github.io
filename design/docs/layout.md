@@ -146,7 +146,7 @@ is in front reads as nearer. The values are in `design/css/rux-theme.css`.
 | `--stone-150` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--stone-600`; a window's head and its closed tabs; a switch's track |
 
 `rules.html` draws what each surface means. A button in a bar is a ghost, and so
-is the one beside the main action in a window's foot. A button that cannot be
+is the one beside the main action in a window's foot or a page's. A button that cannot be
 used is its words alone, faint; a field that cannot is the surface it stands on,
 inside a faint line. A notice in its place has no line; a toast, which floats,
 has a menu's.

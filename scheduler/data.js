@@ -16412,7 +16412,8 @@
 
   /* The cell the menu acts on is marked while the menu is open, since the
      menu covers the point that was pressed: app.css draws the mark from the
-     track's `data-menu-cell` and the day in `--scheduler-menu-day`. */
+     track's `data-menu-cell`, the day in `--scheduler-menu-day` and the lane
+     pressed in `--scheduler-menu-lane`. */
   let cellMenuTrack = null;
   const unmarkCell = () => {
     cellMenuTrack?.removeAttribute('data-menu-cell');
@@ -16430,6 +16431,9 @@
     unmarkCell();
     cellMenuTrack = track;
     track.style.setProperty('--scheduler-menu-day', index);
+    const lanes = Math.max(1, Math.round(parseFloat(getComputedStyle(track).getPropertyValue('--scheduler-lanes')) || 1));
+    const lane = Math.floor((e.clientY - box.top) / (box.height / lanes));
+    track.style.setProperty('--scheduler-menu-lane', Math.min(lanes - 1, Math.max(0, lane)));
     track.setAttribute('data-menu-cell', '');
     popMenuAt(cellMenu, e);
   }

@@ -858,16 +858,18 @@ div.scheduler-row-head__num > .scheduler-row-head__num-icon { display: none; }
   -webkit-user-select: none;
   user-select: none;
 }
-/* THE CELL A RIGHT-CLICK'S MENU ACTS ON, its day on its bus's row, takes the
-   row's hover while the menu is open, since the menu covers the point
-   pressed; data.js sets `data-menu-cell` and the day's index. The bars
-   come after it, so they stand over it. */
+/* THE CELL A RIGHT-CLICK'S MENU ACTS ON is marked while the menu is open,
+   since the menu covers the point pressed: the place a one-day trip's bar
+   would fill there, in the row's hover. data.js sets `data-menu-cell`, the
+   day's index and the lane's. The bars come after it, so they stand over it. */
 .scheduler-track[data-menu-cell]::before {
   content: "";
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: calc(var(--scheduler-menu-day, 0) * var(--scheduler-day-w));
-  inline-size: var(--scheduler-day-w);
+  inset-block-start: calc(var(--scheduler-row-clear) + var(--scheduler-menu-lane, 0) * (var(--scheduler-bar-h) + var(--scheduler-lane-gap)));
+  inset-inline-start: calc(var(--scheduler-menu-day, 0) * var(--scheduler-day-w) + var(--scheduler-gap-clear));
+  inline-size: calc(var(--scheduler-day-w) - 2 * var(--scheduler-gap-clear));
+  block-size: var(--scheduler-bar-h);
+  border-radius: var(--frame-radius-item, 0);
   background: var(--rux-layer-hover);
   pointer-events: none;
 }

@@ -939,11 +939,10 @@
 @media (min-width: 42rem) {
   /* ITS BUTTONS ARE PLAIN, 32px and 8px apart, so the trips and the cards are
      all that is raised on the board. The month is the panel's title, as
-     Drivers is the other's: its glyph starts on the bus tiles' edge and the
-     fill under the pointer reaches 8px past it. */
+     Drivers is the other's: its fill under the pointer starts on the bus
+     tiles' edge, and its glyph 8px in, over theirs. */
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar .scheduler-weekbtn {
     --scheduler-weekbtn-inset: var(--rux-spacing-03);
-    margin-inline-start: calc(-1 * var(--scheduler-weekbtn-inset));
   }
   [data-theme="rux-100"] .scheduler-page:not([data-board="compact"]) .scheduler-toolbar__fleet { display: none; }
   /* A column is headed by its name alone, on its cards' edge, in the days'

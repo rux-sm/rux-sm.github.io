@@ -7,10 +7,9 @@
    writes a trip entry; the database writes an entry itself for every change
    to one of the other five, whichever app made it. This page only reads
    them. The database narrows the list by kind, by person, by time and to one
-   trip or record, and hands back fifty entries a read, so every change of a
+   trip, and hands back fifty entries a read, so every change of a
    choice asks again and Show older asks for the next fifty. `?trip=<id>` is
-   one trip's history, which the schedule's bar menu opens, and
-   `?record=<id>` one record's, which its own page opens. A row opens what it
+   one trip's history, which the schedule's bar menu opens. A row opens what it
    is about; an entry for something deleted has nothing to open.
    ========================================================================== */
 (() => {
@@ -140,7 +139,7 @@
   let asked = 0;
   const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
   const query = new URLSearchParams(location.search);
-  let oneId = query.get('trip') || query.get('record');
+  let oneId = query.get('trip');
   if (!UUID.test(oneId || '')) oneId = null;
 
   function row(h) {
@@ -196,7 +195,7 @@
     body.replaceChildren(...entries.map(row));
     if (!entries.length) {
       const tr = el('tr');
-      // One trip or record with nothing yet reads as not started, not as broken.
+      // One trip with nothing yet reads as not started, not as broken.
       const td = el('td', null, oneId ? 'No changes recorded yet.' : 'No changes here.');
       td.colSpan = 4;
       tr.appendChild(td);
@@ -204,14 +203,12 @@
     }
     $('scheduler-history-more').hidden = !more;
 
-    // The trip or record the list is narrowed to, named from its newest entry.
+    // The trip the list is narrowed to, named from its newest entry.
     $('scheduler-history-one').hidden = !oneId;
     if (oneId) {
       const h = entries[0];
       // The name first: the tag cuts a long label, and the name says most.
-      const label = !h ? 'One item' : h.kind === 'trip'
-        ? [h.customer_name || h.destination, h.trip_ref].filter(Boolean).join(' · ') || 'One trip'
-        : [h.record_name, KINDS[h.kind]?.word].filter(Boolean).join(' · ') || 'One item';
+      const label = [h?.customer_name || h?.destination, h?.trip_ref].filter(Boolean).join(' · ') || 'One trip';
       $('scheduler-history-one-label').textContent = label;
       $('scheduler-history-one-label').title = label;
     }

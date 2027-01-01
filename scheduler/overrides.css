@@ -224,8 +224,7 @@
   min-inline-size: 0;
   border-block-end: 0;
 }
-/* The head buttons of the trip editor and a record's panel, as History
-   and close, sit in the head's row rather than over its end, where Carbon
+/* The head buttons of the trip editor and a record's panel sit in the head's row rather than over its end, where Carbon
    places them, so a long title ends in its ellipsis before them however many
    there are. Scoped to those, whose head is a row; the document panel stacks
    its own. */
@@ -532,8 +531,11 @@
    Carbon's round avatar, initials and picture alike. */
 .scheduler-driver-photo :is(.rux--user-avatar, .rux--user-avatar__photo) { border-radius: 0; }
 /* The record's status stands in the head after its name, as the trip's number
-   does in the editor's. */
-.scheduler-record .rux--side-panel__header > .rux--tag { flex: none; }
+   does in the editor's, 8px clear of the close button's box. */
+.scheduler-record .rux--side-panel__header > .rux--tag {
+  flex: none;
+  margin-inline-end: var(--rux-spacing-03);
+}
 /* The fields and the trip's name stand the panel's side inset off its edge,
    while the head, the shortcut row, the tabs and the rules between sections
    run edge to edge. */

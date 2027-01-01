@@ -27,8 +27,8 @@ and the side nav is grouped. Nothing a page can do today is removed.
   the gap asks for something, as `None on file · Upload` does.
 - **A record's tabs are in one order:** Details, Contacts, Drivers, Trips,
   Documents, Maintenance, each record showing the ones it has.
-- **History and Send to chat have one place in a record's header,** a pair
-  at the end of the title's line, on every record that has them.
+- **A record's header has no History or Send to chat.** The History page
+  lists every record's changes, and the chat attaches a record itself.
 - **A status tag marks the exception.** A list where nearly every row is
   Active shows no tag on those rows and tags the Inactive ones.
 - **A warning true of most rows is said once, over the table,** with its

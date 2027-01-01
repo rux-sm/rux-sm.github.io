@@ -208,7 +208,6 @@
   function drawTitle() {
     $('scheduler-partner-h').textContent = loaded?.name || 'New partner';
     document.title = `${loaded?.name || 'New partner'} — Scheduler`;
-    pair.historyLink(loaded?.id);
     // A partner not yet saved has no papers or trips, so no tabs and no Delete.
     $('scheduler-partner-tabs').hidden = !loaded;
     drawDelete();

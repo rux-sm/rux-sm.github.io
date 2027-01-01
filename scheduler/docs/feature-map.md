@@ -39,16 +39,15 @@ record opens at `?id=`, a blank one at `?new`.
 | Forms | `print.html?form=…&trip=` | every printed form; `?trip=` alone lists a trip's forms; on a phone Back over the title, to the page that opened it, or to More | `print.js`; Back `back.js` |
 | Documents | `documents.html` | Kinds, Upload, Show old, Read under one picked certificate, medical card or licence copy, for someone with a Claude key; `?trip=&kind=` is the driver-forms view | `documents.js`, `document-status.js` |
 | QuickBooks | `quickbooks.html` | report drop zone, customer list drop zone, Invoices to import, QuickBooks names | `quickbooks.js`, `quickbooks-match.js` |
-| History | `history.html`, `?trip=`, `?record=` | What, person and when filters, Show older | `history.js` |
+| History | `history.html`, `?trip=` | What, person and when filters, Show older | `history.js` |
 | Settings | `settings.html`, `#fleet` for the Fleet tab | tabs Rates, Calendar, Trips, Fleet (Called, Vehicle types with each type's drawing or initial inside its name field and a Vehicles count, only Name and Shown on a phone, Add type), Office (QuickBooks, Claude, Open pages) | `quote.js`, `fleet-settings.js`, `vehicles.js`, `claude-connection.js`, `quickbooks-connection.js` |
 | More, in a phone's foot bar, a dot on it while a task, a waiting customer or a follow-up is due | `more.html` | To do first, with how many are due; then every page the foot bar does not hold, under People, Buses and trips, Office and Best on a computer; Trips' list is All trips there; Account in its header | `place-bar.js`; the count `to-do-due.js` |
 | To do, first in More | `to-do.html`, `?list=waiting`, `?list=follow-ups` | a switcher of three lists, each with how many are due: Tasks, the to do list with its whose menu and Add; Waiting; Follow-ups, each opening its trip | `to-do-page.js`, `to-do-list.js`, `waiting-list.js`, `follow-up.js` |
 | — | `components.html` | bar and tip samples, by address only | `components.js` |
 
-Every record panel's head is the trip editor's: the name, the status, the
-History and Send to chat icons and Close, over the editor's tab strip; a
-driver's has Close alone, and a partner's no Send to chat. Its
-Close, History, Send to chat, Save and the "Someone else changed this"
+Every record panel's head is the trip editor's: the name, a driver's or a
+vehicle's status, and Close, over the editor's tab strip. Its
+Close, Save and the "Someone else changed this"
 question are `pair.js`. Its foot is the editor's too on a driver, a vehicle
 and a customer: Reset puts back what was saved and Save saves, both grey until
 something is changed, Save lit from the start on a new one. A partner, a

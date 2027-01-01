@@ -278,7 +278,6 @@
     const name = loaded?.number ? Vehicles.label(loaded) : null;
     $('scheduler-bus-h').textContent = name || `New ${noun(1)}`;
     if (addressed) document.title = `${name || `New ${noun(1)}`} — Scheduler`;
-    pair.historyLink(loaded?.id);
     const tag = $('scheduler-bus-status-tag');
     tag.hidden = !loaded;
     if (loaded) {

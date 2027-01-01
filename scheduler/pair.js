@@ -22,8 +22,8 @@
    THE PAGE. `page({ list, one })` takes the page's two words, as in
    `customers` and `customer`, which name its element ids and its messages,
    and returns the notices, the list's search, sort and row click, the
-   fields' error states, the unsaved-changes and conflict modals, the record's
-   History link, and the staff gate at start-up.
+   fields' error states, the unsaved-changes and conflict modals, and the staff
+   gate at start-up.
 
    THE RECORD PANEL. A record list's record opens in a side panel beside the
    list, or in a window over the board. `records({ load, dirty, save,
@@ -348,41 +348,6 @@
       $(id(`${list}-notice-text`)).textContent = text || '';
     };
     const result = (kind, text) => window.SchedulerToast.report(kind, text);
-
-    /* The record's History link, in its panel's head: the History page
-       narrowed to this record. A record not saved yet has no history, so no
-       link. */
-    const historyLink = recordId => {
-      const link = $(id(`${one}-history`));
-      if (!link) return;
-      link.hidden = !recordId;
-      link.href = recordId ? `history.html?record=${encodeURIComponent(recordId)}` : 'history.html';
-      chatButton(link, recordId);
-    };
-
-    /* Send to chat, right after History in the panel's head, an icon as
-       History is: the team chat opens with this record as a link above its
-       box. Shown for a saved record once the chat
-       is on the page, which team-chat.js says when its person is read. */
-    const CHAT_KINDS = ['customer', 'contact', 'bus', 'location'];
-    let chatFor = null;
-    const chatButton = (history, recordId) => {
-      if (!CHAT_KINDS.includes(one)) return;
-      let btn = $(id(`${one}-chat`));
-      if (!btn) {
-        btn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md');
-        btn.type = 'button';
-        btn.id = id(`${one}-chat`);
-        btn.setAttribute('aria-label', 'Send to chat');
-        btn.title = 'Send to chat';
-        btn.appendChild(svgUse('#i-chat', '16', '0 0 32 32', 'rux--btn__icon'));
-        btn.addEventListener('click', () => window.SchedulerTeamChat?.share({ kind: one, id: chatFor }));
-        history.after(btn);
-        document.addEventListener('scheduler:team-chat-ready', () => { btn.hidden = !chatFor; });
-      }
-      chatFor = recordId ?? null;
-      btn.hidden = !recordId || !window.SchedulerTeamChat;
-    };
 
     // A page's Cancel and Save stack on a phone, as Carbon's stacked button
     // set does. A set in the record panel, narrower than a phone, is stacked
@@ -785,7 +750,7 @@
       }
     }
 
-    return { say, result, table, textError, areaError, comboError, guard, records, start, historyLink };
+    return { say, result, table, textError, areaError, comboError, guard, records, start };
   }
 
   window.SchedulerPair = { saveRecord, syncRows, page, $, el, svgUse, statusTag, reachCell, phoneFact, emailFact, textField, selectField, toggle, dateRange, dialogError };

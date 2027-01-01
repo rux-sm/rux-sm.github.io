@@ -3203,11 +3203,33 @@ a.rux--header__name,
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle);
 }
 /* A dialog and a side panel stand in front of a pane, so each is the window's
-   grey, a step over it. Carbon paints a side panel's parts with layer-01 by
-   name, so that is what moves. */
+   grey, a step over it, and what is in one steps from there: its first and
+   second layers are the theme's second and third. Carbon paints a side panel's
+   parts with layer-01 by name, so the numbered tokens move as well as the
+   plain ones. */
 [data-theme="rux-100"] :is(.rux--modal-container, .rux--dialog-container, .rux--side-panel) {
-  --rux-layer-01: var(--stone-250);
-  --rux-layer: var(--stone-250);
+  --rux-layer-01: var(--stone-300);
+  --rux-layer-hover-01: var(--stone-350);
+  --rux-layer-active-01: var(--stone-500);
+  --rux-layer-selected-01: var(--stone-400);
+  --rux-layer-selected-hover-01: var(--stone-500);
+  --rux-layer-accent-01: var(--stone-350);
+  --rux-layer-accent-hover-01: var(--stone-400);
+  --rux-layer-accent-active-01: var(--stone-500);
+  --rux-layer-02: var(--stone-350);
+  --rux-layer-hover-02: var(--stone-400);
+  --rux-layer-selected-02: var(--stone-500);
+  --rux-layer-accent-02: var(--stone-400);
+  --rux-layer-accent-hover-02: var(--stone-500);
+  --rux-layer-accent-active-02: var(--stone-600);
+  --rux-layer: var(--rux-layer-01);
+  --rux-layer-hover: var(--rux-layer-hover-01);
+  --rux-layer-active: var(--rux-layer-active-01);
+  --rux-layer-selected: var(--rux-layer-selected-01);
+  --rux-layer-selected-hover: var(--rux-layer-selected-hover-01);
+  --rux-layer-accent: var(--rux-layer-accent-01);
+  --rux-layer-accent-hover: var(--rux-layer-accent-hover-01);
+  --rux-layer-accent-active: var(--rux-layer-accent-active-01);
 }
 /* A menu's chosen choice stands on that selected colour, as a dropdown's
    chosen option does, where Carbon's menu marks it with its check alone,

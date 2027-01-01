@@ -24,7 +24,7 @@
 
   // Stone's, the grey, which has more jobs and so steps between.
   const GREY_JOBS = {
-    100: 'Page', 150: 'Field', 200: 'Panel', 250: 'Window', 300: 'Column labels', 350: 'Raised card, button, menu', 400: 'Under the pointer, grey tag',
+    100: 'Page', 150: 'Field', 200: 'Panel', 300: 'Window, column labels', 350: 'Raised card, button, menu', 400: 'Under the pointer, grey tag',
     500: 'Line', 600: 'Field edge', 700: 'Selected edge, light tag', 800: 'Placeholder, strong line', 900: 'Quiet words', 950: 'Tooltip, under the pointer', 1000: 'Words, tooltip',
   };
 

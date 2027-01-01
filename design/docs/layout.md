@@ -138,12 +138,11 @@ is in front reads as nearer. The values are in `design/css/rux-theme.css`.
 | Token | What it is |
 | :--- | :--- |
 | `--stone-100` | the page and the top bar, the darkest |
-| `--stone-200` | a pane, a table or a tile on the page |
-| `--stone-250` | a dialog, an editor or a file in front of a pane |
-| `--stone-300` | a pane's row of column labels; a tile in a pane or a window |
+| `--stone-200` | a pane, a table or a tile on the page; a window's head and its closed tabs |
+| `--stone-300` | a dialog, an editor or a file in front of a pane; a pane's row of column labels; a tile in a pane |
 | `--stone-350` | what is raised, over the resting shadow: a card, or a secondary or tertiary button in what a page or a window holds. A menu, over its own shadow. A grey tag on a card is `--stone-200`, since the tag's own grey is one step from the card's |
 | `--stone-400` | a raised button on a card or in a menu, and either under the pointer; the chosen choice in a track |
-| `--stone-150` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--stone-600`; a window's head and its closed tabs; a switch's track |
+| `--stone-150` | a field, the one part darker than the pane or window it is in, inside its own brighter line, `--stone-600`; a switch's track. Nothing that is only read or pressed takes it |
 
 `rules.html` draws what each surface means. A button in a bar is a ghost, and so
 is the one beside the main action in a window's foot or a page's. A button that cannot be
@@ -166,7 +165,8 @@ column labels needs no line either: its grey is `--stone-300`, a step over the p
 Tabs hold different sections of one thing; a track switches the same content
 to another part of it, and stands under the tabs, never over them.
 
-- **Tabs.** The first tab runs to the window's edge and its word starts on the
+- **Tabs.** A tab fills its row, so a button in the head over it keeps 12px
+  above and below. The first runs to the window's edge and its word starts on the
   window's side. The words stand one gap apart, and fewer than five stay
   together at the start. Opening one moves no other. 12px of the window's own
   grey stay under the row, and once the page scrolls the open tab and that

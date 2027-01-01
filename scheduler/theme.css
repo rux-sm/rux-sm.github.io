@@ -1224,8 +1224,8 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-record) .rux--side-panel,
 [data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print,
 [data-theme="rux-100"].scheduler-quote-framed body {
-  --scheduler-region: var(--stone-250);
-  --scheduler-region-hover: var(--stone-300);
+  --scheduler-region: var(--stone-300);
+  --scheduler-region-hover: var(--stone-350);
 }
 [data-theme="rux-100"] #scheduler-view-menu {
   --scheduler-region: var(--stone-350);
@@ -1324,7 +1324,11 @@
    so it takes the panel's sheet, and its rows stand on it as the panel's;
    the calculator, quote.html framed, takes it too. */
 [data-theme="rux-100"]:not([data-rux-standalone]) .scheduler-print,
-[data-theme="rux-100"].scheduler-quote-framed body { background: var(--scheduler-region); }
+[data-theme="rux-100"].scheduler-quote-framed body {
+  --rux-layer: var(--scheduler-region);
+  --rux-layer-hover: var(--scheduler-region-hover);
+  background: var(--scheduler-region);
+}
 /* The calculator's total bar is the panel's foot, solid since the sections
    scroll under it, in the panel's own colour. */
 [data-theme="rux-100"].scheduler-quote-framed .scheduler-quote-bar { background: var(--scheduler-region); }
@@ -1335,7 +1339,7 @@
   background-color: var(--rux-layer);
 }
 /* A WINDOW WITH TABS IS A FOLDER. Its head and the row of tabs under it are
-   one sheet, a step under the window's, with no line between them, and the
+   one sheet, the panel's grey, with no line between them, and the
    open tab is the window's own grey, so it and what is under it are one page
    standing in front. The tab is lit along its top and casts a card's shadow,
    as a card does. A tab under the pointer lightens and its word keeps its
@@ -1343,7 +1347,7 @@
    as a new record's are, keeps the window's grey for its head and the line
    under it. */
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) .rux--side-panel:has(:is(#scheduler-panel-switch, .scheduler-record-switch):not([hidden])) :is(.rux--side-panel__header, .rux--side-panel__title, .scheduler-presence-note) {
-  background-color: var(--stone-150);
+  background-color: var(--stone-200);
   border-block-end-width: 0;
 }
 /* The head is darker than its window, so its corners are the window's own,
@@ -1356,8 +1360,6 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tab--list { isolation: isolate; }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item {
   flex: none;
-  align-self: flex-end;
-  block-size: calc(100% - var(--rux-spacing-02));
   padding-inline: var(--rux-spacing-05);
   border-start-start-radius: var(--frame-radius-card);
   border-start-end-radius: var(--frame-radius-card);
@@ -1376,7 +1378,7 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
   z-index: -1;
   background-color: transparent;
-  box-shadow: var(--frame-shadow-rest), 0 0 0 100vmax var(--stone-150);
+  box-shadow: var(--frame-shadow-rest), 0 0 0 100vmax var(--stone-200);
 }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label { color: var(--rux-text-primary); }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch):not(:has(> .scheduler-panel-legs:not([hidden]))) { padding-block-end: var(--rux-spacing-04); }

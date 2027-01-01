@@ -138,7 +138,7 @@ is in front reads as nearer. The values are in `design/css/rux-theme.css`.
 | Token | What it is |
 | :--- | :--- |
 | `--stone-100` | the page and the top bar, the darkest |
-| `--stone-200` | a pane, a table or a tile on the page; a window's head and its closed tabs |
+| `--stone-200` | a pane, a table or a tile on the page; the head of a window with tabs |
 | `--stone-300` | a dialog, an editor or a file in front of a pane; a pane's row of column labels; a tile in a pane |
 | `--stone-350` | what is raised, over the resting shadow: a card, or a secondary or tertiary button in what a page or a window holds. A menu, over its own shadow. A grey tag on a card is `--stone-200`, since the tag's own grey is one step from the card's |
 | `--stone-400` | a raised button on a card or in a menu, and either under the pointer; the chosen choice in a track |
@@ -156,8 +156,8 @@ A pane on the page has no line round it: its own grey and its resting shadow
 part it from the page. What floats, a window or a menu, has a 1px line. The
 same line parts a head from what is under it, a foot from what is over it, and
 one section of a window from the next. A window with tabs has no line under
-its head: the head and the closed tabs are one darker sheet, and the open tab
-is the window's own grey, one page with what is under it. A pane's row of
+its head: the head is darker, and the open tab is the window's own grey, one
+page with what is under it. A pane's row of
 column labels needs no line either: its grey is `--stone-300`, a step over the pane.
 
 ## Tabs and tracks
@@ -165,12 +165,14 @@ column labels needs no line either: its grey is `--stone-300`, a step over the p
 Tabs hold different sections of one thing; a track switches the same content
 to another part of it, and stands under the tabs, never over them.
 
-- **Tabs.** The open tab is flat, told by its grey alone, since only content is
-  raised. A tab fills its row, so a button in the head over it keeps 12px
+- **Tabs.** Each tab is a flat shape, since only content is raised, 2px from the
+  next. A closed one is half way from the head's grey to the window's, which is
+  the open one's. A tab fills its row, so a button in the head over it keeps 12px
   above and below. The first runs to the window's edge and its word starts on the
-  window's side. The words stand one gap apart, and fewer than five stay
-  together at the start. Opening one moves no other. 12px of the window's own
-  grey stay under the row, and once the page scrolls the open tab and that
+  window's side. Every window's tabs stand together at the start, each
+  its word's width and 16px either side, and fill the row only where they would
+  end just short of the other edge or past it. Opening one moves no other. 12px of the window's own
+  grey stay under the row, and once the page scrolls the tabs and that
   strip are one piece of glass.
 - **A track.** Carbon's content switcher, at its own three heights. Two to
   five choices, one always chosen, each one or two words in the middle of its

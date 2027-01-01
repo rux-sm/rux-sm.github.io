@@ -165,7 +165,8 @@ column labels needs no line either: its grey is `--stone-300`, a step over the p
 Tabs hold different sections of one thing; a track switches the same content
 to another part of it, and stands under the tabs, never over them.
 
-- **Tabs.** A tab fills its row, so a button in the head over it keeps 12px
+- **Tabs.** The open tab is flat, told by its grey alone, since only content is
+  raised. A tab fills its row, so a button in the head over it keeps 12px
   above and below. The first runs to the window's edge and its word starts on the
   window's side. The words stand one gap apart, and fewer than five stay
   together at the start. Opening one moves no other. 12px of the window's own

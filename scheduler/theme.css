@@ -1340,9 +1340,9 @@
 }
 /* A WINDOW WITH TABS IS A FOLDER. Its head and the row of tabs under it are
    one sheet, the panel's grey, with no line between them, and the
-   open tab is the window's own grey, so it and what is under it are one page
-   standing in front. The tab is lit along its top and casts a card's shadow,
-   as a card does. A tab under the pointer lightens and its word keeps its
+   open tab is the window's own grey, so it and what is under it are one
+   page. It is flat, with no light on its edge and no shadow, since only
+   content is raised. A tab under the pointer lightens and its word keeps its
    colour; one that cannot be used does not. A window whose tabs are hidden,
    as a new record's are, keeps the window's grey for its head and the line
    under it. */
@@ -1378,7 +1378,7 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
   z-index: -1;
   background-color: transparent;
-  box-shadow: var(--frame-shadow-rest), 0 0 0 100vmax var(--stone-200);
+  box-shadow: 0 0 0 100vmax var(--stone-200);
 }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label { color: var(--rux-text-primary); }
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-record) :is(#scheduler-panel-switch, .scheduler-record-switch):not(:has(> .scheduler-panel-legs:not([hidden]))) { padding-block-end: var(--rux-spacing-04); }

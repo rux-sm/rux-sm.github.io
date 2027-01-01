@@ -530,12 +530,16 @@
 /* The driver's photo on their record is square, as an ID card's is, not
    Carbon's round avatar, initials and picture alike. */
 .scheduler-driver-photo :is(.rux--user-avatar, .rux--user-avatar__photo) { border-radius: 0; }
-/* The record's status stands in the head after its name, as the trip's number
-   does in the editor's, 8px clear of the close button's box. */
+/* A record's status stands 12px after its name, shown only when it is not the
+   usual one. A long name ends in its ellipsis before it, and the tag ends at
+   least 8px before the close button's box. */
+.scheduler-record .rux--side-panel__title:has(+ .rux--tag:not([hidden])) { flex: 0 1 auto; }
+.scheduler-record .rux--side-panel__title:has(+ .rux--tag:not([hidden])) .rux--side-panel__title-text { padding-inline-end: 0; }
 .scheduler-record .rux--side-panel__header > .rux--tag {
   flex: none;
-  margin-inline-end: var(--rux-spacing-03);
+  margin-inline: var(--rux-spacing-04) auto;
 }
+.scheduler-record .rux--side-panel__header > .rux--tag + .rux--side-panel__decorator-and-close { margin-inline-start: var(--rux-spacing-03); }
 /* The fields and the trip's name stand the panel's side inset off its edge,
    while the head, the shortcut row, the tabs and the rules between sections
    run edge to edge. */

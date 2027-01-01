@@ -46,7 +46,7 @@ record opens at `?id=`, a blank one at `?new`.
 | — | `components.html` | bar and tip samples, by address only | `components.js` |
 
 Every record panel's head is the trip editor's: the name, a driver's or a
-vehicle's status, and Close, over the editor's tab strip. Its
+vehicle's status beside it when it is not Active, and Close, over the editor's tab strip. Its
 Close, Save and the "Someone else changed this"
 question are `pair.js`. Its foot is the editor's too on a driver, a vehicle
 and a customer: Reset puts back what was saved and Save saves, both grey until

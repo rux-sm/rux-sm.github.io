@@ -122,8 +122,9 @@
     if (!isActive(b)) return 'inactive';
     return outOn(windows, iso(today())) ? 'out' : 'active';
   }
+  // Active is the usual one and is never drawn as a tag, so it has no colour.
   const STATE = {
-    active: { label: 'Active', colour: 'rux--tag--green' },
+    active: { label: 'Active' },
     out: { label: 'Out of service', colour: 'rux--tag--magenta' },
     inactive: { label: 'Inactive', colour: 'rux--tag--gray' },
   };
@@ -279,9 +280,9 @@
     $('scheduler-bus-h').textContent = name || `New ${noun(1)}`;
     if (addressed) document.title = `${name || `New ${noun(1)}`} — Scheduler`;
     const tag = $('scheduler-bus-status-tag');
-    tag.hidden = !loaded;
-    if (loaded) {
-      const where = state(loaded, out);
+    const where = loaded ? state(loaded, out) : 'active';
+    tag.hidden = where === 'active';
+    if (where !== 'active') {
       tag.className = `rux--tag ${STATE[where].colour}`;
       tag.querySelector('.rux--tag__label').textContent = STATE[where].label;
     }

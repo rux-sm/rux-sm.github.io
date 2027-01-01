@@ -286,13 +286,7 @@
     const name = loaded?.name;
     $('scheduler-driver-h').textContent = name || 'New driver';
     if (addressed) document.title = `${name || 'New driver'} — Scheduler`;
-    const tag = $('scheduler-driver-status');
-    tag.hidden = !loaded;
-    if (loaded) {
-      const active = loaded.status === 'active';
-      tag.className = active ? 'rux--tag rux--tag--green' : 'rux--tag rux--tag--gray';
-      tag.querySelector('.rux--tag__label').textContent = active ? 'Active' : 'Inactive';
-    }
+    $('scheduler-driver-status').hidden = !loaded || loaded.status === 'active';
     paintAvatar($('scheduler-driver-photo'), name || '', loaded?.photo_path, 'xl');
     $('scheduler-driver-photo-remove').hidden = !loaded?.photo_path;
     $('scheduler-driver-photo-help').hidden = !!loaded;

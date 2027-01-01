@@ -2170,15 +2170,18 @@ a.rux--header__name,
    menu, the lists and the calendar are placed by CSS, under or over their
    trigger, so their space is a transparent band above and below the surface
    instead: the fill and the ring stop at the band, and the corners are 8px
-   taller to keep their shape inside it. Their shadow is the menu's drawn 8px
-   in on every side, so it falls from the fill and not from the band. Carbon's
-   tab joining an overflow menu to its trigger would fill the band, so it goes. */
+   taller to keep their shape inside it. Their shadow is a filter, as a
+   popover's is, so it falls from the fill: a box's shadow is never drawn under
+   its own border, which would leave the band bare. Carbon's tab joining an
+   overflow menu to its trigger would fill the band, so it goes. */
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) {
   --float-gap: 8px;
 }
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   border-block: 8px solid transparent;
   background-clip: padding-box;
+  box-shadow: none;
+  filter: var(--frame-shadow-menu-filter);
 }
 :is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--overflow-menu-options, .rux--list-box__menu) {
   border-radius: 12px / 20px;
@@ -2190,14 +2193,11 @@ a.rux--header__name,
 [data-theme="ant-dark"] .rux--menu {
   box-shadow: var(--frame-shadow-menu);
 }
-[data-theme="ant-dark"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
-  box-shadow: var(--frame-shadow-menu-inset);
-}
 :is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--menu {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), var(--frame-shadow-menu);
 }
 :is([data-theme="geist-dark"], [data-theme^="apple-"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), var(--frame-shadow-menu-inset);
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02);
 }
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"], [data-theme="rux-100"]) .rux--overflow-menu-options:not(.rux--breadcrumb-menu-options)::after {
   display: none;
@@ -3190,8 +3190,8 @@ a.rux--header__name,
 /* Each wears a 1px ring in that line inside its edge, as Geist edges every
    floating surface, so a menu still stands off what it opens over, a panel,
    a tile or a trip, and its edge is level with its button's. Carbon's sizes
-   stay, and the shadow is the theme's menu shadow. A popover's shadow is on
-   its frame, so its surface wears the ring alone; a high-contrast one is the
+   stay, and the shadow is the theme's menu shadow. A list's is the filter all
+   the floating themes give it, and a popover's is on its frame, so its surface wears the ring alone; a high-contrast one is the
    inverse surface, which stands off everything without a line. */
 [data-theme="rux-100"] .rux--popover-container:not(.rux--popover--high-contrast) > .rux--popover > .rux--popover-content {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle);
@@ -3200,7 +3200,7 @@ a.rux--header__name,
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle), var(--frame-shadow-menu);
 }
 [data-theme="rux-100"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle), var(--frame-shadow-menu-inset);
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle);
 }
 /* A dialog and a side panel stand in front of a pane, so each is the window's
    grey, a step over it. Carbon paints a side panel's parts with layer-01 by

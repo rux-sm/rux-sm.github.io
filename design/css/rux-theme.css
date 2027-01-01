@@ -107,13 +107,12 @@
   theme that rounds, each value is deeper than the last. In Carbon's own
   themes and Gray 110 all three are Carbon's one shadow, the low one: there
   a menu joins its button, so a deeper one would fall across the button, and
-  nothing under a menu may cast a deeper one than it does. A list placed by
-  CSS keeps its space from its field as a clear band, so it takes
-  `--frame-shadow-menu-inset`, the menu's drawn 8px in. A popover's shadow
-  follows its caret, so it is a filter, `--frame-shadow-menu-filter`: the
-  menu's again, each blur halved, because a filter's blur spreads twice as
-  far as a box's. Each value is declared on every theme zone, so it reads
-  that zone's shadow colour. Rux 100's toast takes the menu's, since it is a
+  nothing under a menu may cast a deeper one than it does. A popover's shadow
+  follows its caret, and that of a list placed by CSS follows its fill inside
+  the clear band it keeps from its field, so each is a filter,
+  `--frame-shadow-menu-filter`: the menu's again, each blur halved, because a
+  filter's blur spreads twice as far as a box's. Each value is declared on
+  every theme zone, so it reads that zone's shadow colour. Rux 100's toast takes the menu's, since it is a
   dark card over a dark page. Rux 100 alone has a fourth level,
   `--frame-shadow-rest`, for a pane or a card at rest, read only by rules
   that name it. The line of light along its top is `--frame-light`, which a
@@ -268,7 +267,6 @@
   --frame-shadow-lifted: 0 10px 28px var(--rux-shadow);
   --frame-shadow-menu: 0 4px 12px var(--rux-shadow), 0 16px 48px var(--rux-shadow);
   --frame-shadow-menu-filter: drop-shadow(0 4px 6px var(--rux-shadow)) drop-shadow(0 16px 24px var(--rux-shadow));
-  --frame-shadow-menu-inset: 0 4px 12px -8px var(--rux-shadow), 0 16px 48px -8px var(--rux-shadow);
 }
 
 /* the gold tag (see THE GOLD TAG above) */

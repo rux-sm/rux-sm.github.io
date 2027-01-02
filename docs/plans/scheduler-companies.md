@@ -83,11 +83,10 @@ whether the account has a staff profile, not which company it belongs to.
 
 ## Questions
 
-- What is the Scheduler called as a product, and at what address? It can
-  be a page of the Rux site, as [site-address.md](site-address.md) plans,
-  or have a name and domain of its own. The answer decides the log-in
-  emails, the link pages' address and the move in
-  [site-address.md](site-address.md).
+- Does the product need a domain of its own? It is called Ruxio Fleet, and
+  [fleet-for-any-business.md](fleet-for-any-business.md) moves it to
+  ruxio.net/fleet/. A domain of its own would change the log-in emails and
+  the link pages' address again.
 - Should the Scheduler's code move to a private repository? While it is in
   this public one, anyone can copy it. A private repository can't publish
   through GitHub Pages on a free account; Cloudflare Pages can, and

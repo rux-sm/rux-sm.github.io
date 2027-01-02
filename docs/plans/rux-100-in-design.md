@@ -30,6 +30,13 @@ Scheduler part's scattered rules into one place is that plan's task.
 - **The Scheduler's own parts stay,** under `scheduler-`: a trip bar, a bus
   or driver tile, the roster, the week, a tip card. Their Rux 100 rules
   read the theme's colours by name, which is what a theme's rule does.
+- **Raised is for what a section is about, one kind to a section,** as a
+  window has one white button. A card is raised when it is one item of what
+  the section lists, a trip, a bus, a stop, a payment, a process, and shows
+  that item's own facts. A tile that only names a place to go, a group of
+  fields, a notice and a figure are flat. A table's rows are flat, since
+  the table is the pane. Nothing raised holds another card, and a button in
+  a card is the one raised thing in it.
 - **No new token.** A raised card is `--rux-layer-03` under
   `--frame-shadow-rest`. A pane is `--rux-layer-01` with the surface corner
   and the same shadow.
@@ -50,25 +57,21 @@ Scheduler part's scattered rules into one place is that plan's task.
    the content. Suggested: in Rux 100 a nav that stands open is a pane, as
    Games' rail is, and Games uses Design's. A picture of Notes both ways
    comes before the build.
-2. **Is every tile raised?** `rules.html` says content stands up;
-   `layout.md` says a tile on the page is flat. Notes raises its tiles and
-   Home and Design do not. Suggested: a tile a person presses or reads is
-   raised everywhere, and `layout.md` is corrected.
-3. **Is white kept for the main action alone?** Games shows Play and the
+2. **Is white kept for the main action alone?** Games shows Play and the
    chosen filter both in white. Suggested: what is chosen is grey, as the
    choice in a track is, and white is the one button.
-4. **Is an underline only for a link in a sentence?** Every word on a
+3. **Is an underline only for a link in a sentence?** Every word on a
    Design tile is underlined. Suggested: a tile, a row and a button are
    shapes already and take none.
-5. **What is a page's title?** It is 42px light in Design, 32px regular in
+4. **What is a page's title?** It is 42px light in Design, 32px regular in
    Notes and 16px semibold in a Scheduler pane. Suggested: a page's title
    32px regular, a pane's or window's 16px semibold, and a nav's rows
    regular with the current one semibold.
-6. **What marks a problem on a red trip?** The red update mark sits on a
+5. **What marks a problem on a red trip?** The red update mark sits on a
    red bar. Suggested: on a trip in a colour the mark is white or gold, and
    a second sign, a word or a shape, says what red and green say, for a
    person who cannot tell them apart.
-7. **Is the editor's legs switch Carbon's content switcher?** It is built
+6. **Is the editor's legs switch Carbon's content switcher?** It is built
    from tags and styled as a track in the Scheduler, while Design styles
    the content switcher as the same track. Suggested: yes, one track.
 
@@ -84,8 +87,10 @@ Scheduler part's scattered rules into one place is that plan's task.
       which gain the resting shadow.
 - [ ] Design: a head's controls. Move the rounded themes' rule for a pane's
       or a window's head: 32px controls, 12px round them, 8px apart.
-- [ ] Design: the raised card. Raise `rux--tile` in Rux 100, and delete
-      Notes' rule and the Scheduler's for a tile in a window.
+- [ ] Design: the raised card. Give `rux-frame.css` a card, raised in Rux
+      100, that a page puts on an item; Carbon's own card takes the same
+      look, and a tile alone stays flat. Delete Notes' rule and the
+      Scheduler's that raises every tile in a window, and mark the items.
 - [ ] Design: the top bar's surfaces, which the Scheduler re-sets on
       `rux--header`.
 - [ ] Design: the small parts. An avatar's corner, a notification's button
@@ -97,9 +102,10 @@ Scheduler part's scattered rules into one place is that plan's task.
       ten rules name a class no page or script writes.
 - [ ] Scheduler: give the six fixed corners in `app.css` a corner token, or
       say beside each that it is round by its shape.
-- [ ] Notes, Design's pages and Home: cards 16px apart, and each question's
-      answer applied.
-- [ ] Games: the chosen filter and the rail, once questions 1 and 3 are
+- [ ] Notes, Design's pages and Home: cards 16px apart, each question's
+      answer applied, and the card on what is an item: a process in Notes,
+      and no tile on Home or Design's front page, which only name places.
+- [ ] Games: the chosen filter and the rail, once questions 1 and 2 are
       answered.
 - [ ] `rules.html` and `layout.md`: add the rules the answers make, each
       drawn as the seven are.

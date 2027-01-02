@@ -256,8 +256,11 @@ export function check(root, opts = {}) {
     const resources = new Set();
     for (const m of html.matchAll(RESOURCE))
       for (const a of m[2].matchAll(/\b(?:href|src)="([^"]*)"/g)) resources.add(a[1]);
-    for (const m of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
-      const raw = m[1];
+    // A file an element's own style draws is one too, as the header's icon is:
+    // a mask that is missing paints a plain square, or nothing.
+    const drawn = [...html.matchAll(/\bstyle="[^"]*?url\(([^)"']+)\)/g)].map(m => m[1]);
+    for (const raw of drawn) resources.add(raw);
+    for (const raw of [...[...html.matchAll(/\b(?:href|src)="([^"]*)"/g)].map(m => m[1]), ...drawn]) {
       let base = dir, path = raw;
       if (raw.startsWith('/') && !raw.startsWith('//')) {
         if (!resources.has(raw)) continue;              // navigation, as before
@@ -329,7 +332,7 @@ function report(root, r) {
       ds: `design from ${r.dsFrom}`,
       classes: `${r.classUses} uses resolve against ${r.defined} compiled${r.gameUses ? `, and ${r.gameUses} of a game- or frame- class against Design's sheet for it` : ''}`,
       tokens: `${r.tokenUses} var(--rux-*) reads resolve`,
-      files: `every relative href and src on ${r.pages.length} page${r.pages.length === 1 ? '' : 's'} exists${r.absolute - r.unresolvable > 0 ? `, and ${r.absolute - r.unresolvable} root-absolute resource${r.absolute - r.unresolvable === 1 ? '' : 's'}` : ''}`,
+      files: `every relative href, src and styled file on ${r.pages.length} page${r.pages.length === 1 ? '' : 's'} exists${r.absolute - r.unresolvable > 0 ? `, and ${r.absolute - r.unresolvable} root-absolute resource${r.absolute - r.unresolvable === 1 ? '' : 's'}` : ''}`,
       sprite: r.symbols ? `${r.symbols} inlined symbol${r.symbols === 1 ? '' : 's'} match the sprite Design ships` : 'no page inlines a symbol',
       ids: 'unique, and every reference to one resolves',
     })[rule]}`);
@@ -439,6 +442,7 @@ function selfTest() {
     ['classes: no game sheet in Design', 'classes', () => rmSync(join(away, 'css/rux-game.css'))],
     ['tokens', 'tokens', () => w('theme.css', '[data-theme=white]{color:var(--rux-unknown)}')],
     ['files', 'files', () => w('page.html', '<html><body><img src="missing.svg"></body></html>')],
+    ['files: an icon in a style', 'files', () => w('page.html', '<html><body><span style="mask-image:url(missing.svg)"></span></body></html>')],
     ['ids: dangling aria-controls', 'ids', () => w('page.html', '<html><body><button aria-controls="nowhere">x</button></body></html>')],
     ['ids: duplicate', 'ids', () => w('page.html', '<html><body><i id="a"></i><i id="a"></i></body></html>')],
     ['ids: dangling #fragment', 'ids', () => w('page.html', '<html><body><a href="#gone">x</a></body></html>')],

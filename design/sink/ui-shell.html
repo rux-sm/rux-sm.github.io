@@ -68,7 +68,10 @@
     <header class="rux--header" style="position:absolute" aria-label="Ruxio Design">
       <a class="rux--skip-to-content" href="#ui-shell">Skip to main content</a>
       <button type="button" class="rux--header__action rux--header__menu-trigger rux--header__menu-toggle" aria-label="Open menu" aria-expanded="true"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-menu"/></svg></button>
-      <a class="rux--header__name" href="#ui-shell"><span class="rux--header__name--prefix">Ruxio</span>&nbsp;Design</a>
+      <!-- AN APP'S NAME is its icon and its plain name, the icon a mask over the
+           name's colour (css/rux-overrides.css). The specimens below keep
+           Carbon's prefix. -->
+      <a class="rux--header__name" href="#ui-shell"><span aria-hidden="true" style="mask-image:url(brand/icon.svg)"></span>Design</a>
       <nav class="rux--header__nav" aria-label="Ruxio Design">
         <ul class="rux--header__menu-bar">
           <li>

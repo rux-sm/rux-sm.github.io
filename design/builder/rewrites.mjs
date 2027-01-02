@@ -62,7 +62,7 @@ function content(lines, a) {
   return lines.map(l => {
     l = l.replace(/^<html lang="en" data-theme="[a-z0-9-]+">/, () => `<html lang="en" data-theme="${theme}">`);
     l = l.replace(/<title>[^<]*<\/title>/, () => `<title>${T}</title>`);
-    l = l.replace('name--prefix">Ruxio</span>&nbsp;Design', () => `name--prefix">${P}</span>&nbsp;${N}`);
+    l = l.replace('brand/icon.svg)"></span>Design</a>', () => `brand/icon.svg)"></span>${N}</a>`);
     l = l.split('aria-label="Ruxio Design"').join(`aria-label="${P} ${N}"`);
     // The grid's width. Anchored on the two-space indent every template's
     // outer grid opens at, so a nested `rux--css-grid-column` is never touched;
@@ -88,6 +88,7 @@ export function exportPage(templateHtml, answers = {}) {
   // because that is where the script's own -e sits, and this function
   // reproduces it line for line.
   lines = everywhere(lines, '"../brand/', '"brand/');
+  lines = everywhere(lines, 'url(../brand/', 'url(brand/');
   lines = everywhere(lines, '"../assets/', '"/design/assets/');
   lines = everywhere(lines, '"../js/', '"/design/js/');
   lines = content(lines, answers);
@@ -120,6 +121,7 @@ export function previewPage(templateHtml, answers = {}, root = '') {
   lines = firstPerLine(lines, '"../css/rux-theme.css"', `"${root}css/rux-theme.css"`);
   lines = firstPerLine(lines, '"../css/rux-overrides.css"', `"${root}css/rux-overrides.css"`);
   lines = everywhere(lines, '"../brand/', `"${root}brand/`);
+  lines = everywhere(lines, 'url(../brand/', `url(${root}brand/`);
   lines = everywhere(lines, '"../assets/', `"${root}assets/`);
   lines = everywhere(lines, '"../js/', `"${root}js/`);
   lines = content(lines, answers);

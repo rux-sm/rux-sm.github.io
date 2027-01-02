@@ -62,8 +62,7 @@
   // handed over as `--app-icon`, which overrides.css masks over that colour,
   // and only the file's alpha is read.
   // docs/app-icons.md is how one is chosen, and the check fails an app that
-  // has none. The header logo stays an <img>: the header has one
-  // colour to carry.
+  // has none. The header's icon is the same file, masked the same way.
   const list = document.getElementById('app-list');
   if (list) list.innerHTML = apps.filter(a => !current(a)).map((a, i) =>
     `<li><a class="rux--tile rux--tile--clickable" href="${esc(a.path)}"${i < 9 ? ` aria-keyshortcuts="${i + 1}"` : ''}>`

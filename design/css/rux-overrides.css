@@ -455,6 +455,26 @@ a.rux--header__name,
 @supports (inline-size: calc-size(fit-content, round(up, size, 1px))) {
   a.rux--header__name { inline-size: calc-size(fit-content, round(up, size, 1px)); }
 }
+/* THE NAME IS THE APP'S ICON AND ITS PLAIN NAME. The icon is the app's own
+   `brand/icon.svg` at the header's 20px, 8px before the name, painted in the
+   name's colour: an empty span, hidden from a screen reader, whose style
+   names the file as its mask, so a page keeps no copy of the drawing. */
+a.rux--header__name > span[aria-hidden] {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin-inline-end: var(--rux-spacing-03);
+  background: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+/* THE NAME STANDS 8PX AFTER A MENU BUTTON WHEREVER ONE IS SHOWN. Carbon
+   closes its 16px to 8px only where the button never hides, so a page whose
+   nav stands open from 66rem set its name wider than the rest below that. */
+@media (max-width: 65.98rem) {
+  .rux--header__menu-toggle ~ .rux--header__name { padding-inline-start: var(--rux-spacing-03); }
+}
 /* ON A PHONE THE NAME GIVES WAY. Where an app's bar holds more than a
    phone is wide, the name shrinks rather than push the right-hand group off
    the screen; it keeps Carbon's 16px from that group, and what it holds may

@@ -6,14 +6,14 @@ type: plan
 
 ## Goal
 
-The Scheduler becomes **Ruxio Fleet**, at `/fleet/`, and every app's header
-shows its own icon and plain name. An office picks what kind of business it is,
+The Scheduler becomes **Ruxio Fleet**, at `/fleet/`, its header showing its
+icon and plain name as every other app's does. An office picks what kind of business it is,
 and sees only the features and words that business uses. The charter office
 that uses it today sees the new name and no other change.
 
 Three parts, in this order, each useful by itself:
 
-1. **The name:** every app's header, and Fleet's address, folder and words.
+1. **The name:** the header, address, folder and words.
 2. **The switches:** features that turn off, and a kind of business that sets
    them.
 3. **What other businesses need** that the app cannot do yet.
@@ -29,10 +29,8 @@ lets more than one company use the app, with its own logo, address and terms.
 - **The app is Ruxio Fleet, its one word `fleet`,** because it suits any
   business with vehicles. Folder, address, class prefix and commit scope
   follow it, as AGENTS.md's Names asks.
-- **Every app's header is its icon and its plain name,** such as a bus and
-  Fleet, because the icon tells the apps apart and the short name leaves room.
-  The icon is the app's `icon.svg` at 20px in the text color. Home is the house
-  and Ruxio.
+- **The header is the bus and Fleet,** the icon and plain name every other app
+  has, by the same part of Design.
 - **Ruxio is said in full on the log-in page,** the bus and Ruxio Fleet on
   Fleet's, because the headers inside no longer say it.
 - **A company's logo follows the app's name, after a thin line,** so the name
@@ -141,10 +139,6 @@ should see nothing of it.
 
 ### Part 1: the name
 
-- [ ] Give every app but the Scheduler the new header, as one Design part for
-      the icon and its name, and say it in AGENTS.md's Names. Make the gap after
-      ☰ the same in all of them, since on a phone Notes, Money and Design stand
-      wider than Games. Check all eight in every theme, wide and on a phone.
 - [ ] Draw Sevens a bolder icon, because its small 7 is faint at 20px, and let
       rux pick it from pictures.
 - [ ] With no other session working and every trip's driver page quiet, rename

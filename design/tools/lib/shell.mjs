@@ -153,7 +153,7 @@ export function shell(current) {
   return `<header class="rux--header" data-theme="g100" aria-label="Ruxio Design">
   <a class="rux--skip-to-content" href="#main-content">Skip to main content</a>
   <button type="button" class="rux--header__action rux--header__menu-trigger rux--header__menu-toggle rux--header__menu-toggle__hidden" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-menu"/></svg></button>
-  <a class="rux--header__name" href="./"><span class="rux--header__name--prefix">Ruxio</span>&nbsp;Design</a>
+  <a class="rux--header__name" href="./"><span aria-hidden="true" style="mask-image:url(brand/icon.svg)"></span>Design</a>
   <div class="rux--header__global">
 ${accountAction()}
   </div>

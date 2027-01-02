@@ -178,16 +178,18 @@ the older words in its table, function and bucket names, such as
 | App | Folder and address | Header | Class prefix | Commit scope |
 | :--- | :--- | :--- | :--- | :--- |
 | Home | `/` | Ruxio | none | `home` |
-| Design | `design/` | Ruxio Design | `rux--` | `design` |
-| Notes | `notes/` | Ruxio Notes | `notes-` | `notes` |
+| Design | `design/` | Design | `rux--` | `design` |
+| Notes | `notes/` | Notes | `notes-` | `notes` |
 | Scheduler | `scheduler/` | the company logo, alone | `scheduler-` | `scheduler` |
 | Website | the `escamillatourbuses` repository | the company logo, with its page links | `website-` | `website` |
-| Pixels | `pixels/` | Ruxio Pixels on a wide screen, a bar of places below it | `pixels-` | `pixels` |
-| Sevens | `sevens/` | Ruxio Sevens | `sevens-` | `sevens` |
-| Money | `money/` | Ruxio Money | `money-` | `money` |
-| Games | `games/` | Ruxio Games | `games-` | `games` |
-| Paint | `paint/` | Ruxio Paint | `paint-` | `paint` |
+| Pixels | `pixels/` | Pixels on a wide screen, a bar of places below it | `pixels-` | `pixels` |
+| Sevens | `sevens/` | Sevens | `sevens-` | `sevens` |
+| Money | `money/` | Money | `money-` | `money` |
+| Games | `games/` | Games | `games-` | `games` |
+| Paint | `paint/` | Paint | `paint-` | `paint` |
 
+- **A header shows the app's icon, then the name above,** the icon from its
+  `brand/icon.svg`, as `design/docs/composing-pages.md` writes it.
 - **`game-` and `frame-` are no app's prefix.** They are Design's shared
   sheets, the games' and the page frame's, which an app links beside its own
   classes, as Pixels links the games' and Notes the frame's.

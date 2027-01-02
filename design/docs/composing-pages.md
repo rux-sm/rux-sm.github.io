@@ -178,6 +178,14 @@ past a nav that is closed.
 the persistent shell, so the gate reports 8px against 16. That is the rule
 working, not a defect.
 
+### 3.3b The header's name is the app's icon and its plain name
+
+`<a class="rux--header__name" href="./"><span aria-hidden="true" style="mask-image:url(brand/icon.svg)"></span>Notes</a>`
+
+The span names the app's own `brand/icon.svg`, by a path from the page, and
+`css/rux-overrides.css` sizes it and paints it in the name's colour. Ruxio is
+not said in the header; Home's alone is the house and Ruxio.
+
 ### 3.4 The sprite must be inlined into every page
 
 Referencing `../assets/icons.svg#i-name` from a `<use>` **fails silently**:

@@ -6,14 +6,14 @@ type: plan
 
 ## Goal
 
-The Scheduler becomes **Ruxio Fleet**, at `/fleet/`, with its name in the
-header as every other app has. An office picks what kind of business it is,
+The Scheduler becomes **Ruxio Fleet**, at `/fleet/`, and every app's header
+shows its own icon and plain name. An office picks what kind of business it is,
 and sees only the features and words that business uses. The charter office
 that uses it today sees the new name and no other change.
 
 Three parts, in this order, each useful by itself:
 
-1. **The name:** header, address, folder and words.
+1. **The name:** every app's header, and Fleet's address, folder and words.
 2. **The switches:** features that turn off, and a kind of business that sets
    them.
 3. **What other businesses need** that the app cannot do yet.
@@ -29,8 +29,18 @@ lets more than one company use the app, with its own logo, address and terms.
 - **The app is Ruxio Fleet, its one word `fleet`,** because it suits any
   business with vehicles. Folder, address, class prefix and commit scope
   follow it, as AGENTS.md's Names asks.
-- **The header is ☰, Ruxio Fleet, then the company's logo.** Below 42rem the
-  logo goes, because the buttons leave no room for both.
+- **Every app's header is its icon and its plain name,** such as a bus and
+  Fleet, because the icon tells the apps apart and the short name leaves room.
+  The icon is the app's `icon.svg` at 20px in the text color. Home is the house
+  and Ruxio.
+- **Ruxio is said in full on the log-in page,** the bus and Ruxio Fleet on
+  Fleet's, because the headers inside no longer say it.
+- **A company's logo follows the app's name, after a thin line,** so the name
+  stands in the same place in every app. It is 20px tall, or 28px for a round
+  or square one. A logo too dark for the header stands on a white plate, and a
+  company with no logo has its name in words.
+- **On a phone the header leaves the logo out,** because the buttons leave no
+  room for both. It stands at the top of the More page instead.
 - **Pages a customer or driver opens from a link show the company's logo
   alone,** because to them it is the company. Their tab titles drop the app's
   name for the same reason.
@@ -123,25 +133,34 @@ should see nothing of it.
 - Which kind of business would you like to offer first after charter?
   Recommended: limo and shuttle, because it needs the least new work.
 - Is there a real office of that kind you could ask? Part 3 waits for one.
+- Should the pages drivers and customers open from a link say "Sent with Ruxio
+  Fleet" in small words at the foot? Recommended: yes once a second company
+  uses it, because it tells other offices what the app is.
 
 ## Tasks
 
 ### Part 1: the name
 
+- [ ] Give every app but the Scheduler the new header, as one Design part for
+      the icon and its name, and say it in AGENTS.md's Names. Make the gap after
+      ☰ the same in all of them, since on a phone Notes, Money and Design stand
+      wider than Games. Check all eight in every theme, wide and on a phone.
+- [ ] Draw Sevens a bolder icon, because its small 7 is faint at 20px, and let
+      rux pick it from pictures.
 - [ ] With no other session working and every trip's driver page quiet, rename
       the folder to `fleet/`, and the `scheduler-` classes and ids to `fleet-`,
       in one commit. `fleet.html` becomes `vehicles.html` and its script
       `vehicles-page.js`, because `vehicles.js` is the naming rules. Keep
       forwards at `fleet.html` and `buses.html`.
-- [ ] In the same commit, put the name and then the logo in every staff page's
-      header, and start the room a toast takes after the logo, since `toast.js`
-      measures from the name.
+- [ ] In the same commit, give every staff page the new header with the logo
+      after the name, and the More page the logo at its top. Start the room a
+      toast takes after the logo, since `toast.js` measures from the name.
 - [ ] In the same commit, change what names the app or its address:
       `switcher.json`, `funnel.js`, `404.html`, `d/index.html`, the site's
       tools and hooks, the two log-in and Account pages, tab titles, AGENTS.md,
       `README.md`, the feature maps, the skills, and the open plans. Change the
       phone header in [scheduler-phone-layout.md](scheduler-phone-layout.md)
-      from the logo to the name.
+      from the logo to the icon and name.
 - [ ] Before that commit is pushed, add `fleet` beside `scheduler` to each
       staff account's access words, and `/fleet/` to the addresses a log-in may
       return to if the list names paths. Both are shown to rux first.

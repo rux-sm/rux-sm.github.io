@@ -197,6 +197,7 @@ export const ICONS = {
   'phone': { material: 'call', rux: null },
   'pin': { material: 'keep', rux: null },
   'play--filled': { material: 'play_circle-fill', rux: null },  // A solid disc with the triangle cut out.
+  'playing-card--seven': { material: null, rux: 'playing-card--seven' },  // A card with a seven on it, Sevens' icon; neither family draws one.
   'play--filled--alt': { material: 'play_arrow-fill', rux: null },  // The bare triangle.
   'power': { material: 'power_settings_new', rux: null },  // An engine off.
   'printer': { material: 'print', rux: null },

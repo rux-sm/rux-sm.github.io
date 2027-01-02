@@ -16,7 +16,7 @@ colour, and the account panel at 16px.
    `svg/32` folder of the `@carbon/icons` package Design installs, and the set
    can be browsed on carbondesignsystem.com under Elements, Icons. Design's
    are in `design/assets/icons-rux/`, drawn on the same grid; the Scheduler's
-   coach is one.
+   coach and Sevens' card are two.
 2. **Shown at Carbon's own sizes,** 24px on the home page, 20px in
    the header and 16px in the panel, so the names lead.
 3. **One object** a person can name from its outline, with no words.

@@ -139,8 +139,6 @@ should see nothing of it.
 
 ### Part 1: the name
 
-- [ ] Draw Sevens a bolder icon, because its small 7 is faint at 20px, and let
-      rux pick it from pictures.
 - [ ] With no other session working and every trip's driver page quiet, rename
       the folder to `fleet/`, and the `scheduler-` classes and ids to `fleet-`,
       in one commit. `fleet.html` becomes `vehicles.html` and its script

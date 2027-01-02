@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-<!-- The app's icon in the app list: Carbon's `number 7` icon from its 32px set,
-     shown at 32px so every line lands on a whole pixel. It is a CSS mask
-     over the text colour, so only its shape is read. Path data: Carbon
-     Design System, Copyright IBM Corp. 2015, 2026, Apache License 2.0. -->
-<path d="M20 9 12 9 12 13 14 13 14 11 17.85 11 13 23 15.16 23 20 11 20 9z"/>
+<!-- The app's icon in its header, on the home page and in the app list:
+     Design's own playing card with a seven on it, drawn in
+     design/assets/icons-rux/. It is a CSS mask over the text colour, so only
+     its shape is read. -->
+<path d="M8 2H24A2 2 0 0 1 26 4V28A2 2 0 0 1 24 30H8A2 2 0 0 1 6 28V4A2 2 0 0 1 8 2ZM8 4V28H24V4ZM11 8H21V11.2L15.6 24H12.4L17.8 11H11Z"/>
 </svg>

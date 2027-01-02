@@ -2176,6 +2176,15 @@ a.rux--header__name > span[aria-hidden] {
 [data-theme="geist-dark"] .rux--side-nav :is(a.rux--header__menu-item[aria-current=page], .rux--header__menu-item--current) .rux--text-truncate-end {
   color: var(--rux-text-primary);
 }
+/* In Rux 100 the rows' words are regular too, and the chosen row's are
+   semibold, so bold says where a person is, in a nav that stands open and in
+   the menu a narrow page folds it into. */
+[data-theme="rux-100"] :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
+  font-weight: 400;
+}
+[data-theme="rux-100"] :is(a.rux--side-nav__link[aria-current=page], a.rux--side-nav__link--current, .rux--side-nav a.rux--header__menu-item[aria-current=page], .rux--side-nav a.rux--header__menu-item--current, .rux--side-nav__item--active > .rux--side-nav__submenu[aria-expanded=false], .rux--switcher__item-link--selected) {
+  font-weight: var(--rux-heading-compact-01-font-weight);
+}
 /* A FLOATING THEME'S LISTS STAND 8px OFF WHAT OPENS THEM, the space the
    header's menus keep from the bar and Geist's calendar from its field. A
    menu, an overflow menu, a dropdown's or combo box's list and a date
@@ -3356,7 +3365,6 @@ a.rux--header__name > span[aria-hidden] {
 [data-theme="rux-100"] .rux--header-panel:has(> .rux--switcher) { padding-block: var(--rux-spacing-03); }
 [data-theme="rux-100"] :is(.rux--side-nav--hidden :is(.rux--side-nav__link-text, .rux--side-nav__submenu, a.rux--header__menu-item .rux--text-truncate-end), .rux--header-panel .rux--switcher__item-link) {
   color: var(--rux-text-primary);
-  font-weight: 400;
   letter-spacing: var(--rux-body-compact-01-letter-spacing);
 }
 [data-theme="rux-100"] .rux--side-nav--hidden .rux--side-nav__icon:not(.rux--side-nav__submenu-chevron) { margin-inline-end: var(--rux-spacing-03); }
@@ -3798,16 +3806,37 @@ a.rux--header__name > span[aria-hidden] {
   --rux-text-on-color: var(--stone-1000);
   --rux-icon-on-color: var(--stone-1000);
 }
-/* No hue marks a link here, so a standalone link keeps the underline Carbon
-   shows only under the pointer, in the strong border's grey, and takes its
-   own white under the pointer. */
-[data-theme="rux-100"] .rux--link:not(.rux--link--disabled) {
+/* No hue marks a link here, so a link that is words alone keeps the underline
+   Carbon shows only under the pointer, in the strong border's grey, and takes
+   its own white under the pointer. A tile that is a link is a shape already,
+   so it takes none, as Carbon's clickable tile takes none. */
+[data-theme="rux-100"] .rux--link:not(.rux--link--disabled, .rux--tile) {
   text-decoration: underline;
   text-decoration-color: var(--rux-border-strong-02);
   text-underline-offset: 3px;
 }
 @media (any-hover: hover) {
-  [data-theme="rux-100"] .rux--link:not(.rux--link--disabled):hover { text-decoration-color: currentColor; }
+  [data-theme="rux-100"] .rux--link:not(.rux--link--disabled, .rux--tile):hover { text-decoration-color: currentColor; }
+}
+/* A PAGE'S TITLE IS 32PX REGULAR, heading 05: Carbon writes a bare h1 in
+   heading 06, its 42px light. `:where` keeps this rule under any class, so a
+   title that names a type style keeps it. */
+:where([data-theme="rux-100"]) h1 {
+  font-size: var(--rux-heading-05-font-size, 2rem);
+  font-weight: var(--rux-heading-05-font-weight, 400);
+  line-height: var(--rux-heading-05-line-height, 1.25);
+  letter-spacing: var(--rux-heading-05-letter-spacing, 0);
+}
+/* WHAT IS CHOSEN IS GREY, SINCE WHITE IS A WINDOW'S ONE BUTTON: a selected tag
+   is drawn as the choice in a track is, stone 400 under the resting shadow
+   with its words semibold. Carbon fills it with the inverse layer, which here
+   is the white of the button. */
+[data-theme="rux-100"] .rux--tag--selectable-selected,
+[data-theme="rux-100"] .rux--tag--selectable-selected:hover {
+  background-color: var(--stone-400);
+  color: var(--rux-text-primary);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  box-shadow: var(--frame-shadow-rest);
 }
 
 /* NO PAGE OR PANEL STRETCHES PAST ITS END. A Mac's trackpad and a phone pull

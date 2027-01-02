@@ -20,3 +20,5 @@
 /* What a drop will not do says so dark on Rux 100's red, which is too light
    for white. */
 [data-theme="rux-100"] .games-word--no { color: var(--rux-text-inverse); }
+/* A chosen filter is grey and semibold, since Play is the view's white button. */
+[data-theme="rux-100"] .games-view .games-view__tool[aria-pressed="true"] { background: var(--stone-500); color: var(--rux-text-primary); font-weight: var(--rux-heading-compact-01-font-weight); }

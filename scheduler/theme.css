@@ -1441,7 +1441,7 @@
 }
 /* THE LEGS ARE A TRACK, one switch rather than tags: the same form for
    another leg, in a field's sunk grey and line, with the leg on screen a card
-   raised in it. The legs are of one width and fill it, and a trip of many
+   raised in it, which is Design's chosen tag. The legs are of one width and fill it, and a trip of many
    scrolls inside its line. It is a field's 40px, 12px clear above and below. */
 [data-theme="rux-100"] .scheduler-panel-legs {
   gap: 0;
@@ -1468,13 +1468,6 @@
   color: var(--rux-text-secondary);
 }
 [data-theme="rux-100"] .scheduler-panel-legs .rux--tag--selectable:not(.rux--tag--selectable-selected):hover { background-color: var(--rux-background-hover); }
-[data-theme="rux-100"] .scheduler-panel-legs .rux--tag--selectable-selected,
-[data-theme="rux-100"] .scheduler-panel-legs .rux--tag--selectable-selected:hover {
-  background-color: var(--stone-400);
-  color: var(--rux-text-primary);
-  font-weight: var(--rux-heading-compact-01-font-weight);
-  box-shadow: var(--frame-shadow-rest);
-}
 /* A DIALOG IS FRAMED AS THE TRIP EDITOR IS: the window's grey in the one grey
    line, a head and a foot each ruled off from what is between them, the
    title in the editor's 16px semibold, and what it holds standing clear of

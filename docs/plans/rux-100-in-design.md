@@ -83,10 +83,9 @@ None open.
       which gain the resting shadow.
 - [ ] Design: a head's controls. Move the rounded themes' rule for a pane's
       or a window's head: 32px controls, 12px round them, 8px apart.
-- [ ] Design: the raised card. Give `rux-frame.css` a card, raised in Rux
-      100, that a page puts on an item; Carbon's own card takes the same
-      look, and a tile alone stays flat. Delete Notes' rule and the
-      Scheduler's that raises every tile in a window, and mark the items.
+- [ ] Scheduler: put Design's `frame-card` on each item in the editor, the
+      viewer and a record, and delete the rule that raises every tile in a
+      window.
 - [ ] Design: the top bar's surfaces, which the Scheduler re-sets on
       `rux--header`.
 - [ ] Design: the small parts. An avatar's corner, a notification's button
@@ -100,19 +99,16 @@ None open.
       say beside each that it is round by its shape.
 - [ ] Design: the side nav as a pane in Rux 100, with its specimen and a
       template that shows it.
-- [ ] Design: the chosen filter. A selected selectable tag is grey and
-      semibold in Rux 100.
-- [ ] Design: underlines. A `rux--link` that is also a tile takes none.
-- [ ] Design: titles. A page's title at 32px regular on every template and
-      page, and a side nav's rows regular with the current one semibold.
+- [ ] Scheduler: its pages' titles. To do, Settings, Trips and the others
+      name heading 04, 28px, where a page's title is heading 05.
+- [ ] Design: a selectable tag's line. Carbon draws it in the inverse
+      border, white here, round the chosen tag and the others alike.
 - [ ] Scheduler: the mark on a trip in a colour is white, and each trip's
       state has a shape before its name that the driver's answer, a ring
       or a tick, does not already use.
 - [ ] Scheduler: build the editor's legs from the content switcher and
       delete the track made of tags.
-- [ ] Notes, Design's pages and Home: cards 16px apart, and the card on
-      what is an item: a process in Notes, and no tile on Home or Design's
-      front page, which only name places.
+- [ ] Notes and Design's front page: tiles 16px apart, as Home's are.
 - [ ] Games: Design's pane and side nav in place of its own two panels and
       rail.
 - [ ] `rules.html` and `layout.md`: add the rules these decisions make,

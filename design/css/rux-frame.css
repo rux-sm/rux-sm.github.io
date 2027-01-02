@@ -196,6 +196,15 @@
   }
 }
 
+/* A CARD, `frame-card`: one item of what a section lists, a process, a stop,
+   a payment, showing that item's own facts. It goes on the tile that holds
+   the item, one kind to a section. A theme with a resting shadow raises it,
+   and Rux 100 puts it a step over the pane in css/rux-overrides.css; in any
+   other theme it is the tile alone. A tile that only names a place to go, a
+   group of fields, a notice and a figure are not cards, and nothing in a
+   card is a card. */
+.frame-card { box-shadow: var(--frame-shadow-rest, none); }
+
 /* THE GOLD TAG, `frame-tag--gold`: the one colour of Carbon's tag that Carbon
    lacks, in place of `rux--tag--blue` or another, for what waits or is due
    for a look. Its colours are each theme's (css/rux-theme.css), and it

@@ -555,15 +555,15 @@ function confirmPage() {
 // ---- Home --------------------------------------------------------------------
 const home = () => page('Notes', 'home', column(`<h1 class="notes-ask">What are you doing?</h1>
 ${searchBox('ask')}
-<div class="notes-resume" data-resume hidden><a class="rux--tile rux--tile--clickable" href="${hrefHome()}"><span class="notes-quiet">Carry on</span><b></b></a><button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only notes-resume__forget" aria-label="Forget where I stopped" data-forget><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>${topics.length ? `
+<div class="notes-resume" data-resume hidden><a class="rux--tile rux--tile--clickable frame-card" href="${hrefHome()}"><span class="notes-quiet">Carry on</span><b></b></a><button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only notes-resume__forget" aria-label="Forget where I stopped" data-forget><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>${topics.length ? `
 <div class="notes-resume" data-learn-now hidden>${topics.map((t) => topicTile(t, 'Learn')).join('')}</div>` : ''}
 <section class="notes-start">
 <h2 class="rux--type-productive-heading-03">Start here</h2>
 <div class="notes-cards">${processes.map((s) => `
-<a class="rux--tile rux--tile--clickable" href="${hrefProcess(s.id)}"><b>${esc(s.title)}</b><span class="notes-quiet">${count(s.tasks.length, 'task')} · ${quiet(statusOf(s))}</span></a>`).join('')}
+<a class="rux--tile rux--tile--clickable frame-card" href="${hrefProcess(s.id)}"><b>${esc(s.title)}</b><span class="notes-quiet">${count(s.tasks.length, 'task')} · ${quiet(statusOf(s))}</span></a>`).join('')}
 </div>
 </section>${waiting ? `
-<div class="notes-cards notes-cards--one" data-owner hidden><a class="rux--tile rux--tile--clickable" href="${at('confirm.html')}"><span class="notes-quiet">Still to confirm</span><b data-waiting="${waiting}">${count(waiting, 'task')} nobody has walked in LN yet</b></a></div>
+<div class="notes-cards notes-cards--one" data-owner hidden><a class="rux--tile rux--tile--clickable frame-card" href="${at('confirm.html')}"><span class="notes-quiet">Still to confirm</span><b data-waiting="${waiting}">${count(waiting, 'task')} nobody has walked in LN yet</b></a></div>
 ${waitingJson()}` : ''}`, 'full'), '', topics.length > 0);
 
 // ---- Learn: a topic in six steps -------------------------------------------------
@@ -593,7 +593,7 @@ const screensOf = (t) => t.assignments.flatMap((a) => {
   if (back.length) list.push({ a, key: `${a.n}/back`, back });
   return list.map((x, i) => ({ ...x, i: i + 1, of: list.length, lead: i ? [] : prose(a.blocks.slice(0, first)) }));
 });
-const topicTile = (t, eyebrow = '') => `<a class="rux--tile rux--tile--clickable" href="${hrefLearn(t)}" data-topic="${esc(topicOf(t))}" data-asks="${screensOf(t).filter((x) => x.a.n === LEARN_STEPS).length}" data-steps="${esc(t.assignments.map((a) => a.title).join('|'))}"${eyebrow ? ' hidden' : ''}><span class="notes-quiet" data-eyebrow${eyebrow ? '' : ' hidden'}>${eyebrow || 'Carry on'}</span><b>${esc(t.title)}</b><span class="notes-quiet" data-state>${quiet([`${LEARN_STEPS} steps`, '', 'circle-dash'])}</span></a>`;
+const topicTile = (t, eyebrow = '') => `<a class="rux--tile rux--tile--clickable frame-card" href="${hrefLearn(t)}" data-topic="${esc(topicOf(t))}" data-asks="${screensOf(t).filter((x) => x.a.n === LEARN_STEPS).length}" data-steps="${esc(t.assignments.map((a) => a.title).join('|'))}"${eyebrow ? ' hidden' : ''}><span class="notes-quiet" data-eyebrow${eyebrow ? '' : ' hidden'}>${eyebrow || 'Carry on'}</span><b>${esc(t.title)}</b><span class="notes-quiet" data-state>${quiet([`${LEARN_STEPS} steps`, '', 'circle-dash'])}</span></a>`;
 const learnGroup = (name, title, tiles = '') => `<section class="notes-start" data-group="${name}"${tiles ? '' : ' hidden'}>${title ? `
 <h2 class="rux--type-productive-heading-03">${title}</h2>` : ''}
 <div class="notes-cards${title ? '' : ' notes-cards--one'}">${tiles}</div>

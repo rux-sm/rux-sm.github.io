@@ -89,6 +89,12 @@ place of `rux--tag--blue` or another: the one tag colour Carbon lacks, for what
 waits or is due for a look. Each theme gives it its own gold. The Rux 100
 colours page draws it.
 
+**A card is `frame-card`,** from the same file, on a `rux--tile` that is one
+item of what its section lists and shows that item's own facts: a process, a
+stop, a payment. One kind to a section, and nothing in a card is a card. Rux
+100 raises it; in another theme it is the tile alone. A tile that only names a
+place to go takes no card. Notes' front page uses it.
+
 **A printed page's head and foot are margin boxes styled by the same file.**
 An app writes only what each says, as `content` in its own `@page` rule, with
 `var(--frame-folio)` for Page N of M and `--frame-print-face` for its paper's

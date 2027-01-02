@@ -80,6 +80,7 @@ const page = `<!doctype html>
 <link rel="stylesheet" href="css/rux.css">
 <link rel="stylesheet" href="css/rux-theme.css">
 <link rel="stylesheet" href="css/rux-overrides.css">
+<link rel="stylesheet" href="css/rux-frame.css">
 ${shellHead()}
 <link rel="stylesheet" href="sink/harness.css">
 </head>

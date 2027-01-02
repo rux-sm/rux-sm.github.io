@@ -9,12 +9,9 @@
    taken off a box is made clear rather than removed, so forced colours still
    draw it. Printing puts another theme on the page, so paper keeps every rule. */
 
-/* A process, a topic and the place to carry on are cards. */
-[data-theme="rux-100"] :is(.notes-cards, .notes-resume, [data-group]) {
-  --rux-layer: var(--stone-350);
-  --rux-layer-hover: var(--stone-400);
-}
-[data-theme="rux-100"] :is(.notes-cards, .notes-resume, [data-group]) .rux--tile { border-inline-start: 0; box-shadow: var(--frame-shadow-rest); }
+/* A process, a topic and the place to carry on are Design's cards, so the
+   place to carry on needs no edge to mark it. */
+[data-theme="rux-100"] :is(.notes-resume, [data-group="now"]) .rux--tile { border-inline-start: 0; }
 
 /* Beside a page's white button the other is words alone, as in a window's foot. */
 [data-theme="rux-100"] .notes-go {

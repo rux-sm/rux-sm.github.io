@@ -3492,6 +3492,19 @@ a.rux--header__name > span[aria-hidden] {
    snippet and a fluid field's error outline a control's. */
 :is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--dialog-container { border-radius: var(--frame-radius-surface); }
 :is([data-theme="geist-dark"], [data-theme="rux-100"]) :is(.rux--card, .rux--guidebanner) { border-radius: var(--frame-radius-card); }
+/* WHAT IS RAISED IS CONTENT: a card, Design's `frame-card` on a tile and
+   Carbon's own, is the third layer, a step over the pane it stands on, under
+   the resting shadow, and the fourth under the pointer. A button in it is a
+   step over the card, as a button on a pane is a step over the pane. A tile
+   alone stays on the pane's layer, flat. */
+[data-theme="rux-100"] :is(.frame-card, .rux--card) {
+  --rux-layer: var(--rux-layer-03);
+  --rux-layer-hover: var(--rux-layer-hover-03);
+  --rux-button-secondary: var(--stone-400);
+  --rux-button-secondary-hover: var(--stone-500);
+  --rux-button-secondary-active: var(--stone-600);
+}
+[data-theme="rux-100"] .rux--card { box-shadow: var(--frame-shadow-rest); }
 :is([data-theme="geist-dark"], [data-theme="rux-100"]) :is(.rux--file__selected-file, .rux--snippet--single, .rux--snippet--multi, .rux--list-box__wrapper--fluid, .rux--date-picker--fluid--invalid, .rux--number-input--fluid .rux--number) { border-radius: var(--frame-radius-control); }
 /* Parts that stand edge to edge in one box round only where the box does: a
    number's last stepper, the ends of a fluid time picker and the outer sides

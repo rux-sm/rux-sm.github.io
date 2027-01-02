@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/rux.css">
 <link rel="stylesheet" href="css/rux-theme.css">
 <link rel="stylesheet" href="css/rux-overrides.css">
+<link rel="stylesheet" href="css/rux-frame.css">
 <script src="js/custom-themes.js"></script>
 <script src="js/theme.js"></script>
 <link rel="stylesheet" href="sink/harness.css">
@@ -3011,6 +3012,24 @@
       <a href="#tile" class="rux--link rux--tile rux--tile--clickable">
         <p>Open the deployment log</p>
         <svg class="rux--tile--icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrow--right"/></svg>
+      </a>
+    </div>
+
+    <div class="ks-label">a card, <code>frame-card</code></div>
+    <!-- AUTHORED, not a capture: `frame-card` is css/rux-frame.css's, the mark
+         a page puts on a tile that is one item of what its section lists. Rux
+         100 raises it; in Carbon's four it is the tile beside it. -->
+    <div class="ks-grid">
+      <a href="#tile" class="rux--tile rux--tile--clickable frame-card">
+        <p>Restore a service</p>
+        <p>7 tasks · Checked</p>
+      </a>
+      <a href="#tile" class="rux--tile rux--tile--clickable frame-card">
+        <p>Rotate a key</p>
+        <p>3 tasks · Not checked</p>
+      </a>
+      <a href="#tile" class="rux--tile rux--tile--clickable">
+        <p>A tile alone, which only names a place</p>
       </a>
     </div>
 

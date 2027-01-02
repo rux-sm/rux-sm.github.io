@@ -240,7 +240,7 @@ _74 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 3
 | `tearsheet` | Tearsheet, action-set, button, form, modal, text-input | — | 4 | — | — | form-controls, guidebanner, list-box, menu, modal | no |
 | `text-input` | button, form, popover, text-input, toggle, tooltip | — | 10 | — | — | coachmark, copy-button, form-controls, guidebanner, list-box, popover, tag-overflow | no |
 | `textarea` | form, text-area | — | 5 | — | — | — | no |
-| `tile` | button, link, stack, tile | 2 | 9 | 2 | 0 | guidebanner, profile, tile | yes |
+| `tile` | button, link, stack, tile | 2 | 12 | 2 | 0 | guidebanner, profile, tile | yes |
 | `time-picker` | checkbox, form, select, text-input, time-picker | — | 4 | — | — | form-controls, list-box | no |
 | `toggle` | toggle | — | 8 | — | — | form-controls | no |
 | `toggletip` | dropdown, link, list-box, popover, toggletip | — | 2 | — | — | coachmark, copy-button, form-controls, list-box, popover, tag-overflow | no |

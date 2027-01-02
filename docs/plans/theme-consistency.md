@@ -49,5 +49,6 @@ them by the same rule in every theme, and no app re-sets one.
       rules set it on the theme and two parts together.
 - [ ] Read the Scheduler's 284 rules that name a theme: 12 Design tokens
       re-set at a theme's root, 42 on its own parts and 39 with no theme
-      named.
+      named. Those that name Rux 100 are
+      [rux-100-in-design.md](rux-100-in-design.md)'s.
 - [ ] Add a check that fails an app's stylesheet setting a `--rux-` token.
